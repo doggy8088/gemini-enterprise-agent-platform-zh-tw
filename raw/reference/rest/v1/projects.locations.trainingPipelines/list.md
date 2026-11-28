@@ -1,0 +1,61 @@
+**Full name**: projects.locations.trainingPipelines.list
+
+Lists TrainingPipelines in a Location.
+
+### Endpoint
+
+get `https://{service-endpoint}/v1/{parent}/trainingPipelines`   
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+
+### Path parameters
+
+`parent` `string` Required. The resource name of the Location to list the TrainingPipelines from. Format: `projects/{project}/locations/{location}`
+
+### Query parameters
+
+`filter` `string` The standard list filter.
+
+Supported fields:
+
+- `displayName` supports `=`, `!=` comparisons, and `:` wildcard.
+- `state` supports `=`, `!=` comparisons.
+- `trainingTaskDefinition` `=`, `!=` comparisons, and `:` wildcard.
+- `createTime` supports `=`, `!=`,`<`, `<=`,`>`, `>=` comparisons. `createTime` must be in RFC 3339 format.
+- `labels` supports general map functions that is: `labels.key=value` - key:value equality \`labels.key:\* - key existence
+
+Some examples of using the filter are:
+
+- `state="PIPELINE_STATE_SUCCEEDED" AND displayName:"my_pipeline_*"`
+- `state!="PIPELINE_STATE_FAILED" OR displayName="my_pipeline"`
+- `NOT displayName="my_pipeline"`
+- `createTime>"2021-05-18T00:00:00Z"`
+- `trainingTaskDefinition:"*automlTextClassification*"`
+`pageSize` `integer` The standard list page size.
+`pageToken` `string` The standard list page token. Typically obtained via `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/list#body.ListTrainingPipelinesResponse.FIELDS.next_page_token` of the previous `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/list#google.cloud.aiplatform.v1.PipelineService.ListTrainingPipelines` call.
+`readMask` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#field-mask` format)`` Mask specifying which fields to read.
+
+This is a comma-separated list of fully qualified names of fields. Example: `"user.displayName,photo"`.
+
+### Request body
+
+The request body must be empty.
+
+### Response body
+
+Response message for `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/list#google.cloud.aiplatform.v1.PipelineService.ListTrainingPipelines`
+
+If successful, the response body contains data with the following structure:
+Fields `trainingPipelines[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines#TrainingPipeline`)`` List of TrainingPipelines in the requested page.
+`nextPageToken` `string` A token to retrieve the next page of results. Pass to `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/list#body.QUERY_PARAMETERS.page_token` to obtain that page.
+
+| JSON representation |
+|---|
+| ``` { "trainingPipelines": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines#TrainingPipeline`) } ], "nextPageToken": string } ``` |
+
+### IAM Permissions
+
+Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `parent` resource:
+
+- `aiplatform.trainingPipelines.list`
+
+For more information, see the [IAM documentation](https://cloud.google.com/iam/docs).
