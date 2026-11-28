@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立 A2A 代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/runtime/create-an-a2a-agent">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Runtime</a><span class="sep">›</span>建立 A2A 代理程式</div>
+<article><h1>建立 A2A 代理程式</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>這項功能</p>
+<p>受《一般服務條款》中「Pre-GA Offerings Terms」約束，見
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a> 一節。</p>
+<p>Pre-GA 功能以「現況」提供，支援可能有限。</p>
+<p>如需更多資訊，請參閱
+<a href="https://cloud.google.com/products/#product-launch-stages">產品發布階段說明</a>。</p>
+</blockquote>
+<p>Agent Runtime 讓您使用
+Agent2Agent (A2A) 通訊協定開發及部署代理程式。A2A 是一項開放標準，旨在讓 AI 代理程式之間能無縫
+溝通與協作。</p>
+<p>本文件說明如何在本地開發及測試 A2A 代理程式，包括
+定義 <code>AgentCard</code> 與 <code>AgentExecutor</code> 等元件。</p>
+<p>如需管理已部署代理程式的更多資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt">管理已部署的代理程式</a>。</p>
+<blockquote>
+<p>[!NOTE]
+如要查看在 Gemini Enterprise Agent Platform 上於 Agent Runtime 使用 A2A 的入門範例，
+請在下列任一環境中執行「Get started with A2A on Agent Runtime」筆記本
+環境：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/agent_engine/tutorial_a2a_on_agent_engine.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fagent_engine%2Ftutorial_a2a_on_agent_engine.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/agent_engine/tutorial_a2a_on_agent_engine.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/agent_engine/tutorial_a2a_on_agent_engine.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>核心工作流程包含下列步驟：</p>
+<ol>
+<li><a href="../../build/runtime/create-an-a2a-agent.html#define_agent_components">定義關鍵元件</a></li>
+<li><a href="../../build/runtime/create-an-a2a-agent.html#create_a_local_agent">建立本地代理程式</a></li>
+<li><a href="../../build/runtime/create-an-a2a-agent.html#test_the_local_agent">測試本地代理程式</a></li>
+</ol>
+<h2 id="_1">定義代理程式元件</h2>
+<p>要建立 A2A 代理程式，您需要定義下列元件：一個
+<code>AgentCard</code>、一個 <code>AgentExecutor</code>，以及一個 ADK <code>LlmAgent</code>。</p>
+<ul>
+<li><code>AgentCard</code> 包含一份中繼資料文件，描述您的代理程式的能力。<code>AgentCard</code> 就像一張名片，其他代理程式可以用它來探索您的代理程式能做什麼。如需更多詳細資訊，請參閱 <a href="https://a2a-protocol.org/dev/specification/agent-card/">Agent Card
+  規格</a>。</li>
+<li><code>AgentExecutor</code> 包含代理程式的核心邏輯，並定義它如何處理工作。這是您實作代理程式行為的地方。您可以在 <a href="https://a2a-protocol.org/dev/specification/">A2A 通訊協定
+  規格</a> 中閱讀更多相關資訊。</li>
+<li>選用：<code>LlmAgent</code> 定義 ADK 代理程式，包括其系統指令、生成模型與工具。</li>
+</ul>
+<h3 id="agentcard">定義 <code>AgentCard</code></h3>
+<p>下列程式碼範例為一個匯率
+代理程式定義 <code>AgentCard</code>：</p>
+<pre><code class="language-python">from a2a.types import AgentCard, AgentSkill
+from vertexai.agent_engines.templates.a2a import create_agent_card
+
+# Define the skill for the CurrencyAgent
+currency_skill = AgentSkill(
+    id='get_exchange_rate',
+    name='Get Currency Exchange Rate',
+    description='Retrieves the exchange rate between two currencies on a specified date.',
+    tags=['Finance', 'Currency', 'Exchange Rate'],
+    examples=[
+        'What is the exchange rate from USD to EUR?',
+        'How many Japanese Yen is 1 US dollar worth today?',
+    ],
+)
+
+# Create the agent card using the utility function
+agent_card = create_agent_card(
+    agent_name='Currency Exchange Agent',
+    description='An agent that can provide currency exchange rates',
+    skills=[currency_skill]
+)
+</code></pre>
+<h3 id="agentexecutor">定義 <code>AgentExecutor</code></h3>
+<p>下列程式碼範例定義一個自訂 <code>AgentExecutor</code>，以
+匯率回應。它接收一個 <code>CurrencyAgent</code> 執行個體，並初始化
+ADK <code>Runner</code> 以執行請求。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於 ADK 代理程式，您也可以使用內建的 <code>A2aAgentExecutor</code>（<code>from google.adk.a2a.executor.a2a_agent_executor import A2aAgentExecutor</code>）。如果您的代理程式使用長時間執行的工具中斷，例如搭配 <a href="https://docs.cloud.google.com/iam/docs/auth-with-3lo-v2.md.txt">Agent Identity auth manager</a> 與 <a href="https://docs.cloud.google.com/gemini/enterprise/docs/register-and-manage-an-a2a-agent.md.txt#configure-auth-manager">Gemini Enterprise</a> 的三方 OAuth (3LO)，您必須使用 <code>A2aAgentExecutor</code>，因為 <code>A2aAgentExecutor</code> 會自動將 <code>adk_request_credential</code> 事件轉換為 <code>TASK_STATE_AUTH_REQUIRED</code> A2A 工作狀態。</p>
+</blockquote>
+<pre><code class="language-python">import requests
+from a2a.server.agent_execution.agent_executor import AgentExecutor
+from a2a.server.agent_execution.context import RequestContext
+from a2a.server.events.event_queue import EventQueue
+from a2a.server.tasks import TaskUpdater
+from a2a import types as a2a_types
+from a2a.types import Part
+
+from google.adk import Runner
+from google.adk.agents import LlmAgent
+from google.adk.artifacts.in_memory_artifact_service import InMemoryArtifactService
+from google.adk.memory.in_memory_memory_service import InMemoryMemoryService
+from google.adk.sessions.in_memory_session_service import InMemorySessionService
+from google.genai import types as genai_types
+
+class CurrencyAgentExecutorWithRunner(AgentExecutor):
+    &quot;&quot;&quot;Executor that takes an LlmAgent instance and initializes the ADK Runner internally.&quot;&quot;&quot;
+
+    def __init__(self, agent: LlmAgent):
+        self.agent = agent
+        self.runner = None
+
+    def _init_adk(self):
+        if not self.runner:
+            self.runner = Runner(
+                app_name=self.agent.name,
+                agent=self.agent,
+                artifact_service=InMemoryArtifactService(),
+                session_service=InMemorySessionService(),
+                memory_service=InMemoryMemoryService(),
+            )
+
+    async def cancel(self, context: RequestContext, event_queue: EventQueue) -&gt; None:
+        task_id = context.task_id
+        updater = TaskUpdater(
+            event_queue=event_queue,
+            task_id=task_id or &quot;&quot;,
+            context_id=context.context_id or &quot;&quot;,
+        )
+        await updater.cancel()
+
+    async def execute(
+        self,
+        context: RequestContext,
+        event_queue: EventQueue,
+    ) -&gt; None:
+        self._init_adk() # Initialize on first execute call
+
+        if not context.message:
+            return
+
+        user_id = context.message.metadata.get('user_id') if context.message and context.message.metadata else 'a2a_user'
+
+        updater = TaskUpdater(event_queue, context.task_id, context.context_id)
+
+        task = a2a_types.Task(
+            id=context.task_id,
+            context_id=context.context_id,
+            status=a2a_types.TaskStatus(state=a2a_types.TaskState.TASK_STATE_SUBMITTED),
+            history=[context.message] if context.message else [],
+        )
+        await event_queue.enqueue_event(task)
+
+        await updater.start_work()
+
+        query = context.get_user_input()
+        content = genai_types.Content(role='user', parts=[genai_types.Part.from_text(text=query)])
+
+        try:
+            session = await self.runner.session_service.get_session(
+                app_name=self.runner.app_name,
+                user_id=user_id,
+                session_id=context.context_id,
+            ) or await self.runner.session_service.create_session(
+                app_name=self.runner.app_name,
+                user_id=user_id,
+                session_id=context.context_id,
+            )
+
+            final_event = None
+            async for event in self.runner.run_async(
+                session_id=session.id,
+                user_id=user_id,
+                new_message=content
+            ):
+                if event.is_final_response():
+                    final_event = event
+
+            if final_event and final_event.content and final_event.content.parts:
+                response_text = &quot;&quot;.join(
+                    part.text for part in final_event.content.parts if hasattr(part, 'text') and part.text
+                )
+                if response_text:
+                    await updater.add_artifact(
+                        [Part(text=response_text)],
+                        name='result',
+                        last_chunk=True,
+                    )
+                    await updater.complete()
+                    return
+
+            await updater.update_status(
+                a2a_types.TaskState.TASK_STATE_FAILED,
+                message=updater.new_agent_message([Part(text='Failed to generate a final response with text content.')]),
+            )
+
+        except Exception as e:
+            await updater.update_status(
+                a2a_types.TaskState.TASK_STATE_FAILED,
+                message=updater.new_agent_message([Part(text=f&quot;An error occurred: {str(e)}&quot;)]),
+            )
+</code></pre>
+<h3 id="llmagent">定義 <code>LlmAgent</code></h3>
+<p>首先，為 <code>LlmAgent</code> 定義一個匯率工具供其使用：</p>
+<pre><code class="language-python">def get_exchange_rate(
+    currency_from: str = &quot;USD&quot;,
+    currency_to: str = &quot;EUR&quot;,
+    currency_date: str = &quot;latest&quot;,
+):
+    &quot;&quot;&quot;Retrieves the exchange rate between two currencies on a specified date.
+    Uses the Frankfurter API (https://api.frankfurter.app/) to obtain
+    exchange rate data.
+    &quot;&quot;&quot;
+    try:
+        response = requests.get(
+            f&quot;https://api.frankfurter.app/{currency_date}&quot;,
+            params={&quot;from&quot;: currency_from, &quot;to&quot;: currency_to},
+        )
+        response.raise_for_status()
+        return response.json()
+    except requests.exceptions.RequestException as e:
+        return {&quot;error&quot;: str(e)}
+</code></pre>
+<p>接著，定義一個使用該工具的 ADK <code>LlmAgent</code>。</p>
+<pre><code class="language-python">my_llm_agent = LlmAgent(
+    model='gemini-2.0-flash',
+    name='currency_exchange_agent',
+    description='An agent that can provide currency exchange rates.',
+    instruction=&quot;&quot;&quot;You are a helpful currency exchange assistant.
+                   Use the get_exchange_rate tool to answer user questions.
+                   If the tool returns an error, inform the user about the error.&quot;&quot;&quot;,
+    tools=[get_exchange_rate],
+)
+</code></pre>
+<h2 id="_2">建立本地代理程式</h2>
+<p>定義好代理程式的元件後，請建立一個
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.A2aAgent.md.txt"><code>A2aAgent</code></a>
+類別的執行個體，它使用 <code>AgentCard</code>、<code>AgentExecutor</code> 與 <code>LlmAgent</code> 來開始本地
+測試。</p>
+<pre><code class="language-python">from vertexai.agent_engines.templates.a2a import A2aAgent
+
+a2a_agent = A2aAgent(
+    agent_card=agent_card, # Assuming agent_card is defined
+    agent_executor_builder=lambda: CurrencyAgentExecutorWithRunner(
+        agent=my_llm_agent,
+    )
+)
+a2a_agent.set_up()
+</code></pre>
+<p>A2A Agent 範本可協助您建立符合 A2A 標準的服務。該服務
+扮演包裝器的角色，為您抽象掉轉換層。</p>
+<h2 id="_3">測試本地代理程式</h2>
+<p>匯率代理程式支援下列三種方法：</p>
+<ul>
+<li><code>handle_authenticated_agent_card</code></li>
+<li><code>on_message_send</code></li>
+<li><code>on_get_task</code></li>
+</ul>
+<h3 id="handle_authenticated_agent_card">測試 <code>handle_authenticated_agent_card</code></h3>
+<p>下列程式碼擷取代理程式的已驗證卡片，該卡片描述代理程式的能力。</p>
+<pre><code class="language-python"># Test the `authenticated_agent_card` endpoint.
+response_get_card = await a2a_agent.handle_authenticated_agent_card(request=None, context=None)
+print(response_get_card)
+</code></pre>
+<h3 id="on_message_send">測試 <code>on_message_send</code></h3>
+<p>下列程式碼模擬用戶端向代理程式傳送新訊息。
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.A2aAgent.md.txt"><code>A2aAgent</code></a>
+會建立新工作並傳回該工作的 ID。</p>
+<pre><code class="language-python">from a2a.types import SendMessageRequest, Message, Part
+from a2a.server.context import ServerCallContext
+
+# 1. Define the message
+message = Message(
+    role=&quot;ROLE_USER&quot;,
+    message_id=&quot;local-test-message-id&quot;,
+    parts=[Part(text=&quot;What is the exchange rate from USD to EUR today?&quot;)]
+)
+
+# 2. Construct the request
+request = SendMessageRequest(message=message)
+
+# 3. Construct context
+context = ServerCallContext()
+
+# 4. Call the agent
+send_message_response = await a2a_agent.on_message_send(request=request, context=context)
+
+print(send_message_response)
+</code></pre>
+<h3 id="on_get_task">測試 <code>on_get_task</code></h3>
+<p>下列程式碼擷取工作的狀態與結果。輸出
+顯示該工作已完成，並包含「Hello World」回應
+成品。</p>
+<pre><code class="language-python">from a2a.types import GetTaskRequest
+
+# 1. Provide the task_id from the previous step.
+# In a real application, you would store and retrieve this ID.
+task_id_to_get = send_message_response.id
+
+# 2. Construct the request
+request = GetTaskRequest(id=task_id_to_get)
+
+# 3. Call the agent's handler to get the task status.
+# Reusing the context constructed in the previous step
+task_status_response = await a2a_agent.on_get_task(request=request, context=context)
+
+print(f&quot;Successfully retrieved status for Task ID: {task_id_to_get}&quot;)
+print(&quot;\nFull task status response:&quot;)
+print(task_status_response)
+</code></pre>
+<h2 id="_4">後續步驟</h2>
+<p>Guide</p>
+<h3 id="_5"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt">部署代理程式</a></h3>
+<p>依據您的開發需求，瞭解在 Agent Platform Runtime 上部署代理程式的五種方式。</p>
+<p>Guide</p>
+<h3 id="agent2agent"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-a2a-agent.md.txt">使用 Agent2Agent 代理程式</a></h3>
+<p>搭配 Agent Platform Runtime 使用 Agent2Agent 代理程式。</p>
+<p>Guide</p>
+<h3 id="_6"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents.md.txt">評估您的代理程式</a></h3>
+<p>建立並部署基本代理程式，並使用 Gen AI 評估服務來評估該代理程式</p>
+<p>Troubleshooting</p>
+<h3 id="_7"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-creation.md.txt">排解代理程式建立問題</a></h3>
+<p>瞭解如何解決建立自訂代理程式時的常見錯誤。</p>
+<p>Resource</p>
+<h3 id="_8"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support.md.txt">取得支援</a></h3>
+<p>尋找 Google Agent Platform 的資源與支援。</p>
+<p>Resource</p>
+<h3 id="agent2agent_1"><a href="https://github.com/a2aproject/a2a-samples/tree/main/samples/python/agents">Agent2Agent 範例存放區</a></h3>
+<p>在 GitHub 上探索 Python 版的 Agent2Agent 範例。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-a2a-agent" target="_blank" rel="noopener">Create an A2A agent</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">定義代理程式元件</a></li><li class="l3"><a href="#agentcard">定義 AgentCard</a></li><li class="l3"><a href="#agentexecutor">定義 AgentExecutor</a></li><li class="l3"><a href="#llmagent">定義 LlmAgent</a></li><li class="l2"><a href="#_2">建立本地代理程式</a></li><li class="l2"><a href="#_3">測試本地代理程式</a></li><li class="l3"><a href="#handle_authenticated_agent_card">測試 handle_authenticated_agent_card</a></li><li class="l3"><a href="#on_message_send">測試 on_message_send</a></li><li class="l3"><a href="#on_get_task">測試 on_get_task</a></li><li class="l2"><a href="#_4">後續步驟</a></li><li class="l3"><a href="#_5">部署代理程式</a></li><li class="l3"><a href="#agent2agent">使用 Agent2Agent 代理程式</a></li><li class="l3"><a href="#_6">評估您的代理程式</a></li><li class="l3"><a href="#_7">排解代理程式建立問題</a></li><li class="l3"><a href="#_8">取得支援</a></li><li class="l3"><a href="#agent2agent_1">Agent2Agent 範例存放區</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

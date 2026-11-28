@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Pinecone | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/rag-engine/use-pinecone">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Rag Engine</a><span class="sep">›</span>使用 Pinecone</div>
+<article><h1>使用 Pinecone</h1>
+<p>Gemini Enterprise Agent Platform 上的 RAG Engine 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">VPC-SC 安全控制</a> 與 CMEK。不支援資料落地（data residency）與 AXT 安全控制。</p>
+<blockquote>
+<p>[!NOTE]
+如需查看在 Gemini Enterprise Agent Platform 上搭配 Pinecone 使用 RAG Engine 的範例，請在下列任一環境中執行「RAG Engine with Pinecone」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/rag-engine/rag_engine_pinecone.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Frag-engine%2Frag_engine_pinecone.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/rag-engine/rag_engine_pinecone.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/rag-engine/rag_engine_pinecone.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>本頁說明如何將您的 RAG 語料庫連接到您的 <a href="https://www.pinecone.io/">Pinecone</a> 資料庫。</p>
+<p>您也可以搭配這份筆記本 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/rag-engine/rag_engine_pinecone.ipynb">RAG Engine with Pinecone</a> 一起操作。</p>
+<p>您可以搭配 RAG Engine 使用您的 Pinecone 資料庫執行個體，進行索引與向量相似度搜尋。相似度搜尋是一種找出與您正在尋找的文字相似的文字片段的方法，這需要使用<a href="../../build/rag-engine/use-embedding-models.html">嵌入模型</a>。嵌入模型會為每個受比較的文字片段產生向量資料。相似度搜尋用於擷取語意上下文進行<a href="../../build/rag-engine/rag-overview.html">接地</a>，讓 LLM 能傳回最準確的內容。</p>
+<p>有了 RAG Engine，您可以繼續使用完全代管的向量資料庫執行個體，其佈建由您負責。RAG Engine 使用您的向量資料庫進行儲存、索引管理與搜尋。</p>
+<h2 id="rag-engine-pinecone">評估是否搭配 RAG Engine 使用 Pinecone</h2>
+<p>請檢視下列事項，評估使用 Pinecone 資料庫是否為您的 RAG 應用程式的最佳選擇：</p>
+<ul>
+<li>
+<p>您必須自行建立、設定並管理 Pinecone 資料庫執行個體的擴充。</p>
+</li>
+<li>
+<p>RAG Engine 使用您索引上的預設命名空間。請確保此命名空間不會被其他任何事物修改。</p>
+</li>
+<li>
+<p>您必須提供 Pinecone API 金鑰，讓 RAG Engine 能與 Pinecone 資料庫互動。RAG Engine 不會儲存及管理您的 Pinecone API 金鑰。您必須改為執行下列事項：</p>
+</li>
+<li>
+<p>將金鑰儲存在 Google Cloud Secret Manager 中。</p>
+</li>
+<li>授予您專案的服務帳戶存取密鑰的權限。</li>
+<li>將密鑰的資源名稱提供給 RAG Engine 存取。</li>
+<li>
+<p>當您與 RAG 語料庫互動時，RAG Engine 會使用您的服務帳戶存取您的密鑰資源。</p>
+</li>
+<li>
+<p>RAG 語料庫與 Pinecone 索引為一對一對應。此關聯是在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.ragCorpora/create"><code>ragCorpora.create</code> 方法</a>或 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.ragCorpora/patch"><code>ragCorpora.patch</code> 方法</a>中建立的。</p>
+</li>
+</ul>
+<h2 id="pinecone">建立 Pinecone 索引</h2>
+<p>如要建立 Pinecone 索引，您必須依照下列步驟操作：</p>
+<ol>
+<li>
+<p>請參閱 <a href="https://docs.pinecone.io/guides/get-started/quickstart">Pinecone 快速入門指南</a>，取得必須在索引上指定的索引設定，讓索引與 RAG 語料庫相容。</p>
+</li>
+<li>
+<p>您應確保 <a href="https://docs.pinecone.io/guides/indexes/understanding-indexes">Pinecone 索引</a>的位置與您使用 RAG Engine 的位置相同或相近，原因如下：</p>
+</li>
+</ol>
+<ul>
+<li>您希望維持較低的延遲。</li>
+<li>您希望符合適用法律所定的資料落地要求。
+3. 建立 Pinecone 索引時，請指定要搭配 RAG Engine 使用的嵌入維度。下表提供各模型的維度大小或維度大小所在位置：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>維度大小</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一方 Gecko</td>
+<td>768</td>
+</tr>
+<tr>
+<td>微調後的第一方 Gecko</td>
+<td>768</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>請參閱<a href="../../build/rag-engine/use-embedding-models.html#use-oss-embedding-models">使用 OSS 嵌入模型</a>。</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>從下列支援的距離指標中選擇一種：</li>
+</ol>
+<ul>
+<li><code>cosine</code></li>
+<li><code>dotproduct</code></li>
+<li><code>euclidean</code>
+5. 選用：建立以 Pod 為基礎的索引時，您必須在 <code>pod.metadata_config.indexed</code> 欄位上指定 <code>file_id</code>。如需更多資訊，請參閱<a href="https://docs.pinecone.io/guides/indexes/configure-pod-based-indexes#selective-metadata-indexing">選擇性中繼資料索引</a>。</li>
+</ul>
+<h2 id="pinecone-api">建立 Pinecone API 金鑰</h2>
+<p>RAG Engine 只能使用您的 API 金鑰進行驗證與授權，才能連接到您的 Pinecone 索引。您必須依照 <a href="https://docs.pinecone.io/guides/get-started/authentication">Pinecone 官方驗證指南</a>，在您的 Pinecone 專案中設定以 API 金鑰為基礎的驗證。</p>
+<h2 id="api-secret-manager">將 API 金鑰儲存在 Secret Manager 中</h2>
+<p>API 金鑰含有敏感個人識別資訊（SPII），須遵守法律要求。如果 SPII 資料外洩或遭濫用，個人可能面臨重大風險或傷害。為了在使用 RAG Engine 時將個人風險降至最低，請勿自行儲存及管理 API 金鑰，並避免分享未加密的 API 金鑰。</p>
+<p>為了保護 SPII，您必須執行下列事項：</p>
+<ol>
+<li>
+<p>將 API 金鑰儲存在 <a href="https://cloud.google.com/security/products/secret-manager">Secret Manager</a> 中。</p>
+</li>
+<li>
+<p>授予 RAG Engine 服務帳戶存取您密鑰的權限，並在密鑰資源層級管理存取控制。</p>
+</li>
+<li>
+<p>前往您<a href="https://console.cloud.google.com/iam-admin/iam?_ga=2.174137698.1529967577.1726609616-1380734187.1726608127">專案的權限頁面</a>。</p>
+</li>
+<li>
+<p>啟用「Include Google-provided role grants」選項。</p>
+</li>
+<li>
+<p>找到服務帳戶，其格式如下：</p>
+<p><code>service-{project number}@gcp-sa-vertex-rag.iam.gserviceaccount.com</code>
+   4. 編輯服務帳戶的主體。</p>
+</li>
+<li>
+<p>將 <code>Secret Manager Secret Accessor</code> 角色加入服務帳戶。</p>
+</li>
+<li>
+<p>在建立或更新 RAG 語料庫時，將密鑰資源名稱傳給 RAG Engine，並儲存該密鑰資源名稱。</p>
+</li>
+</ol>
+<p>向您的 Pinecone 索引發出 API 請求時，RAG Engine 會使用各服務帳戶，從您專案的 Secret Manager 中讀取與您密鑰資源對應的 API 金鑰。</p>
+<h2 id="rag-engine">佈建 RAG Engine 服務帳戶</h2>
+<p>當您在專案中建立第一個 RAG 語料庫時，RAG Engine 會建立一個專用服務帳戶。您可以從專案的 <a href="https://console.cloud.google.com/iam-admin/iam">Identity and Access Management 頁面</a>找到您的服務帳戶。</p>
+<p>服務帳戶採用下列固定格式：</p>
+<p><code>service-{project number}@gcp-sa-vertex-rag.iam.gserviceaccount.com</code></p>
+<p>例如：</p>
+<p><code>service-123456789@gcp-sa-vertex-rag.iam.gserviceaccount.com</code></p>
+<h2 id="rag">準備 RAG 語料庫</h2>
+<p>如要搭配 RAG Engine 使用 Pinecone 索引，您必須在建立 RAG 語料庫的階段將索引與語料庫建立關聯。關聯建立後，此繫結在 RAG 語料庫的整個生命週期內都是永久的。關聯可透過 <code>CreateRagCorpus</code> 或 <code>UpdateRagCorpus</code> API 完成。</p>
+<p>關聯要視為完成，您必須在 RAG 語料庫上設定三個關鍵欄位：</p>
+<ul>
+<li>
+<p><strong><code>rag_vector_db_config.pinecone</code></strong>：此欄位可協助您設定要與 RAG 語料庫建立關聯的向量資料庫選擇，且必須在 <code>CreateRagCorpus</code> API 呼叫時設定。如果未設定，系統會將預設的向量資料庫選擇 <code>RagManagedDb</code> 指派給您的 RAG 語料庫。</p>
+</li>
+<li>
+<p><strong><code>rag_vector_db_config.pinecone.index_name</code></strong>：這是用來建立搭配 RAG 語料庫使用的 Pinecone 索引的名稱。您可以在 <code>CreateRagCorpus</code> 呼叫時設定此名稱，也可以在呼叫 <code>UpdateRagCorpus</code> API 時指定。</p>
+</li>
+<li>
+<p><strong><code>rag_vector_db_config.api_auth.api_key_config.api_key_secret_version</code></strong>：這是儲存在 Secret Manager 中、含有您 Pinecone API 金鑰的密鑰完整資源名稱。您可以在 <code>CreateRagCorpus</code> 呼叫時設定此名稱，也可以在呼叫 <code>UpdateRagCorpus</code> API 時指定。在您指定此欄位之前，無法將資料匯入 RAG 語料庫。</p>
+</li>
+</ul>
+<p>此欄位應採用下列格式：</p>
+<p><code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code></p>
+<h2 id="rag_1">建立 RAG 語料庫</h2>
+<p>如果您能取得 Pinecone 索引名稱與<a href="../../build/rag-engine/use-pinecone.html#store-api-key-in-secret-manager">已設定權限</a>的密鑰資源名稱，就可以建立 RAG 語料庫，並將其與 Pinecone 索引建立關聯，如以下範例程式碼所示。</p>
+<p>如果是第一次建立 RAG 語料庫，您還不會備妥服務帳戶資訊。不過，這些欄位為選填，可以使用 <code>UpdateRagCorpus</code> API 與 RAG 語料庫建立關聯。</p>
+<p>如需瞭解如何在不提供服務帳戶資訊的情況下建立 RAG 語料庫，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-pinecone#create-corpus-without-name-or-key">在沒有索引名稱或 API 金鑰的情況下建立 RAG 語料庫</a>。</p>
+<h3 id="python">Python</h3>
+<p>在嘗試此範例之前，請先依照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Python 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。如需更多資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-python">
+import agentplatform
+from agentplatform import types
+
+# TODO(developer): Update and un-comment below lines
+# PROJECT_ID = &quot;your-project-id&quot;
+# pinecone_index_name = &quot;pinecone-index-name&quot;
+# display_name = &quot;test_corpus&quot;
+# description = &quot;Corpus Description&quot;
+
+# Initialize Agent Platform client once per session.
+# See https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview#supported-regions
+client = agentplatform.Client(project=PROJECT_ID, location=&quot;us-east5&quot;)
+
+# Configure embedding model (Optional)
+embedding_model_config = types.RagEmbeddingModelConfig(
+    vertex_prediction_endpoint=types.RagEmbeddingModelConfigVertexPredictionEndpoint(
+        endpoint=&quot;publishers/google/models/text-embedding-005&quot;
+    )
+)
+
+# Configure Vector DB
+vector_db = types.RagVectorDbConfig(
+    pinecone=types.RagVectorDbConfigPinecone(
+        index_name=pinecone_index_name,
+    ),
+    api_auth=types.ApiAuth(
+        api_key_config=types.ApiAuthApiKeyConfig(
+            api_key_secret_version=pinecone_api_key_secret_manager_version
+        )
+    ),
+    rag_embedding_model_config=embedding_model_config,
+)
+
+corpus = client.rag.create_corpus(
+    rag_corpus=types.RagCorpus(
+        display_name=display_name,
+        description=description,
+        rag_vector_db_config=vector_db,
+    )
+)
+print(corpus)
+# Example response:
+# RagCorpus(name='projects/1234567890/locations/us-central1/ragCorpora/1234567890',
+# display_name='test_corpus', description='Corpus Description', embedding_model_config=...
+# ...
+</code></pre>
+<h3 id="rest">REST</h3>
+<pre><code class="language-bash">   # Set your project ID under which you want to create the corpus
+   PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+
+   # Choose a display name for your corpus
+   CORPUS_DISPLAY_NAME=YOUR_CORPUS_DISPLAY_NAME
+
+   # Set your Pinecone index name
+   PINECONE_INDEX_NAME=YOUR_INDEX_NAME
+
+   # Set the full resource name of your secret. Follows the format
+   # projects/{PROJECT_NUMER}/secrets/{SECRET_ID}/versions/{VERSION_ID}
+   SECRET_RESOURCE_NAME=YOUR_SECRET_RESOURCE_NAME
+
+   # Call CreateRagCorpus API with all the Vector DB information.
+   # You can also add the embedding model choice or set other RAG corpus parameters on
+   # this call per your choice.
+   curl -X POST \
+   -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+   -H &quot;Content-Type: application/json&quot; \
+   https://us-central1-aiplatform.googleapis.com}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora -d '{
+         &quot;display_name&quot; : '\&quot;&quot;${CORPUS_DISPLAY_NAME}&quot;\&quot;',
+         &quot;rag_vector_db_config&quot; : {
+            &quot;pinecone&quot;: {&quot;index_name&quot;: '\&quot;&quot;${PINECONE_INDEX_NAME}&quot;\&quot;'},
+            &quot;api_auth&quot;: {&quot;api_key_config&quot;:
+                  {&quot;api_key_secret_version&quot;: '\&quot;&quot;${SECRET_RESOURCE_NAME}&quot;\&quot;'}
+            }
+         }
+      }'
+
+   # To poll the status of your RAG corpus creation, get the operation_id returned in
+   # response of your CreateRagCorpus call.
+   OPERATION_ID=&quot;YOUR_OPERATION_ID&quot;
+
+   # Poll Operation status until done = true in the response.
+   # The response to this call will contain the ID for your created RAG corpus
+   curl -X GET \
+   -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+   -H &quot;Content-Type: application/json&quot; \
+   https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/us-central1/operations/${OPERATION_ID}
+</code></pre>
+<p><br /></p>
+<h2 id="api-rag">在沒有索引名稱或 API 金鑰的情況下建立 RAG 語料庫</h2>
+<p>如果這是您的第一個 RAG 語料庫，且您無法取得服務帳戶詳細資料，或尚未完成 Pinecone 索引的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-pinecone#provision-service-account">佈建步驟</a>，您仍然可以建立 RAG 語料庫。您可以先將 RAG 語料庫與空的 Pinecone 設定建立關聯，稍後再補上詳細資料。</p>
+<p>必須考量下列事項：</p>
+<ul>
+<li>
+<p>未提供索引名稱與 API 金鑰密鑰名稱時，無法將檔案匯入 RAG 語料庫。</p>
+</li>
+<li>
+<p>如果您為 RAG 語料庫選擇 Pinecone 作為向量資料庫，之後無法改為其他資料庫。</p>
+</li>
+</ul>
+<p>以下程式碼範例示範如何在不提供 Pinecone 索引名稱或 API 密鑰名稱的情況下建立使用 Pinecone 的 RAG 語料庫。之後可使用 <code>UpdateRagCorpus</code> API 指定缺少的資訊。</p>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">import vertexai
+from vertexai.preview import rag
+
+# Set Project
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+vertexai.init(project=PROJECT_ID, location=&quot;us-central1&quot;)
+
+# Configure the Pinecone vector DB information
+vector_db = rag.Pinecone()
+
+# Name your corpus
+DISPLAY_NAME = &quot;YOUR_CORPUS_NAME&quot;
+
+rag_corpus = rag.create_corpus(display_name=DISPLAY_NAME, vector_db=vector_db)
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-bash"># Set your project ID under which you want to create the corpus
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+
+# Choose a display name for your corpus
+CORPUS_DISPLAY_NAME=YOUR_CORPUS_DISPLAY_NAME
+
+# Call CreateRagCorpus API with all the Vector DB information.
+# You can also add the embedding model choice or set other RAG corpus parameters on
+# this call per your choice.
+curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://us-central1-aiplatform.googleapis.com}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora -d '{
+      &quot;display_name&quot; : '\&quot;&quot;${CORPUS_DISPLAY_NAME}&quot;\&quot;',
+      &quot;rag_vector_db_config&quot; : {
+         &quot;pinecone&quot;: {}
+      }
+   }'
+
+# To poll the status of your RAG corpus creation, get the operation_id returned in
+# response of your CreateRagCorpus call.
+OPERATION_ID=&quot;YOUR_OPERATION_ID&quot;
+
+# Poll Operation status until done = true in the response.
+# The response to this call will contain the ID for your created RAG corpus
+curl -X GET \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/us-central1/operations/${OPERATION_ID}
+</code></pre>
+<h2 id="rag_2">更新 RAG 語料庫</h2>
+<p><code>UpdateRagCorpus</code> API 可讓您更新向量資料庫設定。如果先前尚未設定 Pinecone 索引名稱與 API 金鑰密鑰版本，您可以使用 Pinecone API 更新這些欄位。向量資料庫的選擇無法更新。提供 API 金鑰密鑰為選用事項。不過，如果您未指定 API 金鑰密鑰，您可以將資料匯入 RAG 語料庫。</p>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>可變性</th>
+<th>必填或選填</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_vector_db_config.vector_db</code></td>
+<td>做出選擇後不可變更。</td>
+<td>必填</td>
+</tr>
+<tr>
+<td><code>rag_vector_db_config.pinecone.index_name</code></td>
+<td>在 RAG 語料庫上設定該欄位後不可變更。</td>
+<td>必填</td>
+</tr>
+<tr>
+<td><code>rag_vector_db_config.api_auth.api_key_config.api_key_secret_version</code></td>
+<td>可變更。設定 API 金鑰後，無法移除該金鑰。</td>
+<td>選填</td>
+</tr>
+</tbody>
+</table>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">import vertexai
+from vertexai.preview import rag
+
+# Set Project
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+vertexai.init(project=PROJECT_ID, location=&quot;us-central1&quot;)
+
+# Configure the Pinecone vector DB information
+vector_db = rag.Pinecone(index_name=)
+
+# Name your corpus
+DISPLAY_NAME = &quot;YOUR_CORPUS_NAME&quot;
+
+rag_corpus = rag.create_corpus(display_name=DISPLAY_NAME, vector_db=vector_db)
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<pre><code class="language-bash"># Set your project ID for the corpus that you want to create.
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+
+# Set your Pinecone index name
+PINECONE_INDEX_NAME=YOUR_INDEX_NAME
+
+# Set the full resource name of your secret. Follows the format
+# projects/{PROJECT_NUMER}/secrets/{SECRET_ID}/versions/{VERSION_ID}
+SECRET_RESOURCE_NAME=YOUR_SECRET_RESOURCE_NAME
+
+# Call UpdateRagCorpus API with the Vector DB information.
+curl -X PATCH \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://us-central1-aiplatform.googleapis.com}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora -d '{
+      &quot;rag_vector_db_config&quot; : {
+         &quot;pinecone&quot;: {&quot;index_name&quot;: '\&quot;&quot;${PINECONE_INDEX_NAME}&quot;\&quot;'},
+         &quot;api_auth&quot;: {&quot;api_key_config&quot;:
+               {&quot;api_key_secret_version&quot;: '\&quot;&quot;${SECRET_RESOURCE_NAME}&quot;\&quot;'}
+         }
+      }
+   }'
+
+# To poll the status of your RAG corpus creation, get the operation_id returned in
+# response of your CreateRagCorpus call.
+OPERATION_ID=&quot;YOUR_OPERATION_ID&quot;
+
+# Poll Operation status until done = true in the response.
+# The response to this call will contain the ID for your created RAG corpus
+curl -X GET \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://us-central1-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/us-central1/operations/${OPERATION_ID}
+</code></pre>
+<h2 id="_1">後續步驟</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-vertexai-vector-search">搭配 RAG Engine 使用 Gemini Enterprise Agent Platform Vector Search</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-pinecone" target="_blank" rel="noopener">Use Pinecone</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#rag-engine-pinecone">評估是否搭配 RAG Engine 使用 Pinecone</a></li><li class="l2"><a href="#pinecone">建立 Pinecone 索引</a></li><li class="l2"><a href="#pinecone-api">建立 Pinecone API 金鑰</a></li><li class="l2"><a href="#api-secret-manager">將 API 金鑰儲存在 Secret Manager 中</a></li><li class="l2"><a href="#rag-engine">佈建 RAG Engine 服務帳戶</a></li><li class="l2"><a href="#rag">準備 RAG 語料庫</a></li><li class="l2"><a href="#rag_1">建立 RAG 語料庫</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#api-rag">在沒有索引名稱或 API 金鑰的情況下建立 RAG 語料庫</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#rag_2">更新 RAG 語料庫</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#_1">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

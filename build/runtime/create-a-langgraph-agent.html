@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立 LangGraph 代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/runtime/create-a-langgraph-agent">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Runtime</a><span class="sep">›</span>建立 LangGraph 代理程式</div>
+<article><h1>建立 LangGraph 代理程式</h1>
+<p>Agent Runtime 讓您使用框架專屬的 LangGraph 範本來開發與部署代理程式。透過使用 <code>Agent Platform SDK</code> 中的 <code>LanggraphAgent</code> 類別，您可以建立能執行複雜工作並與外部工具整合的代理程式。</p>
+<p><br /></p>
+<p>本文件說明如何開發 LangGraph 代理程式，包括定義
+模型、為其配備用於擷取匯率等動作的工具，
+以及自訂協調流程。</p>
+<p>如需管理已部署代理程式的詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt">管理已部署的代理程式</a>。</p>
+<h2 id="_1">開始之前</h2>
+<p>請依照<a href="../../build/runtime/setup.html">設定您的環境</a>中的步驟，
+確認您的環境已設定完成。</p>
+<h2 id="1">步驟 1. 定義並設定模型</h2>
+<p>指定您要使用的模型：</p>
+<pre><code class="language-python">model = &quot;gemini-3.5-flash&quot;
+</code></pre>
+<p>選用：設定模型的安全設定。如需進一步了解
+Gemini 中安全設定的可用選項，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/configure-safety-filters.md.txt">設定安全屬性</a>。
+以下範例說明如何設定安全設定：</p>
+<pre><code class="language-python">from langchain_google_vertexai import HarmBlockThreshold, HarmCategory
+
+safety_settings = {
+    HarmCategory.HARM_CATEGORY_UNSPECIFIED: HarmBlockThreshold.BLOCK_NONE,
+    HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+    HarmCategory.HARM_CATEGORY_HATE_SPEECH: HarmBlockThreshold.BLOCK_ONLY_HIGH,
+    HarmCategory.HARM_CATEGORY_HARASSMENT: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+    HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT: HarmBlockThreshold.BLOCK_NONE,
+}
+</code></pre>
+<p>選用：以下列方式指定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding.md.txt#set_model_parameters">模型參數</a>：</p>
+<pre><code class="language-python">model_kwargs = {
+    # temperature (float): The sampling temperature controls the degree of
+    # randomness in token selection.
+    &quot;temperature&quot;: 0.28,
+    # max_output_tokens (int): The token limit determines the maximum amount of
+    # text output from one prompt.
+    &quot;max_output_tokens&quot;: 1000,
+    # top_p (float): Tokens are selected from most probable to least until
+    # the sum of their probabilities equals the top-p value.
+    &quot;top_p&quot;: 0.95,
+    # top_k (int): The next token is selected from among the top-k most
+    # probable tokens. This is not supported by all model versions. See
+    # https://cloud.google.com/vertex-ai/generative-ai/docs/multimodal/image-understanding#valid_parameter_values
+    # for details.
+    &quot;top_k&quot;: None,
+    # safety_settings (Dict[HarmCategory, HarmBlockThreshold]): The safety
+    # settings to use for generating content.
+    # (you must create your safety settings using the previous step first).
+    &quot;safety_settings&quot;: safety_settings,
+}
+</code></pre>
+<p>使用模型設定建立一個 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a>：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,                # Required.
+    model_kwargs=model_kwargs,  # Optional.
+)
+</code></pre>
+<p>如果您是在互動式環境（例如終端機或 Colab
+筆記本）中執行，您可以執行一次查詢作為中途測試步驟：</p>
+<pre><code class="language-python">response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;What is the exchange rate from US dollars to SEK today?&quot;),
+]})
+
+print(response)
+</code></pre>
+<p>回應是一個 Python 字典，類似於以下範例：</p>
+<pre><code class="language-python">{
+  'messages': [{
+    'id': ['langchain', 'schema', 'messages', 'HumanMessage'],
+    'kwargs': {
+      'content': 'What is the exchange rate from US dollars to Swedish currency?',
+      'id': '5473dd25-d796-42ad-a690-45bc49a64bec',
+      'type': 'human',
+    },
+    'lc': 1,
+    'type': 'constructor',
+  }, {
+    'id': ['langchain', 'schema', 'messages', 'AIMessage'],
+    'kwargs': {
+      'content': &quot;&quot;&quot;
+        I do not have access to real-time information, including currency exchange rates.
+
+        To get the most up-to-date exchange rate from US dollars to Swedish currency (SEK),
+        I recommend checking a reliable online currency converter like: ...
+
+        These websites will provide you with the current exchange rate and allow you to
+        convert specific amounts.&quot;&quot;&quot;,
+      'id': 'run-c42f9940-8ba8-42f1-a625-3aa0780c9e87-0',
+      ...
+      'usage_metadata': {
+        'input_tokens': 12,
+        'output_tokens': 145,
+        'total_tokens': 157,
+      },
+    },
+    'lc': 1,
+    'type': 'constructor',
+  }],
+}
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>回應顯示代理程式無法提供匯率。當代理程式<a href="../../build/runtime/create-a-langgraph-agent.html#define-function">配備了匯率工具</a>後，它會執行<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt">函式呼叫</a>來使用該工具，並提供更好的回應。</p>
+</blockquote>
+<h3 id="_2">選用：進階自訂</h3>
+<p><a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 範本預設使用 <a href="https://python.langchain.com/v0.2/docs/integrations/chat/google_vertex_ai_palm/"><code>ChatVertexAI</code></a>，因為它能存取 Google Cloud 中所有可用的
+基礎模型。如需使用無法透過 <code>ChatVertexAI</code> 取得的模型，您可以指定 <code>model_builder=</code> 引數，
+並提供一個具備下列簽章的 Python 函式：</p>
+<pre><code class="language-python">from typing import Optional
+
+def model_builder(
+    *,
+    model_name: str,                      # Required. The name of the model
+    model_kwargs: Optional[dict] = None,  # Optional. The model keyword arguments.
+    **kwargs,                             # Optional. The remaining keyword arguments to be ignored.
+):
+</code></pre>
+<p>如需 LangChain 支援的聊天模型及其功能清單，請參閱
+<a href="https://python.langchain.com/v0.2/docs/integrations/chat/">Chat Models</a>。
+<code>model=</code> 與 <code>model_kwargs=</code> 的支援值集合因各聊天模型而異，因此您必須參閱其對應文件以了解詳細資訊。</p>
+<h3 id="chatvertexai">ChatVertexAI</h3>
+<p>預設安裝。</p>
+<p>當您省略 <code>model_builder</code>
+引數時，它會用於 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中，例如</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,                # Required.
+    model_kwargs=model_kwargs,  # Optional.
+)
+</code></pre>
+<h3 id="chatanthropic">ChatAnthropic</h3>
+<p>首先，依照其<a href="https://python.langchain.com/v0.2/docs/integrations/chat/anthropic/">文件</a>
+設定帳戶並安裝套件。</p>
+<p>接著，定義一個回傳 <code>ChatAnthropic</code> 的 <code>model_builder</code>：</p>
+<pre><code class="language-python">def model_builder(*, model_name: str, model_kwargs = None, **kwargs):
+    from langchain_anthropic import ChatAnthropic
+    return ChatAnthropic(model_name=model_name, **model_kwargs)
+</code></pre>
+<p>最後，在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中以下列程式碼使用它：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=&quot;claude-3-opus-20240229&quot;,                       # Required.
+    model_builder=model_builder,                          # Required.
+    model_kwargs={
+        &quot;api_key&quot;: &quot;ANTHROPIC_API_KEY&quot;,  # Required.
+        &quot;temperature&quot;: 0.28,                              # Optional.
+        &quot;max_tokens&quot;: 1000,                               # Optional.
+    },
+)
+</code></pre>
+<h3 id="chatopenai">ChatOpenAI</h3>
+<p>您可以將 <code>ChatOpenAI</code> 搭配 Gemini 的 <a href="https://docs.ag2.ai/latest/docs/user-guide/models/google-vertexai/#use-gemini-via-the-openai-library-in-ag2">ChatCompletions API</a> 使用。</p>
+<p>首先，依照其<a href="https://python.langchain.com/v0.2/docs/integrations/chat/openai/">文件</a>
+安裝套件。</p>
+<p>接著，定義一個回傳 <code>ChatOpenAI</code> 的 <code>model_builder</code>：</p>
+<pre><code class="language-python">def model_builder(
+    *,
+    model_name: str,
+    model_kwargs = None,
+    project: str,   # Specified via vertexai.init
+    location: str,  # Specified via vertexai.init
+    **kwargs,
+):
+    import google.auth
+    from langchain_openai import ChatOpenAI
+
+    # Note: the credential lives for 1 hour by default.
+    # After expiration, it must be refreshed.
+    creds, _ = google.auth.default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
+    auth_req = google.auth.transport.requests.Request()
+    creds.refresh(auth_req)
+
+    if model_kwargs is None:
+        model_kwargs = {}
+
+    endpoint = f&quot;https://{location}-aiplatform.googleapis.com&quot;
+    base_url = f'{endpoint}/v1beta1/projects/{project}/locations/{location}/endpoints/openapi'
+
+    return ChatOpenAI(
+        model=model_name,
+        base_url=base_url,
+        api_key=creds.token,
+        **model_kwargs,
+    )
+</code></pre>
+<p>最後，在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中以下列程式碼使用它：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=&quot;google/gemini-3.5-flash&quot;,  # Or &quot;meta/llama3-405b-instruct-maas&quot;
+    model_builder=model_builder,        # Required.
+    model_kwargs={
+        &quot;temperature&quot;: 0,               # Optional.
+        &quot;max_retries&quot;: 2,               # Optional.
+    },
+)
+</code></pre>
+<h2 id="2">步驟 2. 定義並使用工具</h2>
+<p>定義模型後，下一步是定義模型用於推理的工具。工具可以是
+<a href="https://python.langchain.com/docs/concepts/tools/">LangChain 工具</a> 或 Python
+函式。您也可以
+<a href="https://python.langchain.com/docs/how_to/custom_tools/">將已定義的 Python 函式轉換為 LangChain Tool</a>。</p>
+<p>定義函式時，務必加入完整且清楚描述函式參數、函式功能，以及函式回傳內容的註解。模型會使用這些資訊來判斷該使用哪個函式。您也必須在本機測試函式，確認它能正常運作。</p>
+<p>使用下列程式碼定義一個回傳匯率的函式：</p>
+<pre><code class="language-python">def get_exchange_rate(
+    currency_from: str = &quot;USD&quot;,
+    currency_to: str = &quot;EUR&quot;,
+    currency_date: str = &quot;latest&quot;,
+):
+    &quot;&quot;&quot;Retrieves the exchange rate between two currencies on a specified date.
+
+    Uses the Frankfurter API (https://api.frankfurter.app/) to obtain
+    exchange rate data.
+
+    Args:
+        currency_from: The base currency (3-letter currency code).
+            Defaults to &quot;USD&quot; (US Dollar).
+        currency_to: The target currency (3-letter currency code).
+            Defaults to &quot;EUR&quot; (Euro).
+        currency_date: The date for which to retrieve the exchange rate.
+            Defaults to &quot;latest&quot; for the most recent exchange rate data.
+            Can be specified in YYYY-MM-DD format for historical rates.
+
+    Returns:
+        dict: A dictionary containing the exchange rate information.
+            Example: {&quot;amount&quot;: 1.0, &quot;base&quot;: &quot;USD&quot;, &quot;date&quot;: &quot;2023-11-24&quot;,
+                &quot;rates&quot;: {&quot;EUR&quot;: 0.95534}}
+    &quot;&quot;&quot;
+    import requests
+    response = requests.get(
+        f&quot;https://api.frankfurter.app/{currency_date}&quot;,
+        params={&quot;from&quot;: currency_from, &quot;to&quot;: currency_to},
+    )
+    return response.json()
+</code></pre>
+<p>如需在代理程式中使用函式前先測試它，請執行下列指令：</p>
+<pre><code class="language-python">get_exchange_rate(currency_from=&quot;USD&quot;, currency_to=&quot;SEK&quot;)
+</code></pre>
+<p>回應應類似以下內容：</p>
+<pre><code class="language-python">{'amount': 1.0, 'base': 'USD', 'date': '2024-02-22', 'rates': {'SEK': 10.3043}}
+</code></pre>
+<p>如需在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中使用該工具，您要將它加入
+<code>tools=</code> 引數底下的工具清單中：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,                # Required.
+    tools=[get_exchange_rate],  # Optional.
+    model_kwargs=model_kwargs,  # Optional.
+)
+</code></pre>
+<p>您可以對代理程式執行測試查詢，在本機測試它。執行下列指令，使用美元與瑞典克朗在本機測試代理程式：</p>
+<pre><code class="language-python">response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;What is the exchange rate from US dollars to Swedish currency?&quot;),
+]})
+</code></pre>
+<p>回應是一個字典，類似於以下內容：</p>
+<pre><code class="language-python">{&quot;input&quot;: &quot;What is the exchange rate from US dollars to Swedish currency?&quot;,
+ &quot;output&quot;: &quot;For 1 US dollar you will get 10.7345 Swedish Krona.&quot;}
+</code></pre>
+<h3 id="_3">選用：多個工具</h3>
+<p><a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 的工具可以用其他方式定義與實例化。</p>
+<h3 id="grounding-tool">接地工具（Grounding Tool）</h3>
+<p>首先，匯入 <code>generate_models</code> 套件並建立工具</p>
+<pre><code class="language-python">from vertexai.generative_models import grounding, Tool
+
+grounded_search_tool = Tool.from_google_search_retrieval(
+    grounding.GoogleSearchRetrieval()
+)
+</code></pre>
+<p>接著，在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中使用該工具：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    tools=[grounded_search_tool],
+)
+response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;When is the next total solar eclipse in US?&quot;),
+]})
+print(response)
+</code></pre>
+<p>回應是一個字典，類似於以下內容：</p>
+<pre><code class="language-python">{&quot;input&quot;: &quot;When is the next total solar eclipse in US?&quot;,
+ &quot;output&quot;: &quot;&quot;&quot;The next total solar eclipse in the U.S. will be on August 23, 2044.
+ This eclipse will be visible from three states: Montana, North Dakota, and
+ South Dakota. The path of totality will begin in Greenland, travel through
+ Canada, and end around sunset in the United States.&quot;&quot;&quot;}
+</code></pre>
+<p>如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview.md.txt">接地</a>。</p>
+<h3 id="langchain-tool">LangChain Tool</h3>
+<p>首先，安裝定義該工具的套件。</p>
+<pre><code class="language-bash">pip install langchain-google-community
+</code></pre>
+<p>接著，匯入套件並建立工具。</p>
+<pre><code class="language-python">from langchain_google_community import VertexAISearchRetriever
+from langchain.tools.retriever import create_retriever_tool
+
+retriever = VertexAISearchRetriever(
+    project_id=&quot;PROJECT_ID&quot;,
+    data_store_id=&quot;DATA_STORE_ID&quot;,
+    location_id=&quot;DATA_STORE_LOCATION_ID&quot;,
+    engine_data_type=1,
+    max_documents=10,
+)
+movie_search_tool = create_retriever_tool(
+    retriever=retriever,
+    name=&quot;search_movies&quot;,
+    description=&quot;Searches information about movies.&quot;,
+)
+</code></pre>
+<p>最後，在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中使用該工具：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    tools=[movie_search_tool],
+)
+response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;List some sci-fi movies from the 1990s&quot;),
+]})
+
+print(response)
+</code></pre>
+<p>它應回傳類似以下的回應</p>
+<pre><code class="language-python">{&quot;input&quot;: &quot;List some sci-fi movies from the 1990s&quot;,
+ &quot;output&quot;: &quot;&quot;&quot;Here are some sci-fi movies from the 1990s:
+    * The Matrix (1999): A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.
+    * Star Wars: Episode I - The Phantom Menace (1999): Two Jedi Knights escape a hostile blockade to find a queen and her protector, and come across a young boy [...]
+    * Men in Black (1997): A police officer joins a secret organization that monitors extraterrestrial interactions on Earth.
+    [...]
+ &quot;&quot;&quot;}
+</code></pre>
+<p>如需查看完整範例，請參閱<a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/agent-engine/tutorial_vertex_ai_search_rag_agent.ipynb">筆記本</a>。</p>
+<p>如需 LangChain 中可用工具的更多範例，請參閱 <a href="https://python.langchain.com/v0.2/docs/integrations/platforms/google/#tools">Google Tools</a>。</p>
+<h3 id="agent-platform-extension">Agent Platform Extension</h3>
+<p>首先，匯入 extensions 套件並建立工具</p>
+<pre><code class="language-python">from typing import Optional
+
+def generate_and_execute_code(
+    query: str,
+    files: Optional[list[str]] = None,
+    file_gcs_uris: Optional[list[str]] = None,
+) -&gt; str:
+    &quot;&quot;&quot;Get the results of a natural language query by generating and executing
+    a code snippet.
+
+    Example queries: &quot;Find the max in [1, 2, 5]&quot; or &quot;Plot average sales by
+    year (from data.csv)&quot;. Only one of `file_gcs_uris` and `files` field
+    should be provided.
+
+    Args:
+        query:
+            The natural language query to generate and execute.
+        file_gcs_uris:
+            Optional. URIs of input files to use when executing the code
+            snippet. For example, [&quot;gs://input-bucket/data.csv&quot;].
+        files:
+            Optional. Input files to use when executing the generated code.
+            If specified, the file contents are expected be base64-encoded.
+            For example: [{&quot;name&quot;: &quot;data.csv&quot;, &quot;contents&quot;: &quot;aXRlbTEsaXRlbTI=&quot;}].
+    Returns:
+        The results of the query.
+    &quot;&quot;&quot;
+    operation_params = {&quot;query&quot;: query}
+    if files:
+        operation_params[&quot;files&quot;] = files
+    if file_gcs_uris:
+        operation_params[&quot;file_gcs_uris&quot;] = file_gcs_uris
+
+    from vertexai.preview import extensions
+
+    # If you have an existing extension instance, you can get it here
+    # i.e. code_interpreter = extensions.Extension(resource_name).
+    code_interpreter = extensions.Extension.from_hub(&quot;code_interpreter&quot;)
+    return extensions.Extension.from_hub(&quot;code_interpreter&quot;).execute(
+        operation_id=&quot;generate_and_execute&quot;,
+        operation_params=operation_params,
+    )
+</code></pre>
+<p>接著，在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中使用該工具：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    tools=[generate_and_execute_code],
+)
+response = agent.query(input={&quot;messages&quot;: [(&quot;user&quot;, &quot;&quot;&quot;
+    Using the data below, construct a bar chart that includes only the height values with different colors for the bars:
+
+    tree_heights_prices = {
+      \&quot;Pine\&quot;: {\&quot;height\&quot;: 100, \&quot;price\&quot;: 100},
+      \&quot;Oak\&quot;: {\&quot;height\&quot;: 65, \&quot;price\&quot;: 135},
+      \&quot;Birch\&quot;: {\&quot;height\&quot;: 45, \&quot;price\&quot;: 80},
+      \&quot;Redwood\&quot;: {\&quot;height\&quot;: 200, \&quot;price\&quot;: 200},
+      \&quot;Fir\&quot;: {\&quot;height\&quot;: 180, \&quot;price\&quot;: 162},
+    }
+&quot;&quot;&quot;)]})
+
+print(response)
+</code></pre>
+<p>它應回傳類似以下的內容</p>
+<pre><code class="language-python">{&quot;input&quot;: &quot;&quot;&quot;Using the data below, construct a bar chart that includes only the height values with different colors for the bars:
+
+ tree_heights_prices = {
+    \&quot;Pine\&quot;: {\&quot;height\&quot;: 100, \&quot;price\&quot;: 100},
+    \&quot;Oak\&quot;: {\&quot;height\&quot;: 65, \&quot;price\&quot;: 135},
+    \&quot;Birch\&quot;: {\&quot;height\&quot;: 45, \&quot;price\&quot;: 80},
+    \&quot;Redwood\&quot;: {\&quot;height\&quot;: 200, \&quot;price\&quot;: 200},
+    \&quot;Fir\&quot;: {\&quot;height\&quot;: 180, \&quot;price\&quot;: 162},
+ }
+ &quot;&quot;&quot;,
+ &quot;output&quot;: &quot;&quot;&quot;Here's the generated bar chart:
+ ```python
+ import matplotlib.pyplot as plt
+
+ tree_heights_prices = {
+    &quot;Pine&quot;: {&quot;height&quot;: 100, &quot;price&quot;: 100},
+    &quot;Oak&quot;: {&quot;height&quot;: 65, &quot;price&quot;: 135},
+    &quot;Birch&quot;: {&quot;height&quot;: 45, &quot;price&quot;: 80},
+    &quot;Redwood&quot;: {&quot;height&quot;: 200, &quot;price&quot;: 200},
+    &quot;Fir&quot;: {&quot;height&quot;: 180, &quot;price&quot;: 162},
+ }
+
+ heights = [tree[&quot;height&quot;] for tree in tree_heights_prices.values()]
+ names = list(tree_heights_prices.keys())
+
+ plt.bar(names, heights, color=['red', 'green', 'blue', 'purple', 'orange'])
+ plt.xlabel('Tree Species')
+ plt.ylabel('Height')
+ plt.title('Tree Heights')
+ plt.show()
+ ```
+ &quot;&quot;&quot;}
+</code></pre>
+<p>為了讓您已部署的代理程式能存取 Code Interpreter 擴充功能，您必須
+將 Agent Platform User 角色（<code>roles/aiplatform.user</code>）加入 AI
+Platform Reasoning Engine Service Agent 服務帳戶。如需
+詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#roles">管理
+存取權</a>。</p>
+<p>您可以在
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 中使用您建立的所有（或部分）工具：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    tools=[
+        get_exchange_rate,         # Optional (Python function)
+        grounded_search_tool,      # Optional (Grounding Tool)
+        movie_search_tool,         # Optional (Langchain Tool)
+        generate_and_execute_code, # Optional (Vertex Extension)
+    ],
+)
+
+response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;List some sci-fi movies from the 1990s&quot;),
+]})
+
+print(response)
+</code></pre>
+<h3 id="_4">選用：工具設定</h3>
+<p>使用 Gemini 時，您可以對工具的使用方式加上限制。例如，
+您可以強制模型只能產生函式呼叫（「強制函式呼叫」），而不是允許它產生自然語言回應。</p>
+<pre><code class="language-python">from vertexai import agent_engines
+from vertexai.preview.generative_models import ToolConfig
+
+agent = agent_engines.LanggraphAgent(
+    model=&quot;gemini-3.5-flash&quot;,
+    tools=[search_arxiv, get_exchange_rate],
+    model_tool_kwargs={
+        &quot;tool_config&quot;: {  # Specify the tool configuration here.
+            &quot;function_calling_config&quot;: {
+                &quot;mode&quot;: ToolConfig.FunctionCallingConfig.Mode.ANY,
+                &quot;allowed_function_names&quot;: [&quot;search_arxiv&quot;, &quot;get_exchange_rate&quot;],
+            },
+        },
+    },
+)
+
+response = agent.query(input={&quot;messages&quot;: [
+    (&quot;user&quot;, &quot;Explain the Schrodinger equation in a few sentences&quot;),
+]})
+
+print(response)
+</code></pre>
+<p>如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt#tool-config">工具設定</a>。</p>
+<h2 id="3-checkpoints">步驟 3. 儲存檢查點（checkpoints）</h2>
+<p>如需追蹤聊天訊息並將其附加至資料庫，請定義一個
+<code>checkpointer_builder</code> 函式，並在建立代理程式時傳入。</p>
+<h3 id="_5">設定資料庫</h3>
+<p>首先，安裝並使用相關套件，設定您選擇的資料庫（例如 AlloyDB for PostgreSQL，或 Cloud SQL for PostgreSQL）：</p>
+<ul>
+<li><a href="https://github.com/googleapis/langchain-google-alloydb-pg-python/blob/main/docs/langgraph_checkpoint.ipynb">AlloyDB for PostgreSQL</a></li>
+<li><a href="https://github.com/googleapis/langchain-google-cloud-sql-pg-python/blob/main/docs/langgraph_checkpoint.ipynb">Cloud SQL for PostgreSQL</a></li>
+</ul>
+<p>接著，依下列方式定義 <code>checkpointer_builder</code> 函式：</p>
+<h3 id="cloud-sql-for-postgresql">Cloud SQL for PostgreSQL</h3>
+<pre><code class="language-python">checkpointer_kwargs = {
+    &quot;project_id&quot;: &quot;PROJECT_ID&quot;,
+    &quot;region&quot;: &quot;REGION&quot;,
+    &quot;instance&quot;: &quot;INSTANCE&quot;,
+    &quot;database&quot;: &quot;DATABASE&quot;,
+}
+
+def checkpointer_builder(**kwargs):
+    from langchain_google_cloud_sql_pg import (
+        PostgresEngine,
+        PostgresSaver,
+    )
+    engine = PostgresEngine.from_instance(**kwargs)
+    engine.init_checkpoint_table()
+
+    return PostgresSaver.create_sync(engine)
+</code></pre>
+<h3 id="alloydb-for-postgresql">AlloyDB for PostgreSQL</h3>
+<pre><code class="language-python">checkpointer_kwargs = {
+    &quot;project_id&quot;: &quot;PROJECT_ID&quot;,
+    &quot;region&quot;: &quot;REGION&quot;,
+    &quot;instance&quot;: &quot;INSTANCE&quot;,
+    &quot;database&quot;: &quot;DATABASE&quot;,
+    &quot;cluster&quot;: &quot;CLUSTER&quot;,
+}
+
+def checkpointer_builder(**kwargs):
+    from langchain_google_alloydb_pg import (
+        AlloyDBEngine,
+        AlloyDBSaver,
+    )
+    from google.cloud.alloydb.connector import IPTypes
+
+    engine = AlloyDBEngine.from_instance(
+        ip_type=IPTypes.PUBLIC,
+        **kwargs,
+    )
+    engine.init_checkpoint_table()
+
+    return AlloyDBSaver.create_sync(engine)
+</code></pre>
+<p>最後，建立代理程式並將其以 <code>checkpointer_builder</code> 傳入：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    checkpointer_kwargs=checkpointer_kwargs,    # &lt;- new
+    checkpointer_builder=checkpointer_builder,  # &lt;- new
+)
+</code></pre>
+<p>查詢代理程式時，請務必指定 <code>thread_id</code>，讓代理程式能「記住」過去的問題與答案：</p>
+<pre><code class="language-python">response = agent.query(
+    input={&quot;messages&quot;: [
+        (&quot;user&quot;, &quot;What is the exchange rate from US dollars to Swedish currency?&quot;)
+    ]},
+    config={&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;THREAD_ID&quot;}},
+)
+
+print(response)
+</code></pre>
+<p>您可以確認後續查詢會保留該工作階段的記憶：</p>
+<pre><code class="language-python">response = agent.query(
+    input={&quot;messages&quot;: [(&quot;user&quot;, &quot;How much is 100 USD?&quot;)]},
+    config={&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;THREAD_ID&quot;}},
+)
+
+print(response)
+</code></pre>
+<h2 id="4">步驟 4. 自訂提示詞範本</h2>
+<p>提示詞範本有助於將使用者輸入轉換為給模型的指示，
+並用於引導模型的回應，協助它理解上下文並產生相關且連貫的語言輸出。如需詳細資訊，請參閱
+<a href="https://python.langchain.com/v0.2/docs/concepts/#chatprompttemplates">ChatPromptTemplates</a>。</p>
+<p>預設提示詞範本依序組織為下列區段。</p>
+<table>
+<thead>
+<tr>
+<th>區段</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>選用：系統指示</td>
+<td>適用於所有查詢的代理程式指示。</td>
+</tr>
+<tr>
+<td>選用：聊天記錄</td>
+<td>對應過去工作階段聊天記錄的訊息。</td>
+</tr>
+<tr>
+<td>使用者輸入</td>
+<td>來自使用者、待代理程式回應的查詢。</td>
+</tr>
+<tr>
+<td>Agent Scratchpad</td>
+<td>代理程式在使用工具並進行推理以形成給使用者的回應時所建立的訊息（例如透過函式呼叫）。</td>
+</tr>
+</tbody>
+</table>
+<p>如果您建立代理程式時未指定自己的提示詞範本，系統會產生預設提示詞範本，其完整內容如下：</p>
+<pre><code class="language-python">from langchain_core.prompts import ChatPromptTemplate
+from langchain.agents.format_scratchpad.tools import format_to_tool_messages
+
+prompt_template = {
+    &quot;user_input&quot;: lambda x: x[&quot;input&quot;],
+    &quot;history&quot;: lambda x: x[&quot;history&quot;],
+    &quot;agent_scratchpad&quot;: lambda x: format_to_tool_messages(x[&quot;intermediate_steps&quot;]),
+} | ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;{system_instruction}&quot;),
+    (&quot;placeholder&quot;, &quot;{history}&quot;),
+    (&quot;user&quot;, &quot;{user_input}&quot;),
+    (&quot;placeholder&quot;, &quot;{agent_scratchpad}&quot;),
+])
+</code></pre>
+<p>在下列範例中，當您實例化代理程式時，您是隱含地使用完整的提示詞範本：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+system_instruction = &quot;I help look up the rate between currencies&quot;
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    system_instruction=system_instruction,
+    checkpointer_kwargs=checkpointer_kwargs,
+    checkpointer_builder=checkpointer_builder,
+    tools=[get_exchange_rate],
+)
+</code></pre>
+<p>您可以用自己的提示詞範本覆寫預設提示詞範本，並在建構代理程式時使用它，例如：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+custom_prompt_template = {
+    &quot;user_input&quot;: lambda x: x[&quot;input&quot;],
+    &quot;history&quot;: lambda x: x[&quot;history&quot;],
+    &quot;agent_scratchpad&quot;: lambda x: format_to_tool_messages(x[&quot;intermediate_steps&quot;]),
+} | ChatPromptTemplate.from_messages([
+    (&quot;placeholder&quot;, &quot;{history}&quot;),
+    (&quot;user&quot;, &quot;{user_input}&quot;),
+    (&quot;placeholder&quot;, &quot;{agent_scratchpad}&quot;),
+])
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    prompt=custom_prompt_template,
+    checkpointer_kwargs=checkpointer_kwargs,
+    checkpointer_builder=checkpointer_builder,
+    tools=[get_exchange_rate],
+)
+
+response = agent.query(
+    input={&quot;messages&quot;: [
+        (&quot;user&quot;, &quot;What is the exchange rate from US dollars to Swedish currency?&quot;),
+    ]},
+    config={&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;THREAD_ID&quot;}},
+)
+
+print(response)
+</code></pre>
+<h2 id="5-orchestration">步驟 5. 自訂協調（orchestration）</h2>
+<p>所有 LangChain 元件都實作了 <a href="https://python.langchain.com/v0.2/docs/concepts/#runnable-interface">Runnable 介面</a>，
+為協調提供輸入與輸出結構定義。<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 類別
+需要建構一個 runnable，才能回應查詢。依預設，
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 會使用 langgraph 預先建構的 react
+agent 實作來建構這樣的 runnable。</p>
+<p>如果您打算（i）實作一個執行確定性步驟集合的代理程式（而非進行開放式推理），或（ii）以類似 ReAct 的方式提示代理程式，為其執行的每個步驟註解其背後的思考，您可能會想自訂協調邏輯。為此，您必須在建立 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 時，指定 <code>runnable_builder=</code> 引數並提供一個具備下列簽章的 Python 函式，以覆寫預設的 runnable：</p>
+<pre><code class="language-python">from typing import Optional
+from langchain_core.language_models import BaseLanguageModel
+
+def runnable_builder(
+    model: BaseLanguageModel,
+    *,
+    system_instruction: Optional[str] = None,
+    prompt: Optional[&quot;RunnableSerializable&quot;] = None,
+    tools: Optional[Sequence[&quot;_ToolLike&quot;]] = None,
+    checkpointer: Optional[Any] = None,
+    runnable_kwargs: Optional[Mapping[str, Any]] = None,
+    **kwargs,
+):
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>model</code> 對應從 <code>model_builder</code> 回傳的聊天模型（請參閱<a href="../../build/runtime/create-a-langgraph-agent.html#custom-model">定義並設定模型</a>）、</li>
+<li><code>tools</code> 對應要使用的工具與設定（請參閱<a href="../../build/runtime/create-a-langgraph-agent.html#define-function">定義並使用工具</a>）、</li>
+<li><code>checkpointer</code> 對應儲存檢查點的資料庫（請參閱<a href="../../build/runtime/create-a-langgraph-agent.html#store-checkpoints">儲存檢查點</a>）、</li>
+<li><code>system_instruction</code> 與 <code>prompt</code> 對應提示詞設定（請參閱<a href="../../build/runtime/create-a-langgraph-agent.html#prompt-template">自訂提示詞範本</a>）、</li>
+<li><code>runnable_kwargs</code> 是您可用於自訂待建構 runnable 的關鍵字引數。</li>
+</ul>
+<p>這提供了自訂協調邏輯的不同選項。</p>
+<h3 id="chatmodel">ChatModel</h3>
+<p>在最簡單的情況下，如需建立一個沒有協調邏輯的代理程式，您可以
+覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 的 <code>runnable_builder</code>，使其直接回傳 <code>model</code>。</p>
+<pre><code class="language-python">from vertexai import agent_engines
+from langchain_core.language_models import BaseLanguageModel
+
+def llm_builder(model: BaseLanguageModel, **kwargs):
+    return model
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    runnable_builder=llm_builder,
+)
+</code></pre>
+<h3 id="react">ReAct</h3>
+<p>如需以您自己的 ReAct 代理程式（依據您自己的 <code>prompt</code>，請參閱<a href="../../build/runtime/create-a-langgraph-agent.html#prompt-template">自訂提示詞範本</a>）覆寫預設的<a href="https://python.langchain.com/v0.1/docs/modules/model_io/chat/function_calling/">工具呼叫行為</a>，
+您需要覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 的 <code>runnable_builder</code>。</p>
+<pre><code class="language-python">from typing import Sequence
+from langchain_core.language_models import BaseLanguageModel
+from langchain_core.prompts import BasePromptTemplate
+from langchain_core.tools import BaseTool
+from langchain import hub
+
+from vertexai import agent_engines
+
+def react_builder(
+    model: BaseLanguageModel,
+    *,
+    tools: Sequence[BaseTool],
+    prompt: BasePromptTemplate,
+    agent_executor_kwargs = None,
+    **kwargs,
+):
+    from langchain.agents.react.agent import create_react_agent
+    from langchain.agents import AgentExecutor
+
+    agent = create_react_agent(model, tools, prompt)
+    return AgentExecutor(agent=agent, tools=tools, **agent_executor_kwargs)
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    tools=[get_exchange_rate],
+    prompt=hub.pull(&quot;hwchase17/react&quot;),
+    agent_executor_kwargs={&quot;verbose&quot;: True}, # Optional. For illustration.
+    runnable_builder=react_builder,
+)
+</code></pre>
+<h3 id="lcel">LCEL 語法</h3>
+<p>如需使用 LangChain Expression Language（LCEL）建構下列圖形，</p>
+<pre><code>   Input
+   /   \
+ Pros  Cons
+   \   /
+  Summary
+</code></pre>
+<p>您需要覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 的 <code>runnable_builder</code>：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+def lcel_builder(*, model, **kwargs):
+    from operator import itemgetter
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_core.runnables import RunnablePassthrough
+    from langchain_core.output_parsers import StrOutputParser
+
+    output_parser = StrOutputParser()
+
+    planner = ChatPromptTemplate.from_template(
+        &quot;Generate an argument about: {input}&quot;
+    ) | model | output_parser | {&quot;argument&quot;: RunnablePassthrough()}
+
+    pros = ChatPromptTemplate.from_template(
+        &quot;List the positive aspects of {argument}&quot;
+    ) | model | output_parser
+
+    cons = ChatPromptTemplate.from_template(
+        &quot;List the negative aspects of {argument}&quot;
+    ) | model | output_parser
+
+    final_responder = ChatPromptTemplate.from_template(
+        &quot;Argument:{argument}\nPros:\n{pros}\n\nCons:\n{cons}\n&quot;
+        &quot;Generate a final response given the critique&quot;,
+    ) | model | output_parser
+
+    return planner | {
+        &quot;pros&quot;: pros,
+        &quot;cons&quot;: cons,
+        &quot;argument&quot;: itemgetter(&quot;argument&quot;),
+    } | final_responder
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    runnable_builder=lcel_builder,
+)
+</code></pre>
+<h3 id="langgraph">LangGraph</h3>
+<p>如需使用 <a href="https://langchain-ai.github.io/langgraph/">LangGraph</a> 建構下列圖形，</p>
+<pre><code>   Input
+   /   \
+ Pros  Cons
+   \   /
+  Summary
+</code></pre>
+<p>您需要覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.agent_engines.LanggraphAgent.md.txt"><code>LanggraphAgent</code></a> 的 <code>runnable_builder</code>：</p>
+<pre><code class="language-python">from vertexai import agent_engines
+
+def langgraph_builder(*, model, **kwargs):
+    from langchain_core.prompts import ChatPromptTemplate
+    from langchain_core.output_parsers import StrOutputParser
+    from langgraph.graph import END, MessageGraph
+
+    output_parser = StrOutputParser()
+
+    planner = ChatPromptTemplate.from_template(
+        &quot;Generate an argument about: {input}&quot;
+    ) | model | output_parser
+
+    pros = ChatPromptTemplate.from_template(
+        &quot;List the positive aspects of {input}&quot;
+    ) | model | output_parser
+
+    cons = ChatPromptTemplate.from_template(
+        &quot;List the negative aspects of {input}&quot;
+    ) | model | output_parser
+
+    summary = ChatPromptTemplate.from_template(
+        &quot;Input:{input}\nGenerate a final response given the critique&quot;,
+    ) | model | output_parser
+
+    builder = MessageGraph()
+    builder.add_node(&quot;planner&quot;, planner)
+    builder.add_node(&quot;pros&quot;, pros)
+    builder.add_node(&quot;cons&quot;, cons)
+    builder.add_node(&quot;summary&quot;, summary)
+
+    builder.add_edge(&quot;planner&quot;, &quot;pros&quot;)
+    builder.add_edge(&quot;planner&quot;, &quot;cons&quot;)
+    builder.add_edge(&quot;pros&quot;, &quot;summary&quot;)
+    builder.add_edge(&quot;cons&quot;, &quot;summary&quot;)
+    builder.add_edge(&quot;summary&quot;, END)
+    builder.set_entry_point(&quot;planner&quot;)
+    return builder.compile()
+
+agent = agent_engines.LanggraphAgent(
+    model=model,
+    runnable_builder=langgraph_builder,
+)
+
+# Example query
+response = agent.query(input={&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;scrum methodology&quot;})
+
+print(response)
+</code></pre>
+<h2 id="_6">後續步驟</h2>
+<p>指南</p>
+<h3 id="_7"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt">部署代理程式</a></h3>
+<p>了解依據您的開發需求，在 Agent Platform Runtime 上部署代理程式的五種方式。</p>
+<p>指南</p>
+<h3 id="langgraph_1"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-langgraph-agent.md.txt">使用 LangGraph 代理程式</a></h3>
+<p>搭配 Agent Platform Runtime 使用 LangGraph 代理程式。</p>
+<p>指南</p>
+<h3 id="_8"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents.md.txt">評估您的代理程式</a></h3>
+<p>建立並部署一個基本代理程式，並使用 Gen AI 評估服務來評估該代理程式</p>
+<p>疑難排解</p>
+<h3 id="_9"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-creation.md.txt">疑難排解代理程式建立問題</a></h3>
+<p>了解如何解決建立自訂代理程式時的常見錯誤。</p>
+<p>資源</p>
+<h3 id="_10"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support.md.txt">取得支援</a></h3>
+<p>尋找 Google Agent Platform 的資源與支援。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-langgraph-agent" target="_blank" rel="noopener">Create a LangGraph Agent</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#1">步驟 1. 定義並設定模型</a></li><li class="l3"><a href="#_2">選用：進階自訂</a></li><li class="l3"><a href="#chatvertexai">ChatVertexAI</a></li><li class="l3"><a href="#chatanthropic">ChatAnthropic</a></li><li class="l3"><a href="#chatopenai">ChatOpenAI</a></li><li class="l2"><a href="#2">步驟 2. 定義並使用工具</a></li><li class="l3"><a href="#_3">選用：多個工具</a></li><li class="l3"><a href="#grounding-tool">接地工具（Grounding Tool）</a></li><li class="l3"><a href="#langchain-tool">LangChain Tool</a></li><li class="l3"><a href="#agent-platform-extension">Agent Platform Extension</a></li><li class="l3"><a href="#_4">選用：工具設定</a></li><li class="l2"><a href="#3-checkpoints">步驟 3. 儲存檢查點（checkpoints）</a></li><li class="l3"><a href="#_5">設定資料庫</a></li><li class="l3"><a href="#cloud-sql-for-postgresql">Cloud SQL for PostgreSQL</a></li><li class="l3"><a href="#alloydb-for-postgresql">AlloyDB for PostgreSQL</a></li><li class="l2"><a href="#4">步驟 4. 自訂提示詞範本</a></li><li class="l2"><a href="#5-orchestration">步驟 5. 自訂協調（orchestration）</a></li><li class="l3"><a href="#chatmodel">ChatModel</a></li><li class="l3"><a href="#react">ReAct</a></li><li class="l3"><a href="#lcel">LCEL 語法</a></li><li class="l3"><a href="#langgraph">LangGraph</a></li><li class="l2"><a href="#_6">後續步驟</a></li><li class="l3"><a href="#_7">部署代理程式</a></li><li class="l3"><a href="#langgraph_1">使用 LangGraph 代理程式</a></li><li class="l3"><a href="#_8">評估您的代理程式</a></li><li class="l3"><a href="#_9">疑難排解代理程式建立問題</a></li><li class="l3"><a href="#_10">取得支援</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

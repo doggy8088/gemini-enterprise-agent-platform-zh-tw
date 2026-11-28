@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立 LlamaIndex 代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/runtime/create-a-llamaindex-agent">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Runtime</a><span class="sep">›</span>建立 LlamaIndex 代理程式</div>
+<article><h1>建立 LlamaIndex 代理程式</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>這項功能</p>
+<p>受《一般服務條款》中「Pre-GA Offerings Terms」約束，見
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a> 一節。</p>
+<p>Pre-GA 功能以「現況」提供，支援可能有限。</p>
+<p>如需更多資訊，請參閱
+<a href="https://cloud.google.com/products/#product-launch-stages">產品發布階段說明</a>。</p>
+</blockquote>
+<p>Agent Runtime 讓您使用 LlamaIndex
+Query Pipelines 範本開發及部署代理程式。透過 <code>Agent Platform SDK</code> 中的 <code>LlamaIndexQueryPipelineAgent</code> 類別，您可以建立專為檢索增強生成（Retrieval-Augmented
+Generation，RAG）設計的代理程式。</p>
+<p>本文件說明如何開發 LlamaIndex Query Pipeline 代理程式，
+包括定義模型、設定擷取器，以及綜整
+回應。</p>
+<p>如需管理已部署代理程式的更多資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt">管理已部署的代理程式</a>。</p>
+<h2 id="_1">開始之前</h2>
+<p>請依照<a href="../../build/runtime/setup.html">設定您的環境</a> 中的步驟，確認您的環境已設定完成。</p>
+<h2 id="_2">定義及設定模型</h2>
+<p>為您的 LlamaIndex Query Pipeline 代理程式定義及設定要使用的模型：</p>
+<ol>
+<li>指定您要使用的模型：</li>
+</ol>
+<p><code>python
+   model = "gemini-3.5-flash"</code>
+2. 選用：指定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding.md.txt#set_model_parameters">模型參數</a>：</p>
+<p><code>python
+   model_kwargs = {
+       # vertexai_config (dict): By providing the region and project_id parameters,
+       # you can enable model usage through Agent Platform.
+       "vertexai_config": {
+           "project": "PROJECT_ID",
+           "location": "LOCATION"
+       },
+       # temperature (float): The sampling temperature controls the degree of
+       # randomness in token selection.
+       "temperature": 0.28,
+       # context_window (int): The context window of the model.
+       # If not provided, the default context window is 200000.
+       "context_window": 200000,
+       # max_tokens (int): Token limit determines the maximum
+       # amount of text output from one prompt. If not provided,
+       # the default max_tokens is 256.
+       "max_tokens": 256,
+   }</code>
+3. 使用下列模型設定建立 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>：</p>
+<p>```python
+   from vertexai.preview import reasoning_engines</p>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+       model=model,                # Required.
+       model_kwargs=model_kwargs,  # Optional.
+   )
+   ```
+4. 如果您是在互動式環境中執行（例如終端機或 Colab 筆記本），您可以查詢該代理程式：</p>
+<p>```python
+   response = agent.query(input="What is Paul Graham's life in college?")</p>
+<p>print(response)
+   ```</p>
+<p>您應該會收到類似下列的回應：</p>
+<p><code>python
+   {'message': {'role': 'assistant',
+     'additional_kwargs': {},
+     'blocks': [{'block_type': 'text',
+       'text': "Unfortunately, there's not a lot of publicly available information about Paul Graham's personal life in college. ..."}]},
+     'raw': {'content': {'parts': [{'video_metadata': None,
+         'thought': None,
+         'code_execution_result': None,
+         'executable_code': None,
+         'file_data': None,
+         'function_call': None,
+         'function_response': None,
+         'inline_data': None,
+         'text': "Unfortunately, there's not a lot of publicly available information about Paul Graham's personal life in college. ..."}],
+       'role': 'model'},
+       'citation_metadata': None,
+       'finish_message': None,
+       'token_count': None,
+       'avg_logprobs': -0.1468650027438327,
+       'finish_reason': 'STOP',
+       'grounding_metadata': None,
+       'index': None,
+       'logprobs_result': None,
+       'safety_ratings': [{'blocked': None,
+         'category': 'HARM_CATEGORY_HATE_SPEECH',
+         'probability': 'NEGLIGIBLE',
+         'probability_score': 0.022949219,
+         'severity': 'HARM_SEVERITY_NEGLIGIBLE',
+         'severity_score': 0.014038086},
+       {'blocked': None,
+         'category': 'HARM_CATEGORY_DANGEROUS_CONTENT',
+         'probability': 'NEGLIGIBLE',
+         'probability_score': 0.056640625,
+         'severity': 'HARM_SEVERITY_NEGLIGIBLE',
+         'severity_score': 0.029296875},
+       {'blocked': None,
+         'category': 'HARM_CATEGORY_HARASSMENT',
+         'probability': 'NEGLIGIBLE',
+         'probability_score': 0.071777344,
+         'severity': 'HARM_SEVERITY_NEGLIGIBLE',
+         'severity_score': 0.024047852},
+       {'blocked': None,
+         'category': 'HARM_CATEGORY_SEXUALLY_EXPLICIT',
+         'probability': 'NEGLIGIBLE',
+         'probability_score': 0.103515625,
+         'severity': 'HARM_SEVERITY_NEGLIGIBLE',
+         'severity_score': 0.05102539}],
+       'usage_metadata': {'cached_content_token_count': None,
+       'candidates_token_count': 222,
+       'prompt_token_count': 10,
+       'total_token_count': 232}},
+     'delta': None,
+     'logprobs': None,
+     'additional_kwargs': {}}</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>text</code> 欄位中的回應表明，在沒有相關資訊的情況下，代理程式無法回答關於 Paul Graham 大學生涯的問題。如要協助代理程式提供資訊更充分的答案，您可以為代理程式配備<a href="../../build/runtime/create-a-llamaindex-agent.html#define-retriever">擷取器</a>。</p>
+</blockquote>
+<h3 id="_3">選用：自訂您的模型</h3>
+<p><a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>
+範本依預設使用 <a href="https://docs.llamaindex.ai/en/stable/examples/llm/google_genai/"><code>Google
+GenAI</code></a>，以提供 Google Cloud 中所有基礎模型的存取能力。
+如要使用無法透過 <code>Google GenAI</code> 取得的模型，請如下定義
+<code>model_builder=</code>：</p>
+<pre><code class="language-python">from typing import Optional
+
+def model_builder(
+    *,
+    model_name: str,                      # Required. The name of the model
+    model_kwargs: Optional[dict] = None,  # Optional. The model keyword arguments.
+    **kwargs,                             # Optional. The remaining keyword arguments to be ignored.
+):
+</code></pre>
+<p>如需 <code>LlamaIndexQueryPipeline</code> 支援的聊天模型及其功能清單，請參閱 <a href="https://docs.llamaindex.ai/en/stable/module_guides/models/llms/modules/">Available LLM
+integrations</a>。
+每個聊天模型對 <code>model=</code> 與
+<code>model_kwargs=</code> 都使用各自的一組支援值。</p>
+<h3 id="google-genai">Google GenAI</h3>
+<p>當您<a href="../../build/runtime/create-a-llamaindex-agent.html#before-you-begin">設定您的環境</a> 時，Google GenAI 會依預設安裝，且當您省略 <code>model_builder</code> 時，它會自動用於 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>。</p>
+<pre><code class="language-python">from vertexai.preview import reasoning_engines
+
+agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+    model=model,                # Required.
+    model_kwargs=model_kwargs,  # Optional.
+)
+</code></pre>
+<h3 id="anthropic">Anthropic</h3>
+<ol>
+<li>
+<p>依照 <a href="https://docs.llamaindex.ai/en/stable/examples/llm/anthropic/">Anthropic 文件</a> 設定帳戶並安裝 <code>llama-index-llms-anthropic</code> 套件。</p>
+</li>
+<li>
+<p>定義 <code>model_builder</code> 以傳回 <code>Anthropic</code> 模型：</p>
+</li>
+</ol>
+<p>```python
+   def model_builder(*, model_name: str, model_kwargs = None, **kwargs):
+       from llama_index.llms.anthropic import Anthropic</p>
+<pre><code>   return Anthropic(model=model_name, **model_kwargs)
+</code></pre>
+<p><code>``
+3. 在 [</code>LlamaIndexQueryPipelineAgent`](https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt) 中使用 Anthropic 模型：</p>
+<p>```python
+   from vertexai.preview import reasoning_engines</p>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+       model="claude-3-opus-20240229",           # Required.
+       model_builder=model_builder,              # Required.
+       model_kwargs={
+           "api_key": "ANTHROPIC_API_KEY",    # Required.
+           "temperature": 0.28,                  # Optional.
+       },
+   )
+   ```</p>
+<h3 id="openailike">OpenAILike</h3>
+<p>您可以搭配 Gemini 的 <code>ChatCompletions</code> API 使用 <code>OpenAILike</code>。</p>
+<ol>
+<li>依照 <a href="https://docs.llamaindex.ai/en/stable/api_reference/llms/openai_like/"><code>OpenAILike</code>
+   文件</a>
+   安裝套件：</li>
+</ol>
+<p><code>bash
+   pip install llama-index-llms-openai-like</code>
+2. 定義傳回 <code>OpenAILike</code> 模型的 <code>model_builder</code>：</p>
+<p>```python
+   def model_builder(
+       *,
+       model_name: str,
+       model_kwargs = None,
+       project: str,   # Specified via vertexai.init
+       location: str,  # Specified via vertexai.init
+       **kwargs,
+   ):
+       import google.auth
+       from llama_index.llms.openai_like import OpenAILike</p>
+<pre><code>   # Note: the credential lives for 1 hour by default.
+   # After expiration, it must be refreshed.
+   creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+   auth_req = google.auth.transport.requests.Request()
+   creds.refresh(auth_req)
+
+   if model_kwargs is None:
+       model_kwargs = {}
+
+   endpoint = f"https://{location}-aiplatform.googleapis.com"
+   api_base = f'{endpoint}/v1beta1/projects/{project}/locations/{location}/endpoints/openapi'
+
+   return OpenAILike(
+       model=model_name,
+       api_base=api_base,
+       api_key=creds.token,
+       **model_kwargs,
+   )
+</code></pre>
+<p><code>``
+3. 在 [</code>LlamaIndexQueryPipelineAgent`](https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt) 中使用該模型：</p>
+<p>```python
+   from vertexai.preview import reasoning_engines</p>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+       model="google/gemini-3.5-flash",  # Or "meta/llama3-405b-instruct-maas"
+       model_builder=model_builder,        # Required.
+       model_kwargs={
+           "temperature": 0,               # Optional.
+           "max_retries": 2,               # Optional.
+       },
+   )
+   ```</p>
+<h2 id="_4">定義及使用擷取器</h2>
+<p>定義模型後，請定義模型用於推理的擷取器。
+<a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/retriever/">擷取器</a>
+可以建構在
+<a href="https://docs.llamaindex.ai/en/stable/module_guides/indexing/">索引</a> 之上，但也可以
+<a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/retriever/retrievers/#comprehensive-retriever-guides">完整地</a>定義。
+您應該在本地測試您的擷取器。</p>
+<ol>
+<li>定義一個傳回相關文件與相似度分數的擷取器：</li>
+</ol>
+<p>```python
+   def retriever_builder(model, retriever_kwargs=None):
+       import os
+       import requests
+       from llama_index.core import (
+           StorageContext,
+           VectorStoreIndex,
+           load_index_from_storage,
+       )
+       from llama_index.core import SimpleDirectoryReader
+       from llama_index.embeddings.vertex import VertexTextEmbedding
+       import google.auth</p>
+<pre><code>   credentials, _ = google.auth.default()
+   embed_model = VertexTextEmbedding(
+       model_name="text-embedding-005", project="PROJECT_ID", credentials=credentials
+   )
+
+   data_dir = "data/paul_graham"
+   essay_file = os.path.join(data_dir, "paul_graham_essay.txt")
+   storage_dir = "storage"
+
+   # --- Simple Download (if needed) ---
+   if not os.path.exists(essay_file):
+       os.makedirs(data_dir, exist_ok=True)  # Make sure the directory exists
+       essay_url = "https://raw.githubusercontent.com/run-llama/llama_index/main/docs/docs/examples/data/paul_graham/paul_graham_essay.txt"
+       try:
+           response = requests.get(essay_url)
+           response.raise_for_status()  # Check for download errors
+           with open(essay_file, "wb") as f:
+               f.write(response.content)
+           print("Essay downloaded.")
+       except requests.exceptions.RequestException as e:
+           print(f"Download failed: {e}")
+
+   # --- Build/Load Index ---
+   if not os.path.exists(storage_dir):
+       print("Creating new index...")
+       # --- Load Data ---
+       reader = SimpleDirectoryReader(data_dir)
+       docs = reader.load_data()
+
+       index = VectorStoreIndex.from_documents(docs, model=model, embed_model=embed_model)
+       index.storage_context.persist(persist_dir=storage_dir)
+   else:
+       print("Loading existing index...")
+       storage_context = StorageContext.from_defaults(persist_dir=storage_dir)
+       index = load_index_from_storage(storage_context, embed_model=embed_model)
+
+   return index.as_retriever()
+</code></pre>
+<p>```
+2. 測試擷取器：</p>
+<p>```python
+   from llama_index.llms.google_genai import GoogleGenAI</p>
+<p>model = GoogleGenAI(
+       model=model,
+       **model_kwargs
+   )
+   retriever = retriever_builder(model)
+   retrieved_response = retriever.retrieve("What is Paul Graham's life in College?")
+   ```</p>
+<p>擷取到的回應應類似下列內容：</p>
+<p><code>python
+   [
+     NodeWithScore(
+       node=TextNode(
+         id_='692a5d5c-cd56-4ed0-8e29-ecadf6eb9933',
+         embedding=None,
+         metadata={'file_path': '/content/data/paul_graham/paul_graham_essay.txt', 'file_name': 'paul_graham_essay.txt', 'file_type': 'text/plain', 'file_size': 75042, 'creation_date': '2025-03-24', 'last_modified_date': '2025-03-24'},
+         excluded_embed_metadata_keys=['file_name', 'file_type', 'file_size', 'creation_date', 'last_modified_date', 'last_accessed_date'],
+         excluded_llm_metadata_keys=['file_name', 'file_type', 'file_size', 'creation_date', 'last_modified_date', 'last_accessed_date'],
+         relationships={
+           &lt;NodeRelationship.SOURCE: '1'&gt;: RelatedNodeInfo(node_id='3e1c4d73-1e1d-4e83-bd16-2dae24abb231', node_type='4', metadata={'file_path': '/content/data/paul_graham/paul_graham_essay.txt', 'file_name': 'paul_graham_essay.txt', 'file_type': 'text/plain', 'file_size': 75042, 'creation_date': '2025-03-24', 'last_modified_date': '2025-03-24'}, hash='0c3c3f46cac874b495d944dfc4b920f6b68817dbbb1699ecc955d1fafb2bf87b'), &lt;NodeRelationship.PREVIOUS: '2'&gt;: RelatedNodeInfo(node_id='782c5787-8753-4f65-85ed-c2833ea6d4d8', node_type='1', metadata={'file_path': '/content/data/paul_graham/paul_graham_essay.txt', 'file_name': 'paul_graham_essay.txt', 'file_type': 'text/plain', 'file_size': 75042, 'creation_date': '2025-03-24', 'last_modified_date': '2025-03-24'}, hash='b8e6463833887a8a2b13f1b5a623672819faedc1b725d9565ba003223628db0e'), &lt;NodeRelationship.NEXT: '3'&gt;: RelatedNodeInfo(node_id='f7d2cb7e-fa0c-40bf-b8e7-b888e36b87f9', node_type='1', metadata={}, hash='db7cc1a67fa3afd1e5f24c8c61583781ce6a00c444da8f25a5374468c17b7de0')
+         },
+         metadata_template='{key}: {value}',
+         metadata_separator='\n',
+         text='So I looked around to see what I could salvage from the wreckage of my plans, and there was Lisp...',
+         mimetype='text/plain',
+         start_char_idx=7166,
+         end_char_idx=11549,
+         metadata_separator='\n',
+         text_template='{metadata_str}\n\n{content}'
+       ),
+       score=0.7403571819090398
+     )
+   ]</code>
+3. 要在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a> 內使用擷取器，請將它加入 <code>retriever_builder=</code> 引數下：</p>
+<p>```python
+   from vertexai.preview import reasoning_engines</p>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+       model=model,                          # Required.
+       model_kwargs=model_kwargs,            # Optional.
+       retriever_builder=retriever_builder,  # Optional.
+   )
+   ```
+4. 透過執行測試查詢，在本地測試代理程式：</p>
+<p><code>python
+   response = agent.query(
+       input="What is Paul Graham's life in College?"
+   )</code></p>
+<p>回應是一個可 JSON 序列化的、帶有分數的節點清單。</p>
+<p><code>python
+   [{'node': {'id_': '692a5d5c-cd56-4ed0-8e29-ecadf6eb9933',
+     'embedding': None,
+     'metadata': {'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+       'file_name': 'paul_graham_essay.txt',
+       'file_type': 'text/plain',
+       'file_size': 75042,
+       'creation_date': '2025-03-12',
+       'last_modified_date': '2025-03-12'},
+     'excluded_embed_metadata_keys': ['file_name',
+       'file_type',
+       'file_size',
+       'creation_date',
+       'last_modified_date',
+       'last_accessed_date'],
+     'excluded_llm_metadata_keys': ['file_name',
+       'file_type',
+       'file_size',
+       'creation_date',
+       'last_modified_date',
+       'last_accessed_date'],
+     'relationships': {'1': {'node_id': '07ee9574-04c8-46c7-b023-b22ba9558a1f',
+       'node_type': '1',
+       'metadata': {},
+       'hash': '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a',
+       'class_name': 'RelatedNodeInfo'},
+       '2': {'node_id': 'ac7e54aa-6fff-40b5-a15e-89c5eb234936',
+       'node_type': '1',
+       'metadata': {'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+         'file_name': 'paul_graham_essay.txt',
+         'file_type': 'text/plain',
+         'file_size': 75042,
+         'creation_date': '2025-03-12',
+         'last_modified_date': '2025-03-12'},
+       'hash': '755327a01efe7104db771e4e6f9683417884ea6895d878da882d2b21a6b66442',
+       'class_name': 'RelatedNodeInfo'},
+       '3': {'node_id': '3a04be27-ac46-4acd-a8c6-031689508982',
+       'node_type': '1',
+       'metadata': {},
+       'hash': 'db7cc1a67fa3afd1e5f24c8c61583781ce6a00c444da8f25a5374468c17b7de0',
+       'class_name': 'RelatedNodeInfo'}},
+     'metadata_template': '{key}: {value}',
+     'metadata_separator': '\n',
+     'text': 'So I looked around to see what I could salvage from the wreckage of my plans, and there was Lisp...',
+     'mimetype': 'text/plain',
+     'start_char_idx': 7164,
+     'end_char_idx': 11547,
+     'metadata_separator': '\n',
+     'text_template': '{metadata_str}\n\n{content}',
+     'class_name': 'TextNode'},
+     'score': 0.25325886336265013,
+     'class_name': 'NodeWithScore'}
+   ]</code></p>
+<h2 id="_5">定義及使用回應綜整器</h2>
+<p>定義模型與擷取器後，請定義 <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/response_synthesizers/">response-synthesizer</a>，它使用使用者查詢與一組給定的文字區塊，從 LLM 生成回應。
+您可以使用預設的 <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/response_synthesizers/#get-started">get_response_synthesizer</a>
+或設定<a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/response_synthesizers/#configuring-the-response-mode">回應模式</a>。</p>
+<ol>
+<li>定義一個傳回答案的回應綜整器：</li>
+</ol>
+<p>```python
+   def response_synthesizer_builder(model, response_synthesizer_kwargs=None):
+       from llama_index.core.response_synthesizers import SimpleSummarize</p>
+<pre><code>   return SimpleSummarize(llm=model)
+</code></pre>
+<p>```
+2. 測試函式：</p>
+<p><code>python
+   response_synthesizer = response_synthesizer_builder(model=model)
+   response = response_synthesizer.get_response(
+       "What is Paul Graham's life in College?",
+       [node.model_dump_json() for node in retrieved_response],
+   )</code></p>
+<p>回應應類似下列內容：</p>
+<p><code>python
+   "While in a PhD program for computer science, he took art classes and worked on a book about Lisp hacking. He applied to art schools, got accepted to RISD, and later got an invitation to take the entrance exam at the Accademia di Belli Arti in Florence. He was accepted to both. He attended the Accademia, but was disappointed by the lack of instruction."</code>
+3. 要在 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a> 內使用回應綜整器，請將它加入 <code>response_synthesizer_builder=</code> 引數下：</p>
+<p>```python
+   from vertexai.preview import reasoning_engines</p>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+       model=model,                                                    # Required.
+       model_kwargs=model_kwargs,                                      # Optional.
+       retriever_builder=retriever_builder,                            # Optional.
+       response_synthesizer_builder=response_synthesizer_builder,      # Optional.
+   )
+   ```
+4. 透過執行測試查詢，在本地測試完整的 RAG 查詢管線：</p>
+<p><code>python
+   response = agent.query(
+       input="What is Paul Graham's life in College?"
+   )</code></p>
+<p>回應是一個字典，類似下列內容：</p>
+<p><code>python
+   {
+     'response': "While in college, he was drawn to McCarthy's 1960 Lisp, although he didn't fully grasp the reasons for his interest at the time. He also had a brief encounter with surplus Xerox Dandelions in the computer lab but found them too slow for his liking. \n",
+     'source_nodes': [
+       '{"node":{"id_":"95889c30-53c7-43d0-bf91-930dbb23bde6"...,"score":0.7077213268404997,"class_name":"NodeWithScore"}'
+     ],
+     'metadata': {
+       '95889c30-53c7-43d0-bf91-930dbb23bde6': {
+         'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+         'file_name': 'paul_graham_essay.txt',
+         'file_type': 'text/plain',
+         'file_size': 75042,
+         'creation_date': '2025-03-25',
+         'last_modified_date': '2025-03-25'
+       }
+     }
+   }</code></p>
+<h2 id="_6">選用：自訂提示詞範本</h2>
+<p>提示詞範本將使用者輸入轉換為模型指令，引導回應
+產生與上下文相關且連貫的輸出。詳情請參閱
+<a href="https://docs.llamaindex.ai/en/stable/module_guides/models/prompts/">Prompts</a>。</p>
+<p>預設提示詞範本依序組織為下列區段：</p>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Optional: System instruction</td>
+<td>適用於所有查詢的代理程式指令。</td>
+</tr>
+<tr>
+<td>User input</td>
+<td>來自使用者、供代理程式回應的查詢。</td>
+</tr>
+</tbody>
+</table>
+<p>如果您在建立代理程式時未指定自己的提示詞範本，就會生成預設提示詞範本，其外觀如下：</p>
+<pre><code class="language-python">from llama_index.core import prompts
+from llama_index.core.base.llms import types
+
+message_templates = [
+  types.ChatMessage(role=types.MessageRole.SYSTEM, content=system_instruction),
+  types.ChatMessage(role=types.MessageRole.USER, content=&quot;{input}&quot;),
+]
+prompts.ChatPromptTemplate(message_templates=message_templates)
+</code></pre>
+<p>您可以在下列範例中具現化代理程式時，使用完整的提示詞範本：</p>
+<pre><code class="language-python">  from vertexai.preview import reasoning_engines
+
+  system_instruction = &quot;I help to find what is Paul Graham's life in College&quot;
+
+  agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+      model=model,
+      system_instruction=system_instruction,
+  )
+</code></pre>
+<p>您可以用自己的提示詞範本覆寫預設提示詞範本，並在建構代理程式時使用它：</p>
+<pre><code class="language-python">prompt_str = &quot;Please answer {question} about {name}&quot;
+prompt_tmpl = PromptTemplate(prompt_str)
+
+from vertexai.preview import reasoning_engines
+agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+    model = model,
+    prompt = prompt_tmpl,
+)
+
+agent.query(
+    input={
+        &quot;name&quot;: &quot;Paul Graham&quot;,
+        &quot;question&quot;: &quot;What is the life in college?&quot;,
+    }
+)
+</code></pre>
+<h2 id="_7">選用：自訂協調</h2>
+<p>所有 <code>LlamaIndexQueryPipeline</code> 元件都實作 <a href="https://docs.llamaindex.ai/en/stable/api_reference/query_pipeline/#llama_index.core.base.query_pipeline.query.QueryComponent">Query Component
+介面</a>，它提供協調用的輸入與輸出結構描述。
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>
+類別需要建構一個 runnable 才能回應查詢。依預設，
+<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>
+會使用 <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/"><code>Query
+Pipeline</code></a> 建構<a href="https://www.llamaindex.ai/blog/introducing-query-pipelines-025dc2bb0537">循序鏈或有向無環圖
+(DAG)</a>。</p>
+<p>您可能會想自訂協調，如果您打算執行下列任一事項：</p>
+<ul>
+<li>
+<p>實作一個擴充 RAG 管線的代理程式（例如將現有的 Prompt、Model、Retriever、Response Synthesizer 模組擴充為 <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/module_usage/#query-engines">Query
+  Engine</a>、
+  <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/module_usage/#query-transforms">Query
+  Transformer</a>、
+  <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/module_usage/#output-parsers">Output
+  Parsers</a>、
+  <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/module_usage/#postprocessorsrerankers">Postprocessor/Rerankers</a>
+  或 <a href="https://docs.llamaindex.ai/en/stable/module_guides/querying/pipeline/usage_pattern/#defining-a-custom-query-component">Custom Query
+  Component</a>)。</p>
+</li>
+<li>
+<p>使用
+  <a href="https://docs.llamaindex.ai/en/stable/examples/agent/react_agent/">ReAct</a> 提示代理程式
+  執行工具，並為每個步驟加上註解，說明它執行該步驟的原因。為此，請在建立
+  <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a>
+  時，透過指定 <code>runnable_builder=</code> 引數來覆寫預設的 runnable：</p>
+</li>
+</ul>
+<p>```python
+  from typing import Optional
+  from llama_index.core.llms import function_calling</p>
+<p>def runnable_builder(
+      model: function_calling.FunctionCallingLLM,
+      *,
+      system_instruction: Optional[str] = None,
+      prompt: Optional[query.QUERY_COMPONENT_TYPE] = None,
+      retriever: Optional[query.QUERY_COMPONENT_TYPE] = None,
+      response_synthesizer: Optional[query.QUERY_COMPONENT_TYPE] = None,
+      runnable_kwargs: Optional[Mapping[str, Any]] = None,
+  ):
+  ```</p>
+<p>其中：
+  - <code>model</code> 對應從 <code>model_builder</code> 傳回的聊天模型（見<a href="../../build/runtime/create-a-llamaindex-agent.html#custom-model">定義及設定模型</a>）。
+  - <code>retriever</code> 與 <code>retriever_kwargs</code> 對應要使用的擷取器與設定（見<a href="../../build/runtime/create-a-llamaindex-agent.html#define-retriever">定義擷取器</a>）。
+  - <code>response_synthesizer</code> 與 <code>response_synthesizer_kwargs</code> 對應要使用的回應綜整器與設定（見<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-llamaindex-agent#define-response-synthesizer">定義回應綜整器</a>）。
+  - <code>system_instruction</code> 與 <code>prompt</code> 對應提示詞設定（見<a href="../../build/runtime/create-a-llamaindex-agent.html#prompt-template">自訂提示詞範本</a>）。
+  - <code>agent_executor_kwargs</code> 與 <code>runnable_kwargs</code> 是您可用於自訂 runnable 的關鍵字引數。</p>
+<p>您可以使用自訂管線或 ReAct 來自訂協調邏輯：</p>
+<h3 id="_8">自訂管線</h3>
+<p>要為代理程式提供額外模組（例如 Postprocessor），請覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a> 的 <code>runnable_builder</code>。</p>
+<ol>
+<li>定義 Postprocessor：</li>
+</ol>
+<p>```python
+   def post_processor_builder():
+     from llama_index.core.postprocessor import SimilarityPostprocessor</p>
+<pre><code> # similarity postprocessor: filter nodes below 0.7 similarity score
+ return SimilarityPostprocessor(similarity_cutoff=0.7)
+</code></pre>
+<p>def runnable_with_postprocessor_builder(
+       model, runnable_kwargs, **kwargs
+   ):
+     from llama_index.core.query_pipeline import QueryPipeline</p>
+<pre><code> pipeline = QueryPipeline(**runnable_kwargs)
+ pipeline_modules = {
+     "retriever": retriever_builder(model),
+     "postprocessor": post_processor_builder(),
+ }
+ pipeline.add_modules(pipeline_modules)
+ pipeline.add_link("retriever", "postprocessor")
+
+ return pipeline
+</code></pre>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+     model=model,
+     runnable_builder=runnable_with_postprocessor_builder,
+   )
+   ```
+2. 查詢代理程式：</p>
+<p><code>python
+   result = agent.query(input="What is Paul Graham's life in College?")</code></p>
+<p>輸出應類似下列內容：</p>
+<p><code>python
+   [
+     {
+       'node': {'id_': 'bb7d2942-213d-4fb3-a7cb-1a664642a7ff',
+       'embedding': None,
+       'metadata': {
+         'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+         'file_name': 'paul_graham_essay.txt',
+         'file_type': 'text/plain',
+         'file_size': 75042,
+         'creation_date': '2025-03-25',
+         'last_modified_date': '2025-03-25'
+       },
+       'excluded_embed_metadata_keys': [
+         'file_name',
+         'file_type',
+         'file_size',
+         'creation_date',
+         'last_modified_date',
+         'last_accessed_date'
+       ],
+       'excluded_llm_metadata_keys': [
+         'file_name',
+         'file_type',
+         'file_size',
+         'creation_date',
+         'last_modified_date',
+         'last_accessed_date'
+       ],
+       'relationships': {'1': {'node_id': 'c508cee5-5ef2-4fdf-a33d-0427dcb78b5c',
+         'node_type': '4',
+         'metadata': {'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+           'file_name': 'paul_graham_essay.txt',
+           'file_type': 'text/plain',
+           'file_size': 75042,
+           'creation_date': '2025-03-25',
+           'last_modified_date': '2025-03-25'},
+         'hash': '0c3c3f46cac874b495d944dfc4b920f6b68817dbbb1699ecc955d1fafb2bf87b',
+         'class_name': 'RelatedNodeInfo'},
+         '2': {'node_id': '97a84b41-62bf-4959-acae-cfd4bdfbd4d9',
+         'node_type': '1',
+         'metadata': {'file_path': '/content/data/paul_graham/paul_graham_essay.txt',
+           'file_name': 'paul_graham_essay.txt',
+           'file_type': 'text/plain',
+           'file_size': 75042,
+           'creation_date': '2025-03-25',
+           'last_modified_date': '2025-03-25'},
+         'hash': 'a7dd352be97e47e8e553ceda3d2d2c9e9d5c54adb298063c94da06167938d583',
+         'class_name': 'RelatedNodeInfo'},
+         '3': {'node_id': 'b984eea1-f0bc-4880-812e-3f49f1e304b8',
+         'node_type': '1',
+         'metadata': {},
+         'hash': 'db7cc1a67fa3afd1e5f24c8c61583781ce6a00c444da8f25a5374468c17b7de0',
+         'class_name': 'RelatedNodeInfo'}},
+       'metadata_template': '{key}: {value}',
+       'metadata_separator': '\n',
+       'text': 'So I looked around to see what I could salvage from the wreckage of my plans, and there was Lisp...',
+       'mimetype': 'text/plain',
+       'start_char_idx': 7166,
+       'end_char_idx': 11549,
+       'metadata_separator': '\n',
+       'text_template': '{metadata_str}\n\n{content}',
+       'class_name': 'TextNode'},
+       'score': 0.7403571819090398,
+       'class_name': 'NodeWithScore'
+     },
+     {
+       'node': {'id_': 'b984eea1-f0bc-4880-812e-3f49f1e304b8...'}
+       'score': 0.7297395567513889,
+       'class_name': 'NodeWithScore'
+     }
+   ]</code></p>
+<h3 id="react-agent">ReAct Agent</h3>
+<p>要以您自己的 ReAct 代理程式提供<a href="https://docs.llamaindex.ai/en/stable/module_guides/deploying/agents/tools/#functiontool">工具呼叫行為</a>，請覆寫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LlamaIndexQueryPipelineAgent.md.txt"><code>LlamaIndexQueryPipelineAgent</code></a> 的 <code>runnable_builder</code>。</p>
+<ol>
+<li>定義一個傳回匯率的範例函式：</li>
+</ol>
+<p>```python
+   def get_exchange_rate(
+     currency_from: str = "USD",
+     currency_to: str = "EUR",
+     currency_date: str = "latest",
+   ):
+     """Retrieves the exchange rate between two currencies on a specified date.</p>
+<pre><code> Uses the Frankfurter API (https://api.frankfurter.app/) to obtain
+ exchange rate data.
+
+ Args:
+     currency_from: The base currency (3-letter currency code).
+         Defaults to "USD" (US Dollar).
+     currency_to: The target currency (3-letter currency code).
+         Defaults to "EUR" (Euro).
+     currency_date: The date for which to retrieve the exchange rate.
+         Defaults to "latest" for the most recent exchange rate data.
+         Can be specified in YYYY-MM-DD format for historical rates.
+
+ Returns:
+     dict: A dictionary containing the exchange rate information.
+         Example: {"amount": 1.0, "base": "USD", "date": "2023-11-24",
+             "rates": {"EUR": 0.95534}}
+ """
+ import requests
+ response = requests.get(
+     f"https://api.frankfurter.app/{currency_date}",
+     params={"from": currency_from, "to": currency_to},
+ )
+ return response.json()
+</code></pre>
+<p>```
+2. 使用工具建立自訂 <a href="https://docs.llamaindex.ai/en/stable/api_reference/agent/react/#llama_index.core.agent.react.ReActAgent">ReAct 代理程式</a>：</p>
+<p>```python
+   def runnable_with_tools_builder(model, runnable_kwargs=None, **kwargs):
+     from llama_index.core.query_pipeline import QueryPipeline
+     from llama_index.core.tools import FunctionTool
+     from llama_index.core.agent import ReActAgent</p>
+<pre><code> llama_index_tools = []
+ for tool in runnable_kwargs.get("tools"):
+     llama_index_tools.append(FunctionTool.from_defaults(tool))
+ agent = ReActAgent.from_tools(llama_index_tools, llm=model, verbose=True)
+ return QueryPipeline(modules = {"agent": agent})
+</code></pre>
+<p>agent = reasoning_engines.LlamaIndexQueryPipelineAgent(
+     model="gemini-3.5-flash",
+     runnable_kwargs={"tools": [get_exchange_rate]},
+     runnable_builder=runnable_with_tools_builder,
+   )
+   ```
+3. 查詢代理程式：</p>
+<p><code>python
+   result = agent.query(input="What is the exchange rate between US and EURO today?")</code></p>
+<p>輸出應如下所示：</p>
+<p><code>python
+   {
+     'response': 'The exchange rate between US and EURO today, 2025-03-19, is 1 USD to 0.91768 EUR.',
+     'source_nodes': [],
+     'metadata': None
+   }</code></p>
+<h2 id="_9">後續步驟</h2>
+<p>Guide</p>
+<h3 id="_10"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt">部署代理程式</a></h3>
+<p>依據您的開發需求，瞭解在 Agent Platform Runtime 上部署代理程式的五種方式。</p>
+<p>Guide</p>
+<h3 id="llamaindex-query-pipeline"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-llamaindex-agent.md.txt">使用 LlamaIndex Query Pipeline 代理程式</a></h3>
+<p>搭配 Agent Platform Runtime 使用 LlamaIndex Query Pipeline 代理程式。</p>
+<p>Guide</p>
+<h3 id="_11"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-agents.md.txt">評估您的代理程式</a></h3>
+<p>建立並部署基本代理程式，並使用 Gen AI 評估服務來評估該代理程式</p>
+<p>Troubleshooting</p>
+<h3 id="_12"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-creation.md.txt">排解代理程式建立問題</a></h3>
+<p>瞭解如何解決建立自訂代理程式時的常見錯誤。</p>
+<p>Resource</p>
+<h3 id="_13"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support.md.txt">取得支援</a></h3>
+<p>尋找 Google Agent Platform 的資源與支援。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-llamaindex-agent" target="_blank" rel="noopener">Create a LlamaIndex agent</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">定義及設定模型</a></li><li class="l3"><a href="#_3">選用：自訂您的模型</a></li><li class="l3"><a href="#google-genai">Google GenAI</a></li><li class="l3"><a href="#anthropic">Anthropic</a></li><li class="l3"><a href="#openailike">OpenAILike</a></li><li class="l2"><a href="#_4">定義及使用擷取器</a></li><li class="l2"><a href="#_5">定義及使用回應綜整器</a></li><li class="l2"><a href="#_6">選用：自訂提示詞範本</a></li><li class="l2"><a href="#_7">選用：自訂協調</a></li><li class="l3"><a href="#_8">自訂管線</a></li><li class="l3"><a href="#react-agent">ReAct Agent</a></li><li class="l2"><a href="#_9">後續步驟</a></li><li class="l3"><a href="#_10">部署代理程式</a></li><li class="l3"><a href="#llamaindex-query-pipeline">使用 LlamaIndex Query Pipeline 代理程式</a></li><li class="l3"><a href="#_11">評估您的代理程式</a></li><li class="l3"><a href="#_12">排解代理程式建立問題</a></li><li class="l3"><a href="#_13">取得支援</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
