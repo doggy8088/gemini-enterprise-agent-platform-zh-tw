@@ -8,7 +8,7 @@
 import json, pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SIMP = re.compile(r"[质量文档集群项目内存示例调用赋视频网络数据这为与个们么时后发点开关闭问題题让从到对将进还过达产业务员]")
-FORBIDDEN = ["質量", "文档", "集群", "项目", "内存", "示例", "调用", "赋能", "接口"]
+FORBIDDEN = ["質量", "文档", "集群", "项目", "内存", "示例", "调用", "赋能", "接口", "權杖"]
 
 def links(t): return sorted(re.findall(r"\]\((https?://[^)\s]+)\)", t))
 def fences(t): return t.count("```")
