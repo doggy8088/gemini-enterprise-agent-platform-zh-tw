@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開始與管理工作階段 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/live-api/start-manage-session">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Live Api</a><span class="sep">›</span>開始與管理工作階段</div>
+<article><h1>開始與管理工作階段</h1>
+<p>Gemini Live API 透過處理稱為<em>工作階段</em>的連續音訊或文字串流，實現低延遲的語音與文字互動，並提供即時、擬人化的語音回應。工作階段生命週期的管理，從初始交握到正常結束，皆由開發人員控制。</p>
+<p>本頁說明如何使用 Gemini Live API 與 Gemini 模型開始對話工作階段。您可以使用 Agent Studio、Google Gen AI SDK 或 WebSockets 開始工作階段。</p>
+<p>本頁也會說明如何進行下列事項：</p>
+<ul>
+<li>將工作階段延長至預設時間上限之外</li>
+<li>恢復先前的工作階段</li>
+<li>在工作階段期間更新系統指令</li>
+<li>使用 Gemini 3.8 Live 在工作階段期間更新系統指令與工具</li>
+<li>設定工作階段的上下文視窗</li>
+<li>為工作階段啟用轉錄</li>
+<li>使用客戶管理的加密金鑰（CMEK）加密工作階段資料</li>
+</ul>
+<h2 id="_1">工作階段存續時間</h2>
+<p>在未啟用上下文視窗壓縮的情況下，僅音訊的工作階段上限為 15 分鐘，音訊加視訊的工作階段上限為 2 分鐘，這是受到 token 上限的限制。超過這些上限將導致工作階段終止，但您可以使用上下文視窗壓縮，將工作階段延長至無限時間。</p>
+<p>受 WebSocket 連線限制，單一連線的存續時間上限約為 10 分鐘。連線終止時，工作階段也會隨之終止。在這種情況下，您可以透過工作階段恢復，將單一工作階段設定為跨多個連線保持作用中。在連線結束之前，您也會收到一則 <code>GoAway</code> 訊息，讓您可以採取進一步行動。</p>
+<h2 id="_2">同時進行的工作階段數量上限</h2>
+<p>同時進行的工作階段配額會在工作階段開始時檢查，無論您使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo">Standard pay-as-you-go
+(Standard PayGo)</a> 或
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt">Provisioned Throughput</a>，皆適用：</p>
+<ul>
+<li>對於 <code>gemini-3.8-live</code>，同時進行的工作階段配額同時適用於 Gemini Live API 工作階段與 Live Avatar 工作階段。如需查看您專案的具體上限，請前往 Google Cloud 控制台的 <a href="https://console.cloud.google.com/iam-admin/quotas"><strong>Quotas and System Limits</strong></a> 頁面，並以 <code>gemini-3.8-live</code> 篩選。詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live#concurrent-session-quotas">Gemini 3.8 Live 同時進行的工作階段
+  配額</a>。</li>
+<li>對於 <code>gemini-live-2.5-flash-native-audio</code>，每個專案預設最多可有 1,000 個同時進行的工作階段。</li>
+</ul>
+<h2 id="_3">開始工作階段</h2>
+<p>下列分頁示範如何使用 Agent Studio、Google Gen AI SDK 或 WebSockets 開始即時對話工作階段：</p>
+<h3 id="console">Console</h3>
+<ol>
+<li>開啟 <a href="https://console.cloud.google.com/agent-platform/studio/multimodal-live"><strong>Agent Studio &gt; Stream realtime</strong></a>。</li>
+<li>按一下 <strong>Start session</strong> 開始對話。</li>
+</ol>
+<p>如需結束工作階段，請按一下 <strong>Stop session</strong>。</p>
+<h3 id="python">Python</h3>
+<p>開始之前，您必須使用 API 金鑰或應用程式預設憑證（ADC）向 Gemini Enterprise Agent Platform 進行驗證：</p>
+<pre><code class="language-bash">gcloud auth application-default login
+
+</code></pre>
+<p>如需設定驗證的詳細資訊，請參閱我們的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start.md.txt?usertype=adc">快速入門</a>。</p>
+<pre><code class="language-python">import asyncio
+from google import genai
+
+# Replace the PROJECT_ID and LOCATION with your Project ID and location.
+client = genai.Client(vertexai=True, project=&quot;PROJECT_ID&quot;, location=&quot;LOCATION&quot;)
+
+# Configuration
+MODEL = &quot;gemini-3.8-live&quot;
+config = {
+   &quot;response_modalities&quot;: [&quot;audio&quot;],
+}
+
+async def main():
+   # Establish WebSocket session
+   async with client.aio.live.connect(model=MODEL, config=config) as session:
+       print(&quot;Session established. Sending audio...&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>使用 WebSockets 時，連線會以標準 WebSocket 交握建立。端點為區域端點，並使用 OAuth 2.0 bearer token 進行驗證。在此情境下，驗證 token 通常會在 WebSocket 標頭中傳遞（例如 <code>Authorization: Bearer [TOKEN]</code>）。</p>
+<pre><code class="language-python">import asyncio
+import websockets
+
+# Replace the PROJECT_ID and LOCATION with your Project ID and location.
+PROJECT_ID = &quot;PROJECT_ID&quot;
+LOCATION = &quot;LOCATION&quot;
+
+# Authentication
+token_list = !gcloud auth application-default print-access-token
+ACCESS_TOKEN = token_list[0]
+
+# Configuration
+MODEL_ID = &quot;gemini-3.8-live&quot;
+MODEL = f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}&quot;
+config = {
+   &quot;response_modalities&quot;: [&quot;audio&quot;],
+}
+
+# Construct the WSS URL
+HOST = f&quot;{LOCATION}-aiplatform.googleapis.com&quot;
+URI = f&quot;wss://{HOST}/ws/google.cloud.aiplatform.v1.LlmBidiService/BidiGenerateContent&quot;
+
+async def main():
+   headers = {&quot;Authorization&quot;: f&quot;Bearer {ACCESS_TOKEN}&quot;}
+
+   async with websockets.connect(URI, additional_headers=headers) as ws:
+       print(&quot;Session established.&quot;)
+
+       # Send Setup (Handshake)
+       await ws.send(json.dumps({
+           &quot;setup&quot;: {
+               &quot;model&quot;: MODEL,
+               &quot;generation_config&quot;: config
+           }
+       }))
+    # Send audio/video ...
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())
+
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 雖然包括系統指令在內的部分參數可以在工作階段中途調整，但模型與其他參數在設定訊息處理完成後，通常即無法變更。</p>
+</blockquote>
+<h2 id="_4">延長工作階段</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 工作階段延長僅在使用 Google Gen AI SDK 時可用，Agent Studio 不支援。</p>
+</blockquote>
+<p>對話工作階段的預設長度上限為 10 分鐘，您可以使用 goAway 通知加以延長。<code>goAway</code> 通知
+（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt#server-messages"><code>BidiGenerateContentServerMessage.goAway</code></a>）
+會在工作階段結束前 60 秒傳送至用戶端。</p>
+<p>若要將工作階段延長至 10 分鐘的連線上限之外，您必須使用工作階段恢復重新連線。當您收到 <code>goAway</code> 通知，或連線因其他原因終止時，您可以使用在工作階段期間取得的工作階段 handle 開始新的連線。這會在新連線上恢復您的工作階段，並保留其上下文。此操作次數沒有限制。如需恢復工作階段的範例，請參閱
+<a href="../../models/live-api/start-manage-session.html#session-resumption">恢復先前的工作階段</a>。</p>
+<p>下列範例示範如何透過監聽 <code>goAway</code> 通知，偵測工作階段即將終止：</p>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">async for response in session.receive():
+    if response.go_away is not None:
+        # The connection will soon be terminated
+        print(response.go_away.time_left)
+
+</code></pre>
+<h2 id="_5">恢復先前的工作階段</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 如果您的應用程式需要確保零資料保留，請勿啟用工作階段恢復。</p>
+</blockquote>
+<p>Gemini Live API 支援工作階段恢復，可避免使用者在短暫中斷連線時（例如從 Wifi 切換到 5G）遺失對話上下文。您可以在 24 小時內恢復先前的工作階段。工作階段恢復是透過儲存快取資料來達成，包括文字、視訊、音訊提示詞與模型輸出。此快取資料會強制執行專案層級的隱私保護。</p>
+<p>工作階段恢復預設為停用。若要啟用工作階段恢復，請設定
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt#bidigeneratecontentsetup"><code>BidiGenerateContentSetup</code></a>
+訊息的 <code>sessionResumption</code> 欄位。啟用後，伺服器會定期傳送 <code>SessionResumptionUpdate</code> 訊息，其中包含 <code>session_id</code> 與恢復 token。如果 WebSocket 中斷連線，用戶端可以重新連線，並在新的設定訊息中附上這些憑證。伺服器隨後會還原先前的上下文，讓對話無縫繼續。</p>
+<p>恢復視窗的時間有限（通常約 10 分鐘）。如果用戶端未在此時間內重新連線，工作階段狀態將被捨棄，以釋放伺服器資源。</p>
+<p>下列範例會連線至服務、取得工作階段恢復 handle、模擬中斷連線，然後使用該 handle 重新連線以恢復工作階段：</p>
+<h3 id="python_3">Python</h3>
+<pre><code class="language-python">import asyncio
+from google import genai
+from google.genai import types
+import websockets
+
+# Replace the PROJECT_ID and LOCATION with your Project ID and location.
+client = genai.Client(vertexai=True, project=&quot;PROJECT_ID&quot;, location=&quot;LOCATION&quot;)
+
+# Configuration
+MODEL = &quot;gemini-3.8-live&quot;
+
+async def resumable_session_example():
+    &quot;&quot;&quot;Demonstrates session resumption by connecting, disconnecting, and reconnecting.&quot;&quot;&quot;
+    session_handle = None
+
+    print(&quot;Starting a new session...&quot;)
+    try:
+        async with client.aio.live.connect(
+            model=MODEL,
+            config=types.LiveConnectConfig(
+                response_modalities=[&quot;audio&quot;],
+                session_resumption=types.SessionResumptionConfig(handle=None),
+            ),
+        ) as session:
+            await session.send_content(
+                content=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;Hello!&quot;)])
+            )
+            async for message in session.receive():
+                if message.session_resumption_update:
+                    update = message.session_resumption_update
+                    if update.resumable and update.new_handle:
+                        session_handle = update.new_handle
+                        print(f&quot;Received session handle: {session_handle}&quot;)
+                        # For demonstration, we break to simulate a disconnect
+                        # after receiving a handle.
+                        break
+                if message.server_content and message.server_content.turn_complete:
+                    break
+    except websockets.exceptions.WebSocketException as e:
+        print(f&quot;Initial connection failed: {e}&quot;)
+        return
+
+    if not session_handle:
+        print(&quot;Did not receive a session handle. Cannot demonstrate resumption.&quot;)
+        return
+
+    print(f&quot;\nSimulating disconnect and reconnecting with handle {session_handle}...&quot;)
+
+    try:
+        async with client.aio.live.connect(
+            model=MODEL,
+            config=types.LiveConnectConfig(
+                response_modalities=[&quot;audio&quot;],
+                session_resumption=types.SessionResumptionConfig(handle=session_handle),
+            ),
+        ) as session:
+            print(&quot;Successfully resumed session.&quot;)
+            await session.send_content(
+                content=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;I am back!&quot;)])
+            )
+            async for message in session.receive():
+                if message.session_resumption_update:
+                    update = message.session_resumption_update
+                    if update.resumable and update.new_handle:
+                        session_handle = update.new_handle
+                        print(f&quot;Received updated session handle: {session_handle}&quot;)
+                if message.server_content:
+                    print(f&quot;Received server content: {message.server_content}&quot;)
+                    if message.server_content.turn_complete:
+                        break
+            print(&quot;Resumed session finished.&quot;)
+    except websockets.exceptions.WebSocketException as e:
+        print(f&quot;Failed to resume session: {e}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(resumable_session_example())
+
+</code></pre>
+<h3 id="_6">以透明模式啟用無縫工作階段恢復</h3>
+<p>啟用工作階段恢復時，您也可以啟用<em>透明模式</em>，讓恢復流程對使用者更加無縫。啟用透明模式後，系統會明確傳回與上下文快照相對應的用戶端訊息索引。這有助於辨識當您從恢復 handle 恢復工作階段時，需要再次傳送哪一則用戶端訊息。</p>
+<p>若要啟用透明模式：</p>
+<h3 id="python_4">Python</h3>
+<pre><code class="language-python">config = {
+   &quot;response_modalities&quot;: [&quot;audio&quot;],
+   &quot;session_resumption_config&quot;: {
+    &quot;transparent&quot;: True,
+   }
+}
+
+</code></pre>
+<h2 id="cmek">使用 CMEK 加密工作階段資料</h2>
+<p>工作階段恢復會將快取的工作階段資料以靜態形式儲存最多 24 小時。若要使用您自己的金鑰（而非 Google 擁有並管理的加密金鑰）保護這些資料，請使用<em>服務設定檔</em>。服務設定檔會將 Cloud Key Management Service 金鑰連結至專案、位置與 API 範圍。只要服務設定檔存在，Agent Platform 就會自動加密資料，您的工作階段設定與請求格式都不會改變。</p>
+<p>Gemini Live API 的服務設定檔 CMEK 支援 <code>us</code> 與 <code>eu</code> 多區域。不支援全球區域。</p>
+<p>若要為 Gemini Live API 設定 CMEK，請進行下列事項：</p>
+<ol>
+<li>在您的專案上啟用 Cloud KMS API 與 Agent Platform API。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#before_you_begin">事前準備</a>。</li>
+<li>在 <code>us</code> 或 <code>eu</code> 多區域建立 Cloud KMS 金鑰。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#creating-key-ring-and-key">建立金鑰環與金鑰</a>。</li>
+<li>將 <code>roles/cloudkms.cryptoKeyEncrypterDecrypter</code> 角色授予 Gemini Enterprise Agent Platform 服務代理程式，使其可存取該金鑰。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#grant-permissions">授予 Agent Platform 權限</a>。</li>
+<li>建立服務設定檔，將 <code>scope</code> 設定為 <code>GEMINI_LIVE</code>，並將 <code>cmekConfig.encryptionSpec.kmsKeyName</code> 設定為您的金鑰。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#serving-profile-create">建立服務設定檔</a>。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 在您建立服務設定檔之前儲存的資料，不會以您的金鑰追溯重新加密。</p>
+</blockquote>
+<h2 id="_7">在工作階段期間更新系統指令</h2>
+<p>Gemini Live API 可讓您在進行中的工作階段期間更新系統指令。您可以用此功能調整模型的回應，例如變更回應語言或修改語氣。</p>
+<p>下列方法適用於 Gemini 2.5 Flash Live API Native Audio。對於 Gemini 3.8 Live，請參閱
+<a href="../../models/live-api/start-manage-session.html#update-context-3-8-live">使用 Gemini 3.8 Live 更新系統指令與工具</a>。</p>
+<p>若要在工作階段中途更新系統指令，您可以傳送角色為 <code>system</code> 的文字內容。更新後的系統指令將在工作階段的剩餘時間內持續生效。</p>
+<h3 id="python_5">Python</h3>
+<pre><code class="language-python">session.send_client_content(
+      content=types.Content(
+          role=&quot;system&quot;, parts=[types.Part(text=&quot;new system instruction&quot;)]
+      ),
+      turn_complete=False
+  )
+
+</code></pre>
+<h2 id="gemini-38-live">使用 Gemini 3.8 Live 更新系統指令與工具</h2>
+<p>使用 Gemini 3.8 Live 時，您可以傳送
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt#google.cloud.aiplatform.v1.BidiGenerateContentContextUpdate"><code>BidiGenerateContentContextUpdate</code></a>
+訊息，更新進行中工作階段的系統指令與工具。例如，您可以變更回應語言或語氣，或在對話進入新任務時，為模型提供一組不同的函式。使用 Google Gen AI SDK 時，請呼叫 <code>send_context_update</code>。使用 WebSockets 時，請設定用戶端訊息的 <code>context_update</code> 欄位。請勿向 Gemini 3.8 Live 傳送角色為 <code>system</code> 的用戶端內容。</p>
+<p>設定您想要變更的欄位：</p>
+<ul>
+<li><code>system_instruction</code>：取代設定訊息中的系統指令，並在工作階段的剩餘時間內生效。</li>
+<li><code>tools</code>：取代工作階段的完整工具清單。請包含模型仍應能使用的每一個工具。若要移除所有工具，請傳送空清單。</li>
+</ul>
+<p>您未設定的欄位會保留目前的值。更新會與工作階段的其餘輸入依序處理。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 系統指令與工具是模型提示詞前綴的一部分，因此更新它們會使提示詞快取失效，並可能增加下一次回應的延遲。請僅在需要時更新。</p>
+</blockquote>
+<h3 id="python_6">Python</h3>
+<pre><code class="language-python">from google.genai import types
+
+# Replace the system instruction.
+await session.send_context_update(
+    system_instruction=&quot;Respond only in Spanish.&quot;
+)
+
+# Replace the tool list.
+get_current_weather = types.FunctionDeclaration(
+    name=&quot;get_current_weather&quot;,
+    description=&quot;Get the current weather in a given location&quot;,
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={&quot;location&quot;: types.Schema(type=types.Type.STRING)},
+    ),
+)
+await session.send_context_update(
+    tools=[types.Tool(function_declarations=[get_current_weather])]
+)
+
+# Remove all tools.
+await session.send_context_update(tools=[])
+
+</code></pre>
+<p>伺服器端工具是在工作階段開始時設定的，因此當工具更新包含這些工具時，適用下列限制。函式宣告不受影響，可以在任何工具更新中加入。</p>
+<ul>
+<li>若要在工具更新後使用以 Google 搜尋接地，請同時在設定訊息中宣告 <code>google_search</code>。</li>
+<li>Web Grounding for Enterprise、Agent Search 與 RAG Engine 工具只能在設定訊息中宣告。包含這些工具的 <code>context_update</code> 會傳回 <code>INVALID_ARGUMENT</code> 錯誤。</li>
+</ul>
+<h2 id="_8">設定工作階段的上下文視窗</h2>
+<p>Gemini Live API 的上下文視窗用於儲存即時串流資料（音訊為每秒 25 token（TPS），視訊為 258 TPS）以及其他內容，包括文字輸入與模型輸出。所有 Gemini Live API 模型的上下文視窗上限皆為 128k token。</p>
+<p>在長時間執行的工作階段中，隨著對話進行，音訊與文字 token 的記錄會不斷累積。如果這段記錄超過模型的上限，模型可能會產生幻覺、速度變慢，或工作階段可能被強制終止。若要啟用更長的工作階段，您可以在工作階段設定中設定 <code>contextWindowCompression</code> 欄位，啟用<em>上下文視窗壓縮</em>。</p>
+<p>啟用上下文視窗壓縮後，系統會使用伺服器端的滑動視窗截斷最早的輪次。當累積的 token 超過定義的長度上限（在 Agent Studio 中使用 <strong>Max content size</strong> 滑桿設定，或在 API 中使用 trigger_tokens）時，伺服器會自動修剪最早的輪次或將其摘要，以將上下文維持在上限之內。在 <code>ContextWindowCompressionConfig</code> 中，您可以設定滑動視窗機制，以及在 <code>target_tokens</code> 參數中定義觸發壓縮的 token 數量。</p>
+<p>從使用者的角度來看，這讓工作階段的持續時間在理論上可以無限延長，因為「記憶」會持續受到管理。若未啟用壓縮，僅音訊的工作階段可能會在大約 15 分鐘後達到硬性上限。</p>
+<p>上下文長度與目標大小的最小值與最大值如下：</p>
+<table>
+<thead>
+<tr>
+<th>設定（API 旗標）</th>
+<th>最小值</th>
+<th>最大值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文長度上限 (<code>trigger_tokens</code>)</td>
+<td>5,000</td>
+<td>128,000</td>
+</tr>
+<tr>
+<td>目標上下文大小 (<code>target_tokens</code>)</td>
+<td>0</td>
+<td>128,000</td>
+</tr>
+</tbody>
+</table>
+<p>若要設定上下文視窗：</p>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>開啟 <a href="https://console.cloud.google.com/agent-platform/studio/multimodal-live"><strong>Agent Studio &gt; Stream realtime</strong></a>。</li>
+<li>按一下開啟 <strong>Advanced</strong> 選單。</li>
+<li>在 <strong>Session Context</strong> 區段中，使用 <strong>Max context size</strong> 滑桿將上下文大小設定為 5,000 至 128,000 之間的值。</li>
+<li>（選用）在同一個區段中，使用 <strong>Target context size</strong> 滑桿將目標大小設定為 0 至 128,000 之間的值。</li>
+</ol>
+<h3 id="python_7">Python</h3>
+<p>在設定訊息中設定 <code>context_window_compression.trigger_tokens</code> 與
+<code>context_window_compression.sliding_window.target_tokens</code>
+欄位：</p>
+<pre><code class="language-python">config = {
+   &quot;response_modalities&quot;: [&quot;audio&quot;],
+   # Configures compression
+   &quot;context_window_compression&quot; : {
+    &quot;trigger_tokens&quot;: 10000,
+    &quot;sliding_window&quot;: {&quot;target_tokens&quot; : 512}
+   }
+}
+
+</code></pre>
+<h2 id="_9">為工作階段啟用音訊轉錄</h2>
+<p>您可以同時啟用輸入與輸出音訊的轉錄。</p>
+<p>若要接收轉錄，您必須更新工作階段設定。您需要加入 <code>input_audio_transcription</code> 與 <code>output_audio_transcription</code> 物件，並確保 <code>response_modalities</code> 中包含 <code>text</code>。</p>
+<p>若要提升多語言自動語音辨識（ASR）的轉錄品質，您可以在 <code>input_audio_transcription</code> 或 <code>output_audio_transcription</code> 中使用 <code>language_codes</code> 欄位提供語言提示。建議提供提示以提升轉錄品質，因為這能降低語言偵測錯誤的風險，特別是對於簡短的提示詞。<code>language_codes</code> 欄位接受 <a href="../../models/live-api/configure-language-voice.html#languages-supported">BCP-47 語言代碼</a>清單（例如 "en-US"、"es-US"）。</p>
+<pre><code class="language-python">config = {
+    &quot;response_modalities&quot;: [&quot;audio&quot;, &quot;text&quot;],
+    &quot;input_audio_transcription&quot;: {
+        &quot;language_codes&quot;: [&quot;en-US&quot;]
+    },
+    &quot;output_audio_transcription&quot;: {},
+}
+</code></pre>
+<h3 id="_10">處理回應</h3>
+<p>下列程式碼範例示範如何使用已設定的工作階段連線，並在音訊資料之外擷取文字部分（轉錄內容）。</p>
+<pre><code class="language-python"># Receive Output Loop
+async for message in session.receive():
+    server_content = message.server_content
+    if server_content:
+        # Handle Model Turns (Audio + Text)
+        model_turn = server_content.model_turn
+        if model_turn and model_turn.parts:
+            for part in model_turn.parts:
+                # Handle Text (Transcriptions)
+                if part.text:
+                    print(f&quot;Transcription: {part.text}&quot;)
+                # Handle Audio
+                if part.inline_data:
+                    audio_data = part.inline_data.data
+                    # Process audio bytes...
+                    pass
+
+        # Check for turn completion
+        if server_content.turn_complete:
+            print(&quot;Turn complete.&quot;)
+</code></pre>
+<h2 id="_11">後續步驟</h2>
+<ul>
+<li><a href="../../models/live-api/send-audio-video-streams.html">傳送音訊與視訊串流</a></li>
+<li><a href="../../models/live-api/best-practices.html">Gemini Live API 最佳做法</a></li>
+<li><a href="../../models/capabilities/design-multimodal-prompts.html">設計多模態提示詞</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt">函式呼叫簡介</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session" target="_blank" rel="noopener">Start manage session</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">工作階段存續時間</a></li><li class="l2"><a href="#_2">同時進行的工作階段數量上限</a></li><li class="l2"><a href="#_3">開始工作階段</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_4">延長工作階段</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l2"><a href="#_5">恢復先前的工作階段</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#_6">以透明模式啟用無縫工作階段恢復</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l2"><a href="#cmek">使用 CMEK 加密工作階段資料</a></li><li class="l2"><a href="#_7">在工作階段期間更新系統指令</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l2"><a href="#gemini-38-live">使用 Gemini 3.8 Live 更新系統指令與工具</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l2"><a href="#_8">設定工作階段的上下文視窗</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l2"><a href="#_9">為工作階段啟用音訊轉錄</a></li><li class="l3"><a href="#_10">處理回應</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

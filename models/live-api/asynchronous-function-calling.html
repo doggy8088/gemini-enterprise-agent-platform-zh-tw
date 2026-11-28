@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>非同步函式呼叫 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/live-api/asynchronous-function-calling">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Live Api</a><span class="sep">›</span>非同步函式呼叫</div>
+<article><h1>非同步函式呼叫</h1>
+<p>在建構即時語音代理程式時，某些函式呼叫可能會阻擋模型的執行，導致音訊串流陷入沉默，讓使用者在寂靜中等待。Gemini Live API 的所有函式呼叫預設都是非阻擋式的，讓您可以
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt">執行函式</a>
+並與主要對話流程平行進行。這個過程稱為<em>非同步
+函式呼叫</em>。您的後端可以在背景處理繁重的工作，例如查詢即時航班價格或查詢複雜的外部 API，同時模型仍能持續聆聽、說話，並
+與使用者自然對話。Gemini Live API 讓函式呼叫在背景處理，不會打斷使用者與模型的互動，從而實現更流暢、即時的互動體驗。</p>
+<p>非同步函式呼叫讓您能完成預約、設定提醒或擷取資料等工作，不必暫停對話。
+例如，使用者可以提出訂機票的請求，並在預訂於背景處理的同時，立即詢問天氣資訊。</p>
+<blockquote>
+<p>[!NOTE]
+如需瞭解詳情，
+請在下列其中一個環境中執行「Asynchronous Function Calling」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_async_function_calling.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fmultimodal-live-api%2Fintro_async_function_calling.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/multimodal-live-api/intro_async_function_calling.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_async_function_calling.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<h2 id="_1">非同步函式呼叫範例</h2>
+<p>這個範例示範使用者預訂航班，並在 <code>book_ticket</code> 函式於背景非同步執行時詢問紐約現在的時間：</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The &quot;book_ticket&quot; function call is sent to the client.)
+//(Right after the &quot;book_ticket&quot; function call is received, the client sends a text message to the model: &quot;repeat this sentence 'I'm booking your ticket now, please wait.'&quot;)
+//(The client runs the function call asynchronously in the background.)
+Model: I'm booking your ticket now, please wait.
+
+User: What is the current time in New York?
+
+Model: The current time in New York is 12:00pm.
+
+//(Once the book_ticket function finishes, the client sends the result.)
+Function_response: {name: &quot;book_ticket&quot;, response: {booking_status: &quot;booked&quot;}}
+
+Model: Your flight has been booked. Expect a confirmation text on your phone within 5 minutes.
+</code></pre>
+<h2 id="_2">實作非同步函式呼叫</h2>
+<p>本節提供一系列使用 Python 版 Agent Platform SDK 的範例，建構一個運用
+Gemini Live API 非同步函式呼叫功能的高回應性並行架構。這些範例
+分為下列工作：</p>
+<ul>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#define-tools">定義您的工具</a></li>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#handle-function-calls">處理訊息串流中的函式呼叫</a></li>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#manage-expectations">管理使用者期望</a></li>
+</ul>
+<h3 id="_3">定義您的工具</h3>
+<p>您可以透過設定每個工具的 <code>FunctionDeclaration</code> 中的 <code>behavior</code> 欄位，控制每個工具的執行方式：</p>
+<ul>
+<li><code>NON_BLOCKING</code>（未設定 <code>behavior</code> 時的預設值）：工具執行期間，模型會繼續對話。適合唯讀查詢，或結果可以稍後再傳遞的背景工作。</li>
+<li><code>BLOCKING</code>：模型會暫停並等待您的 <code>FunctionResponse</code>，之後才生成進一步的輸出。適合會改變狀態或不可逆的操作（例如付款、預訂或帳戶更新），因為模型在得知結果之前不得確認任何結果。如果在阻擋式呼叫執行期間有新的使用者輸入到達，伺服器會取消該呼叫，因此後端必須具備冪等性。</li>
+</ul>
+<p>如果您在 Gemini Live API 之上使用框架，請確認該框架會在工作階段設定訊息中傳遞 <code>behavior</code>；若省略，工具預設以
+<code>NON_BLOCKING</code> 執行。</p>
+<p>下列 Python 範例示範如何同時宣告非阻擋式與阻擋式工具：</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+client = genai.Client()
+
+# 1. A read-only lookup: safe to run in the background
+search_live_flights = types.FunctionDeclaration(
+    name=&quot;search_live_flights&quot;,
+    description=&quot;Searches airlines for current flight prices. Can take up to 10 seconds.&quot;,
+    behavior=types.Behavior.NON_BLOCKING,
+)
+
+# 2. A state-changing operation: the model waits for the result before continuing
+book_flight = types.FunctionDeclaration(
+    name=&quot;book_flight&quot;,
+    description=&quot;Books a flight ticket. Irreversible.&quot;,
+    behavior=types.Behavior.BLOCKING,
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            &quot;flight_id&quot;: types.Schema(type=types.Type.STRING),
+        },
+        required=[&quot;flight_id&quot;],
+    ),
+)
+
+tools = [types.Tool(function_declarations=[search_live_flights, book_flight])]
+</code></pre>
+<h3 id="_4">處理訊息串流中的函式呼叫</h3>
+<p>當模型應該呼叫一個或多個函式時，
+Gemini Live API 會透過即時訊息串流傳送 <code>tool_call</code> 事件。</p>
+<p>您的後端不得阻擋串流，因為模型預期會持續執行。當您收到慢速函式（例如
+<code>search_live_flights</code>）的呼叫時，必須將它交給背景工作者處理。如果您在主要訊息迴圈中直接對一個需要 10 秒的工作使用
+<code>await</code>，連線就會凍結。快速工作（例如 <code>get_current_weather</code>）
+則可以安全地直接等待。</p>
+<pre><code class="language-python">import asyncio
+
+async def handle_stream(session):
+    async for response in session.receive():
+        # Check if the model is asking to use a tool
+        if response.tool_call is not None:
+            for fc in response.tool_call.function_calls:
+
+                if fc.name == &quot;search_live_flights&quot;:
+                    # Pass to a background task so we don't block the receive loop!
+                    asyncio.create_task(background_flight_search(fc.id, fc.args, session))
+
+                elif fc.name == &quot;get_current_weather&quot;:
+                    # Instant lookups can be safely awaited directly
+                    await instant_weather_lookup(fc.id, fc.args, session)
+</code></pre>
+<h3 id="_5">管理使用者期望</h3>
+<p>若要管理長時間執行的非同步函式呼叫期間的使用者期望，請從用戶端傳送一則文字訊息，提示系統告知使用者請求正在處理中，並請他們耐心等候。例如，在用戶端收到函式呼叫後，
+用戶端可以傳送一則文字訊息給模型，例如：「repeat this sentence:
+'I'm booking your ticket now, please wait.'」。</p>
+<p>下列對話範例示範了這段互動：</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The &quot;book_ticket&quot; function call is sent to the client.)
+//(Right after the &quot;book_ticket&quot; function call is received, the client sends a text message to the model: &quot;repeat this sentence 'I'm booking your ticket now, please wait.'&quot;)
+//(The client runs the function call asynchronously in the background.)
+Model: I'm booking your ticket now, please wait.
+User: What is the current time in New York?
+Model: The current time in New York is 12:00pm.
+//(Once the &quot;book_ticket&quot; function call finishes, the client sends in the response.)
+Function_response: {name: &quot;book_ticket&quot;, response: {booking_status: &quot;booked&quot;}}
+Model: Your flight has been booked. Expect a confirmation text on your phone within 5 minutes.
+</code></pre>
+<p>這種主動傳訊策略有下列好處：</p>
+<ul>
+<li>告知使用者目前的系統運作狀況，在長時間執行的函式呼叫期間管理好期望。</li>
+<li>減少使用者重複發出簡短提示的頻率，例如「<em>hello?</em>」或「<em>are you there?</em>」。這類訊息常出現在非同步函式呼叫處理期間長時間的系統沉默中。這能降低這些重複詢問觸發重複函式呼叫的風險。</li>
+<li>提供額外的系統提示詞，可以降低在後續互動中產生重複呼叫的機率。</li>
+</ul>
+<h2 id="_6">處理重複的函式呼叫</h2>
+<p>模型有很小的機率會在收到第一次呼叫的回應之前，就生成重複的函式呼叫。如果您的使用情境允許，當同一個函式呼叫的回應仍在待處理狀態時，您的應用程式可以忽略重複的函式呼叫。</p>
+<p>下列範例示範用戶端如何忽略重複的函式呼叫：</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The &quot;book_ticket&quot; function call is sent to the client. It is running asynchronously in the background.)
+
+User: What is the current time in New York?
+Model: The current time in New York is 12:00pm. + function_call: {name: &quot;book_ticket&quot;}
+//(The duplicated &quot;book_ticket&quot; can be ignored by the client since the response for the first &quot;book_ticket&quot; has not been sent to the model yet.)
+
+//(The first &quot;book_ticket&quot; function call finishes, and client sends in the response.)
+Function_response: {name: &quot;book_ticket&quot;, response: {booking_status: &quot;booked&quot;}}
+
+Model: Your flight has been booked. Expect a confirmation text on your phone within 5 minutes.
+</code></pre>
+<h2 id="_7">處理非同步函式回應</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> Agent Platform 上的 Gemini Live API 不支援串流 <code>FunctionResponse</code> 酬載（例如 <code>will_continue</code> 參數）。如果您直接使用 Google Gen AI SDK 時，您的工具會產生串流輸出，請先將所有區塊合併為單一 <code>function_response</code> 酬載，再傳送回模型。</p>
+</blockquote>
+<p>當非同步函式呼叫完成時，您的應用程式會在 <code>function_response</code> 中將結果傳送給模型。當您的後端正在處理函式呼叫（例如搜尋航班）時，使用者可能會向模型提出完全不同的問題，例如「<em>What's the weather like in
+London?</em>」。模型會即時回應該請求，與函式
+呼叫的執行平行進行。由於函式執行完成時，使用者可能正與模型進行中的互動，您可以指定一項政策，定義模型應如何處理這個傳入的回應。您可以指定
+下列其中一項政策：</p>
+<ul>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#silent-policy"><code>SILENT</code></a></li>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#when-idle-policy"><code>WHEN_IDLE</code></a></li>
+<li><a href="../../models/live-api/asynchronous-function-calling.html#interrupt-policy"><code>INTERRUPT</code></a></li>
+</ul>
+<p>若要指定政策，請在您的
+<code>function_response</code> 酬載中加入 <code>scheduling</code> 欄位：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;book_ticket&quot;,
+  &quot;scheduling&quot;: &quot;WHEN_IDLE&quot;,
+  &quot;response&quot;: {
+    &quot;booking_status&quot;: &quot;booked&quot;
+  }
+}
+</code></pre>
+<p>模型對 <code>FunctionResponse.scheduling</code> 的支援因模型而異：</p>
+<ul>
+<li><code>Gemini 3.8 Live</code>：支援 <code>scheduling</code>（<code>SILENT</code>、<code>WHEN_IDLE</code> 與 <code>INTERRUPT</code>）。</li>
+<li><code>gemini-3.8-live-extended-thinking-preview</code>：不支援明確的排程設定。傳送 <code>scheduling</code> 會導致工作階段以 WebSocket 錯誤 1007 關閉。對於這個模型，請省略 <code>scheduling</code> 欄位。</li>
+</ul>
+<p>在支援的模型上省略 <code>scheduling</code> 時，Gemini Live API 預設為
+<code>WHEN_IDLE</code>。每個傳入的函式回應都會在使用者說完話後觸發一個新的模型回合。</p>
+<p>下列 Python 範例示範如何格式化並傳送帶有 <code>scheduling="WHEN_IDLE"</code> 的 <code>function_response</code>，在對話中自然停頓時才宣布結果：</p>
+<pre><code class="language-python">async def background_flight_search(call_id, args, session):
+    # 1. Simulate a slow API call taking 5 seconds
+    await asyncio.sleep(5)
+    flight_data = [&quot;Air Canada AC758: $350&quot;, &quot;WestJet WS12: $290&quot;]
+
+    # 2. Format the response
+    function_response = types.FunctionResponse(
+        id=call_id,
+        name=&quot;search_live_flights&quot;,
+        response={ &quot;status&quot;: &quot;success&quot;, &quot;flights&quot;: flight_data },
+        scheduling=&quot;WHEN_IDLE&quot; # Wait for a moment to tell the user
+    )
+
+    # 3. Send it back into the live session
+    await session.send_tool_response(function_responses=[function_response])
+</code></pre>
+<p>您可以在 <code>scheduling</code> 欄位中指定下列政策來管理函式回應：</p>
+<h3 id="silent">SILENT 回應政策</h3>
+<p>採用 <code>SILENT</code> 政策時，函式回應會加入模型的上下文，但模型不會為它生成回應，任何進行中的使用者互動也不會被打斷。</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The book_ticket function call is sent to the client and starts running asynchronously in the background.)
+
+User: What is the current time in New York?
+Model: The current time in New York is 12:00pm.
+
+//(The book_ticket function finishes, and client sends the result with scheduling: &quot;SILENT&quot;.)
+Function_response: {name: &quot;book_ticket&quot;, scheduling: &quot;SILENT&quot;, response: {booking_status: &quot;booked&quot;}}
+//(The model doesn't generate a response for the function response.)
+
+User: Is my flight ticket booked?
+Model: Yes. Your flight has been booked.
+</code></pre>
+<h3 id="when_idle">WHEN_IDLE 回應政策</h3>
+<p>採用 <code>WHEN_IDLE</code> 政策時，模型只會在沒有進行中的使用者互動時，才生成對函式回應的回應。如果使用者互動正在進行，模型會等它完成後再生成回應，以避免打斷。</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The book_ticket function call is sent to the client and starts running asynchronously in the background.)
+
+User: What is the current time in New York?
+
+//(The book_ticket function finishes, and client sends the result with scheduling: &quot;WHEN_IDLE&quot;.)
+Function_response: {name: &quot;book_ticket&quot;, scheduling: &quot;WHEN_IDLE&quot;, response: {booking_status: &quot;booked&quot;}}
+//(The ongoing interaction about the time is not interrupted.)
+
+Model: The current time in New York is 12:00pm.
+//(After responding to the user's time query, the model issues the response for the book_ticket function.)
+Model: Your flight has been booked. Expect a confirmation text on your phone within 5 minutes.
+</code></pre>
+<h3 id="interrupt">INTERRUPT 回應政策</h3>
+<p>採用 <code>INTERRUPT</code> 政策時，模型會立即生成對函式回應的回應，打斷任何進行中的使用者互動。</p>
+<pre><code class="language-text">User: Please book the 2:00 PM flight to New York for me.
+
+Model: function_call: {name: &quot;book_ticket&quot;}
+//(The book_ticket function call is sent to the client and starts running asynchronously in the background.)
+
+User: What is the current time in New York?
+
+//(The book_ticket function finishes, and client sends the result with scheduling: &quot;INTERRUPT&quot;.)
+Function_response: {name: &quot;book_ticket&quot;, scheduling: &quot;INTERRUPT&quot;, response: {booking_status: &quot;booked&quot;}}
+//(The ongoing interaction about the time is interrupted, and model skips responding to it.)
+
+Model: Your flight has been booked. Expect a confirmation text on your phone within 5 minutes.
+</code></pre>
+<h3 id="_8">彙總多個非阻擋式回應</h3>
+<p>當模型同時呼叫多個非阻擋式工具（例如平行資料查詢）時，若以 <code>WHEN_IDLE</code> 逐一傳送每個結果，模型會生成多個獨立的語音回合。若要傳遞單一彙總回應，請採用下列其中一種模式：</p>
+<ul>
+<li><strong>對中間結果使用 SILENT</strong>：以 <code>scheduling="SILENT"</code> 傳送所有中間工具回應。最後一個回應以 <code>scheduling="WHEN_IDLE"</code> 傳送，讓模型在一個回合中彙總所有收集到的資料。</li>
+<li><strong>批次回應</strong>：等所有並行工具工作都完成後，在單一 <code>send_tool_response</code> 呼叫中以 <code>function_responses=[...]</code> 一併傳遞。</li>
+</ul>
+<h2 id="_9">最佳做法</h2>
+<ul>
+<li><strong>明確宣告工具行為</strong>：將會改變狀態或不可逆的工具設定為 <code>BLOCKING</code>，將唯讀或背景查詢設定為 <code>NON_BLOCKING</code>。</li>
+<li><strong>為並行而設計</strong>：一律將慢速工具（例如查詢外部 API 或執行 RAG 管線）卸載到後端的背景工作。讓模型持續處理進行中的音訊串流。</li>
+<li><strong>謹慎安排非阻擋式回應的排程</strong>：中間回應使用 <code>SILENT</code>，應觸發語音輸出的最終結果使用 <code>WHEN_IDLE</code>，<code>INTERRUPT</code> 僅用於重大警示。未設定 <code>scheduling</code> 時預設為 <code>WHEN_IDLE</code>，並會為每個回應啟動一個模型回合。</li>
+<li><strong>獨立的對話回合</strong>：在 Gemini Live API 中，工具執行與對話回合完全獨立。您的工具在背景處理期間，對話可以分支、繼續並自然流動。</li>
+<li><strong>「Silent」的注意事項</strong>：即使排程為 <code>SILENT</code>，模型偶爾仍可能試圖以口頭方式敘述工具的執行過程。若要強制真正的沉默，請在系統指令中加入明確的防護措施（例如「When using [Tool Name], perform a SILENT EXECUTION and say nothing」），或使用「fire-and-forget」後端模式，完全不將 <code>FunctionResponse</code> 傳送回模型。</li>
+</ul>
+<h2 id="_10">後續步驟</h2>
+<p>概覽</p>
+<h3 id="live-api"><a href="../../models/live-api.html">Live API 概覽</a></h3>
+<p>取得 Live API 的概覽。</p>
+<p>參考資料</p>
+<h3 id="live-api_1"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt">Live API 參考指南</a></h3>
+<p>Live API 的參考指南。</p>
+<p>指南</p>
+<h3 id="_11"><a href="../../models/live-api/start-manage-session.html">啟動及管理即時工作階段</a></h3>
+<p>瞭解如何使用 Live API 啟動及管理即時工作階段。</p>
+<p>指南</p>
+<h3 id="gemini"><a href="../../models/live-api/configure-gemini-capabilities.html">設定 Gemini 功能</a></h3>
+<p>瞭解如何為 Live API 設定 Gemini 功能。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/asynchronous-function-calling" target="_blank" rel="noopener">Asynchronous Function Calling</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">非同步函式呼叫範例</a></li><li class="l2"><a href="#_2">實作非同步函式呼叫</a></li><li class="l3"><a href="#_3">定義您的工具</a></li><li class="l3"><a href="#_4">處理訊息串流中的函式呼叫</a></li><li class="l3"><a href="#_5">管理使用者期望</a></li><li class="l2"><a href="#_6">處理重複的函式呼叫</a></li><li class="l2"><a href="#_7">處理非同步函式回應</a></li><li class="l3"><a href="#silent">SILENT 回應政策</a></li><li class="l3"><a href="#when_idle">WHEN_IDLE 回應政策</a></li><li class="l3"><a href="#interrupt">INTERRUPT 回應政策</a></li><li class="l3"><a href="#_8">彙總多個非阻擋式回應</a></li><li class="l2"><a href="#_9">最佳做法</a></li><li class="l2"><a href="#_10">後續步驟</a></li><li class="l3"><a href="#live-api">Live API 概覽</a></li><li class="l3"><a href="#live-api_1">Live API 參考指南</a></li><li class="l3"><a href="#_11">啟動及管理即時工作階段</a></li><li class="l3"><a href="#gemini">設定 Gemini 功能</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

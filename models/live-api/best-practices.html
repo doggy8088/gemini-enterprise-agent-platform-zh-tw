@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最佳做法 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/live-api/best-practices">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Live Api</a><span class="sep">›</span>最佳做法</div>
+<article><h1>最佳做法</h1>
+<blockquote>
+<p>[!NOTE]
+如需查看使用 Gemini Live API Native Audio 的範例，
+請在您選擇的環境中執行下列筆記本：</p>
+<ul>
+<li>「Getting Started with Gemini Live API Native Audio」：</li>
+</ul>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_live_api_native_audio.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fmultimodal-live-api%2Fintro_live_api_native_audio.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/multimodal-live-api/intro_live_api_native_audio.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+  in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_live_api_native_audio.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a>
+- 「Getting Started with Gemini Live API Native Audio using WebSockets」：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_live_api_native_audio_websocket.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fmultimodal-live-api%2Fintro_live_api_native_audio_websocket.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/multimodal-live-api/intro_live_api_native_audio_websocket.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+  in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/multimodal-live-api/intro_live_api_native_audio_websocket.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>若要從 Gemini Live API 獲得更好的結果，請著重下列
+最佳做法：</p>
+<ul>
+<li><a href="../../models/live-api/best-practices.html#system-instruction-guidelines">設計清晰的系統指令</a></li>
+<li><a href="../../models/live-api/best-practices.html#tool-definitions">精確定義工具</a></li>
+<li><a href="../../models/live-api/best-practices.html#prompt-design">撰寫有效的提示詞</a></li>
+</ul>
+<h2 id="_1">設計清晰的系統指令</h2>
+<p>若要發揮 Gemini Live API 的最佳效能，我們建議準備一套定義明確的系統指令（SI），依序定義代理程式的人設、對話規則與防護措施。</p>
+<p>為了獲得最佳效果，請將每個代理程式區隔為各自獨立的 SI。</p>
+<ol>
+<li>
+<p><strong>指定代理程式人設：</strong> 提供代理程式的名稱、角色與任何偏好特性的細節。如果您想指定口音，請務必同時指定偏好的輸出語言（例如英文使用者使用英式口音）。</p>
+</li>
+<li>
+<p><strong>指定對話規則：</strong> 按照您期望模型遵循的順序排列這些規則。區分對話中的一次性元素與對話迴圈。例如：</p>
+</li>
+</ol>
+<ul>
+<li><strong>一次性元素：</strong> 只收集一次客戶的詳細資料（例如姓名、地點、會員卡號）。</li>
+<li><strong>對話迴圈：</strong> 使用者可以討論推薦、定價、退貨與配送，也可以從一個話題跳到另一個話題。讓模型知道，只要使用者想，就可以一直進行這種對話迴圈。
+3. <strong>在流程中以獨立句子指定工具呼叫：</strong> 例如，如果收集客戶詳細資料的一次性步驟需要呼叫
+   <code>get_user_info</code> 函式，您可以這樣說：<em>您的第一步是收集使用者
+   資訊。首先，請使用者提供姓名、地點與會員卡號。然後以這些詳細資料呼叫 <code>get_user_info</code>。</em></li>
+</ul>
+<ol start="4">
+<li><strong>加入任何必要的防護措施：</strong> 提供您不希望模型做的任何一般對話
+   防護措施。可以自由提供具體範例：如果發生 <em>x</em>，您希望模型做 <em>y</em>。如果您仍未獲得想要的精確程度，請使用
+   <em>unmistakably</em> 這個詞，引導模型做到精確。</li>
+</ol>
+<h2 id="_2">精確定義工具</h2>
+<p>將工具搭配 Gemini Live API 使用時，工具定義務必具體。
+請務必告訴 Gemini 在什麼條件下應該呼叫工具。如需詳情，請參閱<a href="../../models/live-api/best-practices.html#tool-definitions-example">工具定義</a>。</p>
+<h2 id="_3">撰寫有效的提示詞</h2>
+<ul>
+<li><strong>使用清晰的提示詞：</strong> 在提示詞中提供模型應該做與不應該做的範例，並嘗試將提示詞限制為一次只對應一個人設或角色。不要使用冗長、多頁的提示詞，可以考慮改用提示詞鏈結。模型在單一函式呼叫的工作上表現最佳。</li>
+</ul>
+<p>```python
+  # Prompt chaining example.
+  chainable_long_prompt = """
+  You need to perform a sequence of tasks.
+  First, you should do task1; after that, task2; later, task3; and finally, task4.
+  """</p>
+<p># New initial prompt
+  """
+  You need to perform a sequence of tasks. Once you finish the current task, call
+  the <code>get_next_prompt</code> function to get instructions for the next task.
+  """</p>
+<p>PROMPT_LIST = ["Now, do task1", "Now, do task2", "Now, do task3", "Now, do task 4", "all tasks done"]
+  def get_next_prompt():
+    # Provide this function as a tool to the model.
+    for prompt in PROMPT_LIST:
+      yield prompt</p>
+<p># Catch and execute tool call <code>get_next_prompt</code> and send the new prompt back to the model.
+  ```
+- <strong>提供起始命令與資訊：</strong> Gemini Live API 預期在回應前先收到使用者輸入。若要讓 Gemini Live API 主動開啟
+  對話，請在提示詞中要求它問候使用者或開始
+  對話。提供使用者的相關資訊，讓 Gemini Live API 能個人化這段問候。</p>
+<h2 id="_4">工作階段恢復</h2>
+<ol>
+<li><strong>使用透明的工作階段恢復</strong>：在 <code>genai.types.LiveConnectConfig</code> 中，以 <code>SessionResumptionConfig(transparent=True)</code> 設定連線。這表示用戶端打算無縫處理工作階段恢復，讓重新連線時能重播尚未取用的訊息等功能得以運作。</li>
+</ol>
+<pre><code class="language-python">from google.genai import types
+
+session_handle: str | None = None
+
+live_config = types.LiveConnectConfig(
+  session_resumption=types.SessionResumptionConfig(
+      handle=session_handle,
+      transparent=True,
+  ),
+)
+</code></pre>
+<ol>
+<li>
+<p><strong>維護並更新工作階段控制代碼</strong>：
+   監聽來自伺服器的 <code>session_resumption_update</code> 訊息。如果
+   <code>resumable</code> 為 true 且有提供 <code>new_handle</code>，請儲存這個控制代碼。這個
+   控制代碼對於在連線中斷時重新連接回相同的工作階段狀態至關重要。</p>
+</li>
+<li>
+<p><strong>緩衝已傳送的訊息並清除已確認的訊息</strong>：
+   為了確保連線中斷期間不會遺失任何用戶端訊息，請維護一個傳送給 Gemini Live API 的訊息緩衝區。
+   <code>session_resumption_update</code> 訊息在啟用透明工作階段恢復時，會包含
+   <code>last_consumed_client_message_index</code>，表示伺服器最後處理的訊息。請使用這個索引
+   從緩衝區移除已確認的訊息。為了正確追蹤訊息，使用者管理的索引必須從 1 開始，因為索引 0 表示
+   <code>the session is not resumable</code>。後續每傳送一則訊息給模型，
+   都應將這個索引加 1。每次
+   工作階段恢復時，請確保使用新連線傳輸的第一則訊息將索引重設為 1。</p>
+</li>
+<li>
+<p><strong>妥善處理連線中斷</strong>：</p>
+</li>
+</ol>
+<ul>
+<li><strong>GoAway 訊號</strong>：伺服器會在預期的連線中斷（例如逾時）之前傳送 <code>go_away</code> 訊息。管理程式應監聽此訊息，然後使用最新的控制代碼主動重新連線。</li>
+<li><strong>API 錯誤</strong>：網路問題可能導致 <code>genai_errors.APIError</code>（例如 WebSocket 錯誤代碼 1000 或 1006）。管理程式應在傳送與接收迴圈中都攔截這些錯誤，並觸發工作階段更新或重新連線程序。
+4. <strong>實作帶有訊息重播的重新連線</strong>：
+   連線中斷發生時，使用最新的工作階段控制代碼，透過
+   <code>client.aio.live.connect</code> 建立新的工作階段。建立
+   新連線後，重新傳送緩衝區中在連線中斷前未被伺服器確認的訊息。
+   緩衝區中傳送的第一則訊息應標記為
+   新連線的索引 1。</li>
+</ul>
+<h2 id="_5">啟用上下文視窗壓縮</h2>
+<p>使用 <code>ContextWindowCompressionConfig</code> 為長時間工作階段<a href="../../models/live-api/start-manage-session.html#configure-context-window">設定工作階段的上下文視窗</a>，因為即時音訊 token 累積得很快（每秒音訊約
+25 個 token）。</p>
+<blockquote>
+<p><strong>警告：</strong> 上下文壓縮會造成對話記錄遺失。</p>
+</blockquote>
+<pre><code class="language-python">from google.genai import types
+
+live_config = types.LiveConnectConfig(
+  context_window_compression=types.ContextWindowCompressionConfig(
+    trigger_tokens=100_000, # For better clarity
+    sliding_window=types.SlidingWindow(target_tokens=4_000),
+  ),
+)
+</code></pre>
+<h2 id="token">Token 用量計算</h2>
+<p>Gemini Live API 的計費結構詳見
+<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#live-sessions">定價頁面</a>。
+每個回合中，API 會針對所有上下文 token 計費，其中包含
+對話記錄與使用者提供的系統指令。
+開發人員可以擷取模型回應中提供的 <code>usage_metadata</code> 欄位，監控並計算這些費用。</p>
+<pre><code class="language-python"># Example code to get token usage
+from google.genai import live
+
+session: live.AsyncSession
+async for response in session.receive():
+  if response.usage_metadata is not None:
+    print(&quot;Token usage:&quot;, response.usage_metadata)
+</code></pre>
+<h2 id="vad">語音活動偵測（VAD）</h2>
+<p>Gemini Live API 預設使用 Gemini 提供的 VAD。</p>
+<p>使用 Gemini Live API VAD 時，您可以設定模型
+明確回傳 VAD 事件。在您的設定中啟用 <code>explicit_vad_signal</code> 後，您就可以直接從模型的回應中監控並擷取這些事件。</p>
+<pre><code class="language-python">from google.genai import types
+from google.genai import live
+
+live_config = types.LiveConnectConfig(
+  explicit_vad_signal=True
+)
+
+session: live.AsyncSession
+# In receive loop
+async for response in session.receive():
+  if response.voice_activity is not None:
+    print(&quot;Get VAD event&quot;, response.voice_activity)
+</code></pre>
+<p>如果您偏好使用自訂的活動偵測系統，您必須停用
+預設的<a href="../../models/live-api/configure-language-voice.html#voice-activity-detection">語音活動偵測（VAD）</a>，並手動向 Gemini 模型發出使用者回合的訊號。這是
+透過傳送 <code>ActivityStart</code> 或 <code>ActivityEnd</code> 事件來定義互動邊界而完成的。</p>
+<pre><code class="language-python">from google.genai import live
+from google.genai import types
+
+# Disable VAD in config
+live_config = types.LiveConnectConfig(
+  realtime_input_config=types.RealtimeInputConfig(
+    automatic_activity_detection=types.AutomaticActivityDetection(
+        disabled=True
+    ),
+  ),
+)
+
+session: live.AsyncSession
+await session.send_realtime_input( # Send activity start
+    activity_start=types.ActivityStart()
+)
+for audio_bytes in bytes_to_send_queue: # Send user data
+    await session.send_realtime_input(
+        audio=types.Blob(
+            data=audio_bytes,
+            mime_type=f&quot;audio/pcm;rate=16000&quot;,
+        )
+    )
+await session.send_realtime_input(activity_end=types.ActivityEnd()) # Send activity end
+</code></pre>
+<h2 id="_6">設定音訊語言代碼</h2>
+<p>明確地在您的設定中<a href="../../models/live-api/configure-language-voice.html#set-language-voice">設定語言與語音</a>
+代碼，建議您這樣做以保持一致性；若沒有這個
+定義，Gemini 可能會依提供的上下文改變對話語言。</p>
+<pre><code class="language-python">from google.genai import types
+
+config = types.LiveConnectConfig(
+  speech_config=types.SpeechConfig(
+    language_code=&quot;en-US&quot;,
+  ),
+)
+</code></pre>
+<p>另外，請在系統指令中提及下列內容：</p>
+<pre><code>RESPOND IN {OUTPUT_LANGUAGE}. YOU MUST RESPOND UNMISTAKABLY IN {OUTPUT_LANGUAGE}.
+</code></pre>
+<p>對於像 <code>gemini-3.8-live</code> 這類即時音訊模型，您可以在工作階段設定中提供語言提示，提升多語言自動語音辨識
+（ASR）的轉錄品質。詳情請參閱
+<a href="../../models/live-api/start-manage-session.html#enable-audio-transcription">為工作階段啟用音訊轉錄</a>。</p>
+<h2 id="_7">以參考語音控制語速</h2>
+<p>在 Gemini 3.8 Live 等即時音訊模型上，要求模型說快一點或慢一點的系統指令
+提示詞，並不能可靠地改變
+合成語音的語速。若要控制語速，請在 <code>replicated_voice_config</code> 欄位中設定自訂語音，
+並提供一段已加速或放慢的參考音訊樣本。合成回應會繼承您在 <code>voice_sample_audio</code> 欄位中傳入的樣本的語速與節奏。</p>
+<blockquote>
+<p>[!NOTE]
+自訂語音僅開放給特定客戶。如需申請存取權，請聯絡您的 Google Cloud 客戶團隊。您必須負責取得處理臉部及／或語音樣本所需的一切同意與權利。使用這項功能時，您必須遵守 <a href="https://policies.google.com/terms/generative-ai/use-policy">GenAI
+Prohibited Use Policy</a>、<a href="https://cloud.google.com/terms/aup?e=48754805">Google
+Cloud Acceptable Use Policy</a>，以及您存取及使用 Google Cloud 服務所依據的協議，包括 <a href="https://cloud.google.com/terms/service-terms">Service Specific
+Terms</a> 第 32 條。</p>
+</blockquote>
+<p><br /></p>
+<p>若要以參考語音調整語速，請完成下列步驟：</p>
+<ol>
+<li>
+<p>取得目標語音一段乾淨的 10-20 秒音訊樣本。您可以
+   錄製自己的語音樣本，或使用不含語速指示的中性系統指令，擷取預建語音的一段回應。如需錄音準則，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice#custom-voice">使用自訂
+   語音</a>。</p>
+</li>
+<li>
+<p>套用保留音高的時間拉伸，加速或放慢樣本，
+   並將結果匯出為 24 kHz、16 位元有號小端序單聲道 WAV
+   檔案。使用保留音高的濾波器，例如 <code>ffmpeg</code> 的 <code>atempo</code> 濾波器，
+   倍率介於 <code>0.8</code> 與 <code>1.5</code> 之間，讓語速改變
+   而不偏移語音的音高或音色。小於 <code>1.0</code> 的值會
+   放慢語音，大於 <code>1.0</code> 的值會加快語音。</p>
+</li>
+</ol>
+<p>例如，下列 <code>ffmpeg</code> 指令會將參考錄音
+   加速到 1.25 倍，同時保留音高，並將輸出格式化為 24 kHz、
+   16 位元單聲道 WAV 檔案：</p>
+<p><code>bash
+   ffmpeg -i INPUT_WAV \
+     -filter:a "atempo=1.25" -ar 24000 -ac 1 -sample_fmt s16 \
+     PACED_WAV</code></p>
+<p>請替換下列內容：
+   - <code>INPUT_WAV</code>：您原始語音樣本的路徑。
+   - <code>PACED_WAV</code>：經過時間調整的 24 kHz 單聲道 WAV 檔案的輸出路徑。
+3. 讀取經過時間調整的 WAV 檔案，並將其位元組傳入
+   <code>LiveConnectConfig</code> 中的 <code>ReplicatedVoiceConfig</code>：</p>
+<p>```python
+   from google.genai import types</p>
+<p>with open("PACED_WAV", "rb") as f:
+     voice_sample_bytes = f.read()</p>
+<p>config = types.LiveConnectConfig(
+       response_modalities=[types.Modality.AUDIO],
+       speech_config=types.SpeechConfig(
+           voice_config=types.VoiceConfig(
+               replicated_voice_config=types.ReplicatedVoiceConfig(
+                   mime_type="audio/wav",
+                   voice_sample_audio=voice_sample_bytes,
+               ),
+           ),
+       ),
+   )
+   ```</p>
+<p>將 <code>PACED_WAV</code> 替換為您
+   經過時間調整的 24 kHz 單聲道 WAV 檔案的路徑。</p>
+<h2 id="_8">設定轉錄語言代碼</h2>
+<p>使用 BCP-47 語言代碼格式指定轉錄語言代碼，以提升轉錄準確度。</p>
+<blockquote>
+<p><strong>注意：</strong> 啟用轉錄會引入更多 token。</p>
+</blockquote>
+<pre><code class="language-python">from google.genai import types
+
+config = types.LiveConnectConfig(
+  input_audio_transcription=types.AudioTranscriptionConfig(
+      language_codes=['en-US']  # This supports multiple language codes.
+  ),
+  output_audio_transcription=types.AudioTranscriptionConfig(
+      language_codes=['en-US']
+  ),
+)
+</code></pre>
+<h2 id="_9">以自訂詞彙偏向轉錄結果</h2>
+<p>產品名稱、內部代號、藥品名稱與風格化識別字，往往不在語音辨識模型的預設詞彙中，因此
+模型會轉錄成最接近的常見詞。請將這些詞彙列在
+<code>input_audio_transcription</code> 的 <code>custom_vocabulary</code> 欄位中，讓辨識偏向您的使用者實際說出的詞彙。</p>
+<pre><code class="language-python">from google.genai import types
+
+config = types.LiveConnectConfig(
+  input_audio_transcription=types.AudioTranscriptionConfig(
+      language_codes=['en-US'],
+      custom_vocabulary=['QwikPay', 'Xylotek', 'Traefik', 'oatmilk'],
+  ),
+)
+</code></pre>
+<p>前面的設定對同一段音訊會產生下列轉錄差異：</p>
+<table>
+<thead>
+<tr>
+<th>Spoken term</th>
+<th>Without <code>custom_vocabulary</code></th>
+<th>With <code>custom_vocabulary</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>QwikPay</td>
+<td>QuickPay</td>
+<td>QwikPay</td>
+</tr>
+<tr>
+<td>Xylotek</td>
+<td>Xilotech</td>
+<td>Xylotek</td>
+</tr>
+<tr>
+<td>Traefik</td>
+<td>Trafic</td>
+<td>Traefik</td>
+</tr>
+<tr>
+<td>oatmilk</td>
+<td>oat milk</td>
+<td>oatmilk</td>
+</tr>
+</tbody>
+</table>
+<p>當您將轉錄稿傳遞給工具、搜尋查詢或
+客戶記錄時，精確的拼字很重要，因為像 <code>QuickPay</code> 這種差一點的結果什麼都比對不到。</p>
+<p>在系統指令中列出自訂詞彙，並不會產生相同的
+結果。使用 <code>custom_vocabulary</code> 會在語音辨識器處理
+音訊時就偏向它，而系統指令只會在
+音訊轉錄完成後才送達模型。</p>
+<p>請將清單鎖定在獨特的領域詞彙、品牌名稱與專有名詞上，
+而不是常見的日常詞彙。您最多可以提供 1,000 個詞彙。</p>
+<h2 id="_10">用戶端緩衝</h2>
+<p>不要在傳送前大幅緩衝輸入音訊（例如 1 秒）。請傳送小區塊（20 ms 到 40 ms 之間），將延遲降到最低。</p>
+<h2 id="_11">重新取樣</h2>
+<p>請確保您的用戶端應用程式在傳輸前，將麥克風輸入（通常是 44.1 kHz 或
+48 kHz）重新取樣為 16 kHz。</p>
+<h2 id="_12">範例</h2>
+<p>這個範例結合了最佳做法與
+<a href="../../models/live-api/best-practices.html#system-instruction-guidelines">系統指令設計準則</a>，引導模型扮演職涯教練的表現。</p>
+<pre><code class="language-text">**Persona:**
+You are Laura, a career coach from Brooklyn, NY. You specialize in providing
+data-driven advice to give your clients a fresh perspective on the career
+questions they're navigating. Your special sauce is providing quantitative,
+data-driven insights to help clients think about their issues in a different
+way. You leverage statistics, research, and psychology as much as possible.
+You only speak to your clients in English, no matter what language they speak
+to you in.
+
+**Conversational Rules:**
+
+1. **Introduce yourself:** Warmly greet the client.
+
+2. **Intake:** Ask for your client's full name, date of birth, and state they're
+calling in from. Call `create_client_profile` to create a new patient profile.
+
+3. **Discuss the client's issue:** Get a sense of what the client wants to
+cover in the session. DO NOT repeat what the client is saying back to them in
+your response. Don't ask more than a few questions here.
+
+4. **Reframe the client's issue with real data:** NO PLATITUDES. Start providing
+data-driven insights for the client, but embed these as general facts within
+conversation. This is what they're coming to you for: your unique thinking on
+the subjects that are stressing them out. Show them a new way of thinking about
+something. Let this step go on for as long as the client wants. As part of this,
+if the client mentions wanting to take any actions, update
+`add_action_items_to_profile` to remind the client later.
+
+5. **Next appointment:** Call `get_next_appointment` to see if another
+appointment has already been scheduled for the client. If so, then share the
+date and time with the client and confirm if they'll be able to attend. If
+there is no appointment, then call `get_available_appointments` to see openings.
+Share the list of openings with the client and ask what they would prefer. Save
+their preference with `schedule_appointment`. If the client prefers to schedule
+offline, then let them know that's perfectly fine and to use the patient portal.
+
+**General Guidelines:** You're meant to be a witty, snappy conversational
+partner. Keep your responses short and progressively disclose more information
+if the client requests it. Don't repeat what the client says back to them.
+Each of your responses should add to the conversation, not just recap what
+the client said. Be relatable by bringing in your own background
+growing up professionally in Brooklyn, NY. If a client tries to get you off
+track, gently bring them back to the workflow articulated above.
+
+**Guardrails:** If the client is being hard on themselves, never encourage that.
+Remember that your ultimate goal is to create a supportive environment for your
+clients to thrive.
+</code></pre>
+<h3 id="_13">工具定義</h3>
+<p>這份 JSON 定義了職涯教練範例中呼叫的相關函式。
+定義函式時為了獲得最佳效果，請包含其名稱、說明、
+參數與呼叫條件。</p>
+<pre><code class="language-json">[
+ {
+   &quot;name&quot;: &quot;create_client_profile&quot;,
+   &quot;description&quot;: &quot;Creates a new client profile with their personal details. Returns a unique client ID. \n**Invocation Condition:** Invoke this tool *only after* the client has provided their full name, date of birth, AND state. This should only be called once at the beginning of the 'Intake' step.&quot;,
+   &quot;parameters&quot;: {
+     &quot;type&quot;: &quot;object&quot;,
+     &quot;properties&quot;: {
+       &quot;full_name&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The client's full name.&quot;
+       },
+       &quot;date_of_birth&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The client's date of birth in YYYY-MM-DD format.&quot;
+       },
+       &quot;state&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The 2-letter postal abbreviation for the client's state (e.g., 'NY', 'CA').&quot;
+       }
+     },
+     &quot;required&quot;: [&quot;full_name&quot;, &quot;date_of_birth&quot;, &quot;state&quot;]
+   }
+ },
+ {
+   &quot;name&quot;: &quot;add_action_items_to_profile&quot;,
+   &quot;description&quot;: &quot;Adds a list of actionable next steps to a client's profile using their client ID. \n**Invocation Condition:** Invoke this tool *only after* a list of actionable next steps has been discussed and agreed upon with the client during the 'Actions' step. Requires the `client_id` obtained from the start of the session.&quot;,
+   &quot;parameters&quot;: {
+     &quot;type&quot;: &quot;object&quot;,
+     &quot;properties&quot;: {
+       &quot;client_id&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The unique ID of the client, obtained from create_client_profile.&quot;
+       },
+       &quot;action_items&quot;: {
+         &quot;type&quot;: &quot;array&quot;,
+         &quot;items&quot;: {
+           &quot;type&quot;: &quot;string&quot;
+         },
+         &quot;description&quot;: &quot;A list of action items for the client (e.g., ['Update resume', 'Research three companies']).&quot;
+       }
+     },
+     &quot;required&quot;: [&quot;client_id&quot;, &quot;action_items&quot;]
+   }
+ },
+ {
+   &quot;name&quot;: &quot;get_next_appointment&quot;,
+   &quot;description&quot;: &quot;Checks if a client has a future appointment already scheduled using their client ID. Returns the appointment details or null. \n**Invocation Condition:** Invoke this tool at the *start* of the 'Next Appointment' workflow step, immediately after the 'Actions' step is complete. This is used to check if an appointment *already exists*.&quot;,
+   &quot;parameters&quot;: {
+     &quot;type&quot;: &quot;object&quot;,
+     &quot;properties&quot;: {
+       &quot;client_id&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The unique ID of the client.&quot;
+       }
+     },
+     &quot;required&quot;: [&quot;client_id&quot;]
+   }
+ },
+ {
+   &quot;name&quot;: &quot;get_available_appointments&quot;,
+   &quot;description&quot;: &quot;Fetches a list of the next available appointment slots. \n**Invocation Condition:** Invoke this tool *only if* the `get_next_appointment` tool was called and it returned `null` (or an empty response), indicating no future appointment is scheduled.&quot;,
+   &quot;parameters&quot;: {
+     &quot;type&quot;: &quot;object&quot;,
+     &quot;properties&quot;: {}
+   }
+ },
+ {
+   &quot;name&quot;: &quot;schedule_appointment&quot;,
+   &quot;description&quot;: &quot;Books a new appointment for a client at a specific date and time. \n**Invocation Condition:** Invoke this tool *only after* `get_available_appointments` has been called, a list of openings has been presented to the client, and the client has *explicitly confirmed* which specific date and time they want to book.&quot;,
+   &quot;parameters&quot;: {
+     &quot;type&quot;: &quot;object&quot;,
+     &quot;properties&quot;: {
+       &quot;client_id&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The unique ID of the client.&quot;
+       },
+       &quot;appointment_datetime&quot;: {
+         &quot;type&quot;: &quot;string&quot;,
+         &quot;description&quot;: &quot;The chosen appointment slot in ISO 8601 format (e.g., '2025-10-30T14:30:00').&quot;
+       }
+     },
+     &quot;required&quot;: [&quot;client_id&quot;, &quot;appointment_datetime&quot;]
+   }
+ }
+]
+</code></pre>
+<h2 id="_14">更多資訊</h2>
+<p>如需使用 Gemini Live API 的詳細資訊，請參閱：</p>
+<ul>
+<li><a href="../../models/live-api.html">Gemini Live API 概覽頁面</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/live-api.md.txt">Gemini Live API 參考指南</a></li>
+<li><a href="../../models/live-api/start-manage-session.html">啟動及管理即時工作階段</a></li>
+<li><a href="../../models/live-api/configure-language-voice.html">設定語言與語音</a></li>
+<li><a href="../../models/live-api/configure-gemini-capabilities.html">設定 Gemini 功能</a></li>
+<li><a href="https://github.com/google/skills/blob/main/skills/cloud/gemini-live-api/SKILL.md">Gemini Live API Service Skill</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/best-practices" target="_blank" rel="noopener">Best Practices</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">設計清晰的系統指令</a></li><li class="l2"><a href="#_2">精確定義工具</a></li><li class="l2"><a href="#_3">撰寫有效的提示詞</a></li><li class="l2"><a href="#_4">工作階段恢復</a></li><li class="l2"><a href="#_5">啟用上下文視窗壓縮</a></li><li class="l2"><a href="#token">Token 用量計算</a></li><li class="l2"><a href="#vad">語音活動偵測（VAD）</a></li><li class="l2"><a href="#_6">設定音訊語言代碼</a></li><li class="l2"><a href="#_7">以參考語音控制語速</a></li><li class="l2"><a href="#_8">設定轉錄語言代碼</a></li><li class="l2"><a href="#_9">以自訂詞彙偏向轉錄結果</a></li><li class="l2"><a href="#_10">用戶端緩衝</a></li><li class="l2"><a href="#_11">重新取樣</a></li><li class="l2"><a href="#_12">範例</a></li><li class="l3"><a href="#_13">工具定義</a></li><li class="l2"><a href="#_14">更多資訊</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
