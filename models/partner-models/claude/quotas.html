@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配額 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/partner-models/claude/quotas">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Partner Models</a><span class="sep">›</span><a href="/catalog.html#models">Claude</a><span class="sep">›</span>配額</div>
+<article><h1>配額</h1>
+<p>本頁說明 Gemini Enterprise Agent Platform 如何管理 Anthropic Claude 模型的配額。</p>
+<h2 id="_1">總覽</h2>
+<p>Agent Platform 上的 Anthropic Claude 模型使用下列其中一種配額系統：</p>
+<ul>
+<li><strong><a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a></strong>（2026 年 5 月 26 日之後推出的模型所使用的全球與多區域端點）：</li>
+<li><strong>Claude Fable 5 及更新版本</strong>（<code>anthropic-claude-fable</code>，快速模式則為 <code>anthropic-claude-fable-fast</code>）</li>
+<li><strong>Claude Opus 4.8 及更新版本</strong>（<code>anthropic-claude-opus</code>）</li>
+<li><strong>Claude Sonnet 5 及更新版本</strong>（<code>anthropic-claude-sonnet</code>）</li>
+<li><strong>Claude Haiku 5.5 及更新版本</strong>（<code>anthropic-claude-haiku</code>）</li>
+<li><strong><a href="../../../models/partner-models/claude/quotas.html#per-model-quotas">個別模型配額</a></strong>（2026 年 5 月 26 日之前推出的模型，以及任何直接區域端點）：</li>
+<li><strong>Claude Opus 4.7、4.6 與 4.5</strong>：<code>claude-opus-4-7</code>、<code>claude-opus-4-6</code>、<code>claude-opus-4-5</code></li>
+<li><strong>Claude Sonnet 4.6</strong>：<code>claude-sonnet-4-6</code></li>
+<li><strong>Claude Haiku 4.5</strong>：<code>claude-haiku-4-5</code></li>
+</ul>
+<h2 id="_2">共用系列配額</h2>
+<p>2026 年 5 月 26 日之後推出的 Anthropic Claude 模型的全球與多區域端點，使用共用模型系列配額。在指定位置，單一配額上限由<strong>模型系列中的所有模型版本</strong>共用。</p>
+<p>舉例來說，如果您透過全球端點呼叫 Google Cloud 上的 Anthropic's Claude Opus 4.8，那麼無論您呼叫的是哪個特定的 Opus 版本，所有請求、輸入 tokens 與輸出 tokens 都會計入全球端點的同一個 <code>anthropic-claude-opus</code> 配額 bucket。</p>
+<p>全球端點與每個多區域端點的配額是各自獨立的 bucket。全球端點上的用量不會消耗多區域端點的配額，同樣地，多區域端點上的用量也不會消耗全球端點的配額。</p>
+<p>下列各節說明全球端點與多區域端點的共用系列配額如何運作。</p>
+<h3 id="_3">全球端點</h3>
+<p>下表說明全球端點的指標：</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>配額維度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>global_online_prediction_requests_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+<tr>
+<td><code>global_online_prediction_input_tokens_per_minute_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+<tr>
+<td><code>global_online_prediction_output_tokens_per_minute_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">多區域端點</h3>
+<p>下表說明多區域端點（例如 <code>us</code> 與 <code>eu</code>）的指標：</p>
+<table>
+<thead>
+<tr>
+<th>指標</th>
+<th>配額維度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LOCATION_multi_region_online_prediction_requests_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+<tr>
+<td><code>LOCATION_multi_region_online_prediction_input_tokens_per_minute_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+<tr>
+<td><code>LOCATION_multi_region_online_prediction_output_tokens_per_minute_per_base_model</code></td>
+<td><code>base_model</code>：- <code>anthropic-claude-opus</code> - <code>anthropic-claude-sonnet</code> - <code>anthropic-claude-haiku</code> - <code>anthropic-claude-fable</code> - <code>anthropic-claude-fable-fast</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">對應用程式的影響</h2>
+<ul>
+<li>
+<p><strong>為系列新增版本不需要提出新的配額申請。</strong> 當模型系列的新版本（例如未來的 Sonnet 版本）在公開端點上推出時，它會共用現有的模型系列配額 bucket。您不需要另外申請提高配額即可使用新版本。</p>
+</li>
+<li>
+<p><strong>混用版本會消耗同一個配額 bucket。</strong> 分散在同一模型系列多個版本的流量，會從同一個共用配額中扣除。請以系列層級（而非版本層級）規劃容量。</p>
+</li>
+<li>
+<p><strong>快速模式使用獨立的配額 bucket。</strong> 在全球與多區域端點上，對共用系列模型發出 <code>"speed": "fast"</code> 的請求，會從專屬的 <code>*-fast</code> 配額 bucket（例如 <code>anthropic-claude-fable-fast</code>）扣除。這個 bucket 與標準速度的系列配額相互隔離；請參閱 <a href="../../../models/partner-models/claude/fast-mode.html#quotas">快速模式配額</a>。</p>
+</li>
+</ul>
+<h2 id="_6">查看與管理配額</h2>
+<p>如要查看目前的用量上限或申請提高配額，請前往 Google Cloud 控制台的 <a href="https://console.cloud.google.com/iam-admin/quotas">配額與系統上限</a> 頁面。</p>
+<p>如要篩選配額，請使用 <code>base_model</code> 的<strong>模型系列</strong>值，例如 <code>anthropic-claude-opus</code>。</p>
+<h2 id="_7">個別模型配額</h2>
+<p>2026 年 5 月 26 日之前推出的 Anthropic Claude 模型，其配額依所使用的端點類型而定：區域、多區域或全球。配額以每分鐘查詢次數（QPM）與每分鐘 tokens 數（TPM）表示。TPM 包含輸入與輸出 tokens。</p>
+<p>為了維持整體服務效能與合理使用，最大配額可能因帳戶而異，在某些情況下，存取可能會受到限制。您可以在 Google Cloud 控制台的 <a href="https://console.cloud.google.com/quotas">Quotas \&amp; Systems Limits</a> 頁面上查看專案的配額。您還必須具備下列配額：</p>
+<ul>
+<li>
+<p><strong>每分鐘查詢次數（QPM）：</strong></p>
+</li>
+<li>
+<p>區域端點：<code>online_prediction_requests_per_base_model</code></p>
+</li>
+<li>全球端點：<code>global_online_prediction_requests_per_base_model</code></li>
+<li>美國多區域端點：<code>us_multi_region_online_prediction_requests_per_base_model</code></li>
+<li>歐盟多區域端點：<code>eu_multi_region_online_prediction_requests_per_base_model</code></li>
+<li>
+<p><strong>每分鐘 tokens 數（TPM）：</strong></p>
+</li>
+<li>
+<p>有些模型將輸入與輸出 tokens 合併計算：</p>
+<ul>
+<li>區域：<code>online_prediction_tokens_per_minute_per_base_model</code></li>
+<li>全球：<code>global_online_prediction_tokens_per_minute_per_base_model</code></li>
+</ul>
+</li>
+<li>其他模型則分別計算輸入與輸出 tokens：<ul>
+<li><strong>輸入 TPM：</strong></li>
+<li>區域：<code>online_prediction_input_tokens_per_minute_per_base_model</code></li>
+<li>全球：<code>global_online_prediction_input_tokens_per_minute_per_base_model</code></li>
+<li>美國多區域：<code>us_multi_region_online_prediction_input_tokens_per_minute_per_base_model</code></li>
+<li>歐盟多區域：<code>eu_multi_region_online_prediction_input_tokens_per_minute_per_base_model</code></li>
+<li><strong>輸出 TPM：</strong></li>
+<li>區域：<code>online_prediction_output_tokens_per_minute_per_base_model</code></li>
+<li>全球：<code>global_online_prediction_output_tokens_per_minute_per_base_model</code></li>
+<li>美國多區域：<code>us_multi_region_online_prediction_output_tokens_per_minute_per_base_model</code></li>
+<li>歐盟多區域：<code>eu_multi_region_online_prediction_output_tokens_per_minute_per_base_model</code></li>
+</ul>
+</li>
+</ul>
+<p>如要查看哪些模型分別計算輸入與輸出 tokens，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/quotas#quotas">依模型與區域劃分的配額</a>。</p>
+<h3 id="tokens">輸入 tokens</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 由於 Anthropic Claude 模型的 token 估算與退款系統較為複雜，Google Cloud 控制台 <a href="https://console.cloud.google.com/quotas">Quota</a> 頁面上回報的 token 用量可能不準確。如需準確的 token 用量與計費資訊，請使用下列其中一種方法：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/count-tokens">token counting API</a>。</li>
+<li>Agent Platform 在 <a href="https://console.cloud.google.com/monitoring/metrics-explorer">Metrics Explorer</a> 中的 <code>token_count</code> 指標。</li>
+</ul>
+</blockquote>
+<p>下列清單定義了可能計入輸入 TPM 配額的輸入 tokens。每個模型計算的輸入 tokens 可能不同。如要查看某個模型計算哪些輸入 tokens，請參閱 <a href="../../../models/partner-models/claude/quotas.html#quotas">依模型與區域劃分的配額</a>。</p>
+<ul>
+<li><strong>輸入 tokens</strong> 包含所有輸入 tokens，包括快取讀取與快取寫入 tokens。</li>
+<li><strong>未快取的輸入 tokens</strong> 僅包含未從快取讀取的輸入 tokens（快取讀取 tokens）。</li>
+<li><strong>快取寫入 tokens</strong> 包含用於建立或更新快取的 tokens。</li>
+</ul>
+<h3 id="_8">依模型與區域劃分的配額</h3>
+<p>下表顯示每個模型在每個區域的預設配額與支援的上下文長度。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 所有可用的 Anthropic 模型，其機器學習（ML）處理都是在美國境內進行（當請求傳送至美國的區域 API 時），或在歐盟境內進行（當請求傳送至歐洲的區域 API 時）。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>區域</th>
+<th>配額</th>
+<th>上下文長度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic's Claude Sonnet 5.5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,250 - 輸入 TPM：12,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,250,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 5.5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,250 - 輸入 TPM：12,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,250,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 5.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,500 - 輸入 TPM：25,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,500,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.2 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>） - TPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>）</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.2 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>） - TPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>）</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.2 on Google Cloud</td>
+<td><code>global (global endpoint)</code></td>
+<td>- QPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>） - TPM：於模型啟用時授予（<a href="../../../models/partner-models/claude/quotas.html#shared-lineage-quotas">共用系列配額</a>）</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.1 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.1 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5.1 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,250 - 輸入 TPM：12,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,250,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,250 - 輸入 TPM：12,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,250,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,500 - 輸入 TPM：25,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,500,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5.5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5.5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,000 - 輸入 TPM：20,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,000 - 輸入 TPM：20,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Fable 5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,000 - 輸入 TPM：20,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.8 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.8 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,000 - 輸入 TPM：10,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.8 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,000 - 輸入 TPM：20,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：2,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.7 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：400 - 輸入 TPM：4,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：400,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.7 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：400 - 輸入 TPM：4,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：400,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.7 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：800 - 輸入 TPM：8,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：800,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.6 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.6 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.6 on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.6 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：400 - 輸入 TPM：4,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：400,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.6 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：1500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.6 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：1800 - 輸入 TPM：1,800,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：180,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.6 on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：1500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.6 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：1500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.5 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.5 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.5 on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：200 - 輸入 TPM：2,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：200,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Opus 4.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：400 - 輸入 TPM：4,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：400,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.5 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：1,500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000 (beta), 200,000 (GA)</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.5 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：1,800 - 輸入 TPM：1,800,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：180,000</td>
+<td>1,000,000 (beta), 200,000 (GA)</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.5 on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：1,500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000 (beta), 200,000 (GA)</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Sonnet 4.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：1,500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>1,000,000 (beta), 200,000 (GA)</td>
+</tr>
+<tr>
+<td>Claude 3.7 Sonnet on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：55 - TPM：500,000 （<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取</a> 輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.7 Sonnet on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：40 - TPM：300,000 （<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取</a> 輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.7 Sonnet on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：35 - TPM：300,000 （<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取</a> 輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet v2 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：90 - TPM：540,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet v2 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：55 - TPM：330,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet v2 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：25 - TPM：140,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 5.5 on Google Cloud</td>
+<td><code>us (US multi-region)</code></td>
+<td>- QPM：1,500 - 輸入 TPM：15,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,500,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 5.5 on Google Cloud</td>
+<td><code>eu (Europe multi-region)</code></td>
+<td>- QPM：1,500 - 輸入 TPM：15,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：1,500,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 5.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：3,000 - 輸入 TPM：30,000,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：3,000,000</td>
+<td>1,000,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 4.5 on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：1,500 - 輸入 TPM：1,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：150,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 4.5 on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：1,800 - 輸入 TPM：1,800,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：180,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Anthropic's Claude Haiku 4.5 on Google Cloud</td>
+<td><code>global endpoint</code></td>
+<td>- QPM：2,500 - 輸入 TPM：2,500,000 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/use-claude.md.txt#input">未快取與快取寫入</a> - 輸出 TPM：250,000</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Haiku on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：80 - TPM：350,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Haiku on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：90 - TPM：400,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：80 - TPM：350,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：130 - TPM：600,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3.5 Sonnet on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：35 - TPM：150,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3 Opus on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：20 - TPM：105,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3 Haiku on Google Cloud</td>
+<td><code>us-east5</code></td>
+<td>- QPM：245 - TPM：600,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3 Haiku on Google Cloud</td>
+<td><code>europe-west1</code></td>
+<td>- QPM：75 - TPM：181,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+<tr>
+<td>Claude 3 Haiku on Google Cloud</td>
+<td><code>asia-southeast1</code></td>
+<td>- QPM：70 - TPM：174,000 （輸入與輸出）</td>
+<td>200,000</td>
+</tr>
+</tbody>
+</table>
+<p>如果您想提高 Agent Platform 的任何配額，可以使用 Google Cloud 控制台申請提高配額。如需瞭解配額的更多資訊，請參閱 <a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Cloud Quotas 總覽</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/quotas" target="_blank" rel="noopener">Quotas</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#_2">共用系列配額</a></li><li class="l3"><a href="#_3">全球端點</a></li><li class="l3"><a href="#_4">多區域端點</a></li><li class="l2"><a href="#_5">對應用程式的影響</a></li><li class="l2"><a href="#_6">查看與管理配額</a></li><li class="l2"><a href="#_7">個別模型配額</a></li><li class="l3"><a href="#tokens">輸入 tokens</a></li><li class="l3"><a href="#_8">依模型與區域劃分的配額</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

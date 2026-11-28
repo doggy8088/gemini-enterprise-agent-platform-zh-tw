@@ -1,0 +1,1246 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 vLLM | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/open-models/vllm/use-vllm">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Open Models</a><span class="sep">›</span><a href="/catalog.html#models">Vllm</a><span class="sep">›</span>使用 vLLM</div>
+<article><h1>使用 vLLM</h1>
+<h2 id="_1">摘要</h2>
+<p>本教學課程將引導您在 Gemini Enterprise Agent Platform 中使用 <a href="https://docs.vllm.ai/en/latest/index.html">vLLM</a> 部署並供應 Llama 3.1 與 3.2 模型。本教學課程設計為搭配兩本獨立的筆記本使用：<a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_vllm_text_only_tutorial.ipynb">使用 vLLM 供應 Llama 3.1</a> 用於部署純文字的 Llama 3.1 模型，<a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_vllm_multimodal_tutorial.ipynb">使用 vLLM 供應多模態 Llama 3.2</a> 則用於部署同時處理文字與圖片輸入的多模態 Llama 3.2 模型。本頁列出的步驟將向您展示如何有效率地在 GPU 上處理模型推論，並針對多樣化的應用自訂模型，讓您具備將先進語言模型整合至專案的工具。</p>
+<p>閱讀本指南後，您將瞭解如何：</p>
+<ul>
+<li>使用 vLLM 容器從 <a href="https://huggingface.co">Hugging Face</a> 下載預先建置的 Llama 模型。</li>
+<li>使用 vLLM 在 Google Cloud Gemini Enterprise Agent Platform Model Garden 的 GPU 執行個體上部署這些模型。</li>
+<li>有效率地供應模型，大規模處理推論請求。</li>
+<li>針對純文字請求與文字加圖片請求執行推論。</li>
+<li>清理資源。</li>
+<li>偵錯部署。</li>
+</ul>
+<h2 id="vllm">vLLM 主要功能</h2>
+<table>
+<thead>
+<tr>
+<th><strong>功能</strong></th>
+<th><strong>說明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>PagedAttention</strong></td>
+<td>經最佳化的注意力機制，在推論期間有效率地管理記憶體。透過動態分配記憶體資源支援高輸送量的文字產生，能為多個並行請求擴充。</td>
+</tr>
+<tr>
+<td><strong>連續批次處理</strong></td>
+<td>將多個輸入請求整合為單一批次平行處理，最大化 GPU 利用率與輸送量。</td>
+</tr>
+<tr>
+<td><strong>Token 串流</strong></td>
+<td>在文字產生期間啟用即時的逐 token 輸出。非常適合需要低延遲的應用，例如聊天機器人或互動式 AI 系統。</td>
+</tr>
+<tr>
+<td><strong>模型相容性</strong></td>
+<td>支援 Hugging Face Transformers 等熱門架構的各式預先訓練模型，讓整合與試驗不同 LLM 更加容易。</td>
+</tr>
+<tr>
+<td><strong>多 GPU 與多主機</strong></td>
+<td>將工作負載分散到單一機器內的多個 GPU 以及叢集中的多台機器，有效率地供應模型，大幅提升輸送量與可擴充性。</td>
+</tr>
+<tr>
+<td><strong>有效率的部署</strong></td>
+<td>與 OpenAI chat completions 等 API 無縫整合，讓生產環境用途的部署簡單直接。</td>
+</tr>
+<tr>
+<td><strong>與 Hugging Face 模型無縫整合</strong></td>
+<td>vLLM 與 Hugging Face 模型工件格式相容，並支援從 HF 載入，讓您能在最佳化設定中輕鬆地將 Llama 模型與 Gemma、Phi、Qwen 等其他熱門模型一併部署。</td>
+</tr>
+<tr>
+<td><strong>社群驅動的開放原始碼專案</strong></td>
+<td>vLLM 為開放原始碼，鼓勵社群貢獻，促進 LLM 供應效率的持續改進。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>表 1：vLLM 功能摘要</strong></p>
+<p><br /></p>
+<h3 id="gemini-enterprise-agent-platform-vllm">Gemini Enterprise Agent Platform vLLM 自訂功能：提升效能與整合</h3>
+<p>Gemini Enterprise Agent Platform Model Garden 中的 vLLM 實作並非直接整合開放原始碼程式庫。Gemini Enterprise Agent Platform 維護經過自訂與最佳化的 vLLM 版本，專門用於提升 Google Cloud 內的效能、可靠度與無縫整合。</p>
+<ul>
+<li><strong>效能最佳化：</strong></li>
+<li><strong>從 Cloud Storage 平行下載：</strong> 啟用從 Cloud Storage 平行擷取資料，大幅加快模型載入與部署時間，減少延遲並提升啟動速度。</li>
+<li><strong>功能強化：</strong></li>
+<li><strong>具備強化快取與 Cloud Storage 支援的動態 LoRA：</strong> 擴充動態 LoRA 功能，加入本機磁碟快取機制與穩健的錯誤處理，並支援直接從 Cloud Storage 路徑與簽署 URL 載入 LoRA 權重。這簡化了自訂模型的管理與部署。</li>
+<li><strong>Llama 3.1/3.2 函式呼叫剖析：</strong> 實作 Llama 3.1/3.2 函式呼叫的專門剖析，提升剖析的穩健性。</li>
+<li><strong>主機記憶體前綴快取：</strong> 外部 vLLM 僅支援 GPU 記憶體前綴快取。</li>
+<li><strong>推測解碼：</strong> 這是 vLLM 既有的功能，但 Gemini Enterprise Agent Platform 進行了實驗，找出高效能的模型設定。</li>
+</ul>
+<p>這些 Gemini Enterprise Agent Platform 專屬的自訂功能對終端使用者而言通常是透明的，能讓您在 Gemini Enterprise Agent Platform Model Garden 上的 Llama 3.1 部署發揮最大效能與效率。</p>
+<ul>
+<li><strong>Gemini Enterprise Agent Platform 生態系統整合：</strong></li>
+<li><strong>支援 Gemini Enterprise Agent Platform 預測輸入/輸出格式：</strong> 確保與 Gemini Enterprise Agent Platform 預測輸入與輸出格式無縫相容，簡化資料處理，並與其他 Gemini Enterprise Agent Platform 服務整合。</li>
+<li><strong>Agent Platform 環境變數感知：</strong> 遵循並運用 Gemini Enterprise Agent Platform 環境變數（<code>AIP_*</code>）進行設定與資源管理，簡化部署，並確保在 Gemini Enterprise Agent Platform 環境中行為一致。</li>
+<li><strong>強化的錯誤處理與穩健性：</strong> 實作完整的錯誤處理、輸入/輸出驗證與伺服器終止機制，確保在代管的 Gemini Enterprise Agent Platform 環境中穩定、可靠且無縫地運作。</li>
+<li><strong>具備相關功能的 Nginx 伺服器：</strong> 在 vLLM 伺服器之上整合 Nginx 伺服器，便於部署多個副本，提升供應基礎架構的可擴充性與高可用性。</li>
+</ul>
+<h3 id="vllm_1">vLLM 的其他優點</h3>
+<ul>
+<li><strong>基準效能</strong>：與 Hugging Face text-generation-inference、NVIDIA 的 FasterTransformer 等其他供應系統相比，vLLM 在輸送量與延遲方面提供具競爭力的效能。</li>
+<li><strong>易於使用</strong>：這個程式庫提供簡單直接的 API，可與既有工作流程整合，讓您以最少的設定部署 Llama 3.1 與 3.2 模型。</li>
+<li><strong>進階功能</strong>：vLLM 支援串流輸出（逐 token 產生回應），並有效率地處理長度不一的提示詞，提升應用的互動性與回應速度。</li>
+</ul>
+<p>如要瞭解 vLLM 系統的概觀，請參閱<a href="https://dl.acm.org/doi/pdf/10.1145/3600006.3613165">論文</a>。</p>
+<h2 id="_2">支援的模型</h2>
+<p>vLLM 支援多種最先進的模型，讓您選擇最符合需求的模型。下表列出其中一部分模型。不過，如要查看受支援模型的完整清單（包括純文字與多模態推論），可以查閱 vLLM 官方<a href="https://docs.vllm.ai/en/latest/models/supported_models.html">網站</a>。</p>
+<table>
+<thead>
+<tr>
+<th><strong>類別</strong></th>
+<th><strong>模型</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Meta AI</strong></td>
+<td>Llama 3.3, Llama 3.2, Llama 3.1, Llama 3, Llama 2, Code Llama</td>
+</tr>
+<tr>
+<td><strong>Mistral AI</strong></td>
+<td>Mistral 7B, Mixtral 8x7B, Mixtral 8x22B 及其變體（Instruct、Chat）、Mistral-tiny、Mistral-small、Mistral-medium</td>
+</tr>
+<tr>
+<td><strong>DeepSeek AI</strong></td>
+<td>DeepSeek-V3, DeepSeek-R1, DeepSeek-R1-Distill-Qwen-1.5B, DeepSeek-R1-Distill-Qwen-7B, DeepSeek-R1-Distill-Llama-8B, DeepSeek-R1-Distill-Qwen-14B, DeepSeek-R1-Distill-Qwen-32B, DeepSeek-R1-Distill-Llama-70B, Deepseek-vl2-tiny, Deepseek-vl2-small, Deepseek-vl2</td>
+</tr>
+<tr>
+<td><strong>MosaicML</strong></td>
+<td>MPT (7B, 30B) 及其變體（Instruct、Chat）、MPT-7B-StoryWriter-65k</td>
+</tr>
+<tr>
+<td><strong>OpenAI</strong></td>
+<td>GPT-2, GPT-3, GPT-4, GPT-NeoX</td>
+</tr>
+<tr>
+<td><strong>Together AI</strong></td>
+<td>RedPajama, Pythia</td>
+</tr>
+<tr>
+<td><strong>Stability AI</strong></td>
+<td>StableLM (3B, 7B), StableLM-Alpha-3B, StableLM-Base-Alpha-7B, StableLM-Instruct-Alpha-7B</td>
+</tr>
+<tr>
+<td><strong>TII (Technology Innovation Institute)</strong></td>
+<td>Falcon 7B, Falcon 40B 及其變體（Instruct、Chat）、Falcon-RW-1B, Falcon-RW-7B</td>
+</tr>
+<tr>
+<td><strong>BigScience</strong></td>
+<td>BLOOM, BLOOMZ</td>
+</tr>
+<tr>
+<td><strong>Google</strong></td>
+<td>FLAN-T5, UL2, Gemma (2B, 7B), PaLM 2,</td>
+</tr>
+<tr>
+<td><strong>Salesforce</strong></td>
+<td>CodeT5, CodeT5+</td>
+</tr>
+<tr>
+<td><strong>LightOn</strong></td>
+<td>Persimmon-8B-base, Persimmon-8B-chat</td>
+</tr>
+<tr>
+<td><strong>EleutherAI</strong></td>
+<td>GPT-Neo, Pythia</td>
+</tr>
+<tr>
+<td><strong>AI21 Labs</strong></td>
+<td>Jamba</td>
+</tr>
+<tr>
+<td><strong>Cerebras</strong></td>
+<td>Cerebras-GPT</td>
+</tr>
+<tr>
+<td><strong>Intel</strong></td>
+<td>Intel-NeuralChat-7B</td>
+</tr>
+<tr>
+<td><strong>其他知名模型</strong></td>
+<td>StarCoder, OPT, Baichuan, Aquila, Qwen, InternLM, XGen, OpenLLaMA, Phi-2, Yi, OpenCodeInterpreter, Nous-Hermes, Gemma-it, Mistral-Instruct-v0.2-7B-Zeus,</td>
+</tr>
+</tbody>
+</table>
+<p><strong>表 2：vLLM 支援的部分模型</strong></p>
+<p><br /></p>
+<h2 id="model-garden">在 Model Garden 中開始使用</h2>
+<p>vLLM Cloud GPU 供應容器已整合至 Model Garden 的 playground、一鍵部署與 Colab Enterprise 筆記本範例。本教學課程以 Meta AI 的 Llama 模型系列為範例。</p>
+<h3 id="colab-enterprise">使用 Colab Enterprise 筆記本</h3>
+<p><a href="https://console.cloud.google.com/agent-platform/publishers/meta/model-garden/llama3_1">Playground</a> 與<a href="https://console.cloud.google.com/agent-platform/publishers/meta/model-garden/llama3_1">一鍵</a>部署也可使用，但本教學課程不加以說明。</p>
+<ol>
+<li>前往<a href="https://console.cloud.google.com/agent-platform/publishers/meta/model-garden/llama3_1">模型資訊卡頁面</a>，按一下「Open notebook」。</li>
+<li>在「Open Notebook」對話框中，針對 <code>model_garden_pytorch_llama3_1_deployment.ipynb</code>（<strong>Deployment</strong>）筆記本，按一下「Colab Enterprise」。筆記本會在 Colab Enterprise 中開啟。</li>
+<li>逐步執行筆記本，使用 vLLM 部署模型，並將預測請求傳送至端點。</li>
+</ol>
+<h2 id="_3">設定與需求</h2>
+<p>本節說明設定 Google Cloud 專案所需的步驟，並確保您具備部署與供應 vLLM 模型所需的資源。</p>
+<h3 id="1">1. 計費</h3>
+<ul>
+<li><strong>啟用計費</strong>：請確認您的專案已啟用計費。您可以參閱<a href="https://docs.cloud.google.com/billing/docs/how-to/modify-project">為專案啟用、停用或變更計費</a>。</li>
+</ul>
+<h3 id="2-gpu">2. GPU 可用性與配額</h3>
+<ul>
+<li>如要使用高效能 GPU（NVIDIA A100 80GB 或 H100 80GB）執行預測，請務必在所選區域檢查這些 GPU 的配額：</li>
+<li><a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt">NVIDIA A100 80GB 配額</a></li>
+<li><a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt">NVIDIA H100 80GB 配額</a></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>機器類型</th>
+<th>加速器類型</th>
+<th>建議區域</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a2-ultragpu-1g</td>
+<td>1 NVIDIA_A100_80GB</td>
+<td>us-central1, us-east4, europe-west4, asia-southeast1</td>
+</tr>
+<tr>
+<td>a3-highgpu-8g</td>
+<td>8 NVIDIA_H100_80GB</td>
+<td>us-central1, us-west1, europe-west4, asia-southeast1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-google-cloud">3. 設定 Google Cloud 專案</h3>
+<p>執行下列程式碼範例，確認您的 Google Cloud 環境已正確設定。這個步驟會安裝必要的 Python 程式庫，並設定對 Google Cloud 資源的存取。動作包括：</p>
+<ul>
+<li>安裝：升級 <code>google-cloud-aiplatform</code> 程式庫，並複製含有公用程式函式的存放區。</li>
+<li>環境設定：定義 Google Cloud 專案 ID、區域，以及用於儲存模型工件的專屬 Cloud Storage 值區等變數。</li>
+<li>API 啟用：啟用 Gemini Enterprise Agent Platform 與 Compute Engine API，這是部署與管理 AI 模型的必要 API。</li>
+<li>值區設定：建立新的 Cloud Storage 值區，或檢查現有值區，確保其位於正確的區域。</li>
+<li>Gemini Enterprise Agent Platform 初始化：以專案、位置與暫存值區設定初始化 Gemini Enterprise Agent Platform 用戶端程式庫。</li>
+<li>服務帳戶設定：找出執行 Gemini Enterprise Agent Platform 工作的預設服務帳戶，並授予其必要權限。</li>
+</ul>
+<pre><code class="language-python">BUCKET_URI = &quot;gs://&quot;
+
+REGION = &quot;&quot;
+
+! pip3 install --upgrade --quiet 'google-cloud-aiplatform&gt;=1.64.0'
+! git clone https://github.com/GoogleCloudPlatform/vertex-ai-samples.git
+
+import datetime
+import importlib
+import os
+import uuid
+from typing import Tuple
+
+import requests
+from google.cloud import aiplatform
+
+common_util = importlib.import_module(
+    &quot;vertex-ai-samples.community-content.vertex_model_garden.model_oss.notebook_util.common_util&quot;
+)
+
+models, endpoints = {}, {}
+
+PROJECT_ID = os.environ[&quot;GOOGLE_CLOUD_PROJECT&quot;]
+
+if not REGION:
+    REGION = os.environ[&quot;GOOGLE_CLOUD_REGION&quot;]
+
+print(&quot;Enabling Agent Platform API and Compute Engine API.&quot;)
+! gcloud services enable aiplatform.googleapis.com compute.googleapis.com
+
+now = datetime.datetime.now().strftime(&quot;%Y%m%d%H%M%S&quot;)
+BUCKET_NAME = &quot;/&quot;.join(BUCKET_URI.split(&quot;/&quot;)[:3])
+
+if BUCKET_URI is None or BUCKET_URI.strip() == &quot;&quot; or BUCKET_URI == &quot;gs://&quot;:
+    BUCKET_URI = f&quot;gs://{PROJECT_ID}-tmp-{now}-{str(uuid.uuid4())[:4]}&quot;
+    BUCKET_NAME = &quot;/&quot;.join(BUCKET_URI.split(&quot;/&quot;)[:3])
+    ! gsutil mb -l {REGION} {BUCKET_URI}
+else:
+    assert BUCKET_URI.startswith(&quot;gs://&quot;), &quot;BUCKET_URI must start with `gs://`.&quot;
+    shell_output = ! gsutil ls -Lb {BUCKET_NAME} | grep &quot;Location constraint:&quot; | sed &quot;s/Location constraint://&quot;
+    bucket_region = shell_output[0].strip().lower()
+    if bucket_region != REGION:
+        raise ValueError(
+            &quot;Bucket region %s is different from notebook region %s&quot;
+            % (bucket_region, REGION)
+        )
+print(f&quot;Using this Bucket: {BUCKET_URI}&quot;)
+
+STAGING_BUCKET = os.path.join(BUCKET_URI, &quot;temporal&quot;)
+MODEL_BUCKET = os.path.join(BUCKET_URI, &quot;llama3_1&quot;)
+
+print(&quot;Initializing Agent Platform API.&quot;)
+aiplatform.init(project=PROJECT_ID, location=REGION, staging_bucket=STAGING_BUCKET)
+
+shell_output = ! gcloud projects describe $PROJECT_ID
+project_number = shell_output[-1].split(&quot;:&quot;)[1].strip().replace(&quot;'&quot;, &quot;&quot;)
+SERVICE_ACCOUNT = &quot;your service account email&quot;
+print(&quot;Using this default Service Account:&quot;, SERVICE_ACCOUNT)
+
+! gsutil iam ch serviceAccount:{SERVICE_ACCOUNT}:roles/storage.admin $BUCKET_NAME
+
+! gcloud config set project $PROJECT_ID
+! gcloud projects add-iam-policy-binding --no-user-output-enabled {PROJECT_ID} --member=serviceAccount:{SERVICE_ACCOUNT} --role=&quot;roles/storage.admin&quot;
+! gcloud projects add-iam-policy-binding --no-user-output-enabled {PROJECT_ID} --member=serviceAccount:{SERVICE_ACCOUNT} --role=&quot;roles/aiplatform.user&quot;
+</code></pre>
+<h2 id="meta-llama-3132-vllm-hugging-face">搭配 Meta Llama 3.1、3.2 與 vLLM 使用 Hugging Face</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 存取這些模型需要分享您的聯絡資訊，並接受 Meta 隱私權政策中所述的使用條款。您的請求隨後會由存放區作者審核。</p>
+</blockquote>
+<p>Meta 的 Llama 3.1 與 3.2 系列提供多種多語言大型語言模型（LLM），專為各種用途的高品質文字產生而設計。這些模型經過預先訓練與指令微調，擅長多語言對話、摘要與代理擷取等工作。在使用 Llama 3.1 與 3.2 模型之前，您必須同意其使用條款，如螢幕截圖所示。vLLM 程式庫提供開放原始碼的精簡供應環境，針對延遲、記憶體效率與可擴充性進行最佳化。
+<img alt="Meta LLama 3 Community License Agreement" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/meta_llama_agreement.png" /> <strong>圖 1：Meta LLama 3 Community License Agreement</strong></p>
+<h3 id="meta-llama-31-32">Meta Llama 3.1 與 3.2 系列概觀</h3>
+<p>Llama 3.1 與 3.2 系列分別因應不同的部署規模與模型大小，為多語言對話工作及其他用途提供彈性選項。如要進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/llama#meta-models">Llama 概觀頁面</a>。</p>
+<ul>
+<li><strong>純文字</strong>：Llama 3.2 系列的多語言大型語言模型（LLM）是預先訓練與指令微調的生成式模型集合，大小為 1B 與 3B（文字輸入、文字輸出）。</li>
+<li><strong>Vision 與 Vision Instruct</strong>：Llama 3.2-Vision 系列的多模態大型語言模型（LLM）是預先訓練與指令微調的圖片推理生成式模型集合，大小為 11B 與 90B（文字加圖片輸入、文字輸出）。最佳化：與 Llama 3.1 一樣，3.2 模型專為多語言對話量身打造，在擷取與摘要工作上表現良好，在標準基準測試中取得頂尖成果。</li>
+<li><strong>模型架構</strong>：Llama 3.2 也採用自迴歸 transformer 架構，並應用 SFT 與 RLHF，使模型在有用性與安全性方面對齊。</li>
+</ul>
+<h3 id="hugging-face-token">Hugging Face 使用者存取 token</h3>
+<p>本教學課程需要 Hugging Face Hub 的讀取存取 token 才能存取必要的資源。請按照下列步驟設定您的驗證：
+<img alt="Hugging Face Access Token Settings" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/access_token_settings_link.png" /> <strong>圖 2：Hugging Face Access Token Settings</strong></p>
+<ol>
+<li>產生讀取存取 token：</li>
+</ol>
+<ul>
+<li>前往您的 <a href="https://huggingface.co/settings/tokens">Hugging Face 帳戶設定</a>。</li>
+<li>
+<p>建立新的 token，指派 Read 角色，並安全地儲存該 token。
+2. 使用 token：</p>
+</li>
+<li>
+<p>視教學課程需要，使用產生的 token 進行驗證並存取公開或私人存放區。</p>
+</li>
+</ul>
+<p><img alt="Manage Hugging Face Access Token" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/manage_access_token.png" /> <strong>圖 3：Manage Hugging Face Access Token</strong></p>
+<p>這項設定可確保您擁有適當層級的存取權限，而不會有不必要的權限。這些做法能提升安全性，避免 token 意外外洩。如要進一步瞭解如何設定存取 token，請造訪 Hugging Face Access Tokens <a href="https://huggingface.co/docs/hub/en/security-tokens">頁面</a>。</p>
+<p>避免公開或在線上分享或暴露您的 token。當您在部署期間將 token 設為環境變數時，它在您的專案中保持私密。Gemini Enterprise Agent Platform 會確保其安全，防止其他使用者存取您的模型與端點。</p>
+<p>如要進一步瞭解如何保護您的存取 token，請參閱 <a href="https://huggingface.co/docs/hub/en/security-tokens#best-practices">Hugging Face Access Tokens - Best Practices</a>。</p>
+<h2 id="vllm-llama-31">使用 vLLM 部署純文字 Llama 3.1 模型</h2>
+<p>對於生產層級的大型語言模型部署，vLLM 提供有效率的供應解決方案，能最佳化記憶體用量、降低延遲並提升輸送量。這使它特別適合處理較大的 Llama 3.1 模型以及多模態 Llama 3.2 模型。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 建議的供應設定：本範例建議使用 A100 80G 或 H100 GPU，以獲得最佳的供應效率與效能。這些 GPU 目前容易取得，是部署這些模型的首選選項。</p>
+</blockquote>
+<h3 id="1_1">步驟 1：選擇要部署的模型</h3>
+<p>選擇要部署的 Llama 3.1 模型變體。可用選項包括各種大小與指令微調版本：</p>
+<pre><code class="language-python">base_model_name = &quot;Meta-Llama-3.1-8B&quot;  # @param [&quot;Meta-Llama-3.1-8B&quot;, &quot;Meta-Llama-3.1-8B-Instruct&quot;, &quot;Meta-Llama-3.1-70B&quot;, &quot;Meta-Llama-3.1-70B-Instruct&quot;, &quot;Meta-Llama-3.1-405B-FP8&quot;, &quot;Meta-Llama-3.1-405B-Instruct-FP8&quot;]
+hf_model_id = &quot;meta-Llama/&quot; + base_model_name
+</code></pre>
+<h3 id="2">步驟 2：檢查部署硬體與配額</h3>
+<p>部署函式會依據模型大小設定適當的 GPU 與機器類型，並檢查該區域中特定專案的配額：</p>
+<pre><code class="language-python">if &quot;8b&quot; in base_model_name.lower():
+    accelerator_type = &quot;NVIDIA_L4&quot;
+    machine_type = &quot;g2-standard-12&quot;
+    accelerator_count = 1
+elif &quot;70b&quot; in base_model_name.lower():
+    accelerator_type = &quot;NVIDIA_L4&quot;
+    machine_type = &quot;g2-standard-96&quot;
+    accelerator_count = 8
+elif &quot;405b&quot; in base_model_name.lower():
+    accelerator_type = &quot;NVIDIA_H100_80GB&quot;
+    machine_type = &quot;a3-highgpu-8g&quot;
+    accelerator_count = 8
+else:
+    raise ValueError(f&quot;Recommended GPU setting not found for: {accelerator_type} and {base_model_name}.&quot;)
+</code></pre>
+<p>在您指定的區域驗證 GPU 配額可用性：</p>
+<pre><code class="language-python">common_util.check_quota(
+    project_id=PROJECT_ID,
+    region=REGION,
+    accelerator_type=accelerator_type,
+    accelerator_count=accelerator_count,
+    is_for_training=False,
+)
+</code></pre>
+<h3 id="3-vllm">步驟 3：使用 vLLM 檢查模型</h3>
+<p>下列函式會將模型上傳至 Gemini Enterprise Agent Platform、設定部署設定，並使用 vLLM 將其部署至端點。</p>
+<ol>
+<li><strong>Docker 映像檔</strong>：部署使用預先建置的 vLLM Docker 映像檔，以有效率地供應模型。</li>
+<li><strong>設定</strong>：設定記憶體利用率、模型長度及其他 vLLM 設定。如要進一步瞭解伺服器支援的引數，請造訪 vLLM 官方文件頁面。</li>
+<li><strong>環境變數</strong>：設定用於驗證與部署來源的環境變數。</li>
+</ol>
+<pre><code class="language-python">def deploy_model_vllm(
+    model_name: str,
+    model_id: str,
+    service_account: str,
+    base_model_id: str = None,
+    machine_type: str = &quot;g2-standard-8&quot;,
+    accelerator_type: str = &quot;NVIDIA_L4&quot;,
+    accelerator_count: int = 1,
+    gpu_memory_utilization: float = 0.9,
+    max_model_len: int = 4096,
+    dtype: str = &quot;auto&quot;,
+    enable_trust_remote_code: bool = False,
+    enforce_eager: bool = False,
+    enable_lora: bool = False,
+    max_loras: int = 1,
+    max_cpu_loras: int = 8,
+    use_dedicated_endpoint: bool = False,
+    max_num_seqs: int = 256,
+) -&gt; Tuple[aiplatform.Model, aiplatform.Endpoint]:
+    &quot;&quot;&quot;Deploys trained models with vLLM into Agent Platform.&quot;&quot;&quot;
+    endpoint = aiplatform.Endpoint.create(
+        display_name=f&quot;{model_name}-endpoint&quot;,
+        dedicated_endpoint_enabled=use_dedicated_endpoint,
+    )
+
+    if &quot;8b&quot; in base_model_name.lower():
+        accelerator_type = &quot;NVIDIA_L4&quot;
+        machine_type = &quot;g2-standard-12&quot;
+        accelerator_count = 1
+    elif &quot;70b&quot; in base_model_name.lower():
+        accelerator_type = &quot;NVIDIA_L4&quot;
+        machine_type = &quot;g2-standard-96&quot;
+        accelerator_count = 8
+    elif &quot;405b&quot; in base_model_name.lower():
+        accelerator_type = &quot;NVIDIA_H100_80GB&quot;
+        machine_type = &quot;a3-highgpu-8g&quot;
+        accelerator_count = 8
+    else:
+        raise ValueError(f&quot;Recommended GPU setting not found for: {accelerator_type} and {base_model_name}.&quot;)
+
+    common_util.check_quota(
+        project_id=PROJECT_ID,
+        region=REGION,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        is_for_training=False,
+    )
+
+    vllm_args = [
+        &quot;python&quot;, &quot;-m&quot;, &quot;vllm.entrypoints.api_server&quot;,
+        &quot;--host=0.0.0.0&quot;,
+        &quot;--port=8080&quot;,
+        f&quot;--model={model_id}&quot;,
+        f&quot;--tensor-parallel-size={accelerator_count}&quot;,
+        &quot;--swap-space=16&quot;,
+        f&quot;--gpu-memory-utilization={gpu_memory_utilization}&quot;,
+        f&quot;--max-model-len={max_model_len}&quot;, f&quot;--dtype={dtype}&quot;,
+        f&quot;--max-loras={max_loras}&quot;, f&quot;--max-cpu-loras={max_cpu_loras}&quot;,
+        f&quot;--max-num-seqs={max_num_seqs}&quot;, &quot;--disable-log-stats&quot;
+    ]
+
+    if enable_trust_remote_code:
+        vllm_args.append(&quot;--trust-remote-code&quot;)
+    if enforce_eager:
+        vllm_args.append(&quot;--enforce-eager&quot;)
+    if enable_lora:
+        vllm_args.append(&quot;--enable-lora&quot;)
+    if model_type:
+        vllm_args.append(f&quot;--model-type={model_type}&quot;)
+
+    env_vars = {
+        &quot;MODEL_ID&quot;: model_id,
+        &quot;DEPLOY_SOURCE&quot;: &quot;notebook&quot;,
+        &quot;HF_TOKEN&quot;: HF_TOKEN
+    }
+
+    model = aiplatform.Model.upload(
+        display_name=model_name,
+        serving_container_image_uri=VLLM_DOCKER_URI,
+        serving_container_args=vllm_args,
+        serving_container_ports=[8080],
+        serving_container_predict_route=&quot;/generate&quot;,
+        serving_container_health_route=&quot;/ping&quot;,
+        serving_container_environment_variables=env_vars,
+        serving_container_shared_memory_size_mb=(16 * 1024),
+        serving_container_deployment_timeout=7200,
+    )
+    print(f&quot;Deploying {model_name} on {machine_type} with {accelerator_count} {accelerator_type} GPU(s).&quot;)
+
+    model.deploy(
+        endpoint=endpoint,
+        machine_type=machine_type,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        deploy_request_timeout=1800,
+        service_account=service_account,
+    )
+    print(&quot;endpoint_name:&quot;, endpoint.name)
+
+    return model, endpoint
+</code></pre>
+<h3 id="4">步驟 4：執行部署</h3>
+<p>以選定的模型與設定執行部署函式。這個步驟會部署模型，並傳回模型與端點執行個體：</p>
+<pre><code class="language-python">HF_TOKEN = &quot;&quot;
+
+VLLM_DOCKER_URI = &quot;us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20241001_0916_RC00&quot;
+
+model_name = common_util.get_job_name_with_datetime(prefix=f&quot;{base_model_name}-serve-vllm&quot;)
+gpu_memory_utilization = 0.9
+max_model_len = 4096
+max_loras = 1
+
+models[&quot;vllm_gpu&quot;], endpoints[&quot;vllm_gpu&quot;] = deploy_model_vllm(
+    model_name=common_util.get_job_name_with_datetime(prefix=f&quot;{base_model_name}-serve&quot;),
+    model_id=hf_model_id,
+    service_account=SERVICE_ACCOUNT,
+    machine_type=machine_type,
+    accelerator_type=accelerator_type,
+    accelerator_count=accelerator_count,
+    gpu_memory_utilization=gpu_memory_utilization,
+    max_model_len=max_model_len,
+    max_loras=max_loras,
+    enforce_eager=True,
+    enable_lora=True,
+    use_dedicated_endpoint=use_dedicated_endpoint,
+)
+</code></pre>
+<p>執行這段程式碼範例後，您的 Llama 3.1 模型就會部署在 Gemini Enterprise Agent Platform 上，並可透過指定的端點存取。您可以與它互動，執行文字產生、摘要與對話等推論工作。視模型大小而定，新模型部署最長可能需要一小時。您可以在線上預測中查看進度。
+<img alt="Llama 3.1 Deployment Endpoint in Agent Platform Dashboard" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/vertexai_llama3_1_endpoint.png" /> <strong>圖 4：Agent Platform 儀表板中的 Llama 3.1 部署端點</strong></p>
+<h2 id="gemini-enterprise-agent-platform-llama-31">在 Gemini Enterprise Agent Platform 上使用 Llama 3.1 進行預測</h2>
+<p>成功將 Llama 3.1 模型部署至 Gemini Enterprise Agent Platform 後，您可以將文字提示詞傳送至端點，開始進行預測。本節提供一個範例，說明如何以各種可自訂的參數產生回應，以控制輸出。</p>
+<h3 id="1_2">步驟 1：定義您的提示詞與參數</h3>
+<p>先設定您的文字提示詞與取樣參數，引導模型的回應。主要參數如下：</p>
+<ul>
+<li><strong><code>prompt</code></strong>：您希望模型產生回應的輸入文字。例如，prompt = "What is a car?"。</li>
+<li><strong><code>max_tokens</code></strong>：產生輸出中的 token 數量上限。降低這個數值有助於避免逾時問題。</li>
+<li><strong><code>temperature</code></strong>：控制預測的隨機性。數值越高（例如 1.0），多樣性越高；數值越低（例如 0.5），輸出越集中。</li>
+<li><strong><code>top_p</code></strong>：將取樣池限制在累積機率最高的部分。例如，將 top_p 設為 0.9，只會考慮累積機率前 90% 內的 token。</li>
+<li><strong><code>top_k</code></strong>：將取樣限制在最可能的 k 個 token。例如，將 top_k 設為 50，只會從前 50 個 token 中取樣。</li>
+<li><strong><code>raw_response</code></strong>：若為 True，傳回原始模型輸出。若為 False，套用額外格式，結構為 "Prompt:\n{prompt}\nOutput:\n{output}"。</li>
+<li><strong><code>lora_id</code></strong>（選用）：要套用 Low-Rank Adaptation (LoRA) 權重的 LoRA 權重檔案路徑。可以是 Cloud Storage 值區或 Hugging Face 存放區 URL。請注意，這只有在部署引數中設定 <code>--enable-lora</code> 時才有效。動態 LoRA 不支援多模態模型。</li>
+</ul>
+<pre><code class="language-python">prompt = &quot;What is a car?&quot;
+max_tokens = 50
+temperature = 1.0
+top_p = 1.0
+top_k = 1
+raw_response = False
+lora_id = &quot;&quot;
+</code></pre>
+<h3 id="2_1">步驟 2：傳送預測請求</h3>
+<p>執行個體設定完成後，您可以將預測請求傳送至已部署的 Gemini Enterprise Agent Platform 端點。這個範例示範如何進行預測並印出結果：</p>
+<pre><code class="language-python">response = endpoints[&quot;vllm_gpu&quot;].predict(
+    instances=instances, use_dedicated_endpoint=use_dedicated_endpoint
+)
+
+for prediction in response.predictions:
+    print(prediction)
+</code></pre>
+<h3 id="_4">輸出範例</h3>
+<p>以下是模型可能如何回應提示詞 "What is a car?" 的範例：</p>
+<pre><code>Human: What is a car?
+Assistant: A car, or a motor car, is a road-connected human-transportation system
+used to move people or goods from one place to another.
+</code></pre>
+<h3 id="_5">其他注意事項</h3>
+<ul>
+<li><strong>審核</strong>：為確保內容安全，您可以使用 Agent Platform 的文字審核功能來審核產生的文字。</li>
+<li><strong>處理逾時</strong>：如果您遇到 <code>ServiceUnavailable: 503</code> 等問題，請嘗試降低 <code>max_tokens</code> 參數。</li>
+</ul>
+<p>這種方法提供彈性的方式，讓您使用不同的取樣技術與 LoRA 適配器與 Llama 3.1 模型互動，適用於從一般用途文字產生到特定工作回應的各種用途。</p>
+<h2 id="vllm-llama-32">使用 vLLM 部署多模態 Llama 3.2 模型</h2>
+<p>本節將引導您將預先建置的 Llama 3.2 模型上傳至 Model Registry，並部署至 Gemini Enterprise Agent Platform 端點。視模型大小而定，部署時間最長可能需要一小時。Llama 3.2 模型有多模態版本，支援文字與圖片輸入。vLLM 支援：</p>
+<ul>
+<li>純文字格式</li>
+<li>單張圖片加文字格式</li>
+</ul>
+<p>這些格式使 Llama 3.2 適用於同時需要視覺與文字處理的應用。</p>
+<h3 id="1_3">步驟 1：選擇要部署的模型</h3>
+<p>指定您要部署的 Llama 3.2 模型變體。下列範例使用 <code>Llama-3.2-11B-Vision</code> 作為選定模型，但您可以依需求從其他可用選項中選擇。</p>
+<pre><code class="language-python">base_model_name = &quot;Llama-3.2-11B-Vision&quot;  # @param [&quot;Llama-3.2-1B&quot;, &quot;Llama-3.2-1B-Instruct&quot;, &quot;Llama-3.2-3B&quot;, &quot;Llama-3.2-3B-Instruct&quot;, &quot;Llama-3.2-11B-Vision&quot;, &quot;Llama-3.2-11B-Vision-Instruct&quot;, &quot;Llama-3.2-90B-Vision&quot;, &quot;Llama-3.2-90B-Vision-Instruct&quot;]
+hf_model_id = &quot;meta-Llama/&quot; + base_model_name
+</code></pre>
+<h3 id="2_2">步驟 2：設定硬體與資源</h3>
+<p>為模型大小選取適當的硬體。vLLM 可以依模型的運算需求使用不同的 GPU：</p>
+<ul>
+<li>1B 與 3B 模型：使用 NVIDIA L4 GPU。</li>
+<li>11B 模型：使用 NVIDIA A100 GPU。</li>
+<li>90B 模型：使用 NVIDIA H100 GPU。</li>
+</ul>
+<p>這個範例依據模型選取設定部署：</p>
+<pre><code class="language-python">if &quot;3.2-1B&quot; in base_model_name or &quot;3.2-3B&quot; in base_model_name:
+    accelerator_type = &quot;NVIDIA_L4&quot;
+    machine_type = &quot;g2-standard-8&quot;
+    accelerator_count = 1
+elif &quot;3.2-11B&quot; in base_model_name:
+    accelerator_type = &quot;NVIDIA_TESLA_A100&quot;
+    machine_type = &quot;a2-highgpu-1g&quot;
+    accelerator_count = 1
+elif &quot;3.2-90B&quot; in base_model_name:
+    accelerator_type = &quot;NVIDIA_H100_80GB&quot;
+    machine_type = &quot;a3-highgpu-8g&quot;
+    accelerator_count = 8
+else:
+    raise ValueError(f&quot;Recommended GPU setting not found for: {base_model_name}.&quot;)
+</code></pre>
+<p>請確認您擁有必要的 GPU 配額：</p>
+<pre><code class="language-python">common_util.check_quota(
+    project_id=PROJECT_ID,
+    region=REGION,
+    accelerator_type=accelerator_type,
+    accelerator_count=accelerator_count,
+    is_for_training=False,
+)
+</code></pre>
+<h3 id="3-vllm_1">步驟 3：使用 vLLM 部署模型</h3>
+<p>下列函式處理 Llama 3.2 模型在 Gemini Enterprise Agent Platform 上的部署。它會設定模型的環境、記憶體利用率與 vLLM 設定，以有效率地供應模型。</p>
+<pre><code class="language-python">def deploy_model_vllm(
+    model_name: str,
+    model_id: str,
+    service_account: str,
+    base_model_id: str = None,
+    machine_type: str = &quot;g2-standard-8&quot;,
+    accelerator_type: str = &quot;NVIDIA_L4&quot;,
+    accelerator_count: int = 1,
+    gpu_memory_utilization: float = 0.9,
+    max_model_len: int = 4096,
+    dtype: str = &quot;auto&quot;,
+    enable_trust_remote_code: bool = False,
+    enforce_eager: bool = False,
+    enable_lora: bool = False,
+    max_loras: int = 1,
+    max_cpu_loras: int = 8,
+    use_dedicated_endpoint: bool = False,
+    max_num_seqs: int = 12,
+    model_type: str = None,
+) -&gt; Tuple[aiplatform.Model, aiplatform.Endpoint]:
+    &quot;&quot;&quot;Deploys trained models with vLLM into Agent Platform.&quot;&quot;&quot;
+    endpoint = aiplatform.Endpoint.create(
+        display_name=f&quot;{model_name}-endpoint&quot;,
+        dedicated_endpoint_enabled=use_dedicated_endpoint,
+    )
+
+    if not base_model_id:
+        base_model_id = model_id
+
+    vllm_args = [
+        &quot;python&quot;,
+        &quot;-m&quot;,
+        &quot;vllm.entrypoints.api_server&quot;,
+        &quot;--host=0.0.0.0&quot;,
+        &quot;--port=8080&quot;,
+        f&quot;--model={model_id}&quot;,
+        f&quot;--tensor-parallel-size={accelerator_count}&quot;,
+        &quot;--swap-space=16&quot;,
+        f&quot;--gpu-memory-utilization={gpu_memory_utilization}&quot;,
+        f&quot;--max-model-len={max_model_len}&quot;,
+        f&quot;--dtype={dtype}&quot;,
+        f&quot;--max-loras={max_loras}&quot;,
+        f&quot;--max-cpu-loras={max_cpu_loras}&quot;,
+        f&quot;--max-num-seqs={max_num_seqs}&quot;,
+        &quot;--disable-log-stats&quot;,
+    ]
+
+    if enable_trust_remote_code:
+        vllm_args.append(&quot;--trust-remote-code&quot;)
+    if enforce_eager:
+        vllm_args.append(&quot;--enforce-eager&quot;)
+    if enable_lora:
+        vllm_args.append(&quot;--enable-lora&quot;)
+    if model_type:
+        vllm_args.append(f&quot;--model-type={model_type}&quot;)
+
+    env_vars = {
+        &quot;MODEL_ID&quot;: base_model_id,
+        &quot;DEPLOY_SOURCE&quot;: &quot;notebook&quot;,
+    }
+
+    # HF_TOKEN is not a compulsory field and may not be defined.
+    try:
+        if HF_TOKEN:
+            env_vars[&quot;HF_TOKEN&quot;] = HF_TOKEN
+    except NameError:
+        pass
+
+    model = aiplatform.Model.upload(
+        display_name=model_name,
+        serving_container_image_uri=VLLM_DOCKER_URI,
+        serving_container_args=vllm_args,
+        serving_container_ports=[8080],
+        serving_container_predict_route=&quot;/generate&quot;,
+        serving_container_health_route=&quot;/ping&quot;,
+        serving_container_environment_variables=env_vars,
+        serving_container_shared_memory_size_mb=(16 * 1024),
+        serving_container_deployment_timeout=7200,
+    )
+    print(f&quot;Deploying {model_name} on {machine_type} with {accelerator_count} {accelerator_type} GPU(s).&quot;)
+
+    model.deploy(
+        endpoint=endpoint,
+        machine_type=machine_type,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        deploy_request_timeout=1800,
+        service_account=service_account,
+    )
+    print(&quot;endpoint_name:&quot;, endpoint.name)
+
+    return model, endpoint
+</code></pre>
+<h3 id="4_1">步驟 4：執行部署</h3>
+<p>以設定好的模型與設定執行部署函式。這個函式會傳回模型與端點執行個體，供您用於推論。</p>
+<pre><code class="language-python">model_name = common_util.get_job_name_with_datetime(prefix=f&quot;{base_model_name}-serve-vllm&quot;)
+models[&quot;vllm_gpu&quot;], endpoints[&quot;vllm_gpu&quot;] = deploy_model_vllm(
+    model_name=model_name
+    model_id=hf_model_id,
+    base_model_id=hf_model_id,
+    service_account=SERVICE_ACCOUNT,
+    machine_type=machine_type,
+    accelerator_type=accelerator_type,
+    accelerator_count=accelerator_count,
+    gpu_memory_utilization=gpu_memory_utilization,
+    max_model_len=max_model_len,
+    enforce_eager=True,
+    use_dedicated_endpoint=use_dedicated_endpoint,
+    max_num_seqs=max_num_seqs,
+)
+</code></pre>
+<p><img alt="Llama 3.2 Deployment Endpoint in Agent Platform Dashboard" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/vertexai_llama3_2_endpoint.png" /> <strong>圖 5：Agent Platform 儀表板中的 Llama 3.2 部署端點</strong></p>
+<p>視模型大小而定，新模型部署最長可能需要一小時才能完成。您可以在線上預測中查看其進度。</p>
+<h2 id="gemini-enterprise-agent-platform-vllm_1">在 Gemini Enterprise Agent Platform 上使用預設預測路徑以 vLLM 進行推論</h2>
+<p>本節將引導您在 Gemini Enterprise Agent Platform 上使用預設預測路徑，為 Llama 3.2 Vision 模型設定推論。您將使用 vLLM 程式庫有效率地供應模型，並透過傳送視覺提示詞搭配文字與模型互動。</p>
+<p>開始之前，請確認您的模型端點已部署完成，並準備好進行預測。</p>
+<h3 id="1_4">步驟 1：定義您的提示詞與參數</h3>
+<p>這個範例提供圖片 URL 與文字提示詞，模型將處理這些輸入以產生回應。
+<img alt="Sample Image Input for prompting Llama 3.2" src="https://images.pexels.com/photos/1254140/pexels-photo-1254140.jpeg" /> <strong>圖 6：用於提示 Llama 3.2 的範例圖片輸入</strong></p>
+<pre><code class="language-python">image_url = &quot;https://images.pexels.com/photos/1254140/pexels-photo-1254140.jpeg&quot;
+
+raw_prompt = &quot;This is a picture of&quot;
+
+# Reference prompt formatting guidelines here: https://www.Llama.com/docs/model-cards-and-prompt-formats/Llama3_2/#-base-model-prompt
+prompt = f&quot;&lt;|begin_of_text|&gt;&lt;|image|&gt;{raw_prompt}&quot;
+</code></pre>
+<h3 id="2_3">步驟 2：設定預測參數</h3>
+<p>調整下列參數以控制模型的回應：</p>
+<pre><code class="language-python">max_tokens = 64
+
+temperature = 0.5
+
+top_p = 0.95
+</code></pre>
+<h3 id="3">步驟 3：準備預測請求</h3>
+<p>以圖片 URL、提示詞與其他參數設定預測請求。</p>
+<pre><code class="language-python">instances = [
+    {
+        &quot;prompt&quot;: prompt,
+        &quot;multi_modal_data&quot;: {&quot;image&quot;: image_url},
+        &quot;max_tokens&quot;: max_tokens,
+        &quot;temperature&quot;: temperature,
+        &quot;top_p&quot;: top_p,
+    },
+]
+</code></pre>
+<h3 id="4_2">步驟 4：進行預測</h3>
+<p>將請求傳送至您的 Gemini Enterprise Agent Platform 端點，並處理回應：</p>
+<pre><code class="language-python">response = endpoints[&quot;vllm_gpu&quot;].predict(instances=instances)
+
+for raw_prediction in response.predictions:
+    prediction = raw_prediction.split(&quot;Output:&quot;)
+    print(prediction[1])
+</code></pre>
+<p>如果您遇到逾時問題（例如 <code>ServiceUnavailable: 503 Took too long to respond when processing</code>），請嘗試將 <code>max_tokens</code> 值降低至較小的數字，例如 20，以縮短回應時間。</p>
+<h2 id="gemini-enterprise-agent-platform-openai-chat-completion-vllm">在 Gemini Enterprise Agent Platform 上使用 OpenAI Chat Completion 以 vLLM 進行推論</h2>
+<p>本節說明如何使用 Gemini Enterprise Agent Platform 上的 OpenAI Chat Completions API，對 Llama 3.2 Vision 模型進行推論。這種方法讓您同時將圖片與文字提示詞傳送至模型，運用多模態功能，獲得更具互動性的回應。</p>
+<h3 id="1-llama-32-vision-instruct">步驟 1：執行 Llama 3.2 Vision Instruct 模型的部署</h3>
+<p>以設定好的模型與設定執行部署函式。這個函式會傳回模型與端點執行個體，供您用於推論。</p>
+<pre><code class="language-python">base_model_name = &quot;Llama-3.2-11B-Vision-Instruct&quot;
+hf_model_id = f&quot;meta-llama/{base_model_name}&quot;
+model_name = common_util.get_job_name_with_datetime(prefix=f&quot;{base_model_name}-serve-vllm&quot;)
+model, endpoint = deploy_model_vllm(
+    model_name=model_name
+    model_id=hf_model_id,
+    base_model_id=hf_model_id,
+    service_account=SERVICE_ACCOUNT,
+    machine_type=&quot;a2-highgpu-1g&quot;,
+    accelerator_type=&quot;NVIDIA_TESLA_A100&quot;,
+    accelerator_count=1,
+    gpu_memory_utilization=0.9,
+    max_model_len=4096,
+    enforce_eager=True,
+    max_num_seqs=12,
+)
+
+</code></pre>
+<h3 id="2_4">步驟 2：設定端點資源</h3>
+<p>先為您的 Gemini Enterprise Agent Platform 部署設定端點資源名稱。</p>
+<pre><code class="language-python">ENDPOINT_RESOURCE_NAME = &quot;projects/{}/locations/{}/endpoints/{}&quot;.format(
+    PROJECT_ID, REGION, endpoint.name
+)
+</code></pre>
+<h3 id="3-openai-sdk">步驟 3：安裝 OpenAI SDK 與驗證程式庫</h3>
+<p>如要使用 OpenAI 的 SDK 傳送請求，請確認已安裝必要的程式庫：</p>
+<pre><code class="language-python">!pip install -qU openai google-auth requests
+</code></pre>
+<h3 id="4_3">步驟 4：定義聊天補全的輸入參數</h3>
+<p>設定要傳送至模型的圖片 URL 與文字提示詞。分別調整 <code>max_tokens</code> 與 <code>temperature</code>，以控制回應長度與隨機性。</p>
+<pre><code class="language-python">user_image = &quot;https://images.freeimages.com/images/large-previews/ab3/puppy-2-1404644.jpg&quot;
+user_message = &quot;Describe this image?&quot;
+max_tokens = 50
+temperature = 1.0
+</code></pre>
+<h3 id="5-url">步驟 5：設定驗證與基礎 URL</h3>
+<p>擷取您的憑證，並設定 API 請求的基礎 URL。</p>
+<pre><code class="language-python">import google.auth
+import openai
+
+creds, project = google.auth.default()
+auth_req = google.auth.transport.requests.Request()
+creds.refresh(auth_req)
+
+BASE_URL = (
+    f&quot;https://{REGION}-aiplatform.googleapis.com/v1beta1/{ENDPOINT_RESOURCE_NAME}&quot;
+)
+try:
+    if use_dedicated_endpoint:
+        BASE_URL = f&quot;https://{DEDICATED_ENDPOINT_DNS}/v1beta1/{ENDPOINT_RESOURCE_NAME}&quot;
+except NameError:
+    pass
+</code></pre>
+<h3 id="6-chat-completion">步驟 6：傳送 Chat Completion 請求</h3>
+<p>使用 OpenAI 的 Chat Completions API，將圖片與文字提示詞傳送至您的 Gemini Enterprise Agent Platform 端點：</p>
+<pre><code class="language-python">client = openai.OpenAI(base_url=BASE_URL, api_key=creds.token)
+
+model_response = client.chat.completions.create(
+    model=&quot;&quot;,
+    messages=[
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [
+                {&quot;type&quot;: &quot;image_url&quot;, &quot;image_url&quot;: {&quot;url&quot;: user_image}},
+                {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: user_message},
+            ],
+        }
+    ],
+    temperature=temperature,
+    max_tokens=max_tokens,
+)
+
+print(model_response)
+</code></pre>
+<h3 id="7">（選用）步驟 7：重新連線至現有端點</h3>
+<p>如要重新連線至先前建立的端點，請使用端點 ID。如果您想重複使用端點而非建立新端點，這個步驟很有用。</p>
+<pre><code class="language-python">endpoint_name = &quot;&quot;
+aip_endpoint_name = (
+     f&quot;projects/{PROJECT_ID}/locations/{REGION}/endpoints/{endpoint_name}&quot;
+)
+endpoint = aiplatform.Endpoint(aip_endpoint_name)
+</code></pre>
+<p>這項設定提供彈性，讓您視需要切換新建立的端點與現有端點，使測試與部署更加流暢。</p>
+<h2 id="_6">清理</h2>
+<p>為避免持續產生費用並釋放資源，請務必刪除已部署的模型、端點，以及選擇性地刪除本次實驗使用的儲存空間值區。</p>
+<h3 id="1_5">步驟 1：刪除端點與模型</h3>
+<p>下列程式碼會取消部署每個模型，並刪除相關聯的端點：</p>
+<pre><code class="language-python"># Undeploy model and delete endpoint
+for endpoint in endpoints.values():
+    endpoint.delete(force=True)
+
+# Delete models
+for model in models.values():
+    model.delete()
+</code></pre>
+<h3 id="2-cloud-storage">步驟 2：（選用）刪除 Cloud Storage 值區</h3>
+<p>如果您專為本次實驗建立了 Cloud Storage 值區，可以將 delete_bucket 設為 True 來刪除它。這個步驟是選用的，但如果不再需要該值區，建議執行。</p>
+<pre><code class="language-python">delete_bucket = False
+if delete_bucket:
+    ! gsutil -m rm -r $BUCKET_NAME
+</code></pre>
+<p>按照這些步驟，您可以確保本教學課程使用的所有資源都已清理，減少實驗相關的不必要費用。</p>
+<h2 id="_7">偵錯常見問題</h2>
+<p>本節提供指引，協助找出並解決在 Gemini Enterprise Agent Platform 上部署與推論 vLLM 模型期間常見的問題。</p>
+<h3 id="_8">查看記錄</h3>
+<p>查看記錄，找出部署失敗或非預期行為的根本原因：</p>
+<ol>
+<li><strong>前往 Gemini Enterprise Agent Platform Prediction Console：</strong> 在 Google Cloud 控制台中前往 <a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">Gemini Enterprise Agent Platform Prediction Console</a>。</li>
+<li><strong>選取端點：</strong> 按一下發生問題的端點。狀態會指出部署是否失敗。</li>
+<li><strong>查看記錄：</strong> 按一下端點，然後前往「Logs」分頁，或按一下「View logs」。這會將您導向 Cloud Logging，並篩選為只顯示該端點與模型部署專屬的記錄。您也可以直接透過 Cloud Logging 服務存取記錄。</li>
+<li><strong>分析記錄：</strong> 檢視記錄項目中的錯誤訊息、警告與其他相關資訊。查看時間戳記，將記錄項目與特定動作對應。留意資源限制（記憶體與 CPU）、驗證問題或設定錯誤等問題。</li>
+</ol>
+<h3 id="1-cuda-oom">常見問題 1：部署期間 CUDA 記憶體不足（OOM）</h3>
+<p>當模型的記憶體用量超過可用的 GPU 容量時，就會發生 CUDA 記憶體不足（OOM）錯誤。</p>
+<p>在純文字模型的情況下，我們使用下列引擎引數：</p>
+<pre><code class="language-python">base_model_name = &quot;Meta-Llama-3.1-8B&quot;
+hf_model_id = f&quot;meta-llama/{base_model_name}&quot;
+accelerator_type = &quot;NVIDIA_L4&quot;
+accelerator_count = 1
+machine_type = &quot;g2-standard-12&quot;
+accelerator_count: int = 1
+gpu_memory_utilization = 0.9
+max_model_len = 4096
+dtype = &quot;auto&quot;
+max_num_seqs = 256
+</code></pre>
+<p>在多模態模型的情況下，我們使用下列引擎引數：</p>
+<pre><code class="language-python">base_model_name = &quot;Llama-3.2-11B-Vision-Instruct&quot;
+hf_model_id = f&quot;meta-llama/{base_model_name}&quot;
+accelerator_type = &quot;NVIDIA_L4&quot;
+accelerator_count = 1
+machine_type = &quot;g2-standard-12&quot;
+accelerator_count: int = 1
+gpu_memory_utilization = 0.9
+max_model_len = 4096
+dtype = &quot;auto&quot;
+max_num_seqs = 12
+</code></pre>
+<p>如同純文字模型的情況，將多模態模型以 max_num_seqs = 256 部署，可能會造成下列錯誤：</p>
+<pre><code>[rank0]: torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 3.91 GiB. GPU 0 has a total capacity of 39.38 GiB of which 3.76 GiB is free. Including non-PyTorch memory, this process has 0 bytes memory in use. Of the allocated memory 34.94 GiB is allocated by PyTorch, and 175.15 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://pytorch.org/docs/stable/notes/cuda.html#environment-variables)
+</code></pre>
+<p><img alt="Out of Memory (OOM) GPU Error Log" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/cuda_oom.png" /> <strong>圖 7：記憶體不足（OOM）GPU 錯誤記錄</strong></p>
+<p>瞭解 <code>max_num_seqs</code> 與 GPU 記憶體：</p>
+<ul>
+<li><code>max_num_seqs</code> 參數定義模型能處理的並行請求數量上限。</li>
+<li>模型處理的每個序列都會耗用 GPU 記憶體。總記憶體用量與 <code>max_num_seqs</code> 乘以每個序列的記憶體成正比。</li>
+<li>純文字模型（如 Meta-Llama-3.1-8B）每個序列耗用的記憶體通常比多模態模型（如 Llama-3.2-11B-Vision-Instruct）少，後者同時處理文字與圖片。</li>
+</ul>
+<p>檢視錯誤記錄（圖 8）：</p>
+<ul>
+<li>記錄顯示在 GPU 上嘗試分配記憶體時發生 <code>torch.OutOfMemoryError</code>。</li>
+<li>錯誤是因為模型的記憶體用量超過可用的 GPU 容量。NVIDIA L4 GPU 有 24 GB，將多模態模型的 <code>max_num_seqs</code> 參數設得太高會造成溢位。</li>
+<li>記錄建議設定 <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> 以改善記憶體管理，不過這裡的主要問題是記憶體用量過高。</li>
+</ul>
+<p><img alt="Error message indicating that the Llama 3.2 deployment failed" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/llama3_2_failed_deployment.png" /> <strong>圖 8：Llama 3.2 部署失敗</strong> <img alt="Model Version Details Panel" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/version_detail_panel.png" /> <strong>圖 9：模型版本詳細資料面板</strong></p>
+<p>如要解決這個問題，請前往 <a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">Gemini Enterprise Agent Platform Prediction Console</a>，按一下端點。狀態應會指出部署失敗。按一下以查看記錄。確認 max-num-seqs = 256。這個數值對 Llama-3.2-11B-Vision-Instruct 而言太高，較適當的數值應為 12。</p>
+<h3 id="2-hugging-face-token">常見問題 2：需要 Hugging Face token</h3>
+<p>當模型受存取管控，需要適當的驗證憑證才能存取時，就會發生 Hugging Face token 錯誤。</p>
+<p>下列螢幕截圖顯示 Google Cloud Log Explorer 中的一筆記錄項目，呈現與存取 Hugging Face 上託管的 Meta LLaMA-3.2-11B-Vision 模型相關的錯誤訊息。錯誤指出模型存取受限，需要驗證才能繼續。訊息明確指出「Cannot access gated repository for URL」，強調該模型受存取管控，需要適當的驗證憑證才能存取。這筆記錄項目有助於在處理外部存放區中受限資源時，疑難排解驗證問題。
+<img alt="Error message indicating that a HuggingFace token is needed to access the model" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/hf_token_needed.png" /> <strong>圖 10：Hugging Face Token 錯誤</strong></p>
+<p>如要解決這個問題，請驗證您 Hugging Face 存取 token 的權限。複製最新 token，並部署新的端點。</p>
+<h3 id="3_1">常見問題 3：需要聊天範本</h3>
+<p>當預設聊天範本不再允許使用，且 tokenizer 未定義聊天範本時必須提供自訂聊天範本，就會發生聊天範本錯誤。</p>
+<p>這個螢幕截圖顯示 Google Cloud Log Explorer 中的一筆記錄項目，其中 transformers 程式庫 4.44 版因缺少聊天範本而發生 ValueError。錯誤訊息指出，預設聊天範本不再允許使用，如果 tokenizer 未定義聊天範本，就必須提供自訂聊天範本。這個錯誤凸顯了該程式庫近期的變更：要求明確定義聊天範本，對於部署聊天型應用時的偵錯很有幫助。
+<img alt="Error message indicating that a chat template is needed to access the model" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/chat_template_needed.png" /> <strong>圖 11：需要聊天範本</strong></p>
+<p>如要避開這個問題，請務必在部署期間使用 <code>--chat-template</code> 輸入引數提供聊天範本。範例範本可在 <a href="https://github.com/vllm-project/vllm/tree/main/examples">vLLM 範例存放區</a>中找到。</p>
+<h3 id="4_4">常見問題 4：模型最大序列長度</h3>
+<p>當模型的最大序列長度（4096）大於 KV 快取可儲存的 token 數量上限（2256）時，就會發生模型最大序列長度錯誤。
+<img alt="Model Max Seq Len" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/open-models/vllm/images/model_max_seq_len.png" /> <strong>圖 12：最大序列長度過大</strong></p>
+<p>ValueError: The model's max seq len (4096) is larger than the maximum number of
+tokens that can be stored in KV cache (2256). Try increasing
+<code>gpu_memory_utilization</code> or decreasing <code>max_model_len</code> when initializing the
+engine.</p>
+<p>如要解決這個問題，請將 max_model_len 設為 2048，小於 2256。另一個解決方法是使用更多或更大的 GPU。如果選擇使用更多 GPU，tensor-parallel-size 需要適當設定。</p>
+<h2 id="model-garden-vllm">Model Garden vLLM 容器版本說明</h2>
+<h3 id="_9">主要版本</h3>
+<h4 id="vllm_2">標準 vLLM</h4>
+<table>
+<thead>
+<tr>
+<th><strong>發布日期</strong></th>
+<th><strong>架構</strong></th>
+<th><strong><a href="https://github.com/vllm-project/vllm/releases">vLLM 版本</a></strong></th>
+<th><strong>容器 URI</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025 年 7 月 17 日</td>
+<td>ARM</td>
+<td>v0.9.2</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250717_0916_arm_RC01</td>
+</tr>
+<tr>
+<td>2025 年 7 月 10 日</td>
+<td>x86</td>
+<td>v0.9.2</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250710_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 6 月 20 日</td>
+<td>x86</td>
+<td>v0.9.1 之後，<a href="https://github.com/vllm-project/vllm/commit/5e666f72cdb1aa7dade649d92a45e93983937fd2">commit</a></td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250620_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 6 月 11 日</td>
+<td>x86</td>
+<td>v0.9.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250611_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 6 月 2 日</td>
+<td>x86</td>
+<td>v0.9.0</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250601_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 5 月 6 日</td>
+<td>x86</td>
+<td>v0.8.5.post1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250506_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 4 月 29 日</td>
+<td>x86</td>
+<td>v0.8.4</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250429_0916_RC01, 20250430_0916_RC00_maas</td>
+</tr>
+<tr>
+<td>2025 年 4 月 17 日</td>
+<td>x86</td>
+<td>v0.8.4</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250417_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 4 月 10 日</td>
+<td>x86</td>
+<td>v0.8.3 之後，<a href="https://github.com/vllm-project/vllm/commit/098900d7c2b53324687977eece400f634755cf51">commit</a></td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250410_0917_RC01</td>
+</tr>
+<tr>
+<td>2025 年 4 月 7 日</td>
+<td>x86</td>
+<td>v0.8.3</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250407_0917_RC01, 20250407_0917_RC0120250429_0916_RC00_maas</td>
+</tr>
+<tr>
+<td>2025 年 4 月 7 日</td>
+<td>x86</td>
+<td>v0.8.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250404_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 4 月 5 日</td>
+<td>x86</td>
+<td>v0.8.2 之後，<a href="https://github.com/vllm-project/vllm/commit/55acf86bf817cca4baf9ed7a3f6e23be510d0198">commit</a></td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250405_1205_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 31 日</td>
+<td>x86</td>
+<td>v0.8.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250401_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 26 日</td>
+<td>x86</td>
+<td>v0.8.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250327_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 23 日</td>
+<td>x86</td>
+<td>v0.8.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250324_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 21 日</td>
+<td>x86</td>
+<td>v0.8.1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250321_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 11 日</td>
+<td>x86</td>
+<td>v0.7.3 之後，<a href="https://github.com/vllm-project/vllm/commit/f6bb18fd9a19e5e4fb1991339638fc666d06b27a">commit</a></td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250312_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 3 月 3 日</td>
+<td>x86</td>
+<td>v0.7.2</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250304_0916_RC01</td>
+</tr>
+<tr>
+<td>2025 年 1 月 14 日</td>
+<td>x86</td>
+<td>v0.6.4.post1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250114_0916_RC00_maas</td>
+</tr>
+<tr>
+<td>2024 年 12 月 2 日</td>
+<td>x86</td>
+<td>v0.6.4.post1</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20241202_0916_RC00_maas</td>
+</tr>
+<tr>
+<td>2024 年 11 月 12 日</td>
+<td>x86</td>
+<td>v0.6.2</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20241112_0916_RC00_maas</td>
+</tr>
+<tr>
+<td>2024 年 10 月 16 日</td>
+<td>x86</td>
+<td>v0.6.2</td>
+<td>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20241016_0916_RC00_maas</td>
+</tr>
+</tbody>
+</table>
+<h4 id="vllm_3">最佳化 vLLM</h4>
+<blockquote>
+<p>[!WARNING]
+<strong>已淘汰：</strong> Optimized vLLM 容器的開發已停止。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><strong>發布日期</strong></th>
+<th><strong>架構</strong></th>
+<th><strong>容器 URI</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025 年 1 月 21 日</td>
+<td>x86</td>
+<td>us-docker.pkg.dev/vertex-ai-restricted/vertex-vision-model-garden-dockers/pytorch-vllm-optimized-serve:20250121_0835_RC00</td>
+</tr>
+<tr>
+<td>2024 年 10 月 29 日</td>
+<td>x86</td>
+<td>us-docker.pkg.dev/vertex-ai-restricted/vertex-vision-model-garden-dockers/pytorch-vllm-optimized-serve:20241029_0835_RC00</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">其他版本</h3>
+<p>VMG 標準 vLLM 容器版本的完整清單可在 <a href="https://us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve">Artifact Registry 頁面</a>中找到。</p>
+<p>實驗狀態的 vLLM-TPU 版本以 <code>&lt;yyyymmdd_hhmm_tpu_experimental_RC00&gt;</code> 標記。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/vllm/use-vllm" target="_blank" rel="noopener">Use vLLM</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">摘要</a></li><li class="l2"><a href="#vllm">vLLM 主要功能</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-vllm">Gemini Enterprise Agent Platform vLLM 自訂功能：提升效能與整合</a></li><li class="l3"><a href="#vllm_1">vLLM 的其他優點</a></li><li class="l2"><a href="#_2">支援的模型</a></li><li class="l2"><a href="#model-garden">在 Model Garden 中開始使用</a></li><li class="l3"><a href="#colab-enterprise">使用 Colab Enterprise 筆記本</a></li><li class="l2"><a href="#_3">設定與需求</a></li><li class="l3"><a href="#1">1. 計費</a></li><li class="l3"><a href="#2-gpu">2. GPU 可用性與配額</a></li><li class="l3"><a href="#3-google-cloud">3. 設定 Google Cloud 專案</a></li><li class="l2"><a href="#meta-llama-3132-vllm-hugging-face">搭配 Meta Llama 3.1、3.2 與 vLLM 使用 Hugging Face</a></li><li class="l3"><a href="#meta-llama-31-32">Meta Llama 3.1 與 3.2 系列概觀</a></li><li class="l3"><a href="#hugging-face-token">Hugging Face 使用者存取 token</a></li><li class="l2"><a href="#vllm-llama-31">使用 vLLM 部署純文字 Llama 3.1 模型</a></li><li class="l3"><a href="#1_1">步驟 1：選擇要部署的模型</a></li><li class="l3"><a href="#2">步驟 2：檢查部署硬體與配額</a></li><li class="l3"><a href="#3-vllm">步驟 3：使用 vLLM 檢查模型</a></li><li class="l3"><a href="#4">步驟 4：執行部署</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-llama-31">在 Gemini Enterprise Agent Platform 上使用 Llama 3.1 進行預測</a></li><li class="l3"><a href="#1_2">步驟 1：定義您的提示詞與參數</a></li><li class="l3"><a href="#2_1">步驟 2：傳送預測請求</a></li><li class="l3"><a href="#_4">輸出範例</a></li><li class="l3"><a href="#_5">其他注意事項</a></li><li class="l2"><a href="#vllm-llama-32">使用 vLLM 部署多模態 Llama 3.2 模型</a></li><li class="l3"><a href="#1_3">步驟 1：選擇要部署的模型</a></li><li class="l3"><a href="#2_2">步驟 2：設定硬體與資源</a></li><li class="l3"><a href="#3-vllm_1">步驟 3：使用 vLLM 部署模型</a></li><li class="l3"><a href="#4_1">步驟 4：執行部署</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-vllm_1">在 Gemini Enterprise Agent Platform 上使用預設預測路徑以 vLLM 進行推論</a></li><li class="l3"><a href="#1_4">步驟 1：定義您的提示詞與參數</a></li><li class="l3"><a href="#2_3">步驟 2：設定預測參數</a></li><li class="l3"><a href="#3">步驟 3：準備預測請求</a></li><li class="l3"><a href="#4_2">步驟 4：進行預測</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-openai-chat-completion-vllm">在 Gemini Enterprise Agent Platform 上使用 OpenAI Chat Completion 以 vLLM 進行推論</a></li><li class="l3"><a href="#1-llama-32-vision-instruct">步驟 1：執行 Llama 3.2 Vision Instruct 模型的部署</a></li><li class="l3"><a href="#2_4">步驟 2：設定端點資源</a></li><li class="l3"><a href="#3-openai-sdk">步驟 3：安裝 OpenAI SDK 與驗證程式庫</a></li><li class="l3"><a href="#4_3">步驟 4：定義聊天補全的輸入參數</a></li><li class="l3"><a href="#5-url">步驟 5：設定驗證與基礎 URL</a></li><li class="l3"><a href="#6-chat-completion">步驟 6：傳送 Chat Completion 請求</a></li><li class="l3"><a href="#7">（選用）步驟 7：重新連線至現有端點</a></li><li class="l2"><a href="#_6">清理</a></li><li class="l3"><a href="#1_5">步驟 1：刪除端點與模型</a></li><li class="l3"><a href="#2-cloud-storage">步驟 2：（選用）刪除 Cloud Storage 值區</a></li><li class="l2"><a href="#_7">偵錯常見問題</a></li><li class="l3"><a href="#_8">查看記錄</a></li><li class="l3"><a href="#1-cuda-oom">常見問題 1：部署期間 CUDA 記憶體不足（OOM）</a></li><li class="l3"><a href="#2-hugging-face-token">常見問題 2：需要 Hugging Face token</a></li><li class="l3"><a href="#3_1">常見問題 3：需要聊天範本</a></li><li class="l3"><a href="#4_4">常見問題 4：模型最大序列長度</a></li><li class="l2"><a href="#model-garden-vllm">Model Garden vLLM 容器版本說明</a></li><li class="l3"><a href="#_9">主要版本</a></li><li class="l3"><a href="#_10">其他版本</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
