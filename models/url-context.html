@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>URL 上下文 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/url-context">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span>URL 上下文</div>
+<article><h1>URL 上下文</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看 URL 上下文的範例，請在下列其中一個環境中執行「Intro to URL Context」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/url-context/intro_url_context.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Furl-context%2Fintro_url_context.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/url-context/intro_url_context.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/url-context/intro_url_context.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>你可以使用 URL 上下文工具，將 URL 提供給 Gemini，作為提示詞的額外上下文。模型接著可以擷取這些 URL 的內容，並運用這些內容來形成與調整回應。</p>
+<p>這個工具適用於下列工作：</p>
+<ul>
+<li>從文章中擷取關鍵數據或談話要點</li>
+<li>比較多個連結中的資訊</li>
+<li>綜合多個來源的資料</li>
+<li>根據特定一頁或多頁的內容回答問題</li>
+<li>為特定目的分析內容（例如撰寫職缺說明或建立測驗問題）</li>
+</ul>
+<p>請注意，用來擷取資料的索引不一定是最新版本，因此部分資訊可能已過時。</p>
+<p>本指南說明如何在 Gemini API 中使用 URL 上下文工具。</p>
+<h2 id="_1">支援的模型</h2>
+<p>下列模型支援 URL Context：</p>
+<h4 id="_2">點擊展開支援的模型</h4>
+<ul>
+<li><a href="../models/gemini/robotics-er-2.html">Gemini Robotics ER 2</a> preview</li>
+<li><a href="../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a></li>
+<li><a href="../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a></li>
+<li><a href="../models/gemini/4-carbon.html">Gemini 4 Carbon</a></li>
+<li><a href="../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive</a></li>
+<li><a href="../models/gemini/4-argon.html">Gemini 4 Argon</a></li>
+<li><a href="../models/gemini/3-8-flash.html">Gemini 3.8 Flash</a></li>
+<li><a href="../models/gemini/3-7-flash.html">Gemini 3.7 Flash</a></li>
+<li><a href="../models/gemini/3-6-flash.html">Gemini 3.6 Flash</a></li>
+<li><a href="../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../models/gemini/3-1-pro.html">Gemini 3.1 Pro</a> preview</li>
+<li><a href="../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+<li><a href="../models/gemini/3-flash.html">Gemini 3 Flash</a> preview</li>
+<li><a href="../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a></li>
+<li><a href="../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a></li>
+<li><a href="../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a></li>
+</ul>
+<h2 id="url">使用 URL 上下文</h2>
+<p>使用 URL 上下文工具主要有兩種方式：單獨使用，或與 <a href="https://ai.google.dev/gemini-api/docs/google-search">Grounding with Google Search</a> 搭配使用。</p>
+<h3 id="url_1">僅使用 URL 上下文</h3>
+<p>你可以直接在提示詞中提供希望模型分析的特定 URL：</p>
+<pre><code>Summarize this document: YOUR_URLs
+
+Extract the key features from the product description on this page: YOUR_URLs
+</code></pre>
+<h3 id="python">Python</h3>
+<h4 id="generatecontent-api">GenerateContent API</h4>
+<pre><code class="language-python">from google import genai
+from google.genai.types import Tool, GenerateContentConfig, HttpOptions, UrlContext
+
+client = genai.Client(http_options=HttpOptions(api_version=&quot;v1&quot;))
+model_id = &quot;gemini-3.5-flash&quot;
+
+url_context_tool = Tool(
+    url_context = UrlContext
+)
+
+response = client.models.generate_content(
+    model=model_id,
+    contents=&quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;,
+    config=GenerateContentConfig(
+        tools=[url_context_tool],
+        response_modalities=[&quot;TEXT&quot;],
+    )
+)
+
+for each in response.candidates[0].content.parts:
+    print(each.text)
+# get URLs retrieved for context
+print(response.candidates[0].url_context_metadata)
+</code></pre>
+<h4 id="interactions-api">Interactions API</h4>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;GOOGLE_CLOUD_PROJECT&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;,
+    tools=[{&quot;type&quot;: &quot;url_context&quot;}],
+)
+
+print(interaction.output_text)
+
+# Get URLs retrieved for context
+for step in interaction.steps:
+    if step.type == &quot;url_context_result&quot;:
+        for res in step.result:
+            print(f&quot;URL: {res.url} (Status: {res.status})&quot;)
+</code></pre>
+<h3 id="javascript">JavaScript</h3>
+<h4 id="generatecontent-api_1">GenerateContent API</h4>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+  vertexai: true,
+  project: process.env.GOOGLE_CLOUD_PROJECT,
+  location: process.env.GOOGLE_CLOUD_LOCATION,
+  apiVersion: 'v1',
+});
+
+async function main() {
+  const response = await ai.models.generateContent({
+    model: &quot;gemini-3.5-flash&quot;,
+    contents: [
+        &quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;,
+    ],
+    config: {
+      tools: [{urlContext: {}}],
+    },
+  });
+  console.log(response.text);
+  // To get URLs retrieved for context
+  console.log(response.candidates[0].urlContextMetadata)
+}
+
+await main();
+</code></pre>
+<h4 id="interactions-api_1">Interactions API</h4>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+  enterprise: true,
+  project: process.env.GOOGLE_CLOUD_PROJECT,
+  location: process.env.GOOGLE_CLOUD_LOCATION,
+});
+
+async function main() {
+  const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;,
+    tools: [{ type: &quot;url_context&quot; }],
+  });
+
+  console.log(interaction.output_text);
+
+  for (const step of interaction.steps) {
+    if (step.type === &quot;url_context_result&quot;) {
+      console.log(step.result);
+    }
+  }
+}
+
+await main();
+</code></pre>
+<h3 id="rest">REST</h3>
+<h4 id="generatecontent-api_2">GenerateContent API</h4>
+<p>在使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var class="edit" scope="GOOGLE_CLOUD_PROJECT" translate="no">GOOGLE_CLOUD_PROJECT</var>: 你的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>.</li>
+<li><var class="edit" scope="YOUR_URL1" translate="no">YOUR_URL1</var>: 要擷取上下文的第一個 URL。</li>
+<li><var class="edit" scope="YOUR_URL2" translate="no">YOUR_URL2</var>: 要擷取上下文的第二個 URL。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;text&quot;: &quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;
+        }
+      ]
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;url_context&quot;: {}
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送你的請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<h4 id="interactions-api_2">Interactions API</h4>
+<p>在使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var class="edit" scope="GOOGLE_CLOUD_PROJECT" translate="no">GOOGLE_CLOUD_PROJECT</var>: 你的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>.</li>
+<li><var class="edit" scope="YOUR_URL1" translate="no">YOUR_URL1</var>: 要擷取上下文的第一個 URL。</li>
+<li><var class="edit" scope="YOUR_URL2" translate="no">YOUR_URL2</var>: 要擷取上下文的第二個 URL。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Compare recipes from YOUR_URL1 and YOUR_URL2&quot;
+        }
+      ]
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;type&quot;: &quot;url_context&quot;
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送你的請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions&quot; | Select-Object -Expand Content
+</code></pre>
+<h3 id="url-grounding-with-google-search">搭配 URL 上下文使用 Grounding with Google Search</h3>
+<p>你也可以同時啟用 URL 上下文與 Grounding with Google Search，使用附帶或不附帶 URL 的提示詞。模型會先搜尋相關資訊，再使用 URL 上下文工具讀取搜尋結果的內容，以獲得更深入的理解。</p>
+<p>這項功能為實驗性質，適用於 API 版本 <code>v1beta1</code>。</p>
+<p>提示詞範例：</p>
+<pre><code>Give me a three day event schedule based on YOUR_URL. Also let me know what needs to taken care of considering weather and commute.
+
+Recommend 3 books for beginners to read to learn more about the latest YOUR_SUBJECT.
+</code></pre>
+<h3 id="python_1">Python</h3>
+<h4 id="generatecontent-api_3">GenerateContent API</h4>
+<pre><code class="language-python">from google import genai
+from google.genai.types import Tool, GenerateContentConfig, HttpOptions, UrlContext, GoogleSearch
+
+client = genai.Client(http_options=HttpOptions(api_version=&quot;v1beta1&quot;))
+model_id = &quot;gemini-3.5-flash&quot;
+
+tools = []
+tools.append(Tool(url_context=UrlContext))
+tools.append(Tool(google_search=GoogleSearch))
+
+response = client.models.generate_content(
+    model=model_id,
+    contents=&quot;Give me three day events schedule based on YOUR_URL. Also let me know what needs to taken care of considering weather and commute.&quot;,
+    config=GenerateContentConfig(
+        tools=tools,
+        response_modalities=[&quot;TEXT&quot;],
+    )
+)
+
+for each in response.candidates[0].content.parts:
+    print(each.text)
+# get URLs retrieved for context
+print(response.candidates[0].url_context_metadata)
+</code></pre>
+<h4 id="interactions-api_3">Interactions API</h4>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;GOOGLE_CLOUD_PROJECT&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Give me a three day event schedule based on YOUR_URL. Also let me know what needs to be taken care of considering weather and commute.&quot;,
+    tools=[
+        {&quot;type&quot;: &quot;url_context&quot;},
+        {&quot;type&quot;: &quot;google_search&quot;},
+    ],
+)
+
+print(interaction.output_text)
+
+# Get URLs retrieved for context
+for step in interaction.steps:
+    if step.type == &quot;url_context_result&quot;:
+        for res in step.result:
+            print(f&quot;URL: {res.url} (Status: {res.status})&quot;)
+</code></pre>
+<h3 id="javascript_1">JavaScript</h3>
+<h4 id="generatecontent-api_4">GenerateContent API</h4>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+  vertexai: true,
+  project: process.env.GOOGLE_CLOUD_PROJECT,
+  location: process.env.GOOGLE_CLOUD_LOCATION,
+  apiVersion: 'v1beta1',
+});
+
+async function main() {
+  const response = await ai.models.generateContent({
+    model: &quot;gemini-3.5-flash&quot;,
+    contents: [
+        &quot;Give me a three day event schedule based on YOUR_URL. Also let me know what needs to taken care of considering weather and commute.&quot;,
+    ],
+    config: {
+      tools: [{urlContext: {}}, {googleSearch: {}}],
+    },
+  });
+  console.log(response.text);
+  // To get URLs retrieved for context
+  console.log(response.candidates[0].urlContextMetadata)
+}
+
+await main();
+</code></pre>
+<h4 id="interactions-api_4">Interactions API</h4>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+  enterprise: true,
+  project: process.env.GOOGLE_CLOUD_PROJECT,
+  location: process.env.GOOGLE_CLOUD_LOCATION,
+});
+
+async function main() {
+  const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Give me a three day event schedule based on YOUR_URL. Also let me know what needs to be taken care of considering weather and commute.&quot;,
+    tools: [
+      { type: &quot;url_context&quot; },
+      { type: &quot;google_search&quot; },
+    ],
+  });
+
+  console.log(interaction.output_text);
+
+  for (const step of interaction.steps) {
+    if (step.type === &quot;url_context_result&quot;) {
+      console.log(step.result);
+    }
+  }
+}
+
+await main();
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<h4 id="generatecontent-api_5">GenerateContent API</h4>
+<p>在使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var class="edit" scope="GOOGLE_CLOUD_PROJECT" translate="no">GOOGLE_CLOUD_PROJECT</var>: 你的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>.</li>
+<li><var class="edit" scope="YOUR_URL" translate="no">YOUR_URL</var>: 要擷取上下文的 URL。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;text&quot;: &quot;Give me a three day event schedule based on YOUR_URL. Also let me know what needs to taken care of considering weather and commute.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;url_context&quot;: {}
+    },
+    {
+      &quot;google_search&quot;: {}
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送你的請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<h4 id="interactions-api_5">Interactions API</h4>
+<p>在使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var class="edit" scope="GOOGLE_CLOUD_PROJECT" translate="no">GOOGLE_CLOUD_PROJECT</var>: 你的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>.</li>
+<li><var class="edit" scope="YOUR_URL" translate="no">YOUR_URL</var>: 要擷取上下文的 URL。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Give me a three day event schedule based on YOUR_URL. Also let me know what needs to taken care of considering weather and commute.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;type&quot;: &quot;url_context&quot;
+    },
+    {
+      &quot;type&quot;: &quot;google_search&quot;
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送你的請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已使用使用者帳號登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來查看目前使用中的帳號。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/GOOGLE_CLOUD_PROJECT/locations/global/interactions&quot; | Select-Object -Expand Content
+</code></pre>
+<p>如要進一步瞭解 Grounding with Google Search，請參閱
+<a href="../models/grounding/overview.html">總覽</a> 頁面。</p>
+<h3 id="url-web-grounding-for-enterprise">搭配 URL 上下文使用 Web Grounding for Enterprise</h3>
+<p>如果你有特定的法規遵循需求，或所處產業受到監管（例如醫療、金融或公共部門），可以同時啟用 URL 上下文與 Web Grounding for Enterprise。Web Grounding for Enterprise 使用的網路索引比標準的 Grounding with Google Search 索引更受限，因為它只使用 Google Search 可用內容的子集。</p>
+<p>如要進一步瞭解 Web Grounding for Enterprise，請參閱
+<a href="../models/grounding/web-grounding-enterprise.html">Web Grounding for Enterprise</a> 頁面。</p>
+<h3 id="_3">依上下文產生的回應</h3>
+<p>模型的回應是根據它從 URL 擷取的內容產生的。如果模型從 URL 擷取了內容，回應中會包含
+<code>url_context_metadata</code>。這樣的回應大致如下（為求簡潔，已省略部分回應內容）：</p>
+<pre><code class="language-json">{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;... \n&quot;
+          }
+        ],
+        &quot;role&quot;: &quot;model&quot;
+      },
+      ...
+      &quot;url_context_metadata&quot;:
+      {
+          &quot;url_metadata&quot;:
+          [
+            {
+              &quot;retrieved_url&quot;: &quot;https://cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/code-execution&quot;,
+              &quot;url_retrieval_status&quot;: &lt;UrlRetrievalStatus.URL_RETRIEVAL_STATUS_SUCCESS: &quot;URL_RETRIEVAL_STATUS_SUCCESS&quot;&gt;
+            },
+            {
+              &quot;retrieved_url&quot;: &quot;https://cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search&quot;,
+              &quot;url_retrieval_status&quot;: &lt;UrlRetrievalStatus.URL_RETRIEVAL_STATUS_SUCCESS: &quot;URL_RETRIEVAL_STATUS_SUCCESS&quot;&gt;
+            },
+          ]
+        }
+    }
+  ]
+}
+</code></pre>
+<p>如要進一步瞭解這個物件，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse.md.txt#UrlContextMetadata"><code>UrlContextMetadata</code></a> API 參考文件。</p>
+<h3 id="_4">即時擷取</h3>
+<p>URL 上下文工具會擷取網頁的即時版本，讓你的資訊保持最新。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 不要在 URL 中放入任何敏感或機密資訊。URL 本身，以及 URL 所指向的頁面、檔案等其中的資料，都會視為 Service Data 處理。URL 上下文工具在擷取資料時會遵守 <code>robots.txt</code> 政策。</p>
+</blockquote>
+<p>為了有效率地擷取網頁內容，URL 上下文工具採用兩階段流程，在速度、成本與取得最新資訊之間取得平衡：</p>
+<ol>
+<li>
+<p><strong>索引內容擷取</strong>：這是第一階段。當你提供 URL 時，工具會先嘗試從 Google 龐大且高度最佳化的網路索引中擷取內容。這種方式可以快速存取大量已檢索的網頁。</p>
+</li>
+<li>
+<p><strong>即時擷取備援</strong>：這是第二階段。如果某個 URL 的內容不在索引中（例如頁面很新、尚未建立索引），工具會自動執行即時擷取。這個備援機制可以直接存取 URL，即時擷取最新版本的內容。</p>
+</li>
+</ol>
+<h3 id="_5">安全檢查</h3>
+<p>系統會對 URL 執行內容審核檢查，確認 URL 符合安全標準。如果你提供的 URL 未通過這項檢查，你會得到 <code>URL_RETRIEVAL_STATUS_UNSAFE</code> 的 <code>url_retrieval_status</code>。</p>
+<h3 id="token">Token 數量</h3>
+<p>輸入 token 數量包括從你在提示詞中指定的 URL 擷取的內容。在模型輸出中，你可以在 <code>usage_metadata</code> 物件裡看到你的提示詞與工具使用量的 token 數量。以下為輸出範例：</p>
+<pre><code class="language-python">'usage_metadata': {
+  'candidates_token_count': 45,
+  'prompt_token_count': 27,
+  'prompt_tokens_details': [{'modality': &lt;MediaModality.TEXT: 'TEXT'&gt;,
+    'token_count': 27}],
+  'thoughts_token_count': 31,
+  'tool_use_prompt_token_count': 10309,
+  'tool_use_prompt_tokens_details': [{'modality': &lt;MediaModality.TEXT: 'TEXT'&gt;,
+    'token_count': 10309}],
+  'total_token_count': 10412
+  }
+</code></pre>
+<p>每個 token 的價格取決於你使用的模型。詳情請參閱
+<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">在 Gemini Enterprise Agent Platform 中建置與部署 AI 模型的成本</a>。</p>
+<h2 id="_6">支援與不支援的內容類型</h2>
+<p>URL 上下文工具可以從具有下列內容類型的 URL 中擷取內容：</p>
+<table>
+<thead>
+<tr>
+<th><strong>內容</strong></th>
+<th><strong>類型</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>文字</td>
+<td><code>text/html</code> <code>application/json</code> <code>text/plain</code> <code>text/xml</code> <code>text/css</code> <code>text/javascript</code> <code>text/csv</code> <code>text/rtf</code></td>
+</tr>
+<tr>
+<td>圖片</td>
+<td><code>image/png</code> <code>image/jpeg</code> <code>image/bmp</code> <code>image/webp</code></td>
+</tr>
+<tr>
+<td>PDF</td>
+<td><code>application/pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p>URL 上下文工具不支援下列內容類型：</p>
+<ul>
+<li>付費牆內容</li>
+<li>YouTube 影片（詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding">影片理解</a>。）</li>
+<li>Google Docs 或 Google Sheets 等 Google Workspace 檔案</li>
+<li>影片與音訊檔案</li>
+</ul>
+<h2 id="_7">限制</h2>
+<ul>
+<li>URL 上下文工具每個請求最多使用 20 個 URL 進行分析。</li>
+<li>在實驗階段，為獲得最佳結果，請將工具用於標準網頁，而非 YouTube 影片等多媒體內容。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context" target="_blank" rel="noopener">URL Context</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l3"><a href="#_2">點擊展開支援的模型</a></li><li class="l2"><a href="#url">使用 URL 上下文</a></li><li class="l3"><a href="#url_1">僅使用 URL 上下文</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#javascript">JavaScript</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#url-grounding-with-google-search">搭配 URL 上下文使用 Grounding with Google Search</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#javascript_1">JavaScript</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#url-web-grounding-for-enterprise">搭配 URL 上下文使用 Web Grounding for Enterprise</a></li><li class="l3"><a href="#_3">依上下文產生的回應</a></li><li class="l3"><a href="#_4">即時擷取</a></li><li class="l3"><a href="#_5">安全檢查</a></li><li class="l3"><a href="#token">Token 數量</a></li><li class="l2"><a href="#_6">支援與不支援的內容類型</a></li><li class="l2"><a href="#_7">限制</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

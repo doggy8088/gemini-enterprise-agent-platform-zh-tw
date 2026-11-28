@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>監督式微調 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/tuning/supervised-tuning">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Tuning</a><span class="sep">›</span>監督式微調</div>
+<article><h1>監督式微調</h1>
+<blockquote>
+<p>[!NOTE]
+To see an example of supervised fine tuning,
+run the "Supervised Fine Tuning with Gemini 2.0 Flash for Article Summarization" notebook in one of the following
+environments:</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/tuning/sft_gemini_summarization.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Ftuning%2Fsft_gemini_summarization.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/tuning/sft_gemini_summarization.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/tuning/sft_gemini_summarization.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>當你有定義明確的任務與可用的已標記資料時，監督式微調是個好選擇。它對領域專屬應用特別有效，這類應用的語言或內容與大型模型最初訓練所用的資料有顯著差異。你可以微調
+<a href="../../models/tuning/text.html">文字</a>、
+<a href="../../models/tuning/image.html">圖片</a>、
+<a href="../../models/tuning/audio.html">音訊</a>、
+<a href="../../models/tuning/video.html">影片</a>與 <a href="../../models/tuning/document.html">文件</a> 資料類型。你也可以建立能與即時資訊及資料庫、客戶關係管理系統、文件存放庫等服務互動的 Gemini 應用程式與代理程式。</p>
+<p>監督式微調以已標記資料集調整模型行為。此程序會調整模型的權重，將其預測與實際標籤之間的差異降到最低。例如，它可以提升模型在下列類型任務上的表現：</p>
+<ul>
+<li>Classification</li>
+<li>Summarization</li>
+<li>Extractive question answering</li>
+<li>Chat</li>
+</ul>
+<p>如需了解熱門微調使用案例的討論，請參閱部落格文章 <a href="https://cloud.google.com/transform/top-five-gen-ai-tuning-use-cases-gemini-hundreds-of-orgs">Hundreds
+of organizations are fine-tuning Gemini models. Here's their favorite
+use
+cases</a>。</p>
+<p>如需進一步了解，請參閱 <a href="https://cloud.google.com/blog/products/ai-machine-learning/supervised-fine-tuning-for-gemini-llm?e=48754805">When to use supervised fine-tuning for
+Gemini</a>。</p>
+<h2 id="supported-models">Supported models</h2>
+<p>下列 Gemini 模型支援監督式微調：</p>
+<h4 id="click-to-expand-supported-models">Click to expand supported models</h4>
+<ul>
+<li><a href="../../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a></li>
+<li><a href="../../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a></li>
+</ul>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Important:</strong> 對於支援<a href="../../models/thinking.html">思考</a>的模型，請將思考預算設為 <code>0</code>（Gemini 2.5 與更早的模型），或將思考等級設為 <code>MINIMAL</code>（Gemini 3 與更新的模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會從訓練資料中學習，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 <code>HIGH</code> 思考等級微調多步驟推理能力，請使用<a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>。</p>
+</blockquote>
+<h2 id="limitations">Limitations</h2>
+<p>監督式微調不是 Covered Service，且不在任何服務等級協議的 SLO 涵蓋範圍內。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 全域區域不支援客戶管理的加密金鑰（CMEK），也不支援資料駐留區（DRZ）。由於 Cloud Storage 不提供全域值區位置，全域模型的微調模型產物（adapter）會儲存在 US 區域。</p>
+</blockquote>
+<p>下表顯示監督式微調資料集的限制：</p>
+<h3 id="gemini-35-flash">Gemini 3.5 Flash</h3>
+<p>Gemini 3.5 Flash-Lite</p>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum input and output tokens per training example</td>
+<td>131,072</td>
+</tr>
+<tr>
+<td>Maximum input and output serving tokens</td>
+<td>Same as base Gemini model</td>
+</tr>
+<tr>
+<td>Maximum number of examples in a validation dataset</td>
+<td>5000 examples or 30% of the number of training examples if there are more than 1000 validation examples</td>
+</tr>
+<tr>
+<td>Maximum training dataset file size</td>
+<td>1GB for JSONL</td>
+</tr>
+<tr>
+<td>Maximum training dataset size</td>
+<td>10M text-only examples or 300K multimodal examples</td>
+</tr>
+<tr>
+<td>Adapter size</td>
+<td>Supported values are 1, 2, 4, 8, and 16</td>
+</tr>
+<tr>
+<td>Supported endpoint for model tuning</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints only</td>
+</tr>
+<tr>
+<td>Supported endpoint for tuned model serving</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints, and <code>global</code></td>
+</tr>
+<tr>
+<td>UI support</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gemini-31-flash-lite">Gemini 3.1 Flash-Lite</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum input and output tokens per training example</td>
+<td>131,072</td>
+</tr>
+<tr>
+<td>Maximum input and output serving tokens</td>
+<td>Same as base Gemini model</td>
+</tr>
+<tr>
+<td>Maximum number of examples in a validation dataset</td>
+<td>5000 examples or 30% of the number of training examples if there are more than 1000 validation examples</td>
+</tr>
+<tr>
+<td>Maximum training dataset file size</td>
+<td>1GB for JSONL</td>
+</tr>
+<tr>
+<td>Maximum training dataset size</td>
+<td>10M text-only examples or 300K multimodal examples</td>
+</tr>
+<tr>
+<td>Adapter size</td>
+<td>Supported values are 1, 2, 4, 8, and 16</td>
+</tr>
+<tr>
+<td>Supported endpoint for model tuning</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints only</td>
+</tr>
+<tr>
+<td>Supported endpoint for tuned model serving</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints, and <code>global</code></td>
+</tr>
+<tr>
+<td>UI support</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gemini-25-flash">Gemini 2.5 Flash</h3>
+<p>Gemini 2.5 Flash-Lite</p>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum input and output tokens per training example</td>
+<td>131,072</td>
+</tr>
+<tr>
+<td>Maximum input and output serving tokens</td>
+<td>Same as base Gemini model</td>
+</tr>
+<tr>
+<td>Maximum number of examples in a validation dataset</td>
+<td>5000 examples or 30% of the number of training examples if there are more than 1000 validation examples</td>
+</tr>
+<tr>
+<td>Maximum training dataset file size</td>
+<td>1GB for JSONL</td>
+</tr>
+<tr>
+<td>Maximum training dataset size</td>
+<td>10M text-only examples or 300K multimodal examples</td>
+</tr>
+<tr>
+<td>Adapter size</td>
+<td>Supported values are 1, 2, 4, 8, and 16</td>
+</tr>
+</tbody>
+</table>
+<h3 id="gemini-25-pro">Gemini 2.5 Pro</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum input and output tokens per training example</td>
+<td>131,072</td>
+</tr>
+<tr>
+<td>Maximum input and output serving tokens</td>
+<td>Same as base Gemini model</td>
+</tr>
+<tr>
+<td>Maximum number of examples in a validation dataset</td>
+<td>5000 examples or 30% of the number of training examples if there are more than 1000 validation examples</td>
+</tr>
+<tr>
+<td>Maximum training dataset file size</td>
+<td>1GB for JSONL</td>
+</tr>
+<tr>
+<td>Maximum training dataset size</td>
+<td>10M text-only examples or 300K multimodal examples</td>
+</tr>
+<tr>
+<td>Adapter size</td>
+<td>Supported values are 1, 2, 4, and 8</td>
+</tr>
+</tbody>
+</table>
+<h2 id="known-issues">Known issues</h2>
+<ul>
+<li>對微調過的 Gemini 模型提交推論請求時套用<a href="../../models/capabilities/control-generated-output.html">受控生成</a>，可能會因微調與推論期間的資料不一致而導致模型品質下降。微調期間不會套用受控生成，因此微調過的模型在推論時無法妥善處理受控生成。監督式微調能有效自訂模型以生成結構化輸出。因此，對微調過的模型發出推論請求時，你不需要套用受控生成。</li>
+</ul>
+<h2 id="use-cases-for-using-supervised-fine-tuning">Use cases for using supervised fine-tuning</h2>
+<p>當預期輸出或任務能在提示詞中清楚簡潔地定義，且提示詞能穩定產生預期輸出時，基礎模型就能有良好表現。如果你想讓模型學習偏離一般模式的利基或特定事物，則可以考慮微調該模型。例如，你可以使用模型微調來教導模型下列事項：</p>
+<ul>
+<li>生成輸出的特定結構或格式。</li>
+<li>特定行為，例如何時提供簡潔或詳盡的輸出。</li>
+<li>針對特定類型輸入的特定自訂輸出。</li>
+</ul>
+<p>下列範例是僅靠提示詞指示難以實現的使用案例：</p>
+<ul>
+<li><strong>Classification</strong>：預期回應是特定的字詞或片語。</li>
+</ul>
+<p>|---|
+  | <strong>Prompt:</strong> Classify the following text into one of the following classes: [business, entertainment]. Text: Diversify your investment portfolio <strong>Response:</strong> business |</p>
+<p>微調模型有助於防止模型生成冗長的回應。
+- <strong>Summarization</strong>：摘要遵循特定格式。例如，你可能需要在聊天摘要中移除個人識別資訊（PII）。</p>
+<p>|---|
+  | <strong>Prompt:</strong> Summarize: Jessica: That sounds great! See you in Times Square! Alexander: See you at 10! <strong>Response:</strong> #Person1 and #Person2 agree to meet at Times Square at 10:00 AM. |</p>
+<p>將發言者姓名替換為 <code>#Person1</code> 與
+  <code>#Person2</code> 的這種格式很難描述，基礎模型也未必會自然產生這樣的回應。
+- <strong>Extractive question answering</strong>：問題是關於某段上下文，答案是該上下文的子字串。</p>
+<p>|---|
+  | <strong>Prompt:</strong> Context: There is evidence that there have been significant changes in Amazon rainforest vegetation over the last 21,000 years through the Last Glacial Maximum (LGM) and subsequent deglaciation. Question: What does LGM stand for? <strong>Response:</strong> Last Glacial Maximum |</p>
+<p>回應「Last Glacial Maximum」是上下文中的一個特定片語。
+- <strong>Chat</strong>：你需要自訂模型回應，使其遵循某個人設、角色或人物。</p>
+<p>|---|
+  | <strong>Prompt:</strong> User: What's the weather like today? <strong>Response:</strong> Assistant: As the virtual shopkeeper of Example Organization, I can only help you with the purchases and shipping. |</p>
+<p>你也可以在下列情況下微調模型：</p>
+<ul>
+<li>提示詞無法夠穩定地產生預期結果。</li>
+<li>任務太複雜，無法在提示詞中定義。例如，你想讓模型對某種難以用提示詞表達的行為進行行為複製。</li>
+<li>你對某項任務有複雜的直覺，難以在提示詞中形式化。</li>
+<li>你想移除少樣本範例，以縮短上下文長度。</li>
+</ul>
+<h2 id="configure-a-tuning-job-region">Configure a tuning job region</h2>
+<p>使用者資料（例如轉換後的資料集與微調過的模型）會儲存在微調工作區域中。微調期間，運算可能會卸載至其他 <code>US</code> 或
+<code>EU</code> 區域，以使用可用的加速器。此卸載對使用者是透明的。</p>
+<ul>
+<li>如果你使用 Google Gen AI SDK，可以透過設定
+  <code>GOOGLE_CLOUD_LOCATION</code> 環境變數來指定區域。例如：</li>
+</ul>
+<p><code>bash
+  export GOOGLE_CLOUD_PROJECT=PROJECT_ID
+  export GOOGLE_CLOUD_LOCATION=us # Use us-central1 for Gemini 2.5 and earlier models
+  export GOOGLE_GENAI_USE_ENTERPRISE=True</code>
+- 如果你使用
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/create.md.txt"><code>tuningJobs.create</code></a>
+  方法送出 POST 請求來建立監督式微調工作，則使用 URL 來指定微調工作執行的區域。例如，在下列 URL 中，你可以將兩處 <code>TUNING_JOB_REGION</code> 都替換為工作執行的區域，藉此指定區域。</p>
+<p>### Gemini 3 and later</p>
+<p><code>bash
+  https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs</code></p>
+<p>### Gemini 2.5 and earlier</p>
+<p><code>bash
+  https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs</code>
+- 如果你使用 <a href="../../models/tuning/supervised-tuning/use.html#create_a_text_model_supervised_tuning_job">Google Cloud console</a>
+  （僅限 Gemini 2.5 與更早的模型），你可以在 <strong>Model details</strong> 頁面的 <strong>Region</strong>
+  下拉式欄位中選取區域名稱。你也是在這個頁面選取基礎模型與微調模型名稱。</p>
+<h2 id="evaluating-tuned-models">Evaluating tuned models</h2>
+<p>你可以用下列方式評估微調過的模型：</p>
+<ul>
+<li>
+<p><strong>Tuning and validation metrics</strong> ：在微調工作完成後，使用<a href="../../models/tuning/supervised-tuning/use.html#tuning-metrics">微調與驗證指標</a><a href="../../models/tuning/supervised-tuning/use.html#evaluate-model">評估微調過的模型</a>。</p>
+</li>
+<li>
+<p><strong>Integrated evaluation with Gen AI evaluation service</strong> (Preview)：<a href="../../models/tuning/supervised-tuning/use.html#create_a_text_model_supervised_tuning_job">設定微調工作</a>，在微調期間使用 <a href="../../models/evaluation-overview.html">Gen AI evaluation service</a> 自動執行評估。與 Gen AI evaluation service 的微調整合支援下列介面、模型與區域：</p>
+</li>
+<li>
+<p><strong>Supported interfaces</strong>：Google Gen AI SDK 與 REST API。</p>
+</li>
+<li>
+<p><strong>Supported models</strong> ：<code>gemini-2.5-pro</code>、<code>gemini-2.5-flash</code> 與 <code>gemini-2.5-flash-lite</code>。</p>
+</li>
+<li>
+<p><strong>Supported regions</strong> ：如需支援區域清單，請參閱 <a href="../../models/evaluation-overview.html#supported-regions">Supported regions</a>。</p>
+</li>
+</ul>
+<h2 id="quota">Quota</h2>
+<p>配額會針對同時執行的微調工作數量強制執行。每個專案都附有預設配額，至少可執行一個微調工作。這是全域配額，由所有可用區域與支援的模型共用。如果你想同時執行更多工作，需要為 <code>Global concurrent tuning jobs</code> <a href="https://docs.cloud.google.com/docs/quota_detail/view_manage#requesting_higher_quota">申請額外配額</a>。</p>
+<p>如果你設定 <a href="../../models/evaluation-overview.html">Gen AI evaluation service</a> 在微調期間自動執行評估，請參閱 <a href="../../models/quotas.html#eval-quotas">Gen AI evaluation service quotas</a>。</p>
+<h2 id="pricing">Pricing</h2>
+<p>Gemini 監督式微調的定價可在此處查看：<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning">Gemini Enterprise Agent Platform pricing</a>。</p>
+<p>訓練 token 數的計算方式，是將訓練資料集中的 token 數乘以 epoch 數。微調之後，微調過模型的推論（預測請求）費用仍會適用。每個 Gemini 穩定版本的推論定價都相同。如需更多資訊，請參閱
+<a href="../../models/model-versions.html#stable-versions-available">Available Gemini stable model versions</a>。</p>
+<p>如果你設定 Gen AI evaluation service 在微調期間自動執行，評估會以批次預測工作的形式計費。如需更多資訊，請參閱 <a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#prediction-prices">Pricing</a>。</p>
+<h2 id="whats-next">What's next</h2>
+<ul>
+<li>了解如何<a href="../../models/tuning/supervised-tuning/use.html">使用監督式微調來微調 Gemini 模型</a>。</li>
+<li>了解<a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>。</li>
+<li>了解如何<a href="../../models/deploy/overview.html#deploy-a-tuned-model">部署微調過的 Gemini 模型</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning" target="_blank" rel="noopener">Supervised Tuning</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#supported-models">Supported models</a></li><li class="l3"><a href="#click-to-expand-supported-models">Click to expand supported models</a></li><li class="l2"><a href="#limitations">Limitations</a></li><li class="l3"><a href="#gemini-35-flash">Gemini 3.5 Flash</a></li><li class="l3"><a href="#gemini-31-flash-lite">Gemini 3.1 Flash-Lite</a></li><li class="l3"><a href="#gemini-25-flash">Gemini 2.5 Flash</a></li><li class="l3"><a href="#gemini-25-pro">Gemini 2.5 Pro</a></li><li class="l2"><a href="#known-issues">Known issues</a></li><li class="l2"><a href="#use-cases-for-using-supervised-fine-tuning">Use cases for using supervised fine-tuning</a></li><li class="l2"><a href="#configure-a-tuning-job-region">Configure a tuning job region</a></li><li class="l2"><a href="#evaluating-tuned-models">Evaluating tuned models</a></li><li class="l2"><a href="#quota">Quota</a></li><li class="l2"><a href="#pricing">Pricing</a></li><li class="l2"><a href="#whats-next">What&#x27;s next</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
