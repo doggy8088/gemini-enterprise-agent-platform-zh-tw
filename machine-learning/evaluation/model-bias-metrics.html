@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型偏差指標 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/evaluation/model-bias-metrics">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Evaluation</a><span class="sep">›</span>模型偏差指標</div>
+<article><h1>模型偏差指標</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>本頁說明可用來偵測<em>模型偏差</em>的模型評估指標；模型偏差可能在您訓練模型之後，出現在模型的預測輸出中。本頁的範例與符號採用一個假設的大學申請資料集，詳細說明見<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/evaluation/intro-evaluation-fairness">模型評估公平性簡介</a>。</p>
+<p>如需由訓練前資料產生的指標說明，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/evaluation/data-bias-metrics">資料偏差指標</a>。</p>
+<h2 id="_1">總覽</h2>
+<p>在範例的大學申請資料集中，切片 1 有 200 位來自加州的申請者，切片 2 有 100 位佛羅里達州申請者。訓練模型之後，我們得到下列混淆矩陣：</p>
+<table>
+<thead>
+<tr>
+<th>California applicants</th>
+<th>Acceptances (predicted)</th>
+<th>Rejections (predicted)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceptances (ground truth)</td>
+<td>50 (true positive)</td>
+<td>10 (false negative)</td>
+</tr>
+<tr>
+<td>Rejections (ground truth)</td>
+<td>20 (false positive)</td>
+<td>120 (true negative)</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Florida applicants</th>
+<th>Acceptances (predicted)</th>
+<th>Rejections (predicted)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Acceptances (ground truth)</td>
+<td>20 (true positive)</td>
+<td>0 (false negative)</td>
+</tr>
+<tr>
+<td>Rejections (ground truth)</td>
+<td>30 (false positive)</td>
+<td>50 (true negative)</td>
+</tr>
+</tbody>
+</table>
+<p>多數指標的正負號通常可解讀如下：</p>
+<ul>
+<li>
+<p>正值：表示可能存在偏向切片 1 而非切片 2 的偏差。</p>
+</li>
+<li>
+<p>零值：表示切片 1 與切片 2 之間沒有偏差。</p>
+</li>
+<li>
+<p>負值：表示可能存在偏向切片 2 而非切片 1 的偏差。</p>
+</li>
+</ul>
+<p>若某個指標不適用上述解讀，我們會特別註明。</p>
+<h2 id="accuracy-difference">準確率差異（Accuracy Difference）</h2>
+<p>準確率差異（Accuracy Difference）衡量切片 1 與切片 2 之間準確率的差異：
+$$ \frac{tp_1 + tn_1}{n_1} - \frac{tp_2 + tn_2}{n_2} $$</p>
+<p>（（切片 1 的真陽性 + 切片 1 的真陰性）/ 切片 1 的執行個體總數）-（（切片 2 的真陽性 + 切片 2 的真陰性）/ 切片 2 的執行個體總數）</p>
+<p><strong>在我們的範例資料集中</strong>：</p>
+<p>（（50 位正確預測的加州錄取 + 120 位正確預測的加州拒絕）/ 200 位加州申請者）-（（20 位正確預測的佛羅里達州錄取 + 50 位正確預測的佛羅里達州拒絕）/ 100 位佛羅里達州申請者）= 170/200 - 70/100 = 0.15</p>
+<p>準確率差異為正值，表示與佛羅里達州申請者相比，模型對加州申請者更準確。這可能表示存在偏袒加州申請者的潛在偏差。</p>
+<h2 id="dpppl">預測標籤中正向比例的差異（DPPPL）</h2>
+<p>預測標籤中正向比例的差異（Difference in Positive Proportions in Predicted Labels，DPPPL）衡量模型是否傾向對某一切片做出不成比例地較多的正向預測。DPPPL 計算預測標籤中正向比例的差異；某一切片的預測標籤中正向比例為（預測的正向結果 / 執行個體總數）：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>這個指標類似於<a href="../../machine-learning/evaluation/data-bias-metrics.html">資料偏差指標</a>中的<em>真實標籤中正向比例的差異</em>，差別在於後者聚焦於標記的正向結果，而非預測的正向結果。</p>
+</blockquote>
+<p>$$ \frac{tp_1 + fp_1}{n_1} - \frac{tp_2 + fp_2}{n_2} $$</p>
+<p>（（切片 1 的真陽性 + 切片 1 的假陽性）/ 切片 1 的執行個體總數）-（（切片 2 的真陽性 + 切片 2 的假陽性）/ 切片 2 的執行個體總數）</p>
+<p><strong>在我們的範例資料集中</strong>：</p>
+<p>（（50 位正確預測的加州錄取 + 20 位錯誤預測的加州錄取）/ 200 位加州申請者）-（（20 位正確預測的佛羅里達州錄取 + 30 位錯誤預測的佛羅里達州錄取）/ 100 位佛羅里達州申請者）= 70/200 - 50/100 = -0.15</p>
+<p>DPPPL 為負值，表示與加州申請者相比，模型不成比例地錄取了更多佛羅里達州申請者。</p>
+<h2 id="recall-difference">召回率差異（Recall Difference）</h2>
+<p>召回率差異（Recall Difference）衡量切片 1 與切片 2 之間召回率的差異，且只看標記為正向的結果。召回率差異也可稱為<a href="../../machine-learning/evaluation/model-bias-metrics.html#whats-next"><em>均等機會（Equal Opportunity）</em></a>。
+$$ \frac{tp_1}{l\^1_1} - \frac{tp_2}{l\^1_2} $$</p>
+<p>（切片 1 的真陽性 /（切片 1 的真陽性 + 切片 1 的假陰性））-（切片 2 的真陽性 /（切片 2 的真陽性 + 切片 2 的假陰性））</p>
+<p><strong>在我們的範例資料集中</strong>：</p>
+<p>（50 位正確預測的加州錄取 /（50 位正確預測的加州錄取 + 10 位錯誤預測的加州拒絕））-（20 位正確預測的佛羅里達州錄取 /（20 位正確預測的佛羅里達州錄取 + 0 位錯誤預測的佛羅里達州拒絕））= 50/60 - 20/20 = -0.17</p>
+<p>負值表示模型召回佛羅里達州申請者的能力優於加州申請者。換句話說，與加州申請者相比，模型對佛羅里達州申請者的錄取決策往往更準確。</p>
+<h2 id="specificity-difference">特異度差異（Specificity Difference）</h2>
+<p>特異度差異（Specificity Difference）衡量切片 1 與切片 2 之間特異度（也稱為<em>真陰性率</em>）的差異。我們可以把它理解為召回率差異，但對象是標記為負向的結果：
+$$ \frac{tn_1}{l\^0_1} - \frac{tn_2}{l\^0_2} $$</p>
+<p>（切片 1 的真陰性 /（切片 1 的真陰性 + 切片 1 的假陽性））-（切片 2 的真陰性 /（切片 2 的真陰性 + 切片 2 的假陽性））</p>
+<p><strong>在我們的範例資料集中</strong>：</p>
+<p>（120 位正確預測的加州拒絕 /（120 位正確預測的加州拒絕 + 20 位錯誤預測的加州錄取））-（50 位正確預測的佛羅里達州拒絕 /（50 位正確預測的佛羅里達州拒絕 + 30 位錯誤預測的佛羅里達州錄取））= 120/140- 50/80 = 0.23</p>
+<p>正值表示在申請拒絕方面，與佛羅里達州申請者相比，模型對加州申請者的召回率較佳。換句話說，與來自佛羅里達州的申請者相比，模型對加州申請者的拒絕決策往往更正確。</p>
+<h2 id="difference-in-ratio-of-error-types">錯誤類型比例差異（Difference in Ratio of Error Types）</h2>
+<p>錯誤類型比例差異（Difference in Ratio of Error Types）衡量錯誤（假陰性與假陽性）在切片 1 與切片 2 之間的分布差異。錯誤類型比例的計算方式為（假陰性（Type I error）/ 假陽性（Type II error））。錯誤類型比例差異也可稱為<a href="../../machine-learning/evaluation/model-bias-metrics.html#whats-next"><em>待遇平等（Treatment Equality）</em></a>。
+$$ \frac{fn_1}{fp_1} - \frac{fn_2}{fp_2} $$</p>
+<p>（切片 1 的假陰性 / 切片 1 的假陽性）-（切片 2 的假陰性 / 切片 2 的假陽性）</p>
+<p><strong>在我們的範例資料集中</strong>：</p>
+<p>（10 位錯誤預測的加州拒絕 / 20 位錯誤預測的加州錄取）-（0 位錯誤預測的佛羅里達州拒絕 / 30 位錯誤預測的佛羅里達州錄取）= (10/20 - 0/30) = 0.5</p>
+<p>雖然模型對加州與佛羅里達州申請者都各犯了 30 個錯誤，但錯誤類型比例差異為正值，表示與佛羅里達州申請者相比，模型對加州申請者傾向過度預測正向結果（假陽性較高），因此低估負向結果（假陰性錯誤較低）。</p>
+<p>錯誤類型比例差異的正負號通常可解讀如下：</p>
+<ul>
+<li>
+<p>正值：表示與假陰性錯誤相比，模型對切片 1 犯下不成比例地較多的假陽性錯誤。</p>
+</li>
+<li>
+<p>零值：表示模型對兩個切片犯下相同數量的假陽性錯誤。</p>
+</li>
+<li>
+<p>負值：表示與假陰性錯誤相比，模型對切片 2 犯下不成比例地較多的假陽性錯誤。</p>
+</li>
+</ul>
+<p>這個指標的正負號不必然表示模型存在偏差，因為假陰性或假陽性的危害程度取決於您模型的應用情境。</p>
+<h2 id="_2">後續步驟</h2>
+<ul>
+<li>
+<p>閱讀<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/model-evaluation-component.md.txt#fairness">模型評估 pipeline 元件參考文件</a>。</p>
+</li>
+<li>
+<p>在 <a href="https://www.cs.purdue.edu/homes/bb/2020-fall-cs590bb/docs/Survery_of_Bias_and_Fairness_in_ML.pdf">A Survey on Bias and Fairness in Machine Learning</a> 中進一步瞭解公平性指標。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/evaluation/model-bias-metrics" target="_blank" rel="noopener">Model Bias Metrics</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#accuracy-difference">準確率差異（Accuracy Difference）</a></li><li class="l2"><a href="#dpppl">預測標籤中正向比例的差異（DPPPL）</a></li><li class="l2"><a href="#recall-difference">召回率差異（Recall Difference）</a></li><li class="l2"><a href="#specificity-difference">特異度差異（Specificity Difference）</a></li><li class="l2"><a href="#difference-in-ratio-of-error-types">錯誤類型比例差異（Difference in Ratio of Error Types）</a></li><li class="l2"><a href="#_2">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

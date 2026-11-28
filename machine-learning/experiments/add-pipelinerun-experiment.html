@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>將 Pipeline 執行作業加入實驗 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/experiments/add-pipelinerun-experiment">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Experiments</a><span class="sep">›</span>將 Pipeline 執行作業加入實驗</div>
+<article><h1>將 Pipeline 執行作業加入實驗</h1>
+<p>您可以使用 Google Cloud console 或 Agent Platform SDK for Python，將管線執行作業加入實驗或
+。</p>
+<h3 id="google-cloud-console">Google Cloud console</h3>
+<p>請依照下列說明，使用 Google Cloud console 執行 ML 管線，並將管線與實驗建立關聯，也可以選擇與實驗執行建立關聯。實驗執行只能透過 Agent Platform SDK for Python 建立（請參閱<a href="../../machine-learning/experiments/create-manage-exp-run.html#vertex-ai-sdk-for-python">建立及管理實驗執行</a>）。</p>
+<ol>
+<li>在 Google Cloud console 的 Agent Platform 區段中，前往 <strong>Pipelines</strong> 頁面。<br />
+<a href="https://console.cloud.google.com/agent-platform/pipelines">前往 Pipelines</a></li>
+<li>在 <strong>Region</strong> 下拉式清單中，選取您要建立管線執行作業的區域。</li>
+<li>按一下 <strong>Create run</strong>，開啟 <strong>Create pipeline run</strong> 窗格。</li>
+<li>指定下列 <strong>Run</strong> 詳細資訊。
+   - 在 <strong>File</strong> 欄位中，按一下 <strong>Choose</strong> 開啟檔案選取器。前往您要執行的已編譯管線 JSON 檔案，選取該管線，然後按一下 <strong>Open</strong>。
+   - <strong>Pipeline name</strong> 預設為您在管線定義中指定的名稱。您可以視需要指定不同的 <strong>Pipeline name</strong>。
+   - 指定 <strong>Run name</strong>，以便唯一識別這次管線執行作業。</li>
+<li>如要指定這次管線執行作業使用自訂服務帳戶、客戶管理的加密金鑰或對等互連的 VPC 網路，請按一下 <strong>Advanced options</strong>（選用）。<br />
+   請依照下列說明設定進階選項，例如自訂服務帳戶。
+   - 如要指定 ，請從 <strong>Service account</strong> 下拉式清單中選取服務帳戶。<br />
+     如果您未指定服務帳戶，Agent Platform Pipelines 會使用預設的 Compute Engine 服務帳戶執行您的管線。<br />
+     進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/configure-project#service-account">為 Agent Platform Pipelines 設定服務帳戶</a>。
+   - 如要使用 (CMEK)，請選取 <strong>Use a
+     customer-managed encryption key</strong>。畫面隨即顯示 <strong>Select a customer-managed
+     key</strong> 下拉式清單。在 <strong>Select a customer-managed
+     key</strong> 下拉式清單中，選取您要使用的金鑰。
+   - 如要在這次管線執行作業中使用對等互連的 VPC 網路，請在 <strong>Peered VPC network</strong> 方塊中輸入 VPC 網路名稱。</li>
+<li>按一下 <strong>Continue</strong>。<br />
+   畫面隨即顯示 <strong>Cloud Storage</strong> 位置與 <strong>Pipeline parameters</strong> 窗格。
+   - 必填：輸入 Cloud Storage 輸出目錄，例如：gs://<em>location_of_directory</em>。
+   - 選用：指定您要用於這次管線執行作業的參數。</li>
+<li>按一下 <strong>Submit</strong>，建立您的管線執行作業。</li>
+<li>管線提交後，會出現在管線的 Google Cloud console 表格中。</li>
+<li>在與您的管線相關聯的那一列中，按一下 <strong>View more &gt; Add to Experiment</strong>
+   - 選取現有的實驗，或建立新的實驗。
+   - 選用：如果實驗有關聯的實驗執行，這些執行會出現在下拉式清單中。選取現有的實驗執行。</li>
+<li>按一下 <strong>Save</strong>。</li>
+</ol>
+<h4 id="google-cloud-console_1">使用 Google Cloud console 將管線執行作業與實驗執行進行比較</h4>
+<ol>
+<li>在 Google Cloud console 中，前往 <strong>Experiments</strong> 頁面。<br />
+<a href="https://console.cloud.google.com/agent-platform/experiments">前往 Experiments</a>。 <br />
+<strong>Experiments</strong> 頁面會顯示實驗清單。</li>
+<li>選取您要加入管線執行作業的實驗。<br />
+   畫面會顯示執行清單。</li>
+<li>選取您要比較的執行，然後按一下 <strong>Compare</strong>   </li>
+<li>按一下 <strong>Add run</strong> 按鈕。畫面會顯示執行清單</li>
+<li>選取您要加入的管線執行作業。該執行隨即加入。</li>
+</ol>
+<h3 id="agent-platform-sdk-for-python-sdk-add-pipeline-run">Agent Platform SDK for Python {:#sdk-add-pipeline-run}</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.PipelineJob.md.txt">PipelineJob</a> API。</p>
+<h3 id="_1">將管線執行作業與實驗建立關聯</h3>
+<p>這個範例示範如何將管線執行作業與實驗建立關聯。當您想比較
+Pipeline 執行作業時，應將您的管線執行作業與實驗建立關聯。請參閱
+Agent Platform SDK for Python 參考文件中的
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.md.txt#google_cloud_aiplatform_init"><code>init</code></a>。</p>
+<h3 id="python">Python</h3>
+<pre><code>from typing import Any, Dict, Optional
+
+from google.cloud import aiplatform
+
+
+def log_pipeline_job_to_experiment_sample(
+    experiment_name: str,
+    pipeline_job_display_name: str,
+    template_path: str,
+    pipeline_root: str,
+    project: str,
+    location: str,
+    parameter_values: Optional[Dict[str, Any]] = None,
+):
+    aiplatform.init(project=project, location=location)
+
+    pipeline_job = aiplatform.PipelineJob(
+        display_name=pipeline_job_display_name,
+        template_path=template_path,
+        pipeline_root=pipeline_root,
+        parameter_values=parameter_values,
+    )
+
+    pipeline_job.submit(experiment=experiment_name)
+</code></pre>
+<ul>
+<li><code>experiment_name</code>：為您的實驗提供名稱。您可以在 Google Cloud console 的區段導覽中選取 <strong>Experiments</strong>，找到您的實驗清單。</li>
+<li><code>pipeline_job_display_name</code>：使用者為這個 Pipeline 定義的名稱。</li>
+<li><code>template_path</code>：PipelineJob 或 PipelineSpec JSON 或 YAML 檔案的路徑。可以是本機路徑或 Cloud Storage URI。範例："gs://project.name"</li>
+<li><code>pipeline_root</code>：管線輸出的根目錄。預設為暫存值區。</li>
+<li><code>parameter_values</code>：執行階段參數名稱與其值的對應關係，用來控制管線執行作業。</li>
+<li><code>project</code>：。您可以在 Google Cloud console 的 <a href="https://console.cloud.google.com/welcome">welcome</a> 頁面中找到這些 ID。</li>
+<li><code>location</code>：請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations">可用位置清單</a>。</li>
+</ul>
+<h3 id="_2">將管線執行作業與實驗執行建立關聯</h3>
+<p>提供的範例包含將管線執行作業與
+建立關聯。</p>
+<p>使用案例：</p>
+<ul>
+<li>在本機進行模型訓練，然後對該模型執行評估（評估是透過管線完成）。在這種情況下，您會想把管線執行作業的評估指標寫入 ExperimentRun</li>
+<li>多次重新執行同一個管線。例如，當您變更輸入參數時，或某個元件失敗、需要再次執行時。</li>
+</ul>
+<p>將管線執行作業與實驗執行建立關聯時，參數與指標不會
+自動呈現，必須使用
+<a href="../../machine-learning/experiments/log-data.html">記錄 API</a> 手動記錄。</p>
+<p>注意：當選用的 <code>resume</code> 參數指定為 <code>TRUE</code> 時，
+先前啟動的執行會繼續執行。未指定時，<code>resume</code> 預設為
+<code>FALSE</code>，並會建立新的執行。</p>
+<p>請參閱 Agent Platform SDK for Python 參考文件中的
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.md.txt#google_cloud_aiplatform_init"><code>init</code></a>、
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatformm#google_cloud_aiplatform_start_run"><code>start_run</code></a> 與
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.md.txt#google_cloud_aiplatform_log"><code>log</code></a>。</p>
+<h3 id="python_1">Python</h3>
+<pre><code>from google.cloud import aiplatform
+
+
+def log_pipeline_job_sample(
+    experiment_name: str,
+    run_name: str,
+    pipeline_job: aiplatform.PipelineJob,
+    project: str,
+    location: str,
+):
+    aiplatform.init(experiment=experiment_name, project=project, location=location)
+
+    aiplatform.start_run(run=run_name, resume=True)
+
+    aiplatform.log(pipeline_job=pipeline_job)
+</code></pre>
+<ul>
+<li><code>experiment_name</code>：為您的實驗提供名稱。您可以在 Google Cloud console 的區段導覽中選取 <strong>Experiments</strong>，找到您的實驗清單。</li>
+<li><code>run_name</code>：指定執行名稱。</li>
+<li><code>pipeline_job</code>：Agent Platform PipelineJob</li>
+<li><code>project</code>：。您可以在 Google Cloud console 的 <a href="https://console.cloud.google.com/welcome">welcome</a> 頁面中找到這些資訊。</li>
+<li><code>location</code>：請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations.md.txt">可用位置清單</a></li>
+</ul>
+<h2 id="google-cloud-console_2">在 Google Cloud console 中查看管線執行作業清單</h2>
+<ol>
+<li>在 Google Cloud console 的 Agent Platform 區段中，前往
+   <strong>Pipelines</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines">前往 Pipelines 頁面</a>
+2. 確認您位於正確的專案中。</p>
+<ol start="3">
+<li>與您專案的管線執行作業相關聯的實驗與執行清單，會分別出現在 <strong>Experiment</strong> 與 <strong>Experiment run</strong> 欄中。  </li>
+</ol>
+<p><img alt="Agent Platform實驗清單" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/experiments/images/pipeline-exp-run.png" /></p>
+<h2 id="codelab">Codelab</h2>
+<ul>
+<li><a href="https://codelabs.developers.google.com/vertex_experiments_pipelines_intro#0">Make the Most of Experimentation: Manage Machine Learning Experiments with Agent Platform</a></li>
+</ul>
+<p>這個 codelab 會使用 Gemini Enterprise Agent Platform 建構一條管線，訓練
+  TensorFlow 中的自訂 Keras 模型。Vertex AI Experiments 用於
+  追蹤並比較實驗執行，以找出哪一組超參數組合能帶來最佳成效。</p>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li><a href="../../machine-learning/experiments/log-data.html">將資料記錄到實驗執行</a></li>
+</ul>
+<h2 id="_4">相關筆記本範例</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/experiments/user-journey/uj-compare-pipeline-runs.md.txt">比較管線執行作業</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/experiments/add-pipelinerun-experiment" target="_blank" rel="noopener">Add Pipelinerun Experiment</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#google-cloud-console">Google Cloud console</a></li><li class="l3"><a href="#google-cloud-console_1">使用 Google Cloud console 將管線執行作業與實驗執行進行比較</a></li><li class="l2"><a href="#agent-platform-sdk-for-python-sdk-add-pipeline-run">Agent Platform SDK for Python {:#sdk-add-pipeline-run}</a></li><li class="l2"><a href="#_1">將管線執行作業與實驗建立關聯</a></li><li class="l2"><a href="#python">Python</a></li><li class="l2"><a href="#_2">將管線執行作業與實驗執行建立關聯</a></li><li class="l2"><a href="#python_1">Python</a></li><li class="l2"><a href="#google-cloud-console_2">在 Google Cloud console 中查看管線執行作業清單</a></li><li class="l2"><a href="#codelab">Codelab</a></li><li class="l2"><a href="#_3">後續步驟</a></li><li class="l2"><a href="#_4">相關筆記本範例</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
