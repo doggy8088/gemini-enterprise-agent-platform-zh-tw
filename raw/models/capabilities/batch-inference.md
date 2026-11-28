@@ -1,0 +1,153 @@
+> [!NOTE]
+> To see an example of using batch inference,
+> run the "Intro to Batch Predictions with the Gemini API" notebook in one of the following
+> environments:
+>
+> [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/batch-prediction/intro_batch_prediction.ipynb)
+>
+>
+> \|
+>
+> [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png)Open in Colab Enterprise](https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fbatch-prediction%2Fintro_batch_prediction.ipynb)
+>
+>
+> \|
+>
+> [![](https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png)Open
+> in Agent Platform Workbench](https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/batch-prediction/intro_batch_prediction.ipynb)
+>
+>
+> \|
+>
+> [![](https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png)View on GitHub](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/batch-prediction/intro_batch_prediction.ipynb)
+
+Get asynchronous, high-throughput, and cost-effective inference for your
+large-scale data processing needs with Gemini's batch inference (formerly known as batch prediction).
+This guide walks you through the value of batch inference, how it works,
+its limitations, and best practices for optimal results.
+
+## Why use batch inference?
+
+In many real-world scenarios, you don't need an immediate response from a
+language model. Instead, you might have a large dataset of prompts that you need
+to process efficiently and affordably. This is where batch inference shines.
+
+**Key benefits include:**
+
+- **Cost-Effectiveness:** Batch processing is offered at a 50% discounted rate
+  compared to real-time inference, making it ideal for large-scale, non-urgent
+  tasks.
+  [Implicit caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt#implicit-caching)
+  is enabled by default for Gemini 2.5 and later models, providing a
+  90% discount on cached input tokens compared to standard input tokens:
+
+  - **Gemini 3 and later models**: For supported models, the cache and batch discounts stack, providing a 95% total discount on cached input tokens compared to standard input tokens.
+  - **Gemini 2.5 models**: The discounts for cache and batch don't stack. The 90% cache hit discount takes precedence over the batch discount.
+
+  For model-specific rates, see
+  [Gemini Enterprise Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing).
+- **High rate limits**: Process hundreds of thousands of requests in a single
+  batch with a higher rate limit compared to the real-time Gemini API.
+
+- **Simplified Workflow** : Instead of managing a complex pipeline of individual
+  real-time requests, you can submit a single batch job and retrieve the results
+  once the processing is complete. The service handles format validation,
+  parallelizes requests for concurrent processing, and automatically retries to
+  strive for a high completion rate with **24 hours** turnaround time.
+
+Batch inference is optimized for **large-scale processing tasks** like:
+
+- **Content Generation:** Generate product descriptions, social media posts, or other creative text in bulk.
+- **Data Annotation and Classification:** Classify user reviews, categorize documents, or perform sentiment analysis on a large corpus of text.
+- **Offline Analysis:** Summarize articles, extract key information from reports, or translate documents at scale.
+- **Embedding Generation:** Generate vector embeddings for a large document corpus to power semantic search, retrieval, and clustering workloads.
+
+## Gemini models that support batch inference
+
+The following base and tuned Gemini models support batch inference:
+
+> [!NOTE]
+> **Note:** Batch inference is not supported for tuned Gemini 3 and later models.
+
+#### Click to expand supported models
+
+- [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
+- [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
+- [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
+- [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber)
+- [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt)
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt)
+- [Gemini 3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
+- [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
+- [Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) preview
+- [Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image.md.txt)
+- [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
+- [Gemini 3.1 Flash Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-image.md.txt)
+- [Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt)
+- [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) preview
+- [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
+- [Gemini 2.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite.md.txt)
+- [Gemini 2.5 Flash Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-image.md.txt)
+- [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
+
+<br />
+
+## Embedding models that support batch inference
+
+Batch inference is also available for embedding models:
+
+- **Gemini embedding models** (Preview): `gemini-embedding-001` and `gemini-embedding-2`. Each batch job supports up to 1,000,000 rows, and each project supports up to 10,000 concurrent batch jobs in the queue.
+- **Legacy text embedding models** : all stable versions, including `text-embedding-004`, `text-embedding-005`, and `text-multilingual-embedding-002`. Each request can include up to 30,000 prompts.
+
+Embedding batch jobs use a different input and output schema than
+Gemini text generation batch jobs, and the request limits in
+[Quotas and limits](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt#quotas-and-limits) don't apply to them. For the required
+JSONL schema, per-model configuration options, and examples, see
+[Get batch embeddings inferences](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/batch-prediction-genai-embeddings.md.txt).
+
+## Global endpoint model support
+
+Batch inference supports using the
+[global endpoint](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint)
+for base Gemini models. It doesn't support the global endpoint for
+tuned Gemini models.
+
+The global endpoint helps improve overall availability by serving your requests
+from any region that's supported by the model that you're using. Note that it
+doesn't support data residency requirements. If you have data residency
+requirements, use the regional endpoints.
+
+## Quotas and limits
+
+While batch inference is powerful, it's important to be aware of the following
+limitations.
+
+- **Quota**: There are no predefined quota limits on your usage. Instead, batch service provides access to a large, shared pool of resources, dynamically allocated based on availability of resources and real-time demand across all customers of that model. When more customers are active and our capacity is saturated, your batch requests might be queued for capacity.
+- **Queue Time**: When our service experiences high traffic, your batch job will queue for capacity. The job remains in queue for up to 72 hours before it expires.
+- **Request Limits** : A single batch job may include up to 200,000 requests. If you are using Cloud Storage as input, there is also a file size limit of 1GB. Embedding models have different request limits. For more information, see [Embedding models that support batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt#embedding-models-that-support-batch-inference).
+- **Processing Time**: Batch jobs are processed asynchronously and are not designed for real-time applications. Most jobs complete within 24 hours after it starts running (not counting the queue time). After 24 hours, incomplete jobs are cancelled, and you'll only be charged for completed requests.
+- **Canceled jobs**: You can cancel batch inference jobs at any time. When you cancel a job, any remaining work is cancelled, and any already completed work is returned. You'll only be charged for the completed work.
+- **Unsupported features** : Batch inference doesn't support [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt), [explicit caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt#explicit-caching) or [RAG](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview.md.txt). Batch inference implicit caching isn't supported in Gemini 2.0 Flash or Gemini 2.0 Flash-Lite.
+- **Image output**: Batch inference is limited to the default 1K resolution. 2K and 4K outputs are not supported.
+
+> [!NOTE]
+> **Note:** Batch inference is not a [Covered Service](https://cloud.google.com/vertex-ai/sla) and is excluded from the Service Level Objective (SLO) of any Service Level Agreement (SLA).
+
+## Best practices
+
+To get the most out of batch inference with Gemini, we recommend the following
+best practices:
+
+- **Combine jobs:** To maximize throughput, combine smaller jobs into one large job, within system limits. For example, submitting one batch job with 200,000 requests gives better throughput than 1,000 jobs with 200 requests each. Avoid jobs with fewer than 1,000 requests, because fixed per-job overhead takes up most of their run time.
+- **Plan for queue turnaround time:** Queueing a large number of jobs doesn't make individual jobs run slower, but it increases the total time needed to finish all of them. To finish your workload sooner, combine your requests into fewer, larger batch jobs.
+- **Monitor Job Status:** You can monitor job progress using the API, SDK, or UI. For more information, see [monitor the job status](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference/new-job-from-cloud-storage.md.txt#monitor). If a job fails, check the error messages to diagnose and troubleshoot the issue.
+- **Optimize for Cost:** Take advantage of the cost savings offered by batch processing for any tasks that don't require an immediate response.
+
+## What's next
+
+- [Create a batch job with Cloud Storage](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference/new-job-from-cloud-storage.md.txt)
+- [Create a batch job with BigQuery](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference/new-job-from-bigquery.md.txt)
+- [Get batch embeddings inferences](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/batch-prediction-genai-embeddings.md.txt)
