@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立特徵檢視 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/featurestore/latest/create-featureview">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Featurestore</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Latest</a><span class="sep">›</span>建立特徵檢視</div>
+<article><h1>建立特徵檢視</h1>
+<p>您可以在現有的線上商店執行個體中建立特徵檢視。建立特徵檢視時，您可以透過下列方式將特徵與其建立關聯：</p>
+<ul>
+<li>
+<p><strong>從 加入特徵群組與特徵：</strong> 與 Feature Registry 中現有的特徵群組與特徵建立關聯。特徵群組會指定 BigQuery 資料來源的位置。特徵群組中的特徵則指向該資料來源中的特定特徵資料欄。您可以將特徵檢視與多個特徵群組建立關聯。</p>
+</li>
+<li>
+<p><strong>從 BigQuery 來源加入特徵：</strong> 直接關聯 BigQuery 資料來源（例如 BigQuery 資料表或檢視表），並指定至少一個實體 ID 資料欄。</p>
+</li>
+</ul>
+<p>建立特徵檢視之後，Vertex AI Feature Store 會從 BigQuery 資料來源同步最新的特徵值。如果您將查詢參數 <code>run_sync_immediately=true</code> 設為 true，Vertex AI Feature Store 會在您建立特徵檢視時同步特徵值。否則，Vertex AI Feature Store 會依照為特徵檢視指定的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/sync-data.md.txt">同步</a>排程同步特徵值。</p>
+<h2 id="_1">開始之前</h2>
+<p>to
+Gemini Enterprise Agent Platform, unless you've done so already.</p>
+<p>請選取您打算如何使用本頁範例的分頁：</p>
+<h3 id="console">Console</h3>
+<p>當您使用 Google Cloud 主控台存取 Google Cloud 服務和 API 時，不需要設定驗證。</p>
+<h3 id="python">Python</h3>
+<p>如要在本機開發環境中使用本頁的 Python 範例，請安裝並初始化 gcloud CLI，然後以您的使用者憑證設定應用程式預設憑證。</p>
+<p>1.
+   <a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</p>
+<ol start="2">
+<li>如果您使用外部身分提供者（IdP），必須先
+   <a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用聯合身分登入 gcloud CLI</a>。</li>
+</ol>
+<p>3.</p>
+<p>如果您使用本機殼層，請為您的使用者帳戶建立本機驗證憑證：</p>
+<p><code>bash
+   gcloud auth application-default login</code></p>
+<p>如果您使用 Cloud Shell，則不需要執行這個步驟。</p>
+<p>如果系統傳回驗證錯誤，且您使用的是外部身分提供者（IdP），請確認您已
+   <a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用聯合身分登入 gcloud CLI</a>。</p>
+<p>詳情請參閱
+<a href="../../../machine-learning/authentication.html#local-development">為本機開發環境設定驗證</a>。</p>
+<h3 id="rest">REST</h3>
+<p>如要在本機開發環境中使用本頁的 REST API 範例，請使用您提供給 gcloud CLI 的憑證。</p>
+<ol>
+<li><a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</li>
+<li>如果您使用外部身分提供者（IdP），必須先<a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用聯合身分登入 gcloud CLI</a>。</li>
+</ol>
+<p>詳情請參閱 Google Cloud 驗證文件中的
+<a href="https://docs.cloud.google.com/docs/authentication/rest.md.txt">驗證以使用 REST</a>。</p>
+<h2 id="_2">同步特徵檢視中的特徵資料</h2>
+<p>Vertex AI Feature Store 可以從 BigQuery 資料來源重新整理或同步特徵值到特徵檢視。您可以使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#FeatureView.FIELDS.sync_config"><code>FeatureView.sync_config</code></a>
+參數，指定特徵檢視的資料同步類型。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您的線上商店執行個體使用 Bigtable 線上供應，即使您同步資料，您從 BigQuery 來源資料表刪除的特徵記錄仍會保留在對應的特徵檢視中。如要刪除這些特徵記錄，您必須<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/delete-featureview.md.txt">刪除特徵檢視</a>。</p>
+</blockquote>
+<p>Vertex AI Feature Store 支援下列資料同步類型：</p>
+<ul>
+<li><strong>排程資料同步</strong>：您可以指定資料同步的排程或頻率。無論線上商店執行個體指定的線上供應類型為何，您都可以為特徵檢視選擇這種排程資料同步。</li>
+</ul>
+<p>如果您的特徵檢視設定為使用排程資料同步，您可以選擇略過等待下一次排程同步作業，改為手動啟動資料同步。如需瞭解手動觸發資料同步，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/sync-data.md.txt">將特徵資料同步至線上商店</a>。</p>
+<p>在線上供應期間，如果您只想供應最新特徵值（包括 null 值），必須使用下列設定：
+  1. <a href="../../../machine-learning/featurestore/latest/create-featuregroup.html">透過建立特徵群組註冊特徵資料來源</a>，並將 <code>dense</code> 參數設為 <code>true</code>。</p>
+<ol start="2">
+<li>
+<p>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/create-onlinestore.md.txt">建立線上商店執行個體</a>時，選擇 Bigtable 線上供應。</p>
+</li>
+<li>
+<p>在建立特徵檢視時，選擇排程資料同步。</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>持續資料同步</strong>：每當 BigQuery 資料來源中的特徵資料更新時，系統就會重新整理特徵資料。只有在符合下列所有條件時，您才能為特徵檢視選擇這種資料同步類型：</p>
+</li>
+<li>
+<p>線上商店執行個體設定為 Bigtable 線上供應。</p>
+</li>
+<li>
+<p>特徵檢視與特徵群組及特徵資源建立了關聯。</p>
+</li>
+<li>
+<p>BigQuery 資料來源位於下列任一區域：</p>
+<ul>
+<li>
+<p><code>eu</code></p>
+</li>
+<li>
+<p><code>us</code></p>
+</li>
+<li>
+<p><code>us-central1</code></p>
+</li>
+</ul>
+</li>
+</ul>
+<p>持續資料同步有下列限制：
+  - 如果您為特徵檢視選取持續資料同步，就無法更新該特徵檢視。</p>
+<ul>
+<li>
+<p>系統只會從 BigQuery 資料來源同步新的特徵記錄。持續資料同步不會同步您在 BigQuery 中更新或刪除的特徵記錄。</p>
+</li>
+<li>
+<p>Feature Registry 來源中的特徵群組必須以 BigQuery 資料表作為來源。</p>
+</li>
+</ul>
+<h3 id="_3">在排程資料同步期間最佳化費用</h3>
+<p>資料同步作業可能涉及 BigQuery 資源使用費用。請遵循下列指南，在資料同步期間最佳化這些費用並提升效能：</p>
+<ul>
+<li>
+<p>請勿將同步排程設定為比 BigQuery 來源中資料預期變更頻率更高的頻率。</p>
+</li>
+<li>
+<p>最佳化 BigQuery 中特徵資料來源的大小。建立特徵檢視時，只加入線上供應所需的資料。</p>
+</li>
+<li>
+<p>避免在 BigQuery 中執行複雜的匯總。對資料表或檢視表執行 <code>SELECT *</code> 查詢，以估算資料處理的資料量與時間。</p>
+</li>
+<li>
+<p>設定線上商店的擴展選項時，將 <code>max_node_count</code> 設為夠高的值，以因應資料同步期間的高負載。</p>
+</li>
+<li>
+<p>將同一個線上商店中不同特徵檢視的同步排程安排在不同時間。</p>
+</li>
+<li>
+<p>如果您的 BigQuery 資料表包含大量歷史資料，請考慮使用時間戳記對資料表進行分割，並指定擷取特徵資料的時間範圍。這樣可以盡量減少同步期間擷取過時特徵資料的情況。</p>
+</li>
+<li>
+<p>資料同步期間 Bigtable 使用量會增加。對於在 Bigtable 線上供應線上商店中建立的特徵檢視，請將同步作業安排在離峰時間，以獲得最佳效能。</p>
+</li>
+</ul>
+<h2 id="_4">為特徵檢視設定服務帳戶</h2>
+<p>每個特徵檢視在同步期間都會使用服務帳戶存取 BigQuery 中的來源資料。Vertex AI Feature Store 會將
+<a href="https://docs.cloud.google.com/bigquery/docs/access-control.md.txt#bigquery.dataViewer">BigQuery Data Viewer</a>
+Identity and Access Management（IAM）角色指派給這個服務帳戶。</p>
+<p>根據預設，特徵檢視會使用為您的專案設定的服務帳戶。採用這種設定時，專案中任何有權建立特徵檢視的使用者，都能存取 BigQuery 中的特徵資料。</p>
+<p>或者，您也可以將特徵檢視設定為使用其專屬的服務帳戶。Vertex AI Feature Store 隨後會為該特徵檢視設定專用服務帳戶。採用這種設定時，您可以限制對 BigQuery 中特徵資料的存取權，或將存取權授予其他使用者。您可以使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#FeatureView.FIELDS.service_agent_type"><code>FeatureView.service_agent_type</code></a>
+參數指定服務帳戶設定。請注意，Vertex AI Feature Store 會為每個設定為使用專用服務帳戶的特徵檢視，產生專屬的服務帳戶電子郵件地址。</p>
+<p>如果特徵檢視設定為使用專用服務帳戶，您可以透過下列任一方式查看服務帳戶電子郵件地址：</p>
+<ul>
+<li>
+<p>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/list.md.txt">featureViews.list</a> 方法，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/list-featureviews.md.txt">擷取線上商店執行個體中所有特徵檢視的清單</a>。</p>
+</li>
+<li>
+<p>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/get.md.txt">featureViews.get</a> 方法擷取特徵檢視的詳細資料。</p>
+</li>
+</ul>
+<h2 id="_5">為特徵檢視設定向量擷取</h2>
+<blockquote>
+<p>[!CAUTION]</p>
+<p>Gemini Enterprise Agent Platform Feature Store 的 Optimized 線上供應已淘汰。
+自 2026 年 5 月 17 日起，將不再加入新功能，只提供重大
+修補程式。2027 年 2 月 17 日，這項功能將完全
+停用，API 將不再提供。</p>
+<p>如要改善延遲與費用最佳化，請遷移至
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/online-serving-types.md.txt#bigtable_serving">Bigtable 線上供應</a>。
+如要有效率地儲存及供應 embeddings，請使用專為此打造的
+<a href="../../../build/vector-search/overview.html">Vector Search</a>。</p>
+</blockquote>
+<p><br /></p>
+<p>您可以使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#IndexConfig"><code>FeatureView.index_config</code></a> 參數，為在針對 Optimized 線上供應建立的線上商店中的特徵檢視設定向量擷取。如需瞭解如何準備或更新 BigQuery 資料來源以加入 <code>embedding</code> 資料欄來支援 embeddings，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/prepare-data-source.md.txt#guidelines">資料來源準備指南</a>。</p>
+<p>請注意，只有在建立特徵檢視時指定 BigQuery 來源 URI（而非從 Feature Registry 的特徵群組與特徵建立）時，您才能設定向量擷取及管理 embeddings。</p>
+<p>如需瞭解如何使用 Vertex AI Feature Store 中的 embeddings 搜尋近似最近鄰居，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/embeddings-search.md.txt">使用 embeddings 搜尋</a>。</p>
+<h2 id="_6">從特徵群組建立特徵檢視</h2>
+<p>您可以根據使用特徵群組與特徵註冊的特徵資料，建立特徵檢視。如要將多個 BigQuery 資料來源與同一個特徵檢視建立關聯，您可以指定多個特徵群組。</p>
+<p>如果您透過指定特徵群組與特徵來建立特徵檢視：</p>
+<ul>
+<li>
+<p>您的資料來源必須有 <code>feature_timestamp</code> 資料欄，且可以包含歷史資料。</p>
+</li>
+<li>
+<p>Vertex AI Feature Store 只會根據特徵時間戳記供應最新特徵值。</p>
+</li>
+<li>
+<p>您無法為特徵檢視設定 embedding 管理功能。</p>
+</li>
+</ul>
+<h3 id="_7">建立使用預設服務帳戶設定的特徵檢視</h3>
+<p>使用下列範例，關聯多個特徵群組以建立特徵檢視，且不指定服務帳戶設定。</p>
+<h3 id="rest_1">REST</h3>
+<p>如要建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視執行個體名稱。</li>
+<li><var translate="no">FEATUREGROUP_NAME_A</var> 與 <var translate="no">FEATUREGROUP_NAME_B</var>：您要從中將特徵加入特徵檢視的特徵群組名稱。</li>
+<li><var translate="no">FEATURE_ID_A1</var> 與 <var translate="no">FEATURE_ID_A2</var>：特徵群組 <var translate="no">FEATUREGROUP_NAME_A</var> 中您要加入特徵檢視的特徵 ID。</li>
+<li><var translate="no">FEATURE_ID_B1</var> 與 <var translate="no">FEATURE_ID_B2</var>：特徵群組 <var translate="no">FEATUREGROUP_NAME_B</var> 中您要加入特徵檢視的特徵 ID。</li>
+<li><var translate="no">SYNC_CONFIG</var>：為特徵檢視輸入下列其中一種同步設定：</li>
+<li>如要使用排程資料同步，請以下列格式提供同步排程：<br />
+<code>"cron": "cron_schedule_expression"</code><br />
+    將 `cron_schedule_expression` 替換為代表將資料同步至特徵檢視之頻率的 cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+<li>如要使用持續資料同步，請輸入下列內容：<br />
+<code>"continuous": true</code> 只有在包含特徵檢視的線上商店執行個體設定為 Bigtable 線上供應時，您才能使用持續資料同步。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;feature_registry_source&quot;: {
+    &quot;feature_groups&quot;: [
+      {
+        &quot;feature_group_id&quot;: &quot;FEATUREGROUP_NAME_A&quot;,
+        &quot;feature_ids&quot;: [ &quot;FEATURE_ID_A1&quot;, &quot;FEATURE_ID_A2&quot; ]
+      },
+      {
+        &quot;feature_group_id&quot;: &quot;FEATUREGROUP_NAME_B&quot;,
+        &quot;feature_ids&quot;: [ &quot;FEATURE_ID_B1&quot;, &quot;FEATURE_ID_B2&quot; ]
+      }
+    ]
+  },
+  &quot;sync_config&quot;: {
+    SYNC_CONFIG
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="_8">建立使用專用服務帳戶的特徵檢視</h3>
+<p>使用下列範例，透過設定專用服務帳戶，從特徵群組建立特徵檢視。</p>
+<h3 id="rest_2">REST</h3>
+<p>如要建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視執行個體名稱。</li>
+<li><var translate="no">FEATUREGROUP_NAME_A</var> 與 <var translate="no">FEATUREGROUP_NAME_B</var>：您要從中將特徵加入特徵檢視的特徵群組名稱。</li>
+<li><var translate="no">FEATURE_ID_A1</var> 與 <var translate="no">FEATURE_ID_A2</var>：特徵群組 <var translate="no">FEATUREGROUP_NAME_A</var> 中您要加入特徵檢視的特徵 ID。</li>
+<li><var translate="no">FEATURE_ID_B1</var> 與 <var translate="no">FEATURE_ID_B2</var>：特徵群組 <var translate="no">FEATUREGROUP_NAME_B</var> 中您要加入特徵檢視的特徵 ID。</li>
+<li><var translate="no">SYNC_CONFIG</var>：為特徵檢視輸入下列其中一種同步設定：</li>
+<li>如要使用排程資料同步，請以下列格式提供同步排程：<br />
+<code>"cron": "cron_schedule_expression"</code><br />
+    將 `cron_schedule_expression` 替換為代表將資料同步至特徵檢視之頻率的 cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+<li>如要使用持續資料同步，請輸入下列內容：<br />
+<code>"continuous": true</code> 只有在包含特徵檢視的線上商店執行個體設定為 Bigtable 線上供應時，您才能使用持續資料同步。</li>
+<li><var translate="no">SERVICE_AGENT_TYPE</var>：特徵檢視的服務帳戶設定。如要為特徵檢視使用專用服務帳戶，請輸入 <code>SERVICE_AGENT_TYPE_FEATURE_VIEW</code>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;feature_registry_source&quot;: {
+    &quot;feature_groups&quot;: [
+      {
+        &quot;feature_group_id&quot;: &quot;FEATUREGROUP_NAME_A&quot;,
+        &quot;feature_ids&quot;: [ &quot;FEATURE_ID_A1&quot;, &quot;FEATURE_ID_A2&quot; ]
+      },
+      {
+        &quot;feature_group_id&quot;: &quot;FEATUREGROUP_NAME_B&quot;,
+        &quot;feature_ids&quot;: [ &quot;FEATURE_ID_B1&quot;, &quot;FEATURE_ID_B2&quot; ]
+      }
+    ]
+  },
+  &quot;sync_config&quot;: {
+    SYNC_CONFIG
+  },
+  &quot;service_agent_type&quot;: &quot;SERVICE_AGENT_TYPE&quot;,
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h2 id="bigquery">從 BigQuery 來源建立特徵檢視</h2>
+<p>如果您想在線上供應特徵，又不想使用特徵群組與特徵註冊 BigQuery 資料來源，您可以指定 BigQuery 資料來源的 URI 來建立特徵檢視。</p>
+<p>如果您透過指定資料來源來建立特徵檢視：</p>
+<ul>
+<li>
+<p>您無法在 BigQuery 資料表或檢視表中加入 <code>feature_timestamp</code> 資料欄。</p>
+</li>
+<li>
+<p>您無法在資料來源中加入歷史特徵值。每一列都必須包含不重複的實體 ID。</p>
+</li>
+</ul>
+<h3 id="embeddings">建立使用預設服務帳戶且不支援 embeddings 的特徵檢視</h3>
+<p>使用下列範例，直接關聯 BigQuery 資料來源且不指定服務帳戶設定，建立不支援 embeddings 的特徵檢視。</p>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<pre><code>from google.cloud import aiplatform
+from vertexai.resources.preview import feature_store
+from typing import List
+
+
+def create_feature_view_from_bq_source(
+    project: str,
+    location: str,
+    existing_feature_online_store_id: str,
+    feature_view_id: str,
+    bq_table_uri: str,
+    entity_id_columns: List[str],
+):
+    aiplatform.init(project=project, location=location)
+    fos = feature_store.FeatureOnlineStore(existing_feature_online_store_id)
+    fv = fos.create_feature_view(
+        name=feature_view_id,
+        source=feature_store.utils.FeatureViewBigQuerySource(
+            uri=bq_table_uri, entity_id_columns=entity_id_columns
+        ),
+    )
+    return fv
+</code></pre>
+<ul>
+<li><code>project</code>：您的專案 ID。</li>
+<li><code>location</code>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><code>existing_feature_online_store_id</code>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><code>feature_view_id</code>：您要建立的新特徵檢視執行個體名稱。</li>
+<li><code>bq_table_uri</code>：BigQuery 來源資料表或檢視表的 URI。</li>
+<li><code>entity_id_columns</code>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code>。</li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code>。</li>
+</ul>
+<h3 id="rest_3">REST</h3>
+<p>如要建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視名稱。</li>
+<li><var translate="no">PROJECT_NAME</var>：您的專案名稱。</li>
+<li><var translate="no">DATASET_NAME</var>：您的 BigQuery 資料集名稱。</li>
+<li><var translate="no">TABLE_NAME</var>：您的 BigQuery 資料集中的資料表名稱。</li>
+<li><var translate="no">ENTITY_ID_COLUMNS</var>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code></li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code></li>
+<li><var translate="no">CRON</var>：代表將資料同步至特徵檢視之頻率的 Cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;big_query_source&quot;: {
+    &quot;uri&quot;: &quot;bq://PROJECT_NAME.DATASET_NAME.TABLE_NAME&quot;,
+    &quot;entity_id_columns&quot;: &quot;ENTITY_ID_COLUMNS&quot;
+  },
+  &quot;sync_config&quot;: {
+    &quot;cron&quot;: &quot;CRON&quot;
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="embeddings_1">建立使用預設服務帳戶且支援 embeddings 的特徵檢視</h3>
+<p>使用下列範例，直接關聯 BigQuery 資料來源並採用預設服務帳戶設定，建立支援 embeddings 的特徵檢視。</p>
+<h3 id="python_2">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<pre><code>from google.cloud import aiplatform
+from vertexai.resources.preview import feature_store
+from typing import List
+
+
+def create_feature_view_from_bq_source_with_embedding_management(
+    project: str,
+    location: str,
+    existing_feature_online_store_id: str,
+    feature_view_id: str,
+    bq_table_uri: str,
+    entity_id_columns: List[str],
+    embedding_column: str,
+    embedding_dimensions: int,
+):
+    aiplatform.init(project=project, location=location)
+
+    fos = feature_store.FeatureOnlineStore(existing_feature_online_store_id)
+
+    bigquery_source = feature_store.utils.FeatureViewBigQuerySource(
+        uri=bq_table_uri,
+        entity_id_columns=entity_id_columns,
+    )
+    index_config = feature_store.utils.IndexConfig(
+        embedding_column=embedding_column,
+        dimensions=embedding_dimensions,
+        algorithm_config=feature_store.utils.TreeAhConfig(),
+    )
+    fv = fos.create_feature_view(
+        name=feature_view_id,
+        source=bigquery_source,
+        index_config=index_config,
+    )
+    return fv
+</code></pre>
+<ul>
+<li><code>project</code>：您的專案 ID。</li>
+<li><code>location</code>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><code>existing_feature_online_store_id</code>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><code>feature_view_id</code>：您要建立的新特徵檢視執行個體名稱。</li>
+<li><code>bq_table_uri</code>：BigQuery 來源資料表或檢視表的 URI。</li>
+<li><code>entity_id_columns</code>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code>。</li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code>。</li>
+<li><code>embedding_column</code>：包含用於為向量搜尋建立索引之來源資料的資料欄名稱。只有在您想以特徵檢視管理 embeddings 時，才需要提供這項資訊。</li>
+<li><code>embedding_dimensions</code>：選用。embedding 資料欄中 embedding 的大小，以維度數量表示。</li>
+</ul>
+<h3 id="rest_4">REST</h3>
+<p>如要建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視名稱。</li>
+<li><var translate="no">PROJECT_NAME</var>：您的專案名稱。</li>
+<li><var translate="no">DATASET_NAME</var>：您的 BigQuery 資料集名稱。</li>
+<li><var translate="no">TABLE_NAME</var>：您的 BigQuery 資料集中的資料表名稱。</li>
+<li><var translate="no">ENTITY_ID_COLUMNS</var>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code></li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code></li>
+<li><var translate="no">CRON</var>：代表將資料同步至特徵檢視之頻率的 Cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+<li><var translate="no">EMBEDDING_COLUMN</var>：包含用於為向量搜尋建立索引之來源資料的資料欄名稱。只有在您想以特徵檢視管理 embeddings 時，才需要提供這項資訊。</li>
+<li><var translate="no">FILTER_COLUMN_1</var> 與 <var translate="no">FILTER_COLUMN_2</var>：選用：用於篩選向量搜尋結果的資料欄名稱。</li>
+<li><var translate="no">CROWDING_COLUMN</var>：選用：包含 crowding 屬性的資料欄名稱。</li>
+<li><var translate="no">EMBEDDING_DIMENSION</var>：選用：embedding 資料欄中 embedding 的大小，以維度數量表示。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;big_query_source&quot;: {
+    &quot;uri&quot;: &quot;bq://PROJECT_NAME.DATASET_NAME.TABLE_NAME&quot;,
+    &quot;entity_id_columns&quot;: &quot;ENTITY_ID_COLUMNS&quot;
+  },
+  &quot;sync_config&quot;: {
+    &quot;cron&quot;: &quot;CRON&quot;
+  },
+  &quot;index_config&quot;: {
+    &quot;embedding_column&quot;: &quot;EMBEDDING_COLUMN&quot;,
+    &quot;filter_columns&quot;: [&quot;FILTER_COLUMN_1&quot;, &quot;FILTER_COLUMN_2&quot;],
+    &quot;crowding_column&quot;: &quot;CROWDING_COLUMN&quot;,
+    &quot;embedding_dimension&quot;: EMBEDDING_DIMENSION
+    &quot;tree_ah_config&quot;: {}
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="embedding">建立使用專用服務帳戶且不含 embedding 管理功能的特徵檢視</h3>
+<p>使用下列範例，直接關聯 BigQuery 資料來源並指定服務帳戶設定，建立不支援 embeddings 的特徵檢視。</p>
+<h3 id="rest_5">REST</h3>
+<p>如要建立支援 embeddings 的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求，並指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#IndexConfig"><code>FeatureView.index_config</code></a>
+參數。請注意，只有在線上商店設定為 Optimized 線上供應時，您才能使用 embedding 管理功能。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視名稱。</li>
+<li><var translate="no">PROJECT_NAME</var>：您的專案名稱。</li>
+<li><var translate="no">DATASET_NAME</var>：您的 BigQuery 資料集名稱。</li>
+<li><var translate="no">TABLE_NAME</var>：您的 BigQuery 資料集中的資料表名稱。</li>
+<li><var translate="no">ENTITY_ID_COLUMNS</var>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code></li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code></li>
+<li><var translate="no">CRON</var>：代表將資料同步至特徵檢視之頻率的 Cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+<li><var translate="no">SERVICE_AGENT_TYPE</var>：特徵檢視的服務帳戶設定。如要為特徵檢視使用專用服務帳戶，請輸入 <code>SERVICE_AGENT_TYPE_FEATURE_VIEW</code>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;big_query_source&quot;: {
+    &quot;uri&quot;: &quot;bq://PROJECT_NAME.DATASET_NAME.TABLE_NAME&quot;,
+    &quot;entity_id_columns&quot;: &quot;ENTITY_ID_COLUMNS&quot;
+  },
+  &quot;sync_config&quot;: {
+    &quot;cron&quot;: &quot;CRON&quot;
+  },
+  &quot;service_agent_type&quot;: &quot;SERVICE_AGENT_TYPE&quot;,
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_4">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell_4">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="embedding_1">建立具備 embedding 管理功能且使用專用服務帳戶的特徵檢視</h3>
+<p>使用下列範例，直接關聯 BigQuery 資料來源並指定服務帳戶設定，建立支援 embeddings 的特徵檢視。</p>
+<h3 id="rest_6">REST</h3>
+<p>如要建立支援 embeddings 的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#resource:-featureView"><code>FeatureView</code></a>
+資源，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews/create.md.txt">featureViews.create</a>
+方法傳送 <code>POST</code> 請求，並指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews.md.txt#IndexConfig"><code>FeatureView.index_config</code></a>
+參數。請注意，只有在線上商店設定為 Optimized 線上供應時，您才能使用 embedding 管理功能。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您要建立特徵檢視的區域，例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">FEATUREONLINESTORE_NAME</var>：您要在其中建立特徵檢視的線上商店執行個體名稱。</li>
+<li><var translate="no">FEATUREVIEW_NAME</var>：您要建立的新特徵檢視名稱。</li>
+<li><var translate="no">PROJECT_NAME</var>：您的專案名稱。</li>
+<li><var translate="no">DATASET_NAME</var>：您的 BigQuery 資料集名稱。</li>
+<li><var translate="no">TABLE_NAME</var>：您的 BigQuery 資料集中的資料表名稱。</li>
+<li><var translate="no">ENTITY_ID_COLUMNS</var>：包含實體 ID 的資料欄名稱。您可以指定一個資料欄或多個資料欄。</li>
+<li>如要只指定一個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>"entity_id_column_name"</code></li>
+<li>如要指定多個實體 ID 資料欄，請以下列格式指定資料欄名稱：<br />
+<code>["entity_id_column_1_name", "entity_id_column_2_name", ...]</code></li>
+<li><var translate="no">CRON</var>：代表將資料同步至特徵檢視之頻率的 Cron 排程運算式。詳情請參閱 <a href="https://en.wikipedia.org/wiki/Cron">cron</a>。</li>
+<li><var translate="no">SERVICE_AGENT_TYPE</var>：特徵檢視的服務帳戶設定。如要為特徵檢視使用專用服務帳戶，請輸入 <code>SERVICE_AGENT_TYPE_FEATURE_VIEW</code>。</li>
+<li><var translate="no">EMBEDDING_COLUMN</var>：包含用於為向量搜尋建立索引之來源資料的資料欄名稱。只有在您想以特徵檢視管理 embeddings 時，才需要提供這項資訊。</li>
+<li><var translate="no">FILTER_COLUMN_1</var> 與 <var translate="no">FILTER_COLUMN_2</var>：選用：用於篩選向量搜尋結果的資料欄名稱。</li>
+<li><var translate="no">CROWDING_COLUMN</var>：選用：包含 crowding 屬性的資料欄名稱。</li>
+<li><var translate="no">EMBEDDING_DIMENSION</var>：選用：embedding 資料欄中 embedding 的大小，以維度數量表示。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;big_query_source&quot;: {
+    &quot;uri&quot;: &quot;bq://PROJECT_NAME.DATASET_NAME.TABLE_NAME&quot;,
+    &quot;entity_id_columns&quot;: &quot;ENTITY_ID_COLUMNS&quot;
+  },
+  &quot;sync_config&quot;: {
+    &quot;cron&quot;: &quot;CRON&quot;
+  },
+  &quot;service_agent_type&quot;: &quot;SERVICE_AGENT_TYPE&quot;,
+  &quot;index_config&quot;: {
+    &quot;embedding_column&quot;: &quot;EMBEDDING_COLUMN&quot;,
+    &quot;filter_columns&quot;: [&quot;FILTER_COLUMN_1&quot;, &quot;FILTER_COLUMN_2&quot;],
+    &quot;crowding_column&quot;: &quot;CROWDING_COLUMN&quot;,
+    &quot;embedding_dimension&quot;: EMBEDDING_DIMENSION
+    &quot;tree_ah_config&quot;: {}
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_5">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI；或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot;
+</code></pre>
+<h4 id="powershell_5">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 查看目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews?feature_view_id=FEATUREVIEW_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/featureOnlineStores/FEATUREONLINESTORE_NAME/featureViews/FEATUREVIEW_NAME/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateFeatureViewOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-09-15T02:11:29.458820Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>
+<p>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/serve-feature-values.md.txt">在線上供應特徵</a>。</p>
+</li>
+<li>
+<p>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/update-featureview.md.txt">更新特徵檢視</a>。</p>
+</li>
+<li>
+<p>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/delete-featureview.md.txt">刪除特徵檢視</a>。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore/latest/create-featureview" target="_blank" rel="noopener">Create Featureview</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_2">同步特徵檢視中的特徵資料</a></li><li class="l3"><a href="#_3">在排程資料同步期間最佳化費用</a></li><li class="l2"><a href="#_4">為特徵檢視設定服務帳戶</a></li><li class="l2"><a href="#_5">為特徵檢視設定向量擷取</a></li><li class="l2"><a href="#_6">從特徵群組建立特徵檢視</a></li><li class="l3"><a href="#_7">建立使用預設服務帳戶設定的特徵檢視</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#_8">建立使用專用服務帳戶的特徵檢視</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#bigquery">從 BigQuery 來源建立特徵檢視</a></li><li class="l3"><a href="#embeddings">建立使用預設服務帳戶且不支援 embeddings 的特徵檢視</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#embeddings_1">建立使用預設服務帳戶且支援 embeddings 的特徵檢視</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#embedding">建立使用專用服務帳戶且不含 embedding 管理功能的特徵檢視</a></li><li class="l3"><a href="#rest_5">REST</a></li><li class="l3"><a href="#embedding_1">建立具備 embedding 管理功能且使用專用服務帳戶的特徵檢視</a></li><li class="l3"><a href="#rest_6">REST</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

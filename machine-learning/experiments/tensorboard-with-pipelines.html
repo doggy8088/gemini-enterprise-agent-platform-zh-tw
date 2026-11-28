@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>將 TensorBoard 用於管線 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/experiments/tensorboard-with-pipelines">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Experiments</a><span class="sep">›</span>將 TensorBoard 用於管線</div>
+<article><h1>將 TensorBoard 用於管線</h1>
+<blockquote>
+<p>[!NOTE]
+如需查看 TensorBoard 與管線整合的範例，
+請在下列任一環境中執行「 TensorBoard integration with Pipelines」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/tensorboard/tensorboard_vertex_ai_pipelines_integration.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Ftensorboard%2Ftensorboard_vertex_ai_pipelines_integration.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/tensorboard/tensorboard_vertex_ai_pipelines_integration.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/tensorboard/tensorboard_vertex_ai_pipelines_integration.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>您的訓練程式碼可以封裝成自訂訓練元件，並在管線工作中執行。
+TensorBoard 記錄檔會自動串流至您的
+Vertex AI TensorBoard 實驗。
+您可以利用這項整合功能近乎即時地監控訓練，
+因為 Vertex AI TensorBoard 會在記錄檔寫入 Cloud Storage 時
+即時串流 Vertex AI TensorBoard 記錄檔。</p>
+<p>初始設定請參閱
+<a href="../../machine-learning/experiments/tensorboard-setup.html">設定 Vertex AI TensorBoard</a>。</p>
+<h3 id="_1">訓練指令碼所需的變更</h3>
+<p>您必須將訓練指令碼設定為把 TensorBoard 記錄檔寫入
+Cloud Storage 值區，Gemini Enterprise Agent Platform Training
+Service 會透過預先定義的環境變數 <code>AIP_TENSORBOARD_LOG_DIR</code>
+自動提供該值區的位置。</p>
+<p>通常的做法是將 <code>os.environ['AIP_TENSORBOARD_LOG_DIR']</code>
+作為記錄目錄，提供給開放原始碼 TensorBoard 記錄寫入 API。
+<code>AIP_TENSORBOARD_LOG_DIR</code> 的位置通常以 <code>staging_bucket</code>
+變數設定。</p>
+<p>如需在 TensorFlow 2.x 中設定訓練指令碼，請建立 TensorBoard
+callback，並將 <code>log_dir</code> 變數設為 <code>os.environ['AIP_TENSORBOARD_LOG_DIR']</code>。
+接著將 TensorBoard callback 加入 TensorFlow <code>model.fit</code> 的 callbacks
+清單中。</p>
+<pre><code>  tensorboard_callback = tf.keras.callbacks.TensorBoard(
+       log_dir=os.environ['AIP_TENSORBOARD_LOG_DIR'],
+       histogram_freq=1
+  )
+
+  model.fit(
+       x=x_train,
+       y=y_train,
+       epochs=epochs,
+       validation_data=(x_test, y_test),
+       callbacks=[tensorboard_callback],
+  )
+
+</code></pre>
+<p>進一步瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements.md.txt#environment-variables">Agent Platform</a>
+如何在您的自訂訓練環境中設定環境變數。</p>
+<h3 id="_2">建置並執行管線</h3>
+<p>下列範例示範如何使用 Kubeflow Pipelines DSL 套件建置並執行管線。
+如需更多範例與詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction">Agent Platform Pipelines
+文件</a>。</p>
+<h4 id="_3">建立訓練元件</h4>
+<p>將您的訓練程式碼封裝成自訂元件，並確認程式碼
+已設定為把 TensorBoard 記錄檔寫入 Cloud Storage 值區。
+如需更多範例，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/build-own-components.md.txt">建置您自己的管線元件</a>。</p>
+<pre><code class="language-python">from kfp.v2.dsl import component
+
+@component(
+    base_image=&quot;tensorflow/tensorflow:latest&quot;,
+    packages_to_install=[&quot;tensorflow_datasets&quot;],
+)
+def train_tensorflow_model_with_tensorboard():
+    import datetime, os
+    import tensorflow as tf
+
+    (x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+    x_train, x_test = x_train / 255.0, x_test / 255.0
+
+    def create_model():
+        return tf.keras.models.Sequential(
+            [
+                tf.keras.layers.Flatten(input_shape=(28, 28)),
+                tf.keras.layers.Dense(512, activation=&quot;relu&quot;),
+            ]
+        )
+
+    model = create_model()
+    model.compile(
+        optimizer=&quot;adam&quot;,
+        loss=&quot;sparse_categorical_crossentropy&quot;,
+        metrics=[&quot;accuracy&quot;]
+    )
+
+    tensorboard_callback = tf.keras.callbacks.TensorBoard(
+        log_dir=os.environ['AIP_TENSORBOARD_LOG_DIR'],
+        histogram_freq=1
+    )
+
+    model.fit(
+        x=x_train,
+        y=y_train,
+        epochs=5,
+        validation_data=(x_test, y_test),
+        callbacks=[tensorboard_callback],
+    )
+</code></pre>
+<h4 id="_4">建置並編譯管線</h4>
+<p>在 <code>create_custom_training_job_op_from_component</code> 中指定元件規格，
+即可從您建立的元件建立自訂訓練工作。
+將 <code>tensorboard_resource_name</code> 設為您的 TensorBoard 執行個體，
+並將 <code>staging_bucket</code> 設為在 API 呼叫期間暫存構件（包括 TensorBoard 記錄檔）的位置。</p>
+<p>接著，建置包含此工作的管線，並將管線編譯為
+JSON 檔案。</p>
+<p>如需更多範例與資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/customjob-component.md.txt">自訂工作元件</a>與
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/build-pipeline.md.txt">建置管線</a>。</p>
+<pre><code class="language-python">from kfp.v2 import compiler
+from google_cloud_pipeline_components.v1.custom_job.utils import \
+    create_custom_training_job_op_from_component
+from kfp.v2 import dsl
+
+def create_tensorboard_pipeline_sample(
+    project, location, staging_bucket, display_name, service_account, experiment, tensorboard_resource_name
+):
+
+    @dsl.pipeline(
+        pipeline_root=f&quot;{staging_bucket}/pipeline_root&quot;,
+        name=display_name,
+    )
+    def pipeline():
+        custom_job_op = create_custom_training_job_op_from_component(
+            component_spec=train_tensorflow_model_with_tensorboard,
+            tensorboard=tensorboard_resource_name,
+            base_output_directory=staging_bucket,
+            service_account=service_account,
+        )
+        custom_job_op(project=project, location=location)
+
+    compiler.Compiler().compile(
+        pipeline_func=pipeline, package_path=f&quot;{display_name}.json&quot;
+    )
+</code></pre>
+<h4 id="gemini-enterprise-agent-platform">提交 Gemini Enterprise Agent Platform 管線</h4>
+<p>使用 Agent Platform SDK for Python 提交您的管線。如需更多資訊，
+請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/run-pipeline.md.txt#vertex-ai-sdk-for-python">執行管線</a>。</p>
+<h3 id="python">Python</h3>
+<pre><code>from typing import Any, Dict, Optional
+
+from google.cloud import aiplatform
+
+
+def log_pipeline_job_to_experiment_sample(
+    experiment_name: str,
+    pipeline_job_display_name: str,
+    template_path: str,
+    pipeline_root: str,
+    project: str,
+    location: str,
+    parameter_values: Optional[Dict[str, Any]] = None,
+):
+    aiplatform.init(project=project, location=location)
+
+    pipeline_job = aiplatform.PipelineJob(
+        display_name=pipeline_job_display_name,
+        template_path=template_path,
+        pipeline_root=pipeline_root,
+        parameter_values=parameter_values,
+    )
+
+    pipeline_job.submit(experiment=experiment_name)
+</code></pre>
+<ul>
+<li><code>experiment_name</code>：為您的實驗提供名稱。</li>
+<li><code>pipeline_job_display_name</code>：管線工作的顯示名稱。</li>
+<li><code>template_path</code>：已編譯管線範本的路徑。</li>
+<li><code>pipeline_root</code>：指定您的管線服務帳戶可存取的 Cloud Storage URI。管線執行的構件會儲存在管線根目錄中。</li>
+<li><code>parameter_values</code>：要傳遞給此次執行的管線參數。例如，建立一個 <code>dict()</code>，以參數名稱作為字典鍵、參數值作為字典值。</li>
+<li><code>project</code>：. 要執行管線的 Google Cloud 專案。您可以在 Google Cloud console 的 <a href="https://console.cloud.google.com/welcome">welcome</a> 頁面找到您的 ID。  </li>
+<li><code>location</code>：執行管線的位置。這應與您使用的 TensorBoard 執行個體位於相同位置。</li>
+</ul>
+<h2 id="_5">後續步驟</h2>
+<ul>
+<li>查看您的結果：<a href="../../machine-learning/experiments/tensorboard-view.html#vertex-ai-pipelines">查看 Gemini Enterprise Agent Platform Pipelines 的 TensorBoard</a>。</li>
+<li>瞭解如何使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/tensorboard-profiler.md.txt">Cloud Profiler</a> 最佳化自訂訓練工作的效能。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/experiments/tensorboard-with-pipelines" target="_blank" rel="noopener">Tensorboard With Pipelines</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">訓練指令碼所需的變更</a></li><li class="l2"><a href="#_2">建置並執行管線</a></li><li class="l3"><a href="#_3">建立訓練元件</a></li><li class="l3"><a href="#_4">建置並編譯管線</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform">提交 Gemini Enterprise Agent Platform 管線</a></li><li class="l2"><a href="#python">Python</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
