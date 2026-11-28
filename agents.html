@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="agents">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span>代理程式</div>
+<article><h1>代理程式</h1>
+<p>建構、部署並管理使用推理與工具執行複雜企業工作的 AI 代理程式，例如自動化工作流程、跨多個系統探索資訊，以及產生內容。Gemini Enterprise Agent Platform 為整個代理程式生命週期提供端對端環境，包括低程式碼與程式碼優先的開發工具、受管理的執行階段，以及用於安全性、治理與可觀測性的整合服務。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/overview">前往 Agent Platform</a>
+<a href="build/runtime/quickstart.html">建構代理程式</a></p>
+<h2 id="_1">選擇您的開發路徑</h2>
+<p>根據您的技術需求與專業程度，您可以使用下列主要路徑建構代理程式：</p>
+<ul>
+<li>
+<p><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio.md.txt">Agent Studio</a>（低程式碼）：</strong> 一個
+  協作式、視覺化的工作區，可用於探索模型、設計提示詞，
+  以及在不撰寫程式碼的情況下建構代理程式。非常適合快速原型設計與
+  以業務為核心的代理程式。</p>
+</li>
+<li>
+<p><strong><a href="build/managed-agents.html">Agent Platform 上的 Managed Agents API</a>（受管理的
+  程式碼）：</strong> 一個以設定為導向、REST 優先的 API，可用於在
+  完全受管理的動作沙箱環境中建構自主代理程式。您可以
+  使用 <strong>Agents API</strong> 建立並管理代理程式設定與
+  掛載來源（例如技能與構件）的沙箱環境，並在
+  執行階段使用 <strong>Interactions API</strong> 直接與您已部署的代理程式互動。</p>
+</li>
+<li>
+<p><strong><a href="build/runtime/quickstart-adk.html">Agent Development Kit (ADK)</a>（自訂程式碼）：</strong>
+  一套功能強大的框架，讓開發人員建構複雜的多代理程式
+  編排，並精細控制邏輯、工具與環境
+  模擬。</p>
+</li>
+</ul>
+<h2 id="_2">平台架構</h2>
+<p>Agent Platform 提供一套整合工具與服務，透過四個關鍵支柱支援端對端的代理程式生命週期：</p>
+<ul>
+<li><strong><a href="build.html">建構</a></strong>：使用低程式碼 Studio 或程式碼優先的 ADK 建立代理程式。存取 Model Garden 中超過 200 個基礎模型。</li>
+<li><strong><a href="scale.html">擴充</a></strong>：將代理程式部署到完全受管理的執行階段，並整合工作階段管理與長期的 Agent Platform Memory Bank。</li>
+<li><strong><a href="govern.html">治理</a></strong>：以獨特身分保護代理程式、在 Registry 中集中管理工具存取，並使用 Agent Gateway 強制執行政策。</li>
+<li><strong><a href="optimize/evaluation/agent-evaluation.html">最佳化</a></strong>：使用 Gen AI 評估提升品質，並透過 Cloud Observability 與 Topology 深入掌握運作狀況。</li>
+</ul>
+<h3 id="_3">建構</h3>
+<p>建構支柱提供基礎模型與工具連線功能（包括
+Model Garden、ADK 與 MCP）。主要元件包括：</p>
+<ul>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio.md.txt">Agent Studio</a>：</strong> 提供低程式碼的代理程式建立開發環境。</li>
+<li><strong><a href="build/agent-garden.html">Agent Garden</a>：</strong> 提供預先建構的代理程式範例程式庫，加速常見 AI 模式與用途的代理程式開發。</li>
+<li><strong><a href="agents/codemender.html">CodeMender</a>：</strong> 提供自主 AI 程式碼安全性代理程式，可在您的程式碼集中尋找、驗證弱點並產生修補程式。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research.md.txt">Gemini Deep Research Agent</a>：</strong> 提供自主研究代理程式，可規劃、執行並彙整多步驟研究報告。</li>
+<li><strong><a href="build/adk.html">ADK</a>：</strong> 用於複雜代理程式與編排邏輯的程式碼優先開發。</li>
+<li><strong><a href="https://console.cloud.google.com/agent-platform/model-garden">Model Garden</a>：</strong> 一個包含超過 200 個來自 Google、合作夥伴與開放原始碼社群的基礎模型的程式庫，可用於探索與實驗。</li>
+</ul>
+<h3 id="_4">擴充</h3>
+<p>擴充支柱提供受管理的執行階段、無伺服器效率與長期
+記憶體，用於部署與執行代理程式。主要元件包括：</p>
+<h4 id="agent-runtime">Agent Runtime</h4>
+<p><a href="build/runtime.html">Gemini Enterprise Agent Platform 上的 Agent Runtime</a> 是一個完全受管理的執行階段環境
+（Agent Runtime），用於託管、部署及擴充以
+ADK 或其他工具建構的代理程式。</p>
+<h4 id="_5">工作階段</h4>
+<p><a href="scale/sessions.html">Agent Platform Sessions</a> 用於
+在單次對話過程中，保存使用者與代理程式之間的互動歷史記錄。工作階段提供持續
+互動的情境，也是產生長期記憶體的來源。</p>
+<h4 id="agent-platform-memory-bank">Agent Platform Memory Bank</h4>
+<p><a href="scale/memory-bank.html">Memory Bank</a> 透過擷取、儲存
+並在多個工作階段之間擷取使用者的個人化資訊，為代理程式提供長期記憶體，
+進而實現個人化與跨工作階段的連續性。</p>
+<h3 id="_6">治理</h3>
+<p>治理支柱提供全方位工具，用於管理 Agent Identities
+（IAM）、Agent Gateway 與 Model Armor。主要元件包括：</p>
+<h4 id="ai">AI 應用程式</h4>
+<p><a href="https://docs.cloud.google.com/app-hub/docs/overview.md.txt">App Hub</a> 應用程式以邏輯方式將提供業務功能的服務與工作負載分組。AI 應用程式在此概念上擴充了專門功能，例如函式呼叫、主動規劃與精心編排的代理程式網格。代理程式在部署後會自動對應到這些應用程式。</p>
+<h4 id="agent-registry">Agent Registry</h4>
+<p>一旦您的代理程式部署到 Agent Platform，它們會自動向 <a href="govern/agent-registry.html">Agent Registry</a> 註冊。在部署期間，您可以將代理程式連結到現有的 AI 應用程式，或自動建立新的應用程式。</p>
+<p>此 Registry 為您自己的、Google 的與第三方的所有代理程式及 MCP 伺服器提供可查詢的集中式存放區。它會擷取重要的中繼資料，包括版本、框架（例如 ADK），以及 MCP 工具名稱與註解等功能。</p>
+<p>查詢 Registry 以取得端點，並使用 <a href="scale/runtime/agent-identity.html">Agent Identity</a> 設定受管理的 OAuth 2.0 連線，以進行使用者委派驗證。其底層的 <a href="govern/agent-identity-overview.html#agent-auth-manager">Agent Identity Auth Manager</a> 會處理 OAuth 與 refresh token 管理的複雜性，讓代理程式能安全地代表使用者呼叫工具，開發人員無須管理敏感憑證。</p>
+<h4 id="agent-identity">Agent Identity</h4>
+<p>部署代理程式時，代理程式必須設定 <a href="scale/runtime/agent-identity.html">Agent Identity</a>——一個獨特、SPIFFE 格式的 ID，作為共用服務帳戶的精細替代方案。它直接受 IAM 支援，讓管理員可以將特定權限（例如 Cloud Storage 值區或 BigQuery 資料集的權限）直接指派給代理程式。此身分也能與 <a href="govern/agent-identity-overview.html#agent-auth-manager">Agent Identity Auth Manager</a> 搭配使用，進行使用者委派的工具存取，並提供清晰的稽核軌跡。Agent Gateway 使用此身分，在所有代理程式互動中強制執行精細的存取控制。</p>
+<h4 id="agent-gateway">Agent Gateway</h4>
+<p>代理程式流量由
+<a href="govern/gateways/agent-gateway-overview.html">Agent Gateway</a>
+管理，這是一個完全受管理的網路元件，負責管理代理程式的所有流量。它
+作為執行階段的強制執行點，會攔截對工具或其他
+代理程式的呼叫，以強制執行存取控制政策，並支援 Model Armor 對
+工具呼叫與回應的檢查。請參閱 <a href="govern/gateways/agw-partners.html">Agent Gateway ISV 生態系</a>。</p>
+<h4 id="application-design-center">Application Design Center</h4>
+<p><a href="https://docs.cloud.google.com/application-design-center/docs/overview.md.txt">App Design Center</a>
+協助您為 AI
+應用程式設計並佈建安全的基礎架構範本。它確保相依服務——例如
+Agent Gateway、Model Armor 安全性政策與
+IAM 設定——在您的
+環境中正確建立。App Design Center 簡化了確保治理
+政策從代理程式部署那一刻起就被強制執行的流程。您可以複製並
+自訂下列 Google 提供的範本：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/application-design-center/docs/simple-agent-platform.md.txt">Simple Agent Platform</a>。</li>
+<li><a href="https://docs.cloud.google.com/application-design-center/docs/agent-platform-with-governance.md.txt">Agent Platform with governance</a>。</li>
+</ul>
+<h3 id="_7">最佳化</h3>
+<p>最佳化支柱提供鑑識可觀測性與評估工具，以提升
+代理程式效能與品質。主要元件包括：</p>
+<h4 id="cloud-observability">Cloud Observability</h4>
+<p>當您使用 ADK 部署時，<a href="optimize/observability/overview.html">Cloud Observability 套件</a>（Cloud Trace、Cloud Logging、Cloud Monitoring 與 Topology）預設會從您的代理程式收集資訊，
+提供對代理程式效能與行為的深入可見度。它
+使用 Open Telemetry 通訊協定，從
+Agent Platform、Agent Gateway 與 Model Armor 收集追蹤（執行路徑）、記錄（事件
+與錯誤）及指標（延遲、token 使用量）。這套統一的遙測資料
+讓您可以偵錯失敗、監控成本、追蹤代理程式
+推理的完整路徑，並查看您的應用程式拓撲。</p>
+<h4 id="_8">評估</h4>
+<p><a href="optimize/evaluation/agent-evaluation.html">Gen AI 評估服務</a>
+讓您可以使用 Auto SxS 對代理程式品質進行線上評估。</p>
+<h2 id="_9">常見用途</h2>
+<p>代理程式可以應用於各式各樣的企業情境：</p>
+<ul>
+<li><strong>客戶支援：</strong> 自動回覆常見詢問，並透過將代理程式與您的知識庫及票證系統整合來解決票證。</li>
+<li><strong>資訊探索：</strong> 讓使用者使用自然語言，跨零散的內部系統（例如 Drive、Jira 與 Slack）搜尋，以尋找專家或專案狀態。</li>
+<li><strong>業務營運：</strong> 自動化重複性工作，例如安排會議、準備每日簡報或處理費用報告。</li>
+<li><strong>銷售與行銷：</strong> 草擬個人化外展內容、彙整行銷活動成效，或使用即時企業資料研究潛在客戶。</li>
+<li><strong>軟體開發：</strong> 協助開發人員偵錯程式碼、瀏覽複雜的存放庫，或排解基礎架構問題。</li>
+</ul>
+<h2 id="_10">管理介面</h2>
+<p>Agent Platform 是平台與安全性
+管理員管理整個代理程式生命週期的中央主控台。Gemini
+Enterprise Admin 在 Gemini
+Enterprise 執行個體內管理並新增代理程式。它與 Agent Registry 及 Agent Gateway 整合。
+Google Workspace Admin Console 管理
+Gemini Enterprise 代理程式與 Google Workspace 服務及資料之間的互動。</p>
+<h3 id="agent-platform">Agent Platform</h3>
+<ul>
+<li><strong><a href="govern/agent-registry.html">Agent Registry</a></strong>：查看、管理、版本控制、註冊並監控代理程式。</li>
+<li><strong><a href="govern/gateways/set-up-agent-gateway.html">Agent Gateway Management</a></strong>：設定、管理並監控 Agent Gateway 執行個體。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/overview.md.txt">Policy Enforcement</a></strong>：定義並套用 IAM 與 Model Armor 政策。</li>
+<li><strong><a href="optimize/observability/overview.html">Observability</a></strong>：監控代理程式指標、追蹤與記錄，並視覺化代理程式相依性與互動。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies.md.txt">Identity</a></strong>：管理代理程式服務帳戶與權限。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/security-findings.md.txt">Security</a></strong>：與 Security Command Center 整合，進行威脅偵測。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/security-findings.md.txt#iam-audit">Audit Logging</a></strong>：追蹤代理程式活動。</li>
+<li><strong><a href="build.html">Build</a></strong>、<strong><a href="scale.html">Scale</a></strong> 與 <strong><a href="optimize/evaluation/agent-evaluation.html">Optimize</a></strong> 在 Agent Platform 內的工作流程。</li>
+</ul>
+<h3 id="gemini-enterprise-admin">Gemini Enterprise Admin</h3>
+<ul>
+<li>管理 Gemini Enterprise 授權與使用者。</li>
+<li>管理 Gemini Enterprise 執行個體與資料連接器。</li>
+<li>連結到 <a href="govern/gateways/set-up-agent-gateway.html">Agent Gateway</a>，為 Gemini Enterprise 執行個體設定路由。</li>
+<li>從 Agent and Tool Registry 將代理程式與工具新增到 Gemini Enterprise 執行個體（同時也支援 BYO-MCP 與 A2A 代理程式的既有路徑）。</li>
+<li>管理 Gemini Enterprise 使用者對代理程式的權限。</li>
+<li>使用 Google Cloud 工具為 Gemini Enterprise 代理程式啟用可觀測性（記錄、指標、追蹤）。</li>
+<li>前往 Agent Platform 進行政策強制執行與額外的可觀測性功能。</li>
+</ul>
+<h3 id="google-workspace-admin-console">Google Workspace Admin Console</h3>
+<ul>
+<li>為 Google Workspace 使用者啟用或停用 Gemini Enterprise 服務。</li>
+<li>管理 Google Workspace 使用者存取 Gemini Enterprise 代理程式的權限。</li>
+<li>對代理程式資料存取強制執行 Google Workspace 網域政策。</li>
+<li>針對代理程式互動的 Google Workspace Audit Logging。</li>
+<li>引導管理員前往 Agent Platform 進行 <a href="govern/gateways/set-up-agent-gateway.html">Agent Gateway 設定</a>。</li>
+<li>連結到 Agent Platform，以取得 <a href="govern.html">全方位的代理程式治理</a>。</li>
+</ul>
+<h2 id="_11">後續步驟</h2>
+<p>總覽</p>
+<h3 id="build-overview"><a href="build.html">Build overview</a></h3>
+<p>瞭解如何在 Google Agent Platform 中建構代理程式。</p>
+<p>總覽</p>
+<h3 id="agent-development-kit"><a href="build/adk.html">Agent Development Kit</a></h3>
+<p>使用 Agent Development Kit (ADK) 建立、部署並編排代理程式架構，從簡單工作到複雜工作流程皆可。</p>
+<p>指南</p>
+<h3 id="deploy-agents"><a href="scale/runtime/deploy-an-agent.html">Deploy agents</a></h3>
+<p>根據您的開發需求，瞭解在 Agent Platform Runtime 上部署代理程式的五種方式。</p>
+<p>程式碼研究室</p>
+<h3 id="codelab-secure-cross-cloud-agentic-ai-applications"><a href="https://codelabs.developers.google.com/next26/aiinfra-learning-pod/screen1-securing-cross-cloud-agentic">Codelab: Secure cross-cloud agentic AI applications</a></h3>
+<p>在 Securing Cross-Cloud Agentic AI Applications 程式碼研究室中，瞭解如何保護您的代理程式應用程式。</p>
+<p>總覽</p>
+<h3 id="policies-overview"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/overview.md.txt">Policies overview</a></h3>
+<p>取得 Google Agent Platform 中政策的總覽。</p>
+<p>指南</p>
+<h3 id="evaluate-your-agents"><a href="optimize/evaluation/evaluate-agents.html">Evaluate your agents</a></h3>
+<p>建立並部署基本代理程式，並使用 Gen AI 評估服務評估該代理程式</p>
+<p>資源</p>
+<h3 id="gemini-enterprise-agent-ready"><a href="https://g.dev/cloud/gear-docs-ai-ml">Gemini Enterprise Agent Ready</a></h3>
+<p>從使用 Gemini 進行原型設計，到部署安全、企業級的代理程式，並獲得 Google 專家的實作訓練與指導。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents" target="_blank" rel="noopener">Agents</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">選擇您的開發路徑</a></li><li class="l2"><a href="#_2">平台架構</a></li><li class="l3"><a href="#_3">建構</a></li><li class="l3"><a href="#_4">擴充</a></li><li class="l3"><a href="#_6">治理</a></li><li class="l3"><a href="#_7">最佳化</a></li><li class="l2"><a href="#_9">常見用途</a></li><li class="l2"><a href="#_10">管理介面</a></li><li class="l3"><a href="#agent-platform">Agent Platform</a></li><li class="l3"><a href="#gemini-enterprise-admin">Gemini Enterprise Admin</a></li><li class="l3"><a href="#google-workspace-admin-console">Google Workspace Admin Console</a></li><li class="l2"><a href="#_11">後續步驟</a></li><li class="l3"><a href="#build-overview">Build overview</a></li><li class="l3"><a href="#agent-development-kit">Agent Development Kit</a></li><li class="l3"><a href="#deploy-agents">Deploy agents</a></li><li class="l3"><a href="#codelab-secure-cross-cloud-agentic-ai-applications">Codelab: Secure cross-cloud agentic AI applications</a></li><li class="l3"><a href="#policies-overview">Policies overview</a></li><li class="l3"><a href="#evaluate-your-agents">Evaluate your agents</a></li><li class="l3"><a href="#gemini-enterprise-agent-ready">Gemini Enterprise Agent Ready</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
