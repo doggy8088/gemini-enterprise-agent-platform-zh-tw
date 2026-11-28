@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理程式部署 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="troubleshooting/agent-deployment">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#troubleshooting">Troubleshooting</a><span class="sep">›</span>代理程式部署</div>
+<article><h1>代理程式部署</h1>
+<p>本文件說明如何解決您在將<a href="../scale/runtime/deploy-an-agent.html">代理程式部署</a>至 Agent Runtime 時可能遇到的錯誤。內容涵蓋多種常見問題，包括序列化失敗、權限錯誤與 VPC-SC 邊界違規。</p>
+<p>注意：若要搜尋並篩選代理程式錯誤記錄，請<a href="https://docs.cloud.google.com/logging/docs/view/logs-explorer-interface.md.txt">使用 Logs Explorer</a>，將 <code>RESOURCE TYPE</code> 選為 "Vertex AI Reasoning Engine"，並選取對應的 <code>RESOURCE CONTAINER</code> 值（即專案編號）與 <code>REASONING ENGINE ID</code> 值。</p>
+<h2 id="_1">容器建置與啟動錯誤</h2>
+<p>如果您的部署在 Agent Runtime 建置或啟動代理程式容器時失敗，可能是由下列其中一個問題所致：</p>
+<h3 id="_2">容器映像建置失敗</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>400</code>、<code>INVALID_ARGUMENT</code>（<code>REASONING_ENGINE_BUILD_FAILED</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not be deployed because its container image failed to build.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>當您從代理程式物件、來源檔案或 Dockerfile 部署代理程式時，Agent Runtime 會為該代理程式建置容器映像。如果下列任何一個步驟失敗，建置就會失敗：</p>
+<ul>
+<li><strong>安裝套件需求</strong>：<code>requirements</code> 或您來源檔案的需求檔案中的某個套件不存在、固定的版本不存在、與另一個套件衝突，或不支援代理程式的 Python 版本。</li>
+<li><strong>安裝本機 wheel</strong>：列於 <code>requirements</code> 中的 wheel 檔案並未同時包含在 <code>extra_packages</code> 中，因此無法安裝。</li>
+<li><strong>執行安裝指令碼</strong>：<code>installation_scripts</code> 目錄中的某個指令碼以錯誤結束。</li>
+<li><strong>建置您的 Dockerfile</strong>：當您從 Dockerfile（<code>image_spec</code>）部署時，Dockerfile 中的某個指令失敗。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的建置記錄，找出失敗的步驟。建置記錄項目包含記錄 ID <code>reasoning_engine_build</code>。若要查詢記錄，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging#build-log-queries">建構查詢</a>。</li>
+<li>若要在本機重現此失敗，請在使用已部署代理程式之 Python 版本的新虛擬環境中安裝相同需求，並修正 <code>pip</code> 回報的任何錯誤：</li>
+</ul>
+<p><code>bash
+  python -m venv agent-env
+  agent-env/bin/pip install -r requirements.txt</code>
+- 若要讓建置安裝您在本機測試過的版本，請固定您的套件版本。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#package-requirements">定義套件需求</a>。</p>
+<ul>
+<li>
+<p>如果您安裝本機 wheel，請將它同時包含在 <code>requirements</code> 與 <code>extra_packages</code> 中。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#extra-packages">定義額外套件</a>。</p>
+</li>
+<li>
+<p>如果您使用安裝指令碼，請確認每個指令碼在乾淨環境中以 root 權限執行時都能成功結束。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#build-options">定義建置選項</a>。</p>
+</li>
+<li>
+<p>如果您從 Dockerfile 部署，請從相同的來源檔案在本機建置容器映像（例如使用 <code>docker build</code>），並修正任何失敗的指令。</p>
+</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>在不變更需求、安裝指令碼或 Dockerfile 的情況下重試部署，仍會以相同方式失敗，因為建置執行的是相同的步驟。</li>
+</ul>
+<h3 id="_3">容器映像建置逾時</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>504</code>、<code>DEADLINE_EXCEEDED</code>（<code>REASONING_ENGINE_BUILD_TIMEOUT</code>），並顯示訊息表示代理程式的容器映像未及時完成建置。</p>
+<p><strong>可能原因</strong>：</p>
+<p>當您從<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#source-files">來源檔案</a>部署時，Agent Runtime 會建置一個容器映像，安裝您的程式碼及其相依性。如果建置在允許的時間用完時仍在執行，部署就會失敗。建置通常會耗費太久，是因為它們安裝的相依性所致，例如：</p>
+<ul>
+<li><code>requirements</code> 中有一長串套件，包括代理程式並未使用的套件。</li>
+<li>沒有為建置環境提供預建 wheel 的套件，會在建置期間從原始碼編譯。</li>
+<li>未固定或固定得過於寬鬆的版本，會減慢相依性解析速度。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的建置記錄，瞭解建置停止時正在執行哪個步驟。</li>
+<li>移除不必要的相依性，並固定所有必要套件的版本。</li>
+<li>優先使用有發布預建 wheel 的套件與版本，讓建置期間不需要編譯任何東西。</li>
+<li>重試部署。建置偶爾會因為與您的程式碼無關的原因而執行得比平常久。</li>
+</ul>
+<h3 id="_4">容器無法啟動</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>400</code>、<code>INVALID_ARGUMENT</code>（<code>REASONING_ENGINE_CONTAINER_FAILED_TO_START</code>），並顯示訊息表示代理程式的容器未在啟動逾時時間內開始提供服務。</p>
+<p><strong>可能原因</strong>：</p>
+<p>Agent Runtime 會在容器中啟動您的代理程式，並等待它接受請求。如果容器在啟動逾時之前結束或未回應，部署就會失敗。常見原因可能包括下列各項：</p>
+<ul>
+<li><strong>缺少相依性</strong>：您的代理程式匯入了未列於 <code>requirements</code> 或 <code>extra_packages</code> 中的套件，因此載入代理程式時會出現類似 <code>ModuleNotFoundError</code> 的錯誤而失敗。</li>
+<li><strong>套件版本不相符</strong>：已部署環境中安裝的套件與您的開發環境不同，因此載入代理程式時會出現類似 <code>AttributeError: Can't get attribute</code> 的錯誤而失敗。請參閱<a href="../troubleshooting/agent-deployment.html#serialization-errors">序列化錯誤</a>。</li>
+<li><strong>初始化期間發生錯誤</strong>：您的代理程式的 <code>set_up()</code> 方法，或在載入代理程式時執行的其他程式碼，擲出例外狀況，或等待它無法連線的資源。</li>
+<li><strong>初始化緩慢</strong>：載入代理程式所花的時間超過啟動逾時時間。</li>
+<li><strong>自訂容器未接聽</strong>：自訂容器必須在連接埠 <code>8080</code> 的 <code>0.0.0.0</code> 上接聽 HTTP 請求。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract#requirements">執行階段合約</a>。</li>
+<li><strong>Agent Gateway 阻擋啟動</strong>：當您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy">透過 Agent Gateway 路由流量</a>時，如果 Identity-Aware Proxy (IAP) 阻擋初始化呼叫、代理程式身分缺少所需角色，或自訂容器不信任閘道的根憑證，啟動就會失敗。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#bootstrap-errors">Agent Runtime 啟動期間的錯誤</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#byoc-ca-fail">以自訂容器（BYOC）部署的代理程式無法連線至 Agent Gateway</a>。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的代理程式記錄，找出導致容器停止的錯誤。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging#view-logs">查看代理程式的記錄</a>。</li>
+<li>將任何缺少的套件新增至 <code>requirements</code> 或 <code>extra_packages</code>，並固定您在開發時使用的版本。</li>
+<li>若要在本機重現此失敗，請在具有相同 Python 版本的乾淨環境中只安裝 <code>requirements</code> 中列出的套件，然後匯入並具現化您的代理程式。</li>
+<li>將緩慢或容易失敗的工作（例如連線至外部服務）移出代理程式初始化程序。</li>
+<li>對於自訂容器，請確認伺服器在 <code>0.0.0.0</code> 以及 <code>PORT</code> 環境變數中的連接埠（預設為 <code>8080</code>）上接聽。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>在不變更代理程式或其相依性的情況下重試部署，通常仍會以相同方式失敗，因為原因出在代理程式程式碼或其環境中。</li>
+</ul>
+<h3 id="_5">容器未及時啟動</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>504</code>、<code>DEADLINE_EXCEEDED</code>（<code>REASONING_ENGINE_CONTAINER_START_TIMEOUT</code>），並顯示訊息表示代理程式的容器未及時開始提供服務。</p>
+<p><strong>可能原因</strong>：</p>
+<p>映像建置完成後，Agent Runtime 會啟動代理程式的容器，並等待它準備好提供請求。如果容器在允許的時間用完時仍在啟動，部署就會失敗。常見原因可能包括下列各項：</p>
+<ul>
+<li>匯入時期的工作緩慢，例如在匯入代理程式模組時載入大型模型或檔案。</li>
+<li>代理程式 <code>set_up()</code> 方法中的工作緩慢或遭到阻擋，例如等待無法連線之服務的網路呼叫。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的容器記錄，瞭解啟動在哪裡停滯。</li>
+<li>將昂貴的初始化工作移出模組匯入時期，並盡量減少 <code>set_up()</code> 中的步驟數。將處理第一個請求時不需要的工作延後執行。</li>
+<li>請確認代理程式在啟動期間呼叫的任何服務都能從代理程式連線，並為這些呼叫設定逾時，讓它們不會無限期地阻擋啟動。</li>
+<li>如果容器記錄顯示代理程式已正常啟動，請重試部署。啟動偶爾會因為與您的程式碼無關的原因而花費比平常更久的時間。</li>
+</ul>
+<h2 id="_6">預建範本錯誤</h2>
+<p>如果您在部署期間遇到 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LangchainAgent.md.txt">LangchainAgent 範本</a>的問題，可能是由本節的其中一個問題所致。</p>
+<h3 id="_7">內部伺服器錯誤</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>InternalServerError: 500 Revision YYY is not ready and cannot serve traffic.
+</code></pre>
+<p>很遺憾，這是容器在執行階段出現任何問題時的通用錯誤，可能原因為可能正在發生的眾多錯誤之一。</p>
+<p><strong>可能原因</strong>：</p>
+<ul>
+<li><strong><code>LangchainAgent</code> 上的髒狀態</strong>。如果在<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>之前，曾對 <code>LangchainAgent</code> 呼叫 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.LangchainAgent.md.txt#vertexai_preview_reasoning_engines_LangchainAgent_set_up"><code>.set_up()</code></a>，就可能發生這種情況。</li>
+<li><strong>套件版本不一致</strong>。如果開發環境中安裝的套件與 Agent Runtime 遠端環境中安裝的套件不同，就可能發生這種情況。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li><strong><code>LangchainAgent</code> 上的髒狀態</strong>。在<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>之前，具現化一個全新的 <code>LangchainAgent</code> 執行個體，或從程式碼中移除 <code>agent.set_up()</code>。</li>
+<li><strong>套件規格不一致</strong>。請參閱疑難排解<a href="../troubleshooting/agent-deployment.html#serialization-internal-server-errors">序列化錯誤</a>的章節。</li>
+</ul>
+<h2 id="_8">序列化錯誤</h2>
+<p>一般而言，在部署代理程式時，確保「本機」與「遠端」環境保持同步非常重要。您可以透過在<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>時指定 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.ReasoningEngine.md.txt#vertexai_preview_reasoning_engines_ReasoningEngine_create"><code>requirements=</code></a> 來確保這一點。</p>
+<p>如果您遇到序列化問題（與 "pickle" 或 "pickling" 相關的錯誤即為「序列化」錯誤的同義詞），可能是由本節所述的其中一個問題所致。</p>
+<h3 id="pydantic">Pydantic 版本</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>PicklingError: Can't pickle &lt;cyfunction str_validator at 0x7ca030133d30&gt;: it's
+not the same object as pydantic.validators.str_validator
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>如果您的 <code>pydantic</code> 套件早於版本 <code>2.6.4</code>，就可能發生這種情況。若要查看您正在使用的版本，請在終端機中執行以下指令：</p>
+<pre><code class="language-bash">pip show pydantic
+</code></pre>
+<p><strong>建議解決方式</strong>：</p>
+<p>在終端機中執行以下指令，更新您的套件：</p>
+<pre><code class="language-bash">pip install pydantic --upgrade
+</code></pre>
+<p>在終端機中執行以下指令，確認您使用的是版本 <code>2.6.4</code> 或更新版本：</p>
+<pre><code class="language-bash">pip show pydantic
+</code></pre>
+<p>如果您是在筆記本執行個體中（例如 Jupyter、Colab 或 Workbench），可能需要重新啟動執行階段，才能使用更新後的套件。</p>
+<h3 id="cloudpickle">Cloudpickle 版本</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>AttributeError: Can't get attribute '_class_setstate' on &lt;module 'cloudpickle.cloudpickle'
+from '/usr/local/lib/python3.10/site-packages/cloudpickle/cloudpickle.py'&gt;
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>如果您的 <code>cloudpickle</code> 套件版本在開發環境與部署環境中不同，就可能發生這種情況。若要查看您在開發中使用的版本，請在終端機中執行以下指令：</p>
+<pre><code class="language-bash">pip show cloudpickle
+</code></pre>
+<p><strong>建議解決方式</strong>：</p>
+<p>在兩個環境中部署相同版本的 cloudpickle，例如您的本機開發環境與遠端部署的代理程式，方法是<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>時指定 <code>requirements=</code>。</p>
+<h3 id="_9">內部伺服器錯誤</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>InternalServerError: 500 Revision YYY is not ready and cannot serve traffic.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>如果在<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>時，<a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.preview.reasoning_engines.ReasoningEngine.md.txt#vertexai_preview_reasoning_engines_ReasoningEngine_create"><code>sys_version=</code></a> 與開發環境不同，就可能發生這種情況。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p><a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>之後，請考慮從輸入引數中移除 <code>sys_version=</code>。如果您仍遇到問題，請<a href="https://github.com/googleapis/python-aiplatform/issues/new?template=bug_report.md">提交錯誤回報</a>。</p>
+<h2 id="cloud-storage">Cloud Storage 值區錯誤</h2>
+<p>如果您遇到部署時用來收集並上傳代理程式的 Cloud Storage 預備值區的問題，可能是由下列其中一個問題所致：</p>
+<h3 id="_10">權限錯誤</h3>
+<p><strong>建議解決方式</strong>：</p>
+<p>如果您想使用既有的值區：請確認已通過 Agent Platform 驗證的主體（您本人或服務帳戶）對該值區具有 <code>Storage Admin</code> 存取權，並將權限授予<a href="../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>。</p>
+<p>或者，您可以在<a href="../scale/runtime/deploy-an-agent.html">部署代理程式</a>時指定新的值區，SDK 就會建立具有必要權限的值區。</p>
+<p>如果您仍遇到問題，請<a href="https://github.com/googleapis/python-aiplatform/issues/new?template=bug_report.md">提交錯誤回報</a>。</p>
+<h3 id="cloud-storage_1">Cloud Storage 值區子目錄尚未建立</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>NotFound: 404 Can not copy from \"gs://[LOCATION]-*/agent_engine/agent_engine.pkl\" to \"gs://*/code.pkl\", check if the source object and target bucket exist.
+</code></pre>
+<p>（當系統嘗試複製到不存在的資料夾時，就會發生 404。）</p>
+<p><strong>可能原因</strong>：</p>
+<p>這很可能是早於版本 <code>1.49.0</code> 的 <code>google-cloud-aiplatform</code> 中字串插值問題所致。此問題已在後續版本中<a href="https://github.com/googleapis/python-aiplatform/commit/3d22a18abdacc7cb53d4b5fef941fa1a34caec08">修正</a>。若要查看您正在使用的 <code>google-cloud-aiplatform</code> 版本，請在終端機中執行以下指令：</p>
+<pre><code class="language-bash">pip show google-cloud-aiplatform
+</code></pre>
+<p><strong>建議解決方式</strong>：</p>
+<p>在終端機中執行以下指令，更新您的套件：</p>
+<pre><code class="language-bash">pip install google-cloud-aiplatform --upgrade
+</code></pre>
+<p>在終端機中執行以下指令，確認您使用的是 <code>google-cloud-aiplatform</code> 版本 <code>1.49.0</code> 或更新版本：</p>
+<pre><code class="language-bash">pip show google-cloud-aiplatform
+</code></pre>
+<p>如果您使用的是筆記本執行個體（例如 Jupyter、Colab 或 Workbench），可能需要重新啟動執行階段，才能使用更新後的套件。</p>
+<h2 id="vpc-sc">VPC-SC 違規錯誤</h2>
+<p>如果您遇到 VPC-SC 的問題，可能是由下列其中一個問題所致：</p>
+<h3 id="_11">權限錯誤</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>Reasoning Engine instance REASONING_ENGINE_ID failed to start and cannot serve traffic.
+</code></pre>
+<p>或者：</p>
+<pre><code>Request is prohibited by organization's policy.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>這很可能是 VPC-SC 邊界中缺少必要的輸入規則所致。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p>如果您在 VPC-SC 環境中使用 Agent Platform，您必須在邊界中建立輸入規則，允許來自 Reasoning Engine Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）對 <code>storage.googleapis.com</code> 服務與 <code>artifactregistry.googleapis.com</code> 服務的輸入。</p>
+<h2 id="_12">自訂服務帳戶錯誤</h2>
+<p>如果您遇到服務帳戶的問題，可能是由下列其中一個問題所致：</p>
+<h3 id="_13">擔任服務帳戶</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>You do not have permission to act as service_account.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>您可能沒有部署所用自訂服務帳戶的 <code>iam.serviceAccounts.actAs</code> 權限。請注意，在具有多個自訂服務帳戶的多代理程式系統中，一位代理程式作者或部署者可以擔任其中某些服務帳戶。如果您使用的是錯誤的服務帳戶，出現此錯誤是預期行為</p>
+<p>此外，如果自訂服務帳戶位於與您部署代理程式不同的專案中，且服務帳戶專案<strong>強制執行</strong> <code>iam.disableCrossProjectServiceAccountUsage</code> 組織政策，您也可能遇到此錯誤。</p>
+<p>如需此情境所需設定的完整清單，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#cross-project-custom-service-account">跨專案自訂服務帳戶</a>。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p>請確認您使用的是預期的服務帳戶。查看您是否在此服務帳戶上擁有 <em>Service Account User</em>（<code>roles/iam.serviceAccountUser</code>）角色。如果沒有，請要求您的管理員在此服務帳戶上授予您該角色。</p>
+<p>如果您處於跨專案情境，請查看您的服務帳戶專案是否強制執行 <code>iam.disableCrossProjectServiceAccountUsage</code> 組織政策。如果是，請要求您的管理員停用該政策。</p>
+<h3 id="_14">中繼資料伺服器無法使用</h3>
+<p><strong>問題</strong>：</p>
+<p>您收到類似以下的錯誤訊息：</p>
+<pre><code>ServiceUnavailable: 503 Getting metadata from plugin failed with error
+</code></pre>
+<p>或者</p>
+<pre><code>Compute Engine Metadata server unavailable due to : Could not fetch URI /computeMetadata/v1/instance/service-accounts/default/token
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>如果自訂服務帳戶與您的代理程式位於不同的專案中，且 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）在自訂服務帳戶上沒有 <code>iam.serviceAccounts.getAccessToken</code> 權限，就可能發生這種情況。</p>
+<p>如需此情境所需設定的完整清單，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#cross-project-custom-service-account">跨專案自訂服務帳戶</a>。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p>請要求您的管理員將代理程式專案的 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）在自訂服務帳戶上的 <em>Service Account Token Creator</em>（<code>roles/iam.serviceAccountTokenCreator</code>）角色授予它。</p>
+<p>Agent Platform Service Agent 應位於您部署代理程式的同一個專案中。角色授予的 IAM 繫結應位於自訂服務帳戶所在的專案中。</p>
+<h2 id="_15">環境佈建失敗</h2>
+<p><strong>問題</strong>：</p>
+<p>建立代理程式失敗，狀態為 <code>500</code>、<code>INTERNAL</code>（<code>REASONING_ENGINE_PROVISIONING_FAILED</code>），並顯示訊息表示代理程式的 Google 代管環境無法佈建。</p>
+<p><strong>可能原因</strong>：</p>
+<p>在 Agent Runtime 於某個專案與區域中部署您的第一個代理程式之前，它會為您的代理程式設定 Google 代管資源，例如服務代理程式與代管環境。如果此設定失敗，該專案與區域中每個待處理的代理程式建立都會以此錯誤失敗。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p><a href="../resources/agent-support.html">聯絡支援團隊</a>，並附上失敗作業的名稱，格式為 <code>projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID</code>。</p>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>重試建立代理程式無法解決此錯誤，因為 Google 必須先修正失敗的設定。</li>
+<li>變更代理程式的程式碼、需求或 <code>resource_limits</code> 沒有幫助，因為失敗發生在 Agent Runtime 部署您的代理程式之前。</li>
+<li>為您的專案請求提高配額沒有任何效果，因為這些資源是由 Google 管理。</li>
+</ul>
+<h2 id="_16">資源耗盡錯誤</h2>
+<p>如果您的部署以 <code>429</code>、<code>RESOURCE_EXHAUSTED</code> 狀態失敗，可能是由下列其中一個問題所致：</p>
+<h3 id="api">超過 API 速率限制或配額</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>Error 429</code> 或 <code>RESOURCE_EXHAUSTED</code>。</p>
+<p><strong>可能原因</strong>：</p>
+<p>專案已超過其 API 速率限制或並行請求配額。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>在部署指令碼中實作指數退避與重試策略。</li>
+<li>在 "Agent Platform API" 的 Google Cloud Quotas 頁面中，確認目前用量與限制。</li>
+<li>降低並行部署的頻率。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 這些解決方式適用於您專案自身的 API 速率限制。區域暫時容量已滿、<code>max_instances</code> 超過其 <code>resource_limits</code> 區域限制的部署，或遭到節流的 Agent Gateway 查詢，都會傳回相同的 <code>429</code>、<code>RESOURCE_EXHAUSTED</code> 狀態，但原因與解決方式不同。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#region-capacity">區域暫時容量已滿</a>、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#max-instances-limit">執行個體數量上限超過區域限制</a>與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-lookup-throttled">Agent Gateway 查詢遭到節流</a>。</p>
+</blockquote>
+<h3 id="_17">區域暫時容量已滿</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>429</code>、<code>RESOURCE_EXHAUSTED</code>，並顯示訊息表示該區域的記憶體或 CPU 總允許量暫時容量已滿。</p>
+<p><strong>可能原因</strong>：</p>
+<p>某個區域中的代理程式部署，會取用 Agent Runtime 代表您管理、且由該區域所有客戶共用的服務容量集區。當集區耗盡時，該區域的新部署就會失敗，直到容量釋出為止。</p>
+<p>此限制不是您專案的配額之一。它不會出現在 Google Cloud Quotas 頁面上，也無法透過請求提高配額來調高。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>部署至另一個支援的區域。這是解除部署阻擋最快的方法。</li>
+<li>稍後重試。區域容量已滿是暫時性問題，通常會自行解決。</li>
+<li>為您的代理程式請求較少的記憶體或 CPU。較小的部署可能可以容納在剩餘容量內。</li>
+<li>如果某個區域的部署持續以此方式失敗，請<a href="../resources/agent-support.html">聯絡支援團隊</a>。雖然我們無法調高此限制，但您的回報有助於我們將容量引導至需要的地方。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>刪除您現有的代理程式並不會為此限制釋出容量，因為容量並非由您的專案單獨耗用。</li>
+<li>請求提高配額沒有任何效果，因為此限制不是專案配額。</li>
+</ul>
+<h3 id="_18">執行個體數量上限超過區域限制</h3>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>429</code>、<code>RESOURCE_EXHAUSTED</code>，並顯示訊息表示 <code>spec.deployment_spec.max_instances</code> 超過該區域 <code>resource_limits</code> 中所請求 CPU 或記憶體支援的執行個體數量上限。</p>
+<p><strong>可能原因</strong>：</p>
+<p>當您部署代理程式時，Agent Runtime 會將 <code>spec.deployment_spec.max_instances</code> 乘以 <code>spec.deployment_spec.resource_limits</code> 中每個執行個體的 <code>cpu</code> 與 <code>memory</code>，並檢查這個單一代理程式的尖峰分配是否符合基礎服務專案的區域限制。如果您未指定 <code>max_instances</code>，Agent Runtime 會套用預設值（例如 <code>200</code>），在限制較低的區域中，乘以所設定的每個執行個體 <code>cpu</code> 或 <code>memory</code> 後，可能會超過支援的執行個體數量上限。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>將 <code>spec.deployment_spec.max_instances</code> 設為錯誤訊息中顯示的上限值（或更少）。</li>
+<li>降低 <code>spec.deployment_spec.resource_limits</code> 中每個執行個體的 <code>cpu</code> 或 <code>memory</code> 值。</li>
+<li>將代理程式部署至限制較高的另一個支援區域。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>在您專案的 Google Cloud Quotas 頁面上請求提高配額沒有任何效果，因為此限制是在 Google 代管的服務專案上強制執行，而非您的專案。</li>
+<li>刪除專案中的其他代理程式，或在不變更 <code>max_instances</code> 或 <code>resource_limits</code> 的情況下重試，都無法解決此錯誤，因為這項檢查是將單一部署的尖峰分配與靜態限制進行比對。</li>
+</ul>
+<h3 id="agent-gateway">Agent Gateway 查詢遭到節流</h3>
+<p><strong>問題</strong>：</p>
+<p>部署或更新使用 Agent Gateway 的代理程式失敗，狀態為 <code>429</code>、<code>RESOURCE_EXHAUSTED</code>（<code>REASONING_ENGINE_AGENT_GATEWAY_LOOKUP_THROTTLED</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not be created or updated because the request to look up Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID` was throttled. Wait about a minute, then try again.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>在部署或更新開始之前，Agent Runtime 會查詢代理程式 <code>spec.deployment_spec.agent_gateway_config</code> 中的每個 <a href="../scale/runtime/agent-gateway-runtime-deploy.html">Agent Gateway</a> 以驗證請求。此錯誤表示該查詢暫時受到速率限制。請求在部署或更新開始之前就遭到拒絕，因此您的代理程式不會被建立或變更。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>等待約一分鐘，然後重試部署或更新。</li>
+<li>在自動化工作流程中，以指數退避方式重試請求。</li>
+<li>如果錯誤持續發生，請<a href="../resources/agent-support.html">聯絡支援團隊</a>。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>變更代理程式的程式碼、<code>requirements</code> 或 <code>resource_limits</code> 無法解決此錯誤，查看容器或 Agent Gateway 流量記錄也不會顯示錯誤，因為請求在 Agent Runtime 建置或啟動您的代理程式容器之前就遭到拒絕。</li>
+</ul>
+<h2 id="secret-manager">Secret Manager 存取錯誤</h2>
+<p><strong>問題</strong>：</p>
+<p>部署失敗，狀態為 <code>400</code>、<code>INVALID_ARGUMENT</code>（<code>REASONING_ENGINE_SECRET_ACCESS_DENIED</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not access `projects/PROJECT_NUMBER/secrets/SECRET_ID/versions/VERSION_ID` referenced by `spec.deployment_spec.secret_env` (reason: FAILURE_REASON).
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<ul>
+<li><strong><code>NOT_FOUND</code></strong>：<code>secret_env</code> 中指定的秘密 ID 或版本 ID 在與已部署代理程式相同的專案的 Secret Manager 中不存在，或含有錯字。</li>
+<li><strong><code>DESTROYED</code></strong> 或 <strong><code>DISABLED</code></strong>：Secret Manager 中參照的秘密版本處於已毀損或已停用狀態。</li>
+<li><strong><code>PERMISSION_DENIED</code></strong>：在以服務帳戶為基礎的部署（自訂 <code>service_account</code> 或預設的 AI Platform Reasoning Engine Service Agent）中，所設定的服務帳戶在部署驗證期間，於參照的秘密上沒有 Secret Manager Secret Accessor 角色（<code>roles/secretmanager.secretAccessor</code>）。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li><strong>針對 <code>NOT_FOUND</code>、<code>DESTROYED</code> 或 <code>DISABLED</code></strong>：
+  1. 在您部署代理程式之專案的 <a href="https://console.cloud.google.com/security/secret-manager">Secret Manager 頁面</a>中，確認 <code>secret_env</code> 中參照的每個 <code>SECRET_ID</code> 與 <code>VERSION_ID</code> 都存在，且處於<strong>已啟用</strong>狀態。
+  2. 如果參照的版本已停用或已毀損，請啟用有效的版本，或更新 <code>secret_env</code> 以參照已啟用的版本。</li>
+<li><strong>針對 <code>PERMISSION_DENIED</code></strong>：
+  請依照<a href="https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets.md.txt">管理秘密的存取權</a>，將 <strong>Secret Manager Secret Accessor</strong> 角色（<code>roles/secretmanager.secretAccessor</code>）授予代理程式上設定的專用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>在該特定秘密上的權限（或改用隔離的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#secret-access-agent-identity">代理程式身分</a>）。</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 請避免將 <code>roles/secretmanager.secretAccessor</code> 授予共用的預設 AI Platform Reasoning Engine Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）。該服務代理程式由專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用，因此任何有權在專案中部署或更新代理程式的主體，都可以存取授予它的秘密（甚至不使用 <code>secret_env</code>，直接從代理程式程式碼呼叫 Secret Manager）。</p>
+</blockquote>
+<h3 id="secret_env-agent_identity">使用 <code>secret_env</code> 與 <code>AGENT_IDENTITY</code> 時容器啟動失敗</h3>
+<p><strong>問題</strong>：</p>
+<p>設定了 <code>identity_type = AGENT_IDENTITY</code> 與 <code>secret_env</code> 的代理程式，在容器啟動期間失敗或逾時（而不是在部署驗證期間傳回 <code>REASONING_ENGINE_SECRET_ACCESS_DENIED</code>）。</p>
+<p><strong>可能原因</strong>：</p>
+<p>對於 <code>AGENT_IDENTITY</code> 部署，Agent Runtime 會略過部署時的秘密存取驗證，並在容器啟動時擷取參照的秘密。如果您在初次建立時傳入 <code>secret_env</code>（在已佈建的代理程式身分存在且已獲授存取權之前）、已佈建的代理程式身分在參照的秘密上缺少 <code>roles/secretmanager.secretAccessor</code>，或參照的秘密版本遺失（<code>NOT_FOUND</code>）、已停用（<code>DISABLED</code>）或已毀損（<code>DESTROYED</code>），容器啟動就會反覆無法擷取該秘密。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ol>
+<li>先以 <code>AGENT_IDENTITY</code> 建立代理程式，不要加上 <code>secret_env</code>。</li>
+<li>請依照<a href="https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets.md.txt">管理秘密的存取權</a>，將 <code>roles/secretmanager.secretAccessor</code> 授予代理程式已佈建的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity#grant-access-agent">代理程式身分</a>在該特定秘密上的權限（指定 IAM 成員時，在 <code>spec.effective_identity</code> 前加上 <code>principal://</code>——例如 <code>--member="principal://EFFECTIVE_IDENTITY"</code>）。</li>
+<li>確認每個參照的秘密版本都存在且已啟用，並更新代理程式以附加 <code>secret_env</code>。限制代理程式上的 <code>aiplatform.reasoningEngines.update</code> 權限，讓只有經授權的主體才能修改以其身分執行的程式碼。</li>
+</ol>
+<h2 id="agent-gateway_1">Agent Gateway 繫結錯誤</h2>
+<p>如果您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy">透過 Agent Gateway 路由流量</a>，且部署或更新代理程式在代理程式啟動之前就失敗，可能是由下列其中一個問題所致：</p>
+<h3 id="agent-gateway_2">Agent Gateway 繫結逾時</h3>
+<p><strong>問題</strong>：</p>
+<p>部署或更新代理程式失敗，狀態為 <code>504</code>、<code>DEADLINE_EXCEEDED</code>（<code>REASONING_ENGINE_AGENT_GATEWAY_PROVISION_TIMEOUT</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine timed out waiting for an in-progress operation on shared Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID` to finish. Wait for the other operation to complete, then try again.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>同一個專案與區域中的 Agent Runtime 代理程式，共用與每個已設定 <a href="../scale/runtime/agent-gateway-runtime-deploy.html">Agent Gateway</a> 的單一繫結。設定或拆除共用繫結，可能比將代理程式附加至使用中的繫結多花幾分鐘。如果同一個專案與區域中的另一個繫結或解除繫結作業未在允許的時間內完成，您的部署或更新就會逾時。常見原因可能包括下列各項：</p>
+<ul>
+<li><strong>並行的初次繫結</strong>：您在初次共用設定完成之前，將同一個專案與區域中的多個代理程式繫結至某個 Agent Gateway。</li>
+<li><strong>進行中的解除繫結</strong>：您解除繫結或刪除專案與區域中最後一個繫結閘道的代理程式，然後在共用拆除完成之前，將另一個代理程式繫結至相同或不同的閘道。</li>
+<li><strong>在繫結失敗後重試</strong>：繫結閘道的部署或更新失敗，而您在 Agent Runtime 完成清理失敗的設定之前就重試。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>等待幾分鐘，讓錯誤中提及之閘道上的其他作業完成，然後重試部署或更新。</li>
+<li>若要繫結某個專案與區域中沒有使用中 Agent Gateway 繫結的多個代理程式，請先繫結一個代理程式，並等待該作業成功。然後再並行部署或更新其餘代理程式。</li>
+<li>在自動化工作流程中，請避免在繫結其他代理程式之前，緊接著解除繫結或刪除專案與區域中最後一個繫結閘道的代理程式。移除最後一個繫結閘道的代理程式會拆除共用繫結，因此下一次部署會重複完整的設定程序。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>查看容器記錄或 Agent Gateway 流量記錄，不會顯示此失敗的錯誤，因為逾時發生在 Agent Runtime 啟動您的代理程式容器之前。</li>
+<li>變更代理程式的程式碼、<code>requirements</code> 或 <code>resource_limits</code>，並不會減少共用繫結的設定時間。</li>
+</ul>
+<p>如果閘道繫結成功，但容器隨後無法啟動，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#bootstrap-errors">Agent Runtime 啟動期間的錯誤</a>。</p>
+<h3 id="agent-gateway_3">Agent Gateway 繫結已中止</h3>
+<p><strong>問題</strong>：</p>
+<p>部署或更新代理程式失敗，狀態為 <code>409</code>、<code>ABORTED</code>（<code>REASONING_ENGINE_AGENT_GATEWAY_CONCURRENT_PROVISION_ABORTED</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not be bound to Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID` because a concurrent shared gateway provisioning operation failed and rolled back. Try again.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>同一個專案與區域中的 Agent Runtime 代理程式，共用與每個已設定 Agent Gateway 的單一繫結。當您在共用繫結設定完成之前，將多個代理程式繫結至同一個閘道時，其中一個部署或更新會設定該繫結，其餘則等待它。如果該部署或更新在繫結準備就緒之前失敗，Agent Runtime 會回復該繫結，而每個等待它的部署或更新都會以此錯誤失敗。設定該繫結的部署或更新會回報它自己的錯誤，該錯誤可能與 Agent Gateway 無關。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>等待至少 10 分鐘，讓 Agent Runtime 完成回復失敗的設定，然後重試部署或更新。在回復完成之前開始的重試，可能會以 <code>504</code>、<code>DEADLINE_EXCEEDED</code> 狀態失敗。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-provision-timeout">Agent Gateway 繫結逾時</a>。</li>
+<li>若要重試多個部署或更新，請先重試一個，並等待該作業成功，然後再並行重試其餘作業。如果第一個作業失敗，它會傳回根本錯誤，而不是 <code>409</code>、<code>ABORTED</code>（例如 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-provision-unavailable">Agent Gateway 繫結暫時無法使用</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#build-failed">容器映像建置失敗</a>），您可以在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting#error-catalog">錯誤目錄</a>中查詢該錯誤。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>查看容器記錄或 Agent Gateway 流量記錄，不會顯示此失敗的錯誤，因為失敗發生在 Agent Runtime 啟動您的代理程式容器之前。</li>
+<li>變更代理程式的程式碼、<code>requirements</code> 或 <code>resource_limits</code> 沒有幫助，因為此錯誤是由另一個部署或更新所造成，而不是您的代理程式。</li>
+</ul>
+<h3 id="agent-gateway_4">Agent Gateway 繫結暫時無法使用</h3>
+<p><strong>問題</strong>：</p>
+<p>部署或更新代理程式失敗，狀態為 <code>503</code>、<code>UNAVAILABLE</code>（<code>REASONING_ENGINE_AGENT_GATEWAY_PROVISION_UNAVAILABLE</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not be bound to Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID` because network provisioning encountered a transient upstream service error. Try again.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>當專案與區域中的第一個代理程式繫結至 Agent Gateway 時，Agent Runtime 會設定共用的 Google 代管網路資源，將代理程式連線至閘道。如果此設定所依賴的 Google Cloud 服務在多次自動重試後仍持續傳回暫時性錯誤，Agent Runtime 會回復該設定，而部署或更新會以此錯誤失敗。等待同一個設定的其他部署或更新，則會以 <code>409</code>、<code>ABORTED</code> 狀態失敗。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-concurrent-provision-aborted">Agent Gateway 繫結已中止</a>。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>等待至少 10 分鐘，讓 Agent Runtime 完成回復失敗的設定，然後重試部署或更新。在回復完成之前開始的重試，可能會以 <code>504</code>、<code>DEADLINE_EXCEEDED</code> 狀態失敗。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-provision-timeout">Agent Gateway 繫結逾時</a>。</li>
+<li>如果在多次重試後錯誤仍持續發生，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support">聯絡支援團隊</a>，並附上失敗作業的名稱，格式為 <code>projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID</code>。</li>
+</ul>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>變更代理程式的程式碼、<code>requirements</code> 或 <code>resource_limits</code> 沒有幫助，因為失敗發生在 Agent Runtime 部署您的代理程式之前。</li>
+<li>為您的專案請求提高配額沒有任何效果，因為這些網路資源是由 Google 管理。</li>
+</ul>
+<h2 id="agent-platform-service-agent">網路連接專案缺少 Agent Platform Service Agent</h2>
+<p><strong>問題</strong>：</p>
+<p>部署或更新設定了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface">Private Service Connect 介面</a>的代理程式失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_PSC_INTERFACE_SERVICE_AGENT_NOT_FOUND</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not configure Private Service Connect interface network attachment `projects/ATTACHMENT_PROJECT_ID/regions/LOCATION/networkAttachments/NETWORK_ATTACHMENT_NAME` because the Vertex AI service agent `service-ATTACHMENT_PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com` does not exist in project `ATTACHMENT_PROJECT_ID`.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>當 <code>spec.deployment_spec.psc_interface_config.network_attachment</code> 參照某個網路連接時，Agent Runtime 會使用擁有該網路連接之專案的 Agent Platform Service Agent，更新該網路連接的<a href="https://docs.cloud.google.com/vpc/docs/about-network-attachments#connection-policies">接受清單</a>，以接受來自 Agent Runtime 的連線。當網路連接位於不同的專案中（例如共用 VPC 主機專案）時，在您的服務專案中部署代理程式，並不會在網路連接的專案中建立 Agent Platform Service Agent。如果網路連接的專案從未啟用 Agent Platform API，或其服務代理程式尚未建立，Agent Runtime 就無法更新該網路連接。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p>在擁有網路連接的專案（<var translate="no">ATTACHMENT_PROJECT_ID</var>）中完成下列步驟：</p>
+<ol>
+<li>啟用 Agent Platform API：</li>
+</ol>
+<p><code>bash
+   gcloud services enable aiplatform.googleapis.com --project=ATTACHMENT_PROJECT_ID</code>
+2. 建立 Agent Platform Service Agent：</p>
+<p><code>bash
+   gcloud beta services identity create --service=aiplatform.googleapis.com --project=ATTACHMENT_PROJECT_ID</code>
+3. 將 Compute Network Admin 角色（<code>roles/compute.networkAdmin</code>）在 <var translate="no">ATTACHMENT_PROJECT_ID</var> 上授予 Agent Platform Service Agent（<code>service-ATTACHMENT_PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）。</p>
+<ol start="4">
+<li>
+<p>如果網路連接位於共用 VPC 主機專案中，請將主機專案上的 Compute Network User 角色（<code>roles/compute.networkUser</code>）授予您部署代理程式之服務專案的 Agent Platform Service Agent。</p>
+</li>
+<li>
+<p>使用相同的網路連接重試部署或更新您的代理程式。</p>
+</li>
+</ol>
+<p>或者，在您部署代理程式的服務專案中建立網路連接。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface#using-with-vpc-shared-vpc">搭配共用 VPC 使用 Private Service Connect 介面</a>。</p>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>在同一個專案中以不同名稱建立新的網路連接，卻未建立 Agent Platform Service Agent，仍會以相同方式失敗。</li>
+<li>查看容器記錄不會顯示此失敗的錯誤，因為失敗發生在 Agent Runtime 啟動您的代理程式容器之前。</li>
+</ul>
+<h2 id="_19">支援資源</h2>
+<p>如果您的問題仍未解決，請參閱我們的<a href="../resources/agent-support.html">支援指南</a>以取得協助。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment" target="_blank" rel="noopener">Agent Deployment</a>｜最後更新：2026-11-25</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">容器建置與啟動錯誤</a></li><li class="l3"><a href="#_2">容器映像建置失敗</a></li><li class="l3"><a href="#_3">容器映像建置逾時</a></li><li class="l3"><a href="#_4">容器無法啟動</a></li><li class="l3"><a href="#_5">容器未及時啟動</a></li><li class="l2"><a href="#_6">預建範本錯誤</a></li><li class="l3"><a href="#_7">內部伺服器錯誤</a></li><li class="l2"><a href="#_8">序列化錯誤</a></li><li class="l3"><a href="#pydantic">Pydantic 版本</a></li><li class="l3"><a href="#cloudpickle">Cloudpickle 版本</a></li><li class="l3"><a href="#_9">內部伺服器錯誤</a></li><li class="l2"><a href="#cloud-storage">Cloud Storage 值區錯誤</a></li><li class="l3"><a href="#_10">權限錯誤</a></li><li class="l3"><a href="#cloud-storage_1">Cloud Storage 值區子目錄尚未建立</a></li><li class="l2"><a href="#vpc-sc">VPC-SC 違規錯誤</a></li><li class="l3"><a href="#_11">權限錯誤</a></li><li class="l2"><a href="#_12">自訂服務帳戶錯誤</a></li><li class="l3"><a href="#_13">擔任服務帳戶</a></li><li class="l3"><a href="#_14">中繼資料伺服器無法使用</a></li><li class="l2"><a href="#_15">環境佈建失敗</a></li><li class="l2"><a href="#_16">資源耗盡錯誤</a></li><li class="l3"><a href="#api">超過 API 速率限制或配額</a></li><li class="l3"><a href="#_17">區域暫時容量已滿</a></li><li class="l3"><a href="#_18">執行個體數量上限超過區域限制</a></li><li class="l3"><a href="#agent-gateway">Agent Gateway 查詢遭到節流</a></li><li class="l2"><a href="#secret-manager">Secret Manager 存取錯誤</a></li><li class="l3"><a href="#secret_env-agent_identity">使用 secret_env 與 AGENT_IDENTITY 時容器啟動失敗</a></li><li class="l2"><a href="#agent-gateway_1">Agent Gateway 繫結錯誤</a></li><li class="l3"><a href="#agent-gateway_2">Agent Gateway 繫結逾時</a></li><li class="l3"><a href="#agent-gateway_3">Agent Gateway 繫結已中止</a></li><li class="l3"><a href="#agent-gateway_4">Agent Gateway 繫結暫時無法使用</a></li><li class="l2"><a href="#agent-platform-service-agent">網路連接專案缺少 Agent Platform Service Agent</a></li><li class="l2"><a href="#_19">支援資源</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

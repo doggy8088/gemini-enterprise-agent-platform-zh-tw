@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAM 政策 UAP 疑難排解 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="troubleshooting/troubleshoot-iam-policies-uap">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#troubleshooting">Troubleshooting</a><span class="sep">›</span>IAM 政策 UAP 疑難排解</div>
+<article><h1>IAM 政策 UAP 疑難排解</h1>
+<p>本文件協助你診斷並解決在為
+Agent Gateway 輸出流量設定及強制執行 IAM 統一存取政策（UAP）時常見的問題。</p>
+<h2 id="_1">政策強制執行與存取失敗</h2>
+<p>本節說明強制執行方面的問題。</p>
+<h3 id="_2">政策未被強制執行</h3>
+<p><strong>症狀</strong>：即使已設定 IAM 拒絕規則或限制性的允許規則來封鎖存取，agent 仍可存取目的地工具、MCP 伺服器或端點。</p>
+<p><strong>原因</strong>：Agent Gateway 授權擴充功能正在以<strong>試運行模式（dry-run mode）</strong>執行，或政策綁定的範圍與目標資源不符。在試運行模式下，系統會評估存取決策並記錄下來以供稽核，但請求絕不會被封鎖。</p>
+<p><strong>解決方法</strong>：</p>
+<ol>
+<li><strong>將試運行模式切換為強制執行模式</strong>：在 Google Cloud console 中，編輯你的閘道，並在 <strong>Access Authorization</strong> 下選取 <strong>Enforce policies</strong>（建立閘道時會寫入 <code>iamEnforcementMode: "ENFORCED"</code>，更新現有閘道時則會移除 <code>iamEnforcementMode</code>）。或者，檢查你的授權擴充功能設定檔（<code>iap-request-authz-extension.yaml</code>）：如果 <code>iamEnforcementMode</code> 設為 <code>"DRY_RUN"</code>，請移除 <code>iamEnforcementMode</code>，並使用 gcloud CLI 重新匯入擴充功能：</li>
+</ol>
+<p><code>sh
+   gcloud service-extensions authz-extensions import EXTENSION_NAME \
+       --source=EXTENSION_FILE.yaml \
+       --location=LOCATION</code></p>
+<p>請替換下列值：
+   - <code>EXTENSION_NAME</code>：你的授權擴充功能名稱
+   - <code>EXTENSION_FILE</code>：你的 YAML 擴充功能設定檔名
+   - <code>LOCATION</code>：部署閘道的 Google Cloud 區域
+2. <strong>驗證閘道授權政策委派</strong>：確認你的
+   閘道授權政策（<code>policyProfile: REQUEST_AUTHZ</code>）已綁定至
+   正確的 Agent Gateway 執行個體（<code>target.resources</code>）。</p>
+<ol start="3">
+<li>
+<p><strong>檢查政策綁定範圍</strong>：確認 IAM
+   UAP 已綁定至流量到達的目標資源範圍。</p>
+</li>
+<li>
+<p><strong>檢查規則優先順序</strong>：在組合政策中，同一範圍內拒絕規則會明確覆寫允許規則。不過，請檢查是否有在登錄檔或專案層級綁定、帶有較寬鬆允許規則的
+   UAP，在沒有條件限制的情況下授予了存取權。</p>
+</li>
+</ol>
+<h3 id="agent">強制執行的政策封鎖 agent 存取</h3>
+<p><strong>症狀</strong>：啟用 Agent Gateway 政策強制執行後，agent 的輸出請求失敗，並出現 HTTP <code>403 Forbidden</code> 或
+<code>PERMISSION_DENIED</code> 錯誤。</p>
+<p><strong>原因</strong>：</p>
+<ul>
+<li>
+<p>UAP 中未指定該 agent 的身分。</p>
+</li>
+<li>
+<p>該 agent 的身分未在目的地資源上獲得 <code>iap.resources.egressViaIAP</code>
+  權限。</p>
+</li>
+<li>
+<p>確切的目的地主機名稱未在
+  Agent Registry 中註冊</p>
+</li>
+<li>
+<p>請求屬性不符合 UAP 中的 Common Expression Language（CEL）
+  條件。</p>
+</li>
+</ul>
+<p><strong>解決方法</strong>：</p>
+<ol>
+<li><strong>切換至試運行模式以進行不中斷服務的偵錯</strong>：診斷失敗原因期間，暫時將授權擴充功能切換為<strong>試運行
+   模式</strong>（<code>iamEnforcementMode: "DRY_RUN"</code>），讓你在檢查稽核記錄時，不會封鎖使用中的 agent 流量。</li>
+<li><strong>查詢 Cloud Audit Logs</strong>：查詢 Cloud Audit Logs，檢查
+   確切的授權檢查與 CEL 屬性評估結果：</li>
+</ol>
+<p>### gcloud</p>
+<p>執行下列 <code>gcloud logging read</code> 指令：</p>
+<p><code>sh
+   gcloud logging read \
+       'protoPayload.serviceName="iap.googleapis.com" AND protoPayload.authorizationInfo.permission="iap.resources.egressViaIAP" AND protoPayload.status.code!=0' \
+       --project=PROJECT_ID \
+       --limit=20</code></p>
+<p>將 <code>PROJECT_ID</code> 替換為你的專案 ID。</p>
+<p>### Console</p>
+<ol>
+<li>在 Google Cloud console 中，前往 <strong>Logs Explorer</strong> 頁面。</li>
+<li>選取你的專案。</li>
+<li>
+<p>在查詢編輯器中，輸入下列查詢：</p>
+<p>```text
+      protoPayload.serviceName="iap.googleapis.com"
+      protoPayload.authorizationInfo.permission="iap.resources.egressViaIAP"
+      protoPayload.status.code!=0</p>
+<p><code>``
+   4. 按一下 **Run query**。
+   5. 展開記錄項目，檢查</code>protoPayload.authorizationInfo<code>，查看哪個目標資源 URI 與權限未通過評估。
+3. **驗證主機名稱完全相符**：Agent Gateway 會**完全精確地**比對
+   目的地主機名稱。Google API 或第三方服務可能會依 SDK
+   版本、區域用戶端設定或 mTLS 使用情形，解析出多種主機名稱變化——例如</code>us-central1-aiplatform.googleapis.com<code>與</code>us-central1-aiplatform.mtls.googleapis.com<code>與</code>aiplatform.googleapis.com`。</p>
+</li>
+</ol>
+<ul>
+<li>如果你仰賴已註冊的目標，請確保每一個確切的主機名稱變化都已在 Agent Registry 中註冊。</li>
+<li>
+<p>如果 agent 存取未註冊的端點，請確認<a href="../govern/policies/iam-overview-uap.html">未註冊端點政策</a>有為該主機與路徑授予 <code>iap.resources.egressViaIAP</code>。
+4. <strong>驗證政策綁定涵蓋的範圍</strong>：檢查三種支援範圍中是否有任一範圍存在政策
+   綁定：</p>
+</li>
+<li>
+<p><strong>整個登錄檔</strong>：授予登錄檔中所有 agent、MCP 伺服器與端點的存取權。</p>
+</li>
+<li><strong>個別資源</strong>：授予特定已註冊 MCP 伺服器、端點或 agent 的存取權。</li>
+<li><strong>未註冊端點</strong>：授予 Agent Registry 之外目的地的存取權。</li>
+<li>
+<p><em>注意</em>：描述目標資源的政策綁定時，如果傳回的輸出含有 <code>"etag"</code> 欄位但沒有任何綁定，表示該目標不存在 IAM 政策。
+5. <strong>驗證 CEL 條件屬性值</strong>：將 Cloud Audit Logs 中記錄的請求屬性
+   值，與你的
+   UAP 條件運算式中的字面值進行比對：</p>
+</li>
+<li>
+<p><strong>區分大小寫的字串比對</strong>：CEL 條件中的字串比較會區分大小寫。請確認複製或輸入的值——例如 MCP 工具名稱（<code>destination.agent_registry.mcp_server.tool.name</code>）、MCP 伺服器或 agent 資源名稱（<code>destination.agent_registry.mcp_server.name</code>、<code>destination.agent_registry.agent.name</code>），或 HTTP 方法（<code>destination.unregistered.method</code>）——與請求中的大小寫及拼寫完全一致。</p>
+</li>
+<li><strong>未註冊目的地的 host 與 path 變化</strong>：如果輸出目的地包含通訊埠（例如 <code>destination.unregistered.host</code> 為 <code>example.com:443</code>）、子網域或可變的 URL 路徑（<code>destination.unregistered.path</code>），除非完整字串相符，否則完全相等檢查（<code>==</code>）會失敗。對於 <code>destination.unregistered.host</code> 與 <code>destination.unregistered.path</code>，你可以使用 <code>.startsWith()</code>、<code>.endsWith()</code> 或 <code>.contains()</code>，而不必使用完全相等（<code>==</code>）：<ul>
+<li>使用 <code>.startsWith()</code> 依前綴篩選 URL 路徑（例如 <code>destination.unregistered.path.startsWith('/v2/process')</code>）。</li>
+<li>使用 <code>.endsWith()</code> 授予或拒絕所有共用指定後綴的子網域存取權（例如 <code>destination.unregistered.host.endsWith('.example.com')</code>）。</li>
+</ul>
+</li>
+</ul>
+<h2 id="uigcloud-rest-api">常見的 UI、gcloud 與 REST API 錯誤訊息</h2>
+<p>本節說明錯誤訊息及其解決方法。</p>
+<h3 id="_3">找不到政策</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"The requested policy doesn't exist. Verify that the policy
+  exists for the selected resource."</em></li>
+<li><strong>API / gcloud</strong>：<code>POLICY_NOT_FOUND</code> / <code>HTTP 404 Not Found</code></li>
+</ul>
+<p><strong>原因</strong>：你的更新請求或政策
+綁定中指定的 UAP ID 不存在於該專案或位置，或已被刪除。</p>
+<p><strong>解決方法</strong>：使用
+<code>gcloud iam access-policies list --project=&lt;var&gt;PROJECT_ID&lt;/var&gt; --location=global</code>
+列出專案中所有可用的 UAP，
+在綁定或更新前確認確切的政策 ID 與位置。</p>
+<h3 id="_4">目標綁定數量超過上限</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"The selected target has reached its limit for access
+  policy bindings. Delete an existing binding before adding a new one."</em></li>
+<li><strong>API / gcloud</strong>：<code>TOO_MANY_ACCESS_POLICY_BINDINGS_PER_TARGET</code></li>
+</ul>
+<p><strong>原因</strong>：你嘗試附加到目標資源
+（例如 MCP 伺服器或登錄檔）的政策綁定數量，超過了每個
+目標允許的上限。</p>
+<p><strong>解決方法</strong>：不要為每條個別規則分別建立 UAP 與
+綁定，而是將多條允許或拒絕規則整合到單一 UAP 中。使用 <code>gcloud iam
+policy-bindings delete</code> 移除未使用的綁定。</p>
+<h3 id="_5">政策綁定數量超過上限</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"The selected policy has reached its limit for bindings.
+  Delete an existing binding before adding a new one."</em></li>
+<li><strong>API / gcloud</strong>：<code>TOO_MANY_ACCESS_POLICY_BINDINGS_TO_POLICY</code></li>
+</ul>
+<p><strong>原因</strong>：單一 UAP 附加到的不同
+目標資源數量過多，遍及你的整個專案。</p>
+<p><strong>解決方法</strong>：將政策綁定在較廣的範圍——例如整個登錄檔範圍
+（<code>AgentRegistry</code>）或專案範圍——並使用 CEL 屬性條件（例如
+<code>destination.agent_registry.mcp_server.name</code>）在政策規則中治理個別
+工具的存取。</p>
+<h3 id="_6">條件數量超過上限</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"This policy has reached the maximum number of attribute
+  conditions. Remove some conditions to save your changes."</em></li>
+<li><strong>API / gcloud</strong>：<code>TOO_MANY_CONDITIONS</code> / Condition limit exceeded for rule in policy.</li>
+</ul>
+<p><strong>原因</strong>：單一允許或拒絕規則包含的細粒度存取控制
+（FGAC）屬性條件或複雜子運算式數量，超過單一規則的支援上限。</p>
+<p><strong>解決方法</strong>：使用 CEL 邏輯運算子（<code>&amp;&amp;</code>、
+<code>||</code>）或集合包含查找（<code>in</code>）整合屬性檢查，或將運算式拆分到同一個 UAP 內的多條
+規則中。</p>
+<h3 id="_7">規則詳細資料已過時</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"Rule details are outdated. This rule was modified by
+  another user after this page was loaded. Refresh the page to fetch the
+  current details before editing or deleting."</em></li>
+<li><strong>API / gcloud</strong>：<code>HTTP 412 Precondition Failed</code> / <code>ABORTED</code>，原因是 <code>etag</code> 不符。</li>
+</ul>
+<p><strong>原因</strong>：另一位管理員或自動化程序在你擷取
+UAP 後修改了它，導致你請求的
+<code>etag</code> 與
+伺服器目前的狀態不同。</p>
+<p><strong>解決方法</strong>：重新整理 Console 頁面，擷取目前的政策詳細資料
+與 <code>etag</code> 後再儲存編輯內容。使用 REST API 時，先執行 <code>GET</code>
+請求擷取目前的 <code>"etag"</code> 值，並將其包含在你的
+<code>PATCH</code> 請求酬載中。</p>
+<h3 id="_8">無法刪除政策中的最後一條規則</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"Cannot delete this rule. The 'Default policy' must contain
+  at least one rule. To remove this rule, delete the policy instead."</em> 或 <em>"This is the last rule in \&lt;policy name&gt;. Deleting it will also delete
+  the policy and permanently remove all associated bindings, which can affect
+  agent access to resources."</em></li>
+</ul>
+<p><strong>原因</strong>：IAM UAP 無法以零條規則
+儲存。</p>
+<p><strong>解決方法</strong>：如果你想移除政策中唯一的規則，請刪除
+整個政策。請記住，在刪除政策本身之前，你必須先刪除所有參照
+該政策的政策綁定。</p>
+<h3 id="cel-advanced">自訂 CEL 運算式保留在 Advanced 分頁中</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>Console UI</strong>：<em>"The custom CEL expression could not be converted into
+  standard UI selections. Your expression is preserved in the Advanced tab."</em></li>
+</ul>
+<p><strong>原因</strong>：你在 <strong>Condition
+editor</strong>（Advanced 分頁）中輸入了複雜的 CEL 條件或函式，無法對應到標準條件建構工具的簡化下拉式選取器。</p>
+<p><strong>解決方法</strong>：這則訊息僅供參考。你的自訂 CEL
+條件有效且已保留。請直接在
+<strong>Condition editor</strong> 分頁中繼續進行任何編輯。</p>
+<h3 id="_9">函式無法在目標屬性上呼叫</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>API / gcloud</strong>：<code>Function '&lt;var&gt;FUNCTION_NAME&lt;/var&gt;' cannot be called on the target '&lt;var&gt;ATTRIBUTE_NAME&lt;/var&gt;' in namespace 'iap.googleapis.com'.</code>（錯誤代碼 <code>3</code> / <code>INVALID_ARGUMENT</code>）</li>
+</ul>
+<p><strong>原因</strong>：政策規則條件在不支援該函式的屬性上使用了 CEL 函式（例如 <code>.startsWith()</code>、
+<code>.endsWith()</code> 或 <code>.contains()</code>），或嘗試在布林屬性或
+不支援的欄位上呼叫字串函式。在 UAP 中，字串比對函式
+僅支援 <code>destination.unregistered.host</code> 與
+<code>destination.unregistered.path</code>。</p>
+<p><strong>解決方法</strong>：更新你的 CEL 條件運算式，只使用目標屬性支援的
+運算：</p>
+<ul>
+<li><strong>未註冊的 host 與 path 屬性</strong>（<code>destination.unregistered.host</code>、<code>destination.unregistered.path</code>）：使用 <code>==</code>、<code>!=</code>、<code>in</code>、<code>.startsWith()</code>、<code>.endsWith()</code> 或 <code>.contains()</code>。</li>
+<li><strong>其他字串屬性</strong>（<code>destination.unregistered.method</code> 與 <code>destination.agent_registry.*</code> 字串屬性）：使用 <code>==</code>、<code>!=</code> 或 <code>in</code>。</li>
+<li><strong>布林屬性</strong>（例如 <code>destination.is_registered</code>、工具註解）：使用邏輯比較（<code>==</code>、<code>!=</code>）。</li>
+</ul>
+<p>如需完整的屬性與支援運算清單，請參閱
+<a href="../govern/policies/cel-attributes-uap.html">UAP 的 CEL 屬性</a>。</p>
+<h3 id="_10">政策中指名的使用者不屬於獲准的客戶</h3>
+<p><strong>錯誤訊息</strong>：</p>
+<ul>
+<li><strong>API / gcloud</strong>：<code>One or more users named in the policy do not belong to a permitted customer.</code>（錯誤代碼 <code>3</code> / <code>INVALID_ARGUMENT</code>）</li>
+</ul>
+<p><strong>原因</strong>：IAM UAP 預設對加入 <code>ALLOW</code> 規則的主體強制執行內建、
+不可設定的網域限制共用（DRS）。<code>ALLOW</code> 規則的 <code>principals</code>
+陣列中指定的一個或多個主體身分（例如 agent 身分、工作負載身分、使用者
+身分或服務帳戶），不屬於與建立或更新政策的專案相同的 Google Cloud
+組織。這項內建檢查不依賴組織政策限制（例如
+<code>constraints/iam.allowedPolicyMemberDomains</code> 或
+<code>constraints/iam.managed.allowedPolicyMembers</code>），且無法停用。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>錯誤為何提到「users」：</strong>雖然錯誤
+訊息寫的是「users」，但在 Agent Gateway 輸出流量
+與 UAP 的脈絡下，這則訊息適用於政策規則中的所有主體身分，
+包括 AI agent、工作負載身分、使用者
+身分與服務帳戶。這則訊息源自共用的、
+基礎 IAM 錯誤目錄。</p>
+</blockquote>
+<p><strong>解決方法</strong>：檢查政策
+設定檔（例如以 <code>gcloud iam access-policies create</code> 或 <code>update</code> 的
+<code>--details-rules</code> 旗標指定的 JSON 或 YAML 檔案）中 <code>ALLOW</code> 規則的 <code>principals</code> 陣列。
+移除所有外部主體，並確保所有指定的主體
+身分都屬於與你的專案相同的 Google Cloud 組織。</p>
+<h2 id="_11">後續步驟</h2>
+<ul>
+<li><a href="../govern/policies/cel-attributes-uap.html">UAP 的 CEL 屬性</a></li>
+<li><a href="../govern/policies/configure-iam-policies-uap.html">建立 IAM UAP</a></li>
+<li><a href="../govern/policies/manage-iam-policies-uap.html">管理 IAM UAP</a></li>
+<li><a href="../govern/policies/dry-run-report.html">跨控制措施稽核試運行政策違規</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap" target="_blank" rel="noopener">Troubleshoot IAM Policies UAP</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">政策強制執行與存取失敗</a></li><li class="l3"><a href="#_2">政策未被強制執行</a></li><li class="l3"><a href="#agent">強制執行的政策封鎖 agent 存取</a></li><li class="l2"><a href="#uigcloud-rest-api">常見的 UI、gcloud 與 REST API 錯誤訊息</a></li><li class="l3"><a href="#_3">找不到政策</a></li><li class="l3"><a href="#_4">目標綁定數量超過上限</a></li><li class="l3"><a href="#_5">政策綁定數量超過上限</a></li><li class="l3"><a href="#_6">條件數量超過上限</a></li><li class="l3"><a href="#_7">規則詳細資料已過時</a></li><li class="l3"><a href="#_8">無法刪除政策中的最後一條規則</a></li><li class="l3"><a href="#cel-advanced">自訂 CEL 運算式保留在 Advanced 分頁中</a></li><li class="l3"><a href="#_9">函式無法在目標屬性上呼叫</a></li><li class="l3"><a href="#_10">政策中指名的使用者不屬於獲准的客戶</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

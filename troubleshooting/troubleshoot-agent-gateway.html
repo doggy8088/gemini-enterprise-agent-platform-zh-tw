@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Gateway 疑難排解 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="troubleshooting/troubleshoot-agent-gateway">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#troubleshooting">Troubleshooting</a><span class="sep">›</span>Agent Gateway 疑難排解</div>
+<article><h1>Agent Gateway 疑難排解</h1>
+<p>本指南協助您除錯並排解 Gemini Enterprise Agent Platform 的連線問題，特別是當您使用 Agent Gateway、代理程式身分、Identity and Access Management (IAM) 政策，以及透過 Service Extensions 進行委派授權時。</p>
+<p>如果部署或更新代理程式在啟動前就失敗，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment">排解部署代理程式的問題</a>。如果繫結閘道失敗，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment#agent-gateway-binding-errors">Agent Gateway 繫結錯誤</a>。</p>
+<h2 id="agent-platform-troubleshooting-skill">使用 Agent Platform Troubleshooting skill 進行疑難排解</h2>
+<p>如需透過 AI 程式設計助理，以互動方式診斷連線、授權與啟動問題，您可以從 Google Cloud Agent Skills 存放區安裝 <a href="https://github.com/google/skills/tree/main/skills/cloud/agent-platform-troubleshooting"><code>agent-platform-troubleshooting</code></a> skill。</p>
+<p>這個 skill 為 AI 代理程式提供特定領域的診斷手冊、記錄篩選條件與解決步驟，涵蓋整個 Agent Platform 堆疊，包括：</p>
+<ul>
+<li><strong>Agent Gateway 輸出流量拒絕</strong>：診斷被閘道攔截的 <code>403 Forbidden</code> 錯誤，並驗證 IAP 授權決策。</li>
+<li><strong>Agent Runtime 啟動失敗</strong>：找出缺少的角色（例如 <code>roles/browser</code> 或 <code>resourcemanager.projects.get</code>）與啟動例外狀況。</li>
+<li><strong>Agent Registry 目的地問題</strong>：驗證服務項目、端點介面，以及整合式 Google API 設定。</li>
+<li><strong>IAM 存取政策</strong>：驗證 Unified Access Policy (UAP) 繫結、條件運算式，以及 Principal Access Boundary (PAB) 的範圍界定。</li>
+<li><strong>容器信任</strong>：診斷自訂容器 (BYOC) 或私人 Certificate Authority (CA) 的 TLS 憑證與交握錯誤。</li>
+</ul>
+<p>如需在您的代理程式環境中安裝此 skill，請執行下列指令：</p>
+<pre><code>npx skills add https://github.com/google/skills --skill agent-platform-troubleshooting
+</code></pre>
+<h2 id="_1">輸出請求流程</h2>
+<p>Agent Platform 對所有傳出流量採用<em>預設拒絕</em>政策。代理程式如要連線至外部資源，您必須在每個網路與身分層級明確允許存取。啟用 Agent Gateway 後，閘道會攔截來自代理程式的所有請求，並套用已設定的政策。</p>
+<p>請求如要成功，必須滿足下列所有條件：</p>
+<ul>
+<li><strong>IAM 存取政策</strong>：指派給代理程式的<em>代理程式身分</em>，必須直接或透過主體集，取得目的地資源上的 <code>iap.resources.egressViaIAP</code> 權限。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap">建立 IAM 代理程式政策</a>。瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap">排解 IAP 政策問題</a>。</li>
+<li><strong>Agent Registry</strong>：建議將目的地註冊至 Agent Registry，以強制執行精細的逐資源存取政策與工具層級控管。如果代理程式嘗試連線的目的地尚未註冊，您必須透過為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap">未註冊的端點</a>設定政策，將 <code>iap.resources.egressViaIAP</code> 權限授予代理程式身分。</li>
+<li><strong>Agent Gateway</strong>：閘道必須與明確以其為目標的授權政策建立關聯。閘道預設使用 IAP 與 Model Armor 來保護請求。</li>
+<li><strong>透過 Service Extensions 進行委派授權</strong>：您可以使用 Service Extensions，將授權決策委派給自訂授權引擎。視已設定的授權政策而定，其中一個或多個授權引擎會允許或拒絕該請求。</li>
+</ul>
+<h2 id="_2">常見問題</h2>
+<p>排解 Agent Gateway 問題時，請檢視下列常見問題及其解決方法。</p>
+<h3 id="agent-runtime">Agent Runtime 啟動期間發生錯誤</h3>
+<p>如果您的 Agent Runtime 執行個體無法啟動或部署，可能表示 IAP 正在阻擋內部流量，或您的代理程式缺少初始化所需的基本角色。</p>
+<ol>
+<li><strong>確認 IAP 未阻擋對內部服務的呼叫</strong></li>
+</ol>
+<p><strong>症狀</strong>：啟動期間出現 <code>403 Forbidden</code> 錯誤。</p>
+<p><strong>原因</strong>：Agent Gateway 對所有流量採用<em>預設拒絕</em>政策。因此，當 IAP 處於強制執行模式時，即使是對內部服務（例如 <code>aiplatform</code> 或 <code>logging</code>）的呼叫也會被阻擋，除非這些服務已註冊，且代理程式具備所需的 IAM 權限。</p>
+<p><strong>修正方法</strong>：暫時將 IAP 切換為試運行模式，在不阻擋啟動的情況下查看哪些連線失敗，或查詢 Cloud Logging 以找出確切被阻擋的主機名稱。找出目標服務主機名稱後，請將其註冊至 Agent Registry，並將 <code>iap.resources.egressViaIAP</code> 權限授予代理程式。</p>
+<p>如需使用 Cloud Logging 找出特定被阻擋的主機名稱，請在 Logs Explorer 中執行下列查詢：</p>
+<p><code>resource.type="networkservices.googleapis.com/Gateway"
+   resource.labels.gateway_type="SECURE_WEB_GATEWAY"
+   httpRequest.status=403</code></p>
+<p>請檢查結果中的 <code>httpRequest.requestUrl</code> 或 <code>jsonPayload.authzPolicyInfo</code> 欄位，找出目的地主機名稱。</p>
+<p>啟動期間可能需要註冊的常見內部服務包括：
+   - Agent Platform（Reasoning Engine 與 Agent Platform Sessions）：<code>https://REGION-aiplatform.mtls.googleapis.com</code>
+   - Resource Manager：<code>https://cloudresourcemanager.mtls.googleapis.com</code> 與 <code>https://cloudresourcemanager.mtls.googleapis.com/</code>
+   - Google Cloud Observability（如已啟用）：<code>https://telemetry.mtls.googleapis.com/</code>
+   - Cloud Logging（如已啟用）：<code>https://logging.googleapis.com/</code>
+   - Cloud Monitoring：<code>https://monitoring.googleapis.com/</code> 與 <code>https://monitoring.mtls.googleapis.com/</code>
+   - Cloud Trace：<code>https://cloudtrace.googleapis.com/</code> 與 <code>https://cloudtrace.mtls.googleapis.com/</code>
+   - Secret Manager：<code>https://secretmanager.googleapis.com/</code> 與 <code>https://secretmanager.mtls.googleapis.com/</code>
+2. <strong>確認代理程式身分具備所需的基本角色</strong></p>
+<p><strong>症狀</strong>：在 <code>aiplatform.googleapis.com/reasoning_engine_stderr</code> 記錄中，您會看到例如 <code>google.api_core.exceptions.Unknown: None</code> 或 <code>Failed to convert project number to project ID</code> 等錯誤。此錯誤出現在 Reasoning Engine 啟動期間。</p>
+<p><strong>原因</strong>：代理程式身分缺少初始化期間解析專案名稱所需的 <code>resourcemanager.projects.get</code> 權限。</p>
+<p><strong>修正方法</strong>：請確認代理程式身分（或其主體集）具備讀取其自身執行階段設定所需的權限。需要下列角色：
+   - <code>roles/aiplatform.agentDefaultAccess</code>：預設代理程式角色。
+   - <code>roles/aiplatform.user</code>：執行代理程式所需。
+   - <code>roles/agentregistry.viewer</code>：檢視已註冊資源所需。
+   - <code>roles/logging.logWriter</code> 與 <code>roles/monitoring.metricWriter</code>：可觀測性所需。
+   - <code>roles/browser</code>：在 SDK 初始化期間執行 <code>resourcemanager.projects.get</code> 所需。</p>
+<p>如需驗證指派給代理程式身分的角色，請執行下列指令：</p>
+<p><code>gcloud projects get-iam-policy PROJECT_ID \
+     --flatten="bindings[].members" \
+     --filter="bindings.members:AGENT_IDENTITY_PRINCIPAL"</code></p>
+<p>請替換下列項目：
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+   - <code>AGENT_IDENTITY_PRINCIPAL</code>：代理程式身分主體。格式為：<code>principal://TRUST_DOMAIN/resources/SERVICE/RESOURCE_PATH</code></p>
+<p>如需瞭解如何授予角色，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity">將 Agent Identity 與 Agent Runtime 搭配使用</a>。</p>
+<h3 id="403-forbidden"><code>403 Forbidden</code> 錯誤</h3>
+<p>如果您遇到 <code>403 Forbidden</code> 錯誤，請確認它與 Agent Gateway 輸出流量有關。以下是輸出錯誤訊息範例：</p>
+<pre><code class="language-json">{&quot;code&quot;: 403, &quot;message&quot;: &quot;403 Forbidden. {'message': 'Egress request is not authorized.', 'status': 'Forbidden'}&quot;}
+</code></pre>
+<p>查詢 Logging 中的代理程式記錄，找出特定失敗的呼叫：</p>
+<pre><code>resource.type=&quot;aiplatform.googleapis.com/ReasoningEngine&quot;
+resource.labels.location=&quot;LOCATION&quot;
+resource.labels.reasoning_engine_id=&quot;AGENT_ID&quot;
+textPayload:&quot;403&quot;
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>LOCATION</code>：代理程式部署所在的區域，例如 <code>us-central1</code>。</li>
+<li><code>AGENT_ID</code>：代理程式 (Reasoning Engine) 的 ID。</li>
+</ul>
+<p>在記錄項目的 <code>textPayload</code> 中尋找 <code>Egress request is not authorized</code> 訊息。如果 403 錯誤包含不同的文字，目的地服務可能是直接拒絕該呼叫，而非 Agent Gateway。</p>
+<p>您也可以使用內建的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard">可觀測性儀表板</a>，查看包括 <code>403</code> 拒絕在內的輸出流量記錄。</p>
+<h3 id="ca">自簽或私人 CA 目的地無法連線</h3>
+<ul>
+<li><strong>症狀：</strong> 代理程式無法連線至出示自簽憑證或私人 CA 核發憑證的目的地。</li>
+<li><strong>原因：</strong> Agent Gateway 預設只信任由公開信任的 CA 核發的憑證。連線至使用私人 CA 或自簽憑證的目的地，需要額外的設定。</li>
+<li><strong>緩解措施：</strong> 如需連線至使用私人 CA 或自簽憑證的目的地，您必須使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-vpc-connectivity#tls-certificate-requirements">代理程式連線範本</a>中的 <code>tlsConfig</code> 設定，設定自訂 TLS 信任錨點。如果您的代理程式也會連線至 Google Cloud API（<code>*.googleapis.com</code>）或其他公開 HTTPS 端點，請確認 <code>tlsConfig</code> 中的 <code>additionalRoots</code> 已設為 <code>PUBLICLY_TRUSTED_ROOTS</code>。如果您更新 <code>tlsConfig</code> 設定，必須繫結新的連線範本（或解除繫結後重新繫結該範本），因為 Agent Gateway 不會自動套用已附加範本上就地變更的 <code>tlsConfig</code>。</li>
+</ul>
+<h3 id="byoc-agent-gateway">以自訂容器 (BYOC) 部署的代理程式無法連線至 Agent Gateway</h3>
+<ul>
+<li><strong>症狀：</strong> <a href="../build/runtime/setup.html#byoc">BYOC</a> 代理程式透過 Agent Gateway 路由時無法建立連線。記錄中可能顯示 TLS 交握或憑證驗證錯誤。</li>
+<li><strong>原因：</strong> 代理程式的自訂容器不信任 Agent Gateway 的憑證授權單位。</li>
+<li><strong>修正方法：</strong> 請確認您已將 Agent Gateway 的根憑證加入容器的 CA 存放區。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy#configure-byoc">為 Agent Gateway 設定自訂容器 (BYOC) 代理程式</a>。</li>
+</ul>
+<h3 id="_3">政策繫結失敗或模擬治理拒絕</h3>
+<ul>
+<li><strong>症狀：</strong> 政策繫結設定失敗、繫結政策時系統以互動方式提示您輸入 <code>etag</code>，或請求因錯誤的治理拒絕錯誤而失敗（例如「unregistered destination correctly rejected」）。</li>
+<li><strong>原因：</strong> 您的專案中已停用 Identity-Aware Proxy API（<code>iap.googleapis.com</code>）。</li>
+<li><strong>修正方法：</strong> 啟用 IAP API。</li>
+</ul>
+<h3 id="workforce-identity-federation-agent-gateway">使用 Workforce Identity Federation 管理 Agent Gateway 時發生失敗</h3>
+<p>如果您在 Google Cloud 控制台中管理 Agent Gateway，或在使用 Workforce Identity Federation (WIF) 驗證的情況下使用 gcloud CLI，可能會遇到此問題。</p>
+<p>控制台會顯示一般的載入或建立錯誤，例如：</p>
+<ul>
+<li>"There was an error while loading..."</li>
+<li>"The server was not able to fulfill your request"</li>
+<li>"Failed to create agent gateway"</li>
+<li>"Failed to load"</li>
+</ul>
+<p>此外，<code>gcloud</code> 指令（例如 <code>gcloud network-services agent-gateways import</code>）可能傳回內部錯誤，例如 <code>error 13: an internal error has occurred</code>。</p>
+<p>如需解決此問題，請使用透過 Cloud Identity 或 Google Workspace 管理、且具備所需權限（例如 <code>roles/networkservices.admin</code>）的標準 Google 帳戶進行驗證。</p>
+<p>聯合身分在 Preview 期間對 Agent Platform Governance 與 Gateway 服務的支援有限。為聯合主體授予更廣泛的 IAM 角色無法解決此問題。</p>
+<h2 id="_4">除錯工作流程</h2>
+<p>如果<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#request-flow">輸出請求流程章節</a>所述的任何條件缺失，您的請求可能會被阻擋。</p>
+<h3 id="iap">檢視 IAP 決策</h3>
+<p>如需將記錄搜尋範圍縮小至 IAP 輸出決策，請在 Logging 中執行下列查詢：</p>
+<pre><code>protoPayload.serviceName=&quot;iap.googleapis.com&quot;
+protoPayload.authorizationInfo.permission=&quot;iap.resources.egressViaIAP&quot;
+protoPayload.metadata.mcp_attributes.base_protocol_method=&quot;true&quot;
+</code></pre>
+<p>如果完全看不到相符的 IAP 記錄項目，閘道可能在 IAP 評估之前就已拒絕該請求。請繼續進行下一步。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> You can monitor authorization failures by using the built-in <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard">observability
+dashboard</a>.</p>
+</blockquote>
+<p>如果確實看到相符的記錄項目，請檢視下列欄位：</p>
+<ul>
+<li><code>protoPayload.authorizationInfo[].granted</code>：表示請求被允許（<code>true</code>）或拒絕（<code>false</code>）。</li>
+<li><code>protoPayload.authenticationInfo.principalSubject</code>：呼叫者的 SPIFFE ID 或 <code>principal://...</code> 身分。請確認此值與您代理程式的身分相符。</li>
+<li><code>protoPayload.authorizationInfo[].resource</code>：呼叫解析到的已註冊目的地資源。</li>
+<li><code>labels."iap.googleapis.com/audited_resource_name"</code>：如果此值為 <code>unregisteredResource</code>，表示目的地主機名稱尚未註冊。請將目的地主機名稱註冊至 Agent Registry，並確認代理程式具備此目的地的 <code>iap.resources.egressViaIAP</code> 權限。</li>
+<li><strong>強制執行模式</strong>：檢視請求的強制執行模式。如需篩選試運行請求，您可以在查詢中加入 <code>protoPayload.metadata.iamEnforcementMode="DRY_RUN"</code>。在 <code>DRY_RUN</code> 模式下，IAP 會記錄拒絕但不強制執行。因此，如果代理程式在試運行模式下因 <code>403</code> 錯誤失敗，拒絕很可能來自閘道的輸出 Proxy 或目的地資源。</li>
+</ul>
+<h3 id="agent-gateway">檢視 Agent Gateway 決策</h3>
+<p>如需檢視 Agent Gateway 如何評估請求，請在 Logging 中查詢閘道記錄。在此範例中，我們只篩選 <code>403</code> 錯誤的記錄：</p>
+<pre><code>resource.type=&quot;networkservices.googleapis.com/Gateway&quot;
+resource.labels.gateway_type=&quot;SECURE_WEB_GATEWAY&quot;
+resource.labels.location=&quot;REGION&quot;
+resource.labels.gateway_name=&quot;AGENT_GATEWAY_NAME&quot;
+httpRequest.status=403
+-httpRequest.requestMethod=&quot;CONNECT&quot;
+</code></pre>
+<p>請檢視相符記錄項目中的下列欄位：</p>
+<ul>
+<li><code>jsonPayload.authzPolicyInfo.policies.result</code>：整體授權結果，為 <code>ALLOWED</code> 或 <code>DENIED</code>。</li>
+<li><code>httpRequest.requestUrl</code>：記下代理程式嘗試連線的確切目的地 URL。在下一步中，我們會檢查目的地資源使用的主機名稱是否已註冊至 Agent Registry。</li>
+</ul>
+<h3 id="iam">驗證目的地註冊與 IAM 存取政策涵蓋範圍</h3>
+<p>存取目的地一律需要 IAM 允許政策，將 <code>iap.resources.egressViaIAP</code> 權限授予代理程式身分。建議將目的地註冊至 Agent Registry，以強制執行精細的逐資源存取政策，並確保主機名稱比對正確。對於尚未註冊的目的地，請確認針對<a href="../govern/policies/iam-overview-uap.html">未註冊端點</a>的政策是否已將所需權限授予代理程式身分。</p>
+<p>如果您仰賴逐資源政策，代理程式嘗試連線的每個目的地主機名稱及其任何變體，都必須註冊至 Agent Registry。這是因為像 <code>aiplatform.googleapis.com</code> 這類 Google API，可能會依 SDK 版本、區域用戶端設定或 mTLS 使用方式，透過多個主機名稱解析（例如 <code>us-central1-aiplatform.googleapis.com</code> 或 <code>us-central1-aiplatform.mtls.googleapis.com</code>）。</p>
+<p>由於閘道會精確比對主機名稱，如果您註冊了 <code>aiplatform.googleapis.com</code>，但代理程式呼叫的是 <code>us-central1-aiplatform.googleapis.com</code>，閘道會將其視為未註冊的資源並拒絕該請求。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> You can view logs for outbound traffic to unregistered destinations by using the built-in <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard">observability
+dashboard</a>.</p>
+</blockquote>
+<p>執行下列範例指令碼，依資源類型列出您的 Registry 項目，並檢查代理程式呼叫所使用的特定主機名稱項目：</p>
+<pre><code class="language-bash">HOSTNAME=&quot;HOSTNAME&quot;
+PROJECT_ID=&quot;PROJECT_ID&quot;
+LOCATION=&quot;REGION&quot;
+
+echo &quot;Checking Endpoints...&quot;
+gcloud agent-registry endpoints list \
+  --project=&quot;$PROJECT_ID&quot; \
+  --location=&quot;$LOCATION&quot; | grep &quot;$HOSTNAME&quot;
+
+echo &quot;Checking MCP Servers...&quot;
+gcloud agent-registry mcp-servers list \
+  --project=&quot;$PROJECT_ID&quot; \
+  --location=&quot;$LOCATION&quot; | grep &quot;$HOSTNAME&quot;
+
+echo &quot;Checking Agents...&quot;
+gcloud agent-registry agents list \
+  --project=&quot;$PROJECT_ID&quot; \
+  --location=&quot;$LOCATION&quot; | grep &quot;$HOSTNAME&quot;
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>HOSTNAME</code>：代理程式嘗試連線的目的地主機名稱，例如 <code>us-central1-aiplatform.mtls.googleapis.com</code>。</li>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>REGION</code>：您的 Agent Registry 與 Agent Gateway 資源所在位置，例如 <code>us-central1</code>。</li>
+</ul>
+<h4 id="1">輸出 1：主機名稱已註冊</h4>
+<p>如果該主機名稱存在於 Agent Registry 項目中，您會看到類似下列範例的輸出：</p>
+<pre><code class="language-bash">Checking Endpoints...
+  url: https://us-central1-aiplatform.mtls.googleapis.com
+Checking MCP Servers...
+Checking Agents...
+</code></pre>
+<p>請繼續前往<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#verify-iam-bindings">驗證目的地資源上的 IAM 繫結</a>，檢查逐資源或整個 Registry 的政策是否已將存取權授予代理程式身分。</p>
+<h4 id="2-registry">輸出 2：主機名稱不存在於 Registry 中</h4>
+<p>如果該主機名稱不存在於 Registry 中，您會看到類似下列範例的輸出：</p>
+<pre><code class="language-bash">Checking Endpoints...
+Checking MCP Servers...
+Checking Agents...
+</code></pre>
+<p>如果您打算使用逐資源或整個 Registry 的政策，請先將目的地註冊至 Agent Registry。如果您使用針對未註冊端點的政策，請繼續前往<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#verify-iam-bindings">驗證目的地資源上的 IAM 繫結</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> In a production environment, you should authorize only the exact
+endpoints needed by the agent. To do this:</p>
+<ol>
+<li>Run IAP in dry-run mode to record the endpoint combinations that the agent uses.</li>
+<li>Identify the endpoints in the gateway or IAP logs.</li>
+<li>Register those endpoints, authorize the agent to access them, and then enable IAP enforcement.</li>
+</ol>
+</blockquote>
+<h3 id="iam_1">驗證目的地資源上的 IAM 繫結</h3>
+<p>請確認代理程式身分或其主體集，在目的地資源上具備 <code>iap.googleapis.com/resources.egressViaIAP</code> 權限（在舊版 V1 允許政策中為 <code>iap.resources.egressViaIAP</code>）。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>Caution:</strong> Check the <code>iapPolicyVersion</code> setting
+on your gateway's authorization extension (<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#inspect-auth-policy">Inspect the authorization policy and
+extension</a>). When <code>iapPolicyVersion</code> is set to <code>V2</code>
+(recommended), IAP evaluates only UAPs
+bound to your project or organization---neither project-wide IAM
+allow bindings nor endpoint-level V1 <code>roles/iap.egressor</code> bindings
+open traffic under <code>V2</code>.</p>
+</blockquote>
+<p>您可以在三個範圍內設定政策繫結：</p>
+<ul>
+<li><strong>整個 Registry</strong>：可存取 Registry 中註冊的每個代理程式、MCP 伺服器與端點。</li>
+<li><strong>逐資源</strong>：範圍較窄的存取。在舊版 V1 允許政策中，逐資源繫結會取代該特定資源的整個 Registry 繫結，而非與其合併。</li>
+<li><strong>針對未註冊端點的政策</strong>：可存取未註冊至 Agent Registry 的目的地，且限定於特定網域的允許清單範圍。</li>
+</ul>
+<h4 id="uapiappolicyversion-v2">檢查 UAP（<code>iapPolicyVersion: "V2"</code>，建議）</h4>
+<ol>
+<li>列出附加至代管您 Agent Gateway 之專案的 UAP 繫結：</li>
+</ol>
+<p><code>bash
+   gcloud iam policy-bindings list \
+       --project=PROJECT_ID \
+       --location=global \
+       --filter='target.resource="//cloudresourcemanager.googleapis.com/projects/PROJECT_ID"'</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> If you bound the policy using the project number instead of the project ID, also check <code>//cloudresourcemanager.googleapis.com/projects/&lt;var&gt;PROJECT_NUMBER&lt;/var&gt;</code>.</p>
+</blockquote>
+<ol start="2">
+<li>檢查每個已繫結的 UAP，驗證其主體、權限（<code>iap.googleapis.com/resources.egressViaIAP</code>），以及 Common Expression Language (CEL) 條件：</li>
+</ol>
+<p><code>bash
+   gcloud iam access-policies describe POLICY_ID \
+       --project=PROJECT_ID \
+       --location=global</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> If the policy is defined at the organization level, pass <code>--organization=&lt;var&gt;ORGANIZATION_ID&lt;/var&gt;</code> instead of <code>--project=&lt;var&gt;PROJECT_ID&lt;/var&gt;</code>.</p>
+</blockquote>
+<p>請替換下列項目：
+   - <code>PROJECT_ID</code>：部署 Agent Gateway 的專案 ID。
+   - <code>PROJECT_NUMBER</code>：部署 Agent Gateway 的專案編號。
+   - <code>POLICY_ID</code>：<code>gcloud iam policy-bindings list</code> 傳回的 UAP 唯一 ID。
+   - <code>ORGANIZATION_ID</code>：如果政策定義於機構層級，則為您的 Google Cloud 機構 ID。</p>
+<p>請驗證政策規則中的下列事項：
+   - <code>principals</code> 清單包含您代理程式的工作負載身分（<code>principal://agents.global.org-...</code>）或專案主體集（<code>principalSet://agents.global.org-...</code>）。</p>
+<ul>
+<li>
+<p>已註冊資源的條件（<code>destination.agent_registry.endpoint.name</code>、<code>destination.agent_registry.mcp_server.name</code> 或 <code>destination.agent_registry.agent.name</code>）在 <code>projects/</code> 之前未加上前置斜線。</p>
+</li>
+<li>
+<p>未註冊端點的條件（<code>destination.is_registered == false</code>）包含代理程式 SDK 在 <code>destination.unregistered.host in [...]</code> 中呼叫的每個標準、區域與 mTLS 主機名稱變體，且沒有全面性的 <code>DENY</code> 規則阻擋 <code>destination.is_registered == false</code>。</p>
+</li>
+</ul>
+<h4 id="v1-iappolicyversion-v1">檢查舊版 V1 允許政策（<code>iapPolicyVersion: "V1"</code>）</h4>
+<p>如果您閘道的授權擴充功能使用 <code>iapPolicyVersion: "V1"</code>，請使用下列其中一個指令，檢查 V1 <code>roles/iap.egressor</code> 繫結：</p>
+<ul>
+<li>如需檢查 <strong>Registry 層級</strong>的 IAM 政策繫結，請執行下列指令：</li>
+</ul>
+<p><code>curl -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -d '{}' \
+    -X POST "https://iap.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/iap_web/agentRegistry:getIamPolicy" \
+    -H "Content-Type: application/json"</code>
+- 如需檢查<strong>逐端點</strong>的 IAM 政策繫結，請執行下列指令：</p>
+<p>```bash
+  export HOSTNAME=HOSTNAME</p>
+<p>ENDPOINT_ID=$(gcloud agent-registry endpoints list \
+    --project="PROJECT_ID" \
+    --location="REGION" \
+    --filter="interfaces.url:$HOSTNAME" \
+    --format="value(name.basename())")</p>
+<p>echo "ENDPOINT_ID=$ENDPOINT_ID"</p>
+<p>curl -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -H "Content-Type: application/json" \
+    -d '{}' \
+    -X POST "https://iap.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/iap_web/agentRegistry/endpoints/${ENDPOINT_ID}:getIamPolicy"
+  ```</p>
+<p>請將 <code>HOSTNAME</code> 替換為代理程式嘗試連線之目的地的主機名稱，例如 <code>us-central1-aiplatform.mtls.googleapis.com</code>。
+- 如需檢查<strong>逐 MCP 伺服器</strong>的 IAM 政策繫結，請執行下列指令：</p>
+<p>```bash
+  export MCP_SERVER=MCP_SERVER</p>
+<p>MCP_SERVER_ID=$(gcloud agent-registry mcp-servers list \
+    --project="PROJECT_ID" \
+    --location="REGION" \
+    --filter="interfaces.url:$MCP_SERVER" \
+    --format="value(name.basename())")</p>
+<p>echo "MCP_SERVER_ID=$MCP_SERVER_ID"</p>
+<p>curl -H "Authorization: Bearer $(gcloud auth application-default print-access-token)" \
+    -H "Content-Type: application/json" \
+    -d '{}' \
+    -X POST "https://iap.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/iap_web/agentRegistry/mcpServers/${MCP_SERVER_ID}:getIamPolicy"
+  ```</p>
+<p>請將 <code>MCP_SERVER</code> 替換為 MCP 伺服器的 URL（例如 <code>https://example-abc12345-uc.a.run.app/mcp</code>）。</p>
+<p>在傳回的政策資訊中，尋找與代理程式身分或主體集相符、且具備 <code>iap.resources.egressViaIAP</code> 權限（<code>roles/iap.egressor</code>）的繫結。如果傳回的輸出包含 <code>"etag"</code> 欄位但沒有任何繫結，表示該資源上不存在 V1 IAM 政策。</p>
+<p>如果繫結存在但包含 <code>condition</code>，請確認 CEL 運算式未排除該代理程式。依代理程式所缺少的屬性進行篩選的條件，可能會在無聲無息中排除該代理程式。</p>
+<h4 id="_5">授予缺少的輸出權限</h4>
+<p>如果目標目的地沒有相符的政策繫結、將輸出權限授予您的代理程式身分或主體集，請使用下列其中一個政策選項授予權限：</p>
+<ul>
+<li><strong>Registry 層級政策（建議）</strong>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-registry">設定代理程式對 Registry 的政策</a>，授予對 Agent Registry 中註冊之所有資源的存取權。</li>
+<li><strong>逐資源政策（MCP 伺服器或端點）</strong>：在 Agent Registry 中<a href="https://docs.cloud.google.com/agent-registry/register-mcp-servers">註冊 MCP 伺服器</a>或<a href="https://docs.cloud.google.com/agent-registry/register-endpoints">註冊端點</a>，並建立<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-mcp-server">代理程式對 MCP 伺服器的政策</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-endpoint">代理程式對端點的政策</a>。</li>
+<li><strong>針對未註冊端點的限定網域允許清單</strong>：<a href="../govern/policies/configure-iam-policies-uap.html#example-unregistered-endpoints">為未註冊端點設定政策</a>，在不註冊資源的情況下，授予對明確主機名稱清單的存取權。</li>
+</ul>
+<h3 id="_6">檢查授權政策與擴充功能</h3>
+<p>在本節中，我們要確認有一項授權政策，明確以與代理程式相關聯的 Agent Gateway 為目標。</p>
+<ol>
+<li>取得與閘道相關聯之授權擴充功能的詳細資料，並確認您使用的擴充功能設定符合預期。</li>
+</ol>
+<p><code>gcloud service-extensions authz-extensions describe AUTHORIZATION_EXTENSION_NAME \
+       --location=LOCATION \
+       --project=PROJECT_ID</code></p>
+<p>請將 <var translate="no">AUTHORIZATION_EXTENSION_NAME</var> 替換為與閘道相關聯之擴充功能的名稱。如果您不知道擴充功能的名稱，可以前往 Google Cloud Google Cloud 控制台中的閘道詳細資料頁面，記下 Service Extensions 下 <strong>Extension name</strong> 欄位的值。
+2. 確認有一項授權政策明確以閘道資源為目標，並連結至同一個授權擴充功能。您可以前往 Google Cloud Google Cloud 控制台中的閘道詳細資料頁面，記下 Service Extensions 下 <strong>Policy name</strong> 欄位的值。</p>
+<p>如果沒有任何政策以閘道為目標，或閘道對政策的對應不正確，授權擴充功能將不會被執行。</p>
+<h3 id="_7">檢查主體存取邊界政策</h3>
+<p>主體存取邊界政策的優先順序高於 IAM 允許政策。也就是說，即使您已正確設定所有 IAM 繫結，如果有生效中的主體存取邊界政策將目的地資源排除在代理程式的範圍之外，請求仍會失敗。</p>
+<p>如需列出整個機構的政策，請執行：</p>
+<pre><code>gcloud iam principal-access-boundary-policies list \
+  --organization=&quot;ORGANIZATION_ID&quot; \
+  --location=global
+</code></pre>
+<p>如需找出繫結至代理程式主體集的政策，請執行：</p>
+<pre><code>gcloud iam policy-bindings search-target-policy-bindings \
+  --project=&quot;PROJECT_ID&quot; \
+  --target=&quot;PRINCIPAL_SET&quot;
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>ORGANIZATION_ID</code>：您的 Google Cloud 機構 ID。</li>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>PRINCIPAL_SET</code>：代理程式身分的主體集。</li>
+</ul>
+<p>如果繫結存在，請檢查 <code>details.rules[].resources[]</code> 欄位，確認目的地在您代理程式的範圍內。</p>
+<h3 id="_8">測試主體與主體集繫結</h3>
+<p>如果權限運作不一致或意外失敗，問題可能與您代理程式的群組身分（<a href="https://docs.cloud.google.com/iam/docs/principals-overview#crm-principal-sets">主體集</a>）設定方式有關。主體集型權限可能因下列原因失敗：</p>
+<ul>
+<li><strong>同步延遲</strong>：當您將身分加入集合時，IAM 可能需要幾分鐘才能更新並辨識新成員。</li>
+<li><strong>缺少屬性</strong>：如果主體集的成員資格需要特定屬性，代理程式的身分必須帶有完全相同的屬性（例如部門或團隊標籤）。如果身分缺少這些屬性，代理程式可能會被無聲無息地排除在群組之外。</li>
+</ul>
+<p>如需測試群組成員資格是否為問題所在，請直接為特定代理程式授予權限：在受影響的資源上加入直接的 <code>principal://</code> 繫結。如果代理程式以直接繫結成功連線，根本原因很可能是主體集的屬性不符或同步延遲。如需解決此問題，請驗證並修正代理程式的身分屬性，或使用直接的 <code>principal://</code> 繫結。</p>
+<h2 id="_9">後續步驟</h2>
+<p>Codelab</p>
+<h3 id="codelab-govern-agentic-workloads-with-agent-platform"><a href="https://codelabs.developers.google.com/cloudnet-agent-gateway">Codelab: Govern agentic workloads with Agent Platform</a></h3>
+<p>瞭解如何透過 Gemini Enterprise Agent Platform 上的 Agent Gateway 治理代理程式工作負載。</p>
+<p>Guide</p>
+<h3 id="monitor-agent-gateway"><a href="../govern/gateways/monitor-agent-gateway.html">Monitor Agent Gateway</a></h3>
+<p>瞭解如何監控 Agent Gateway。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway" target="_blank" rel="noopener">Troubleshoot Agent Gateway</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-platform-troubleshooting-skill">使用 Agent Platform Troubleshooting skill 進行疑難排解</a></li><li class="l2"><a href="#_1">輸出請求流程</a></li><li class="l2"><a href="#_2">常見問題</a></li><li class="l3"><a href="#agent-runtime">Agent Runtime 啟動期間發生錯誤</a></li><li class="l3"><a href="#403-forbidden">403 Forbidden 錯誤</a></li><li class="l3"><a href="#ca">自簽或私人 CA 目的地無法連線</a></li><li class="l3"><a href="#byoc-agent-gateway">以自訂容器 (BYOC) 部署的代理程式無法連線至 Agent Gateway</a></li><li class="l3"><a href="#_3">政策繫結失敗或模擬治理拒絕</a></li><li class="l3"><a href="#workforce-identity-federation-agent-gateway">使用 Workforce Identity Federation 管理 Agent Gateway 時發生失敗</a></li><li class="l2"><a href="#_4">除錯工作流程</a></li><li class="l3"><a href="#iap">檢視 IAP 決策</a></li><li class="l3"><a href="#agent-gateway">檢視 Agent Gateway 決策</a></li><li class="l3"><a href="#iam">驗證目的地註冊與 IAM 存取政策涵蓋範圍</a></li><li class="l3"><a href="#iam_1">驗證目的地資源上的 IAM 繫結</a></li><li class="l3"><a href="#_6">檢查授權政策與擴充功能</a></li><li class="l3"><a href="#_7">檢查主體存取邊界政策</a></li><li class="l3"><a href="#_8">測試主體與主體集繫結</a></li><li class="l2"><a href="#_9">後續步驟</a></li><li class="l3"><a href="#codelab-govern-agentic-workloads-with-agent-platform">Codelab: Govern agentic workloads with Agent Platform</a></li><li class="l3"><a href="#monitor-agent-gateway">Monitor Agent Gateway</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
