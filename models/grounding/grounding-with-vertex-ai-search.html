@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Vertex AI Search 進行接地 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/grounding/grounding-with-vertex-ai-search">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Grounding</a><span class="sep">›</span>使用 Vertex AI Search 進行接地</div>
+<article><h1>使用 Vertex AI Search 進行接地</h1>
+<p>本頁說明如何使用您在
+Agent Search 中的資料來接地回應。</p>
+<h2 id="gemini">將 Gemini 接地至您的資料</h2>
+<p>如果您想進行檢索增強生成（RAG），將模型連結至
+您的網站資料或文件集，請使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-vertex-ai-search#prerequisites">使用
+Agent Search 進行接地</a>。</p>
+<p>接地至您的資料最多支援 10 個 Agent Search
+資料來源，並可與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search">使用
+Google 搜尋進行接地</a>結合使用。</p>
+<h2 id="_1">支援的模型</h2>
+<p>本節列出支援使用您的資料進行接地的模型。</p>
+<h4 id="_2">點按展開支援的模型</h4>
+<ul>
+<li><a href="../../models/gemini/robotics-er-2.html">Gemini Robotics ER 2</a> preview</li>
+<li><a href="../../models/gemini/nano-banana-2-1.html">Gemini Nano Banana 2.1</a></li>
+<li><a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a></li>
+<li><a href="../../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a></li>
+<li><a href="../../models/gemini/4-carbon.html">Gemini 4 Carbon</a></li>
+<li><a href="../../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive</a></li>
+<li><a href="../../models/gemini/4-argon.html">Gemini 4 Argon</a></li>
+<li><a href="../../models/gemini/3-8-live.html">Gemini 3.8 Live</a></li>
+<li><a href="../../models/gemini/3-8-flash-cyber.html">Gemini 3.8 Flash Cyber</a></li>
+<li><a href="../../models/gemini/3-8-flash.html">Gemini 3.8 Flash</a></li>
+<li><a href="../../models/gemini/3-7-flash.html">Gemini 3.7 Flash</a></li>
+<li><a href="../../models/gemini/3-6-flash.html">Gemini 3.6 Flash</a></li>
+<li><a href="../../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../../models/gemini/3-1-pro.html">Gemini 3.1 Pro</a> preview</li>
+<li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-1-flash-image.html">Gemini 3.1 Flash Image</a></li>
+<li><a href="../../models/gemini/3-pro-image.html">Gemini 3 Pro Image</a></li>
+<li><a href="../../models/gemini/3-flash.html">Gemini 3 Flash</a> preview</li>
+<li><a href="../../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a></li>
+<li><a href="../../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-flash-live-api.html">Gemini 2.5 Flash with Gemini Live API native audio</a></li>
+<li><a href="../../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a></li>
+</ul>
+<h2 id="_3">事前準備</h2>
+<p>在將模型輸出接地至您的資料之前，請先完成下列事項：</p>
+<ol>
+<li>在 Google Cloud 控制台中前往 <strong>IAM</strong> 頁面，搜尋
+   <code>discoveryengine.servingConfigs.search</code> 權限，這是接地服務運作所必需的
+   權限。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a></p>
+<p>如要取得使用 Agent Search 進行接地所需的
+   權限，請管理員授予您下列
+   IAM 角色：
+   - 讀取所有 Discovery Engine 資源：<strong>Discovery Engine
+     Viewer</strong>（<code>roles/discoveryengine.viewer</code>）。</p>
+<ul>
+<li>讀取及寫入所有 Discovery Engine 資源，並建立
+     Agent Search 執行個體：<strong>Discovery Engine Editor</strong>
+     （<code>roles/discoveryengine.editor</code>）。</li>
+</ul>
+<p>如需 IAM 的更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini/enterprise/docs/access-control">IAM 角色
+   與權限</a>。
+2. <a href="../../models/grounding/grounding-with-vertex-ai-search.html#enable">啟用 AI Applications</a> 並啟用 API。</p>
+<ol start="3">
+<li><a href="../../models/grounding/grounding-with-vertex-ai-search.html#create-data-store">建立 AI Applications 資料來源</a> 與
+   應用程式。</li>
+</ol>
+<p>如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/enterprise-search-introduction">Agent Search 簡介</a>。</p>
+<h3 id="ai-applications">啟用 AI Applications</h3>
+<p>如要使用 Agent Search 接地回應，您必須依照下列步驟啟用
+Agent Search 服務：</p>
+<ol>
+<li>在 Google Cloud 控制台中前往 <strong>AI Applications</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/gen-app-builder/engines">前往 AI Applications</a>
+2. 選用：查看<a href="https://cloud.google.com/retail/data-use-terms">資料使用條款</a>。</p>
+<p>AI Applications 可在 <code>global</code> 位置，或
+<code>eu</code> 與 <code>us</code> 多區域中使用。如需進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/locations#multi_regions">AI Applications
+位置</a>。</p>
+<h3 id="ai-applications_1">在 AI Applications 中建立資料存放區</h3>
+<p>如要在 AI Applications 中建立資料存放區，您可以選擇
+使用網站資料或文件進行接地。</p>
+<h3 id="_4">網站</h3>
+<ol>
+<li>
+<p>從 Google Cloud 控制台開啟<a href="https://console.cloud.google.com/gen-app-builder/data-stores/create"><strong>建立資料
+   存放區</strong></a> 頁面。</p>
+</li>
+<li>
+<p>在 <strong>Website Content</strong> 方塊中，點按 <strong>Select</strong>。<br />
+<strong>Specify the
+   websites for your data store</strong> 窗格隨即顯示。</p>
+</li>
+<li>
+<p>如果 <strong>Advanced website indexing</strong> 尚未勾選，請選取 <strong>Advanced
+   website indexing</strong> 核取方塊將其開啟。<br />
+<strong>Configure your data store</strong>
+   窗格隨即顯示。</p>
+</li>
+<li>
+<p>在 <strong>Specify URL patterns to index</strong> 區段中，執行下列操作：</p>
+</li>
+</ol>
+<ul>
+<li>為 <strong>Sites to include</strong> 新增網址。</li>
+<li>選用：為 <strong>Sites to exclude</strong> 新增網址。
+5. 點按 <strong>Continue</strong>。</li>
+</ul>
+<ol start="6">
+<li>
+<p>在 <strong>Configure your data store</strong> 窗格中，</p>
+</li>
+<li>
+<p>從 <strong>Location of your data store</strong> 清單中選取值。</p>
+</li>
+<li>在 <strong>Your data store name</strong> 欄位中輸入名稱。系統會自動產生 ID。使用資料存放區生成接地回應時，請使用這個 ID。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-vertex-ai-search#generate-grounded-responses-with-data-store">使用您的資料存放區生成接地回應</a>。</li>
+<li>點按 <strong>Create</strong>。</li>
+</ol>
+<h3 id="_5">文件</h3>
+<ol>
+<li>
+<p>從 Google Cloud 控制台開啟<a href="https://console.cloud.google.com/gen-app-builder/data-stores/create"><strong>建立資料
+   存放區</strong></a> 頁面。</p>
+</li>
+<li>
+<p>在 <strong>Cloud Storage</strong> 方塊中，點按 <strong>Select</strong>。<br />
+<strong>Import data from
+   Cloud Storage</strong> 窗格隨即顯示。</p>
+</li>
+<li>
+<p>在 <strong>Unstructured documents (PDF, HTML, TXT and more)</strong> 區段中，選取
+   <strong>Unstructured documents (PDF, HTML, TXT and more)</strong>。</p>
+</li>
+<li>
+<p>選取 <strong>Synchronization frequency</strong> 選項。</p>
+</li>
+<li>
+<p>選取 <strong>Select a folder or a file you want to import</strong> 選項，並
+   在欄位中輸入路徑。</p>
+</li>
+<li>
+<p>點按 <strong>Continue</strong>。<br />
+<strong>Configure your data store</strong> 窗格隨即顯示。</p>
+</li>
+<li>
+<p>在 <strong>Configure your data store</strong> 窗格中，</p>
+</li>
+<li>
+<p>從 <strong>Location of your data store</strong> 清單中選取值。</p>
+</li>
+<li>在 <strong>Your data store name</strong> 欄位中輸入名稱。系統會產生 ID。</li>
+<li>如要為文件選取剖析與分塊選項，請展開 <strong>Document Processing Options</strong> 區段。如需不同剖析器的更多資訊，請參閱<a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents#parsing">剖析
+      文件</a>。</li>
+<li>點按 <strong>Create</strong>。</li>
+<li>點按 <strong>Create</strong>。</li>
+</ol>
+<h2 id="_6">使用您的資料存放區生成接地回應</h2>
+<p>請依照下列說明，使用您的資料對模型進行接地。最多
+支援 10 個資料存放區。</p>
+<p>如果您不知道自己的資料存放區 ID，請依照下列步驟操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中前往 <strong>AI Applications</strong> 頁面，並
+   在導覽選單中點按 <strong>Data stores</strong>。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/gen-app-builder/data-stores">前往 Data stores 頁面</a>
+2. 點按您的資料存放區名稱。</p>
+<ol start="3">
+<li>在資料存放區的 <strong>Data</strong> 頁面中，取得資料存放區 ID。</li>
+</ol>
+<h3 id="_7">控制台</h3>
+<p>如要透過 Google Cloud 控制台中的 Agent Studio，將模型輸出接地至 Agent Search，請依照下列步驟操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中前往 <strong>Agent Studio</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/multimodal;mode=prompt">前往
+   Agent Studio</a>
+2. 如要開啟接地，請依照下列步驟操作：
+   1. 在側邊面板的 <strong>Model settings</strong> 下，選取您的模型。
+   2. 前往 <strong>Grounding</strong> 區段，開啟 <strong>Your data</strong> 切換開關。設定窗格隨即顯示。
+      1. 從下表中選取接地來源選項：</p>
+<pre><code>  | **接地選項** | **說明** | **輸入** |
+  |---|---|---|
+  | RAG Engine | 使用您的資料與自行組裝的元件進行接地。 | 如果您沒有語料庫，必須先建立一個。否則，請輸入您的語料庫。 |
+  | Agent Search | 使用 Google 代管的搜尋引擎，以您的資料進行接地。 | 在 **Gemini Enterprise Agent Platform datastore path** 欄位中輸入您的路徑。 |
+  | Elasticsearch | 使用 Elasticsearch 進行接地。 | 輸入下列資訊：1. 在 **Elasticsearch endpoint** 欄位中輸入值。2. 在 **Elasticsearch API Key** 欄位中輸入值。3. 在 **Elasticsearch index** 欄位中輸入值。4. 在 **Elasticsearch search template** 欄位中輸入值。 |
+
+  2. 點按 **Save**。
+</code></pre>
+<ol start="3">
+<li>在欄位中輸入您的提示詞，然後點按 <strong>Submit</strong>。您的提示詞回應會以 Agent Search 進行接地。</li>
+</ol>
+<h3 id="python">Python</h3>
+<h4 id="_8">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>如需進一步瞭解，請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code class="language-python">from google import genai
+from google.genai.types import (
+    GenerateContentConfig,
+    VertexAISearch,
+    Retrieval,
+    Tool,
+    HttpOptions,
+)
+
+client = genai.Client(http_options=HttpOptions(api_version=&quot;v1&quot;))
+
+# Replace with your Agent Search data store details
+DATASTORE_PATH = &quot;projects/PROJECT_ID/locations/global/collections/default_collection/dataStores/DATASTORE_ID&quot;
+
+tool = Tool(
+    retrieval=Retrieval(
+        vertex_ai_search=VertexAISearch(
+            datastore=DATASTORE_PATH
+        )
+    )
+)
+
+response = client.models.generate_content(
+    model=&quot;gemini-2.5-flash&quot;,  # Or another supported model
+    contents=&quot;What information can you find about topic X in the provided documents?&quot;, # Your query
+    config=GenerateContentConfig(
+        tools=[tool],
+    ),
+)
+
+print(response.text)
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>如要使用 Agent Platform API 測試文字提示詞，請將 POST 請求傳送至
+發布者模型端點。</p>
+<p>在使用任何請求資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域。如要使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#use_the_global_endpoint"><code>global</code>
+  端點</a>，請從端點名稱中排除位置，並將資源的位置設定為 <code>global</code>。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。.</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：多模態模型的模型 ID。</li>
+<li><var class="edit" scope="PROMPT" translate="no">PROMPT</var>：要傳送給模型的提示詞。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [{
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: [{
+      &quot;text&quot;: &quot;PROMPT&quot;
+    }]
+  }],
+  &quot;tools&quot;: [{
+    &quot;retrieval&quot;: {
+      &quot;vertexAiSearch&quot;: {
+        &quot;datastore&quot;: projects/PROJECT_ID/locations/global/collections/default_collection/dataStores/DATASTORE_ID
+      }
+    }
+  }],
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID&quot;
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI 使用者帳戶，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI 使用者帳戶。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<pre><code>{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;You can make an appointment on the website https://dmv.gov/&quot;
+          }
+        ]
+      },
+      &quot;finishReason&quot;: &quot;STOP&quot;,
+      &quot;safetyRatings&quot;: [
+        &quot;...&quot;
+      ],
+      &quot;groundingMetadata&quot;: {
+        &quot;retrievalQueries&quot;: [
+          &quot;How to make appointment to renew driving license?&quot;
+        ],
+        &quot;groundingChunks&quot;: [
+          {
+            &quot;retrievedContext&quot;: {
+              &quot;uri&quot;: &quot;https://vertexaisearch.cloud.google.com/grounding-api-redirect/AXiHM.....QTN92V5ePQ==&quot;,
+              &quot;title&quot;: &quot;dmv&quot;
+            }
+          }
+        ],
+        &quot;groundingSupport&quot;: [
+          {
+            &quot;segment&quot;: {
+              &quot;startIndex&quot;: 25,
+              &quot;endIndex&quot;: 147
+            },
+            &quot;segment_text&quot;: &quot;ipsum lorem ...&quot;,
+            &quot;supportChunkIndices&quot;: [1, 2],
+            &quot;confidenceScore&quot;: [0.9541752, 0.97726375]
+          },
+          {
+            &quot;segment&quot;: {
+              &quot;startIndex&quot;: 294,
+              &quot;endIndex&quot;: 439
+            },
+            &quot;segment_text&quot;: &quot;ipsum lorem ...&quot;,
+            &quot;supportChunkIndices&quot;: [1],
+            &quot;confidenceScore&quot;: [0.9541752, 0.9325467]
+          }
+        ]
+      }
+    }
+  ],
+  &quot;usageMetadata&quot;: {
+    &quot;...&quot;
+  }
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_9">瞭解您的回應</h2>
+<p>兩個 API 的回應都包含 LLM 生成的文字，稱為
+<em>候選內容（candidate）</em>。如果您的模型提示詞成功接地至資料來源，
+回應就會包含接地中繼資料，用以指出回應中源自您資料的
+部分。不過，在某些情況下可能不會提供這類中繼資料，
+提示詞回應也就不會經過接地。這些原因包括來源相關性低，或模型回應中的資訊不完整。</p>
+<p>以下是輸出資料的細目：</p>
+<ul>
+<li><strong>Role</strong>：指出接地答案的傳送者。由於回應一律包含接地文字，角色一律為 <code>model</code>。</li>
+<li><strong>Text</strong>：LLM 生成的接地答案。</li>
+<li><strong>Grounding metadata</strong>：接地來源的相關資訊，包含下列元素：</li>
+<li><strong>Grounding chunks</strong>：來自您的索引、用以佐證答案的結果清單。</li>
+<li><strong>Grounding supports</strong>：答案中特定主張的相關資訊，可用來顯示引用：</li>
+<li><strong>Segment</strong>：模型答案中由接地區塊佐證的部分。</li>
+<li><strong>Grounding chunk index</strong>：接地區塊清單中與此主張對應的接地區塊索引。</li>
+<li><strong>Confidence scores</strong>：介於 0 到 1 之間的數字，表示該主張在所提供的接地區塊集合中的接地程度。Gemini 2.5 及後續版本不提供此項。</li>
+</ul>
+<h2 id="_10">後續步驟</h2>
+<ul>
+<li>如需瞭解如何傳送聊天提示詞請求，請參閱<a href="../../models/capabilities/send-chat-prompts-gemini.html">多輪聊天</a>。</li>
+<li>如需瞭解負責任 AI 的最佳做法與 Agent Platform 的安全篩選器，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt">安全最佳做法</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-vertex-ai-search" target="_blank" rel="noopener">Grounding with Vertex AI Search</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gemini">將 Gemini 接地至您的資料</a></li><li class="l2"><a href="#_1">支援的模型</a></li><li class="l3"><a href="#_2">點按展開支援的模型</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l3"><a href="#ai-applications">啟用 AI Applications</a></li><li class="l3"><a href="#ai-applications_1">在 AI Applications 中建立資料存放區</a></li><li class="l3"><a href="#_4">網站</a></li><li class="l3"><a href="#_5">文件</a></li><li class="l2"><a href="#_6">使用您的資料存放區生成接地回應</a></li><li class="l3"><a href="#_7">控制台</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_9">瞭解您的回應</a></li><li class="l2"><a href="#_10">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

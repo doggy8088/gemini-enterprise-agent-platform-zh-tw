@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Google 模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/google-models">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span>Google 模型</div>
+<article><h1>Google 模型</h1>
+<h2 id="gemini">精選 Gemini 模型</h2>
+<p>4 Argon</p>
+<p>Google 的前沿模型，擅長在複雜的真實世界任務中進行深度工作</p>
+<ul>
+<li>在程式設計、金融、法律、網路安全與科學領域表現出色</li>
+<li>具備可設定思考等級的深度多步驟推理</li>
+<li>最長可生成 100 萬個 token 的輸出</li>
+</ul>
+<p><a href="../models/gemini/4-argon.html"></a>
+3.8 Flash</p>
+<p>專為長時間程式設計與自主代理打造</p>
+<ul>
+<li>回應品質更佳</li>
+<li>程式碼生成更可靠</li>
+<li>多模態推理更強</li>
+</ul>
+<p><a href="../models/gemini/3-8-flash.html"></a>
+Nano Banana 2.1</p>
+<p>將想法轉化為可投入生產的素材</p>
+<ul>
+<li>生成高品質圖片</li>
+<li>支援回合式對話編輯</li>
+<li>支援多圖融合與角色一致性，適用於進階創意工作流程</li>
+</ul>
+<p><a href="../models/gemini/nano-banana-2-1.html"></a></p>
+<h2 id="gemini_1">正式版 Gemini 模型</h2>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon">Gemini 4 Neon（Google 前沿模型）</a> 高效能程式設計、多步驟推理與多模態理解，低延遲，適用於代理工作流程。 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber">Gemini 4 Neon for cyber（Google 前沿網路安全模型）</a> Gemini 4 Neon 的防禦性網路安全用途版本。需列入許可清單才能使用。 <a href="../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a> 專為日常程式設計與代理工作流程、多模態分析及工具使用而打造，兼顧速度與效率。 <a href="../models/gemini/4-carbon.html">Gemini 4 Carbon（Google 前沿模型）</a> Google 的前沿模型，擅長在程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中進行深度工作。 <a href="../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber（Google 前沿網路安全模型）</a> Gemini 4 Carbon 的防禦性網路安全用途版本。需列入許可清單才能使用。 <a href="../models/gemini/4-argon.html">Gemini 4 Argon</a> Google 的前沿模型，擅長在程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中進行深度工作。 <a href="../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive（Google 前沿網路安全模型）</a> Gemini 4 Argon 的防禦性網路安全用途版本。需列入許可清單才能使用。 <a href="../models/gemini/3-8-flash-cyber.html">Gemini 3.8 Flash Cyber（Gemini Cyber）</a> 我們針對網路安全最佳化的模型。 <a href="../models/gemini/3-8-live.html">Gemini 3.8 Live</a> 針對即時互動最佳化，語音品質、可靠性與即時代理編排皆有提升。 <a href="../models/gemini/3-8-flash.html">Gemini 3.8 Flash</a> 我們迄今最智慧的工作主力模型，專為長時間程式設計與自主代理打造。 <a href="../models/gemini/3-8-flash-tts.html">Gemini 3.8 Flash TTS</a> 我們的旗艦文字轉語音模型，具備錄音室等級的語音保真度、富有表現力的演繹、地區口音，以及穩定的長篇多講者音訊。 <a href="../models/gemini/3-8-flash-lite-tts.html">Gemini 3.8 Flash-Lite TTS</a> 快速且具成本效益的文字轉語音，適用於高吞吐量的生產工作負載與語音代理。 <a href="../models/gemini/3-7-flash.html">Gemini 3.7 Flash</a> 我們為開發人員打造的智慧日常主力，在軟體工程方面更進一步，使用起來明顯更順手。 <a href="../models/gemini/3-6-flash.html">Gemini 3.6 Flash</a> 針對複雜的多步驟工作流程最佳化，程式碼生成與多模態推理皆有改進——同時使用更少的 token。 <a href="../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a> 以最高速度與最低成本建立輕量代理工作流程。 <a href="../models/gemini/nano-banana-2-1.html">Gemini Nano Banana 2.1</a> 高保真、多模態的圖片生成與編輯。提示詞遵循度、文字渲染與視覺品質皆有顯著提升。 <a href="../models/gemini/3-1-flash-lite-image.html">Gemini 3.1 Flash-Lite Image（Nano Banana 2 Lite）</a> 將想法轉化為可投入生產的素材。專為高流量與延遲敏感的工作負載設計。 <a href="../models/gemini/3-1-flash-image.html">Gemini 3.1 Flash Image</a> 將想法轉化為可投入生產的素材。具備對話式編輯、多圖融合與角色一致性，適用於進階創意工作流程。 <a href="../models/gemini/3-pro-image.html">Gemini 3 Pro Image</a> 高保真圖片生成，構圖經推理強化。支援清晰可讀的文字渲染、複雜的多回合編輯，以及使用最多 14 個參考輸入的角色一致性。 <a href="../models/gemini/omni-1-2-flash.html">Gemini Omni 1.2 Flash</a> 針對影片生成與最長 15 秒的對話式影片編輯、影片延伸，以及最高 4K 解析度的獨立影片升頻最佳化的多模態模型，並同時提供文字回應。 <a href="../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a> Gemini 3.5 Flash 以 Flash 等級的成本與速度提供接近 Pro 的智慧：Pro 等級的程式設計能力、平行代理執行，價格與 Flash 模型相同。 <a href="../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a> 我們最具成本效益的模型，針對高流量、成本敏感的 LLM 流量中的低延遲用途最佳化。 <a href="../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a> 我們用於複雜推理與程式設計的高能力模型。具備適應性思考能力，能以 100 萬 token 的上下文解決複雜的代理與多模態挑戰。 <a href="../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a> 速度極快且能力強大。在智慧與延遲之間取得平衡，並提供可控的思考預算，適用於多元應用。 <a href="../models/gemini/2-5-flash-image.html">Gemini 2.5 Flash Image</a> 將想法轉化為可投入生產的素材。具備對話式編輯、多圖融合與角色一致性，適用於進階創意工作流程。 <a href="../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a> 為大規模應用而打造。在成本與效能之間取得平衡，適用於高吞吐量任務，在不犧牲多模態理解的前提下最佳化效率。 <a href="../models/gemini/2-5-flash-live-api.html">Gemini 2.5 Flash with Gemini Live API</a> 專為即時雙向串流設計。具備低延遲的內建音訊與情感對話能力，互動自然且具對話感。</p>
+<h2 id="preview-gemini">Preview 版 Gemini 模型</h2>
+<p><a href="../models/gemini/robotics-er-2.html">Gemini Robotics ER 2</a> 一款視覺語言模型，將進階的空間與時間推理、多步驟規劃與機器人編排帶入實體環境。 <a href="../models/gemini/omni-1-1-flash.html">Gemini Omni 1.1 Flash</a> 從文字或參考素材生成影片，或編輯現有影片。 <a href="../models/gemini/omni-flash-preview.html">Gemini Omni Flash</a> 從文字或參考素材生成影片，或編輯現有影片。 <a href="../models/gemini/3-1-pro.html">Gemini 3.1 Pro</a> 我們以推理為優先、針對複雜代理工作流程與程式設計最佳化的模型。具備適應性思考、100 萬 token 的上下文視窗，以及用於多模態問題解決的整合接地。 <a href="../models/gemini/3-flash.html">Gemini 3 Flash</a> 我們用於複雜多模態理解的最佳模型，專為以強大的程式設計能力與最先進的推理能力解決最具挑戰性的代理問題而設計。</p>
+<h2 id="gemma">Gemma 模型</h2>
+<p><a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma4">Gemma 4</a> 一款開放模型，非常適合文字生成、程式設計與推理等任務，並支援多模態輸入（所有變體皆支援文字與圖片，E2B 與 E4B 變體還額外支援音訊）。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma3n">Gemma 3n</a> 一款開放模型，專為在低資源裝置上高效執行而設計，支援多模態輸入（文字、圖片、影片與音訊），並能以超過 140 種語言輸出文字。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma3">Gemma 3</a> 一款開放模型，具備文字與圖片輸入、支援超過 140 種語言，以及 128K 上下文視窗。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma2">Gemma 2</a> 一款開放模型，支援文字生成、摘要與擷取。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/335">Gemma</a> 一款小巧輕量的開放模型，支援文字生成、摘要與擷取。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/shieldgemma2">ShieldGemma 2</a> 經指令微調的模型，用於依據既定政策評估文字與圖片的安全性。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/paligemma">PaliGemma</a> 一款結合 SigLIP 與 Gemma 的開放視覺語言模型。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/codegemma">CodeGemma</a> 一款強大且輕量的開放模型，適用於程式設計任務，包括程式碼補全、生成與理解。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/txgemma">TxGemma</a> 一款依據治療相關資料生成預測、分類或文字的模型，讓您能以更少的資料與運算建立 AI 模型。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/medgemma">MedGemma</a> 一系列經訓練以提升醫療文字與圖片理解效能的 Gemma 3 變體。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/medsiglip">MedSigLIP</a> 一款經訓練將醫療圖片與文字編碼至共同嵌入空間的 SigLIP 變體。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/T5Gemma">T5Gemma</a> 一系列輕量的編碼器-解碼器研究模型。</p>
+<h2 id="_1">嵌入模型</h2>
+<p><a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemini-embedding-001">Embeddings for Text</a> 將文字資料轉換為向量表示，用於語意搜尋、分類與叢集分析。 <a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/multimodalembedding">Multimodal Embeddings</a> 依據圖片生成向量，用於圖片分類與搜尋等任務。</p>
+<h2 id="veo">Veo 模型</h2>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate.md.txt#3.1-generate-001">Veo 3.1 Generate</a> 以高品質從文字提示詞與圖片生成影片。 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate.md.txt#3.1-fast-generate-001">Veo 3.1 Fast</a> 以高品質與低延遲從文字提示詞與圖片生成影片。</p>
+<h2 id="preview-veo">Preview 版 Veo 模型</h2>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate.md.txt#3.1-lite-generate-001">Veo 3.1 Lite preview</a> 以高品質與低成本從文字提示詞與圖片生成影片。</p>
+<h2 id="lyria">Lyria 模型</h2>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/lyria/lyria-3.md.txt#lyria-3-pro-preview">Lyria 3 Pro</a>（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）從文字與圖片提示詞生成完整長度的音樂曲目。 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/lyria/lyria-3.md.txt#lyria-3-clip-preview">Lyria 3 Clip</a>（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）從文字與圖片提示詞生成 30 秒音訊片段。 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/lyria/lyria-002.md.txt">Lyria 2</a> 從文字提示詞生成音樂。</p>
+<h2 id="_2">語言支援</h2>
+<h3 id="gemini_2">Gemini</h3>
+<p>所有 Gemini 模型都能理解下列語言。
+具備文字回應能力的 Gemini 模型
+也能以這些語言回應：</p>
+<p>Afrikaans (<code>af</code>),
+Albanian (<code>sq</code>),
+Amharic (<code>am</code>),
+Arabic (<code>ar</code>),
+Armenian (<code>hy</code>),
+Assamese (<code>as</code>),
+Azerbaijani (<code>az</code>),
+Basque (<code>eu</code>),
+Belarusian (<code>be</code>),
+Bengali (<code>bn</code>),
+Bosnian (<code>bs</code>),
+Bulgarian (<code>bg</code>),
+Catalan (<code>ca</code>),
+Cebuano (<code>ceb</code>),
+Chinese (Simplified and Traditional) (<code>zh</code>),
+Corsican (<code>co</code>),
+Croatian (<code>hr</code>),
+Czech (<code>cs</code>),
+Danish (<code>da</code>),
+Dhivehi (<code>dv</code>),
+Dutch (<code>nl</code>),
+English (<code>en</code>),
+Esperanto (<code>eo</code>),
+Estonian (<code>et</code>),
+Filipino (Tagalog) (<code>fil</code>),
+Finnish (<code>fi</code>),
+French (<code>fr</code>),
+Frisian (<code>fy</code>),
+Galician (<code>gl</code>),
+Georgian (<code>ka</code>),
+German (<code>de</code>),
+Greek (<code>el</code>),
+Gujarati (<code>gu</code>),
+Haitian Creole (<code>ht</code>),
+Hausa (<code>ha</code>),
+Hawaiian (<code>haw</code>),
+Hebrew (<code>iw</code>),
+Hindi (<code>hi</code>),
+Hmong (<code>hmn</code>),
+Hungarian (<code>hu</code>),
+Icelandic (<code>is</code>),
+Igbo (<code>ig</code>),
+Indonesian (<code>id</code>),
+Irish (<code>ga</code>),
+Italian (<code>it</code>),
+Japanese (<code>ja</code>),
+Javanese (<code>jv</code>),
+Kannada (<code>kn</code>),
+Kazakh (<code>kk</code>),
+Khmer (<code>km</code>),
+Korean (<code>ko</code>),
+Krio (<code>kri</code>),
+Kurdish (<code>ku</code>),
+Kyrgyz (<code>ky</code>),
+Lao (<code>lo</code>),
+Latin (<code>la</code>),
+Latvian (<code>lv</code>),
+Lithuanian (<code>lt</code>),
+Luxembourgish (<code>lb</code>),
+Macedonian (<code>mk</code>),
+Malagasy (<code>mg</code>),
+Malay (<code>ms</code>),
+Malayalam (<code>ml</code>),
+Maltese (<code>mt</code>),
+Maori (<code>mi</code>),
+Marathi (<code>mr</code>),
+Meiteilon (Manipuri) (<code>mni-Mtei</code>),
+Mongolian (<code>mn</code>),
+Myanmar (Burmese) (<code>my</code>),
+Nepali (<code>ne</code>),
+Norwegian (<code>no</code>),
+Nyanja (Chichewa) (<code>ny</code>),
+Odia (Oriya) (<code>or</code>),
+Pashto (<code>ps</code>),
+Persian (<code>fa</code>),
+Polish (<code>pl</code>),
+Portuguese (<code>pt</code>),
+Punjabi (<code>pa</code>),
+Romanian (<code>ro</code>),
+Russian (<code>ru</code>),
+Samoan (<code>sm</code>),
+Scots Gaelic (<code>gd</code>),
+Serbian (<code>sr</code>),
+Sesotho (<code>st</code>),
+Shona (<code>sn</code>),
+Sindhi (<code>sd</code>),
+Sinhala (Sinhalese) (<code>si</code>),
+Slovak (<code>sk</code>),
+Slovenian (<code>sl</code>),
+Somali (<code>so</code>),
+Spanish (<code>es</code>),
+Sundanese (<code>su</code>),
+Swahili (<code>sw</code>),
+Swedish (<code>sv</code>),
+Tajik (<code>tg</code>),
+Tamil (<code>ta</code>),
+Telugu (<code>te</code>),
+Thai (<code>th</code>),
+Turkish (<code>tr</code>),
+Ukrainian (<code>uk</code>),
+Urdu (<code>ur</code>),
+Uyghur (<code>ug</code>),
+Uzbek (<code>uz</code>),
+Vietnamese (<code>vi</code>),
+Welsh (<code>cy</code>),
+Xhosa (<code>xh</code>),
+Yiddish (<code>yi</code>),
+Yoruba (<code>yo</code>),
+and Zulu (<code>zu</code>).</p>
+<h3 id="gemma_1">Gemma</h3>
+<p>Gemma 與 Gemma 2 僅支援英文（<code>en</code>）。Gemma 3 與 Gemma 3n 提供超過 140 種語言的多語言支援。</p>
+<h3 id="embeddings">Embeddings</h3>
+<p>多語言文字嵌入模型支援下列語言：</p>
+<p>Afrikaans (<code>af</code>),
+Albanian (<code>sq</code>),
+Amharic (<code>am</code>),
+Arabic (<code>ar</code>),
+Armenian (<code>hy</code>),
+Azerbaijani (<code>az</code>),
+Basque (<code>eu</code>),
+Belarusian (<code>be</code>),
+Bengali (<code>bn</code>),
+Bulgarian (<code>bg</code>),
+Catalan (<code>ca</code>),
+Cebuano (<code>ceb</code>),
+Chinese (Simplified and Traditional) (<code>zh</code>),
+Corsican (<code>co</code>),
+Czech (<code>cs</code>),
+Danish (<code>da</code>),
+Dutch (<code>nl</code>),
+English (<code>en</code>),
+Esperanto (<code>eo</code>),
+Estonian (<code>et</code>),
+Filipino (Tagalog) (<code>fil</code>),
+Finnish (<code>fi</code>),
+French (<code>fr</code>),
+Frisian (<code>fy</code>),
+Galician (<code>gl</code>),
+Georgian (<code>ka</code>),
+German (<code>de</code>),
+Greek (<code>el</code>),
+Gujarati (<code>gu</code>),
+Haitian Creole (<code>ht</code>),
+Hausa (<code>ha</code>),
+Hawaiian (<code>haw</code>),
+Hebrew (<code>iw</code>),
+Hindi (<code>hi</code>),
+Hmong (<code>hmn</code>),
+Hungarian (<code>hu</code>),
+Icelandic (<code>is</code>),
+Igbo (<code>ig</code>),
+Indonesian (<code>id</code>),
+Irish (<code>ga</code>),
+Italian (<code>it</code>),
+Japanese (<code>ja</code>),
+Javanese (<code>jv</code>),
+Kannada (<code>kn</code>),
+Kazakh (<code>kk</code>),
+Khmer (<code>km</code>),
+Korean (<code>ko</code>),
+Kurdish (<code>ku</code>),
+Kyrgyz (<code>ky</code>),
+Lao (<code>lo</code>),
+Latin (<code>la</code>),
+Latvian (<code>lv</code>),
+Lithuanian (<code>lt</code>),
+Luxembourgish (<code>lb</code>),
+Macedonian (<code>mk</code>),
+Malagasy (<code>mg</code>),
+Malay (<code>ms</code>),
+Malayalam (<code>ml</code>),
+Maltese (<code>mt</code>),
+Maori (<code>mi</code>),
+Marathi (<code>mr</code>),
+Mongolian (<code>mn</code>),
+Myanmar (Burmese) (<code>my</code>),
+Nepali (<code>ne</code>),
+Nyanja (Chichewa) (<code>ny</code>),
+Norwegian (<code>no</code>),
+Pashto (<code>ps</code>),
+Persian (<code>fa</code>),
+Polish (<code>pl</code>),
+Portuguese (<code>pt</code>),
+Punjabi (<code>pa</code>),
+Romanian (<code>ro</code>),
+Russian (<code>ru</code>),
+Samoan (<code>sm</code>),
+Scots Gaelic (<code>gd</code>),
+Serbian (<code>sr</code>),
+Sesotho (<code>st</code>),
+Shona (<code>sn</code>),
+Sindhi (<code>sd</code>),
+Sinhala (Sinhalese) (<code>si</code>),
+Slovak (<code>sk</code>),
+Slovenian (<code>sl</code>),
+Somali (<code>so</code>),
+Spanish (<code>es</code>),
+Sundanese (<code>su</code>),
+Swahili (<code>sw</code>),
+Swedish (<code>sv</code>),
+Tajik (<code>tg</code>),
+Tamil (<code>ta</code>),
+Telugu (<code>te</code>),
+Thai (<code>th</code>),
+Turkish (<code>tr</code>),
+Ukrainian (<code>uk</code>),
+Urdu (<code>ur</code>),
+Uzbek (<code>uz</code>),
+Vietnamese (<code>vi</code>),
+Welsh (<code>cy</code>),
+Xhosa (<code>xh</code>),
+Yiddish (<code>yi</code>),
+Yoruba (<code>yo</code>),
+and Zulu (<code>zu</code>).</p>
+<h2 id="model-garden">在 Model Garden 中探索所有模型</h2>
+<p>Model Garden 是一個協助您探索、測試、自訂
+與部署 Google 專有及精選 OSS 模型與素材的平台。如要探索
+Gemini Enterprise Agent Platform 上提供的生成式 AI 模型與 API，請前往
+Google Cloud 主控台中的 Model Garden。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a></p>
+<p>如需進一步瞭解 Model Garden，包括可用的模型與
+功能，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models.md.txt">在 Model Garden 中探索 AI 模型</a>。</p>
+<h2 id="_3">模型版本</h2>
+<p>如需查看所有模型版本，包括舊版與已淘汰的模型，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt">模型版本與生命週期</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models" target="_blank" rel="noopener">Google models</a>｜最後更新：2026-11-27</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gemini">精選 Gemini 模型</a></li><li class="l2"><a href="#gemini_1">正式版 Gemini 模型</a></li><li class="l2"><a href="#preview-gemini">Preview 版 Gemini 模型</a></li><li class="l2"><a href="#gemma">Gemma 模型</a></li><li class="l2"><a href="#_1">嵌入模型</a></li><li class="l2"><a href="#veo">Veo 模型</a></li><li class="l2"><a href="#preview-veo">Preview 版 Veo 模型</a></li><li class="l2"><a href="#lyria">Lyria 模型</a></li><li class="l2"><a href="#_2">語言支援</a></li><li class="l3"><a href="#gemini_2">Gemini</a></li><li class="l3"><a href="#gemma_1">Gemma</a></li><li class="l3"><a href="#embeddings">Embeddings</a></li><li class="l2"><a href="#model-garden">在 Model Garden 中探索所有模型</a></li><li class="l2"><a href="#_3">模型版本</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Google Maps 接地 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/grounding/grounding-with-google-maps">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Grounding</a><span class="sep">›</span>使用 Google Maps 接地</div>
+<article><h1>使用 Google Maps 接地</h1>
+<p>本頁說明 Gemini Enterprise Agent Platform 上的 Google Maps 接地，如何透過提供地理空間脈絡，協助強化你的生成式 AI 應用程式。</p>
+<h2 id="_1">總覽</h2>
+<p>Gemini Enterprise Agent Platform 上的 Google Maps 接地是一項服務，可將 Gemini 模型連結至 Google Maps 的地理空間資料。Google Maps 可存取數百萬個地點的資訊，包括商家、地標與景點。這些資料讓你可以存取超過 2.5 億個地點的資訊，用來為模型的回應接地，使你的 AI 應用程式與代理程式能提供在地資料與地理空間脈絡。</p>
+<p>你也可以同時啟用 Google Maps 接地、Google Search，以及使用你的資料來源接地。</p>
+<h3 id="google-maps">Google Maps 接地的用途</h3>
+<p>你可以將 Google Maps 接地用於各種應用程式，例如：</p>
+<ul>
+<li>能回答附近地點問題的對話助理，例如「哪裡可以喝到最近的義式濃縮咖啡？」</li>
+<li>個人化描述與社群洞察，例如「可以多告訴我一些步行可達、適合全家人的餐廳嗎？」</li>
+<li>特定地點周邊區域的摘要，例如電動車充電站或飯店。</li>
+</ul>
+<p>這對房地產、旅遊、交通與社群媒體應用程式的使用案例很有幫助。
+<a href="https://mapsplatform.google.com/demos/grounding-with-google-maps/">試用 Google Maps 接地示範</a></p>
+<h2 id="_2">支援的模型</h2>
+<p>本節列出支援 Google Maps 接地的模型。</p>
+<h4 id="click-to-expand-supported-models">Click to expand supported models</h4>
+<ul>
+<li><a href="../../models/gemini/robotics-er-2.html">Gemini Robotics ER 2</a> preview</li>
+<li><a href="../../models/gemini/nano-banana-2-1.html">Gemini Nano Banana 2.1</a></li>
+<li><a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a></li>
+<li><a href="../../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a></li>
+<li><a href="../../models/gemini/4-carbon.html">Gemini 4 Carbon</a></li>
+<li><a href="../../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive</a></li>
+<li><a href="../../models/gemini/4-argon.html">Gemini 4 Argon</a></li>
+<li><a href="../../models/gemini/3-8-live.html">Gemini 3.8 Live</a></li>
+<li><a href="../../models/gemini/3-8-flash-cyber.html">Gemini 3.8 Flash Cyber</a></li>
+<li><a href="../../models/gemini/3-8-flash.html">Gemini 3.8 Flash</a></li>
+<li><a href="../../models/gemini/3-7-flash.html">Gemini 3.7 Flash</a></li>
+<li><a href="../../models/gemini/3-6-flash.html">Gemini 3.6 Flash</a></li>
+<li><a href="../../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../../models/gemini/3-1-pro.html">Gemini 3.1 Pro</a> preview</li>
+<li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-1-flash-image.html">Gemini 3.1 Flash Image</a></li>
+<li><a href="../../models/gemini/3-pro-image.html">Gemini 3 Pro Image</a></li>
+<li><a href="../../models/gemini/3-flash.html">Gemini 3 Flash</a> preview</li>
+<li><a href="../../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a></li>
+<li><a href="../../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-flash-live-api.html">Gemini 2.5 Flash with Gemini Live API native audio</a></li>
+<li><a href="../../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a></li>
+</ul>
+<p>如需 Gemini 模型的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/overview#gemini-models">Gemini 模型</a>。</p>
+<h2 id="google-maps_1">使用 Google Maps 接地為模型回應接地</h2>
+<p>這段程式碼範例示範如何使用 Google Maps 接地，為你的模型回應接地。</p>
+<p>搜尋結果可以使用經緯度座標，針對特定地理位置進行自訂。</p>
+<h3 id="console">Console</h3>
+<p>若要搭配 Gemini Enterprise Agent Platform 使用 Google Maps 接地，請按照下列步驟操作：</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Agent Studio</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/multimodal;mode=prompt">前往 Agent Studio</a>
+2. 在側邊面板的 <strong>Model settings</strong> 下，前往 <strong>Grounding</strong> 區段，並按一下 <strong>Google Search, Google Maps</strong> 的編輯圖示。隨即會出現設定窗格。</p>
+<ol start="3">
+<li>
+<p>開啟 <strong>Google Maps</strong> 切換開關。</p>
+</li>
+<li>
+<p>按一下 <strong>Apply</strong>。</p>
+</li>
+<li>
+<p>在欄位中輸入你的提示詞，然後按一下 <strong>Submit</strong>。你的提示詞回應將接地至 Google Maps。</p>
+</li>
+</ol>
+<h3 id="python">Python</h3>
+<h4 id="install">Install</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>如需進一步瞭解，請參閱 <a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code class="language-python">from google import genai
+from google.genai.types import (
+    GenerateContentConfig,
+    GoogleMaps,
+    HttpOptions,
+    Tool,
+)
+
+client = genai.Client(http_options=HttpOptions(api_version=&quot;v1&quot;))
+
+response = client.models.generate_content(
+    model=&quot;gemini-2.5-flash&quot;,
+    contents=&quot;Where can I get the best espresso near me?&quot;,
+    config=GenerateContentConfig(
+        tools=[
+            # Use Google Maps Tool
+            Tool(google_maps=GoogleMaps())
+        ],
+        tool_config=types.ToolConfig(
+            retrieval_config = types.RetrievalConfig(
+                lat_lng = types.LatLng( # Pass geo coordinates for location-aware grounding
+                    latitude=40.7128,
+                    longitude=-74.006
+                ),
+                language_code = &quot;en_US&quot;, # Optional: localize Maps results
+            ),
+        ),
+    ),
+)
+
+print(response.text)
+# Example response:
+# 'Here are some of the top-rated places to get espresso near you: ...'
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域。若要使用<a href="../../resources/locations.html#use_the_global_endpoint">全域端點</a>，請從端點名稱中排除位置，並將資源的位置設定為 global。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：你的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。.</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：多模態模型的模型 ID。</li>
+<li><var class="edit" scope="PROMPT" translate="no">PROMPT</var>：要傳送給模型的提示詞。</li>
+<li><var class="edit" scope="LATITUDE" translate="no">LATITUDE</var>：該位置的緯度。例如，緯度 <code>37.7749</code> 代表舊金山。你可以使用 Google Maps 等服務或其他地理編碼工具取得經緯度座標。</li>
+<li><var class="edit" scope="LONGITUDE" translate="no">LONGITUDE</var>：該位置的經度。例如，經度 <code>-122.4194</code> 代表舊金山。</li>
+<li><var class="edit" scope="GROUNDING_TYPES" translate="no">GROUNDING_TYPES</var>：要啟用的 Google Maps 接地類型。目前支援 <code>places</code> 與 <code>routing</code>。</li>
+<li><code>places</code>：搜尋地點資訊，包括商家、著名景點與地理位置。</li>
+<li><code>routing</code>：尋找路線並沿路線搜尋。</li>
+</ul>
+<p>若未指定，Gemini 4 及後續模型會啟用 <code>places</code> 與 <code>routing</code>，較早的模型只會啟用 <code>places</code>。若有指定，則只會啟用列出的類型。</p>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [{
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: [{
+      &quot;text&quot;: &quot;PROMPT&quot;
+    }]
+  }],
+  &quot;tools&quot;: [{
+    &quot;googleMaps&quot;: {
+      &quot;groundingTypes&quot;: {
+        &quot;places&quot;: {},
+        &quot;routing&quot;: {}
+      }
+    }
+  }],
+  &quot;toolConfig&quot;: {
+    &quot;retrievalConfig&quot;: {
+      &quot;latLng&quot;: {
+        &quot;latitude&quot;: LATITUDE,
+        &quot;longitude&quot;: LONGITUDE
+      },
+      &quot;languageCode&quot;: &quot;en_US&quot;
+    }
+  },
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID&quot;
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一種方式：</p>
+<h4 id="curl-linux-macos-or-cloud-shell">curl (Linux, macOS, or Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動將你登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<p>你應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;\&quot;The Italian Place\&quot; in Alexandria, VA, is good for children and offers takeout. It has a rating of 4.2 stars based on 411 reviews.&quot;
+          }
+        ]
+      },
+      &quot;finishReason&quot;: &quot;STOP&quot;,
+      &quot;groundingMetadata&quot;: {
+        &quot;groundingChunks&quot;: [
+          {
+            &quot;maps&quot;: {
+              &quot;uri&quot;: &quot;https://maps.google.com/?cid=9001322937822692826&quot;,
+              &quot;title&quot;: &quot;The Italian Place&quot;,
+              &quot;placeId&quot;: &quot;places/ChIJOTRDf_qwt4kR2kV_WYUf63w&quot;
+            }
+          },
+          {
+            &quot;maps&quot;: {
+              &quot;uri&quot;: &quot;https://maps.google.com/?cid=9001322937822692826&quot;,
+              &quot;title&quot;: &quot;Hank's Pasta Bar&quot;,
+              &quot;placeId&quot;: &quot;places/MMVtPzn9FGcevML89&quot;,
+              &quot;placeAnswerSources&quot;: {
+                &quot;reviewSnippets&quot;: [
+                  {
+                    &quot;id&quot;: &quot;places/ChIJOTRDf_qwt4kR2kV_WYUf63w&quot;,
+                    &quot;title&quot;: &quot;Google Maps Review&quot;,
+                    &quot;uri&quot;: &quot;https://maps.google.com/?cid=9001322937822692826&quot;
+                  },
+                ]
+              }
+            }
+          },
+          ...
+        ],
+        &quot;groundingSupports&quot;: [
+          {
+            &quot;segment&quot;: {
+              &quot;endIndex&quot;: 79,
+              &quot;text&quot;: &quot;\&quot;The Italian Place\&quot; in Alexandria, VA, is good for children and offers takeout.&quot;
+            },
+            &quot;groundingChunkIndices&quot;: [
+              0
+            ]
+          },
+        ],
+      }
+    }
+  ],
+  ...
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_3">地點屬性</h2>
+<p>本節列出用來描述地點的地點屬性，Google Maps 接地會使用這些屬性來產生回應。這些屬性用於決定 Google Maps 接地能回答的問題類型。</p>
+<h3 id="_4">地點屬性範例</h3>
+<p>這份清單依字母順序抽樣列出地點的相關屬性，你的模型可以使用這些屬性來產生回應：</p>
+<ul>
+<li>地址</li>
+<li>繁忙程度趨勢</li>
+<li>路邊取貨</li>
+<li>金融卡</li>
+<li>距離</li>
+<li>電動車充電站資訊（接頭類型、充電速度與可用情況）</li>
+<li>免費停車場</li>
+<li>油價與可用燃料類型</li>
+<li>適合兒童</li>
+<li>現場音樂表演</li>
+<li>菜單亮點</li>
+<li>營業時間</li>
+<li>付款方式（例如<em>現金</em>或<em>信用卡</em>）</li>
+<li>寵物友善</li>
+<li>評論洞察</li>
+<li>供應啤酒</li>
+<li>供應素食餐點</li>
+<li>無障礙輪椅通行</li>
+<li>Wifi</li>
+</ul>
+<h3 id="_5">使用地點屬性的範例</h3>
+<p>下列範例在關於不同類型地點的問題中使用了<a href="../../models/grounding/grounding-with-google-maps.html#place-properties">地點屬性</a>。Google Maps 接地會使用這些屬性來理解你的意圖，然後根據 Google Maps 中與地點相關聯的資料提供相關答案。</p>
+<ul>
+<li><strong>規劃家庭聚餐</strong>：你可能會問：<em>「The Italian Place」適合兒童嗎？他們有提供外帶嗎？他們的評分是多少？</em></li>
+</ul>
+<p>這些問題的答案能幫助你判斷一間餐廳是否適合全家人，以及該餐廳是否提供便利的服務。</p>
+<p><br /></p>
+<ul>
+<li><strong>探索菜單亮點與招牌菜</strong>：你可能會問：<em>「The Italian Place」菜單上最推薦的義大利麵有哪些？他們有素食主菜嗎？評論者對他們的 marinara 醬汁有什麼評價？</em></li>
+</ul>
+<p>這些問題的答案會運用<strong>菜單亮點</strong>與<strong>評論洞察</strong>，幫助你探索特定的料理與社群口碑之選。</p>
+<p><br /></p>
+<ul>
+<li><strong>為朋友確認無障礙設施</strong>：你可能會問：<em>我需要一間有無障礙輪椅入口的餐廳。</em></li>
+</ul>
+<p>針對這個提示詞的回應，可以幫助你判斷該地點是否符合特定的無障礙需求。</p>
+<p><br /></p>
+<ul>
+<li><strong>尋找吃宵夜的地點</strong>：你可能會問：<em>「Burger Joint」現在有營業嗎？他們有供應晚餐嗎？他們星期五的營業時間是幾點？</em></li>
+</ul>
+<p>這些問題的答案能幫助你找到在特定時間供應特定餐點且正在營業的商家。</p>
+<p><br /></p>
+<ul>
+<li><strong>為公路旅行規劃電動車充電與飯店設施</strong>：你可能會問：<em>我住在「Overnight Motel」。他們有現場電動車充電站嗎？支援哪些接頭類型？他們的停車區在星期五晚上有多繁忙？</em></li>
+</ul>
+<p>這些問題的答案結合了<strong>電動車充電站資訊</strong>與<strong>繁忙程度趨勢</strong>，幫助你規劃車輛充電，並評估住宿期間的人潮程度。</p>
+<p><br /></p>
+<ul>
+<li><strong>比較附近的油價與特殊燃料</strong>：你可能會問：<em>CA Mountain View 附近哪些加油站有賣柴油或氫燃料？他們目前的價格相比如何？</em></li>
+</ul>
+<p>這些問題的答案會運用<strong>油價與可用燃料類型</strong>，幫助你找到特殊燃料與划算的加油站點。</p>
+<p><br /></p>
+<ul>
+<li><strong>從評論中綜合工作氛圍</strong>：你可能會問：<em>顧客評論摘要對「Breakfast Cafe」的噪音程度、座位舒適度與 Wifi 可靠度有什麼評價，適不適合遠端工作？</em></li>
+</ul>
+<p>針對這個提示詞的回應會運用<strong>評論洞察</strong>，根據社群共識評估一間咖啡廳是否適合工作或讀書。</p>
+<p><br /></p>
+<p><strong>Google Maps 接地結果</strong>中的資訊可能與道路或場地的實際狀況不同。</p>
+<h3 id="_6">瞭解你的回應</h3>
+<p>Google Maps 來源會在 <code>groundingMetadata</code> 中的 <code>groundingChunks</code> 傳回。傳回的來源為地點，用於協助產生 <strong>Google Maps 接地結果</strong>。<code>uri</code> 欄位可能會連結至支持的評論，或直接連結至 Google Maps 上的地點資訊頁。</p>
+<p>這段程式碼範例示範回應中的地點來源：</p>
+<pre><code class="language-json">&quot;groundingChunks&quot;: [
+  {
+    &quot;maps&quot;: {
+      &quot;uri&quot;: &quot;{Link to place sheet or review on Maps}&quot;,
+      &quot;title&quot;: &quot;{Name of Maps Place}&quot;,
+      &quot;placeId&quot;: &quot;{Place ID}&quot;
+    }
+  }
+],
+</code></pre>
+<h2 id="-">路線規劃 - 尋找路線</h2>
+<p>Google Maps 接地支援尋找路線（Find Directions）功能。這項功能讓你的 AI 代理程式能理解實際移動、即時行程估算，以及地點之間的空間關係。透過尋找路線功能，你的模型可以提供效能最佳化的路線與考量即時狀況的準確行程時間。這項整合讓 Google Maps 接地能依行程時間篩選地點、提供精確的點對點路線，並計算特定交通方式的預估通勤時間。</p>
+<h3 id="_7">功能</h3>
+<p>尋找路線會計算起點與目的地之間的精確行程距離與所需時間。</p>
+<p>尋找路線支援下列項目：</p>
+<ul>
+<li>
+<p><strong>交通方式</strong>：開車、步行、騎自行車、大眾運輸與雙輪機動車輛的路線規劃（並非所有國家/地區都提供所有交通方式）</p>
+</li>
+<li>
+<p><strong>多個途經點</strong>：起點與目的地之間最多 13 個中途停靠點</p>
+</li>
+<li>
+<p><strong>即時路況</strong>：考量目前的交通狀況，提供準確的「即時」行程時間，而非靜態平均值</p>
+</li>
+</ul>
+<p>以下是尋找路線支援的問題類型範例：</p>
+<ul>
+<li>
+<p><strong>依行程時間判斷鄰近程度</strong>：「從 NYC 1335 6th Ave 的 Hilton Hotel 步行 10 分鐘內，有哪些美式餐廳？」</p>
+</li>
+<li>
+<p><strong>通勤時間估算</strong>：「從 Seattle 的 Pike Place Market 搭乘大眾運輸到 Capitol Hill 需要多久？」</p>
+</li>
+</ul>
+<h3 id="_8">啟用尋找路線</h3>
+<p>在 REST API 與 SDK 中，省略 <code>grounding_types</code> 時 Google Maps 接地會啟用什麼，取決於模型：</p>
+<ul>
+<li>Gemini 4 及後續模型：地點與路線規劃，因此尋找路線預設可用。</li>
+<li>較早的模型：僅地點資料。若要啟用路線功能，你必須在請求設定中明確設定 <code>grounding_types</code> 裡的 <code>routing</code>。</li>
+</ul>
+<p>如果你設定了 <code>grounding_types</code>，則只會啟用你列出的接地類型。若要同時使用地點與路線規劃工具，請在 <code>grounding_types</code> 中同時指定 <code>places</code> 與 <code>routing</code>。若只要使用地點資料，請只指定 <code>places</code>。</p>
+<h3 id="_9">瞭解回應</h3>
+<p>當提示詞觸發尋找路線功能時，模型會產生有結構化中繼資料支持的自然語言答案。這讓你能向使用者顯示精確的行程資訊。</p>
+<p>回應酬載中會傳回下列資料：</p>
+<ul>
+<li>
+<p><strong>Duration</strong>：在地點之間移動所需的時間，如有要求會考量路況。例如「500 seconds」。</p>
+</li>
+<li>
+<p><strong>Distance</strong>：路線的實際距離。例如「1.9 km」。</p>
+</li>
+<li>
+<p><strong>Polyline</strong>：編碼後的文字字串，可讓你在地圖上以視覺方式呈現特定的路線路徑。</p>
+</li>
+</ul>
+<p>以下提示詞的回應範例：「我要怎麼從我住的 Hilton Hotel（NYC 1335 6th Ave）前往 Carmine's 餐廳？」</p>
+<blockquote>
+<p>若要從位於 NYC 1335 6th Ave 的 Hilton Hotel 前往 Carmine's 餐廳，你應該前往位於 200 W 44th St, New York, NY 10036, USA 的 Carmine's - Time Square 分店。</p>
+<p>以下是步行路線：</p>
+<ol>
+<li>
+<p><strong>從 Hilton Hotel 出發：</strong> 走出位於 1335 6th Ave 的 Hilton Hotel。</p>
+</li>
+<li>
+<p><strong>沿著 6th Avenue 向南走：</strong> 沿著 6th Avenue（Avenue of the Americas）向南，朝 W 44th Street 前進。</p>
+</li>
+<li>
+<p><strong>右轉進入 W 44th Street：</strong> 右轉進入 W 44th Street。</p>
+</li>
+<li>
+<p><strong>Carmine's 就在你的左手邊：</strong> 沿著 W 44th Street 走，Carmine's 就在左手邊的 200 W 44th St。</p>
+</li>
+</ol>
+<p>這段步行距離約 0.5 英里，大約需要 10-15 分鐘。</p>
+</blockquote>
+<p>以下提示詞的回應範例：「從 Pikes Place Market 搭乘大眾運輸到 Seattle 的 Capitol Hill 需要多久？」</p>
+<blockquote>
+<p>若要搭乘大眾運輸從 Seattle 的 Pike Place Market 前往 Capitol Hill，你有幾個選擇：</p>
+<ul>
+<li>
+<p><strong>電車（輕軌）：</strong> 從 Pike Place Market 附近的 Westlake 站搭乘電車前往 Capitol Hill，約需 3 分鐘。加上轉乘時間，總行程時間約 9 分鐘，電車每 10 分鐘一班。</p>
+</li>
+<li>
+<p><strong>公車：</strong> 從 Pike St &amp; 4th Ave（Pike Place Market 附近）搭乘直達的 King County Metro 公車前往 Capitol Hill，約需 11 分鐘，每 20 分鐘一班。另外，Line 49 公車約需 16 分鐘。</p>
+</li>
+</ul>
+</blockquote>
+<h2 id="-_1">路線規劃 - 沿路線搜尋</h2>
+<p>沿路線搜尋（Search Along Route）讓你的 AI 代理程式能發現與使用者規劃行程在地理上相關且便利的景點。透過將回應接地於 Google Maps 的路線規劃與空間搜尋引擎，你的模型可以提供將繞路降到最低的推薦，並理解公路旅行或通勤的後勤流程。</p>
+<h3 id="_10">功能</h3>
+<p>沿路線搜尋讓你的應用程式能找出直接位於起點與目的地之間所產生路徑沿線的特定商家、設施或景點。僅支援「開車」交通方式。</p>
+<p>下列範例說明沿路線搜尋工具可以處理的問題類型。</p>
+<ul>
+<li><strong>基本路線搜尋</strong>：「找出從 1800 Amphibious Blvd. Mountain View, CA 94045 到 456 Sunny St, Sunnyvale CA 路上的加油站。」（通常，起點與目的地地址是從對話紀錄中推導得出的。）</li>
+<li><strong>依地點屬性搜尋</strong>：「San Francisco 與 1800 Amphibious Blvd. Mountain View, CA 94045 之間，有沒有評分至少 4 顆星的麵包店？」</li>
+<li><strong>多段路線搜尋</strong>：「我要從 San Francisco 開車去 San Luis Obispo 再到 Los Angeles，請推薦 San Francisco 與 San Luis Obispo 之間的三個電動車充電站選擇，然後再推薦 San Luis Obispo 與 Los Angeles 之間的三個？」</li>
+</ul>
+<h3 id="_11">啟用沿路線搜尋</h3>
+<p>沿路線搜尋需要<strong>地點</strong>與<strong>路線規劃</strong>兩項功能，才能發現位於行程路線沿線的地點。在 REST API 與 SDK 中，當省略 <code>grounding_types</code> 時，Gemini 4 及後續模型預設會同時啟用這兩項功能。對於較早的模型，或如果你設定了 <code>grounding_types</code>，你必須在 <code>grounding_types</code> 中同時納入 <code>places</code> 與 <code>routing</code>，才能啟用沿路線搜尋。</p>
+<h3 id="_12">瞭解回應</h3>
+<p>當提示詞觸發沿路線搜尋工具時，模型會產生有結構化中繼資料支持的自然語言答案，該中繼資料結合了地點與路線規劃資料。這能確保建議的地點確實方便抵達，符合實際的行程路徑。<code>groundingMetadata</code> 會包含傳回地點的 <code>groundingChunks</code>，以及所搜尋的路線。</p>
+<p><strong>範例提示詞 [基本路線搜尋]</strong>：</p>
+<p>找出從 1800 Amphibious Blvd. Mountain View, CA 94045 到 456 Sunny St, Sunnyvale CA 路上的加油站。</p>
+<p><strong>範例回應 [基本路線搜尋]</strong>：</p>
+<blockquote>
+<p>以下是從 1800 Amphibious Blvd. Mountain View, CA 94045 前往 456 Sunny St, Sunnyvale, CA 沿途的加油站：</p>
+<ul>
+<li><strong>Example Gas station</strong> - 位於 123 Example Rd, Sunnyvale, CA 94045。評分為 3.5 顆星，來自 122 則評論，販售氫燃料、丙烷與汽油，並提供洗車服務。今晚營業至 9:50 PM，並設有洗手間。</li>
+<li><strong>Fictional Gas station</strong> - 位於 456 Fictional Ave, Sunnyvale, CA 94045。評分為 3.6 顆星，來自 52 則評論，提供便利商店與洗車服務。這間加油站 24 小時營業，並設有洗手間。</li>
+<li><strong>Generic Gas station</strong> - 位於 789 W Generic St, Sunnyvale, CA 94045。評分為 3.6 顆星，來自 35 則評論。這間加油站 24 小時營業，並設有洗手間。</li>
+</ul>
+</blockquote>
+<p><strong>範例提示詞 [多段路線搜尋]</strong>：</p>
+<p>我要從 San Francisco 開車去 San Luis Obispo 再到 Los Angeles，請推薦 San Francisco 與 San Luis Obispo 之間的三個電動車充電站選擇，然後再推薦 San Luis Obispo 與 Los Angeles 之間的三個？</p>
+<p><strong>範例回應 [多段路線搜尋]</strong>：</p>
+<blockquote>
+<p>以下是你從 San Francisco 前往 Los Angeles、途經 San Luis Obispo 的公路旅行電動車充電站選擇。</p>
+<p><strong>San Francisco 與 San Luis Obispo 之間</strong>：</p>
+<ul>
+<li><strong>Example Charger</strong>：位於 123 Example Blvd, Campbell, CA 95008，這間充電站的評分為 4.5。</li>
+<li><strong>Fictional EV Station</strong>：你可以在 456 Fictional Rd, Gilroy, CA 95008 找到這間充電站，評分為 4.4。</li>
+<li><strong>Generic Charging Station</strong>：這間充電站位於 789 Generic St, Salinas, CA 95008，評分為 3.5。</li>
+</ul>
+<p><strong>San Luis Obispo 與 Los Angeles 之間</strong>：</p>
+<ul>
+<li><strong>Example Charger</strong>：位於 123 Example Rd, San Luis Obispo, CA 93123，這間充電站的評分為 4.3。</li>
+<li><strong>Fictional EV Station</strong>：你可以在 456 Fictional Ave, Santa Barbara, CA 93123 找到這間充電站，評分為 3.9。</li>
+<li><strong>Generic Charging Station</strong>：你可以在 789 Generic St, Glendale, CA 93123 找到這間充電站，評分為 3.0。</li>
+</ul>
+<p>祝你公路旅行愉快！</p>
+</blockquote>
+<h2 id="_13">服務使用規定</h2>
+<p>本節說明 Google Maps 接地的服務使用規定。</p>
+<h3 id="google-maps_2">告知使用者 Google Maps 來源的使用</h3>
+<p>每份 <strong>Google Maps 接地結果</strong>都會附上 <code>groundingChunks</code> 中的來源，支持每份回應。同時也會傳回下列中繼資料：</p>
+<ul>
+<li>來源 uri</li>
+<li>標題</li>
+<li>ID</li>
+</ul>
+<p>在呈現 Gemini Enterprise Agent Platform 上 Google Maps 接地的結果時，你必須指明相關聯的 Google Maps 來源，並告知使用者下列事項：</p>
+<ul>
+<li>Google Maps 來源必須緊接在這些來源所支持的生成內容之後。這份生成內容也稱為 <strong>Google Maps 接地結果</strong>。</li>
+<li>Google Maps 來源必須能在一次使用者互動內檢視。</li>
+</ul>
+<h3 id="_14">針對語音優先介面</h3>
+<p><strong>來源標示：</strong> Google Maps 來源必須顯示在伴隨 UI 中，該 UI 會逐字呈現任何 AI 語音對話的歷史紀錄。此紀錄必須遵守來源標示規定，並受適用的資料快取與儲存限制約束。</p>
+<p><strong>主動揭露來源：</strong> 必須讓最終使用者在互動當下合理地意識到 Google Maps 在其體驗中所扮演的角色，以及如何找到詳細的來源資訊。</p>
+<p>主動揭露來源必須傳達下列要點：</p>
+<ul>
+<li>
+<p>AI 生成內容可能包含來自 Google Maps 的資訊。</p>
+</li>
+<li>
+<p>詳細來源可在伴隨 UI 中取得。</p>
+</li>
+</ul>
+<p>你必須使用下列<strong>至少一種</strong>方法傳達主動揭露來源。</p>
+<ul>
+<li>
+<p><strong>視覺顯示：</strong> 對於在有螢幕的裝置上進行的語音互動，只要使用 Google Maps 接地，就在螢幕上顯示主動揭露。</p>
+</li>
+<li>
+<p><strong>語音播報：</strong> 向使用者朗讀主動揭露。這必須在 Google Maps 接地支持的第一次互動時進行，且至少每 6 個月重複一次。</p>
+</li>
+</ul>
+<p><em>揭露範例：「AI generated content may include information from Google Maps. You can find detailed sources in the companion app.」</em></p>
+<p><strong>持續揭露：</strong> 說明 Google Maps 內容可能用於 AI 生成內容的資訊，必須讓最終使用者能持續存取（例如在語音設定選單或語音互動揭露中）。</p>
+<p><strong>使用者詢問：</strong> 你的語音助理必須準確回答最終使用者關於內容來源的詢問，包括 AI 生成內容包含來自 Google Maps 資訊的情況。如果來源是 Google Maps，請引導最終使用者前往伴隨 UI 存取具體的來源資訊。</p>
+<h3 id="google-maps-google-maps">以 Google Maps 連結顯示 Google Maps 來源</h3>
+<p>對於 <code>groundingChunks</code> 中的每個來源，必須依照下列規定產生連結預覽：</p>
+<ul>
+<li>依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps#google-maps-attribution-guidelines">Google Maps 文字出處標示指南</a>，將每個來源歸屬至 Google Maps。</li>
+<li>顯示回應中提供的來源標題。</li>
+<li>使用回應中的 <code>uri</code> 連結至來源。</li>
+</ul>
+<p>這些圖片顯示了顯示來源與 Google Maps 連結的最低要求。</p>
+<p><img alt="帶有回應並顯示來源的提示詞" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/Sources-Expanded.jpg" /></p>
+<p>你可以收合來源的檢視。</p>
+<p><img alt="帶有回應且來源已收合的提示詞" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/Sources-Collapsed.jpg" /></p>
+<p>選用：以額外內容強化連結預覽，例如：</p>
+<ul>
+<li>在 Google Maps 文字出處標示之前插入 <a href="https://www.google.com/favicon.ico">Google Maps favicon</a>。</li>
+<li>來自來源 URL 的照片（<code>og:image</code>）。</li>
+</ul>
+<p>如需我們部分 Google Maps 資料供應商及其授權條款的詳細資訊，請參閱 <a href="https://www.google.com/help/legalnotices_maps/">Google Maps 與 Google Earth 法律聲明</a>。</p>
+<h3 id="google-maps_3">Google Maps 文字出處標示指南</h3>
+<p>當你在文字中將來源歸屬至 Google Maps 時，請遵循下列指南：</p>
+<ul>
+<li>不要以任何方式修改 <strong>Google Maps</strong> 文字：</li>
+<li>不要更改 <strong>Google Maps</strong> 的大小寫。</li>
+<li>不要將 <strong>Google Maps</strong> 換行拆成多行。</li>
+<li>不要將 <strong>Google Maps</strong> 在地化為其他語言。</li>
+<li>使用 HTML 屬性 <code>translate="no"</code>，防止瀏覽器翻譯 <strong>Google Maps</strong>。</li>
+<li>依照下表所述樣式設定 <strong>Google Maps</strong> 文字的樣式：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>樣式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字體系列</td>
+<td>Roboto。載入字體為選用。</td>
+</tr>
+<tr>
+<td>備援字體系列</td>
+<td>你的產品已使用的任何無襯線內文字體，或使用「Sans-Serif」叫用預設系統字體</td>
+</tr>
+<tr>
+<td>字體樣式</td>
+<td>Normal</td>
+</tr>
+<tr>
+<td>字體粗細</td>
+<td>400</td>
+</tr>
+<tr>
+<td>字體顏色</td>
+<td>白色、黑色（#1F1F1F）或灰色（#5E5E5E）。與背景保持易於存取的（4.5:1）對比。</td>
+</tr>
+<tr>
+<td>字體大小</td>
+<td>最小字體大小：12sp 最大字體大小：16sp 如需瞭解 sp，請參閱 <a href="https://m3.material.io/styles/typography/type-scale-tokens#3f4488e7-3b74-45b0-a143-9d6afa4d62dc">Material Design 網站。</a> 上的 Font size units</td>
+</tr>
+<tr>
+<td>字距</td>
+<td>Normal</td>
+</tr>
+</tbody>
+</table>
+<h4 id="css">CSS 範例</h4>
+<p>下列 CSS 會在白色或淺色背景上，以適當的排版樣式與顏色呈現 <strong>Google Maps</strong>。</p>
+<pre><code class="language-css">@import url('https://fonts.googleapis.com/css2?family=Roboto&amp;display=swap');
+
+.GMP-attribution {
+font-family: Roboto, Sans-Serif;
+font-style: normal;
+font-weight: 400;
+font-size: 1rem;
+letter-spacing: normal;
+white-space: nowrap;
+color: #5e5e5e;
+}
+</code></pre>
+<h3 id="place-id-review-id">Place ID 與 review ID</h3>
+<p>Google Maps 資料包含 place ID 與 review ID。你可以快取、儲存並匯出下列回應資料：</p>
+<ul>
+<li><code>placeId</code></li>
+<li><code>reviewId</code></li>
+</ul>
+<p>Google Maps 接地條款中針對快取的限制不適用。</p>
+<h3 id="_15">禁止地區</h3>
+<p>Google Maps 接地針對特定內容與活動設有限制，以維護安全可靠的平台。客戶不得在禁止地區（Prohibited Territory）經銷或行銷提供 Google Maps 接地的客戶應用程式。如需詳細資訊，請參閱 <a href="https://cloud.google.com/maps-platform/terms/maps-prohibited-territories">Google Maps Platform 禁止地區</a>。禁止地區清單可能會不時更新。</p>
+<h2 id="_16">計費</h2>
+<p>Google Maps 接地會針對每次 Google Maps 查詢收費（請參閱<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">定價</a>）。</p>
+<p>客戶向 Gemini 提交的一個請求，可能會產生一或多次對 Google Maps 的查詢。對於 Gemini 4 及後續模型，當省略 <code>grounding_types</code> 時，地點與路線規劃都會啟用，因此這類請求可能會產生 Place Search、Find Directions 與 Search Along Route 查詢。若要將請求限制為 Place Search 查詢，請在 <code>grounding_types</code> 中只指定 <code>places</code>。下表列出幾個範例：</p>
+<table>
+<thead>
+<tr>
+<th>範例提示詞</th>
+<th>Google Maps 查詢的可能數量</th>
+<th>查詢產生範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sushi restaurants near the Hilton Hotel (1335 6th Ave in NYC).</td>
+<td>3 次 Place Search 查詢（Google Maps 查詢），假設此提示詞產生 3 次 fanout 查詢。</td>
+<td>3 次 fanout Place Search 查詢：- Best sushi near Hilton Midtown Manhattan - Sushi restaurants near 1335 6th Ave New York - Japanese restaurants near 1335 6th Ave New York</td>
+</tr>
+<tr>
+<td>How do I get to 200 W 44th St, New York from Hilton Hotel, 1335 6th Ave.</td>
+<td>1 次 Find Directions 查詢（Google Maps 查詢）</td>
+<td>1 次 Find Directions 查詢：- Directions from Hilton Hotel, 1335 6th Ave, New York, NY to 200 W 44th St, New York, NY 10036</td>
+</tr>
+<tr>
+<td>Distance from the Hilton Hotel (1335 6th Ave in NYC) to the airport.</td>
+<td>4 次 Google Maps 查詢（1 次 Place Search 查詢 + 3 次 Find Directions 查詢），假設地點搜尋傳回 3 座機場。</td>
+<td>1 次 fanout Place Search 查詢：- Airports near New York City 3 次 Find Directions 查詢：- Directions from 1335 6th Ave, New York, NY 10019, USA to John F. Kennedy International Airport, Queens, NY 11430, USA - Directions from 1335 6th Ave, New York, NY 10019, USA to Newark Liberty International Airport, Newark, NJ 07114, USA - Directions from 1335 6th Ave, New York, NY 10019, USA to LaGuardia</td>
+</tr>
+<tr>
+<td>Find gas stations on the way from 1800 Amphibious Blvd. Mountain View, CA 94045, to 456 Sunny St, Sunnyvale CA.</td>
+<td>1 次 Search Along Route 查詢（Google Maps 查詢）</td>
+<td>1 次 Search Along Route 查詢：- Gas stations from 1800 Amphibious Blvd. Mountain View, CA 94045, to 456 Sunny St, Sunnyvale CA</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_17">後續步驟</h2>
+<ul>
+<li>如需進一步瞭解如何將 Gemini 模型接地至你的資料，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/ground-responses-using-rag">使用你的資料接地</a>。</li>
+<li>如需進一步瞭解負責任 AI 最佳做法與 Gemini Enterprise Agent Platform 的安全篩選器，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt">Responsible AI</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-maps" target="_blank" rel="noopener">Grounding with Google Maps</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l3"><a href="#google-maps">Google Maps 接地的用途</a></li><li class="l2"><a href="#_2">支援的模型</a></li><li class="l3"><a href="#click-to-expand-supported-models">Click to expand supported models</a></li><li class="l2"><a href="#google-maps_1">使用 Google Maps 接地為模型回應接地</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_3">地點屬性</a></li><li class="l3"><a href="#_4">地點屬性範例</a></li><li class="l3"><a href="#_5">使用地點屬性的範例</a></li><li class="l3"><a href="#_6">瞭解你的回應</a></li><li class="l2"><a href="#-">路線規劃 - 尋找路線</a></li><li class="l3"><a href="#_7">功能</a></li><li class="l3"><a href="#_8">啟用尋找路線</a></li><li class="l3"><a href="#_9">瞭解回應</a></li><li class="l2"><a href="#-_1">路線規劃 - 沿路線搜尋</a></li><li class="l3"><a href="#_10">功能</a></li><li class="l3"><a href="#_11">啟用沿路線搜尋</a></li><li class="l3"><a href="#_12">瞭解回應</a></li><li class="l2"><a href="#_13">服務使用規定</a></li><li class="l3"><a href="#google-maps_2">告知使用者 Google Maps 來源的使用</a></li><li class="l3"><a href="#_14">針對語音優先介面</a></li><li class="l3"><a href="#google-maps-google-maps">以 Google Maps 連結顯示 Google Maps 來源</a></li><li class="l3"><a href="#google-maps_3">Google Maps 文字出處標示指南</a></li><li class="l3"><a href="#place-id-review-id">Place ID 與 review ID</a></li><li class="l3"><a href="#_15">禁止地區</a></li><li class="l2"><a href="#_16">計費</a></li><li class="l2"><a href="#_17">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
