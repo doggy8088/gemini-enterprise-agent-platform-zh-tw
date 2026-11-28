@@ -317,6 +317,10 @@ def main():
         body = re.sub(r"\[([^\]]*)\]\((https://[^)\s]+)\)", fix_link, body)
         md.reset()
         content = md.convert(body)
+        if "<h1" not in content:
+            # devsite renders the page title as H1 even when the source
+            # markdown has none; mirror that with the frontmatter title.
+            content = f"<h1>{html.escape(fm.get('title') or rel)}</h1>\n" + content
         toc_items = []
         for tok in getattr(md, "toc_tokens", []):
             toc_items.append((2, tok["id"], tok["name"]))
