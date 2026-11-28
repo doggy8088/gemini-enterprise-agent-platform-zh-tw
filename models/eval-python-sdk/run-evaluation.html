@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>執行評估 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/eval-python-sdk/run-evaluation">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Eval Python Sdk</a><span class="sep">›</span>執行評估</div>
+<article><h1>執行評估</h1>
+<p>您可以使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/python-sdk/use-python-sdk.md.txt">Agent Platform SDK for Python</a>
+的 <a href="https://docs.cloud.google.com/python/docs/reference/vertexai/latest/vertexai.evaluation.md.txt">Gen AI Evaluation 模組</a>，
+透過 Gen AI 評估服務 API 以程式化方式評估您的生成式語言模型與應用程式
+。本頁說明如何使用 Agent Platform SDK 執行評估。請注意，大規模評估僅能
+透過 REST API 進行。</p>
+<h2 id="_1">事前準備</h2>
+<p>如要開始執行評估，請先完成下列先決條件。</p>
+<h3 id="agent-platform-sdk">安裝 Agent Platform SDK</h3>
+<p>如要從 Agent Platform SDK for Python 安裝 Gen AI Evaluation 模組，請執行下列指令：</p>
+<pre><code class="language-bash">!pip install -q google-cloud-aiplatform[evaluation]
+</code></pre>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/install-sdk.md.txt">安裝 Agent Platform SDK for Python</a>。</p>
+<h3 id="agent-platform-sdk_1">驗證 Agent Platform SDK</h3>
+<p>安裝 Agent Platform SDK for Python 後，您需要進行驗證。下列
+主題說明在本機工作與在 Colaboratory 中工作時，如何向 Agent Platform SDK 驗證身分：</p>
+<ul>
+<li>如果您在本機開發，請在您的本機環境中設定
+  <a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt">應用程式預設憑證（ADC）</a>：</li>
+</ul>
+<ol>
+<li>
+<p><a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI，然後
+     執行下列指令將其<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>：</p>
+<p><code>bash
+ gcloud init</code>
+  2. 為您的 Google 帳戶建立本機驗證憑證：</p>
+<p><code>bash
+ gcloud auth application-default login</code></p>
+<p>系統會顯示登入畫面。登入後，您的憑證會儲存在
+ ADC 使用的本機憑證檔案中。詳情請參閱
+ <a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定 ADC</a>。
+- 如果您在 Colaboratory 中工作，請在
+  Colab 儲存格中執行下列指令進行驗證：</p>
+</li>
+</ol>
+<p><code>python
+  from google.colab import auth
+  auth.authenticate_user()</code></p>
+<p>此指令會開啟一個視窗，讓您完成驗證。</p>
+<h3 id="_2">瞭解服務帳戶</h3>
+<p>Gen AI 評估服務會使用<a href="https://docs.cloud.google.com/iam/docs/principals-overview.md.txt#service-account">服務帳戶</a>
+，向 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start">Gemini Enterprise Agent Platform 中的 Gemini API</a> 取得預測結果，
+用於以模型為基礎的評估指標。此服務帳戶會在首次向 Gen AI 評估服務發出請求時
+自動佈建。</p>
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>說明</th>
+<th>電子郵件地址</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent Platform Rapid Eval Service Agent</td>
+<td>用於取得以模型為基礎之評估預測結果的服務帳戶。</td>
+<td><code>service-PROJECT_NUMBER@gcp-sa-vertex-eval.iam.gserviceaccount.com</code></td>
+<td><code>roles/aiplatform.rapidevalServiceAgent</code></td>
+</tr>
+</tbody>
+</table>
+<p>與快速評估服務代理程式相關聯的權限如下：</p>
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>權限</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vertex AI Rapid Eval Service Agent (<code>roles/aiplatform.rapidevalServiceAgent</code>)</td>
+<td><code>aiplatform.endpoints.predict</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">執行您的評估</h2>
+<p>使用 <code>EvalTask</code> 類別，針對下列用途執行評估：</p>
+<ul>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-model-based">以模型為基礎的指標</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-examples">使用現有範例</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-template">使用範本化介面</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-freeform">從零定義指標</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#translation">評估翻譯模型</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-computation">以運算為基礎的指標</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#batch-eval">大規模執行評估</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-custom">其他指標自訂</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#increase-quota">提高速率限制與配額</a></p>
+</li>
+</ul>
+<h3 id="evaltask"><code>EvalTask</code> 類別</h3>
+<p><code>EvalTask</code> 類別可協助您根據特定工作評估模型與應用程式。為了在生成式模型之間進行公平比較，您通常需要使用特定指標，針對固定的評估資料集反覆評估各種模型與提示詞範本。在單次評估執行中同時評估多項指標也很重要。</p>
+<p><code>EvalTask</code> 也與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/experiments/intro-vertex-ai-experiments.md.txt">Gemini Enterprise Agent Platform 上的 Experiments</a> 整合，協助您追蹤每次評估執行的設定與結果。Gemini Enterprise Agent Platform 上的 Experiments 有助於管理與解讀評估結果，讓您能做出明智的決策。</p>
+<p>下列範例示範如何建立 <code>EvalTask</code> 類別的執行個體並執行評估：</p>
+<pre><code class="language-python">from vertexai.evaluation import (
+    EvalTask,
+    PairwiseMetric,
+    PairwiseMetricPromptTemplate,
+    PointwiseMetric,
+    PointwiseMetricPromptTemplate,
+    MetricPromptTemplateExamples,
+)
+
+eval_task = EvalTask(
+    dataset=DATASET,
+    metrics=[METRIC_1, METRIC_2, METRIC_3],
+    experiment=EXPERIMENT_NAME,
+)
+
+eval_result = eval_task.evaluate(
+    model=MODEL,
+    prompt_template=PROMPT_TEMPLATE,
+    experiment_run=EXPERIMENT_RUN,
+)
+</code></pre>
+<h2 id="_4">使用以模型為基礎的指標執行評估</h2>
+<p>對於<a href="../../models/determine-eval.html">以模型為基礎的指標</a>，請使用 <code>PointwiseMetric</code> 與 <code>PairwiseMetric</code> 類別，定義符合您特定標準的指標。使用下列選項執行評估：</p>
+<ul>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-examples">使用現有範例</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-template">使用範本化介面</a></p>
+</li>
+<li>
+<p><a href="../../models/eval-python-sdk/run-evaluation.html#metrics-freeform">從零定義指標</a></p>
+</li>
+</ul>
+<h3 id="_5">使用以模型為基礎的指標範例</h3>
+<p>您可以直接使用 Agent Platform SDK 內建的常數 <code>Metric Prompt Template Examples</code>。或者，也可以修改這些範例，並納入自由格式的指標定義介面中。</p>
+<p>涵蓋大多數主要用途的 Metric Prompt Template Examples 完整清單，請參閱<a href="../../models/eval-python-sdk/metrics-templates.html">指標提示詞範本</a>。</p>
+<h3 id="_6">主控台</h3>
+<p>在 Colab Enterprise 筆記本中執行評估時，您可以直接從 Google Cloud 主控台存取指標提示詞範本。</p>
+<ol>
+<li>
+<p>按一下您偏好的 <a href="../../models/evaluation-overview.html#notebooks_for_evaluation_use_cases">Gen AI 評估服務筆記本</a>連結。</p>
+</li>
+<li>
+<p>筆記本會在 GitHub 中開啟。按一下 <strong>Open in Colab Enterprise</strong>。如果對話框要求您啟用 API，請按一下 <strong>Enable</strong>。</p>
+</li>
+<li>
+<p>按一下側欄中的 <strong>Gen AI Evaluation</strong> 圖示。<strong>Pre-built metric templates</strong> 面板隨即開啟。</p>
+</li>
+<li>
+<p>選取 <strong>Pointwise</strong> 或 <strong>Pairwise</strong> 指標。</p>
+</li>
+<li>
+<p>按一下您要使用的指標，例如 <strong>Fluency</strong>。該指標的程式碼範例隨即出現。</p>
+</li>
+<li>
+<p>按一下 <strong>Copy</strong> 複製程式碼範例。您也可以視需要按一下 <strong>Customize</strong>，變更該指標的預設欄位。</p>
+</li>
+<li>
+<p>將程式碼範例貼到您的筆記本中。</p>
+</li>
+</ol>
+<h3 id="agent-platform-sdk_2">Agent Platform SDK</h3>
+<p>下列 Agent Platform SDK 範例示範如何使用 <code>MetricPromptTemplateExamples</code> 類別來定義您的指標：</p>
+<pre><code class="language-python"># View all the available examples of model-based metrics
+MetricPromptTemplateExamples.list_example_metric_names()
+
+# Display the metric prompt template of a specific example metric
+print(MetricPromptTemplateExamples.get_prompt_template('fluency'))
+
+# Use the pre-defined model-based metrics directly
+eval_task = EvalTask(
+    dataset=EVAL_DATASET,
+    metrics=[MetricPromptTemplateExamples.Pointwise.FLUENCY],
+)
+
+eval_result = eval_task.evaluate(
+    model=MODEL,
+)
+
+</code></pre>
+<h3 id="_7">使用以模型為基礎的指標範本化介面</h3>
+<p>在 Agent Platform SDK 中使用 <code>PointwiseMetricPromptTemplate</code> 與 <code>PairwiseMetricPromptTemplate</code> 類別，填入 <code>Criteria</code> 與 <code>Rating Rubrics</code> 等欄位來自訂您的指標。某些欄位（例如 <code>Instruction</code>）在您未提供輸入時會被指派預設值。</p>
+<p>您可以選擇性地指定 <code>input_variables</code>，這是供指標提示詞範本產生以模型為基礎之評估結果的輸入欄位清單。依預設，逐點指標會包含模型的 <code>response</code> 欄位，成對指標則會同時包含候選模型的 <code>response</code> 與 <code>baseline_model_response</code> 欄位。</p>
+<p>如需其他資訊，請參閱<a href="../../models/eval-python-sdk/metrics-templates.html#structure-template">指標提示詞範本</a>中的「建構指標提示詞範本」一節。</p>
+<pre><code class="language-python"># Define a pointwise metric with two custom criteria
+custom_text_quality = PointwiseMetric(
+    metric=&quot;custom_text_quality&quot;,
+    metric_prompt_template=PointwiseMetricPromptTemplate(
+        criteria={
+          &quot;fluency&quot;: &quot;Sentences flow smoothly and are easy to read, avoiding awkward phrasing or run-on sentences. Ideas and sentences connect logically, using transitions effectively where needed.&quot;,
+          &quot;entertaining&quot;: &quot;Short, amusing text that incorporates emojis, exclamations and questions to convey quick and spontaneous communication and diversion.&quot;,
+        },
+        rating_rubric={
+          &quot;1&quot;: &quot;The response performs well on both criteria.&quot;,
+          &quot;0&quot;: &quot;The response is somewhat aligned with both criteria&quot;,
+          &quot;-1&quot;: &quot;The response falls short on both criteria&quot;,
+        },
+        input_variables=[&quot;prompt&quot;],
+    ),
+)
+
+# Display the serialized metric prompt template
+print(custom_text_quality.metric_prompt_template)
+
+# Run evaluation using the custom_text_quality metric
+eval_task = EvalTask(
+    dataset=EVAL_DATASET,
+    metrics=[custom_text_quality],
+)
+eval_result = eval_task.evaluate(
+    model=MODEL,
+)
+</code></pre>
+<h3 id="sdk">使用以模型為基礎的指標自由格式 SDK 介面</h3>
+<p>如需更靈活地自訂指標提示詞範本，您可以使用接受直接字串輸入的自由格式介面，直接定義指標。</p>
+<pre><code class="language-python"># Define a pointwise multi-turn chat quality metric
+pointwise_chat_quality_metric_prompt = &quot;&quot;&quot;Evaluate the AI's contribution to a meaningful conversation, considering coherence, fluency, groundedness, and conciseness.
+ Review the chat history for context. Rate the response on a 1-5 scale, with explanations for each criterion and its overall impact.
+
+# Conversation History
+{history}
+
+# Current User Prompt
+{prompt}
+
+# AI-generated Response
+{response}
+&quot;&quot;&quot;
+
+freeform_multi_turn_chat_quality_metric = PointwiseMetric(
+    metric=&quot;multi_turn_chat_quality_metric&quot;,
+    metric_prompt_template=pointwise_chat_quality_metric_prompt,
+)
+
+# Run evaluation using the freeform_multi_turn_chat_quality_metric metric
+eval_task = EvalTask(
+    dataset=EVAL_DATASET,
+    metrics=[freeform_multi_turn_chat_quality_metric],
+)
+eval_result = eval_task.evaluate(
+    model=MODEL,
+)
+
+</code></pre>
+<h2 id="_8">評估翻譯模型</h2>
+<p>如要評估您的翻譯模型，在使用 Agent Platform SDK 時，您可以指定 <a href="../../models/determine-eval.html#computation-metrics">BLEU</a>、<a href="https://github.com/google-research/metricx">MetricX</a> 或 <a href="https://huggingface.co/Unbabel/wmt22-comet-da">COMET</a> 作為評估指標。</p>
+<pre><code class="language-python">#Prepare the dataset for evaluation.
+sources = [
+    &quot;Dem Feuer konnte Einhalt geboten werden&quot;,
+    &quot;Schulen und Kindergärten wurden eröffnet.&quot;,
+]
+
+responses = [
+    &quot;The fire could be stopped&quot;,
+    &quot;Schools and kindergartens were open&quot;,
+]
+
+references = [
+    &quot;They were able to control the fire.&quot;,
+    &quot;Schools and kindergartens opened&quot;,
+]
+
+eval_dataset = pd.DataFrame({
+    &quot;source&quot;: sources,
+    &quot;response&quot;: responses,
+    &quot;reference&quot;: references,
+})
+
+# Set the metrics.
+
+metrics = [
+    &quot;bleu&quot;,
+    pointwise_metric.Comet(),
+    pointwise_metric.MetricX(),
+]
+
+eval_task = evaluation.EvalTask(
+    dataset=eval_dataset,
+    metrics=metrics,
+)
+eval_result = eval_task.evaluate()
+
+</code></pre>
+<h2 id="_9">使用以運算為基礎的指標執行評估</h2>
+<p>您可以單獨使用<a href="../../models/determine-eval.html#computation-metrics">以運算為基礎的指標</a>，也可以與以模型為基礎的指標搭配使用。</p>
+<pre><code class="language-python"># Combine computation-based metrics &quot;ROUGE&quot; and &quot;BLEU&quot; with model-based metrics
+eval_task = EvalTask(
+    dataset=EVAL_DATASET,
+    metrics=[&quot;rouge_l_sum&quot;, &quot;bleu&quot;, custom_text_quality],
+)
+eval_result = eval_task.evaluate(
+    model=MODEL,
+)
+</code></pre>
+<h2 id="_10">大規模執行評估</h2>
+<p>如果您有大型評估資料集，或需要在正式環境中定期執行評估，可以使用 Gen AI 評估服務中的 <code>EvaluateDataset</code> API 來大規模執行評估。</p>
+<p>在使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_NUMBER" translate="no">PROJECT_NUMBER</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+<li>
+<p><var class="edit" scope="DATASET_URI" translate="no">DATASET_URI</var>：包含評估執行個體的 JSONL 檔案的 Cloud Storage 路徑。檔案中的每一行應代表一個執行個體，其鍵對應至 <code>metric_prompt_template</code> 中使用者定義的輸入欄位（適用於以模型為基礎的指標），或必要的輸入參數（適用於以運算為基礎的指標）。您只能指定一個 JSONL 檔案。下列範例是一行逐點評估執行個體：</p>
+<p>{"response": "The Roman Senate was filled with exuberance due to Pompey's defeat in Asia."}</p>
+</li>
+<li>
+<p><var class="edit" scope="METRIC_SPEC" translate="no">METRIC_SPEC</var>：您用於評估的一個或多個<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/evaluation.md.txt">指標規格</a>。大規模執行評估時，您可以使用下列指標規格：<code>"pointwise_metric_spec"</code>、<code>"pairwise_metric_spec"</code>、<code>"exact_match_spec"</code>、<code>"bleu_spec"</code> 與 <code>"rouge_spec"</code>。</p>
+</li>
+<li><var class="edit" scope="METRIC_SPEC_FIELD_NAME" translate="no">METRIC_SPEC_FIELD_NAME</var>：您所選指標規格的必要欄位。例如 <code>"metric_prompt_template"</code></li>
+<li><var class="edit" scope="METRIC_SPEC_FIELD_CONTENT" translate="no">METRIC_SPEC_FIELD_CONTENT</var>：您所選指標規格的欄位內容。例如，您可以將下列欄位內容用於逐點評估：<code>"Evaluate the fluency of this sentence: {response}. Give score from 0 to
+  1. 0 - not fluent at all. 1 - very fluent."</code></li>
+<li><var class="edit" scope="OUTPUT_BUCKET" translate="no">OUTPUT_BUCKET</var>：您要儲存評估結果的 Cloud Storage 值區名稱。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_NUMBER/locations/us-central1/evaluateDataset
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;dataset&quot;: {
+    &quot;gcs_source&quot;: {
+      &quot;uris&quot;: &quot;DATASET_URI&quot;
+    }
+  },
+  &quot;metrics&quot;: [
+    {
+      METRIC_SPEC: {
+        METRIC_SPEC_FIELD_NAME: METRIC_SPEC_FIELD_CONTENT
+      }
+    }
+  ],
+  &quot;output_config&quot;: {
+    &quot;gcs_destination&quot;: {
+      &quot;output_uri_prefix&quot;: &quot;OUTPUT_BUCKET&quot;
+    }
+  }
+}
+</code></pre>
+<p>如要傳送您的請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前的有效帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_NUMBER/locations/us-central1/evaluateDataset&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前的有效帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_NUMBER/locations/us-central1/evaluateDataset&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應。</p>
+<h4 id="_11">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/us-central1/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1beta1.EvaluateDatasetOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: CREATE_TIME,
+      &quot;updateTime&quot;: UPDATE_TIME
+    }
+  },
+  &quot;done&quot;: true,
+  &quot;response&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1beta1.EvaluateDatasetResponse&quot;,
+    &quot;outputInfo&quot;: {
+      &quot;gcsOutputDirectory&quot;: &quot;gs://OUTPUT_BUCKET/evaluation_GENERATION_TIME&quot;
+    }
+  }
+}
+
+</code></pre>
+<p>您可以使用回應中收到的 <var translate="no">OPERATION_ID</var> 來查詢評估狀態：</p>
+<pre><code>curl -X GET \
+  -H &quot;Authorization: Bearer &quot;$(gcloud auth application-default print-access-token) \
+  -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+  &quot;https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_NUMBER/locations/us-central1/operations/OPERATION_ID&quot;
+</code></pre>
+<h2 id="_12">其他指標自訂</h2>
+<p>如果您需要進一步自訂指標，例如為以模型為基礎的指標選擇不同的評審模型，或定義新的以運算為基礎的指標，可以使用 Agent Platform SDK 中的 <code>CustomMetric</code> 類別。詳情請參閱下列筆記本：</p>
+<blockquote>
+<p>[!NOTE]
+如需查看使用 Custom Metric 自備評審模型的範例，
+請在下列任一環境中執行「Bring your own judge model using Custom Metric」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/evaluation/evaltask_approach/bring_your_own_autorater_with_custom_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fevaluation%2Fevaltask_approach%2Fbring_your_own_autorater_with_custom_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/evaluation/evaltask_approach/bring_your_own_autorater_with_custom_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/evaluation/evaltask_approach/bring_your_own_autorater_with_custom_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+<p>[!NOTE]
+如需查看自備以運算為基礎的 Custom Metric 範例，
+請在下列任一環境中執行「Bring your own computation-based Custom Metric」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/evaluation/evaltask_approach/bring_your_own_computation_based_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fevaluation%2Fevaltask_approach%2Fbring_your_own_computation_based_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/evaluation/evaltask_approach/bring_your_own_computation_based_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/evaluation/evaltask_approach/bring_your_own_computation_based_metric.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<h2 id="_13">以更高的速率限制與配額執行以模型為基礎的評估</h2>
+<p>針對以模型為基礎的指標所發出的單一評估請求，會產生多個對 Agent Platform 中 Gemini API 的底層請求，並消耗評審模型的配額。在下列用途中，您應設定更高的評估服務速率限制：</p>
+<ul>
+<li>
+<p><strong>資料量增加：</strong> 如果您使用以模型為基礎的指標處理的資料量明顯增加，可能會達到每分鐘請求數（RPM）配額的預設值。提高配額可讓您處理更大的資料量，而不會發生效能下降或中斷。</p>
+</li>
+<li>
+<p><strong>更快的評估：</strong> 如果您的應用程式需要更快的評估周轉時間，您可能需要更高的 RPM 配額。這對時間敏感的應用程式，或具有即時互動、評估延遲會影響使用者體驗的應用程式尤其重要。</p>
+</li>
+<li>
+<p><strong>複雜的評估工作：</strong> 更高的 RPM 配額可確保您有足夠的容量，處理複雜工作或大量文字等需要大量資源的評估。</p>
+</li>
+<li>
+<p><strong>高使用者並行量：</strong> 如果您預期專案中會有大量使用者同時請求以模型為基礎的評估與模型推論，較高的模型 RPM 限制對於避免瓶頸並維持回應速度至關重要。</p>
+</li>
+</ul>
+<p>如果您使用預設評審模型 <code>Gemini 2.5 Flash</code> 或更新的模型，建議您使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt">Provisioned Throughput</a> 來管理您的配額。</p>
+<p>如要使用新的配額執行評估，請如下設定 <code>evaluation_service_qps</code> 參數：</p>
+<pre><code class="language-python">from vertexai.evaluation import EvalTask
+
+# GEMINI_RPM is the requests per minute (RPM) quota for gemini-2.0-flash-001 in your region
+# Evaluation Service QPS limit is equal to (gemini-2.0-flash-001 RPM / 60 sec / default number of samples)
+CUSTOM_EVAL_SERVICE_QPS_LIMIT = GEMINI_RPM / 60 / 4
+
+eval_task = EvalTask(
+    dataset=DATASET,
+    metrics=[METRIC_1, METRIC_2, METRIC_3],
+)
+
+eval_result = eval_task.evaluate(
+    evaluation_service_qps=CUSTOM_EVAL_SERVICE_QPS_LIMIT,
+    # Specify a retry_timeout limit for a more responsive evaluation run
+    # the default value is 600 (in seconds, or 10 minutes)
+    retry_timeout=RETRY_TIMEOUT,
+)
+</code></pre>
+<p>如需配額與限制的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt#eval-quotas">Gen AI 評估服務配額</a> 與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/evaluation.md.txt">Gen AI 評估服務 API</a>。</p>
+<h2 id="_14">後續步驟</h2>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/view-evaluation.md.txt">查看您的評估結果</a>。</p>
+</li>
+<li>
+<p>尋找<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/metrics-templates.md.txt">以模型為基礎的指標範本</a>。</p>
+</li>
+<li>
+<p>試用
+  <a href="../../models/evaluation-overview.html#use_cases">評估範例筆記本</a>。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/eval-python-sdk/run-evaluation" target="_blank" rel="noopener">Run evaluation</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#agent-platform-sdk">安裝 Agent Platform SDK</a></li><li class="l3"><a href="#agent-platform-sdk_1">驗證 Agent Platform SDK</a></li><li class="l3"><a href="#_2">瞭解服務帳戶</a></li><li class="l2"><a href="#_3">執行您的評估</a></li><li class="l3"><a href="#evaltask">EvalTask 類別</a></li><li class="l2"><a href="#_4">使用以模型為基礎的指標執行評估</a></li><li class="l3"><a href="#_5">使用以模型為基礎的指標範例</a></li><li class="l3"><a href="#_6">主控台</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#_7">使用以模型為基礎的指標範本化介面</a></li><li class="l3"><a href="#sdk">使用以模型為基礎的指標自由格式 SDK 介面</a></li><li class="l2"><a href="#_8">評估翻譯模型</a></li><li class="l2"><a href="#_9">使用以運算為基礎的指標執行評估</a></li><li class="l2"><a href="#_10">大規模執行評估</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#powershell">PowerShell</a></li><li class="l3"><a href="#_11">回應</a></li><li class="l2"><a href="#_12">其他指標自訂</a></li><li class="l2"><a href="#_13">以更高的速率限制與配額執行以模型為基礎的評估</a></li><li class="l2"><a href="#_14">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
