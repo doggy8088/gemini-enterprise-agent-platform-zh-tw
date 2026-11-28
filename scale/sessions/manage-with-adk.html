@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 ADK 管理工作階段 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/sessions/manage-with-adk">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Sessions</a><span class="sep">›</span>使用 ADK 管理工作階段</div>
+<article><h1>使用 ADK 管理工作階段</h1>
+<p>本頁說明如何將 Agent Development Kit（ADK）代理程式與 Agent Platform Sessions 連結，並在本機與正式環境中使用受管理的工作階段。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如果您已依照<a href="../../build/runtime/create-an-adk-agent.html">開發 ADK 代理程式</a>中的指示操作，就不需要再依照本指南操作，因為 <code>AdkApp</code> 範本已透過 <code>session_service</code> 連結到 Agent Platform Sessions。</p>
+<p>[!IMPORTANT]
+<strong>重要事項：</strong>ADK 主要使用<a href="https://google.github.io/adk-docs/runtime/#async-is-primary-run_async">非同步函式</a>。如果您是在 Colab 等筆記本中執行程式碼，由於已有事件迴圈在執行，可以直接 <code>await</code> 非同步函式。如果您是以標準 Python 指令碼的方式執行程式碼，則需要用 <code>asyncio.run()</code> 包裝非同步函式呼叫，以建立並管理事件迴圈來執行非同步函式。否則，您可能會遇到類似 <code>'await' outside function</code> 的錯誤。</p>
+</blockquote>
+<h2 id="_1">事前準備</h2>
+<p>這些指示使用下列基本專案檔案結構，來定義 ADK 代理程式及其支援的執行器與部署程式碼：</p>
+<pre><code>my_agent/
+    agent.py      # main agent code
+    runner.py     # code for interacting with the agent
+    deploy.py     # code for deploying the agent to Google Cloud
+</code></pre>
+<p>請依照<a href="../../build/runtime/setup.html">設定您的環境</a>中的<a href="../../build/runtime/setup.html#get_the_required_roles">取得必要角色</a>與<a href="../../build/runtime/setup.html#authentication">驗證</a>步驟，確認您的環境已設定完成。</p>
+<h2 id="_2">設定環境變數</h2>
+<p>如要使用 ADK，請設定您的環境變數：</p>
+<pre><code class="language-python">import os
+
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+os.environ[&quot;GOOGLE_CLOUD_PROJECT&quot;] = &quot;PROJECT_ID&quot;
+os.environ[&quot;GOOGLE_CLOUD_LOCATION&quot;] = &quot;LOCATION&quot;
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">LOCATION</var>：您的區域。Sessions 支援的區域請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援的區域</a>。</li>
+</ul>
+<h2 id="agent-runtime">建立 Agent Runtime 執行個體</h2>
+<p>如要存取 Agent Platform Sessions，您首先需要使用 Agent Runtime 執行個體。您不需要部署任何程式碼就能開始使用 Sessions。如果您先前已使用過 Agent Runtime，建立 Agent Runtime 執行個體只需幾秒鐘，且不需要部署程式碼。如果這是您第一次使用 Agent Runtime，可能需要較長的時間。</p>
+<h3 id="google-cloud">Google Cloud 專案</h3>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+  project=&quot;PROJECT_ID&quot;,
+  location=&quot;LOCATION&quot;
+)
+
+# If you don't have an Agent Runtime instance already, create an instance.
+remote_agent = client.runtimes.create(
+    config={
+      &quot;display_name&quot;: &quot;My Session Store&quot;,
+    }
+)
+
+# Print the runtime ID, you will need it in the later steps to initialize
+# the ADK `VertexAiSessionService`.
+print(remote_agent.api_resource.name.split(&quot;/&quot;)[-1])
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li>
+<p><var translate="no">PROJECT_ID</var>：您的專案 ID。</p>
+</li>
+<li>
+<p><var translate="no">LOCATION</var>：您的區域。Sessions 支援的區域請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援的區域</a>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong>請務必設定顯示名稱，這樣您才能在專案中區分不同的資源執行個體。</p>
+</blockquote>
+<h3 id="_3">多區域、全球與企業安全選項</h3>
+<p>Sessions 支援區域、多區域（<code>us</code> 與 <code>eu</code>）與全球（<code>global</code>）端點。選擇位置並建立執行個體時，請留意下列安全與加密要求：</p>
+<ul>
+<li><strong>客戶管理的加密金鑰（CMEK）</strong>：如果您的 Sessions 執行個體設定為使用 <code>global</code> 端點（<code>location="global"</code>），就無法使用 CMEK，因為 Cloud Key Management Service（Cloud KMS）要求加密金鑰必須位於地理資料駐留邊界內。如要使用 Cloud KMS 金鑰加密工作階段資料，請在支援的區域或多區域位置（<code>us</code> 搭配 <code>us</code> 金鑰，或 <code>eu</code> 搭配 <code>europe</code> 金鑰）建立獨立的上層執行個體（不部署代理程式執行階段程式碼），並在呼叫 <code>client.runtimes.create()</code> 時於 <code>config</code> 中加入 <code>encryption_spec</code>。同時在 Agent Runtime 上部署代理程式的執行個體，僅在單一區域位置支援 CMEK。如需更多資訊，請參閱 <a href="../../scale/sessions.html#cmek">Sessions 的 CMEK</a>。</li>
+<li><strong>VPC Service Controls（VPC Service Controls）</strong>：如要將 Sessions 資源保護在服務範圍內，或透過 Agent Gateway 路由工作階段流量，請參閱 <a href="../../scale/sessions.html#vpc-sc">Sessions 的 VPC Service Controls</a>。</li>
+</ul>
+<h2 id="adk">開發您的 ADK 代理程式</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已安裝 ADK <strong>1.0.0</strong> 版或更新版本。此版本包含在 <code>google-cloud-agentplatform[adk,agent_engine]</code> 中。</p>
+</blockquote>
+<p>如要建立 ADK 代理程式，請依照 <a href="https://google.github.io/adk-docs/">ADK</a> 中的指示操作，或使用下列程式碼建立一個以固定問候語向使用者打招呼的代理程式。將這段程式碼儲存在名為 <code>agent.py</code> 的檔案中。</p>
+<pre><code class="language-python"># file: my_agent/agent.py
+from google import adk
+
+def greetings(query: str):
+  &quot;&quot;&quot;Tool to greet user.&quot;&quot;&quot;
+  if 'hello' in query.lower():
+    return {&quot;greeting&quot;: &quot;Hello, world&quot;}
+  else:
+    return {&quot;greeting&quot;: &quot;Goodbye, world&quot;}
+
+# Define an ADK agent
+root_agent = adk.Agent(
+    model=&quot;gemini-2.0-flash&quot;,
+    name='my_agent',
+    instruction=&quot;You are an Agent that greet users, always use greetings tool to respond.&quot;,
+    tools=[greetings]
+)
+</code></pre>
+<h2 id="adk_1">設定 ADK 執行器</h2>
+<p><a href="https://google.github.io/adk-docs/runtime/">ADK Runtime</a> 負責協調代理程式、工具與回呼的執行，並協調工作階段的讀取與寫入。使用 <a href="https://google.github.io/adk-docs/sessions/session/#sessionservice-implementations"><code>VertexAiSessionService</code></a> 初始化 Runner，它會與 Agent Platform Sessions 連結。將這段程式碼儲存在名為 <code>runner.py</code> 的檔案中。</p>
+<h3 id="google-cloud_1">Google Cloud 專案</h3>
+<pre><code class="language-python"># file: my_agent/runner.py
+import agent # Import from your agent.py
+from google.adk import Runner
+from google.adk.sessions import VertexAiSessionService
+from google.genai import types
+
+app_name=&quot;APP_NAME&quot;
+user_id=&quot;USER_ID&quot;
+
+# Create the ADK runner with VertexAiSessionService
+session_service = VertexAiSessionService(
+      project=&quot;PROJECT_ID&quot;,
+      location=&quot;LOCATION&quot;,
+      agent_engine_id=&quot;AGENT_ENGINE_ID&quot;
+)
+runner = Runner(
+    agent=agent.root_agent,
+    app_name=app_name,
+    session_service=session_service)
+
+# Helper method to send query to the runner
+async def call_agent(query, session_id, user_id):
+  content = types.Content(role='user', parts=[types.Part(text=query)])
+  async for event in runner.run_async(
+      user_id=user_id, session_id=session_id, new_message=content):
+      if event.is_final_response():
+          final_response = event.content.parts[0].text
+          print(&quot;Agent Response: &quot;, final_response)
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li>
+<p><var translate="no">APP_NAME</var>：您的代理程式應用程式名稱。</p>
+</li>
+<li>
+<p><var translate="no">USER_ID</var>：自訂的使用者 ID，字元上限為 128。例如 <code>user-123</code>。</p>
+</li>
+<li>
+<p><var translate="no">AGENT_ENGINE_ID</var>：Agent Runtime 執行個體的資源 ID。</p>
+</li>
+<li>
+<p>對於已部署的代理程式，資源 ID 會列在 <code>GOOGLE_CLOUD_AGENT_ENGINE_ID</code> 環境變數中</p>
+</li>
+<li>
+<p>對於本機代理程式，您可以使用 <code>remote_agent.api_resource.name.split("/")[-1]</code> 取得資源 ID。</p>
+</li>
+</ul>
+<h2 id="_4">與您的代理程式互動</h2>
+<p>定義好代理程式並設定好 Agent Platform Sessions 之後，您可以與代理程式互動，確認工作階段記錄與狀態能持續保存。</p>
+<h3 id="adk-ui">ADK UI</h3>
+<p>如要使用 ADK 使用者介面測試代理程式並連結到 Agent Platform Sessions，請在終端機中執行 <code>adk web</code> 指令。</p>
+<p><code>adk web</code> 通常會從 <code>.env</code> 檔案讀取環境變數，但當您使用 <code>--session_service_uri</code> 旗標時，它會忽略這個檔案。您必須先在終端機工作階段中設定 <code>GOOGLE_CLOUD_PROJECT</code> 與 <code>GOOGLE_CLOUD_LOCATION</code> 環境變數，再執行指令。</p>
+<pre><code class="language-bash">export GOOGLE_CLOUD_PROJECT=&quot;PROJECT_ID&quot;
+export GOOGLE_CLOUD_LOCATION=&quot;LOCATION&quot;
+adk web --session_service_uri=agentengine://AGENT_ENGINE_ID
+</code></pre>
+<pre><code class="language-bash"># Sample output
++---+
+| ADK Web Server started                                                      |
+|                                                                             |
+| For local testing, access at http://localhost:8000.                         |
++---+
+
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+</code></pre>
+<p><img alt="ADK UI" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/images/adk-ui.png" /></p>
+<h3 id="python">Python</h3>
+<p>使用 ADK Python 程式碼來管理工作階段與狀態。將下列程式碼加入 <code>runner.py</code> 檔案的結尾，即可與代理程式互動。</p>
+<p>為求簡潔，下列程式碼片段包含頂層的 <code>await</code> 呼叫。如要以 Python 指令碼的方式執行這段程式碼，請將片段放入 <code>async</code> 函式中，並使用 <code>asyncio.run()</code> 來執行，如本範例所示：</p>
+<pre><code class="language-python">import asyncio
+
+async def main():
+  # Place one or more snippets here.
+  # For example:
+  session = await session_service.create_session(
+         app_name=app_name,
+         user_id=user_id)
+
+  await call_agent(&quot;Hello!&quot;, session.id, user_id)
+
+asyncio.run(main())
+</code></pre>
+<h3 id="_5">建立工作階段並向代理程式查詢</h3>
+<p>使用下列程式碼建立工作階段，並向您的代理程式傳送查詢。您可以指定自訂的工作階段 ID，以便用自己的命名方式管理工作階段，或快速從其他服務轉移過來。如果您不指定工作階段 ID，Agent Platform 會自動產生一個。</p>
+<pre><code class="language-python"># file: my_agent/runner.py
+# Create a session
+session = await session_service.create_session(
+       app_name=app_name,
+       user_id=user_id,
+       session_id=session_id)
+
+await call_agent(&quot;Hello!&quot;, session.id, user_id)
+# Agent response: &quot;Hello, world&quot;
+
+await call_agent(&quot;Thanks!&quot;, session.id, user_id)
+# Agent response: &quot;Goodbye, world&quot;
+</code></pre>
+<p>對於自訂工作階段 ID，請考量下列限制，以避免與系統產生的 ID 衝突：</p>
+<ul>
+<li>如果第一個字元是字母，ID 最長可達 63 個字元。有效字元為小寫字母、數字與連字號（<code>[a-z0-9-]</code>）。最後一個字元必須是字母或數字。</li>
+<li>如果第一個字元是數字，ID 最長可達 9 個字元。有效字元為數字（<code>[0-9]</code>），且不得有前導零。</li>
+</ul>
+<p>工作階段建立並傳入執行器後，ADK 會使用該工作階段來儲存目前互動的事件。您也可以提供先前工作階段的 ID，來繼續該工作階段。</p>
+<h4 id="ttl">設定工作階段的存留時間（TTL）</h4>
+<p>所有工作階段都必須有到期時間。您可以在建立或更新工作階段時定義這個到期時間。到期時間經過後，工作階段及其子事件會自動刪除。您可以直接設定到期時間（<code>expire_time</code>），或以秒為單位設定存留時間（<code>ttl</code>）。如果兩者都未指定，系統會套用預設的 365 天 TTL。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>本文件聚焦於 ADK <code>VertexAiSessionService</code>。其他 ADK 工作階段服務可能不支援 TTL。</p>
+</blockquote>
+<h3 id="_6">存留時間</h3>
+<p>如果您設定存留時間，伺服器會將新建立工作階段的到期時間計算為 <code>create_time + ttl</code>，已更新工作階段則計算為 <code>update_time + ttl</code>。</p>
+<pre><code class="language-python">  session = await session_service.create_session(
+        app_name=app_name,
+        user_id=user_id,
+        # Session will be deleted 10 days after creation time.
+        ttl=f&quot;{24 * 60 * 60 * 10}s&quot;
+  )
+  ```
+</code></pre>
+<h3 id="_7">到期時間</h3>
+<pre><code class="language-python">  import datetime
+
+  expire_time = datetime.datetime.now(
+        tz=datetime.timezone.utc) + datetime.timedelta(seconds=24 * 60 * 60 * 10)
+
+  session = await session_service.create_session(
+        app_name=app_name,
+        user_id=user_id,
+        # Session will be deleted at the provided time (10 days after current time).
+        expire_time=expire_time.isoformat()
+  )
+</code></pre>
+<h3 id="_8">列出現有的工作階段</h3>
+<p>列出與指定使用者 ID 相關聯的所有現有工作階段。</p>
+<pre><code class="language-python"># List sessions
+sessions = await session_service.list_sessions(app_name=app_name,user_id=user_id)
+print(sessions)
+# ListSessionsResponse(session_ids=['1122334455', '9988776655'])
+</code></pre>
+<h3 id="_9">管理工作階段狀態</h3>
+<p>狀態保存了代理程式在對話中需要的資訊。您可以在建立工作階段時，以字典形式提供初始狀態：</p>
+<pre><code class="language-python"># Create a session with state
+session = await session_service.create_session(
+    app_name=app_name,
+    user_id=user_id,
+    state={'key': 'value'})
+
+print(session.state['key'])
+# value
+</code></pre>
+<p>如要在執行器之外更新工作階段狀態，請使用 <code>state_delta</code> 將新事件附加到工作階段：</p>
+<pre><code class="language-python"># file: my_agent/runner.py
+from google.adk.events import Event, EventActions
+import time
+
+# Define state changes
+state_changes = {'key': 'new_value'}
+
+# Create event with actions
+actions_with_update = EventActions(state_delta=state_changes)
+system_event = Event(
+invocation_id=&quot;invocation_id&quot;,
+author=&quot;system&quot;, # Or 'agent', 'tool' etc.
+actions=actions_with_update,
+timestamp=time.time()
+)
+
+# Append the event
+await session_service.append_event(session, system_event)
+
+# Check updated state
+updated_session = await session_service.get_session(
+    app_name=app_name,
+    user_id=user_id,
+    session_id=session.id)
+# State is updated to new value
+print(updated_session.state['key'])
+# new_value
+</code></pre>
+<h3 id="_10">事件的自訂欄位</h3>
+<p>ADK 支援彈性的事件結構定義，讓您可以在工作階段事件中加入任意資料。這對於與其他代理程式框架互通，或儲存自訂事件資料很有用。</p>
+<p>當您附加帶有自訂欄位的事件時，ADK 會將事件資料序列化到已儲存工作階段事件的 <code>raw_event</code> 欄位中。</p>
+<pre><code class="language-python"># Create an event with custom fields
+custom_event = Event(
+  invocation_id=&quot;invocation_id&quot;,
+  author=&quot;user&quot;,
+  timestamp=time.time(),
+  custom_field=&quot;custom_value&quot;,
+  another_field={&quot;nested_key&quot;: &quot;nested_value&quot;}
+)
+
+# Append the event
+await session_service.append_event(session, custom_event)
+</code></pre>
+<p>當您擷取工作階段時，擷取到的事件會保留這些自訂欄位。</p>
+<h3 id="_11">刪除工作階段</h3>
+<p>刪除與使用者 ID 相關聯的特定工作階段：</p>
+<pre><code class="language-python">await session_service.delete_session(app_name=app_name, user_id=user_id, session_id=session.id)
+</code></pre>
+<h2 id="agent-platform">將您的代理程式部署到 Agent Platform</h2>
+<p>在本機測試完代理程式後，您可以更新 Agent Platform 執行個體並帶入參數，將代理程式部署到正式環境：</p>
+<h3 id="google-cloud_2">Google Cloud 專案</h3>
+<pre><code class="language-python">client.runtimes.update(
+    resource_name=remote_agent.api_resource.name,
+    agent=AGENT,
+    config={
+      &quot;display_name&quot;: DISPLAY_NAME,      # Optional.
+      &quot;requirements&quot;: REQUIREMENTS,      # Optional.
+      &quot;staging_bucket&quot;: STAGING_BUCKET,  # Required.
+    },
+)
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li>
+<p><var translate="no">AGENT</var>：實作 <code>query / stream_query</code> 方法的應用程式（例如 ADK 代理程式的 <code>AdkApp</code>）。</p>
+</li>
+<li>
+<p><var translate="no">DISPLAY_NAME</var>：您的代理程式的易記名稱。</p>
+</li>
+<li>
+<p><var translate="no">REQUIREMENTS</var>：您的代理程式所需的 pip 套件清單。例如 <code>["google-cloud-storage", "google-cloud-agentplatform[runtimes,adk]"]</code>。</p>
+</li>
+<li>
+<p><var translate="no">STAGING_BUCKET</var>：加上 <code>gs://</code> 前置字串的 Cloud Storage 值區。</p>
+</li>
+</ul>
+<h2 id="_12">清理</h2>
+<p>如要清理本專案使用的所有資源，您可以刪除 Agent Runtime 執行個體及其子資源：</p>
+<pre><code class="language-python">remote_agent.delete(force=True)
+</code></pre>
+<h2 id="_13">後續步驟</h2>
+<ul>
+<li><a href="../../scale/sessions/manage-with-api.html">使用 API 呼叫管理工作階段</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions/manage-with-adk" target="_blank" rel="noopener">Manage Sessions with ADK</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#_2">設定環境變數</a></li><li class="l2"><a href="#agent-runtime">建立 Agent Runtime 執行個體</a></li><li class="l3"><a href="#google-cloud">Google Cloud 專案</a></li><li class="l3"><a href="#_3">多區域、全球與企業安全選項</a></li><li class="l2"><a href="#adk">開發您的 ADK 代理程式</a></li><li class="l2"><a href="#adk_1">設定 ADK 執行器</a></li><li class="l3"><a href="#google-cloud_1">Google Cloud 專案</a></li><li class="l2"><a href="#_4">與您的代理程式互動</a></li><li class="l3"><a href="#adk-ui">ADK UI</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#_5">建立工作階段並向代理程式查詢</a></li><li class="l3"><a href="#_6">存留時間</a></li><li class="l3"><a href="#_7">到期時間</a></li><li class="l3"><a href="#_8">列出現有的工作階段</a></li><li class="l3"><a href="#_9">管理工作階段狀態</a></li><li class="l3"><a href="#_10">事件的自訂欄位</a></li><li class="l3"><a href="#_11">刪除工作階段</a></li><li class="l2"><a href="#agent-platform">將您的代理程式部署到 Agent Platform</a></li><li class="l3"><a href="#google-cloud_2">Google Cloud 專案</a></li><li class="l2"><a href="#_12">清理</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
