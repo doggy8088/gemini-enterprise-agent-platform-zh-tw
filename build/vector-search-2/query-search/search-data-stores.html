@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搜尋資料存放區 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search-2/query-search/search-data-stores">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search 2</a><span class="sep">›</span><a href="/catalog.html#build">Query Search</a><span class="sep">›</span>搜尋資料存放區</div>
+<article><h1>搜尋資料存放區</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>預覽版</strong></p>
+<p>這項功能</p>
+<p>適用《服務專屬條款》「一般服務條款」一節中的「Pre-GA Offerings Terms」。
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>。</p>
+<p>Pre-GA 功能以「現況」提供，支援可能有限。</p>
+<p>詳細資訊請參閱
+<a href="https://cloud.google.com/products/#product-launch-stages">推出階段說明</a>。</p>
+</blockquote>
+<p>代管擷取管線會將資料存放區中的文件匯入 Agent Retrieval，轉換為您可以用文字查詢搜尋的 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a>，並自動為您處理剖析、切割、嵌入與索引建立。</p>
+<blockquote>
+<p>[!NOTE]
+如需查看在資料存放區中匯入並搜尋文件與影片的範例，請在您選擇的環境中執行下列筆記本：</p>
+<ul>
+<li>「Search Your Documents with SearchDocuments in Agent Retrieval」：</li>
+</ul>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/embeddings/agent-retrieval-search-documents.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fembeddings%2Fagent-retrieval-search-documents.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/embeddings/agent-retrieval-search-documents.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+  in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/agent-retrieval-search-documents.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a>
+- 「Search Inside Videos with Managed Video Ingestion in Agent Retrieval」：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/embeddings/agent-retrieval-video-search.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fembeddings%2Fagent-retrieval-video-search.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/embeddings/agent-retrieval-video-search.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+  in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/agent-retrieval-video-search.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<h2 id="_1">支援的文件格式</h2>
+<p>下表列出支援的文件檔案格式與副檔名。</p>
+<table>
+<thead>
+<tr>
+<th>文件類型</th>
+<th>副檔名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PDF</td>
+<td><code>.pdf</code></td>
+</tr>
+<tr>
+<td>純文字</td>
+<td><code>.txt</code></td>
+</tr>
+<tr>
+<td>Microsoft Word</td>
+<td><code>.docx</code></td>
+</tr>
+<tr>
+<td>Microsoft Excel</td>
+<td><code>.xlsx</code></td>
+</tr>
+<tr>
+<td>Microsoft 啟用巨集的 Excel</td>
+<td><code>.xlsm</code>（指令碼與巨集會被忽略）</td>
+</tr>
+<tr>
+<td>Microsoft PowerPoint</td>
+<td><code>.pptx</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 代管擷取要求文件具有上表所示的正確副檔名。</p>
+</blockquote>
+<h2 id="_2">事前準備</h2>
+<p>開始之前，您需要：</p>
+<ul>
+<li>
+<p>一個 Google Cloud 專案。如需瞭解如何建立 Google Cloud 專案，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/cloud-environment.md.txt">設定專案與開發環境</a>。</p>
+</li>
+<li>
+<p>一個 Cloud Storage <a href="https://docs.cloud.google.com/storage/docs/buckets.md.txt">值區</a>，其中包含您要搜尋的<a href="https://docs.cloud.google.com/storage/docs/objects.md.txt">檔案</a>。</p>
+</li>
+<li>
+<p>在值區所屬專案中，將 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/vectorsearch.md.txt#vectorsearch.serviceAgent"><code>roles/vectorsearch.serviceAgent</code></a> 權限授予服務代理程式 <code>service-PROJECT_NUMBER@gcp-sa-vectorsearch.iam.gserviceaccount.com</code>。</p>
+</li>
+</ul>
+<h2 id="_3">範例</h2>
+<p>本頁的範例以下列範例檔案為基礎。</p>
+<h3 id="curl">curl</h3>
+<pre><code class="language-console">PROJECT=acme-prod
+LOCATION=us-east4
+BASE=https://vectorsearch.googleapis.com/v1alpha
+INGEST=${BASE}/projects/${PROJECT}/locations/${LOCATION}
+AUTH=&quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;
+</code></pre>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">import time
+import google.auth
+from google.auth.transport.requests import AuthorizedSession
+
+PROJECT = &quot;acme-prod&quot;          # Replace with your project ID
+LOCATION = &quot;us-east4&quot;          # Replace with your region
+
+credentials, _ = google.auth.default(
+    scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+)
+session = AuthorizedSession(credentials)
+
+BASE = &quot;https://vectorsearch.googleapis.com/v1alpha&quot;
+INGEST = BASE + &quot;/projects/&quot; + PROJECT + &quot;/locations/&quot; + LOCATION
+
+def wait(operation, poll_seconds=10):
+    &quot;&quot;&quot;Poll a long-running operation until it finishes, then return it.&quot;&quot;&quot;
+    name = operation[&quot;name&quot;]
+    while True:
+        op = session.get(BASE + &quot;/&quot; + name).json()
+        if op.get(&quot;done&quot;):
+            if &quot;error&quot; in op:
+                raise RuntimeError(op[&quot;error&quot;])
+            return op
+        meta = op.get(&quot;metadata&quot;, {})
+        print(&quot;in progress:&quot;, meta)
+        time.sleep(poll_seconds)
+</code></pre>
+<h2 id="_4">代管擷取管線</h2>
+<p>代管擷取管線會將您資料存放區中的文件匯入 Agent Retrieval，並為您完成大部分 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a> 的設定工作。</p>
+<p>您只需要：</p>
+<ol>
+<li>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#stage">準備您的檔案</a>。</p>
+</li>
+<li>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立資料存放區</a>。</p>
+</li>
+<li>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#import">匯入您的檔案</a>。</p>
+</li>
+<li>
+<p>以文字查詢<a href="../../../build/vector-search-2/query-search/search-data-stores.html#search">搜尋</a>您的檔案。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> \&lt;\&lt;../_includes/search-data-stores/document-encoding.md&gt;&gt;</p>
+</blockquote>
+<h2 id="1">1. 準備您的檔案</h2>
+<p><a href="https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt">建立值區</a>並<a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">加入您要搜尋的檔案</a>。您不需要建立資訊清單。</p>
+<p>文件代管擷取會：</p>
+<ul>
+<li>
+<p>略過大於 200 MB 的文件。</p>
+</li>
+<li>
+<p>忽略 Microsoft 啟用巨集的 Excel（<code>.xlsm</code>）文件中的巨集與指令碼。</p>
+</li>
+<li>
+<p>一次最多只匯入 100,000 份文件。</p>
+</li>
+</ul>
+<p>您也可以準備定義檔案中繼資料的 <a href="https://jsonlines.org/">JSONL</a>。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為您的檔案加入中繼資料</a>。</p>
+<h2 id="2">2. 建立資料存放區</h2>
+<p>準備好您要搜尋的檔案後，接著需要建立資料存放區。資料存放區是代管擷取管線的來源，並提供指定檔案擷取方式的設定。</p>
+<p>代管擷取僅適用於位於 <code>us-east4</code> 或 <code>europe-west4</code> 地區的資料存放區。</p>
+<p>如要建立資料存放區，請向 <code>dataStores</code> API 發出 <code>POST</code> 請求，並提供下列參數：</p>
+<ul>
+<li><strong><code>data_store_id</code></strong>：要建立的資料存放區 ID。必須以小寫字母開頭、以小寫字母或數字結尾、僅包含小寫字母、數字與連字號，長度為 1 到 63 個字元。</li>
+</ul>
+<p>JSON 酬載包含代管擷取用來建立資料存放區並處理您所準備文件的 JSON 設定。</p>
+<p>JSON 酬載必須包含頂層屬性 <code>document_type</code>，用來指定要從資料存放區匯入的檔案類型。有效值為：</p>
+<ul>
+<li>
+<p><code>UNSTRUCTURED</code>：資料存放區包含文件。支援格式清單請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-formats-supported">支援的文件格式</a>。</p>
+</li>
+<li>
+<p><code>VIDEO</code>：資料存放區包含影片。</p>
+</li>
+</ul>
+<p>下列屬性為選填：</p>
+<ul>
+<li>
+<p><code>display_name</code>：（<code>STRING</code>）資料存放區的顯示名稱。大小上限為 1024 位元組。預設值為空字串。</p>
+</li>
+<li>
+<p><code>description</code>：（<code>STRING</code>）資料存放區的說明。大小上限為 1024 位元組。預設值為空字串。</p>
+</li>
+<li>
+<p><code>labels</code>：（<code>STRING</code> 陣列）鍵值對陣列。詳細資訊請前往<a href="https://docs.cloud.google.com/compute/docs/labeling-resources.md.txt">使用標籤整理資源</a>。預設值為空陣列。</p>
+</li>
+<li>
+<p><code>processing_config</code>：（<code>OBJECT</code>）：代管擷取如何處理資料存放區中資料的設定。可以使用 <code>PATCH</code> 請求<a href="../../../build/vector-search-2/query-search/search-data-stores.html#update-processing-config">更新</a>。省略時的預設設定，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#optional-settings-document">文件資料存放區的選用設定</a>。</p>
+</li>
+<li>
+<p><code>document_metadata_schema</code>：（<code>OBJECT</code>）：與資料存放區中文件相關聯的中繼資料結構定義。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">加入中繼資料結構定義</a>。預設值為空物件（無中繼資料結構定義）。</p>
+</li>
+</ul>
+<h3 id="_5">文件檔案的選用設定</h3>
+<p>文件資料存放區可使用下列選用設定：</p>
+<ul>
+<li><code>processing_config.unstructured_processing_config.segmentation_config</code>：（<code>OBJECT</code>）如何切割文件的擷取設定（搜尋是以區段為單位，而非整份文件）。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-segmentation">文件切割</a>。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
+<li><code>page_segmentation_config</code>：（<code>OBJECT</code>）此物件沒有屬性。</li>
+<li><code>chunk_segmentation_config</code>：（<code>OBJECT</code>）具有下列屬性：</li>
+<li><code>chunk_size</code>：（<code>INTEGER</code>）區段中 token 的數量上限。最小值為 300，最大值為 500。預設值為 500。</li>
+<li><code>include_ancestor_headings</code>：（<code>BOOL</code>）在每個區塊前加上章節標題鏈以提供脈絡。預設值為 <code>false</code>。</li>
+<li><code>processing_config.unstructured_processing_config.parsing_config</code>：（<code>OBJECT</code>）如何剖析文件的擷取設定。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-parsing">文件剖析</a>。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
+<li><code>layout_parsing_config</code>：（<code>OBJECT</code>）將使用版面剖析。此物件沒有屬性。</li>
+<li><code>digital_parsing_config</code>：（<code>OBJECT</code>）將使用數位剖析。此物件沒有屬性。</li>
+<li>
+<p><code>processing_config.unstructured_processing_config.embedding_config.mode</code>：（<code>STRING</code>）要使用的嵌入模式。可以是：</p>
+</li>
+<li>
+<p><code>TEXT</code>：僅嵌入擷取出的文字，圖片會被忽略。預設值為 <code>TEXT</code>。</p>
+</li>
+</ul>
+<p><br /></p>
+<p>您也可以為資料存放區加入中繼資料。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為您的檔案加入中繼資料</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 代管擷取使用的嵌入模型固定為 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings.md.txt#use-gemini"><code>gemini-embedding-2</code></a>，輸出維度為 768，無法變更。</p>
+</blockquote>
+<h4 id="_6">範例</h4>
+<p>下列範例示範如何建立文件資料存放區。</p>
+<h3 id="curl_1">curl</h3>
+<pre><code class="language-console">  curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;${INGEST}/dataStores?data_store_id=acme-financials&quot; \
+  -d '{
+    &quot;display_name&quot;: &quot;Acme financial reports&quot;,
+    &quot;document_type&quot;: &quot;UNSTRUCTURED&quot;,
+    &quot;processing_config&quot;: {
+      &quot;unstructured_processing_config&quot;: {
+        &quot;segmentation_config&quot;: {
+          &quot;chunk_segmentation_config&quot;: {
+            &quot;chunk_size&quot;: 300,
+            &quot;include_ancestor_headings&quot;: true
+          }
+        },
+        &quot;parsing_config&quot;: {
+          &quot;layout_parsing_config&quot;: {}
+        }
+      }
+    }
+  }'
+</code></pre>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">  op = session.post(
+    INGEST + &quot;/dataStores&quot;,
+    params={&quot;data_store_id&quot;: &quot;acme-financials&quot;},
+    json={
+        &quot;display_name&quot;: &quot;Acme financial reports&quot;,
+        &quot;document_type&quot;: &quot;UNSTRUCTURED&quot;,
+        &quot;processing_config&quot;: {
+            &quot;unstructured_processing_config&quot;: {
+                &quot;segmentation_config&quot;: {
+                    &quot;chunk_segmentation_config&quot;: {
+                        &quot;chunk_size&quot;: 300,
+                        &quot;include_ancestor_headings&quot;: True,
+                    }
+                },
+                &quot;parsing_config&quot;: {&quot;layout_parsing_config&quot;: {}},
+            }
+        },
+    },
+).json()
+
+wait(op)
+</code></pre>
+<p><strong>範例回應</strong></p>
+<pre><code class="language-json">  &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials&quot;,
+  &quot;documentType&quot;: &quot;UNSTRUCTURED&quot;,
+  &quot;state&quot;: &quot;ACTIVE&quot;,
+  &quot;collectionName&quot;: &quot;projects/acme-prod/locations/us-east4/collections/google-acme-financials&quot;
+}
+</code></pre>
+<h3 id="_7">為您的檔案加入中繼資料</h3>
+<p>您可以為希望代管擷取匯入的檔案定義中繼資料屬性。這些屬性可以從管線建立的對應 Data Objects 中擷取，對於<a href="../../../build/vector-search-2/query-search/query.html">篩選</a>搜尋結果很有幫助。</p>
+<p>如要定義中繼資料：</p>
+<ol>
+<li>
+<p>建立一個 <a href="https://jsonlines.org/">JSONL</a> 檔案，副檔名應為 <code>json</code> 或 <code>jsonl</code>。</p>
+</li>
+<li>
+<p>為每個要匯入的檔案新增一行 JSON 物件，並包含下列屬性：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong><code>name</code></strong>：檔案在資料存放區中的名稱。名稱的最後一段會用作管線為該檔案建立的 Data Object 的 ID。</p>
+</li>
+<li>
+<p><strong><code>content.gcsUri</code></strong>：文件在 Cloud Storage 中的 URI。</p>
+</li>
+<li>
+<p><strong><code>metadata.value</code></strong>：文件的 中繼資料。中繼資料屬性定義在您建立資料存放區時指定的結構定義中。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata-schema">加入中繼資料結構定義</a>。</p>
+</li>
+</ul>
+<p>下列範例示範包含 <code>category</code>、<code>year</code>、<code>tags</code> 與 <code>issuer</code> 中繼資料屬性的中繼資料 JSONL。</p>
+<pre><code class="language-json">{&quot;name&quot;:&quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials/documents/q3-earnings&quot;,&quot;content&quot;:{&quot;gcsUri&quot;:&quot;gs://acme-docs/reports/2025-q3-earnings.pdf&quot;},&quot;metadata&quot;:{&quot;value&quot;:{&quot;category&quot;:&quot;earnings&quot;,&quot;year&quot;:2025,&quot;tags&quot;:[&quot;revenue&quot;],&quot;issuer&quot;:{&quot;country&quot;:&quot;US&quot;}}}}
+{&quot;name&quot;:&quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials/documents/covenants&quot;,&quot;content&quot;:{&quot;gcsUri&quot;:&quot;gs://acme-docs/reports/covenant-summary.docx&quot;},&quot;metadata&quot;:{&quot;value&quot;:{&quot;category&quot;:&quot;covenant&quot;,&quot;year&quot;:2024,&quot;tags&quot;:[&quot;credit&quot;,&quot;debt&quot;]}}}
+</code></pre>
+<p>這些屬性必須與您建立資料存放區時提供的結構定義相符。</p>
+<p>在<a href="../../../build/vector-search-2/query-search/search-data-stores.html#import">匯入檔案</a>時，您會將建立的 JSONL 檔案用作輸入 URI。</p>
+<h4 id="_8">加入中繼資料結構定義</h4>
+<p>您可以在資料存放區 JSON 設定的頂層 <code>document_metadata_schema</code> 屬性中提供中繼資料結構定義。這定義了您可以與文件相關聯的中繼資料契約，這些中繼資料可以依文件擷取，或用來<a href="../../../build/vector-search-2/query-search/query.html">篩選</a>搜尋結果。</p>
+<p>中繼資料屬性必須與您建立資料存放區時提供的結構定義相符。此結構定義大致遵循 JSON Schema Draft 7。支援下列資料類型：</p>
+<ul>
+<li><code>string</code></li>
+<li><code>number</code></li>
+<li><code>integer</code></li>
+<li><code>boolean</code></li>
+<li><code>object</code>（包括屬性）</li>
+<li><code>array</code></li>
+</ul>
+<p>屬性名稱只能使用字母、數字、底線（<code>_</code>）與連字號（<code>-</code>），且不得以 <code>google</code> 開頭（不區分大小寫）。此前綴保留給服務寫入的欄位。</p>
+<p>您之後可以使用 <code>PATCH</code> 請求加入屬性。結構定義中的屬性無法移除，也無法變更其資料類型。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#update-processing-config">更新處理設定</a>。</p>
+<p>下列範例定義了包含 <code>category</code>、<code>year</code>、<code>tags</code> 與 <code>issuer</code> 中繼資料屬性的中繼資料結構定義。</p>
+<pre><code class="language-json">&quot;document_metadata_schema&quot;: {
+  &quot;schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;category&quot;: {&quot;type&quot;: &quot;string&quot;},
+      &quot;year&quot;:     {&quot;type&quot;: &quot;integer&quot;},
+      &quot;tags&quot;:     {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
+      &quot;issuer&quot;:   {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;country&quot;: {&quot;type&quot;: &quot;string&quot;}}}
+    }
+  }
+}
+</code></pre>
+<h3 id="_9">更新處理設定</h3>
+<p>資料存放區建立後，您可以使用 <code>PATCH</code> 請求更新處理設定（<code>processing_config</code>）。</p>
+<p>可以更新下列屬性：</p>
+<ul>
+<li><code>display_name</code></li>
+<li><code>description</code></li>
+<li><code>labels</code></li>
+<li><code>document_metadata_schema</code>（只能加入額外屬性）</li>
+</ul>
+<p>要更新的屬性必須包含在 <code>update_mask</code> 查詢參數中。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 變更只會影響在更新請求之後匯入或修改的檔案。</p>
+</blockquote>
+<p>下列範例示範如何更新處理設定的 <code>display_name</code> 與 <code>document_metadata_schema</code> 屬性。</p>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-console">curl -X PATCH -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+&quot;${INGEST}/dataStores/acme-financials?update_mask=display_name,document_metadata_schema&quot; \
+-d '{&quot;display_name&quot;: &quot;Acme reports&quot;,
+&quot;document_metadata_schema&quot;: {&quot;schema&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+&quot;category&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;year&quot;: {&quot;type&quot;: &quot;integer&quot;},
+&quot;region&quot;: {&quot;type&quot;: &quot;string&quot;}}}}}'
+</code></pre>
+<h3 id="_10">文件切割</h3>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立資料存放區</a>時，您可以指定代管擷取管線應如何切割您的文件：</p>
+<ul>
+<li>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>（<code>processing_config.segmentation_config.page_segmentation_config</code>）：代管擷取會嘗試依頁切割文件。</p>
+</li>
+<li>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#chunk-segmentation">區塊切割</a>（<code>processing_config.segmentation_config.chunk_segmentation_config</code>）：代管擷取會將文件切割成獨立的區塊。</p>
+</li>
+</ul>
+<p>如果未指定，預設為區塊切割。如果兩者都指定，請求會失敗。</p>
+<h4 id="_11">依頁切割</h4>
+<p>指定依頁切割（<code>processing_config.segmentation_config.page_segmentation_config</code>）會指示代管擷取管線依頁或頁面範圍切割文件。如果文件不包含頁面資訊（例如文字檔），會切割為大小上限 2.5 MB 的頁面。</p>
+<p>依頁切割針對文件擷取進行最佳化，例如在每個搜尋結果中傳回 PDF 或 Word 文件的應用程式。詳細資訊請參閱<a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents#parse-chunk-rag">為 RAG 切割文件</a>。</p>
+<h4 id="_12">區塊切割</h4>
+<p>指定區塊切割（<code>processing_config.segmentation_config.chunk_segmentation_config</code>）會指示代管擷取管線將文件切割為最多 <code>processing_config.segmentation_config.chunk_segmentation_config.chunk_size</code> 個 token 的區塊。根據預設，區塊大小為 500 個 token（區塊大小上限）。區塊大小下限為 300。</p>
+<p>大型區塊：</p>
+<ul>
+<li>承載更多脈絡。</li>
+<li>產生的區段較少。</li>
+<li>可能涵蓋數個與查詢不符的主題，可能埋沒相關資訊。</li>
+</ul>
+<p>小型區塊：</p>
+<ul>
+<li>承載範圍較窄的文字片段。</li>
+<li>較可能只包含與查詢相符的資訊。</li>
+<li>承載的脈絡較少，可能將相關資訊拆分到多個區段中。</li>
+</ul>
+<p>對於大多數長篇內容，500 個 token 的區塊大小效果很好。較小的區塊大小更適合簡短、以事實為主的內容，或擷取精簡、精確的文字段落。</p>
+<h3 id="uri">輸入 URI</h3>
+<p><code>gcs_source.input_uris</code> JSON 屬性是一個字串陣列，指定代管擷取請求的輸入，例如要從資料存放區匯入哪些檔案，或要從 Agent Retrieval 中清除哪些檔案。</p>
+<p>如果 <code>gcs_source.source_format</code> 未指定或設為 <code>SOURCE_FORMAT_UNSPECIFIED</code>（預設），輸入 URI 可以是：</p>
+<ul>
+<li>一或多個特定 URI。</li>
+<li>一或多個<a href="../../../build/vector-search-2/query-search/search-data-stores.html#wildcards">萬用字元模式</a>。</li>
+<li>一或多個文字檔。</li>
+<li>文件 ID 每行定義一個。空行會被忽略，每行前後的空白會被修剪。</li>
+</ul>
+<p>如果 <code>gcs_source.source_format</code> 設為 <code>SOURCE_FORMAT_DOCUMENT_JSON</code>，輸入 URI 會以 JSONL 格式定義。詳情請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為文件加入中繼資料</a>。</p>
+<h4 id="_13">萬用字元</h4>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>相符項目</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gs://acme/files/hello_world.xyz</code></td>
+<td>指定的檔案。</td>
+</tr>
+<tr>
+<td><code>gs://acme/files/*</code></td>
+<td>直接位於 <code>gs://acme/files/</code> 中、符合指定 <code>document_type</code> 的每個檔案。</td>
+</tr>
+<tr>
+<td><code>gs://acme/files/*.xyz</code></td>
+<td>副檔名為 <code>.xyz</code> 的每個檔案。</td>
+</tr>
+</tbody>
+</table>
+<p>萬用字元不具遞迴性。例如，指定 <code>gs://acme/files/*</code> 不會匯入 <code>gs://acme/files/2025/</code> 底下的檔案。萬用字元 <code>**</code> 的解讀方式與 <code>*</code> 相同。您可以將階層攤平，或為每個層級各傳入一個模式來因應。</p>
+<p>如果某個模式沒有相符項目，請求會失敗。例如，如果您傳入四個 URI，其中一個有錯字，匯入不會繼續處理其他三個 URI。發出匯入請求前，請確保每個 URI 都正確無誤。</p>
+<h2 id="3">3. 匯入您的檔案</h2>
+<p>管線的下一個階段是呼叫 <code>importDocuments</code>，並傳入您希望擷取的資料存放區檔案 URI。</p>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong> <code>importDocuments</code> 呼叫是<a href="https://developers.google.com/workspace/drive/api/guides/long-running-operations">長時間執行的作業</a>，會立即傳回，並在回應中包含作業名稱。請等候作業完成後，再次呼叫 <code>importDocuments</code>。否則，呼叫會以 <code>409 ABORTED</code> 狀態失敗（<code>unable to queue the operation</code>）。如需瞭解如何監控匯入工作的進度，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#tracking-import-progress">追蹤匯入進度</a>。</p>
+</blockquote>
+<p>下列範例示範如何匯入文件。</p>
+<h3 id="curl_3">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;${INGEST}/dataStores/acme-financials:importDocuments&quot; \
+  -d '{
+    &quot;gcs_source&quot;: {
+      &quot;input_uris&quot;: [&quot;gs://acme-docs/reports/*&quot;]
+    },
+    &quot;import_output_config&quot;: {
+      &quot;error_gcs_prefix&quot;: &quot;gs://acme-docs/import-errors/&quot;
+    }
+  }'
+</code></pre>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">op = session.post(
+    INGEST + &quot;/dataStores/acme-financials:importDocuments&quot;,
+    json={
+        &quot;gcs_source&quot;: {&quot;input_uris&quot;: [&quot;gs://acme-docs/reports/*&quot;]},
+        &quot;import_output_config&quot;: {
+            &quot;error_gcs_prefix&quot;: &quot;gs://acme-docs/import-errors/&quot;
+        },
+    },
+).json()
+
+result = wait(op)
+print(result[&quot;metadata&quot;][&quot;successCount&quot;], &quot;imported&quot;)
+# failureCount is not set on import metadata; check error files instead.
+</code></pre>
+<p>您可以選擇連同中繼資料一起匯入。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為文件加入中繼資料</a>。</p>
+<p>下列範例示範如何匯入中繼資料 JSONL 檔案。</p>
+<h3 id="curl_4">curl</h3>
+<pre><code class="language-console">gcloud storage cp docs.jsonl gs://acme-docs/manifests/docs.jsonl
+curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;${INGEST}/dataStores/acme-financials:importDocuments&quot; \
+  -d '{
+    &quot;gcs_source&quot;: {
+      &quot;input_uris&quot;: [&quot;gs://acme-docs/manifests/docs.jsonl&quot;],
+      &quot;source_format&quot;: &quot;SOURCE_FORMAT_DOCUMENT_JSON&quot;
+    },
+    &quot;import_output_config&quot;: {
+      &quot;error_gcs_prefix&quot;: &quot;gs://acme-docs/import-errors-json/&quot;
+    }
+  }'
+</code></pre>
+<h3 id="python_3">Python</h3>
+<pre><code class="language-python">op = session.post(
+    INGEST + &quot;/dataStores/acme-financials:importDocuments&quot;,
+    json={
+        &quot;gcs_source&quot;: {
+            &quot;input_uris&quot;: [&quot;gs://acme-docs/manifests/docs.jsonl&quot;],
+            &quot;source_format&quot;: &quot;SOURCE_FORMAT_DOCUMENT_JSON&quot;,
+        },
+        &quot;import_output_config&quot;: {
+            &quot;error_gcs_prefix&quot;: &quot;gs://acme-docs/import-errors-json/&quot;
+        },
+    },
+).json()
+
+result = wait(op)
+</code></pre>
+<h4 id="collection">代管擷取建立的 Collection</h4>
+<p>當您建立資料存放區時，代管擷取會使用公開的 Agent Retrieval API 在 Agent Retrieval 中建立一個 Collection，其使用方式與其他 Agent Retrieval Collection 相同。Collection 在匯入作業完成前是空的。</p>
+<p>如需瞭解如何查詢 Collection，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#search">搜尋您的文件</a>。</p>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong> 請勿修改 Collection 結構定義。代管擷取管線會依此結構定義寫入。</p>
+</blockquote>
+<p>下列範例示範如何從資料存放區取得 Collection 名稱。</p>
+<h3 id="curl_5">curl</h3>
+<pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${INGEST}/dataStores/acme-financials&quot;
+</code></pre>
+<h3 id="python_4">Python</h3>
+<pre><code class="language-python">data_store = session.get(INGEST + &quot;/dataStores/acme-financials&quot;).json()
+collection_name = data_store[&quot;collectionName&quot;]
+print(collection_name)
+</code></pre>
+<h4 id="_14">追蹤匯入進度</h4>
+<p>如要追蹤匯入工作的進度，請輪詢作業，而不是檢查值區的狀態。回應中的 <code>successCount</code> 欄位提供已成功匯入的檔案數量。</p>
+<p>您可以修正錯誤並再發出一次匯入請求重試。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#rerun-import">重新執行匯入作業</a>。</p>
+<p>下列範例示範如何輪詢作業。</p>
+<h3 id="curl_6">curl</h3>
+<pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${BASE}/{OPERATION_NAME}&quot;
+</code></pre>
+<h3 id="python_5">Python</h3>
+<pre><code class="language-python"># To check once, without blocking, using the op returned by the import call:
+status = session.get(BASE + &quot;/&quot; + op[&quot;name&quot;]).json()
+print(status.get(&quot;done&quot;), status.get(&quot;metadata&quot;, {}))
+</code></pre>
+<p>下列範例示範如何在匯入作業完成後，取得已匯入檔案的清單。</p>
+<h3 id="curl_7">curl</h3>
+<pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${INGEST}/dataStores/acme-financials/documents&quot;
+</code></pre>
+<h3 id="python_6">Python</h3>
+<pre><code class="language-python">docs = session.get(INGEST + &quot;/dataStores/acme-financials/documents&quot;).json()
+print(len(docs.get(&quot;documents&quot;, [])))
+</code></pre>
+<h4 id="_15">重新執行匯入作業</h4>
+<p>在同一個值區上執行額外的匯入作業，只會處理已修改或新增的檔案。已匯入且未變更的檔案會被略過。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果文件已匯入後又被重新命名或移動，會再次被匯入。這可能導致文件內容在搜尋結果中重複出現。如要修正此問題，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#purge">清除檔案</a>。</p>
+</blockquote>
+<h2 id="_16">搜尋您的文件</h2>
+<p>代管擷取為您建立的 <a href="../../../build/vector-search-2/query-search/search-data-stores.html#collection">Collection</a> 就如同一般的 Agent Retrieval Collection。您可以<a href="../../../build/vector-search-2/query-search/query.html">查詢它並篩選結果</a>、<a href="../../../build/vector-search-2/query-search/reranking.html">重新排名</a>、建立<a href="../../../build/vector-search-2/indexes/indexes.html">索引</a>等等。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 您的請求應為 <code>task_type</code> 指定 <code>RETRIEVAL_QUERY</code>。您不需要指定嵌入模型；伺服器會從 Collection 讀取，並以嵌入區段時使用的相同模型嵌入您的查詢文字。嵌入呼叫會以您的憑證執行，因此您需要在專案中擁有 <code>roles/aiplatform.user</code>；否則搜尋會在 <code>aiplatform.endpoints.predict</code> 上以 <code>403 PERMISSION_DENIED</code> 失敗。</p>
+</blockquote>
+<h3 id="_17">範例</h3>
+<p>下列範例示範如何搜尋從資料存放區匯入的檔案內容。</p>
+<h3 id="curl_8">curl</h3>
+<pre><code class="language-console">COLLECTION=projects/${PROJECT}/locations/${LOCATION}/collections/google-acme-financials
+
+curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1/${COLLECTION}/dataObjects:search&quot; \
+  -d '{
+    &quot;semantic_search&quot;: {
+      &quot;search_text&quot;: &quot;what is the total revenue?&quot;,
+      &quot;search_field&quot;: &quot;multimodal_embedding&quot;,
+      &quot;task_type&quot;: &quot;RETRIEVAL_QUERY&quot;,
+      &quot;top_k&quot;: 10,
+      &quot;output_fields&quot;: {
+        &quot;data_fields&quot;: [&quot;google_document_id&quot;, &quot;google_customer_uri&quot;, &quot;google_unstructured_details.content_snippet&quot;]
+      }
+    }
+  }'
+</code></pre>
+<h3 id="python_7">Python</h3>
+<pre><code class="language-python">from google.cloud import vectorsearch_v1
+
+# Create the client
+search_client = vectorsearch_v1.DataObjectSearchServiceClient()
+
+# Initialize request argument(s)
+semantic_search = vectorsearch_v1.SemanticSearch(
+    search_text=&quot;what is the total revenue?&quot;,
+    search_field=&quot;multimodal_embedding&quot;,
+    task_type=vectorsearch_v1.EmbeddingTaskType.RETRIEVAL_QUERY,
+    top_k=10,
+    output_fields=vectorsearch_v1.OutputFields(
+        data_fields=[&quot;google_document_id&quot;, &quot;google_customer_uri&quot;, &quot;google_unstructured_details.content_snippet&quot;],
+    ),
+)
+request = vectorsearch_v1.SearchDataObjectsRequest(
+    parent=&quot;projects/PROJECT_ID/locations/LOCATION/collections/COLLECTION_ID&quot;,
+    semantic_search=semantic_search,
+)
+
+# Make the request
+response = search_client.search_data_objects(request=request)
+
+# Handle the response
+for hit in response.results:
+    data = dict(hit.data_object.data)
+    print(hit.distance, data[&quot;google_customer_uri&quot;][0])
+    print(data[&quot;google_unstructured_details&quot;][&quot;content_snippet&quot;][:200])
+</code></pre>
+<h3 id="_18">搜尋結果</h3>
+<p>每個搜尋結果都包含下列屬性：</p>
+<table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>類型</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>google_document_id</code></td>
+<td>string</td>
+<td>區段來源的文件。</td>
+</tr>
+<tr>
+<td><code>google_customer_uri</code></td>
+<td>string</td>
+<td>您原始的 <code>gs://</code> URI，用於引用。</td>
+</tr>
+<tr>
+<td><code>google_modality</code></td>
+<td>string</td>
+<td><code>UNSTRUCTURED</code> 或 <code>VIDEO</code>。</td>
+</tr>
+<tr>
+<td><code>google_unstructured_details.content_snippet</code></td>
+<td>string</td>
+<td>區段文字。</td>
+</tr>
+<tr>
+<td><code>google_unstructured_details.start_page</code> / <code>end_page</code></td>
+<td>integer</td>
+<td>區塊的頁面範圍。僅在依頁切割時填入，且需要數位剖析；區塊切割時為空。</td>
+</tr>
+<tr>
+<td><code>google_video_details.start_offset_nanos</code> / <code>end_offset_nanos</code></td>
+<td>integer</td>
+<td>影片區段的時間範圍。</td>
+</tr>
+<tr>
+<td><code>multimodal_embedding</code></td>
+<td>Vector, dense, 768 dims</td>
+<td>來自 <code>gemini-embedding-2</code> 的區塊嵌入。</td>
+</tr>
+<tr>
+<td><code>metadata</code></td>
+<td>object</td>
+<td>從文件複製到其每個區段，不加前綴，並依宣告巢狀排列（例如 <code>category</code> 或 <code>issuer.country</code>）。</td>
+</tr>
+</tbody>
+</table>
+<p>不論指定的文件類型為何，<code>start_page</code>、<code>end_page</code>、<code>start_offset_nanos</code> 與 <code>end_offset_nanos</code> 屬性永遠都會傳回。</p>
+<p>對於文字文件，只有在資料存放區<a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立</a>時指定了<a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>，<code>start_page</code> 與 <code>end_page</code> 才會填入。</p>
+<p><code>metadata</code> 中的屬性對應<a href="../../../build/vector-search-2/query-search/search-data-stores.html#import-data-store">匯入</a>時提供的 JSON 結構定義。</p>
+<h2 id="_19">清除檔案</h2>
+<p>如要從資料存放區清除檔案，請將一或多個文字檔上傳至 Cloud Storage，每行包含一個您要清除的檔案 ID。將文字檔的 URI 傳入 <code>purgeDocuments</code>。</p>
+<p>回應不會指出哪些檔案已被清除。如要驗證檔案是否已清除，請呼叫 <code>GetDocument</code>，回應會傳回 404。</p>
+<p>將 <code>force</code> 設為 <code>false</code>，可先測試清除作業。這會將將被清除的檔案記錄至您指定的 <code>error_gcs_prefix</code>。</p>
+<p>檔案清除後，您可以<a href="../../../build/vector-search-2/query-search/search-data-stores.html#delete-data-store">刪除包含已清除檔案的資料存放區</a>。</p>
+<p>下列範例示範如何清除檔案。</p>
+<h3 id="curl_9">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+&quot;${INGEST}/dataStores/acme:purgeDocuments&quot; \
+-d '{
+  &quot;gcs_source&quot;: {
+    &quot;input_uris&quot;: [&quot;gs://acme/purge/purge-ids.txt&quot;]
+  },
+  &quot;purge_output_config&quot;: {
+    &quot;error_gcs_prefix&quot;: &quot;gs://acme/purge-force-errors/&quot;
+  },
+  &quot;force&quot;: true
+}'
+</code></pre>
+<h3 id="python_8">Python</h3>
+<pre><code class="language-python">op = session.post(
+  INGEST + &quot;/dataStores/acme:purgeDocuments&quot;,
+  json={
+      &quot;gcs_source&quot;: {
+            &quot;input_uris&quot;: [&quot;gs://acme/purge/purge-ids.txt&quot;],
+        },
+        &quot;purge_output_config&quot;: {
+            &quot;error_gcs_prefix&quot;: &quot;gs://acme/purge-force-errors/&quot;,
+        },
+        &quot;force&quot;: True,
+    },
+).json()
+
+result = wait(op)
+</code></pre>
+<h2 id="_20">刪除資料存放區</h2>
+<p>傳送帶有資料存放區 URI 的 <code>DELETE</code> 請求，即可刪除資料存放區。如果 <code>force</code> 設為 <code>true</code>，且資料存放區仍包含檔案，請求會以 <code>FAILED_PRECONDITION</code> 狀態失敗，並附帶訊息 <code>DataStore deletion is not allowed because it still contains documents. Set force=true to delete the DataStore and all its Documents.</code>。</p>
+<p>將 <code>backing_collection_deleted</code> 設為 <code>true</code>，即可刪除匯入資料存放區後建立的 Collection 與 Data Objects。如果不這麼做，Collection 與 Data Objects 會保留並持續占用配額，且任何以相同 ID 建立新資料存放區的請求都會以 <code>FAILED_PRECONDITION (BACKING_COLLECTION_ALREADY_EXISTS)</code> 訊息失敗。</p>
+<p>刪除請求執行期間，<code>get</code> 請求會傳回 <code>DELETING</code> 狀態，完成後則傳回 <code>404</code> 錯誤。</p>
+<p>下列範例示範如何刪除資料存放區。</p>
+<h3 id="curl_10">curl</h3>
+<pre><code class="language-console">curl -X DELETE -H &quot;${AUTH}&quot; \
+  &quot;${INGEST}/dataStores/acme-financials?force=true&amp;backing_collection_deleted=true&quot;
+</code></pre>
+<h3 id="python_9">Python</h3>
+<pre><code class="language-python">op = session.delete(
+  INGEST + &quot;/dataStores/acme-financials&quot;,
+  params={&quot;force&quot;: &quot;true&quot;, &quot;backing_collection_deleted&quot;: &quot;true&quot;},
+).json()
+
+result = wait(op)
+</code></pre></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores" target="_blank" rel="noopener">Search Data Stores</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的文件格式</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#_3">範例</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_4">代管擷取管線</a></li><li class="l2"><a href="#1">1. 準備您的檔案</a></li><li class="l2"><a href="#2">2. 建立資料存放區</a></li><li class="l3"><a href="#_5">文件檔案的選用設定</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_7">為您的檔案加入中繼資料</a></li><li class="l3"><a href="#_9">更新處理設定</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#_10">文件切割</a></li><li class="l3"><a href="#uri">輸入 URI</a></li><li class="l2"><a href="#3">3. 匯入您的檔案</a></li><li class="l3"><a href="#curl_3">curl</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#curl_4">curl</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#curl_5">curl</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#curl_6">curl</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#curl_7">curl</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l2"><a href="#_16">搜尋您的文件</a></li><li class="l3"><a href="#_17">範例</a></li><li class="l3"><a href="#curl_8">curl</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l3"><a href="#_18">搜尋結果</a></li><li class="l2"><a href="#_19">清除檔案</a></li><li class="l3"><a href="#curl_9">curl</a></li><li class="l3"><a href="#python_8">Python</a></li><li class="l2"><a href="#_20">刪除資料存放區</a></li><li class="l3"><a href="#curl_10">curl</a></li><li class="l3"><a href="#python_9">Python</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
