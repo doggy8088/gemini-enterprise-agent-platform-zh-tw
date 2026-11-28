@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>將 Agent Runtime 流量透過 Agent Gateway 路由 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/runtime/agent-gateway-runtime-deploy">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Runtime</a><span class="sep">›</span>將 Agent Runtime 流量透過 Agent Gateway 路由</div>
+<article><h1>將 Agent Runtime 流量透過 Agent Gateway 路由</h1>
+<p>本頁說明如何將 Agent Runtime 流量透過 Agent Gateway 路由。Agent Gateway 是 Gemini Enterprise Agent Platform 生態系的核心網路與安全元件。它為所有代理式互動提供安全且受治理的連線，無論互動發生在使用者與代理程式之間、代理程式與工具之間，或代理程式彼此之間。</p>
+<h2 id="_1">事前準備</h2>
+<ul>
+<li>
+<p>請確保您已熟悉<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent">在 Agent Runtime 上部署代理程式</a>。</p>
+</li>
+<li>
+<p>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt">Agent Gateway</a>。您可以將 Agent Gateway 用於 Agent-to-Anywhere（輸出）模式，保護並治理所有對工具、模型、API 與其他代理程式的對外通訊。您也可以將閘道用於 Client-to-Agent（輸入）模式，控制哪些用戶端可以存取您的代理程式。閘道可讓您選擇必須套用至這些互動的 IAP 政策與 Model Armor 範本。</p>
+</li>
+</ul>
+<p>單一 Runtime 執行個體可以同時綁定 Agent-to-Anywhere（輸出）閘道與 Client-to-Agent（輸入）閘道。
+- 請檢閱與 Agent Gateway 相關聯的 Runtime 部署的<a href="../../scale/runtime/agent-gateway-runtime-deploy.html#limitations">限制</a>。</p>
+<h2 id="agent-runtime-agent-gateway">將 Agent Runtime 流量透過 Agent Gateway 路由</h2>
+<p>若要將 Agent Runtime 流量透過 Agent Gateway 路由，請執行下列步驟：</p>
+<ol>
+<li><strong>建立 Agent Gateway</strong></li>
+</ol>
+<p>建立 Agent Gateway 資源，並依需要附加任何授權政策。您可以以 Agent-to-Anywhere（輸出）模式或 Client-to-Agent（輸入）模式建立閘道。
+   - 對於 Client-to-Agent（輸入）模式，代理程式與閘道必須在同一個專案與區域中建立。
+   - 對於 Agent-to-Anywhere（輸出）模式，閘道可以在與代理程式不同的專案中建立，但必須在同一個區域中建立。請注意，任何相關聯的 Agent Registry 註冊與 IAM 政策綁定，都必須在與 Agent Gateway 相同的專案中建立。</p>
+<p>如需操作說明，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway">設定 Agent Gateway</a>。</p>
+<p>請確保閘道的設定符合您的部署需求。例如，若您的代理程式需要存取 LLM，請設定閘道允許此存取，以避免潛在的 Agent Runtime 部署失敗。
+2. <strong>選用：設定跨專案輸出閘道存取</strong></p>
+<p>若您的 Agent-to-Anywhere（輸出）閘道位於與 Runtime 代理程式不同的專案，請執行下列步驟，授予 Runtime 服務代理程式存取輸出閘道專案的權限：</p>
+<p>### gcloud</p>
+<ol>
+<li>在 Agent Gateway 專案中建立自訂 IAM 角色：</li>
+</ol>
+<p><code>bash
+   gcloud iam roles create ar_agw_cross_project_sa \
+       --project=AGENT_GATEWAY_PROJECT_ID \
+       --title="Runtime Agent Gateway Cross-Project SA" \
+       --description="Custom role for the cross-project service agent to access Agent Gateway" \
+       --permissions="networkservices.agentGateways.get,networkservices.operations.get"</code></p>
+<p>將 <code>AGENT_GATEWAY_PROJECT_ID</code> 取代為部署 Agent Gateway 的專案 ID。
+   1. 在閘道專案中，將自訂角色指派給代理程式專案的 Agent Runtime 服務代理程式：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding AGENT_GATEWAY_PROJECT_ID \
+       --member="serviceAccount:service-AGENT_RUNTIME_PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com" \
+       --role="projects/AGENT_GATEWAY_PROJECT_ID/roles/ar_agw_cross_project_sa"</code></p>
+<p>將 <code>AGENT_RUNTIME_PROJECT_NUMBER</code> 取代為部署 Runtime 代理程式之專案的專案編號。</p>
+<p>### Terraform</p>
+<p>若要以宣告方式授予多個 Runtime 工作負載專案對中央 Agent Gateway 專案的跨專案存取權，請在中央閘道專案中建立自訂 IAM 角色，並將其授予每個工作負載專案的 Runtime 服務代理程式：</p>
+<p>```terraform
+   variable "runtime_project_numbers" {
+     type        = set(string)
+     description = "Project numbers hosting cross-project Agent Runtime workloads"
+     default     = ["AGENT_RUNTIME_PROJECT_NUMBER"]
+   }</p>
+<p>resource "google_project_iam_custom_role" "ar_agw_cross_project_sa" {
+     project     = "AGENT_GATEWAY_PROJECT_ID"
+     role_id     = "ar_agw_cross_project_sa"
+     title       = "Runtime Agent Gateway Cross-Project SA"
+     description = "Custom role for cross-project service agents to access Agent Gateway"
+     permissions = [
+       "networkservices.agentGateways.get",
+       "networkservices.operations.get",
+     ]
+   }</p>
+<p>resource "google_project_iam_member" "ar_agw_cross_project_binding" {
+     for_each = var.runtime_project_numbers</p>
+<pre><code> project = "AGENT_GATEWAY_PROJECT_ID"
+ role    = google_project_iam_custom_role.ar_agw_cross_project_sa.name
+ member  = "serviceAccount:service-${each.value}@gcp-sa-aiplatform.iam.gserviceaccount.com"
+</code></pre>
+<p>}
+   ```
+3. <strong>設定您的代理程式，將流量透過 Agent Gateway 路由</strong></p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 將代理程式綁定至強制執行的閘道，會立即將其對外流量（包括平台呼叫，例如 Agent Platform Sessions API）透過閘道路由。若您尚未將所需端點加入允許清單（請參閱<a href="../../scale/runtime/agent-gateway-runtime-deploy.html#allowlist-essential-apis">將必要 API 加入允許清單</a>），所有代理程式呼叫都會以 <code>498</code> 錯誤失敗。為避免此情況，請在執行此綁定步驟<em>之前</em>先將必要 API 加入允許清單，或確保相關聯的 IAP 政策處於 <code>DRY_RUN</code> 模式，直到允許清單完成為止。</p>
+</blockquote>
+<p>依您是部署新代理程式還是設定現有代理程式，選擇下列其中一個選項：
+   - <strong>使用 Python SDK 的新代理程式</strong></p>
+<pre><code> 在部署代理程式時指定閘道資源。例如，若要在 Agent Runtime 上部署代理程式，請使用 `client.runtimes.create` 傳入 `local_agent` 物件以及任何[選用設定](../../scale/runtime/deploy-an-agent.html#configure-agent)。
+
+ 若您想搭配此代理程式使用閘道中介的平台功能，例如 [Model Armor](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor.md.txt) 或[語意治理政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-semantic-governance.md.txt)，請在建立呼叫中同時設定 `agent_gateway_config` 與 [`identity_type=AGENT_IDENTITY`](../../scale/runtime/agent-identity.html)，如本範例所示。只要指定了 `agent_gateway_config`，後端就會在 API 層級強制 `identity_type = "AGENT_IDENTITY"`，若 Runtime 執行個體的身分遺漏或設定錯誤，部署驗證便會失敗。
+
+ ### Agent-to-Anywhere
+
+ ```python
+ remote_agent = client.runtimes.create(
+   agent=local_agent,
+   config={
+       "agent_gateway_config": {
+         "agent_to_anywhere_config": {"agent_gateway": projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_TO_ANYWHERE_NAME}
+       },
+       "identity_type": types.IdentityType.AGENT_IDENTITY,
+       # Other optional configuration ...
+       # "requirements": requirements,
+       # "gcs_dir_name": gcs_dir_name,
+       # https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity#opt-out-caa
+       "env_vars": {
+         "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False,
+       }
+   },
+ )
+ ```
+
+ 請取代下列項目：
+ - `AGENT_GATEWAY_PROJECT_ID`：部署 Agent Gateway 的專案 ID
+ - `REGION`：部署代理程式與閘道的區域
+ - `AGENT_GATEWAY_TO_ANYWHERE_NAME`：您以 Agent-to-Anywhere（輸出）模式建立的 Agent Gateway 名稱
+
+ ### Client-to-Agent
+
+ ```python
+ remote_agent = client.runtimes.create(
+   agent=local_agent,
+   config={
+       "agent_gateway_config": {
+         "client_to_agent_config": {"agent_gateway": projects/PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_CLIENT_TO_AGENT_NAME}
+       },
+       "identity_type": types.IdentityType.AGENT_IDENTITY,
+       # Other optional configuration ...
+       # "requirements": requirements,
+       # "gcs_dir_name": gcs_dir_name,
+       # https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity#opt-out-caa
+       "env_vars": {
+         "GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES": False,
+       }
+   },
+ )
+ ```
+
+ 請取代下列項目：
+ - `PROJECT_ID`：部署代理程式與閘道的專案 ID
+ - `REGION`：部署代理程式與閘道的區域
+ - `AGENT_GATEWAY_CLIENT_TO_AGENT_NAME`：您以 Client-to-Agent（輸入）模式建立的 Agent Gateway 名稱
+</code></pre>
+<ul>
+<li>
+<p><strong>使用 Terraform 的新代理程式</strong></p>
+<p>當您以 Terraform 佈建代理程式時，請使用 <code>google-beta</code> 供應商，並在 <code>google_vertex_ai_reasoning_engine</code> 資源內設定 <code>agent_gateway_config</code> 區塊。如需 Terraform 設定的詳情，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-terraform">以 Terraform 佈建代理程式</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 指定 <code>agent_gateway_config</code> 的部署必須設定 <code>identity_type = "AGENT_IDENTITY"</code>。若沒有 <code>identity_type = "AGENT_IDENTITY"</code>，資源驗證會失敗。</p>
+</blockquote>
+<p>### Agent-to-Anywhere</p>
+<p>使用下列 Terraform 設定，將代理程式與用於輸出的 Agent-to-Anywhere 閘道建立關聯。</p>
+<p>```terraform
+ resource "google_vertex_ai_reasoning_engine" "agent" {
+ provider = google-beta</p>
+<p>project      = "AGENT_RUNTIME_PROJECT_ID"
+ region       = "REGION"
+ display_name = "AGENT_DISPLAY_NAME"
+ description  = "AGENT_DESCRIPTION"</p>
+<p>spec {
+   identity_type = "AGENT_IDENTITY"</p>
+<p>container_spec {
+     image_uri = "REGION-docker.pkg.dev/AGENT_RUNTIME_PROJECT_ID/REPOSITORY/IMAGE:TAG"
+   }</p>
+<p>deployment_spec {
+     agent_gateway_config {
+       agent_to_anywhere_config {
+         agent_gateway = "projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_TO_ANYWHERE_NAME"
+       }
+     }
+   }
+ }
+ }
+ ```</p>
+<p>請取代下列項目：
+ - <code>AGENT_RUNTIME_PROJECT_ID</code>：部署代理程式的專案 ID
+ - <code>REGION</code>：部署代理程式與閘道的區域
+ - <code>AGENT_DISPLAY_NAME</code>：您代理程式的顯示名稱
+ - <code>AGENT_DESCRIPTION</code>：代理程式的說明
+ - <code>REPOSITORY</code>：包含您容器映像檔的 Artifact Registry 存放區
+ - <code>IMAGE</code>：容器映像檔名稱
+ - <code>TAG</code>：容器映像檔標記
+ - <code>AGENT_GATEWAY_PROJECT_ID</code>：部署 Agent Gateway 的專案 ID
+ - <code>AGENT_GATEWAY_TO_ANYWHERE_NAME</code>：您以 Agent-to-Anywhere（輸出）模式建立的 Agent Gateway 名稱</p>
+<p>### Client-to-Agent</p>
+<p>使用下列 Terraform 設定，將代理程式與用於輸入的 Client-to-Agent 閘道建立關聯。</p>
+<p>```terraform
+ resource "google_vertex_ai_reasoning_engine" "agent" {
+ provider = google-beta</p>
+<p>project      = "PROJECT_ID"
+ region       = "REGION"
+ display_name = "AGENT_DISPLAY_NAME"
+ description  = "AGENT_DESCRIPTION"</p>
+<p>spec {
+   identity_type = "AGENT_IDENTITY"</p>
+<p>container_spec {
+     image_uri = "REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY/IMAGE:TAG"
+   }</p>
+<p>deployment_spec {
+     agent_gateway_config {
+       client_to_agent_config {
+         agent_gateway = "projects/PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_CLIENT_TO_AGENT_NAME"
+       }
+     }
+   }
+ }
+ }
+ ```</p>
+<p>請取代下列項目：
+ - <code>PROJECT_ID</code>：部署代理程式與閘道的專案 ID
+ - <code>REGION</code>：部署代理程式與閘道的區域
+ - <code>AGENT_DISPLAY_NAME</code>：您代理程式的顯示名稱
+ - <code>AGENT_DESCRIPTION</code>：代理程式的說明
+ - <code>REPOSITORY</code>：包含您容器映像檔的 Artifact Registry 存放區
+ - <code>IMAGE</code>：容器映像檔名稱
+ - <code>TAG</code>：容器映像檔標記
+ - <code>AGENT_GATEWAY_CLIENT_TO_AGENT_NAME</code>：您以 Client-to-Agent（輸入）模式建立的 Agent Gateway 名稱
+   - <strong>使用 REST API 的現有代理程式</strong></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 更新現有 reasoning engine 以設定 <code>agentGatewayConfig</code>，並<em>不會</em>變更其 <code>identity_type</code>。若該引擎最初建立時沒有 <code>identity_type=AGENT_IDENTITY</code>，您無法透過修補讓它事後符合<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-semantic-governance">語意治理政策</a> 的資格。您必須重新部署一個新的 reasoning engine，並在建立代理程式時同時設定 <code>agent_gateway_config</code> 與 <code>identity_type=AGENT_IDENTITY</code>。</p>
+</blockquote>
+<p>### Agent-to-Anywhere</p>
+<p>使用下列 REST API 請求，將現有代理程式與用於輸出的 <strong>Agent-to-Anywhere 閘道</strong>建立關聯。</p>
+<p><code>yaml
+ curl -X PATCH \
+ -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+ -H "Content-Type: application/json; charset=utf-8" \
+ -d '{
+   "spec": {
+     "deploymentSpec": {
+       "agentGatewayConfig": {
+         "agentToAnywhereConfig": {
+           "agentGateway": "projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_TO_ANYWHERE_NAME"
+         }
+       }
+     }
+   }
+ }' \
+ "https://REGION-aiplatform.googleapis.com/v1/projects/AGENT_RUNTIME_PROJECT_ID/locations/REGION/reasoningEngines/RESOURCE_ID?updateMask=spec.deploymentSpec.agentGatewayConfig"</code></p>
+<p>請取代下列項目：
+ - <code>AGENT_GATEWAY_PROJECT_ID</code>：部署閘道的專案 ID
+ - <code>AGENT_RUNTIME_PROJECT_ID</code>：部署代理程式的專案 ID
+ - <code>REGION</code>：部署代理程式與閘道的區域
+ - <code>AGENT_GATEWAY_TO_ANYWHERE_NAME</code>：您以 Agent-to-Anywhere（輸出）模式建立的 Agent Gateway 名稱
+ - <code>RESOURCE_ID</code>：代理程式的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#resource-identifier">資源 ID</a></p>
+<p>### Client-to-Agent</p>
+<p>使用下列 REST API 請求，將現有代理程式與用於輸入的 <strong>Client-to-Agent 閘道</strong>建立關聯。</p>
+<p><code>yaml
+ curl -X PATCH \
+ -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+ -H "Content-Type: application/json; charset=utf-8" \
+ -d '{
+   "spec": {
+     "deploymentSpec": {
+       "agentGatewayConfig": {
+         "clientToAgentConfig": {
+           "agentGateway": "projects/PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_CLIENT_TO_AGENT_NAME"
+         }
+       }
+     }
+   }
+ }' \
+ "https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/REGION/reasoningEngines/RESOURCE_ID?updateMask=spec.deploymentSpec.agentGatewayConfig"</code></p>
+<p>請取代下列項目：
+ - <code>PROJECT_ID</code>：部署代理程式與閘道的專案 ID
+ - <code>REGION</code>：部署代理程式與閘道的區域
+ - <code>AGENT_GATEWAY_CLIENT_TO_AGENT_NAME</code>：您以 Client-to-Agent（輸入）模式建立的 Agent Gateway 名稱
+ - <code>RESOURCE_ID</code>：代理程式的<a href="../../scale/runtime/deploy-an-agent.html#resource-identifier">資源 ID</a>
+4. <strong>向 Agent Registry 註冊代理程式</strong></p>
+</li>
+</ul>
+<p>請確保代理程式已向與 Agent Gateway 位於相同專案與區域的 Agent Registry 執行個體註冊。</p>
+<p>### gcloud</p>
+<p><code>gcloud agent-registry services create RUNTIME_AGENT_SERVICE_NAME \
+    --project=AGENT_GATEWAY_PROJECT_ID \
+    --location=REGION \
+    --display-name="RUNTIME_AGENT_DISPLAY_NAME" \
+    --endpoint-spec-type=no-spec \
+    --interfaces=url="https://REGION-aiplatform.mtls.googleapis.com/v1/projects/RUNTIME_AGENT_PROJECT_NUMBER/locations/REGION/reasoningEngines/ENGINE_ID",protocolBinding="jsonrpc" \
+    --format="value(registryResource)"</code></p>
+<p>請取代下列項目：
+   - <code>RUNTIME_AGENT_SERVICE_NAME</code>：您想給予登錄中代理程式項目的名稱
+   - <code>AGENT_GATEWAY_PROJECT_ID</code>：部署閘道的專案 ID
+   - <code>REGION</code>：部署代理程式與閘道的區域
+   - <code>RUNTIME_AGENT_DISPLAY_NAME</code>：登錄中代理程式項目易於閱讀的顯示名稱
+   - <code>RUNTIME_AGENT_PROJECT_NUMBER</code>：部署 Runtime 代理程式之專案的專案編號
+   - <code>ENGINE_ID</code>：代理程式的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#resource-identifier">資源 ID</a></p>
+<p>### Terraform</p>
+<p>```terraform
+   resource "google_agent_registry_service" "runtime_agent_entry" {
+     project      = "AGENT_GATEWAY_PROJECT_ID"
+     location     = "REGION"
+     service_id   = "RUNTIME_AGENT_SERVICE_NAME"
+     display_name = "RUNTIME_AGENT_DISPLAY_NAME"</p>
+<pre><code> endpoint_spec {
+   no_spec {}
+ }
+
+ interfaces {
+   url              = "https://REGION-aiplatform.mtls.googleapis.com/v1/projects/RUNTIME_AGENT_PROJECT_NUMBER/locations/REGION/reasoningEngines/ENGINE_ID"
+   protocol_binding = "jsonrpc"
+ }
+</code></pre>
+<p>}
+   ```</p>
+<p>如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/agent-registry/register-agents.md.txt">註冊代理程式</a>。若要瞭解多專案設定中代理程式的手動註冊，請參閱<a href="https://docs.cloud.google.com/agent-registry/manual-registration#cross-project">從其他專案註冊代理程式</a>。
+5. <strong>授權對已註冊目的地的對外輸出</strong></p>
+<p>當您的 Agent Gateway 授權擴充功能設定為 <code>iapPolicyVersion: "V2"</code>（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt">設定 Agent Gateway</a> 中的建議設定）時，IAP 會評估綁定至您的專案或機構的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt">IAM Unified Access Policies (UAPs)</a>。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 在 <code>iapPolicyVersion: "V2"</code> 下，無論是專案範圍的 IAM 允許綁定，還是端點層級的 <code>roles/iap.egressor</code> 綁定（<code>gcloud iap web add-iam-policy-binding --resource-type=agent-registry</code>），都不會開啟對外流量。您必須建立並綁定一個授予 <code>iap.googleapis.com/resources.egressViaIAP</code> 的 UAP。僅當您閘道的授權擴充功能明確設定為舊版 <code>iapPolicyVersion: "V1"</code> 時，才使用 <code>roles/iap.egressor</code>。</p>
+</blockquote>
+<p>### gcloud（UAP---V2，建議）</p>
+<ol>
+<li>建立一個 UAP，在已註冊的端點上授予 <code>iap.googleapis.com/resources.egressViaIAP</code>：</li>
+</ol>
+<p><code>sh
+   gcloud iam access-policies create POLICY_ID \
+       --project=AGENT_GATEWAY_PROJECT_ID \
+       --location=global \
+       --display-name="Allow agent egress to registered endpoint" \
+       --details-rules='[
+         {
+           "description": "Allow agent egress to registered endpoint",
+           "effect": "ALLOW",
+           "principals": [
+             "MEMBER"
+           ],
+           "operation": {
+             "permissions": [
+               "iap.googleapis.com/resources.egressViaIAP"
+             ]
+           },
+           "conditions": {
+             "iap.googleapis.com": {
+               "expression": "(destination.is_registered == true) &amp;&amp; (destination.agent_registry.endpoint.name == '\''projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/endpoints/AGENT_ENDPOINT_ID'\'')"
+             }
+           }
+         }
+       ]'</code>
+   1. 將 UAP 綁定至託管您 Agent Gateway 的專案：</p>
+<p><code>sh
+   gcloud iam policy-bindings create POLICY_BINDING_ID \
+       --project=AGENT_GATEWAY_PROJECT_ID \
+       --location=global \
+       --policy-kind=ACCESS \
+       --target-resource="//cloudresourcemanager.googleapis.com/projects/AGENT_GATEWAY_PROJECT_ID" \
+       --policy="projects/AGENT_GATEWAY_PROJECT_ID/locations/global/accessPolicies/POLICY_ID"</code></p>
+<p>### Terraform（UAP---V2，建議）</p>
+<p>```terraform
+   resource "google_iam_project_access_policy" "egress_policy" {
+   project          = "AGENT_GATEWAY_PROJECT_ID"
+   location         = "global"
+   access_policy_id = "POLICY_ID"
+   display_name     = "Allow agent egress to registered endpoint"</p>
+<p>details {
+    rules {
+      description = "Allow agent egress to registered endpoint"
+      effect      = "ALLOW"
+      principals  = ["MEMBER"]</p>
+<pre><code>  operation {
+    permissions = ["iap.googleapis.com/resources.egressViaIAP"]
+  }
+
+  conditions {
+    service    = "iap.googleapis.com"
+    expression = "(destination.is_registered == true) &amp;&amp; (destination.agent_registry.endpoint.name == 'projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/endpoints/AGENT_ENDPOINT_ID')"
+  }
+}
+</code></pre>
+<p>}
+   }</p>
+<p>resource "google_iam_projects_policy_binding" "egress_binding" {
+   project           = "AGENT_GATEWAY_PROJECT_ID"
+   location          = "global"
+   policy_binding_id = "POLICY_BINDING_ID"
+   policy_kind       = "ACCESS"
+   policy            = "projects/AGENT_GATEWAY_PROJECT_ID/locations/global/accessPolicies/${google_iam_project_access_policy.egress_policy.access_policy_id}"</p>
+<p>target {
+    resource = "//cloudresourcemanager.googleapis.com/projects/AGENT_GATEWAY_PROJECT_ID"
+   }
+   }
+   ```</p>
+<p>### gcloud（舊版 V1 允許政策）</p>
+<p>若您閘道的授權擴充功能設定為 <code>iapPolicyVersion: "V1"</code>，請在與 Agent Gateway 相同的專案與區域中綁定 <code>roles/iap.egressor</code>：</p>
+<p><code>sh
+   gcloud iap web add-iam-policy-binding \
+    --resource-type=agent-registry \
+    --endpoint=AGENT_ENDPOINT_ID \
+    --region=REGION \
+    --project=AGENT_GATEWAY_PROJECT_ID \
+    --member=MEMBER \
+    --role=roles/iap.egressor</code></p>
+<p>### Terraform（舊版 V1 允許政策）</p>
+<p><code>terraform
+   resource "google_iap_agent_registry_endpoint_iam_member" "egress_binding" {
+     project     = "AGENT_GATEWAY_PROJECT_ID"
+     location    = "REGION"
+     endpoint_id = "AGENT_ENDPOINT_ID"
+     role        = "roles/iap.egressor"
+     member      = "MEMBER"
+   }</code></p>
+<p>請取代下列項目：
+   - <code>POLICY_ID</code>：UAP 的唯一 ID，例如 <code>agent-endpoint-egress-policy</code>。</p>
+<ul>
+<li>
+<p><code>POLICY_BINDING_ID</code>：政策綁定的唯一 ID，例如 <code>agent-endpoint-egress-binding</code>。</p>
+</li>
+<li>
+<p><code>AGENT_GATEWAY_PROJECT_ID</code>：設定 Agent Gateway 與 Agent Registry 端點的專案 ID。</p>
+</li>
+<li>
+<p><code>REGION</code>：Agent Gateway 與端點所在的區域。</p>
+</li>
+<li>
+<p><code>AGENT_ENDPOINT_ID</code>：Agent Registry 中已註冊端點的服務端點 ID，在步驟 4 的 <code>registryResource</code> 輸出中回傳。此 ID 與 <code>RUNTIME_AGENT_SERVICE_NAME</code> 不同。在 <code>destination.agent_registry.endpoint.name</code> 中的 <code>projects/</code> 之前不要加上前導斜線。</p>
+</li>
+<li>
+<p><code>MEMBER</code>：要授予存取權的代理程式身分主體。個別 reasoning engine 的格式為：<code>principal://TRUST_DOMAIN/resources/aiplatform/projects/AGENT_RUNTIME_PROJECT_NUMBER/locations/REGION/reasoningEngines/ENGINE_ID</code>。</p>
+<p>請取代主體字串中的下列項目：
+ - <code>TRUST_DOMAIN</code>：<code>agents.global.org-ORGANIZATION_ID.system.id.goog</code>，其中 <code>ORGANIZATION_ID</code> 是您的 Google Cloud 機構 ID。
+ - <code>AGENT_RUNTIME_PROJECT_NUMBER</code>：部署 Runtime 代理程式的專案編號。
+ - <code>ENGINE_ID</code>：代理程式執行階段部署的資源 ID。</p>
+<p>若您想將輸出存取權授予專案中或整個機構範圍內的所有代理程式，而非綁定個別執行個體，您可以將政策綁定至主體集合：
+ - 若要授予專案中所有代理程式存取權：<code>principalSet://TRUST_DOMAIN/attribute.platformContainer/aiplatform/projects/AGENT_RUNTIME_PROJECT_NUMBER</code></p>
+<ul>
+<li>若要授予整個機構範圍內所有代理程式存取權：<code>principalSet://TRUST_DOMAIN/*</code></li>
+</ul>
+</li>
+</ul>
+<ol start="6">
+<li><strong>將 Runtime 操作所需的必要 API 加入允許清單</strong></li>
+</ol>
+<p>此時，您的代理程式流量已透過 Agent Gateway 導向。不過，Agent Gateway 採用<em>預設拒絕</em>政策。若要啟用某些 Agent Platform 功能，您必須確保代理程式能與下列端點通訊：</p>
+<p>Agent Gateway 中的主機名稱比對為精確比對。不支援萬用字元（例如 <code>*.googleapis.com</code>）或前置形式。您必須註冊代理程式 SDK 或用戶端應用程式所解析到的每個標準、區域與安全（mTLS）主機名稱變體。</p>
+<p>若要啟用某些 Agent Platform 功能，並確保初始化與遙測成功，您必須在 Agent Registry 中允許對下列端點的流量：</p>
+<p>### 必要平台端點</p>
+<p>下表列出您的代理程式在標準操作、追蹤、記錄與中繼資料解析方面所需的必要平台端點：</p>
+<table>
+<thead>
+<tr>
+<th>服務名稱</th>
+<th>標準主機名稱</th>
+<th>mTLS 主機名稱</th>
+<th>區域與其他變體</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Agent Registry</strong></td>
+<td><code>agentregistry.googleapis.com</code></td>
+<td>---</td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Cloud Logging</strong></td>
+<td><code>logging.googleapis.com</code></td>
+<td><code>logging.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Cloud Trace / Telemetry</strong></td>
+<td><code>telemetry.googleapis.com</code></td>
+<td><code>telemetry.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Trace API</strong></td>
+<td><code>cloudtrace.googleapis.com</code></td>
+<td><code>cloudtrace.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Cloud Monitoring</strong></td>
+<td><code>monitoring.googleapis.com</code></td>
+<td><code>monitoring.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Secret Manager</strong></td>
+<td><code>secretmanager.googleapis.com</code></td>
+<td><code>secretmanager.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Resource Manager</strong></td>
+<td><code>cloudresourcemanager.googleapis.com</code></td>
+<td><code>cloudresourcemanager.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>IAM credentials</strong></td>
+<td><code>iamcredentials.googleapis.com</code></td>
+<td><code>iamcredentials.mtls.googleapis.com</code></td>
+<td>---</td>
+</tr>
+<tr>
+<td><strong>Agent Platform (aiplatform)</strong></td>
+<td><code>aiplatform.googleapis.com</code></td>
+<td><code>aiplatform.mtls.googleapis.com</code></td>
+<td><code>REGION-aiplatform.googleapis.com</code> <code>REGION-aiplatform.mtls.googleapis.com</code> <code>aiplatform.REGION.rep.googleapis.com</code></td>
+</tr>
+</tbody>
+</table>
+<p>### 功能專屬端點</p>
+<p>此外，若您的代理程式使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt">Sessions</a> 或 <a href="../../scale/memory-bank.html">Agent Platform Memory Bank</a> 等功能，您必須確保代理程式能與這些服務使用的特定端點通訊：
+   - <strong>Sessions</strong>：<code>https://REGION-aiplatform.googleapis.com/API_VERSION/projects/PROJECT_ID/locations/REGION/reasoningEngines/RESOURCE_ID/sessions</code>
+   - <strong>Memory Bank</strong>：<code>https://REGION-aiplatform.googleapis.com/API_VERSION/projects/PROJECT_ID/locations/REGION/reasoningEngines/RESOURCE_ID/memories</code></p>
+<p>基於安全考量，我們建議您只註冊並將代理程式實際存取的特定 URI 加入允許清單。由於閘道直接比對主機名稱，您必須確保註冊代理程式 SDK 使用的所有變體。例如，依 SDK 版本、區域用戶端設定或 mTLS 使用情況而定，Google API 可能透過下列端點主機名稱解析：
+   - <code>https://REGION-aiplatform.googleapis.com</code>
+   - <code>https://REGION-aiplatform.mtls.googleapis.com</code>
+   - <code>https://aiplatform.REGION.rep.googleapis.com</code></p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 雖然您可以為了方便註冊基礎 URI（例如 <code>https://REGION-aiplatform.googleapis.com/</code>），但這麼做會提供廣泛的存取政策，讓代理程式能存取該網域下的任何服務。請注意，即使您註冊了基礎 URI，仍必須註冊其所有區域與 mTLS 變體。</p>
+</blockquote>
+<p>若要瞭解如何註冊端點，請參閱<a href="https://docs.cloud.google.com/agent-registry/register-endpoints">註冊端點</a>。若您採用多專案設定，可以在單一 Agent Registry 服務中註冊多個核心 Google API 端點。如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/agent-registry/register-endpoints#google-apis-endpoint">註冊複合 Google APIs 端點</a>。您也必須確保代理程式對這些端點具備 <code>iap.googleapis.com/resources.egressViaIAP</code> 權限。如需操作說明，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-endpoint">建立代理程式至端點的輸出政策</a>。</p>
+<p>或者，若您未在 Agent Registry 中註冊這些平台端點，請在您的 UAP 中加入一條限定範圍的網域允許清單規則，明確列出所需的主機名稱：</p>
+<p><code>text
+   (destination.is_registered == false) &amp;&amp; (destination.unregistered.host in ['agentregistry.googleapis.com', 'logging.googleapis.com', 'logging.mtls.googleapis.com', 'telemetry.googleapis.com', 'telemetry.mtls.googleapis.com', 'cloudtrace.googleapis.com', 'cloudtrace.mtls.googleapis.com', 'monitoring.googleapis.com', 'monitoring.mtls.googleapis.com', 'secretmanager.googleapis.com', 'secretmanager.mtls.googleapis.com', 'cloudresourcemanager.googleapis.com', 'cloudresourcemanager.mtls.googleapis.com', 'iamcredentials.googleapis.com', 'iamcredentials.mtls.googleapis.com', 'aiplatform.googleapis.com', 'aiplatform.mtls.googleapis.com', 'REGION-aiplatform.googleapis.com', 'REGION-aiplatform.mtls.googleapis.com', 'aiplatform.REGION.rep.googleapis.com'])</code></p>
+<p>請取代下列項目：
+   - <code>REGION</code>：Agent Gateway 與端點所在的區域，例如 <code>us-central1</code>。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 在正式環境中，切勿使用萬用字元的未註冊輸出規則（例如允許 <code>destination.is_registered == false</code> 而未附 <code>destination.unregistered.host</code> 允許清單）。萬用字元未註冊規則會繞過 Agent Gateway 的輸出治理，讓代理程式能連往任意外部主機。如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#example-unregistered-endpoints">建立代理程式至未註冊端點的 UAP</a>。</p>
+</blockquote>
+<ol start="7">
+<li><strong>驗證代理程式設定</strong></li>
+</ol>
+<p>### 主控台</p>
+<ol>
+<li>
+<p>在 Google Cloud 主控台中，前往 Agent Platform 的 <strong>Deployments</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a>
+   2. 點按您部署的代理程式名稱。</p>
+</li>
+<li>
+<p>點按 <strong>Service configuration</strong>。代理程式的 <strong>Observability</strong> 窗格隨即開啟。</p>
+</li>
+<li>
+<p>點按 <strong>Deployment details</strong>。Agent Gateway 的輸入與輸出設定可在 <strong>Deployment spec</strong> 欄位下查看。</p>
+</li>
+</ol>
+<p>### gcloud</p>
+<p>使用下列 REST API 請求，驗證代理程式現在已與閘道建立關聯。若回傳的輸出為 <code>null</code>，表示 Runtime 未能綁定至閘道。</p>
+<p><code>yaml
+   curl -s -X GET \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     "https://REGION-aiplatform.googleapis.com/v1/projects/AGENT_RUNTIME_PROJECT_ID/locations/REGION/reasoningEngines/RESOURCE_ID" \
+     | jq '.spec.deploymentSpec.agentGatewayConfig'</code></p>
+<p>請取代下列項目：
+   - <code>AGENT_RUNTIME_PROJECT_ID</code>：專案 ID
+   - <code>REGION</code>：部署代理程式的區域
+   - <code>RESOURCE_ID</code>：代理程式的<a href="../../scale/runtime/deploy-an-agent.html#resource-identifier">資源 ID</a></p>
+<h2 id="agent-gateway-byoc">為 Agent Gateway 設定自訂容器 (BYOC) 代理程式</h2>
+<p>若您想為以自訂容器映像檔部署的代理程式（<a href="../../build/runtime/setup.html#byoc">自備容器 / BYOC</a>），將對外流量透過 Agent-to-Anywhere（輸出）Agent Gateway 路由，您必須將閘道的根憑證授權單位 (CA) 憑證烘入自訂容器映像檔的信任存放區中。</p>
+<p>由於 Agent Gateway 會對代理程式的對外通訊執行 TLS 解密與檢查，非 BYOC（以原始碼為基礎）的代理程式部署會在映像檔建立期間自動注入 CA 憑證。對於自訂容器映像檔，您必須明確擷取閘道的 CA 憑證、將其安裝至 <code>Dockerfile</code> 內的系統 CA 信任存放區，並設定 Python SDK、HTTP 用戶端程式庫與 gRPC 所需的憑證套件環境變數。</p>
+<p>若要為 Agent Gateway 輸出設定 BYOC 容器映像檔，請執行下列步驟：</p>
+<ol>
+<li>從 Agent Gateway 資源擷取根憑證。</li>
+</ol>
+<p>直接從 Agent Gateway 資源的 <code>agentGatewayCard.rootCertificates</code> 欄位匯出 CA 根憑證 PEM 字串：</p>
+<p><code>bash
+   export AGW_CERT=$(gcloud network-services agent-gateways describe AGENT_GATEWAY_NAME \
+      --location=REGION \
+      --project=PROJECT_ID \
+      --format="value[delimiter=\\n](agentGatewayCard.rootCertificates)")</code></p>
+<p>或者，您可以使用 REST API 擷取閘道資源：</p>
+<p><code>bash
+   curl -s -X GET \
+      -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+      "https://networkservices.googleapis.com/v1/projects/AGENT_GATEWAY_PROJECT_ID/locations/REGION/agentGateways/AGENT_GATEWAY_NAME" \
+      | jq -r '.agentGatewayCard.rootCertificates[]'</code></p>
+<p>請取代下列項目：
+   - <code>AGENT_GATEWAY_NAME</code>：您輸出 Agent Gateway 的名稱
+   - <code>REGION</code>：部署閘道的區域
+   - <code>AGENT_GATEWAY_PROJECT_ID</code>：部署閘道的專案 ID
+2. 更新您的 <code>Dockerfile</code>，使其信任 CA 憑證。</p>
+<p>將 <code>AGENT_GATEWAY_ROOT_CERTIFICATES</code> 建置引數加入您的 <code>Dockerfile</code>。建置指令會將憑證拆成個別檔案、使用 <code>update-ca-certificates</code> 安裝它們，並設定環境變數，讓 OpenSSL、Python HTTP 用戶端程式庫（<code>requests</code>、<code>httpx</code>）與 gRPC 能辨識自訂 CA：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列範例假設使用以 Debian 或 Ubuntu 為基礎的容器映像檔。若您使用不同的 Linux 發行版（例如 RHEL、CentOS 或 Alpine），更新 CA 存放區的指令（例如 <code>update-ca-certificates</code> 與 <code>update-ca-trust</code>）、憑證檔案的目錄，以及系統憑證套件路徑可能不同。請依您的發行版文件調整這些指令與路徑。</p>
+</blockquote>
+<p>```docker
+   # Install root certificates under root user
+   USER root</p>
+<p>ARG AGENT_GATEWAY_ROOT_CERTIFICATES
+   RUN if [ -n "$AGENT_GATEWAY_ROOT_CERTIFICATES" ]; then \
+        echo "Installing Agent Gateway root certificates..."; \
+        printf "%b" "$AGENT_GATEWAY_ROOT_CERTIFICATES" | awk 'BEGIN {c=0} /BEGIN CERTIFICATE/ {c++} c &gt; 0 { print &gt; "/usr/local/share/ca-certificates/agw-" c ".crt" }'; \
+        update-ca-certificates; \
+      fi</p>
+<p># Configure SSL/TLS trust paths for Python HTTP libraries, OpenSSL, and gRPC
+   ENV GRPC_DEFAULT_SSL_ROOTS_FILE_PATH=${AGENT_GATEWAY_ROOT_CERTIFICATES:+/etc/ssl/certs/ca-certificates.crt}
+   ENV REQUESTS_CA_BUNDLE=${AGENT_GATEWAY_ROOT_CERTIFICATES:+/etc/ssl/certs/ca-certificates.crt}
+   ENV SSL_CERT_FILE=${AGENT_GATEWAY_ROOT_CERTIFICATES:+/etc/ssl/certs/ca-certificates.crt}
+   ENV AGENT_GATEWAY_ROOT_CERT_302034098528=${AGENT_GATEWAY_ROOT_CERTIFICATES:+/etc/ssl/certs/ca-certificates.crt}</p>
+<p># Switch back to application execution user
+   USER 1000
+   ```
+3. 使用 Cloud Build 建置容器映像檔。</p>
+<p>建立 <code>cloudbuild.yaml</code> 檔案，使用 substitutions 將根憑證字串傳遞給 Cloud Build：</p>
+<p>```yaml
+   steps:
+   - name: 'gcr.io/cloud-builders/docker'
+     args:
+     - 'build'
+     - '--build-arg'
+     - 'AGENT_GATEWAY_ROOT_CERTIFICATES=${_AGW_CERT}'
+     - '-t'
+     - '$_IMAGE_URI'
+     - '.'</p>
+<p>images:
+   - '$_IMAGE_URI'
+   ```</p>
+<p>將容器映像檔建置提交至 Cloud Build：</p>
+<p>```
+   export IMAGE_URI="REGION-docker.pkg.dev/PROJECT_ID/REPOSITORY_NAME/IMAGE_NAME:latest"</p>
+<p>gcloud builds submit \
+      --project=PROJECT_ID \
+      --region=REGION \
+      --config=cloudbuild.yaml \
+      --substitutions=_IMAGE_URI="$IMAGE_URI",_AGW_CERT="$AGW_CERT" \
+      .
+   ```</p>
+<p>將 <code>REPOSITORY_NAME</code> 與 <code>IMAGE_NAME</code> 取代為您的 Artifact Registry 存放區與映像檔名稱。
+4. 部署您的容器化代理程式。</p>
+<p>在部署請求中，連同您的 Agent Gateway 設定一起指定已建置的容器映像檔 URI（在 <code>spec.deploymentSpec</code> 下使用 <code>agent_gateway_config</code>，或使用 SDK 部署呼叫）。</p>
+<h2 id="agent-runtime-agent-gateway_1">將 Agent Runtime 限制為僅能使用已核准的 Agent Gateway</h2>
+<p>您可以建立自訂機構政策限制，定義部署代理程式時可使用的合格 Agent Gateway 資源集合。</p>
+<h3 id="_2">建立自訂機構政策限制</h3>
+<p>本範例建立自訂限制，只允許往返預先核准閘道清單的流量。</p>
+<h3 id="agent-to-anywhere">Agent-to-Anywhere</h3>
+<ol>
+<li>若要為 Agent-to-Anywhere 模式（輸出）定義自訂限制，請建立名為 <code>constraint-agent-gateway-egress.yaml</code> 的檔案。</li>
+</ol>
+<p>在下列範例中，<code>condition</code> 欄位指定：僅當指定了 Agent Gateway 資源（欄位存在且不為空），且指定的閘道位於預先核准清單中時，才允許該操作。</p>
+<p><code>yaml
+   name: organizations/ORGANIZATION_ID/customConstraints/custom.allowlistedEgressAgentGatewaysForAgentEngine
+   resource_types:
+   - aiplatform.googleapis.com/ReasoningEngine
+   condition: &gt;-
+   has(resource.spec.deploymentSpec.agentGatewayConfig.agentToAnywhereConfig.agentGateway) &amp;&amp;
+   resource.spec.deploymentSpec.agentGatewayConfig.agentToAnywhereConfig.agentGateway != '' &amp;&amp;
+   (resource.spec.deploymentSpec.agentGatewayConfig.agentToAnywhereConfig.agentGateway in [
+     'projects/AGENT_PROJECT_ID_1/locations/REGION_1/agentGateways/AGENT_GATEWAY_ID_1',
+     'projects/AGENT_PROJECT_ID_2/locations/REGION_2/agentGateways/AGENT_GATEWAY_ID_2',
+   ])
+   method_types:
+   - CREATE
+   - UPDATE
+   action_type: ALLOW
+   display_name: Restrict Reasoning Engine Egress to Approved Agent Gateways
+   description: Reasoning Engines can only be bound to a pre-approved list of
+   Agent Gateway instances. Binding to any other gateway is denied.</code></p>
+<p>請取代下列項目：
+   - <var translate="no">ORGANIZATION_ID</var>：您的機構 ID。
+   - <var translate="no">AGENT_PROJECT_ID</var>：您的專案 ID。
+   - <var translate="no">REGION</var>：建立閘道的區域。
+   - <var translate="no">AGENT_GATEWAY_ID</var>：您的閘道 ID。
+2. 套用自訂限制。</p>
+<p><code>gcloud org-policies set-custom-constraint EGRESS_CONSTRAINT_PATH</code></p>
+<p>將 <var translate="no">EGRESS_CONSTRAINT_PATH</var> 取代為前一步驟建立的自訂限制檔案完整路徑。
+3. 建立機構政策以強制執行該限制。若要定義機構政策，請建立名為 <code>policy-agent-gateway-egress.yaml</code> 的政策 YAML 檔案。在本範例中，我們在專案層級強制執行此限制，但您也可以在機構或資料夾層級設定。</p>
+<p><code>yaml
+   name: projects/AGENT_PROJECT_ID/policies/custom.allowlistedEgressAgentGatewaysForAgentEngine
+   spec:
+     rules:
+     - enforce: true</code></p>
+<p>將 <code>AGENT_PROJECT_ID</code> 取代為您的專案 ID。
+4. 強制執行機構政策。</p>
+<p><code>gcloud org-policies set-policy EGRESS_POLICY_PATH</code></p>
+<p>將 <var translate="no">EGRESS_POLICY_PATH</var> 取代為前一步驟建立的機構政策 YAML 檔案完整路徑。此政策最多需要 15 分鐘才會生效。</p>
+<h3 id="client-to-agent">Client-to-Agent</h3>
+<ol>
+<li>若要為 Client-to-Agent 模式（輸入）定義自訂限制，請建立名為 <code>constraint-agent-gateway-ingress.yaml</code> 的檔案。</li>
+</ol>
+<p>在下列範例中，<code>condition</code> 欄位指定：僅當指定了 Agent Gateway 資源（欄位存在且不為空），且指定的閘道位於預先核准清單中時，才允許該操作。</p>
+<p><code>yaml
+   name: organizations/ORGANIZATION_ID/customConstraints/custom.allowlistedIngressAgentGatewaysForAgentEngine
+   resource_types:
+   - aiplatform.googleapis.com/ReasoningEngine
+   condition: &gt;-
+   has(resource.spec.deploymentSpec.agentGatewayConfig.clientToAgentConfig.agentGateway) &amp;&amp;
+   resource.spec.deploymentSpec.agentGatewayConfig.clientToAgentConfig.agentGateway != '' &amp;&amp;
+   (resource.spec.deploymentSpec.agentGatewayConfig.clientToAgentConfig.agentGateway in [
+     'projects/AGENT_PROJECT_ID_1/locations/REGION_1/agentGateways/AGENT_GATEWAY_ID_1',
+     'projects/AGENT_PROJECT_ID_2/locations/REGION_2/agentGateways/AGENT_GATEWAY_ID_2',
+   ])
+   method_types:
+   - CREATE
+   - UPDATE
+   action_type: ALLOW
+   display_name: Restrict Reasoning Engine Ingress to Approved Agent Gateways
+   description: Reasoning Engines can only be bound to a pre-approved list of
+   Agent Gateway instances. Binding to any other gateway is denied.</code></p>
+<p>請取代下列項目：
+   - <var translate="no">ORGANIZATION_ID</var>：您的機構 ID。
+   - <var translate="no">AGENT_PROJECT_ID</var>：您的專案 ID。
+   - <var translate="no">REGION</var>：建立閘道的區域。
+   - <var translate="no">AGENT_GATEWAY_ID</var>：您的閘道 ID。
+2. 套用自訂限制。</p>
+<p><code>gcloud org-policies set-custom-constraint INGRESS_CONSTRAINT_PATH</code></p>
+<p>將 <var translate="no">INGRESS_CONSTRAINT_PATH</var> 取代為前一步驟建立的自訂限制檔案完整路徑。
+3. 建立機構政策以強制執行該限制。若要定義機構政策，請建立名為 <code>policy-agent-gateway-ingress.yaml</code> 的政策 YAML 檔案。在本範例中，我們在專案層級強制執行此限制，但您也可以在機構或資料夾層級設定。</p>
+<p><code>yaml
+   name: projects/AGENT_PROJECT_ID/policies/custom.allowlistedIngressAgentGatewaysForAgentEngine
+   spec:
+     rules:
+     - enforce: true</code></p>
+<p>將 <code>AGENT_PROJECT_ID</code> 取代為您的專案 ID。
+4. 強制執行機構政策。</p>
+<p><code>gcloud org-policies set-policy INGRESS_POLICY_PATH</code></p>
+<p>將 <var translate="no">INGRESS_POLICY_PATH</var> 取代為前一步驟建立的機構政策 YAML 檔案完整路徑。此政策最多需要 15 分鐘才會生效。</p>
+<p>如需如何使用自訂機構政策限制的詳細資訊，請參閱<a href="https://docs.cloud.google.com/organization-policy/create-custom-constraints.md.txt">建立自訂限制</a>。</p>
+<h3 id="_3">限制</h3>
+<ul>
+<li>
+<p>跨專案治理有下列限制：</p>
+</li>
+<li>
+<p>代理程式與閘道之間的跨專案綁定僅在 Agent-to-Anywhere（輸出）模式下支援。在 Client-to-Agent（輸入）模式下，代理程式與 Agent Gateway 必須位於同一個專案。</p>
+</li>
+<li>您必須使用 REST API 或 gcloud 來設定端到端的跨專案治理。Google Cloud 主控台不支援建立跨專案 IAM 政策綁定或 Agent Registry 項目。</li>
+<li>
+<p>Agent Gateway 無法綁定至 2026 年 4 月 29 日之前建立的 Runtime Reasoning Engine。</p>
+</li>
+<li>
+<p>雖然單一專案與區域可以託管多個 Agent-to-Anywhere（輸出）與 Client-to-Agent（輸入）Agent Gateway 執行個體，但部署在同一個專案與區域內的所有 Agent Runtime 代理程式，都必須綁定至相同的特定輸出與輸入 Agent Gateway 執行個體。</p>
+</li>
+</ul>
+<p>例如，若某個專案與區域包含 <code>egress-gateway-X</code> 與 <code>egress-gateway-Y</code>，該專案與區域中的所有代理程式都必須設定為使用同一個閘道進行輸出。也就是說，所有代理程式要麼都使用 <code>egress-gateway-X</code>，要麼都使用 <code>egress-gateway-Y</code>。您無法將 <code>agent-A</code> 設定為使用 <code>egress-gateway-X</code>，同時將 <code>agent-B</code> 設定為使用 <code>egress-gateway-Y</code>。</p>
+<p>此相同的綁定規則也適用於專案與區域內的輸入閘道。
+- 當為代理程式啟用 Agent Gateway 時，<a href="https://docs.cloud.google.com/security-command-center/docs/agent-platform-threat-detection-overview">Security Command Center Agent Engine Threat Detection 服務</a>無法使用。</p>
+<ul>
+<li>
+<p>在 Client-to-Agent（輸入）模式下，Agent Gateway 只能治理 Agent Runtime 的 <code>query</code> 與 <code>streamQuery</code> 方法。若要保護其他不受支援的方法（例如 <code>asyncQuery</code>），您可以直接從您的應用程式或代理程式套用 Model Armor 範本。請參閱<a href="https://docs.cloud.google.com/model-armor/sanitize-prompts-responses">清理提示詞與回應</a>，或這份關於<a href="https://codelabs.developers.google.com/secure-agent-modelarmor">使用 Model Armor 建構安全代理程式系統</a> 的程式碼研究室。</p>
+</li>
+<li>
+<p>變更 Runtime 代理程式上的 Agent Gateway 綁定，會封存該代理程式所有既有的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic.md.txt">修訂版本</a>。封存無法復原。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic.md.txt#agent-gateway">Agent Gateway 與修訂版本</a>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 僅當所有流量都位於最新修訂版本時，才允許變更綁定——亦即已設定 <code>traffic_config.traffic_split_always_latest</code>，或未設定 <code>traffic_config</code>。</p>
+</blockquote>
+<p>若要在不變更 reasoning engine ID 或不中斷政策綁定的情況下更新代理程式，請依<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/sdk-migration#updating-runtime-instance">更新 Agent Runtime 執行個體</a>所述，就地更新您的代理程式執行個體。</p>
+<h2 id="_4">後續步驟</h2>
+<p>程式碼研究室</p>
+<h3 id="agent-platform"><a href="https://codelabs.developers.google.com/cloudnet-agent-gateway">程式碼研究室：使用 Agent Platform 治理代理式工作負載</a></h3>
+<p>瞭解如何使用 Gemini Enterprise Agent Platform 上的 Agent Gateway 治理代理式工作負載。</p>
+<p>指南</p>
+<h3 id="agent-gateway"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization.md.txt">為 Agent Gateway 委派授權</a></h3>
+<p>瞭解如何將 Agent Gateway 的授權委派給 IAP、Model Armor 或您自己的自訂授權服務。</p>
+<p>指南</p>
+<h3 id="agent-gateway_1"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/manage-agent-gateways.md.txt">管理 Agent Gateway</a></h3>
+<p>瞭解如何查看、更新、解除關聯與刪除 Agent Gateway 資源。</p>
+<p>指南</p>
+<h3 id="agent-gateway_2"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway.md.txt">監控 Agent Gateway</a></h3>
+<p>瞭解如何監控 Agent Gateway。</p>
+<p>疑難排解</p>
+<h3 id="agent-gateway_3"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt">排解 Agent Gateway 疑難</a></h3>
+<p>瞭解如何排解 Agent Gateway 連線問題。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy" target="_blank" rel="noopener">Agent Gateway Runtime Deploy</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#agent-runtime-agent-gateway">將 Agent Runtime 流量透過 Agent Gateway 路由</a></li><li class="l2"><a href="#agent-gateway-byoc">為 Agent Gateway 設定自訂容器 (BYOC) 代理程式</a></li><li class="l2"><a href="#agent-runtime-agent-gateway_1">將 Agent Runtime 限制為僅能使用已核准的 Agent Gateway</a></li><li class="l3"><a href="#_2">建立自訂機構政策限制</a></li><li class="l3"><a href="#agent-to-anywhere">Agent-to-Anywhere</a></li><li class="l3"><a href="#client-to-agent">Client-to-Agent</a></li><li class="l3"><a href="#_3">限制</a></li><li class="l2"><a href="#_4">後續步驟</a></li><li class="l3"><a href="#agent-platform">程式碼研究室：使用 Agent Platform 治理代理式工作負載</a></li><li class="l3"><a href="#agent-gateway">為 Agent Gateway 委派授權</a></li><li class="l3"><a href="#agent-gateway_1">管理 Agent Gateway</a></li><li class="l3"><a href="#agent-gateway_2">監控 Agent Gateway</a></li><li class="l3"><a href="#agent-gateway_3">排解 Agent Gateway 疑難</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

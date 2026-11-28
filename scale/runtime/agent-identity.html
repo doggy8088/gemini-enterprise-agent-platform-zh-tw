@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代理程式身分 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/runtime/agent-identity">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Runtime</a><span class="sep">›</span>代理程式身分</div>
+<article><h1>代理程式身分</h1>
+<p>在 Agent Runtime 上使用代理程式身分，能為每個代理程式提供安全的專屬身分，讓存取管理能採取最小權限原則。本文說明如何建立具有代理程式身分的代理程式、授權存取 Google Cloud API，以及管理第三方服務的憑證。</p>
+<p><br /></p>
+<h2 id="_1">總覽</h2>
+<p>代理程式身分提供每個代理程式專屬的身分，能採取最小權限原則，且與代理程式的生命週期綁定，因此比服務帳戶更安全。現有的 IAM 存取管理控制支援代理程式身分，可實現強健的治理。</p>
+<p>代理程式身分憑證預設由 Google 管理的 Context-Aware Access (CAA) 政策保護。此政策強制 <a href="https://cloud.google.com/blog/products/identity-security/how-to-prevent-account-takeovers-with-new-certificate-based-access?e=48754805">mTLS 綁定</a>，確保代理程式以<a href="https://datatracker.ietf.org/doc/html/rfc8705">憑證綁定 token</a> 形式存在的憑證，只能在其預定的受信任執行階段環境中使用（例如 Cloud Run 容器）。這道安全基準讓遭竊的憑證無法被重放使用，防範憑證竊取與帳戶盜用 (ATO)。</p>
+<p>本頁涵蓋下列主題：</p>
+<ul>
+<li>
+<p><a href="../../scale/runtime/agent-identity.html#create-agent-identity"><strong>建立具有代理程式身分的代理程式</strong></a>：建立代理程式，讓代理程式在您部署至 Agent Runtime 時自動取得唯一身分。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/agent-identity.html#google-cloud-agent-identity"><strong>使用代理程式身分授權存取 Google Cloud API</strong></a>：使用已佈建的代理程式身分，授予或拒絕代理程式存取 Google Cloud 第一方工具、API 與資源。這也包括使用 <a href="https://a2a-protocol.org/latest/">Agent2Agent (A2A) Protocol</a> 存取其他託管於 Agent Runtime 的代理程式。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/agent-identity.html#log-agent-activity"><strong>記錄代理程式活動</strong></a>：在各項 Google Cloud 服務的記錄中查看代理程式身分。對於使用者委派的流程，記錄會同時顯示使用者身分與代理程式身分。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/agent-identity.html#list-agents-identities"><strong>列出代理程式與代理程式身分</strong></a>：在 Agent Runtime 中查看您的代理程式清單及其身分。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/agent-identity.html#opt-out-caa"><strong>退出 Context-Aware Access</strong></a>（不建議）：退出預設的 Context-Aware Access (CAA) 政策。</p>
+</li>
+</ul>
+<h3 id="_2">限制</h3>
+<p>代理程式身分無法被授予 Cloud Storage 值區的舊版值區角色（<code>storage.legacyBucketReader</code>、<code>storage.legacyBucketWriter</code> 或 <code>storage.legacyBucketOwner</code>）。</p>
+<h2 id="_3">建立具有代理程式身分的代理程式</h2>
+<p>您可以在建立 Agent Runtime 執行個體時，為部署至 Agent Runtime 的代理程式佈建唯一身分。此身分與 Agent Runtime 的代理程式資源 ID 綁定，且與您用來開發代理程式的框架無關。</p>
+<p>建立代理程式身分時，您有下列選項：</p>
+<ul>
+<li><strong>建立 Agent Runtime 執行個體，但不部署代理程式程式碼</strong>：若您想在部署代理程式之前先設定 IAM 政策，可以在不部署代理程式程式碼的情況下建立代理程式身分。做法是只帶 <code>identity_type</code> 欄位來建立 Agent Runtime 執行個體：</li>
+</ul>
+<p>```python
+  import agentplatform
+  from agentplatform import types</p>
+<p>client = agentplatform.Client(
+    project=PROJECT_ID,
+    location=LOCATION,
+    http_options=dict(api_version="v1beta1")
+  )
+  remote_app = client.runtimes.create(
+    config={
+      "display_name": "identity-for-agent",
+      "identity_type": types.IdentityType.AGENT_IDENTITY,
+    },
+  )
+  ```</p>
+<p>建立具有代理程式身分的 Agent Runtime 執行個體後，您可以使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt#update"><code>client.runtimes.update(...)</code></a> 加入代理程式程式碼。
+- <strong>在部署代理程式程式碼時建立 Agent Runtime 執行個體</strong>：若您想在部署代理程式程式碼時一併佈建代理程式身分，請使用 Agent Platform SDK for Python 與 <code>identity_type=AGENT_IDENTITY</code> 旗標。</p>
+<p>以您偏好的框架定義代理程式：</p>
+<p>```python
+  from google.adk.agents import Agent</p>
+<p>agent = Agent(
+      model="gemini-2.5-flash",
+      name="minimal_agent",
+      instruction="You are a helpful assistant.",
+  )
+  ```</p>
+<p>接著部署它：</p>
+<p>```python
+  import agentplatform
+  from agentplatform import types
+  from agentplatform.frameworks import AdkApp</p>
+<p># Initialize the Agent Platform client with v1beta1 API for agent identity support
+  client = agentplatform.Client(
+    project=PROJECT_ID,
+    location=LOCATION,
+    http_options=dict(api_version="v1beta1")
+  )</p>
+<p># Use the proper wrapper class for your Agent Framework
+  app = AdkApp(agent=agent)</p>
+<p># Deploy the agent with Agent Identity
+  remote_app = client.runtimes.create(
+    agent=app,
+    config={
+      "display_name": "running-agent-with-identity",
+      "identity_type": types.IdentityType.AGENT_IDENTITY,
+      "requirements": ["google-cloud-agentplatform[adk,runtimes]"],
+      "staging_bucket": f"gs://"BUCKET_NAME",
+    },
+  )</p>
+<p>print(f"Effective Identity: {remote_app.api_resource.spec.effective_identity}")
+  ```</p>
+<p>其中 <var translate="no">BUCKET_NAME</var> 是您的 Cloud Storage 值區名稱。
+- <strong>使用 Agents CLI 部署代理程式</strong>：<a href="https://google.github.io/agents-cli/">Agents CLI</a> 非常適合學習者、原型開發與快速測試，它提供快速的部署方案，並附帶監控所需的基礎資源。下列指令會部署您的代理程式：</p>
+<p><code>bash
+  agents-cli deploy --agent-identity</code>
+- <strong>使用 ADK deploy 以 Agent Identity 部署代理程式</strong>：<a href="https://adk.dev/deploy/agent-engine/deploy/">以 ADK 設定您的代理程式</a>。在執行 <code>adk deploy</code> 之前，請在代理程式的資料夾中執行下列指令，加入帶有代理程式身分的設定檔。</p>
+<p>```bash
+  # Create the file
+  $ touch .agent_engine_config.json</p>
+<p># Update the file to specify that you're using Agent Identity
+  $ echo '{ "identity_type": "AGENT_IDENTITY" }' &gt; .agent_engine_config.json
+  ```</p>
+<p>Agent Runtime 執行個體會以唯讀、由系統證明的代理程式身分建立（即<a href="https://docs.cloud.google.com/iam/docs/principal-identifiers.md.txt">主體識別碼</a>）：</p>
+<pre><code># Agent identity Format
+principal://TRUST_DOMAIN/NAMESPACE/AGENT_NAME
+
+# Example agent identity
+principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID
+</code></pre>
+<p>下列部分會作為代理程式身分的一部分自動為您佈建：</p>
+<ul>
+<li>
+<p><var translate="no">TRUST_DOMAIN</var>：當您啟用 Agent Platform API 時，系統會為您佈建信任網域：</p>
+</li>
+<li>
+<p>若您有機構，信任網域會在機構層級建立，格式為 <code>agents.global.org-ORGANIZATION_ID.system.id.goog</code>。</p>
+</li>
+<li>
+<p>若您的專案沒有機構，信任網域會在專案層級建立，格式為 <code>agents.global.proj-PROJECT_NUMBER.system.id.goog</code>。</p>
+</li>
+<li>
+<p><var translate="no">NAMESPACE</var>：代理程式不可變的資源路徑。</p>
+</li>
+<li>
+<p><var translate="no">AGENT_NAME</var>：不可變的 <code>agent-reasoning-engine-id</code>。</p>
+</li>
+</ul>
+<p>代理程式身分以 <a href="https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/">SPIFFE</a> 為基礎。我們也會在代理程式上自動佈建並管理具有相同身分的 x509 憑證，以進行安全驗證。依預設，代理程式可以存取自己的記錄、指標、模型存取、工作階段、記憶體與沙箱（<a href="https://cloud.google.com/products#product-launch-stages">預覽</a>）。</p>
+<p>代理程式身分附帶預設的 <code>roles/aiplatform.agentContextEditor</code> 與 <code>roles/aiplatform.agentDefaultAccess</code> 角色，讓代理程式具備運作所需的基本權限。</p>
+<p>您可以透過 Agent Runtime Google Cloud 主控台與 API <a href="../../scale/runtime/agent-identity.html#list-agents-identities">查看身分</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 若未設定身分旗標，Agent Runtime 執行個體會繼續使用服務帳戶。這可確保您若已在代理程式上實作以基礎架構即程式碼為基礎的部署，仍能維持回溯相容性。</p>
+</blockquote>
+<h2 id="google-cloud-api">使用代理程式身分存取 Google Cloud API 與服務</h2>
+<p>建立具有代理程式身分的代理程式後，您可以使用下列 IAM 政策，授予或拒絕代理程式存取 Google Cloud API 與服務：</p>
+<ul>
+<li>
+<p><strong>允許政策</strong>：授予代理程式存取 Google Cloud 資源。</p>
+</li>
+<li>
+<p><strong>拒絕政策</strong>：拒絕代理程式存取 Google Cloud 資源。</p>
+</li>
+</ul>
+<h3 id="_4">授予代理程式存取權</h3>
+<p>將 IAM 權限授予代理程式身分。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 依預設，已部署的代理程式身分會被授予 <code>roles/aiplatform.agentDefaultAccess</code> 與 <code>roles/aiplatform.agentContextEditor</code> 角色，這些角色提供核心運作所需的一切權限，包括執行推論（<code>aiplatform.endpoints.predict</code>）、工作階段與記憶體。請勿將 <code>roles/aiplatform.expressUser</code> 或 <code>roles/aiplatform.user</code> 等專案層級角色授予代理程式身分，因為這麼做違反最小權限原則，並會讓代理程式能修改或刪除專案中的其他代理程式。</p>
+</blockquote>
+<p>我們建議使用下列角色：</p>
+<ul>
+<li>
+<p><code>roles/serviceusage.serviceUsageConsumer</code>：授予代理程式使用專案配額與 Agent Platform SDK 的權限。</p>
+</li>
+<li>
+<p><code>roles/browser</code>：授予存取基本 Google Cloud 功能的權限。</p>
+</li>
+<li>
+<p><code>roles/secretmanager.secretAccessor</code>：授予代理程式存取 Secret Manager 中密鑰的權限。若您將密鑰以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables">環境變數</a>方式引用，也必須將 <code>roles/secretmanager.secretAccessor</code> 授予 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>），讓它能在部署期間擷取密鑰值。</p>
+</li>
+</ul>
+<p>若您使用記錄、指標與 Cloud API registry，以及任何其他您想向代理程式公開的資源，可能還需要額外權限。更多範例請見後文。</p>
+<p>建立 <a href="https://docs.cloud.google.com/iam/docs/allow-policies.md.txt">IAM 允許政策</a>，將 IAM 角色授予代理程式：</p>
+<pre><code>  # Example: Grant the agent access to vision API.
+  gcloud RESOURCE_TYPE add-iam-policy-binding RESOURCE_ID \
+  --member="principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID" \
+  --role="ROLE_NAME" \
+</code></pre>
+<p>請取代下列項目：</p>
+<ul>
+<li>
+<p><var translate="no">RESOURCE_TYPE</var>：資源的類型（例如 <code>projects</code> 或 <code>organizations</code>）。</p>
+</li>
+<li>
+<p><var translate="no">RESOURCE_ID</var>：您要授予存取權的資源 ID。</p>
+</li>
+<li>
+<p><var translate="no">ORGANIZATION_ID</var>：您機構的 ID。</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_NUMBER</var>：您的專案編號。</p>
+</li>
+<li>
+<p><var translate="no">LOCATION</var>：您的區域。請參閱 Runtime 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt#supported-regions-agent-engine">支援區域</a>。</p>
+</li>
+<li>
+<p><var translate="no">AGENT_ENGINE_ID</var>：您 Agent Runtime 執行個體的資源 ID。</p>
+</li>
+<li>
+<p><var translate="no">ROLE_NAME</var> 是您要授予的角色名稱。例如 <code>roles/vision.user</code>。如需預先定義角色的清單，請參閱<a href="https://docs.cloud.google.com/iam/docs/understanding-roles">瞭解角色</a>。</p>
+</li>
+</ul>
+<p>IAM 設定完成後，Agent Platform SDK 的<a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials">應用程式預設憑證</a>會自動使用代理程式身分，向 Google Cloud 資源進行驗證。</p>
+<h3 id="agent-to-agent-a2a">授予 Agent-to-Agent (A2A) 委派的存取權</h3>
+<p>當您設計多代理程式系統，由父代理程式呼叫在 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 中註冊的遠端子代理程式時，父代理程式的身分必須具備在 Agent Registry 中探索子代理程式並呼叫其端點的權限。</p>
+<p>為確保父代理程式的身分具備探索與呼叫遠端子代理程式所需的權限，</p>
+<p>請管理員將下列 IAM 角色授予父代理程式的身分：</p>
+<p><strong>重要：</strong> 您必須將這些角色授予父代理程式的身分，<em>而非</em>您的使用者帳戶。若將角色授予錯誤的主體，可能導致權限錯誤。</p>
+<ul>
+<li>讓父代理程式能在執行階段查閱子代理程式的端點：在父專案或登錄資源上授予 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/agentregistry.md.txt#agentregistry.viewer">Agent Registry API Viewer</a>（<code>roles/agentregistry.viewer</code>）</li>
+<li>讓父代理程式能傳送訊息給子代理程式：在目標子代理程式的 reasoning engine 資源上授予 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+</ul>
+<p>如需授予角色的詳細資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p>您的管理員也可能透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義角色</a>，授予父代理程式身分所需的權限。</p>
+<p>例如，若要在專案上授予 <code>roles/agentregistry.viewer</code> 角色，您可以使用下列 Google Cloud CLI 指令：</p>
+<pre><code class="language-bash">gcloud projects add-iam-policy-binding PROJECT_NUMBER \
+    --member=&quot;principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/PARENT_AGENT_ENGINE_ID&quot; \
+    --role=&quot;roles/agentregistry.viewer&quot;
+</code></pre>
+<p>請取代下列項目：</p>
+<ul>
+<li><code>ORGANIZATION_ID</code>：您機構的 ID。</li>
+<li><code>PROJECT_NUMBER</code>：您的專案編號。</li>
+<li><code>LOCATION</code>：您父代理程式部署所在的區域。</li>
+<li><code>PARENT_AGENT_ENGINE_ID</code>：您父代理程式 Agent Runtime 執行個體的資源 ID。</li>
+</ul>
+<h3 id="_5">授予多個代理程式存取權</h3>
+<p>您可以將 IAM 角色授予特定專案中或整個機構範圍內的所有 Agent Runtime 代理程式。</p>
+<p>若要將角色授予專案中的所有 Agent Runtime 代理程式，請使用下列其中一個指令。</p>
+<p>若您的專案隸屬於某個機構：</p>
+<pre><code># Grant all agents in a project the following role
+gcloud RESOURCE_TYPE add-iam-policy-binding RESOURCE_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role="ROLE_NAME"
+</code></pre>
+<p>若您的專案不隸屬於任何機構：</p>
+<pre><code># Grant all agents in an orgless project the following role
+gcloud RESOURCE_TYPE add-iam-policy-binding RESOURCE_ID \
+--member="principalSet://agents.global.proj-PROJECT_NUMBER.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role="ROLE_NAME"
+</code></pre>
+<p>將配額、記錄或模型存取等常見權限授予專案中的所有代理程式，可以簡化部署。接著再針對較敏感的權限（例如資料存取），授予個別代理程式特定的狹窄權限。在機構或專案內首次使用代理程式身分功能後的任何時間，都可以授予這類權限，因此也可以在代理程式部署之前進行。</p>
+<p>例如，下列指令會將基本角色授予專案中的所有代理程式：</p>
+<pre><code>gcloud projects add-iam-policy-binding PROJECT_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role=roles/serviceusage.serviceUsageConsumer
+
+gcloud projects add-iam-policy-binding PROJECT_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role=roles/browser
+
+gcloud projects add-iam-policy-binding PROJECT_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role=roles/cloudapiregistry.viewer
+
+gcloud projects add-iam-policy-binding PROJECT_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role=roles/logging.logWriter
+
+gcloud projects add-iam-policy-binding PROJECT_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
+--role=roles/monitoring.metricWriter
+</code></pre>
+<p>若要將角色授予整個機構範圍內的所有 Agent Runtime 代理程式：</p>
+<pre><code># Grant all agents in an organization the following role
+gcloud RESOURCE_TYPE add-iam-policy-binding RESOURCE_ID \
+--member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platform/aiplatform" \
+--role="ROLE_NAME"
+</code></pre>
+<h3 id="agent-to-agent-a2a_1">授予 agent-to-agent (A2A) 呼叫的存取權</h3>
+<p>若某個代理程式（代理程式 A）需要呼叫另一個代理程式（代理程式 B），請勿授予專案範圍的權限。改為建立一個自訂角色，只包含 <code>aiplatform.reasoningEngines.query</code> 與 <code>aiplatform.reasoningEngines.get</code>，並綁定至代理程式 B 的資源路徑。</p>
+<ol>
+<li>建立包含所需權限的自訂角色 <code>agentInvoker</code>：</li>
+</ol>
+<p><code>bash
+   gcloud iam roles create agentInvoker --project=PROJECT_ID \
+     --permissions=aiplatform.reasoningEngines.query,aiplatform.reasoningEngines.get \
+     --stage=GA</code>
+2. 將自訂角色綁定至代理程式 B 的資源，以授予代理程式 A 身分的存取權：</p>
+<p><code>bash
+   gcloud beta ai reasoning-engines add-iam-policy-binding AGENT_B_ID \
+     --region=LOCATION \
+     --member="principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_A_ID" \
+     --role="projects/PROJECT_ID/roles/agentInvoker"</code>
+3. 若要防止代理程式身分對其他代理程式執行敏感的管理操作，請為 <code>reasoningEngines.create</code>、<code>.delete</code> 與 <code>.update</code> 建立 IAM 拒絕政策：</p>
+<p><code>yaml
+   deniedPrincipals:
+     - principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/*
+   deniedPermissions:
+     - aiplatform.googleapis.com/reasoningEngines.create
+     - aiplatform.googleapis.com/reasoningEngines.delete
+     - aiplatform.googleapis.com/reasoningEngines.update</code></p>
+<h3 id="_6">拒絕代理程式的存取權</h3>
+<p>若要拒絕代理程式存取資源，您可以使用 <a href="https://docs.cloud.google.com/iam/docs/deny-overview">IAM 拒絕政策</a>，或設定<a href="https://docs.cloud.google.com/iam/docs/principal-access-boundary-policies">主體存取邊界政策</a>。</p>
+<ul>
+<li>
+<p>使用 IAM 拒絕政策拒絕代理程式存取某些資源。</p>
+<p>// Deny policy (deny all agents across the org from ability to create or delete buckets)</p>
+<p>{
+  "displayName": "Deny access to bucket for all agent identities in the org",
+  "rules": [
+    {
+      "denyRule": {
+        "deniedPrincipals": [
+          "principalSet://<org.id>.global.agent.id.goog/*"
+        ],
+        "deniedPermissions": [
+          "iam.googleapis.com/roles.create",
+          "storage.googleapis.com/buckets.delete"
+        ]
+      }
+    }
+  ]
+  }</p>
+</li>
+<li>
+<p>設定主體存取邊界，限制代理程式可存取的資源，即使代理程式可能擁有其他權限亦然：</p>
+<p>// PAB Policy (Only allow agents to operate within resource boundary)</p>
+<p>{
+      "name":"organizations/ORGANIZATION_ID/locations/global/principalAccessBoundaryPolicies/example-policy",
+      "details": {
+      "rules": [
+        {
+          "description": "Restrict agent identity inside a folder",
+          "resources": [
+            "//cloudresourcemanager.googleapis.com/folder/0123456789012"
+          ],
+          "effect": "ALLOW"
+        }
+      ],
+    }
+  }</p>
+<p>// Bind PAB policy to all identities in the organization (incl agent id)</p>
+<p>gcloud iam principal-access-boundary-policies bindings create example-pab-binding \
+        --organization=organizations/ORGANIZATION_ID \
+        --policy=example-policy \ --target-principal-set=cloudresourcemanager.googleapis.com/organizations/ORGANIZATION_ID</p>
+</li>
+</ul>
+<h2 id="cicd">CI/CD 與自動化指引</h2>
+<p>自動刪除並重新建立代理程式的自動化部署管道（例如藍綠部署、暫時性測試環境或 Terraform 工作流程），可能會發生無聲的執行階段存取權遺失。因為每次重新部署都會建立一個具有唯一 ID 的新 <code>reasoningEngines</code> 資源，代理程式會取得新的主體識別碼。先前授予舊主體的任何 IAM 權限，都不會由新主體繼承。</p>
+<p>若要在自動化管道中管理權限，請使用下列策略：</p>
+<ul>
+<li><strong>動態擷取新的主體 ID：</strong> 從部署回應中擷取 <code>spec.effectiveIdentity</code> 值，或在部署後查詢 REST API，取得代理程式的有效身分。將所需的 IAM 綁定套用至此新主體，作為部署後的步驟。</li>
+</ul>
+<p>例如，您可以使用下列指令，透過 <code>gcloud</code> 查詢有效身分：</p>
+<p><code>bash
+  gcloud ai reasoning-engines describe RESOURCE_ID \
+    --project=PROJECT_ID \
+    --location=LOCATION \
+    --format="value(spec.effectiveIdentity)"</code></p>
+<p>在 Terraform 中，您可以從已部署的 <code>google_vertex_ai_reasoning_engine</code> 資源 ID 動態建構代理程式身分主體，並在 IAM 綁定中引用它：</p>
+<p>```terraform
+  resource "google_vertex_ai_reasoning_engine" "reasoning_engine" {
+    provider = google-beta</p>
+<pre><code>project      = var.project_id
+region       = var.region
+display_name = var.display_name
+description  = var.agent_description
+
+spec {
+  agent_framework = "google-adk"
+  identity_type   = "AGENT_IDENTITY"
+
+  source_code_spec {
+    inline_source {
+      source_archive = filebase64(data.archive_file.agent_tarball.output_path)
+    }
+
+    python_spec {
+      entrypoint_module = var.agent_python_spec.entrypoint_module
+      entrypoint_object = var.agent_python_spec.entrypoint_object
+      requirements_file = var.agent_python_spec.requirements_path
+      version           = var.agent_python_spec.version
+    }
+  }
+
+  deployment_spec {
+    env {
+      name  = "GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY"
+      value = "true"
+    }
+
+    env {
+      name  = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
+      value = "true"
+    }
+  }
+}
+</code></pre>
+<p>}</p>
+<p>locals {
+    agent_resource_id        = element(split("/", google_vertex_ai_reasoning_engine.reasoning_engine.id), -1)
+    agent_identity_principal = "principal://agents.global.org-${data.google_organization.org.org_id}.system.id.goog/resources/aiplatform/projects/${data.google_project.project.number}/locations/${var.region}/reasoningEngines/${local.agent_resource_id}"
+  }
+  <code>``
+- **使用專案範圍的</code>principalSets<code>作為基準權限：** 因為</code>principalSet<code>綁定以專案中的所有代理程式為目標，它們能在代理程式刪除與重新建立後存續。請將常見、非敏感的角色（例如服務用量、記錄與一般模型推論）授予專案範圍的</code>principalSet<code>，而非個別代理程式主體。僅將個別</code>principal://` 綁定用於高度敏感的資料來源。</p>
+<h2 id="_7">記錄代理程式活動</h2>
+<p>若您啟用 Cloud Logging，便可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging#query-logs">查看記錄</a>，瞭解哪個代理程式與哪些使用者存取了 Google Cloud 資源。</p>
+<ul>
+<li>
+<p>當代理程式代表使用者行事時，記錄會同時顯示代理程式與使用者的身分。</p>
+</li>
+<li>
+<p>當代理程式以自身權限行事時，記錄只會顯示代理程式的身分。</p>
+</li>
+</ul>
+<h2 id="_8">列出代理程式及其身分</h2>
+<p>您可以使用 Google Cloud 主控台與指令列，查看 Agent Runtime 中代理程式身分的清單。</p>
+<h3 id="_9">主控台</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 Agent Platform 的 <strong>Deployments</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a></p>
+<p>所選專案中的已部署代理程式會出現在清單中。您可以使用 <strong>Filter</strong> 欄位，依您指定的欄來篩選清單。
+2. 每個代理程式的代理程式身分會列在 <strong>Identity</strong> 欄下。</p>
+<h3 id="rest-api">REST API</h3>
+<p>使用 REST API <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt#get">取得 Agent Runtime 執行個體</a> 時，您可以擷取代理程式身分。</p>
+<p>回應會以下列格式包含代理程式身分：</p>
+<pre><code>{
+  ...
+  spec: {
+    "effectiveIdentity": "agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID"
+  }
+  ...
+}
+</code></pre>
+<p>對於未使用代理程式身分的 Agent Runtime 執行個體，<code>effectiveIdentity</code> 欄位包含與該 Agent Runtime 執行個體相關聯的服務代理程式或服務帳戶名稱。</p>
+<h2 id="context-aware-access-caa">退出 Context-Aware Access (CAA)</h2>
+<p>依預設，若嘗試在其預定的 Agent Runtime 執行階段之外使用存取 token，會出現下列錯誤：</p>
+<pre><code>Error Code: "401"
+Error Details: "Context-Aware Access requirements are not met"
+</code></pre>
+<p>對於特殊情況，例如代理程式之間有特定的 token 共用需求，您可以退出預設的 CAA 政策。此操作強烈不建議，因為它會讓代理程式容易遭受憑證竊取。</p>
+<p>在<a href="../../scale/runtime/agent-identity.html#create-agent-identity">建立 Agent Runtime 執行個體</a>時，設定下列<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables">環境變數</a>，即可退出預設的 Context-Aware Access (CAA) 政策：</p>
+<pre><code class="language-python">config={
+  &quot;env_vars&quot;: {
+    &quot;GOOGLE_API_PREVENT_AGENT_TOKEN_SHARING_FOR_GCP_SERVICES&quot;: False,
+  }
+}
+</code></pre>
+<h2 id="_10">後續步驟</h2>
+<p>指南</p>
+<h3 id="_11"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents.md.txt">管理已部署的代理程式</a></h3>
+<p>瞭解如何管理已部署至 Agent Platform 受管理執行階段的代理程式。</p>
+<p>指南</p>
+<h3 id="_12"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent.md.txt">使用代理程式</a></h3>
+<p>搭配 Agent Platform Runtime 使用代理程式。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity" target="_blank" rel="noopener">Agent Identity</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l3"><a href="#_2">限制</a></li><li class="l2"><a href="#_3">建立具有代理程式身分的代理程式</a></li><li class="l2"><a href="#google-cloud-api">使用代理程式身分存取 Google Cloud API 與服務</a></li><li class="l3"><a href="#_4">授予代理程式存取權</a></li><li class="l3"><a href="#agent-to-agent-a2a">授予 Agent-to-Agent (A2A) 委派的存取權</a></li><li class="l3"><a href="#_5">授予多個代理程式存取權</a></li><li class="l3"><a href="#agent-to-agent-a2a_1">授予 agent-to-agent (A2A) 呼叫的存取權</a></li><li class="l3"><a href="#_6">拒絕代理程式的存取權</a></li><li class="l2"><a href="#cicd">CI/CD 與自動化指引</a></li><li class="l2"><a href="#_7">記錄代理程式活動</a></li><li class="l2"><a href="#_8">列出代理程式及其身分</a></li><li class="l3"><a href="#_9">主控台</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#context-aware-access-caa">退出 Context-Aware Access (CAA)</a></li><li class="l2"><a href="#_10">後續步驟</a></li><li class="l3"><a href="#_11">管理已部署的代理程式</a></li><li class="l3"><a href="#_12">使用代理程式</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

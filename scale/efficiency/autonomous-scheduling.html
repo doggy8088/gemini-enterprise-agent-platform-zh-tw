@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自主排程 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/efficiency/autonomous-scheduling">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Efficiency</a><span class="sep">›</span>自主排程</div>
+<article><h1>自主排程</h1>
+<p>部署多步驟代理式工作流程（例如大規模文件綜整與長時間執行的研究）時，在即時模型上執行背景代理程式，可能造成不必要的基礎架構壓力，並觸發資源耗盡 (429) 錯誤。</p>
+<p>Gemini Enterprise Agent Platform 提供<em>延遲層級</em>，這是一種
+專為可容忍延遲的工作負載設計、以輸送量最佳化的排程器。排程器不會以處理即時聊天查詢的
+同等即時急迫性對待長時間執行的自主工作，而是將您
+複雜的多步驟代理程式工作流程排入離峰時段佇列，以追求高成功率
+與整體輸送量。</p>
+<p>當您使用延遲層級提交請求時，API 會以非同步方式接受工作
+並立即傳回互動 ID。延遲層級具有下列特點：</p>
+<ul>
+<li>
+<p><strong>折扣費率</strong>：與標準請求相比，您可享有模型推論價格 50% 的折扣
+  ，藉此在正式環境中管理代理程式成本。如需更多資訊，請參閱
+  <a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Pricing</a>。</p>
+</li>
+<li>
+<p><strong>更高的輸送量</strong>：延遲層級將您繁重的非同步工作負載移至
+  離峰時段，減輕 429 錯誤（模型容量限制）與速率限制，讓 Standard Tier 配額能留給您的即時正式環境需求。</p>
+</li>
+<li>
+<p><strong>完成逾時</strong>：延遲層級的目標是在 24 小時內完成 95% 的工作。
+  如果工作未在此期限內完成，就會過期
+  並轉換為 <code>failed</code> 狀態。實際在佇列中花費的時間
+  取決於目前區域叢集的容量與需求。</p>
+</li>
+</ul>
+<h2 id="_1">使用案例</h2>
+<p>延遲層級適合可容忍數小時周轉時間的使用案例，例如下列範例：</p>
+<ul>
+<li>
+<p><strong>金融</strong>：每日或每週的股票與市場研究。</p>
+</li>
+<li>
+<p><strong>法律與法規遵循</strong>：多文件的法規與併購
+  盡職調查。</p>
+</li>
+<li>
+<p><strong>策略</strong>：持續的競爭情報與趨勢綜整。</p>
+</li>
+<li>
+<p><strong>安全性</strong>：程式碼庫弱點掃描與修復。</p>
+</li>
+</ul>
+<h2 id="_2">支援的代理程式</h2>
+<p>您可以為下列代理程式設定自主代理程式排程。選取
+代理程式即可跳至其設定說明：</p>
+<ul>
+<li><a href="../../scale/efficiency/autonomous-scheduling.html#schedule-adk-agent">Agent Development Kit (ADK) 代理程式</a></li>
+<li><a href="../../scale/efficiency/autonomous-scheduling.html#schedule-deep-research">Gemini Deep Research Agent</a></li>
+</ul>
+<p>如要直接在 Gemini 模型上執行自訂或第三方代理程式迴圈，
+請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier">使用 Deferred tier</a>。</p>
+<h2 id="adk">排程 ADK 代理程式</h2>
+<p>在 <a href="../../build/adk.html">ADK</a> 中，您是在每次呼叫時於 <code>RunConfig</code> 上設定 <code>service_tier</code>
+參數，而不是在代理程式或模型上設定固定層級。設定 <code>service_tier=ServiceTier.DEFERRED</code> 會將每次
+模型呼叫排入離峰容量集區，而預設的
+<code>ServiceTier.STANDARD</code> 則以同步方式執行。這種逐次執行的設定，讓單一代理程式
+定義能同時服務互動式請求與離線批次工作流程。</p>
+<p>當您為 ADK 代理程式送出延遲請求時，
+ADK 會為您自動處理背景提交、輪詢與擷取：</p>
+<ol>
+<li>ADK 以啟用背景執行的方式提交模型請求，後端傳回狀態為 <code>queued</code> 或 <code>in_progress</code> 的互動 ID。</li>
+<li>當互動仍處於待處理狀態時，ADK 會以指數退避方式輪詢後端。</li>
+<li>當互動達到最終狀態時，ADK 會將已完成的互動轉換為標準模型回應事件，供您透過 runner 介面取用。</li>
+</ol>
+<p>本節涵蓋排程 ADK
+代理程式的下列工作：</p>
+<ul>
+<li>在啟用延遲層級之前，<a href="../../scale/efficiency/autonomous-scheduling.html#adk-limitations">檢視需求與限制</a>。</li>
+<li>使用 <code>RunConfig(service_tier=ServiceTier.DEFERRED)</code>，<a href="../../scale/efficiency/autonomous-scheduling.html#run-adk-deferred">在延遲層級上執行 ADK 代理程式</a>。</li>
+<li>在 Agent Runtime、Cloud Run 或 Google Kubernetes Engine (GKE) 上<a href="../../scale/efficiency/autonomous-scheduling.html#deploy-adk-deferred">部署延遲 ADK 代理程式</a>。</li>
+<li><a href="../../scale/efficiency/autonomous-scheduling.html#adk-client-deadline">強制執行用戶端期限</a>，限制用戶端等待時間。</li>
+</ul>
+<p>如需 ADK 中 <code>ServiceTier</code> 設定的更多資訊，
+請參閱 ADK 文件中的
+<a href="https://adk.dev/agents/models/google-gemini/deferred-schedule/">Deferred scheduling</a>。</p>
+<h3 id="adk_1">ADK 代理程式的限制</h3>
+<p>在延遲層級上排程
+ADK 代理程式時，請考量下列需求與限制：</p>
+<ul>
+<li><strong>需要 Interactions API</strong>：服務層級僅適用於已設定使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt">Interactions API</a> 的模型，例如 <code>Gemini(use_interactions_api=True)</code>。標準內容生成模型與 <code>ManagedAgent</code> 會忽略 <code>service_tier</code>。</li>
+<li><strong>與 token 串流不相容</strong>：延遲執行無法與 <code>RunConfig</code> 中的 <code>StreamingMode.SSE</code> 併用。呼叫 <code>/run_sse</code> 時，請省略 <code>streaming</code> 或設定 <code>"streaming": false</code>。同時傳入 <code>"streaming": true</code> 與 <code>"service_tier": "deferred"</code> 會傳回 HTTP <code>422 Unprocessable Entity</code>。</li>
+<li><strong>HTTP 連線限制</strong>：在 <code>adk api_server</code> 上，<code>/run</code> 與 <code>/run_sse</code> 會在佇列等待期間保持 HTTP 連線開啟。如果 Proxy 或平台逾時關閉連線（例如 Cloud Run 的 60 分鐘限制），用戶端輪詢就會停止。後端互動仍會執行至完成並產生費用。</li>
+<li><strong>逐輪佇列延遲</strong>：在多輪或工具呼叫工作流程中，每個模型輪次都會提交個別的互動請求。每個輪次都會產生各自的離峰佇列等待。</li>
+<li><strong>重啟後無法接續進行中的工作</strong>：ADK 不會將進行中的互動 ID 保存至工作階段儲存空間，也不會重新接回已中斷的互動。停止用戶端處理程序會放棄待處理的輪詢迴圈，後續呼叫會啟動新的互動。</li>
+</ul>
+<h3 id="adk_2">在延遲層級上執行 ADK 代理程式</h3>
+<p>如要在延遲層級上排程 ADK 代理程式，請將 Gemini 模型設定為 <code>use_interactions_api=True</code>，並在呼叫 runner 時傳入
+<code>RunConfig(service_tier=ServiceTier.DEFERRED)</code>：</p>
+<pre><code class="language-python">import asyncio
+
+from google.adk.agents import LlmAgent
+from google.adk.agents import RunConfig
+from google.adk.apps import App
+from google.adk.models import ServiceTier
+from google.adk.models.google_llm import Gemini
+from google.adk.runners import InMemoryRunner
+from google.genai import types
+
+root_agent = LlmAgent(
+    name=&quot;batch_agent&quot;,
+    model=Gemini(
+        model=&quot;gemini-3.5-flash&quot;,
+        use_interactions_api=True,
+        client_kwargs={
+            &quot;enterprise&quot;: True,
+            &quot;project&quot;: &quot;PROJECT_ID&quot;,
+            &quot;location&quot;: &quot;global&quot;,
+        },
+    ),
+    instruction=&quot;Process input documents and produce summaries.&quot;,
+)
+
+app = App(
+    name=&quot;batch_app&quot;,
+    root_agent=root_agent,
+)
+
+runner = InMemoryRunner(app=app)
+
+
+async def main() -&gt; None:
+  session = await runner.session_service.create_session(
+      app_name=app.name,
+      user_id=&quot;user_123&quot;,
+      session_id=&quot;session_456&quot;,
+  )
+
+  run_config = RunConfig(service_tier=ServiceTier.DEFERRED)
+
+  async for event in runner.run_async(
+      user_id=&quot;user_123&quot;,
+      session_id=session.id,
+      new_message=types.Content(
+          role=&quot;user&quot;,
+          parts=[
+              types.Part.from_text(
+                  text=&quot;Summarize quarterly performance metrics.&quot;
+              )
+          ],
+      ),
+      run_config=run_config,
+  ):
+    if event.content and event.content.parts:
+      for part in event.content.parts:
+        if part.text:
+          print(part.text)
+
+
+asyncio.run(main())
+</code></pre>
+<p>將 <code>PROJECT_ID</code> 換成您的 Google Cloud 專案 ID。</p>
+<p>當互動狀態為 <code>queued</code> 或 <code>in_progress</code> 時，<code>runner.run_async()</code>
+在互動完成之前不會產生任何事件。如要確認延遲層級
+已啟用，請在應用程式記錄中檢查下列訊息：</p>
+<ul>
+<li>在 <code>INFO</code> 層級，interactions 傳輸層會記錄 <code>Interaction INTERACTION_ID is queued; waiting for the
+  result.</code> 與 <code>Interaction INTERACTION_ID reached status
+  completed.</code>。啟用偵錯記錄時，請求處理器也會記錄 <code>Using service_tier from run_config: ServiceTier.DEFERRED</code>。</li>
+<li>如果模型上未設定 <code>use_interactions_api=True</code>，ADK 會忽略 <code>service_tier</code>，以標準生成方式繼續，並記錄一則警告，指出該模型未使用 Interactions API。</li>
+</ul>
+<h3 id="adk_3">部署延遲 ADK 代理程式</h3>
+<p>您是依每個請求設定 <code>service_tier</code>，而不是在代理程式定義上設定，因此
+同一個 ADK 代理程式套件 (<code>use_interactions_api=True</code>) 可同時服務
+即時與延遲工作負載。您可以將此套件部署至
+Agent Runtime、Cloud Run 或 GKE。</p>
+<p>下表比較延遲
+ADK 工作負載的部署選項：</p>
+<table>
+<thead>
+<tr>
+<th>Deployment option</th>
+<th>When to use</th>
+<th>Execution model</th>
+<th>Maximum timeout</th>
+<th>How to request the deferred tier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../scale/runtime/deploy-an-agent.html">Agent Runtime</a></td>
+<td>非同步背景工作：Agent Platform 管理工作階段、無須保持 HTTP 連線開啟即可執行，並將結果直接寫入 Cloud Storage</td>
+<td>代管背景工作 (<code>run_query_job</code>)</td>
+<td>168 小時（7 天；每個模型輪次 24 小時）</td>
+<td>在 <code>input</code> 內放入 <code>"run_config": {"service_tier": "deferred"}</code></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/run/docs/deploying.md.txt">Cloud Run service</a></td>
+<td>無伺服器 HTTPS 端點，同時服務互動式請求與在 60 分鐘內完成的延遲工作負載</td>
+<td>無伺服器 HTTP 或 SSE (<code>adk deploy cloud_run</code>)</td>
+<td>60 分鐘（3,600 秒）</td>
+<td>在 <code>/run</code> 或 <code>/run_sse</code>（搭配 <code>"streaming": false</code>）請求主體中放入 <code>"service_tier": "deferred"</code></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/run/docs/create-jobs.md.txt">Cloud Run job</a></td>
+<td>無 HTTP 連線的無伺服器批次工作負載，可能等待超過 60 分鐘（每個模型輪次最長 24 小時）</td>
+<td>無伺服器批次容器 (<code>gcloud run jobs</code>)</td>
+<td>168 小時（7 天）</td>
+<td><code>RunConfig(service_tier=ServiceTier.DEFERRED)</code></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/kubernetes-engine-overview.md.txt">GKE</a></td>
+<td>需要自訂網路、Pod 生命週期控制，或不受無伺服器請求逾時限制的 Kubernetes 工作負載</td>
+<td>Kubernetes Pod (<code>adk deploy gke</code>)</td>
+<td>無限制（依 Pod 與 Ingress 設定）</td>
+<td>在 <code>/run</code> 或 <code>/run_sse</code>（搭配 <code>"streaming": false</code>）請求主體中放入 <code>"service_tier": "deferred"</code></td>
+</tr>
+</tbody>
+</table>
+<p>如果您的模型使用 <code>global</code> 端點，而部署環境在
+區域端點（例如 <code>us-central1</code>）中執行，請將
+<code>client_kwargs={"location": "global"}</code> 傳入 <code>Gemini(...)</code>。請確認您的執行階段
+服務帳戶在專案上具有 Agent Platform User
+(<code>roles/aiplatform.user</code>) 角色。</p>
+<p>選取部署目標，查看設定說明：</p>
+<h3 id="agent-runtime">Agent Runtime</h3>
+<p>將代理程式部署至
+<a href="../../scale/runtime/deploy-an-agent.html">Agent Runtime</a> 時，請設定
+<code>agent_framework="google-adk"</code>，並在
+<code>requirements</code> 中納入 <code>google-adk&gt;=2.10.0</code>。將 Reasoning Engine 服務代理程式
+(<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>)
+在輸出 bucket 上的 Storage Object Creator (<code>roles/storage.objectCreator</code>) 角色授予該代理程式。</p>
+<p>如要提交非同步延遲的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent#start-long-running-query-job">長時間執行查詢
+工作</a>，
+請呼叫 <code>client.runtimes.run_query_job()</code>，並在 <code>input</code> 內傳入
+<code>"run_config": {"service_tier": "deferred"}</code>：</p>
+<pre><code class="language-python">import json
+import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+)
+
+job = client.runtimes.run_query_job(
+    name=(
+        &quot;projects/PROJECT_ID&quot;
+        &quot;/locations/LOCATION&quot;
+        &quot;/reasoningEngines/RESOURCE_ID&quot;
+    ),
+    config={
+        &quot;query&quot;: json.dumps({
+            &quot;class_method&quot;: &quot;async_stream_query&quot;,
+            &quot;input&quot;: {
+                &quot;user_id&quot;: &quot;USER_ID&quot;,
+                &quot;session_id&quot;: &quot;SESSION_ID&quot;,
+                &quot;message&quot;: &quot;Summarize quarterly performance metrics.&quot;,
+                &quot;run_config&quot;: {&quot;service_tier&quot;: &quot;deferred&quot;},
+            },
+        }),
+        &quot;output_gcs_uri&quot;: (
+            &quot;gs://BUCKET_NAME&quot;
+            &quot;/OUTPUT_FILE.jsonl&quot;
+        ),
+    },
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>LOCATION</code>：代理程式部署所在的支援區域，例如 <code>us-central1</code>。</li>
+<li><code>RESOURCE_ID</code>：已部署 <code>reasoningEngine</code> 資源的數字 ID。</li>
+<li><code>USER_ID</code> 與 <code>SESSION_ID</code>：此次呼叫的使用者與工作階段識別碼。</li>
+<li><code>BUCKET_NAME</code> 與 <code>OUTPUT_FILE</code>：Agent Runtime 將串流事件寫成以換行分隔的 JSON（<code>application/x-ndjson</code>，每行一個 JSON 物件）時所用的 Cloud Storage bucket 與物件前置字元。</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 在 Agent Runtime 上，請將 <code>service_tier</code> 放在 <code>input.run_config</code> 內 (<code>"run_config": {"service_tier": "deferred"}</code>)。將 <code>service_tier</code> 放在工作酬載的最上層會被忽略，並以 <code>standard</code> 層級執行。</p>
+</blockquote>
+<h3 id="cloud-run">Cloud Run</h3>
+<p>依預期的佇列持續時間，設定 Cloud Run 服務或 Cloud Run 工作：</p>
+<ul>
+<li><strong>Cloud Run service (<code>adk deploy cloud_run</code>)</strong>：將
+  <code>adk api_server</code> 部署在 HTTPS 端點 (<code>/run</code> 與 <code>/run_sse</code>) 之後。部署時傳入
+  <code>-- --timeout=3600</code>，讓 Cloud Run 不會在
+  預設的 5 分鐘逾時後關閉 HTTP 連線：</li>
+</ul>
+<p><code>bash
+  adk deploy cloud_run \
+    --project=PROJECT_ID \
+    --region=LOCATION \
+    --service_name=SERVICE_NAME \
+    AGENT_DIR \
+    -- --no-allow-unauthenticated --timeout=3600</code></p>
+<p>請替換下列項目：
+  - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+  - <code>LOCATION</code>：Cloud Run 區域，例如 <code>us-central1</code>。
+  - <code>SERVICE_NAME</code>：您的 Cloud Run 服務名稱。
+  - <code>AGENT_DIR</code>：代理程式原始碼目錄的路徑。</p>
+<p>呼叫 <code>/run</code> 或 <code>/run_sse</code> 之前，請以 <code>POST
+  /apps/APP_NAME/users/USER_ID/sessions</code> 建立工作階段，
+  其中 <code>APP_NAME</code> 預設為您的代理程式目錄
+  名稱。如要請求延遲執行，請在 JSON 請求
+  主體的最上層欄位中納入 <code>"service_tier": "deferred"</code>。呼叫 <code>/run_sse</code> 時，請省略 <code>streaming</code> 或設定
+  <code>"streaming": false</code>（傳入 <code>"streaming": true</code> 會傳回 HTTP <code>422
+  Unprocessable Entity</code>）：</p>
+<p><code>json
+  {
+    "app_name": "batch_app",
+    "user_id": "user_123",
+    "session_id": "session_456",
+    "new_message": {
+      "role": "user",
+      "parts": [{"text": "Summarize batch results."}]
+    },
+    "service_tier": "deferred",
+    "streaming": false
+  }</code>
+- <strong>Cloud Run job (<code>gcloud run jobs deploy</code>)</strong>：執行容器至
+  完成，無 HTTP 請求生命週期，並支援最長 168 小時（7 天）的 <code>--task-timeout</code>
+  。請在工作進入點中將
+  <code>RunConfig(service_tier=ServiceTier.DEFERRED)</code> 傳入 <code>runner.run_async()</code>，並以 <code>--task-timeout=86400s</code>（24 小時）部署。</p>
+<h3 id="gke">GKE</h3>
+<p>使用 <code>adk deploy gke</code> 將 ADK 代理程式封裝並部署至 GKE
+叢集：</p>
+<pre><code class="language-bash">adk deploy gke \
+  --project=PROJECT_ID \
+  --region=LOCATION \
+  --cluster_name=CLUSTER_NAME \
+  --service_name=SERVICE_NAME \
+  AGENT_DIR
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>LOCATION</code>：區域 GKE 叢集所在的區域，例如 <code>us-central1</code>。</li>
+<li><code>CLUSTER_NAME</code>：您的 GKE 叢集名稱。</li>
+<li><code>SERVICE_NAME</code>：代理程式的 Kubernetes 服務名稱。</li>
+<li><code>AGENT_DIR</code>：代理程式原始碼目錄的路徑。</li>
+</ul>
+<p>呼叫 <code>/run</code> 或 <code>/run_sse</code> 之前，請以 <code>POST
+/apps/APP_NAME/users/USER_ID/sessions</code> 建立工作階段，其中
+<code>APP_NAME</code> 預設為您的代理程式目錄名稱。如要
+請求延遲執行，請在 JSON 請求主體的最上層欄位中納入 <code>"service_tier": "deferred"</code>。呼叫 <code>/run_sse</code> 時，請省略
+<code>streaming</code> 或設定 <code>"streaming": false</code>（傳入 <code>"streaming": true</code> 會傳回
+HTTP <code>422 Unprocessable Entity</code>）：</p>
+<pre><code class="language-json">{
+  &quot;app_name&quot;: &quot;batch_app&quot;,
+  &quot;user_id&quot;: &quot;user_123&quot;,
+  &quot;session_id&quot;: &quot;session_456&quot;,
+  &quot;new_message&quot;: {
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: [{&quot;text&quot;: &quot;Summarize batch results.&quot;}]
+  },
+  &quot;service_tier&quot;: &quot;deferred&quot;,
+  &quot;streaming&quot;: false
+}
+</code></pre>
+<p>對 <code>/run</code> 與 <code>/run_sse</code> 的請求會在佇列等待與模型執行期間保持 HTTP 連線開啟。請提高 GKE Ingress 與
+負載平衡器後端的逾時，以因應預期的佇列延遲。如果
+用戶端連線關閉或逾時，伺服器會取消本機輪詢。後端
+互動仍會執行並產生費用，但不會傳回
+輸出。</p>
+<h3 id="_3">強制執行用戶端期限</h3>
+<p>ADK 不會對佇列等待套用用戶端逾時，
+而是仰賴後端的 24 小時完成逾時。如要在應用程式中限制總
+等待時間，請以
+<code>asyncio.timeout()</code> 包住 <code>runner.run_async()</code>：</p>
+<pre><code class="language-python">import asyncio
+import logging
+
+from google.adk.agents import RunConfig
+from google.adk.models import ServiceTier
+from google.genai import types
+
+logger = logging.getLogger(__name__)
+
+
+# Continues from the earlier example using existing runner and session objects:
+async def run_with_deadline(runner, session) -&gt; None:
+  message = types.Content(
+      role=&quot;user&quot;,
+      parts=[
+          types.Part.from_text(text=&quot;Generate quarterly financial summary.&quot;)
+      ],
+  )
+  run_config = RunConfig(service_tier=ServiceTier.DEFERRED)
+
+  try:
+    async with asyncio.timeout(300):
+      async for event in runner.run_async(
+          user_id=&quot;user_123&quot;,
+          session_id=session.id,
+          new_message=message,
+          run_config=run_config,
+      ):
+        if event.content and event.content.parts:
+          for part in event.content.parts:
+            if part.text:
+              print(part.text)
+  except TimeoutError:
+    logger.error(
+        &quot;Client timeout exceeded after 300 seconds. The deferred interaction&quot;
+        &quot; continues to run and incur billing on the backend, so its output&quot;
+        &quot; cannot be retrieved.&quot;
+    )
+</code></pre>
+<p>強制執行用戶端逾時會在下一個睡眠間隔停止用戶端輪詢迴圈，但不會取消後端的工作。即使在用戶端逾時之後，
+互動仍會在伺服器上繼續執行至完成並產生費用。</p>
+<h2 id="gemini-deep-research-agent">排程 Gemini Deep Research Agent</h2>
+<p>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt">Interactions API</a> 建立、
+監控、取消延遲的 Deep Research
+工作，並擷取其結果。</p>
+<h3 id="_4">建立延遲工作</h3>
+<p>下列範例示範如何使用延遲層級，透過 <code>client.interactions.create()</code> <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research#start-research-task">啟動 Deep Research
+工作</a>：</p>
+<pre><code class="language-python">import time
+from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+PROMPT = &quot;Analyze the latest market trends in renewable energy storage.&quot;
+DEEP_RESEARCH_AGENT = &quot;deep-research-preview-04-2026&quot;
+
+interaction = client.interactions.create(
+    input=PROMPT,
+    agent=DEEP_RESEARCH_AGENT,  # Agent identifier
+    service_tier=&quot;deferred&quot;,  # Run on deferred tier for off-peak scheduling
+    background=True,  # Return immediately instead of waiting for the answer
+    store=True,  # Persist interaction state to poll or stream later
+    stream=False,  # `stream` must be set to False during task creation
+)
+
+print(f&quot;Interaction ID: {interaction.id}&quot;)
+print(f&quot;Status:         {interaction.status}&quot;)
+print(f&quot;Service tier:   {interaction.service_tier}&quot;)
+</code></pre>
+<p>將 <code>PROJECT_ID</code> 換成您的 Google Cloud 專案 ID。</p>
+<p>此方法會立即傳回 <code>status="queued"</code> 或 <code>status="in_progress"</code>
+以及 <code>service_tier="deferred"</code>。</p>
+<h3 id="_5">監控工作進度</h3>
+<p>在等待離峰容量並實際執行期間，互動
+<code>status</code> 為 <code>queued</code> 或 <code>in_progress</code>。當代理程式執行規劃、搜尋
+與分析步驟時，新項目會附加至 <code>steps</code> 清單。</p>
+<p>您可以透過程式定期輪詢互動，或串流更新，來追蹤工作狀態。</p>
+<h3 id="_6">輪詢</h3>
+<p>定期（例如每 15--30 秒）輪詢互動，直到
+互動達到下列其中一種最終狀態：<code>completed</code>、<code>failed</code>、
+<code>cancelled</code> 或 <code>incomplete</code>。</p>
+<pre><code class="language-python">TERMINAL_STATES = (&quot;completed&quot;, &quot;failed&quot;, &quot;cancelled&quot;, &quot;incomplete&quot;)
+POLL_INTERVAL_SECONDS = 15
+TIMEOUT_MINUTES = 60
+
+started = time.time()
+deadline = started + TIMEOUT_MINUTES * 60
+
+while True:
+  current = client.interactions.get(interaction.id)
+  elapsed = int(time.time() - started)
+  steps = getattr(current, &quot;steps&quot;, None) or []
+  print(f&quot;[{elapsed:&gt;4}s] status={current.status} steps={len(steps)}&quot;)
+
+  if current.status in TERMINAL_STATES:
+    break
+  if time.time() &gt;= deadline:
+    raise TimeoutError(
+        f&quot;Still {current.status} after {TIMEOUT_MINUTES} min. The interaction &quot;
+        &quot;continues running server-side; re-run the check to resume polling.&quot;
+    )
+  time.sleep(POLL_INTERVAL_SECONDS)
+
+print(f&quot;\nFinished in {int(time.time() - started)}s with status={current.status}.&quot;)
+</code></pre>
+<h3 id="_7">串流</h3>
+<p>您可以呼叫 <code>client.interactions.get()</code> 並設定
+<code>stream=True</code>，訂閱即時更新。互動進入 <code>in_progress</code> 狀態後，
+串流會在中間想法、文字差異與狀態更新發生時推送這些事件。</p>
+<p>如果連線在工作仍為 <code>queued</code> 或 <code>in_progress</code> 時中斷，
+請使用 <code>client.interactions.get()</code> 並設定 <code>stream=True</code> 重新連線至串流，
+並將最後收到的事件 ID 傳入 <code>last_event_id</code>。如果省略
+<code>last_event_id</code>，API 會從頭重播每個事件。</p>
+<pre><code class="language-python">INTERACTION_ID = interaction.id  # from the create step
+MAX_RECONNECTS = 5
+STREAM_TIMEOUT = 300  # seconds
+
+print(
+    f&quot;streaming interaction: {INTERACTION_ID} (status={interaction.status})\n&quot;
+)
+
+def render(event):
+  &quot;&quot;&quot;Prints one SSE event. Returns True once the interaction has finished.&quot;&quot;&quot;
+  if event.event_type == &quot;step.delta&quot;:
+    delta = event.delta
+    if delta.type == &quot;text&quot;:
+      print(delta.text, end=&quot;&quot;, flush=True)
+    elif delta.type == &quot;thought_summary&quot;:
+      summary = (getattr(delta.content, &quot;text&quot;, &quot;&quot;) or &quot;&quot;).strip()
+      if summary:
+        print(f&quot;\n[thinking] {summary[:200]}&quot;, flush=True)
+    elif delta.type.endswith(&quot;_call&quot;):
+      queries = getattr(getattr(delta, &quot;arguments&quot;, None), &quot;queries&quot;, None)
+      print(
+          f&quot;\n[{delta.type}] {', '.join(queries) if queries else ''}&quot;,
+          flush=True,
+      )
+  elif event.event_type == &quot;interaction.status_update&quot;:
+    print(f&quot;[status] {event.status}&quot;, flush=True)
+  elif event.event_type == &quot;interaction.completed&quot;:
+    print(f&quot;\n\n[status] {event.interaction.status}&quot;, flush=True)
+    return True
+  elif event.event_type == &quot;error&quot;:
+    print(f&quot;\n[error] {event.error.message}&quot;, flush=True)
+    return True
+  return False
+
+last_event_id = None
+finished = False
+
+for attempt in range(MAX_RECONNECTS):
+  try:
+    # stream=True turns the GET into a live subscription. last_event_id=None on
+    # the first pass, so the server starts from the beginning of the run.
+    for event in client.interactions.get(
+        INTERACTION_ID,
+        stream=True,
+        last_event_id=last_event_id,
+        timeout=STREAM_TIMEOUT,
+    ):
+      last_event_id = event.event_id or last_event_id
+      finished = render(event) or finished
+  except Exception as e:  # pylint: disable=broad-except
+    # A dropped connection loses nothing: the run continues server-side and the
+    # next iteration reattaches from last_event_id.
+    print(f&quot;\n[stream dropped: {type(e).__name__}] reattaching...&quot;, flush=True)
+
+  if finished:
+    break
+  # The server also closes the stream when the run ends, without an error.
+  if client.interactions.get(
+      INTERACTION_ID, timeout=STREAM_TIMEOUT
+  ).status not in (&quot;queued&quot;, &quot;in_progress&quot;):
+    break
+else:
+  print(f&quot;\n[gave up after {MAX_RECONNECTS} reconnects]&quot;)
+
+print(f&quot;\n\nStreamed interaction: {INTERACTION_ID}&quot;)
+</code></pre>
+<h3 id="_8">取消工作</h3>
+<p>您可以在工作狀態為 <code>queued</code>、<code>in_progress</code> 或
+<code>requires_action</code> 時取消工作。取消工作時，其狀態會轉換為
+<code>cancelled</code>。</p>
+<p>如要取消工作，請使用 <code>client.interactions.cancel()</code>：</p>
+<pre><code class="language-python">client.interactions.cancel(interaction.id)
+</code></pre>
+<h3 id="token">擷取最終輸出與 token 用量</h3>
+<p>當互動達到 <code>completed</code> 狀態時，完整逐字稿會出現在
+<code>steps</code> 清單中。最終答案是最後一個 <code>model_output</code> 步驟的文字內容。</p>
+<p>由於互動已儲存 (<code>store=True</code>)，您可以隨時在任何工作階段中使用互動 ID 擷取結果：</p>
+<pre><code class="language-python">def get_final_text(completed_interaction):
+  &quot;&quot;&quot;Returns the text of the last model_output step.&quot;&quot;&quot;
+  for step in reversed(getattr(completed_interaction, &quot;steps&quot;, None) or []):
+    if getattr(step, &quot;type&quot;, None) != &quot;model_output&quot;:
+      continue
+    text = &quot;&quot;.join(
+        part.text
+        for part in (getattr(step, &quot;content&quot;, None) or [])
+        if getattr(part, &quot;text&quot;, None)
+    )
+    if text:
+      return text
+  return &quot;&quot;
+
+
+final = client.interactions.get(interaction.id)
+print(f&quot;Status: {final.status}\n&quot;)
+print(get_final_text(final) or &quot;(No text output)&quot;)
+
+if final.usage:
+  print(
+      f&quot;\nToken usage:\n&quot;
+      f&quot;  Input tokens:  {final.usage.total_input_tokens}\n&quot;
+      f&quot;  Output tokens: {final.usage.total_output_tokens}\n&quot;
+      f&quot;  Total tokens:  {final.usage.total_tokens}&quot;
+  )
+</code></pre>
+<h2 id="_9">後續步驟</h2>
+<p>探索非同步模型呼叫、有狀態互動與代管研究代理程式的相關指南：</p>
+<ul>
+<li>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier">使用 Deferred tier</a>中，為自訂與第三方代理程式執行非同步模型呼叫。</li>
+<li>在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt">Interactions API 總覽</a>中，檢視核心工作階段、工具與狀態概念。</li>
+<li>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research">使用
+  Gemini Deep Research Agent</a>中，規劃並綜整多步驟研究工作流程。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling" target="_blank" rel="noopener">Autonomous Scheduling</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">使用案例</a></li><li class="l2"><a href="#_2">支援的代理程式</a></li><li class="l2"><a href="#adk">排程 ADK 代理程式</a></li><li class="l3"><a href="#adk_1">ADK 代理程式的限制</a></li><li class="l3"><a href="#adk_2">在延遲層級上執行 ADK 代理程式</a></li><li class="l3"><a href="#adk_3">部署延遲 ADK 代理程式</a></li><li class="l3"><a href="#agent-runtime">Agent Runtime</a></li><li class="l3"><a href="#cloud-run">Cloud Run</a></li><li class="l3"><a href="#gke">GKE</a></li><li class="l3"><a href="#_3">強制執行用戶端期限</a></li><li class="l2"><a href="#gemini-deep-research-agent">排程 Gemini Deep Research Agent</a></li><li class="l3"><a href="#_4">建立延遲工作</a></li><li class="l3"><a href="#_5">監控工作進度</a></li><li class="l3"><a href="#_6">輪詢</a></li><li class="l3"><a href="#_7">串流</a></li><li class="l3"><a href="#_8">取消工作</a></li><li class="l3"><a href="#token">擷取最終輸出與 token 用量</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

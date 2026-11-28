@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Bank API 快速入門 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/memory-bank/api-quickstart">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Memory Bank</a><span class="sep">›</span>Memory Bank API 快速入門</div>
+<article><h1>Memory Bank API 快速入門</h1>
+<p>您可以使用 Agent Platform SDK 直接對 Memory Bank 發出 API 呼叫。如果您不想讓代理程式架構
+為您協調編排呼叫，或想將 Memory Bank
+與 Agent Development Kit (ADK) 以外的代理程式架構整合，請使用
+Agent Platform SDK。</p>
+<p>本文件說明如何使用 API 呼叫來建立、上傳、擷取與移除記憶。</p>
+<p>如需使用 ADK 的快速入門，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart">使用
+ADK 的 Memory Bank 快速入門</a>。</p>
+<blockquote>
+<p>[!NOTE]
+如要查看搭配 SDK 使用的範例，
+請在下列任一環境中執行「Get started with Memory Bank」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/agent_engine/memory_bank/get_started_with_memory_bank.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fagent_engine%2Fmemory_bank%2Fget_started_with_memory_bank.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/agent_engine/memory_bank/get_started_with_memory_bank.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/agent_engine/memory_bank/get_started_with_memory_bank.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+<p>[!NOTE]
+如要查看搭配 LangGraph 使用的範例，
+請在下列任一環境中執行「Get started with - LangGraph」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/agent-engine/memory/get_started_with_memory_bank_langgraph.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fagent-engine%2Fmemory%2Fget_started_with_memory_bank_langgraph.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/agent-engine/memory/get_started_with_memory_bank_langgraph.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/agent-engine/memory/get_started_with_memory_bank_langgraph.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<h2 id="_1">事前準備</h2>
+<p>如要完成本教學課程所示的步驟，您必須先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup">為 Memory Bank 進行設定</a>中的步驟操作。開始
+本快速入門之前，請確認您已建立
+Memory Bank 執行個體與 Sessions 執行個體，如
+下列範例所示：</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+  project=&quot;PROJECT_ID&quot;,
+  location=&quot;LOCATION&quot;
+)
+
+memory_bank = client.memory_banks.create()
+sessions = client.runtimes.create()
+</code></pre>
+<h2 id="agent-platform-sessions">使用 Agent Platform Sessions 產生記憶</h2>
+<p>設定 Agent Platform Sessions 之後，您可以建立工作階段並向其附加事件。接著，您可以使用 Memory Bank 從使用者與代理程式的對話中產生記憶，讓
+這些記憶可在未來的使用者互動中使用。如需詳細資訊，請參閱
+<a href="../../scale/memory-bank/generate-memories.html">產生記憶</a>
+與<a href="../../scale/memory-bank/fetch-memories.html">擷取記憶</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 您也可以使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories#json-format">直接內容
+來源</a>，在 <code>GenerateMemories</code> 載荷中直接提供對話記錄。</p>
+</blockquote>
+<ol>
+<li>使用不透明的使用者 ID 建立工作階段。從這個
+   工作階段產生的任何記憶，都會自動以範圍 <code>{"user_id":
+   "USER_ID"}</code> 為鍵，除非您在產生記憶時
+   明確提供範圍。</li>
+</ol>
+<p>```python
+   import agentplatform</p>
+<p>client = agentplatform.Client(
+     project="PROJECT_ID",
+     location="LOCATION"
+   )</p>
+<p>session = client.sessions.create(
+     # The name can be fetched using <code>sessions.name</code>.
+     name="SESSIONS_NAME",
+     user_id="USER_ID"
+   )
+   ```</p>
+<p>請替換下列項目：
+   - <var translate="no">PROJECT_ID</var>：您的專案 ID。</p>
+<ul>
+<li>
+<p><var translate="no">LOCATION</var>：您的區域。請參閱 Memory Bank 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">支援
+     區域</a>。</p>
+</li>
+<li>
+<p><var translate="no">SESSIONS_NAME</var>：您建立的
+     Sessions 執行個體名稱，或
+     現有的 Sessions 執行個體。名稱應
+     採用下列格式：<code>projects/{your project}/locations/{your
+     location}/reasoningEngine/{your reasoning engine}</code>。</p>
+</li>
+<li>
+<p><var translate="no">USER_ID</var>：您使用者的識別碼。從這個
+     工作階段產生的任何記憶，都會自動以範圍 <code>{"user_id":
+     "USER_ID"}</code> 為鍵，除非您在產生記憶時
+     明確提供範圍。</p>
+</li>
+</ul>
+<ol start="2">
+<li>反覆將事件上傳至您的工作階段。事件可以包含您的
+   使用者、代理程式與工具之間的任何互動。事件的有序清單
+   代表您工作階段的對話記錄。這份對話記錄會
+   被用作產生該特定
+   使用者記憶的來源素材。</li>
+</ol>
+<p>```python
+   import datetime</p>
+<p>client.sessions.events.append(
+     name=session.response.name,
+     author="user",  # Required by Sessions.
+     invocation_id="1",  # Required by Sessions.
+     timestamp=datetime.datetime.now(tz=datetime.timezone.utc),  # Required by Sessions.
+     config={
+       "content": {
+         "role": "user",
+         "parts": [{"text": "hello"}]
+       }
+     }
+   )
+   ```
+3. 如要從對話記錄產生記憶，請為該工作階段觸發記憶
+   產生請求：</p>
+<p><code>python
+   client.memory_banks.memories.generate(
+     name=memory_bank.name,
+     vertex_session_source={
+       # `session` should have the format "projects/.../locations/.../reasoningEngines/.../sessions/...".
+       "session": session.response.name
+     },
+     # Optional when using Sessions. Defaults to {"user_id": session.user_id}.
+     scope=SCOPE
+   )</code></p>
+<p>請替換下列項目：</p>
+<ul>
+<li>(選用) <var translate="no">SCOPE</var>：代表所產生記憶範圍的字典，最多 5 組鍵值對，且不得包含 <code>*</code> 字元。例如 <code>{"session_id": "MY_SESSION"}</code>。只有範圍相同的記憶才會被納入整合考量。如果未提供，則使用 <code>{"user_id": session.user_id}</code>。</li>
+</ul>
+<h2 id="_2">上傳記憶</h2>
+<p>除了<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories">使用原始
+對話產生記憶</a>之外，您也可以上傳記憶，或讓
+您的代理程式使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories#consolidate-pre-extracted-memories">搭配預先擷取事實的 <code>GenerateMemories</code></a>直接新增記憶。
+您不需要讓 Memory Bank 從您的內容中擷取資訊，
+而是直接提供應儲存的、關於使用者的事實。</p>
+<p>為了與<a href="../../scale/memory-bank/api-quickstart.html#generate-memories">產生的記憶</a>保持一致，請盡量以您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#memory-perspective">為
+給定範圍設定的</a>相同觀點撰寫預先擷取的事實。依
+預設，記憶以第一人稱觀點產生（例如 <code>I
+am a software engineer</code>）。</p>
+<pre><code class="language-python">client.memory_banks.memories.generate(
+    name=memory_bank.name,
+    direct_memories_source={&quot;direct_memories&quot;: [{&quot;fact&quot;: &quot;FACT&quot;}]},
+    scope=SCOPE
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">FACT</var>：應與
+  現有記憶整合的預先擷取事實。您可以在如下的清單中提供最多 5 項預先擷取的事實：</li>
+</ul>
+<p><code>python
+  {"direct_memories": [{"fact": "fact 1"}, {"fact": "fact 2"}]}</code>
+- <var translate="no">SCOPE</var>：代表所產生
+  記憶範圍的字典。例如 <code>{"session_id": "MY_SESSION"}</code>。只有
+  範圍相同的記憶才會被納入整合考量。</p>
+<p>或者，您可以使用 <code>CreateMemory</code> 上傳記憶，不使用
+Memory Bank 進行記憶擷取或整合。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>警告：</strong> 使用 <code>CreateMemory</code> 上傳的記憶不會與現有記憶整合，因此同一範圍可能出現重複的記憶。建立的記憶可用於相似度搜尋，並可在未來<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories">產生
+記憶</a>的請求中進行整合。</p>
+</blockquote>
+<pre><code class="language-python">memory = client.memory_banks.memories.create(
+    name=memory_bank.name,
+    fact=&quot;This is a fact.&quot;,
+    scope={&quot;user_id&quot;: &quot;123&quot;}
+)
+
+&quot;&quot;&quot;
+Returns a MemoryOperation containing the created Memory like:
+
+MemoryOperation(
+  done=True,
+  metadata={
+    &quot;@type': 'type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateMemoryOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: '2025-06-26T01:15:29.027360Z',
+      &quot;updateTime&quot;: '2025-06-26T01:15:29.027360Z'
+    }
+  },
+  name=&quot;projects/.../locations/us-central1/reasoningEngines/.../memories/.../operations/...&quot;,
+  response=Memory(
+    create_time=datetime.datetime(2025, 6, 26, 1, 15, 29, 27360, tzinfo=TzInfo(UTC)),
+    fact=&quot;This is a fact.&quot;,
+    name=&quot;projects/.../locations/us-central1/reasoningEngines/.../memories/...&quot;,
+    scope={
+      &quot;user_id&quot;: &quot;123&quot;
+    },
+    update_time=datetime.datetime(2025, 6, 26, 1, 15, 29, 27360, tzinfo=TzInfo(UTC))
+  )
+)
+&quot;&quot;&quot;
+</code></pre>
+<h2 id="_3">擷取並使用記憶</h2>
+<p>您可以為您的使用者擷取記憶，並將其納入您的系統
+指令中，讓 LLM 能存取您的個人化脈絡。</p>
+<p>如需使用以範圍為基礎的方法擷取記憶的詳細資訊，請參閱
+<a href="../../scale/memory-bank/fetch-memories.html#scope-based">擷取記憶</a>。</p>
+<pre><code class="language-python"># Retrieve memories for User ID 123.
+retrieved_memories = client.memory_banks.memories.retrieve(
+    name=memory_bank.name,
+    scope={&quot;user_id&quot;: &quot;123&quot;}
+).page
+</code></pre>
+<p>您可以使用 <code>jinja</code> 將結構化記憶轉換為提示詞：</p>
+<pre><code class="language-python">
+from jinja2 import Template
+
+template = Template(&quot;&quot;&quot;
+&lt;MEMORIES&gt;
+Here is some information about the user:
+{% for retrieved_memory in data %}* {{ retrieved_memory.memory.fact }}
+{% endfor %}&lt;/MEMORIES&gt;
+&quot;&quot;&quot;)
+
+prompt = template.render(data=retrieved_memories)
+
+&quot;&quot;&quot;
+Output:
+
+&lt;MEMORIES&gt;
+Here is some information about the user:
+* This is a fact
+&lt;/MEMORIES&gt;
+&quot;&quot;&quot;
+
+</code></pre>
+<h2 id="_4">移除記憶</h2>
+<p>您可以透過多種方式從您的 Memory Bank
+執行個體中刪除記憶，取決於您想如何選取應移除的記憶。</p>
+<h3 id="_5">依資源名稱移除</h3>
+<p>如果您確切知道要移除哪個記憶資源，您可以使用其資源名稱刪除
+特定記憶：</p>
+<pre><code class="language-python">client.memory_banks.memories.delete(
+    name=MEMORY_NAME,
+    config={
+        # Set to false (default) if you want to delete the memory asynchronously.
+        &quot;wait_for_completion&quot;: True
+    }
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">MEMORY_NAME</var>：要刪除的 Memory 名稱。名稱應採用下列格式：<code>projects/{your project}/locations/{your
+  location}/reasoningEngine/{your reasoning engine}/memories/{your memory}</code>。您可以透過<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories">擷取
+  記憶</a>找到 Memory 名稱。</li>
+</ul>
+<h3 id="_6">依條件移除</h3>
+<p>您可以使用條件式刪除來移除一或多則記憶。只有
+符合所提供篩選條件的記憶才會被刪除。您必須至少指定
+<code>filter</code>（套用至系統欄位）或 <code>filter_groups</code>（套用至
+中繼資料欄位）其中之一。</p>
+<pre><code class="language-python">operation = client.memory_banks.memories.purge(
+    name=memory_bank.name,
+    # Specify at least one of `filter` or `filter_groups`.
+    filter=&quot;FILTER_STRING&quot;,
+    filter_groups=FILTER_GROUPS,
+    # Set to false (default) if you want to stage but not execute the purge operation.
+    force=True,
+    config={
+        # Set to false (default) if you want to purge memories asynchronously.
+        &quot;wait_for_completion&quot;: True
+    }
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">FILTER_STRING</var>：使用 <a href="https://google.aip.dev/assets/misc/ebnf-filtering.txt">EBNF</a> 語法、針對系統欄位進行篩選的字串。系統欄位包括 <code>create_time</code>、<code>update_time</code>、<code>fact</code> 與 <a href="../../scale/memory-bank/fetch-memories.html#topic-filter"><code>topics</code></a>。如需針對系統欄位篩選的詳細資訊，請參閱「擷取記憶」頁面上的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories#system-filter">依中繼資料
+  欄位篩選</a>一節。</li>
+<li><var translate="no">FILTER_GROUPS</var>：用於針對記憶中繼資料進行篩選的字典或物件清單。如需針對中繼資料欄位篩選的詳細資訊，請參閱「擷取記憶」頁面上的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories#metadata-filter">依系統
+  欄位篩選</a>一節。</li>
+</ul>
+<p>此作業會傳回清除的記憶數量（若
+<code>force=True</code>），或若執行該作業將會清除的數量（若
+<code>force=False</code>）。</p>
+<pre><code class="language-python">print(operation.response.purge_count)
+</code></pre>
+<p>例如，您可以清除屬於 <code>user_id</code> 為 "123" 的範圍的所有記憶：</p>
+<pre><code class="language-python">operation = client.memory_banks.memories.purge(
+    name=memory_bank.name,
+    filter=&quot;scope.user_id=\&quot;123\&quot;&quot;,
+    force=True
+)
+</code></pre>
+<h3 id="_7">依語意移除</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 預期行為可能因您設定的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#configure-memory-topics">記憶
+主題</a>與<a href="../../scale/memory-bank/setup.html#configure-few-shots">少樣本範例</a>而有所不同。</p>
+</blockquote>
+<p>在<a href="../../scale/memory-bank/generate-memories.html">記憶產生</a>期間，
+Memory Bank 會根據新擷取資訊的內容與
+現有記憶，決定要建立、更新還是刪除
+記憶。如果新資訊與某則記憶矛盾，該記憶可能會被刪除；
+如果擷取的內容指示 Memory Bank 忘記某個
+主題，該記憶也可能被刪除（例如 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories#memory-topics"><code>EXPLICIT_INSTRUCTIONS</code> 記憶
+主題</a>）。</p>
+<p>例如，下列請求會刪除現有記憶中
+包含飲食偏好資訊的記憶（若給定 <code>scope</code> 存在這類記憶）：</p>
+<pre><code class="language-python">from google import genai
+
+client.memory_banks.memories.generate(
+    name=memory_bank.name,
+    direct_contents_source={
+      &quot;events&quot;: [{
+        &quot;content&quot;: genai.types.Content(
+          role=&quot;user&quot;,
+          parts=[
+            genai.types.Part.from_text(text=&quot;Forget my dietary preferences.&quot;)
+          ]
+        )
+      }]
+    },
+    scope={...}
+)
+</code></pre>
+<h2 id="_8">清理</h2>
+<p>如要清理本專案使用的所有資源，您可以<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#shutting_down_projects">刪除您在快速入門中使用的 Google Cloud
+專案</a>。</p>
+<p>否則，您可以依下列方式刪除在本教學課程中建立的個別資源：</p>
+<ol>
+<li>使用下列程式碼範例，刪除 Gemini Enterprise Agent Platform 上的 Agent Platform Memory Bank 與 Agent Runtime 執行個體：</li>
+</ol>
+<p><code>python
+   client.memory_banks.delete(name=memory_bank.name, force=True)
+   client.runtimes.delete(name=sessions.name, force=True)</code>
+2. 刪除任何在本機建立的檔案。</p>
+<h2 id="_9">後續步驟</h2>
+<p>快速入門</p>
+<h3 id="agent-development-kit"><a href="../../scale/memory-bank/adk-quickstart.html">使用 Agent Development Kit 的快速入門</a></h3>
+<p>建構能回想起使用者偏好的 ADK 代理程式。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/api-quickstart" target="_blank" rel="noopener">API quickstart</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#agent-platform-sessions">使用 Agent Platform Sessions 產生記憶</a></li><li class="l2"><a href="#_2">上傳記憶</a></li><li class="l2"><a href="#_3">擷取並使用記憶</a></li><li class="l2"><a href="#_4">移除記憶</a></li><li class="l3"><a href="#_5">依資源名稱移除</a></li><li class="l3"><a href="#_6">依條件移除</a></li><li class="l3"><a href="#_7">依語意移除</a></li><li class="l2"><a href="#_8">清理</a></li><li class="l2"><a href="#_9">後續步驟</a></li><li class="l3"><a href="#agent-development-kit">使用 Agent Development Kit 的快速入門</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

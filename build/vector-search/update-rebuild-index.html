@@ -1,0 +1,912 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>更新與重建索引 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search/update-rebuild-index">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search</a><span class="sep">›</span>更新與重建索引</div>
+<article><h1>更新與重建索引</h1>
+<p>在搜尋查詢量龐大時，更新索引非常重要，才能確保資訊隨時保持最正確的狀態。您可以用幾種不同的方式更新 Vector Search 索引：</p>
+<ul>
+<li><a href="../../build/vector-search/update-rebuild-index.html#replace-index">取代整個索引</a></li>
+<li><a href="../../build/vector-search/update-rebuild-index.html#update-batch">部分更新批次索引</a></li>
+<li><a href="../../build/vector-search/update-rebuild-index.html#update-streaming">部分更新串流索引</a></li>
+<li><a href="../../build/vector-search/update-rebuild-index.html#update-metadata">更新索引中繼資料</a></li>
+</ul>
+<h2 id="_1">取代整個索引</h2>
+<p>如要取代現有批次更新或串流 <code>Index</code> 的內容，請使用 <code>IndexService.UpdateIndex</code> 方法。</p>
+<ul>
+<li>將 <code>Index.metadata.contentsDeltaUri</code> 設為包含您要更新之向量的 Cloud Storage URI。</li>
+<li>將 <code>Index.metadata.isCompleteOverwrite</code> 設為 true。設為 true 時，整個索引會被您提供的新中繼資料檔案完全覆寫。</li>
+</ul>
+<h3 id="gcloud">gcloud</h3>
+<ol>
+<li><a href="../../build/vector-search/create-manage-index.html#index-metadata-file">更新索引中繼資料檔案</a>，設定 <code>contentsDeltaUri</code> 和 <code>isCompleteOverwrite=true</code>。</li>
+<li>使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/indexes/update.md.txt"><code>gcloud ai indexes update</code> 指令</a>。</li>
+</ol>
+<p><br /></p>
+<p>使用下列任何指令資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCAL_PATH_TO_METADATA_FILE</var>：中繼資料檔案的本機路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>Execute the</p>
+<p>following</p>
+<p>command:</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID \
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID `
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID ^
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">INPUT_DIR</var>：索引內容的 Cloud Storage 目錄路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+ &quot;metadata&quot;: {
+   &quot;contentsDeltaUri&quot;: &quot;INPUT_DIR&quot;,
+   &quot;isCompleteOverwrite&quot;: true
+ }
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI；或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+ &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID/operations/OPERATION_ID&quot;,
+ &quot;metadata&quot;: {
+   &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.UpdateIndexOperationMetadata&quot;,
+   &quot;genericMetadata&quot;: {
+     &quot;createTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;,
+     &quot;updateTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;
+   }
+ }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>呼叫下列方法時，將 <code>is_complete_overwrite=True</code> 設為完全取代索引的內容。</p>
+<pre><code>def vector_search_update_index_embeddings(
+    project: str,
+    location: str,
+    index_name: str,
+    gcs_uri: str,
+    is_complete_overwrite: Optional[bool] = None,
+) -&gt; None:
+    """Update a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+        gcs_uri (str): Required. The Google Cloud Storage uri for index content
+        is_complete_overwrite (bool): Optional. If true, the index content will
+          be overwritten wth the contents at gcs_uri.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    index.update_embeddings(
+        contents_delta_uri=gcs_uri, is_complete_overwrite=is_complete_overwrite
+    )
+</code></pre>
+<h3 id="console">Console</h3>
+<p>請使用這些操作說明更新批次索引內容。</p>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>
+2. 選取您要更新的索引。<strong>Index info</strong> 頁面隨即開啟。
+3. 選取 <strong>Edit Index</strong>。編輯索引窗格隨即開啟。
+4. 在 Cloud Storage 欄位中，搜尋並選取儲存向量資料的 Cloud Storage 資料夾。
+5. 勾選完全覆寫方塊，覆寫所有現有資料。
+6. 按一下 <strong>Update</strong>
+7. 按一下 <strong>Done</strong> 關閉窗格。</p>
+<h2 id="_2">部分更新批次索引</h2>
+<p>如要更新現有批次 <code>Index</code> 的嵌入，請使用 <code>IndexService.UpdateIndex</code> 方法。</p>
+<ul>
+<li>將 <code>Index.metadata.contentsDeltaUri</code> 設為包含您要更新之向量的 Cloud Storage URI。</li>
+<li>將 <code>Index.metadata.isCompleteOverwrite</code> 設為 false。</li>
+</ul>
+<p>系統只會更新、插入或刪除 <code>Index.metadata.contentsDeltaUri</code> 中指定的向量。索引中的其他現有嵌入會保持不變。</p>
+<h3 id="gcloud_1">gcloud</h3>
+<ol>
+<li><a href="../../build/vector-search/create-manage-index.html#index-metadata-file">更新索引中繼資料檔案</a>，設定 <code>contentsDeltaUri</code>。</li>
+<li>使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/indexes/update.md.txt"><code>gcloud ai indexes update</code> 指令</a>。</li>
+</ol>
+<p><br /></p>
+<p>使用下列任何指令資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCAL_PATH_TO_METADATA_FILE</var>：中繼資料檔案的本機路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>Execute the</p>
+<p>following</p>
+<p>command:</p>
+<h4 id="linuxmacos-cloud-shell_1">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID \
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell_1">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID `
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe_1">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID ^
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">INPUT_DIR</var>：索引內容的 Cloud Storage 目錄路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+ &quot;metadata&quot;: {
+   &quot;contentsDeltaUri&quot;: &quot;INPUT_DIR&quot;,
+   &quot;isCompleteOverwrite&quot;: false
+ }
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_1">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI；或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot;
+</code></pre>
+<h4 id="powershell-windows_1">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+ &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID/operations/OPERATION_ID&quot;,
+ &quot;metadata&quot;: {
+   &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.UpdateIndexOperationMetadata&quot;,
+   &quot;genericMetadata&quot;: {
+     &quot;createTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;,
+     &quot;updateTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;
+   }
+ }
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>呼叫下列方法時，將 <code>is_complete_overwrite=False</code>。</p>
+<pre><code>def vector_search_update_index_embeddings(
+    project: str,
+    location: str,
+    index_name: str,
+    gcs_uri: str,
+    is_complete_overwrite: Optional[bool] = None,
+) -&gt; None:
+    """Update a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+        gcs_uri (str): Required. The Google Cloud Storage uri for index content
+        is_complete_overwrite (bool): Optional. If true, the index content will
+          be overwritten wth the contents at gcs_uri.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    index.update_embeddings(
+        contents_delta_uri=gcs_uri, is_complete_overwrite=is_complete_overwrite
+    )
+</code></pre>
+<h3 id="console_1">Console</h3>
+<p>請使用這些操作說明更新批次索引內容。</p>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>
+2. 選取您要更新的索引。<strong>Index info</strong> 頁面隨即開啟。
+3. 選取 <strong>Edit Index</strong>。編輯索引窗格隨即開啟。
+4. 在 Cloud Storage 欄位中，搜尋並選取儲存向量資料的 Cloud Storage 資料夾。
+5. 確認完全覆寫方塊未勾選。
+6. 按一下 <strong>Update</strong>
+7. 按一下 <strong>Done</strong> 關閉窗格。</p>
+<p>如果 <code>Index</code> 有任何相關聯的部署（請參閱 <code>Index.deployed_indexes</code> 欄位），那麼當原始 <code>Index</code> 發生某些變更時，<code>DeployedIndex</code> 會在背景自動以非同步方式更新，以反映這些變更。</p>
+<p>如要檢查變更是否已傳播，請比較更新索引作業的完成時間與 <code>DeployedIndex.index_sync_time</code>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於批次索引，資料點刪除會延遲到<a href="../../build/vector-search/update-rebuild-index.html#index-compaction">壓實</a>發生時才執行。此外，在壓實發生之前，批次索引的資料點更新會暫時增加嵌入數量。</p>
+</blockquote>
+<h2 id="_3">部分更新串流索引</h2>
+<p>透過串流更新，您可以在幾秒內更新並查詢索引。目前，您無法對現有的批次更新索引使用串流更新，必須建立新索引。詳情請參閱<a href="../../build/vector-search/create-manage-index.html">建立用於串流更新的索引</a>。</p>
+<p>串流更新依使用量收費，每 GB 0.45 美元。如要進一步瞭解定價，請參閱 <a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Agent Platform 定價頁面</a>。串流更新會直接套用到記憶體中已部署的索引，並在短暫延遲後反映在查詢結果中。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 為串流更新建立索引後，您就無法對這個索引執行批次更新。您可以執行完全覆寫來使用這個索引，也可以建立一個為批次更新準備的新索引。詳情請參閱<a href="../../build/vector-search/create-manage-index.html#create-index">建立索引</a>。</p>
+</blockquote>
+<h3 id="_4">更新插入資料點</h3>
+<p>請使用這些範例瞭解如何更新插入資料點。請注意，<code>upsert-datapoints</code> 只接受陣列格式的 JSON。</p>
+<h3 id="python_2">Python</h3>
+<h3 id="python_3">Python</h3>
+<pre><code>def vector_search_upsert_datapoints(
+    project: str,
+    location: str,
+    index_name: str,
+    datapoints: Sequence[aiplatform.compat.types.index_v1beta1.IndexDatapoint],
+) -&gt; None:
+    """Upsert datapoints to the index.
+
+    Args:
+      project (str): Required. The Project ID
+      location (str): Required. The region name, e.g. "us-central1"
+      index_name (str): Required. The index to update. A fully-qualified index
+        resource name or a index ID.  Example:
+        "projects/123/locations/us-central1/indexes/my_index_id" or
+        "my_index_id".
+      datapoints: Sequence[IndexDatapoint]: Required. The datapoints to be
+        updated. For example:
+        [IndexDatapoint(datapoint_id="1", feature_vector=[1.0, 2.0, 3.0]),
+        IndexDatapoint(datapoint_id="2", feature_vector=[4.0, 5.0, 6.0])]
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index with stream_update
+    # enabled
+    my_index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    # Upsert the datapoints to the index
+    my_index.upsert_datapoints(datapoints=datapoints)
+</code></pre>
+<h3 id="curl">Curl</h3>
+<p>輸送量配額限制與 upsert 中包含的資料量有關。如果資料點 ID 已存在於索引中，系統會更新嵌入，否則會新增嵌入。</p>
+<pre><code>  DATAPOINT_ID_1=
+  DATAPOINT_ID_2=
+  curl -H "Content-Type: application/json" -H "Authorization: Bearer `gcloud auth print-access-token`" https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/indexes/${INDEX_ID}:upsertDatapoints \
+  -d '{datapoints: [{datapoint_id: "'${DATAPOINT_ID_1}'", feature_vector: [...]},
+  {datapoint_id: "'${DATAPOINT_ID_2}'", feature_vector: [...]}]}'
+</code></pre>
+<p>透過混合搜尋，資料點同時支援稀疏和密集嵌入表示法。在 upsert 操作中，省略密集嵌入會刪除密集表示法，省略稀疏嵌入則會刪除稀疏表示法。</p>
+<p>這個範例同時更新密集嵌入和稀疏嵌入。</p>
+<pre><code>    curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer `gcloud auth print-access-token`"  https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/indexes/${INDEX_ID}:upsertDatapoints -d '{datapoints: [{datapoint_id: "111", feature_vector: [0.111, 0.111], "sparse_embedding": {"values": [111.0,111.1,111.2], "dimensions": [10,20,30]}}]}'
+</code></pre>
+<p>這個範例更新密集嵌入並移除稀疏嵌入。</p>
+<pre><code>      curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer `gcloud auth print-access-token`"  https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/indexes/${INDEX_ID}:upsertDatapoints -d '{datapoints: [{datapoint_id: "111", feature_vector: [0.111, 0.111]}]}'
+</code></pre>
+<p>這個範例更新稀疏嵌入並移除密集嵌入。</p>
+<pre><code>      curl -X POST -H "Content-Type: application/json" -H "Authorization: Bearer `gcloud auth print-access-token`"  https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/indexes/${INDEX_ID}:upsertDatapoints -d '{datapoints: [{datapoint_id: "111",  "sparse_embedding": {"values": [111.0,111.1,111.2], "dimensions": [10,20,30]}}]}'
+</code></pre>
+<h3 id="console_2">Console</h3>
+<h3 id="console_3">Console</h3>
+<p>請使用這些操作說明，將內容更新至串流索引。</p>
+<p><br /></p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Vector Search</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>
+2. 選取您要更新的索引。<strong>Index info</strong> 頁面隨即開啟。
+3. 按一下 <strong>Edit Index</strong>。編輯索引窗格隨即開啟。
+4. 在窗格中，選取 <strong>Upsert data point</strong> 分頁標籤以加入內容。
+5. 輸入資料點 ID。
+6. 至少輸入一種類型的嵌入：
+   - <strong>Dense embedding</strong>：輸入以逗號分隔的浮點值陣列。值的數量必須與<a href="../../build/vector-search/configuring-indexes.html">索引的維度</a>相符。
+   - <strong>Sparse embedding</strong>：
+     1. 輸入稀疏嵌入維度，格式為以逗號分隔的整數陣列。值的數量不需要與索引的維度相符。
+     2. 輸入值，格式為以逗號分隔的浮點值陣列。值的數量必須與稀疏嵌入維度的數量相符。
+7. 選用：如要讓這個資料點能依 token restrict 篩選，請按一下 <strong>Add token restrict</strong>，然後輸入命名空間和以逗號分隔的字串作為 token。
+8. 選用：如要讓這個資料點能依數字 restrict 篩選，請按一下 <strong>Add numeric restrict</strong>，輸入命名空間，選取數字類型，然後輸入值。
+9. 選用：為協助避免出現大量相似結果，請輸入 crowding 標籤字串。
+10. 按一下 <strong>Upsert</strong>。
+11. 按一下 <strong>Done</strong> 關閉窗格。</p>
+<p>輸送量配額限制與 upsert 中包含的資料量有關。如果資料點 ID 已存在於索引中，系統會更新嵌入，否則會新增嵌入。</p>
+<h3 id="_5">更新嵌入中繼資料</h3>
+<p>您可能基於許多原因需要更新串流 restrict 或數字 restrict。例如，在處理大量、快速變動的資料時，您可能想要優先處理某些資料串流。直接更新 restrict 或數字 restrict，可讓您即時精確調整焦點，確保最重要的資料立即被處理或突顯。</p>
+<p>您可以直接更新串流索引中的資料點 restrict 和數字 restrict，無需負擔完整更新的壓實成本。</p>
+<p>如要執行這類僅更新中繼資料的操作，您需要在請求中加入 <code>update_mask</code> 欄位。<code>update_mask</code> 的值必須設為 <code>all_restricts</code>。資料點中設定的 restrict 和數字 restrict 值，應該是您要在更新中套用的新值。</p>
+<p>下列範例示範如何為兩個現有資料點加入 restrict。</p>
+<pre><code class="language-json">DATAPOINT_ID_1=
+DATAPOINT_ID_2=
+
+curl -H &quot;Content-Type: application/json&quot; -H &quot;Authorization: Bearer `gcloud auth print-access-token`&quot; https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/indexes/${INDEX_ID}:upsertDatapoints \
+-d '{datapoints:
+[{datapoint_id: &quot;'${DATAPOINT_ID_1}'&quot;, feature_vector: [...],  restricts:[{namespace: &quot;color&quot;, allow_list: [&quot;red&quot;]}]},
+{datapoint_id: &quot;'${DATAPOINT_ID_2}'&quot;, feature_vector: [...],  restricts:[{namespace: &quot;color&quot;, allow_list: [&quot;red&quot;]}]}
+], update_mask: &quot;all_restricts&quot;}'
+</code></pre>
+<h3 id="_6">移除資料點</h3>
+<p>您可能需要從串流索引中移除資料點。您可以使用 curl 或 Google Cloud 控制台執行這項操作。</p>
+<p>從索引中刪除資料點的一個重要用途，是維持索引與其真實世界來源之間的一致性。以書商為例，他們使用向量嵌入來表示書籍庫存，用於搜尋和推薦。當一本書售完或下架時，從索引中刪除其對應的資料點，可確保搜尋結果和推薦保持正確且為最新狀態。</p>
+<h3 id="curl_1">Curl</h3>
+<pre><code>curl -H "Content-Type: application/json" -H "Authorization: Bearer `gcloud auth print-access-token`" https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{REGION}/indexes/{INDEX_ID}:removeDatapoints -d '{datapoint_ids: ["'{DATAPOINT_ID_1}'", "'{DATAPOINT_ID_2}'"]}'
+</code></pre>
+<h3 id="console_4">Console</h3>
+<h3 id="console_5">Console</h3>
+<p>請使用這些操作說明，從串流索引中刪除資料點。</p>
+<p><br /></p>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>
+2. 選取您要更新的串流索引。<strong>Index info</strong> 頁面隨即開啟。
+3. 選取 <strong>Edit Index</strong>。編輯索引窗格隨即開啟。
+4. 在窗格中，選取 <strong>Remove data points</strong> 分頁標籤。
+5. 提供以逗號分隔的資料點 ID 清單，加入最多 20 個資料點
+6. 按一下 <strong>Remove</strong>。
+7. 按一下 <strong>Done</strong> 關閉窗格。</p>
+<h3 id="python_4">Python</h3>
+<h3 id="python_5">Python</h3>
+<pre><code>def vector_search_remove_datapoints(
+    project: str,
+    location: str,
+    index_name: str,
+    datapoint_ids: Sequence[str],
+) -&gt; None:
+    """Remove datapoints from a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+        datapoint_ids (Sequence[str]): Required. The datapoint IDs to remove.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    index.remove_datapoints(datapoint_ids=datapoint_ids)
+</code></pre>
+<h2 id="_7">更新索引中繼資料</h2>
+<p><code>IndexService.UpdateIndex</code> 也可以用來更新批次和串流索引的中繼資料欄位 <code>display_name</code>、<code>description</code> 和 <code>labels</code>。請注意，單次 <code>UpdateIndex</code> 呼叫可以更新索引嵌入<em>或</em>這些中繼資料欄位，但不能同時更新兩者。</p>
+<h3 id="gcloud_2">gcloud</h3>
+<ol>
+<li><a href="../../build/vector-search/create-manage-index.html#index-metadata-file">更新索引中繼資料檔案</a>。</li>
+<li>使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/indexes/update.md.txt"><code>gcloud ai indexes update</code> 指令</a>。</li>
+</ol>
+<p><br /></p>
+<p>使用下列任何指令資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCAL_PATH_TO_METADATA_FILE</var>：中繼資料檔案的本機路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>Execute the</p>
+<p>following</p>
+<p>command:</p>
+<h4 id="linuxmacos-cloud-shell_2">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID \
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell_2">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID `
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe_2">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 完成 Google Cloud CLI 的驗證與專案初始化；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes update INDEX_ID ^
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">INPUT_DIR</var>：索引內容的 Cloud Storage 目錄路徑。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+ &quot;metadata&quot;: {
+   &quot;description&quot;: &quot;Updated description&quot;,
+   &quot;display_name&quot;: &quot;Updated display name&quot;
+ }
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_2">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI；或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot;
+</code></pre>
+<h4 id="powershell-windows_2">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前有效的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+ &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID/operations/OPERATION_ID&quot;,
+ &quot;metadata&quot;: {
+   &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.UpdateIndexOperationMetadata&quot;,
+   &quot;genericMetadata&quot;: {
+     &quot;createTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;,
+     &quot;updateTime&quot;: &quot;2022-01-12T23:56:14.480948Z&quot;
+   }
+ }
+}
+</code></pre>
+<h3 id="python_6">Python</h3>
+<pre><code>def vector_search_update_index_metadata(
+    project: str,
+    location: str,
+    index_name: str,
+    display_name: Optional[str] = None,
+    description: Optional[str] = None,
+    labels: Optional[Dict[str, str]] = None,
+) -&gt; None:
+    """Update a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+        display_name (str): Optional. The display name of the Index. The name
+          can be up to 128 characters long and can be consist of any UTF-8
+          characters.
+        description (str): Optional. The description of the Index.
+        labels (Dict[str, str]): Optional. The labels with user-defined
+          metadata to organize your Indexs. Label keys and values can be no
+          longer than 64 characters (Unicode codepoints), can only contain
+          lowercase letters, numeric characters, underscores and dashes.
+          International characters are allowed. See https://goo.gl/xmQnxf for
+          more information on and examples of labels. No more than 64 user
+          labels can be associated with one Index (System labels are excluded).
+          System reserved label keys are prefixed with
+          "aiplatform.googleapis.com/" and are immutable.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    index.update_metadata(
+        display_name=display_name,
+        description=description,
+        labels=labels,
+    )
+</code></pre>
+<h3 id="console_6">Console</h3>
+<p>請使用這些操作說明更新索引中繼資料（控制台僅限更新 <code>display_name</code> 和 <code>description</code>）。</p>
+<p><br /></p>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>
+2. 選取您要更新的索引。<strong>Index info</strong> 頁面隨即開啟。
+3. 選取 <strong>Edit Index</strong>。編輯索引窗格隨即開啟。
+4. 更新所需的中繼資料欄位。
+5. 按一下 <strong>Update</strong>
+6. 按一下 <strong>Done</strong> 關閉窗格。</p>
+<h2 id="_8">壓實</h2>
+<p>您的索引會定期重建，以納入自上次重建以來的所有新更新。這種重建（即「壓實」）可以提升查詢效能和可靠性。串流更新和批次更新都會進行壓實。</p>
+<ul>
+<li>
+<p><strong>串流更新</strong>：Vector Search 使用以啟發法為基礎的指標來判斷何時觸發壓實。如果最舊的未壓實資料已有五天，系統一定會觸發壓實。除了串流更新費用外，您還需要依批次更新的相同費率，支付重建索引的費用。</p>
+</li>
+<li>
+<p><strong>批次更新</strong>：當增量資料集大小 &gt; 基礎資料集大小的 20% 時發生。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 這些壓實會自動發生，發生時您會在帳戶收件匣中收到電子郵件。如果您使用服務帳戶建立索引，將不會收到壓實通知電子郵件。</p>
+</blockquote>
+<h2 id="_9">重建並查詢索引</h2>
+<p>您可以照常使用 grpc cli、用戶端程式庫或 Agent Platform SDK for Python 傳送比對或批次比對請求。重建查詢後，您預期可以在幾秒內看到更新。如要瞭解如何查詢索引，請參閱<a href="../../build/vector-search/query-index-public-endpoint.html">查詢索引以取得最近鄰</a>。</p>
+<h2 id="_10">選用欄位</h2>
+<p>建立索引時，您可以使用一些選用欄位來微調查詢。</p>
+<h3 id="restrict-upsert">使用 restrict 進行 upsert</h3>
+<p>對索引進行 upsert 並加入 restrict，是一種為資料點加上標籤的方式，讓資料點在查詢時已預先標記好可供篩選。您可能會想加入 restrict 標籤，在查詢傳送之前就限制資料上顯示的結果。例如，客戶想對索引執行查詢，但希望確保在搜尋鞋類時，結果只顯示符合「red」的物品。在下列範例中，索引正在進行 upsert，並篩選納入所有紅色鞋子，但拒絕藍色鞋子。這可確保搜尋在執行之前，就先從龐大且多樣的索引中篩選出最佳的特定選項。</p>
+<p>除了 token restrict 之外，這個範例也使用數字 restrict。在這個例子中，資料點關聯的價格為 20、長度為 0.3、寬度為 0.5。在查詢時，您可以使用這些數字 restrict，依價格、長度和寬度的值篩選結果，限制查詢結果。例如，這個資料點會出現在篩選價格 &gt; 25、長度 \&lt; 1、寬度 \&lt; 1 的查詢中。</p>
+<p>如要進一步瞭解篩選，請參閱 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/vector_search/sdk_vector_search_for_indexing.ipynb">Vector Search for Indexing</a>。</p>
+<h3 id="python_7">Python</h3>
+<pre><code class="language-python"># Upsert datapoints
+_TEST_DATAPOINT_1 = aiplatform_v1.types.index.IndexDatapoint(
+    datapoint_id=&quot;3&quot;,
+    feature_vector=[0.00526886899, -0.0198396724],
+    restricts=[
+        aiplatform_v1.types.index.IndexDatapoint.Restriction(namespace=&quot;Color&quot;, allow_list=[&quot;red&quot;])
+    ],
+    numeric_restricts=[
+        aiplatform_v1.types.index.IndexDatapoint.NumericRestriction(
+            namespace=&quot;cost&quot;,
+            value_int=1,
+        )
+    ],
+)
+_TEST_DATAPOINT_2 =  aiplatform_v1.types.index.IndexDatapoint(
+    datapoint_id=&quot;4&quot;,
+    feature_vector=[0.00526886899, -0.0198396724],
+    numeric_restricts=[
+        aiplatform_v1.types.index.IndexDatapoint.NumericRestriction(
+            namespace=&quot;cost&quot;,
+            value_double=0.1,
+        )
+    ],
+    crowding_tag=aiplatform_v1.types.index.IndexDatapoint.CrowdingTag(crowding_attribute=&quot;crowding&quot;),
+)
+_TEST_DATAPOINT_3 = aiplatform_v1.types.index.IndexDatapoint(
+    datapoint_id=&quot;5&quot;,
+    feature_vector=[0.00526886899, -0.0198396724],
+    numeric_restricts=[
+        aiplatform_v1.types.index.IndexDatapoint.NumericRestriction(
+            namespace=&quot;cost&quot;,
+            value_float=1.1,
+        )
+    ],
+)
+
+_TEST_DATAPOINTS = [_TEST_DATAPOINT_1, _TEST_DATAPOINT_2, _TEST_DATAPOINT_3]
+
+my_streaming_index = my_streaming_index.upsert_datapoints(datapoints=_TEST_DATAPOINTS)
+
+# Dynamic metadata update
+_TEST_DATAPOINT_4 = aiplatform_v1.types.index.IndexDatapoint(
+    datapoint_id=&quot;-2&quot;,
+    numeric_restricts=[
+        aiplatform_v1.types.index.IndexDatapoint.NumericRestriction(
+            namespace=&quot;cost&quot;,
+            value_float=1.1,
+        )
+    ],
+)
+my_streaming_index = my_streaming_index.upsert_datapoints(datapoints=[_TEST_DATAPOINT4], update_mask=[&quot;all_restricts&quot;])
+</code></pre>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-json">curl -H &quot;Content-Type: application/json&quot; -H &quot;Authorization: Bearer `gcloud auth print-access-token`&quot; https://${ENDPOINT}/v1/projects/${PROJECT_ID}/locations/us-central1/indexes/${INDEX_ID}:upsertDatapoints \
+-d '{
+datapoints: [
+  {
+    datapoint_id: &quot;'${DATAPOINT_ID_1}'&quot;,
+    feature_vector: [...],
+    restricts: { namespace: &quot;color&quot;, allow_list: [&quot;red&quot;], deny_list: [&quot;blue&quot;]},
+    numeric_restricts: [{namespace: &quot;price&quot;, value_int: 20}, {namespace: &quot;length&quot;, value_float: 0.3}, {namespace: &quot;width&quot;, value_double: 0.5}]
+  }
+]}'
+</code></pre>
+<h3 id="crowding-upsert">使用 crowding 進行 upsert</h3>
+<p>crowding 標籤透過提升結果多樣性來限制相似結果。Crowding 是對最近鄰搜尋產生的鄰近項清單所施加的限制，要求一組結果中傳回相同 <code>crowding_attribute</code> 值的數量不得超過某個值。舉例來說，假設您又在線上買鞋。您想在結果中看到各種顏色，但可能希望它們都是同一種款式，例如足球鞋釘鞋。您可以要求傳回相同顏色的鞋子不超過 3 雙，方法是在查詢中設定 <code>per_crowding_attribute_num_neighbors</code> = 3，前提是您在插入資料點時已將 crowding_attribute 設為鞋子的顏色。</p>
+<p>這個欄位代表具有相同 crowding 標籤的比對結果允許數量上限。</p>
+<pre><code class="language-json">curl -H &quot;Content-Type: application/json&quot; -H &quot;Authorization: Bearer `gcloud auth print-access-token`&quot; https://${ENDPOINT}/v1/projects/${PROJECT_ID}/locations/us-central1/indexes/${INDEX_ID}:upsertDatapoints \
+-d '{
+datapoints: [
+  {
+    datapoint_id: &quot;'${DATAPOINT_ID_1}'&quot;,
+    feature_vector: [...],
+    restricts: { namespace: &quot;type&quot;, allow_list: [&quot;cleats&quot;]}
+    crowding_tag: { crowding_attribute: &quot;red-shoe&quot;},
+  }
+]}'
+</code></pre>
+<h2 id="_11">後續步驟</h2>
+<ul>
+<li>瞭解<a href="../../build/vector-search/configuring-indexes.html">索引設定參數</a>。</li>
+<li>瞭解如何<a href="../../build/vector-search/monitor.html">監控索引</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/update-rebuild-index" target="_blank" rel="noopener">Update and Rebuild Index</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">取代整個索引</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#console">Console</a></li><li class="l2"><a href="#_2">部分更新批次索引</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l2"><a href="#_3">部分更新串流索引</a></li><li class="l3"><a href="#_4">更新插入資料點</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#curl">Curl</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#_5">更新嵌入中繼資料</a></li><li class="l3"><a href="#_6">移除資料點</a></li><li class="l3"><a href="#curl_1">Curl</a></li><li class="l3"><a href="#console_4">Console</a></li><li class="l3"><a href="#console_5">Console</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l2"><a href="#_7">更新索引中繼資料</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l3"><a href="#console_6">Console</a></li><li class="l2"><a href="#_8">壓實</a></li><li class="l2"><a href="#_9">重建並查詢索引</a></li><li class="l2"><a href="#_10">選用欄位</a></li><li class="l3"><a href="#restrict-upsert">使用 restrict 進行 upsert</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#crowding-upsert">使用 crowding 進行 upsert</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

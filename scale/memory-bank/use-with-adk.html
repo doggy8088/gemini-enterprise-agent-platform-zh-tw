@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>搭配 ADK 使用 Memory Bank | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/memory-bank/use-with-adk">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Memory Bank</a><span class="sep">›</span>搭配 ADK 使用 Memory Bank</div>
+<article><h1>搭配 ADK 使用 Memory Bank</h1>
+<p>Agent Development Kit (ADK) 透過 <a href="https://github.com/google/adk-python/blob/main/src/google/adk/memory/vertex_ai_memory_bank_service.py"><code>VertexAiMemoryBankService</code></a> 將代理程式連接至 Agent Platform Memory Bank，它是 ADK <a href="https://github.com/google/adk-python/blob/main/src/google/adk/memory/base_memory_service.py"><code>BaseMemoryService</code></a> 介面的一種實作。本文件說明如何選擇記憶回呼與擷取工具，以及如何在每個 ADK 執行階段中連接記憶服務。</p>
+<p>若要先執行一個完整範例，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart">使用 ADK 的 Memory Bank 快速入門</a>。</p>
+<h2 id="_1">事前準備</h2>
+<p>1.</p>
+<p>如果您使用本機殼層，請為您的使用者帳戶建立本機驗證憑證：</p>
+<p><code>bash
+   gcloud auth application-default login</code></p>
+<p>如果您使用 Cloud Shell，就不需要執行此步驟。</p>
+<blockquote>
+<p>[!NOTE]</p>
+<p><strong>注意：</strong> 如果 gcloud CLI 印出警告，表示您的帳戶沒有 <code>serviceusage.services.use</code> 權限，那麼某些 gcloud CLI 指令與用戶端程式庫可能無法運作。請管理員授予您 Service Usage Consumer IAM 角色（<code>roles/serviceusage.serviceUsageConsumer</code>），然後執行下列指令：</p>
+<p><code>bash
+gcloud auth application-default set-quota-project PROJECT_ID</code></p>
+</blockquote>
+<p>如果傳回驗證錯誤，且您使用外部身分提供者 (IdP)，請確認您已<a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用聯合身分登入 gcloud CLI</a>。
+2. 安裝 ADK 與 Agent Platform SDK：</p>
+<p><code>pip install --upgrade "google-adk[gcp]" "google-cloud-agentplatform&gt;=2.0.1"</code>
+3. 在 Google Cloud 主控台或使用 Agent Platform SDK <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#create-update">建立 Memory Bank 執行個體</a>。在 <strong>Memory Bank</strong> 頁面上，點按 <strong>Link to an agent</strong> &gt; <strong>Use with ADK</strong>，取得預先填入的設定程式碼。如果 Agent Runtime 會為您建立執行個體，請略過此步驟。</p>
+<h3 id="_2">必要角色</h3>
+<p>若要取得建立 Memory Bank 執行個體，以及產生與擷取記憶所需的權限，</p>
+<p>請管理員在您的專案上授予您下列 IAM 角色：</p>
+<ul>
+<li>建立或更新 Memory Bank 執行個體：Agent Platform User (`roles/aiplatform.user`)</li>
+<li>讀取、寫入或產生記憶：Memory Bank User (`roles/aiplatform.memoryUser`)</li>
+</ul>
+<p>如需授予角色的更多資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與組織的存取權</a>。</p>
+<p>您或許也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得必要權限。</p>
+<h2 id="adk-memory-bank">ADK 元件如何與 Memory Bank 協作</h2>
+<p>ADK 代理程式使用下列元件讀取與寫入記憶：</p>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>角色</th>
+<th>必要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory Bank 執行個體</td>
+<td>儲存並整合記憶。</td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>VertexAiMemoryBankService</code></td>
+<td>將您的代理程式連接至 Memory Bank，作為 ADK 記憶服務。</td>
+<td>是</td>
+</tr>
+<tr>
+<td>工作階段服務</td>
+<td>儲存對話歷史記錄。您可以使用任何 ADK 工作階段服務。</td>
+<td>是</td>
+</tr>
+<tr>
+<td>記憶擷取工具</td>
+<td>為代理程式擷取記憶。請參閱<a href="../../scale/memory-bank/use-with-adk.html#memory-retrieval-tool">使用工具擷取記憶</a>。</td>
+<td>讀取記憶時</td>
+</tr>
+<tr>
+<td>記憶產生回呼</td>
+<td>在代理程式回應後，將對話事件傳送至 Memory Bank。請參閱<a href="../../scale/memory-bank/use-with-adk.html#memory-generation-callback">使用回呼產生記憶</a>。</td>
+<td>寫入記憶時</td>
+</tr>
+<tr>
+<td>ADK Runner 或 <code>AdkApp</code></td>
+<td>協調編排代理程式、服務、工具與回呼。</td>
+<td>是</td>
+</tr>
+</tbody>
+</table>
+<p>下圖顯示當代理程式使用 <code>PreloadMemoryTool</code> 與記憶回呼時，這些元件在每個回合如何互動：</p>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk_ba3a41dc910ba852379915df68045d9ba8cdb2d506c6a7be7c55b60b12d0e602.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<p>Memory Bank 會將每則記憶限定於執行您代理程式的使用者 ID 與應用程式名稱，形式為 <code>{"user_id": USER_ID, "app_name": APP_NAME}</code>。只有使用者 ID 與應用程式名稱相同的請求，才能擷取這些記憶。</p>
+<h2 id="_3">使用回呼產生記憶</h2>
+<p>記憶產生回呼會將對話事件傳送至 Memory Bank。Memory Bank 會從這些事件中擷取記憶，並將其與既有記憶整合。請根據您處理事件的頻率選擇方法：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>傳送的事件</th>
+<th>使用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>callback_context.add_events_to_memory</code></td>
+<td>您選取的事件子集</td>
+<td>建議使用。增量處理事件，例如在每個回合後處理。</td>
+</tr>
+<tr>
+<td><code>callback_context.add_session_to_memory</code></td>
+<td>工作階段中的所有事件</td>
+<td>在工作階段結束時呼叫一次，讓相同事件不會被處理超過一次。</td>
+</tr>
+</tbody>
+</table>
+<p>下列範例在每次代理程式回應後傳送最近的事件：</p>
+<pre><code class="language-python">from google.adk.agents.callback_context import CallbackContext
+
+
+async def generate_memories_callback(
+    callback_context: CallbackContext,
+) -&gt; None:
+    await callback_context.add_events_to_memory(
+        events=callback_context.session.events[-5:]
+    )
+    return None
+</code></pre>
+<p>若要改為傳送完整的工作階段，請在工作階段結束時的回呼中呼叫 <code>await callback_context.add_session_to_memory()</code>。</p>
+<p>根據預設，<code>VertexAiMemoryBankService</code> 使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/ingest-events">事件匯入</a>傳送事件。若要在測試或示範中等待記憶產生完成，請將 <code>custom_metadata={"wait_for_completion": True}</code> 傳入 <code>add_events_to_memory</code>。</p>
+<h2 id="_4">使用工具擷取記憶</h2>
+<p>記憶擷取工具控制代理程式何時擷取記憶，以及記憶如何進入提示詞。請選擇下列其中一種工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>擷取記憶的時機</th>
+<th>使用時機</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreloadMemoryTool</code></td>
+<td>在每個回合開始時。記憶會在目前使用者回合之前，注入模型請求的脈絡中。</td>
+<td>在每個回合建立關於使用者的基準脈絡。</td>
+</tr>
+<tr>
+<td><code>LoadMemoryTool</code></td>
+<td>當模型判斷需要記憶才能回答查詢時。</td>
+<td>讓模型決定記憶何時相關。</td>
+</tr>
+<tr>
+<td>自訂 <code>FunctionTool</code></td>
+<td>當模型依工具說明呼叫您的工具時。</td>
+<td>向代理程式指示何時擷取記憶。</td>
+</tr>
+</tbody>
+</table>
+<p>下列範例建立一個使用 <code>PreloadMemoryTool</code> 與前一節回呼的代理程式：</p>
+<pre><code class="language-python">from google import adk
+from google.adk.tools.preload_memory_tool import PreloadMemoryTool
+
+agent = adk.Agent(
+    model=&quot;gemini-3.5-flash&quot;,
+    name=&quot;stateful_agent&quot;,
+    instruction=&quot;You are a vehicle voice agent. Limit responses to 30 words.&quot;,
+    tools=[PreloadMemoryTool()],
+    after_agent_callback=generate_memories_callback,
+)
+</code></pre>
+<p>若要讓模型決定何時擷取記憶，請從 <code>google.adk.tools.load_memory_tool</code> 匯入 <code>LoadMemoryTool</code>，並在 <code>tools</code> 中傳入 <code>LoadMemoryTool()</code>。</p>
+<p>若要撰寫自訂擷取工具，請從函式工具中呼叫 <code>tool_context.search_memory</code>：</p>
+<pre><code class="language-python">from typing import Any
+
+from google import adk
+from google.adk.tools import FunctionTool, ToolContext
+
+
+async def search_memories(query: str, tool_context: ToolContext) -&gt; Any:
+    &quot;&quot;&quot;Query this tool when you need information about user preferences.&quot;&quot;&quot;
+    return await tool_context.search_memory(query)
+
+
+agent = adk.Agent(
+    model=&quot;gemini-3.5-flash&quot;,
+    name=&quot;stateful_agent&quot;,
+    instruction=(
+        &quot;You are a vehicle voice agent. Before you change a setting, call &quot;
+        &quot;search_memories to look up the user's preferences. Limit responses &quot;
+        &quot;to 30 words.&quot;
+    ),
+    tools=[FunctionTool(func=search_memories)],
+    after_agent_callback=generate_memories_callback,
+)
+</code></pre>
+<h2 id="_5">將記憶服務連接至您的執行階段</h2>
+<p>您如何連接 <code>VertexAiMemoryBankService</code>，取決於您的代理程式<a href="https://google.github.io/adk-docs/runtime/">執行</a>的位置。請選取您的執行階段：</p>
+<h3 id="runner">本機 runner</h3>
+<p>當您使用 <code>adk.Runner</code> 執行代理程式時，請建立記憶服務並將其傳入 runner：</p>
+<pre><code class="language-python">import asyncio
+import os
+
+from google import adk
+from google.adk.memory import VertexAiMemoryBankService
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+os.environ[&quot;GOOGLE_CLOUD_PROJECT&quot;] = &quot;PROJECT_ID&quot;
+os.environ[&quot;GOOGLE_CLOUD_LOCATION&quot;] = &quot;LOCATION&quot;
+
+memory_service = VertexAiMemoryBankService(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    agent_engine_id=&quot;MEMORY_BANK_ID&quot;,
+)
+
+# You can use any ADK session service. This example keeps sessions in memory.
+# To persist conversation history, use VertexAiSessionService with a
+# Sessions instance instead.
+session_service = InMemorySessionService()
+
+runner = adk.Runner(
+    agent=agent,
+    app_name=&quot;APP_NAME&quot;,
+    session_service=session_service,
+    memory_service=memory_service,
+)
+
+async def main() -&gt; None:
+    session = await session_service.create_session(
+        app_name=&quot;APP_NAME&quot;,
+        user_id=&quot;USER_ID&quot;,
+    )
+    message = types.Content(
+        role=&quot;user&quot;, parts=[types.Part(text=&quot;Can you fix the temperature?&quot;)]
+    )
+    async for event in runner.run_async(
+        user_id=&quot;USER_ID&quot;,
+        session_id=session.id,
+        new_message=message,
+    ):
+        if event.is_final_response() and event.content:
+            print(event.content.parts[0].text)
+
+asyncio.run(main())
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID，例如 <code>my-project</code>。</li>
+<li><var translate="no">LOCATION</var>：您的位置，例如 <code>global</code>。請參閱 Memory Bank 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援位置</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#multi-regional-global-endpoints">全球及多區域端點</a>。</li>
+<li><var translate="no">MEMORY_BANK_ID</var>：Memory Bank 執行個體 ID，例如 <code>projects/my-project/locations/us-central1/reasoningEngines/456</code> 中的 <code>456</code>。</li>
+<li><var translate="no">APP_NAME</var>：ADK 應用程式名稱，例如 <code>my_agent</code>。Memory Bank 會將應用程式名稱納入記憶範圍，因此記憶會跨應用程式隔離。</li>
+<li><var translate="no">USER_ID</var>：您的使用者的識別碼，例如 <code>user-123</code>。從此工作階段產生的記憶會限定於此識別碼。</li>
+</ul>
+<h3 id="gemini-enterprise-agent-platform-agent-runtime">Gemini Enterprise Agent Platform 上的 Agent Runtime</h3>
+<p>當您使用 <a href="../../build/runtime/create-an-adk-agent.html">ADK 範本</a>（<code>AdkApp</code>）將 ADK 代理程式部署至 Agent Runtime 時，該範本根據預設會使用 <code>VertexAiMemoryBankService</code>。您可以一步建立 Memory Bank 執行個體並部署代理程式：</p>
+<pre><code class="language-python">import asyncio
+
+import agentplatform
+from agentplatform.frameworks import AdkApp
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+)
+
+adk_app = AdkApp(agent=agent)
+
+# Create a resource with your agent deployed to Agent Runtime. The
+# resource also includes an empty Memory Bank instance.
+runtime_instance = client.runtimes.create(
+    agent=adk_app,
+    config={
+        &quot;staging_bucket&quot;: &quot;STAGING_BUCKET&quot;,
+        &quot;requirements&quot;: [&quot;google-cloud-agentplatform[runtimes,adk]&quot;],
+    },
+)
+
+async def main() -&gt; None:
+    session = await runtime_instance.async_create_session(
+        user_id=&quot;USER_ID&quot;
+    )
+    async for event in runtime_instance.async_stream_query(
+        user_id=&quot;USER_ID&quot;,
+        session_id=session.get(&quot;id&quot;),
+        message=&quot;Can you fix the temperature?&quot;,
+    ):
+        print(event)
+
+asyncio.run(main())
+</code></pre>
+<p>若要將代理程式部署至既有資源並保留該資源的既有記憶，請改為呼叫 <code>client.runtimes.update</code>：</p>
+<pre><code class="language-python">runtime_instance = client.runtimes.update(
+    name=&quot;RUNTIME_NAME&quot;,
+    agent=adk_app,
+    config={
+        &quot;staging_bucket&quot;: &quot;STAGING_BUCKET&quot;,
+        &quot;requirements&quot;: [&quot;google-cloud-agentplatform[runtimes,adk]&quot;],
+    },
+)
+</code></pre>
+<p>當您在本機執行 <code>AdkApp</code> 時，它根據預設會使用 <code>InMemoryMemoryService</code>。若要在本機使用 Memory Bank，請覆寫記憶服務：</p>
+<pre><code class="language-python">from google.adk.memory import VertexAiMemoryBankService
+
+def memory_bank_service_builder() -&gt; VertexAiMemoryBankService:
+    return VertexAiMemoryBankService(
+        project=&quot;PROJECT_ID&quot;,
+        location=&quot;LOCATION&quot;,
+        agent_engine_id=&quot;MEMORY_BANK_ID&quot;,
+    )
+
+adk_app = AdkApp(
+    agent=agent,
+    memory_service_builder=memory_bank_service_builder,
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID，例如 <code>my-project</code>。</li>
+<li><var translate="no">LOCATION</var>：您的 Agent Runtime 區域或多區域，例如 <code>us-central1</code>。只有獨立的 <code>VertexAiMemoryBankService</code> 執行個體支援 <code>global</code>，<code>client.runtimes.create</code> 不支援。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">支援位置</a>。</li>
+<li><var translate="no">STAGING_BUCKET</var>：用於暫存 Agent Runtime 的 Cloud Storage 值區 URI，例如 <code>gs://my-staging-bucket</code>。</li>
+<li><var translate="no">USER_ID</var>：您的使用者的識別碼，例如 <code>user-123</code>。</li>
+<li><var translate="no">RUNTIME_NAME</var>：既有 Agent Runtime 的資源名稱，格式為 <code>projects/.../locations/.../reasoningEngines/...</code>。</li>
+<li><var translate="no">MEMORY_BANK_ID</var>：Memory Bank 執行個體 ID，例如 <code>projects/my-project/locations/us-central1/reasoningEngines/456</code> 中的 <code>456</code>。</li>
+</ul>
+<h3 id="cloud-run">Cloud Run</h3>
+<blockquote>
+<p>[!NOTE]
+若要查看搭配 Cloud Run 使用 Memory Bank 的範例，請在下列其中一個環境中執行「Get started with Sessions and Memory Bank for ADK agents in Cloud Run」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fcloud_run%2Fagents_with_memory%2Fget_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>若要將代理程式部署至 Cloud Run，請依照 <a href="https://google.github.io/adk-docs/deploy/cloud-run/">ADK 文件</a>操作，並將您的 Memory Bank 執行個體作為記憶服務傳入：</p>
+<pre><code class="language-bash">adk deploy cloud_run \
+    ...
+    --memory_service_uri=agentengine://MEMORY_BANK_ID
+</code></pre>
+<p>將 <var translate="no">MEMORY_BANK_ID</var> 替換為您的 Memory Bank 執行個體 ID，例如 <code>456</code>。若要測試已部署的代理程式，請參閱 <a href="https://google.github.io/adk-docs/deploy/cloud-run/">ADK Cloud Run 部署文件</a>。</p>
+<h3 id="google-kubernetes-engine-gke">Google Kubernetes Engine (GKE)</h3>
+<blockquote>
+<p>[!NOTE]
+若要查看搭配 Google Kubernetes Engine 使用 Memory Bank 的範例，請在下列其中一個環境中執行「Get started with Sessions and Memory Bank for ADK agents in GKE」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fgke%2Fagents_with_memory%2Fget_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>若要將代理程式部署至 GKE，請依照 <a href="https://google.github.io/adk-docs/deploy/gke/">ADK 文件</a>操作，並將您的 Memory Bank 執行個體作為記憶服務傳入：</p>
+<pre><code class="language-bash">adk deploy gke \
+    ...
+    --memory_service_uri=agentengine://MEMORY_BANK_ID
+</code></pre>
+<p>將 <var translate="no">MEMORY_BANK_ID</var> 替換為您的 Memory Bank 執行個體 ID，例如 <code>456</code>。若要測試已部署的代理程式，請參閱 ADK GKE 部署文件的<a href="https://google.github.io/adk-docs/deploy/gke/#testing-your-agent">測試您的代理程式</a>一節。</p>
+<h3 id="adk-web">ADK Web</h3>
+<p>ADK Web 是一個本機瀏覽器介面，供您在開發期間測試與檢查代理程式。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> ADK Web 並非為生產部署而設計。請僅將 ADK Web 用於開發與偵錯。</p>
+</blockquote>
+<p>ADK Web 會從環境變數讀取您的專案與位置。請在包含您代理程式資料夾的目錄中，於終端機執行下列指令：</p>
+<pre><code class="language-bash">export GOOGLE_GENAI_USE_ENTERPRISE=TRUE
+export GOOGLE_CLOUD_PROJECT=PROJECT_ID
+export GOOGLE_CLOUD_LOCATION=LOCATION
+adk web --memory_service_uri=agentengine://MEMORY_BANK_ID
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID，例如 <code>my-project</code>。</li>
+<li><var translate="no">LOCATION</var>：您的位置，例如 <code>global</code>。請參閱 Memory Bank 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援位置</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#multi-regional-global-endpoints">全球及多區域端點</a>。</li>
+<li><var translate="no">MEMORY_BANK_ID</var>：Memory Bank 執行個體 ID，例如 <code>456</code>。</li>
+</ul>
+<p>接著在瀏覽器中開啟 <code>http://localhost:8000</code>。根據預設，ADK Web 會將使用者 ID 設為 <code>user</code>。若要使用不同的使用者 ID，請加入 <code>userId</code> 查詢參數，例如 <code>http://localhost:8000?userId=USER_ID</code>。</p>
+<h2 id="memory-bank">搭配區域執行階段使用多區域 Memory Bank</h2>
+<p>根據預設，當您使用內建 Memory Bank 的 Runtime 時，您的代理程式與 Memory Bank 會部署在同一個區域。若要在區域部署之間維護一個中央 Memory Bank，您可以將多區域 Memory Bank（例如 <code>us</code>）與區域執行階段（例如 <code>us-central1</code>）配對。</p>
+<p>若要使用多區域 Memory Bank，請覆寫預設的 ADK 記憶服務建構器，使其指向多區域位置與執行個體 ID：</p>
+<pre><code class="language-python">import agentplatform
+from agentplatform.frameworks import AdkApp
+from google.adk.memory import VertexAiMemoryBankService
+
+# Create the Memory Bank instance in a multi-region location.
+client_mb = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;us&quot;,
+)
+memory_bank = client_mb.memory_banks.create()
+memory_bank_id = memory_bank.name.split(&quot;/&quot;)[-1]
+
+
+# Point the memory service to the multi-regional instance.
+def memory_bank_service_builder() -&gt; VertexAiMemoryBankService:
+    return VertexAiMemoryBankService(
+        project=&quot;PROJECT_ID&quot;,
+        location=&quot;us&quot;,
+        agent_engine_id=memory_bank_id,
+    )
+
+
+adk_app = AdkApp(
+    agent=agent,
+    memory_service_builder=memory_bank_service_builder,
+)
+
+# Deploy the runtime to a specific region.
+client_runtime = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;us-central1&quot;,
+)
+runtime_instance = client_runtime.runtimes.create(
+    agent=adk_app,
+    config={
+        &quot;staging_bucket&quot;: &quot;STAGING_BUCKET&quot;,
+        &quot;requirements&quot;: [&quot;google-cloud-agentplatform[runtimes,adk]&quot;],
+    },
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID，例如 <code>my-project</code>。</li>
+<li><var translate="no">STAGING_BUCKET</var>：用於暫存 Agent Runtime 的 Cloud Storage 值區 URI，例如 <code>gs://my-staging-bucket</code>。</li>
+</ul>
+<p>若要刪除這些資源，請刪除執行階段與多區域執行個體。如果您在對話剛結束後就刪除執行個體，當記憶產生尚未完成時，請求可能會以 <code>FAILED_PRECONDITION</code> 錯誤失敗。如果發生這種情況，請等待一分鐘後再次執行刪除。</p>
+<pre><code class="language-python">client_runtime.runtimes.delete(
+    name=runtime_instance.api_resource.name,
+    force=True,
+)
+client_mb.memory_banks.delete(name=memory_bank.name, force=True)
+</code></pre>
+<h2 id="_6">後續步驟</h2>
+<p>快速入門</p>
+<h3 id="agent-development-kit"><a href="../../scale/memory-bank/adk-quickstart.html">使用 Agent Development Kit 的快速入門</a></h3>
+<p>建構一個能回想使用者偏好的 ADK 代理程式。</p>
+<p>指南</p>
+<h3 id="_7"><a href="../../scale/memory-bank/generate-memories.html">產生記憶</a></h3>
+<p>瞭解如何在 Memory Bank 中產生記憶。</p>
+<p>指南</p>
+<h3 id="memory-bank_1"><a href="../../scale/memory-bank/setup.html">設定 Memory Bank</a></h3>
+<p>瞭解如何設定 Memory Bank。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk" target="_blank" rel="noopener">Use With ADK</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#adk-memory-bank">ADK 元件如何與 Memory Bank 協作</a></li><li class="l2"><a href="#_3">使用回呼產生記憶</a></li><li class="l2"><a href="#_4">使用工具擷取記憶</a></li><li class="l2"><a href="#_5">將記憶服務連接至您的執行階段</a></li><li class="l3"><a href="#runner">本機 runner</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-agent-runtime">Gemini Enterprise Agent Platform 上的 Agent Runtime</a></li><li class="l3"><a href="#cloud-run">Cloud Run</a></li><li class="l3"><a href="#google-kubernetes-engine-gke">Google Kubernetes Engine (GKE)</a></li><li class="l3"><a href="#adk-web">ADK Web</a></li><li class="l2"><a href="#memory-bank">搭配區域執行階段使用多區域 Memory Bank</a></li><li class="l2"><a href="#_6">後續步驟</a></li><li class="l3"><a href="#agent-development-kit">使用 Agent Development Kit 的快速入門</a></li><li class="l3"><a href="#_7">產生記憶</a></li><li class="l3"><a href="#memory-bank_1">設定 Memory Bank</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

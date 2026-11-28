@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Python SDK 或 REST API 管理意見回饋 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/feedback-service/manage-with-sdk-or-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Feedback Service</a><span class="sep">›</span>使用 Python SDK 或 REST API 管理意見回饋</div>
+<article><h1>使用 Python SDK 或 REST API 管理意見回饋</h1>
+<p>本頁說明如何使用意見回饋服務 API 與 SDK 管理
+意見回饋項目與脈絡。您可以在聊天
+小工具或行動應用程式等使用者介面中實作自訂意見回饋控制項（例如
+讚或倒讚按鈕），並使用意見回饋服務追蹤意見回饋。</p>
+<h2 id="_1">開始之前</h2>
+<p>請確認您具備下列條件：</p>
+<ul>
+<li>Agent Platform User (<code>roles/aiplatform.user</code>) 角色。</li>
+<li>依照<a href="https://docs.cloud.google.com/docs/authentication/client-libraries.md.txt">驗證</a>步驟設定驗證。</li>
+<li>已部署的 Agent Runtime 執行個體。如果您沒有已部署的執行個體，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent">部署
+  代理程式</a>，或依照下一節的步驟初始化並建立一個。</li>
+<li>選填：如要在主控台中於追蹤事件旁查看意見回饋項目，請確認您的 Agent Runtime 執行個體已啟用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/tracing.md.txt">追蹤</a>功能。</li>
+</ul>
+<h2 id="agent-runtime">建立 Agent Runtime 執行個體</h2>
+<p>如果您沒有現有的 Agent Runtime 執行個體，可以初始化
+用戶端並建立一個：</p>
+<h3 id="python-sdk">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+# If you don't have an Agent Runtime instance already, create an instance.
+agent_engine = client.runtimes.create()
+
+# Optionally, print out the Agent Runtime resource name. You will need the
+# resource name to interact with the Feedback service later on.
+print(agent_engine.api_resource.name)
+</code></pre>
+<h3 id="rest-api">REST API</h3>
+<p>Agent Runtime 資源名稱使用下列格式：
+<code>projects/</code><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var><code>/locations/</code><var class="edit" scope="LOCATION" translate="no">LOCATION</var><code>/reasoningEngines/</code><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var></p>
+<p>請替換下列項目：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: Your region. See the <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">supported regions</a> for Runtime.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no"> AGENT_ENGINE_ID</var>: The resource ID of your Agent Runtime instance.</li>
+</ul>
+<h2 id="_2">建立意見回饋項目</h2>
+<p>提交意見回饋之前，您必須先有一個現有工作階段，其中使用者與代理程式之間已交換了幾則訊息。找出您要送出
+意見回饋的回應，並取得其事件 ID 與工作階段 ID。</p>
+<p>做法如下：</p>
+<ol>
+<li>
+<p>透過代理程式<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions/manage-with-api.md.txt">建立互動工作階段</a>。</p>
+</li>
+<li>
+<p>向代理程式送出查詢，並找出您要送出
+   意見回饋的回應。</p>
+</li>
+<li>
+<p>取得工作階段 ID 與回應事件的 ID（即意見回饋項目的事件 ID）。如果您搭配 ADK 使用代管 Session Service，
+   可以從列出事件回應的 <code>raw_event.id</code> 欄位取得事件 ID（請參閱
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions/manage-with-api.md.txt#list-events">列出工作階段中的事件</a>）。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 雖然 API 與 SDK 接受任何任意的
+工作階段 ID 與事件 ID，但除非這些 ID 與現有互動工作階段相關聯的工作階段與回應事件相符，否則意見回饋不會正確建立關聯，也不會出現在
+主控台 UI 中。</p>
+<p>如果您搭配 ADK 代理程式使用意見回饋服務，<code>event_id</code> 必須
+與 ADK 發出的 span（例如 <code>generate_content</code> 或 <code>execute_tool</code>
+span）上的 <strong><code>gcp.vertex.agent.event_id</code></strong> 相同，
+例如 <code>c9ba0d5e-9ba2-41cb-abf4-49680e9d8ce4</code>。
+否則，您將無法在主控台中看到追蹤記錄，但
+意見回饋服務 API 仍可正常運作。</p>
+</blockquote>
+<p>透過程式記錄一筆直接綁定至目標 <code>session_id</code>
+與 <code>event_id</code> 的意見回饋項目，藉此定義使用者與代理程式的對話事件。</p>
+<h3 id="python-sdk_1">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+operation = client.feedback_entries.create(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID&quot;,
+    session_id=&quot;SESSION_ID&quot;,
+    event_id=&quot;EVENT_ID&quot;,
+    feedback_type=&quot;THUMBS_UP&quot;,
+    config={
+        &quot;feedback_text&quot;: &quot;The response was helpful and accurate.&quot;,
+        &quot;feedback_labels&quot;: [&quot;accurate&quot;],
+        &quot;user_id&quot;: &quot;user-123&quot;,
+        &quot;source&quot;: &quot;Chat UI&quot;,
+        &quot;custom_metadata&quot;: {&quot;model_temperature&quot;: &quot;0.7&quot;},
+    }
+)
+
+# Retrieve the created feedback entry details
+feedback_entry = operation.response
+print(f&quot;Created feedback entry: {feedback_entry.name}&quot;)
+</code></pre>
+<p><code>feedback_type</code> 支援的值如下：</p>
+<ul>
+<li><code>"THUMBS_UP"</code></li>
+<li><code>"THUMBS_DOWN"</code></li>
+<li><code>"FEEDBACK_TYPE_UNSPECIFIED"</code></li>
+</ul>
+<h3 id="rest-api_1">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="SESSION_ID" translate="no">SESSION_ID</var>: The session ID defining the conversation associated with the feedback.</li>
+<li><var class="edit" scope="EVENT_ID" translate="no">EVENT_ID</var>: The event ID identifying the specific message or node targeted by the feedback.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;sessionId&quot;: &quot;SESSION_ID&quot;,
+  &quot;eventId&quot;: &quot;EVENT_ID&quot;,
+  &quot;feedbackType&quot;: &quot;THUMBS_DOWN&quot;,
+  &quot;feedbackLabels&quot;: [&quot;inaccurate&quot;],
+  &quot;feedbackText&quot;: &quot;The answer was incorrect.&quot;,
+  &quot;userId&quot;: &quot;user-123&quot;,
+  &quot;source&quot;: &quot;Chat UI&quot;,
+  &quot;customMetadata&quot;: {
+    &quot;temperature&quot;: &quot;0.7&quot;
+  }
+}
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到一個長時間執行的作業，指出意見回饋項目建立的狀態。</p>
+<p><br /></p>
+<h2 id="_3">擷取意見回饋項目</h2>
+<p>使用其專屬資源位址，擷取單筆意見回饋記錄的完整結構化酬載。</p>
+<h3 id="python-sdk_2">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+feedback_entry = client.feedback_entries.get(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;
+)
+
+print(f&quot;Feedback Type: {feedback_entry.feedback_type}&quot;)
+print(f&quot;Feedback Text: {feedback_entry.feedback_text}&quot;)
+</code></pre>
+<h3 id="rest-api_2">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="FEEDBACK_ENTRY_ID" translate="no">FEEDBACK_ENTRY_ID</var>: The resource ID of the feedback entry.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應包含意見回饋項目的詳情，例如工作階段 ID、類型、標籤與文字。</p>
+<p><br /></p>
+<h2 id="_4">列出意見回饋項目</h2>
+<p>列出 Agent Runtime 執行個體中的意見回饋項目。您可以套用篩選條件
+與排序屬性。</p>
+<h3 id="python-sdk_3">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+response = client.feedback_entries.list(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID&quot;,
+    config={
+        &quot;filter&quot;: 'session_id=&quot;SESSION_ID&quot;',
+        &quot;order_by&quot;: &quot;create_time desc&quot;
+    }
+)
+
+for entry in response:
+    print(f&quot;Entry name: {entry.name}, Type: {entry.feedback_type}&quot;)
+</code></pre>
+<h3 id="rest-api_3">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應包含符合所套用篩選條件的意見回饋項目清單；如果還有其他項目，也會包含分頁 token。</p>
+<p><br /></p>
+<p>您可以使用 <code>filter</code> 查詢參數依特定屬性查詢。如要
+排序，請使用 <code>order_by</code> 查詢參數。</p>
+<p>支援篩選的欄位：</p>
+<ul>
+<li><code>session_id</code>，例如 <code>session_id="SESSION_ID"</code></li>
+<li><code>user_id</code>，例如 <code>user_id="YOUR_USER_ID"</code></li>
+<li><code>feedback_type</code>，例如 <code>feedback_type="THUMBS_DOWN"</code></li>
+<li><code>feedback_labels</code>，例如 <code>feedback_labels: "inaccurate"</code></li>
+<li><code>create_time</code></li>
+<li><code>update_time</code></li>
+</ul>
+<p>支援排序的欄位：</p>
+<ul>
+<li><code>create_time</code></li>
+<li><code>update_time</code></li>
+</ul>
+<h2 id="_5">更新意見回饋項目</h2>
+<p>更新現有意見回饋項目的詳情，例如修改標籤、留言
+或自訂中繼資料。</p>
+<h3 id="python-sdk_4">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+operation = client.feedback_entries.update(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;,
+    feedback_type=&quot;THUMBS_DOWN&quot;,
+    config={
+        &quot;feedback_text&quot;: &quot;Actually, this response was not accurate.&quot;,
+        &quot;feedback_labels&quot;: [&quot;inaccurate&quot;],
+    }
+)
+
+updated_entry = operation.response
+print(f&quot;Updated entry: {updated_entry.name}&quot;)
+</code></pre>
+<h3 id="rest-api_4">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="FEEDBACK_ENTRY_ID" translate="no">FEEDBACK_ENTRY_ID</var>: The resource ID of the feedback entry to update.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID?updateMask=feedbackType,feedbackLabels,feedbackText
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;feedbackType&quot;: &quot;THUMBS_DOWN&quot;,
+  &quot;feedbackLabels&quot;: [&quot;inaccurate&quot;, &quot;incomplete&quot;],
+  &quot;feedbackText&quot;: &quot;The response was details-lacking and inaccurate.&quot;
+}
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID?updateMask=feedbackType,feedbackLabels,feedbackText&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID?updateMask=feedbackType,feedbackLabels,feedbackText&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到一個長時間執行的作業，指出更新作業的進度。</p>
+<p><br /></p>
+<h2 id="_6">刪除意見回饋項目</h2>
+<p>從專案中永久刪除意見回饋項目。</p>
+<h3 id="python-sdk_5">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+client.feedback_entries.delete(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;
+)
+
+print(&quot;Feedback entry deleted.&quot;)
+</code></pre>
+<h3 id="rest-api_5">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="FEEDBACK_ENTRY_ID" translate="no">FEEDBACK_ENTRY_ID</var>: The resource ID of the feedback entry to delete.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_4">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;
+</code></pre>
+<h4 id="powershell_4">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到一個長時間執行的作業，顯示刪除狀態。</p>
+<p><br /></p>
+<h2 id="_7">意見回饋脈絡</h2>
+<p>意見回饋脈絡 (<code>FeedbackContext</code>) 是意見回饋項目 (<code>FeedbackEntry</code>) 的子資源，會隨其父項意見回饋項目自動建立與刪除。依預設，意見回饋脈絡包含一份空白的事件清單。</p>
+<p>意見回饋脈絡會儲存與意見回饋項目相關聯的逐字稿或事件狀態。這種資源分離方式：</p>
+<ul>
+<li><strong>保留對話記錄：</strong> 即使原始工作階段遭到刪除，儲存在意見回饋脈絡中的逐字稿或記錄仍會保留。</li>
+<li><strong>減少回應大小：</strong> 擷取意見回饋項目時，您無須一併擷取詳細的脈絡詳情。</li>
+</ul>
+<p><code>FeedbackContext</code> 資源具有下列結構：</p>
+<pre><code>projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext
+</code></pre>
+<h3 id="_8">擷取意見回饋脈絡</h3>
+<p>取得儲存在意見回饋脈絡中的詳情與對話事件：</p>
+<h3 id="python-sdk_6">Python SDK</h3>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+feedback_context = client.feedback_entries.feedback_contexts.get(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext&quot;
+)
+
+# Point to event list
+for event in feedback_context.context_events:
+    print(f&quot;Author: {event.author}&quot;)
+    if event.content and event.content.parts:
+        print(f&quot;Content: {event.content.parts[0].text}&quot;)
+</code></pre>
+<h3 id="rest-api_6">REST API</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="FEEDBACK_ENTRY_ID" translate="no">FEEDBACK_ENTRY_ID</var>: The resource ID of the feedback entry.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_5">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext&quot;
+</code></pre>
+<h4 id="powershell_5">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應包含所請求意見回饋脈絡的詳情，包括與父項意見回饋項目相關聯的對話事件清單。</p>
+<p><br /></p>
+<h3 id="_9">建立與更新意見回饋脈絡</h3>
+<h3 id="python-sdk_7">Python SDK</h3>
+<p>如要填入或修改與意見回饋項目相關聯的對話記錄，
+請使用下列兩步驟流程更新意見回饋脈絡：</p>
+<ol>
+<li><strong>建立意見回饋項目</strong>：呼叫標準方法建立主要的意見回饋記錄。</li>
+<li><strong>更新意見回饋脈絡</strong>：取得意見回饋項目 ID 後，送出請求填入脈絡事件。</li>
+</ol>
+<pre><code class="language-python">import os
+import agentplatform
+
+# Set this environment variable to enable the Enterprise features.
+os.environ[&quot;GOOGLE_GENAI_USE_ENTERPRISE&quot;] = &quot;TRUE&quot;
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;
+)
+
+# Construct conversation events
+session_event = {
+    &quot;author&quot;: &quot;user&quot;,
+    &quot;content&quot;: {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;parts&quot;: [{&quot;text&quot;: &quot;Hello Agent&quot;}]
+    }
+}
+
+operation = client.feedback_entries.feedback_contexts.update(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID&quot;,
+    context_events=[session_event]
+)
+
+updated_context = operation.response
+print(&quot;Feedback context updated successfully.&quot;)
+</code></pre>
+<h3 id="rest-api_7">REST API</h3>
+<p>如要填入或修改與意見回饋項目相關聯的對話記錄，
+請使用下列兩步驟流程更新意見回饋脈絡：</p>
+<ol>
+<li><strong>建立意見回饋項目</strong>：呼叫 <code>CreateFeedbackEntry</code> 建立主要的意見回饋記錄。</li>
+<li><strong>更新意見回饋脈絡</strong>：取得意見回饋項目 ID 後，向脈絡子資源送出 <code>PATCH</code> 請求 (<code>UpdateFeedbackContext</code>)，填入 <code>contextEvents</code>。</li>
+</ol>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your project ID.</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region where your Agent Engine instance is located.</li>
+<li><var class="edit" scope="AGENT_ENGINE_ID" translate="no">AGENT_ENGINE_ID</var>: The resource ID of your Agent Engine instance.</li>
+<li><var class="edit" scope="FEEDBACK_ENTRY_ID" translate="no">FEEDBACK_ENTRY_ID</var>: The resource ID of the feedback entry.</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext?updateMask=contextEvents
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contextEvents&quot;: [
+    {
+      &quot;author&quot;: &quot;user&quot;,
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;What is the capital of France?&quot;
+          }
+        ]
+      }
+    },
+    {
+      &quot;author&quot;: &quot;agent&quot;,
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;Paris is the capital of France.&quot;
+          }
+        ]
+      }
+    }
+  ]
+}
+</code></pre>
+<p>如要送出請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_6">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext?updateMask=contextEvents&quot;
+</code></pre>
+<h4 id="powershell_6">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID/feedbackEntries/FEEDBACK_ENTRY_ID/feedbackContext?updateMask=contextEvents&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到一個長時間執行的作業，顯示意見回饋脈絡的更新進度。</p>
+<p><br /></p>
+<p>如要移除意見回饋脈絡，請送出空白更新（例如將
+<code>context_events</code> 設定為空白清單）。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/feedback-service/manage-with-sdk-or-api" target="_blank" rel="noopener">Manage with SDK or API</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#agent-runtime">建立 Agent Runtime 執行個體</a></li><li class="l3"><a href="#python-sdk">Python SDK</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#_2">建立意見回饋項目</a></li><li class="l3"><a href="#python-sdk_1">Python SDK</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l2"><a href="#_3">擷取意見回饋項目</a></li><li class="l3"><a href="#python-sdk_2">Python SDK</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l2"><a href="#_4">列出意見回饋項目</a></li><li class="l3"><a href="#python-sdk_3">Python SDK</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l2"><a href="#_5">更新意見回饋項目</a></li><li class="l3"><a href="#python-sdk_4">Python SDK</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l2"><a href="#_6">刪除意見回饋項目</a></li><li class="l3"><a href="#python-sdk_5">Python SDK</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l2"><a href="#_7">意見回饋脈絡</a></li><li class="l3"><a href="#_8">擷取意見回饋脈絡</a></li><li class="l3"><a href="#python-sdk_6">Python SDK</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#_9">建立與更新意見回饋脈絡</a></li><li class="l3"><a href="#python-sdk_7">Python SDK</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

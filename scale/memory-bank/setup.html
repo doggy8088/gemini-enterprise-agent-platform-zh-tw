@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設定 Memory Bank | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/memory-bank/setup">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Memory Bank</a><span class="sep">›</span>設定 Memory Bank</div>
+<article><h1>設定 Memory Bank</h1>
+<p>若要使用 Agent Platform Memory Bank，您必須先建立並設定 Memory Bank 執行個體。此執行個體管理您的記憶，並可跨各種執行階段與您的代理程式整合。</p>
+<p>本文件說明如何設定您的 Google Cloud 專案、安裝必要的程式庫，以及在 Google Cloud 主控台或使用 Agent Platform SDK 建立或設定 Memory Bank 執行個體。</p>
+<h2 id="_1">開始使用</h2>
+<p>在開始使用 Memory Bank 之前，您必須先設定您的環境。</p>
+<h3 id="google-cloud">設定您的 Google Cloud 專案</h3>
+<p>每個專案都可以透過兩種方式識別：專案編號或專案 ID。<code>PROJECT_NUMBER</code> 會在您建立專案時自動建立，而 <code>PROJECT_ID</code> 則由您（或建立專案的人）建立。若要設定專案：</p>
+<p><br /></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 若要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您沒有此權限，請管理員授予您 Service Usage Admin（<code>roles/serviceusage.serviceUsageAdmin</code>）角色。</p>
+</blockquote>
+<h3 id="_2">取得必要權限</h3>
+<p>若要取得使用 Memory Bank 所需的權限，</p>
+<p>請管理員在您的專案上授予您下列 IAM 角色：</p>
+<ul>
+<li>建立或更新 Memory Bank 執行個體：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+<li>讀取、寫入或產生記憶：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.memoryUser">Agent Platform Memory Bank User Role</a>（<code>roles/aiplatform.memoryUser</code>）</li>
+</ul>
+<p>如需授予角色的更多資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與組織的存取權</a>。</p>
+<p>您或許也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得必要權限。</p>
+<p>如果您是從部署在 Google Kubernetes Engine (GKE) 或 Cloud Run 上的代理程式向 Memory Bank 發出請求，請確保您的服務帳戶具有讀取、寫入或產生記憶所需的權限。<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform#aiplatform.reasoningEngineServiceAgent">Reasoning Engine Service Agent</a> 已具有讀取、寫入與產生記憶所需的權限，因此從 Agent Runtime 發出的傳出請求應該已經有權存取 Memory Bank。</p>
+<h3 id="_3">安裝程式庫</h3>
+<p>本節假設您已<a href="https://docs.cloud.google.com/python/docs/setup">設定 Python 開發環境</a>，或正在使用具有 Python 開發環境的執行階段（例如 Colaboratory）。</p>
+<p>安裝 Agent Platform SDK：</p>
+<pre><code class="language-bash">pip install google-cloud-agentplatform&gt;=2.0.1
+</code></pre>
+<h3 id="_4">驗證</h3>
+<p>請依照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/authentication.md.txt">向 Gemini Enterprise Agent Platform 進行驗證</a>的指示操作。</p>
+<h2 id="agent-platform-sdk">設定 Agent Platform SDK 用戶端</h2>
+<p>執行下列程式碼以設定 Agent Platform SDK 用戶端：</p>
+<h3 id="agent-platform-sdk_1">Agent Platform SDK</h3>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+  project=&quot;PROJECT_ID&quot;,
+  location=&quot;LOCATION&quot;,
+)
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>PROJECT_ID</code> 是您<a href="../../build/runtime/create-an-agent.html">開發</a>與<a href="../../scale/runtime/deploy-an-agent.html">部署</a>代理程式所使用的 Google Cloud <a href="../../scale/memory-bank/setup.html#project">專案 ID</a>，</li>
+<li><code>LOCATION</code> 是 Memory Bank 的其中一個<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">支援區域</a>。</li>
+</ul>
+<h3 id="_5">多區域與全球端點</h3>
+<p>Memory Bank 支援多區域與全球端點：</p>
+<ul>
+<li>對於全球執行個體，請將您的位置設為 <code>global</code>。</li>
+<li>對於多區域執行個體，請將您的位置設為 <code>us</code> 或 <code>eu</code>。</li>
+</ul>
+<p>若要將多區域執行個體與區域 ADK 執行階段配對，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk#multi-regional-memory-bank">搭配區域執行階段使用多區域 Memory Bank</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您的 Memory Bank 或 Sessions 執行個體設定為使用 <code>global</code> 端點（<code>location="global"</code>），您就無法使用 CMEK，因為 Cloud Key Management Service (Cloud KMS) 要求加密金鑰必須位於地理資料落地邊界內。沒有已部署執行階段的獨立父項執行個體，可以在區域或多區域位置使用 CMEK（<code>us</code> 搭配 <code>us</code> 金鑰，或 <code>eu</code> 搭配 <code>europe</code> 金鑰）；而在 Agent Runtime 上部署了代理程式的執行個體，則僅在單一區域位置支援 CMEK。如需更多資訊，請參閱 <a href="../../scale/memory-bank.html#cmek">Memory Bank 的 CMEK</a> 與 <a href="../../scale/memory-bank.html#vpc-sc">Memory Bank 的 VPC Service Controls</a>。</p>
+</blockquote>
+<h2 id="memory-bank">建立或更新 Memory Bank 執行個體</h2>
+<p>若要開始使用 Memory Bank，您首先需要一個 Memory Bank 執行個體。如果您還沒有執行個體，可以在 Google Cloud 主控台或使用 Agent Platform SDK，以預設設定建立一個。</p>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong> 請務必設定顯示名稱，以便在專案中區分各個資源執行個體。</p>
+</blockquote>
+<h3 id="console">Console</h3>
+<p>獨立的 Memory Bank 執行個體會出現在 Google Cloud 主控台的 <strong>Memory Bank</strong> 頁面上（已部署的代理程式則出現在 <strong>Deployments</strong> 頁面上）。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 Agent Platform 的 <strong>Memory Bank</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/memory-bank">前往 Memory Bank</a></p>
+<p><br /></p>
+<ol start="2">
+<li>
+<p>點按 <strong>Create memory bank</strong>。</p>
+</li>
+<li>
+<p>輸入 <strong>Display name</strong>，選取 <strong>Region</strong>，並可視需要輸入 <strong>Description</strong>。</p>
+</li>
+<li>
+<p>選取加密選項（Google 擁有且代管的加密金鑰，或 Cloud Key Management Service 金鑰）。執行個體建立後，您就無法變更區域或加密設定。</p>
+</li>
+<li>
+<p>點按 <strong>Create</strong>。Agent Platform 會以預設記憶設定建立您的 Memory Bank 執行個體，並開啟 <strong>Configuration</strong> 分頁。</p>
+</li>
+<li>
+<p>選用：點按動作列中的 <strong>Link to an agent</strong>，在 <strong>Use with ADK</strong>（適用於 Agent Development Kit (ADK)）與 <strong>Retrieve</strong> 分頁上，查看已預先填入您的專案、區域與 Memory Bank ID 的安裝指令與 Python 程式碼。</p>
+</li>
+</ol>
+<p>若要編輯基本資訊、編輯標籤，或從 <strong>Memory Bank</strong> 清單中刪除既有的獨立執行個體，請點按該執行個體的 <strong>more actions</strong> 選單 ()，並選取 <strong>Edit basic info</strong>、<strong>Edit labels</strong> 或 <strong>Delete</strong>。</p>
+<h3 id="agent-platform-sdk_2">Agent Platform SDK</h3>
+<pre><code class="language-python"># Create the resource
+memory_bank = client.memory_banks.create(
+    config={
+        &quot;display_name&quot;: &quot;My Memory Bank&quot;,
+    }
+)
+
+# Optionally, print out the Memory Bank resource name. You need the
+# resource name to interact with your Memory Bank instance later.
+print(memory_bank.name)
+</code></pre>
+<p>如果您想自訂新的或既有 Memory Bank 執行個體的行為設定，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#memory-bank-config">設定您的 Memory Bank 執行個體</a>。舉例來說，您可以指定 Memory Bank 視為有意義而應保存的資訊。</p>
+<p>有了 Memory Bank 執行個體後，您就可以使用該執行個體的名稱來讀取或寫入記憶。例如：</p>
+<pre><code class="language-python"># Generate memories using your Memory Bank instance.
+client.memory_banks.memories.generate(
+  # `name` should have the format `projects/.../locations/.../reasoningEngines/...`.
+  name=memory_bank.name,
+  ...
+)
+</code></pre>
+<h3 id="agent-runtime">搭配 Agent Runtime 使用</h3>
+<p>雖然 Memory Bank 可以在任何執行階段中使用，您也可以搭配 Agent Runtime 使用 Memory Bank，從您已部署的代理程式讀取與寫入記憶。</p>
+<p>若要在 Agent Runtime 上部署具有內建 Memory Bank 的代理程式，請先<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup">為 Agent Runtime 設定您的環境</a>。接著，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-agent">準備您的代理程式以便部署</a>至具有記憶整合的 Agent Runtime。您已部署的代理程式應視需要呼叫讀取與寫入記憶。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 如果您使用內建 Memory Bank，刪除 Agent Runtime 執行個體也會一併刪除您的記憶。</p>
+</blockquote>
+<h3 id="adkapp">AdkApp</h3>
+<p>如果您使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/adk">Agent Platform ADK 範本</a>，代理程式在部署至 Agent Runtime 時，根據預設會使用 <code>VertexAiMemoryBankService</code>。這表示 ADK Memory 工具會從 Memory Bank 讀取記憶。</p>
+<pre><code class="language-python">from google.adk.agents import Agent
+from agentplatform.frameworks import AdkApp
+
+# Develop an agent using the ADK template.
+agent = Agent(...)
+
+adk_app = AdkApp(
+      agent=adk_agent,
+      ...
+)
+
+# Deploy the agent to Agent Runtime.
+runtime = client.runtimes.create(
+      agent=adk_app,
+      config={
+            &quot;staging_bucket&quot;: &quot;STAGING_BUCKET&quot;,
+            &quot;requirements&quot;: [&quot;google-cloud-agentplatform[runtimes,adk]&quot;],
+            # Optional.
+            **context_spec
+      }
+)
+
+# Update an existing Agent Runtime to add or modify the Runtime.
+runtime = client.runtimes.update(
+      name=runtime.api_resource.name,
+      agent=adk_app,
+      config={
+            &quot;staging_bucket&quot;: &quot;STAGING_BUCKET&quot;,
+            &quot;requirements&quot;: [&quot;google-cloud-agentplatform[runtimes,adk]&quot;],
+            # Optional.
+            **context_spec
+      }
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">STAGING_BUCKET</var>：用於暫存 Agent Runtime 的 Cloud Storage 值區。</li>
+</ul>
+<p>若要試用搭配 ADK 的 Memory Bank，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart">使用 ADK 的快速入門</a>。若要選擇記憶工具、回呼與執行階段，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk">搭配 ADK 使用 Memory Bank</a>。</p>
+<h3 id="_6">自訂代理程式</h3>
+<p>您可以搭配部署在 Agent Runtime 上的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-agent">自訂代理程式</a>使用 Memory Bank。在這種情況下，您的代理程式應協調編排對 Memory Bank 的呼叫，以觸發<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories">記憶產生</a>與<a href="../../scale/memory-bank/fetch-memories.html#scope-based">記憶擷取</a>呼叫。</p>
+<p>部署至 Agent Runtime 的應用程式可以讀取環境變數 <code>GOOGLE_CLOUD_PROJECT</code>、<code>GOOGLE_CLOUD_LOCATION</code>、<code>GOOGLE_CLOUD_AGENT_ENGINE_ID</code>，從環境推斷 Agent Runtime 名稱：</p>
+<pre><code class="language-python">project = os.environ.get(&quot;GOOGLE_CLOUD_PROJECT&quot;)
+location = os.environ.get(&quot;GOOGLE_CLOUD_LOCATION&quot;)
+agent_engine_id = os.environ.get(&quot;GOOGLE_CLOUD_AGENT_ENGINE_ID&quot;)
+
+agent_engine_name = f&quot;projects/{project}/locations/{location}/reasoningEngines/{agent_engine_id}&quot;
+</code></pre>
+<p>如果您為 Agent Runtime 上的代理程式使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#default-service-agent">預設服務代理程式</a>，您的代理程式已經有權讀取與寫入記憶。如果您使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>，您需要授予您的服務帳戶讀取與寫入記憶的權限。所需權限取決於您的代理程式應能執行的作業。如果您只希望代理程式擷取與產生記憶，<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.memories.generate"><code>aiplatform.memories.generate</code></a> 與 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.memories.retrieve"><code>aiplatform.memories.retrieve</code></a> 就已足夠。</p>
+<p>在 Google Cloud 主控台中，您可以在 <strong>Deployments</strong> 頁面開啟已部署的代理程式，並點按 <strong>Service configuration</strong> &gt; <strong>Memory bank</strong>，來檢視與編輯其 Memory Bank 設定。</p>
+<h3 id="_7">在所有其他執行階段中使用</h3>
+<blockquote>
+<p>[!NOTE]
+若要查看搭配 Cloud Run 使用 Memory Bank 的範例，請在下列其中一個環境中執行「Get started with Agent Platform Sessions and Memory Bank for ADK agents in Cloud Run」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fcloud_run%2Fagents_with_memory%2Fget_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/cloud_run/agents_with_memory/get_started_with_memory_for_adk_in_cloud_run.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+<p>[!NOTE]
+若要查看搭配 Google Kubernetes Engine 使用 Memory Bank 的範例，請在下列其中一個環境中執行「Get started with Sessions and Memory Bank for ADK agents in GKE」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fgke%2Fagents_with_memory%2Fget_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/gke/agents_with_memory/get_started_with_memory_for_adk_in_gke.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>如果您想在 Cloud Run 或 Colab 等其他環境中使用 Memory Bank，請建立一個 Memory Bank。如果您未提供<a href="../../scale/memory-bank/setup.html#memory-bank-config">設定</a>，Memory Bank 會以管理記憶產生與擷取的預設設定建立。</p>
+<pre><code class="language-python">memory_bank = client.memory_banks.create()
+</code></pre>
+<p>如果您以前使用過 Memory Bank，建立新的 Memory Bank 執行個體應該只需要幾秒鐘。如果這是您第一次使用 Memory Bank，可能需要較長的時間（1-2 分鐘）。</p>
+<p>如果您想設定行為，請提供 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#memory-bank-config">Memory Bank 設定</a>：</p>
+<h3 id="create">Create</h3>
+<pre><code class="language-python">memory_bank = client.memory_banks.create(
+  managed_semantic_memory_config={
+    &quot;generation_config&quot;: ...,
+    &quot;unstructured_memory_configs&quot;: [...],
+    &quot;structured_memory_configs&quot;: [...],
+    &quot;similarity_search_config&quot;: ...,
+    &quot;ttl_config&quot;: ...,
+    &quot;disable_memory_revisions&quot;: False,
+  }
+)
+</code></pre>
+<h3 id="update">Update</h3>
+<p>如果您想變更您的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#memory-bank-config">Memory Bank 設定</a>，您可以更新您的 Memory Bank 執行個體。</p>
+<pre><code class="language-python">memory_bank = client.runtimes.update(
+  # You can access the name using `memory_bank.name` for a MemoryBank object.
+  name=&quot;MEMORY_BANK_NAME&quot;,
+  config={
+    &quot;context_spec&quot;: {
+      &quot;memory_bank_config&quot;: {
+        &quot;generation_config&quot;: ...,
+        &quot;customization_configs&quot;: [...],
+        &quot;structured_memory_configs&quot;: [...],
+        &quot;similarity_search_config&quot;: ...,
+        &quot;ttl_config&quot;: ...,
+        &quot;disable_memory_revisions&quot;: False,
+      }
+    }
+  }
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">MEMORY_BANK_NAME</var>：Memory Bank 的名稱。其格式應為 <code>projects/.../locations/.../reasoningEngines/...</code>。請參閱 Memory Bank 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations">支援區域</a>。</li>
+</ul>
+<p>您可以在任何有權讀取與寫入記憶的環境中使用 Memory Bank。舉例來說，若要搭配 Cloud Run 使用 Memory Bank，請授予 <a href="https://docs.cloud.google.com/run/docs/configuring/services/service-identity">Cloud Run 服務身分</a>讀取與寫入記憶的權限。所需權限取決於您的代理程式應能執行的作業。如果您只希望代理程式擷取與產生記憶，<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.memories.generate"><code>aiplatform.memories.generate</code></a> 與 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.memories.retrieve"><code>aiplatform.memories.retrieve</code></a> 就已足夠。</p>
+<h2 id="memory-bank_1">設定您的 Memory Bank 執行個體</h2>
+<p>您可以在 Google Cloud 主控台或使用 Agent Platform SDK 設定您的 Memory Bank 執行個體，自訂記憶的產生與管理方式。如果您未提供設定，Memory Bank 會對每個設定選項使用預設設定。</p>
+<h3 id="google-cloud_1">在 Google Cloud 主控台中設定</h3>
+<p>若要在 Google Cloud 主控台中檢視或編輯 Memory Bank 設定（編輯需要 <code>aiplatform.reasoningEngines.update</code>）：</p>
+<ol>
+<li>開啟您的執行個體設定檢視：
+   - <strong>獨立的 Memory Bank 執行個體</strong>：前往 <strong>Memory Bank</strong> 頁面，點按您的執行個體，並開啟 <strong>Configuration</strong> 分頁。
+   - <strong>部署在 Agent Runtime 上的代理程式</strong>：前往 <strong>Deployments</strong> 頁面，點按您的代理程式，並點按 <strong>Service configuration</strong> &gt; <strong>Memory bank</strong>。</li>
+<li>在下列任一區段中點按 <strong>Edit</strong> 以更新其設定，然後點按 <strong>Save</strong>：
+   - <strong>Details</strong>（獨立執行個體）：編輯顯示名稱與說明。區域、加密與標籤在此面板中為唯讀。
+   - <strong>Generation</strong>：開啟或關閉 <strong>Memory extraction</strong>，選擇第一人稱或第三人稱視角，並設定代管或自訂記憶主題（主控台會將範圍層級的覆寫顯示為唯讀）。
+   - <strong>Retrieval</strong>：選取相似度搜尋使用的嵌入模型。您只能在 Memory Bank 執行個體中儲存第一則記憶之前變更嵌入模型。
+   - <strong>Retention</strong>：設定記憶到期 (TTL) 與記憶修訂記錄的保留方式。</li>
+<li>選用：若要在獨立執行個體上新增或編輯結構化記憶設定檔架構，請點按動作列中的 <strong>Schemas</strong>（或 <strong>Generation</strong> 區段中的 <strong>Schemas</strong>）。如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/profiles#schema">記憶設定檔</a>。</li>
+</ol>
+<h3 id="agent-platform-sdk_3">使用 Agent Platform SDK 設定</h3>
+<p>您可以使用 Agent Platform SDK，為您的執行個體設定下列 Memory Bank 設定：</p>
+<ul>
+<li><a href="../../scale/memory-bank/setup.html#customization-config">自訂設定 (<code>unstructured_memory_configs</code>)</a>：設定如何從來源資料擷取記憶，並將其與既有記憶整合。</li>
+<li><a href="../../scale/memory-bank/setup.html#similarity-search-config">相似度搜尋設定</a>：指定 Memory Bank 用於相似度搜尋的嵌入模型。預設為 <code>text-embedding-005</code>。</li>
+<li><a href="../../scale/memory-bank/setup.html#generation-config">產生設定</a>：設定 Memory Bank 用於記憶產生的 LLM。預設為 <code>gemini-3.5-flash</code>。</li>
+<li><a href="../../scale/memory-bank/setup.html#ttl-config">TTL 設定</a>：設定如何自動為已建立或已更新的記憶設定 TTL。預設為無 TTL。</li>
+</ul>
+<p>下列範例顯示預設的 Memory Bank：</p>
+<h3 id="dictionary">Dictionary</h3>
+<pre><code class="language-python">managed_semantic_memory_config = {
+  &quot;generation_config&quot;: {
+    # `gemini-3.5-flash` will be used to extract and consolidate memories.
+    &quot;model&quot;: &quot;projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/gemini-3.5-flash&quot;
+  },
+  &quot;similarity_search_config&quot;: {
+    # `text-embedding-005` will be used for similarity search, including
+    # during consolidation. Consolidation uses similarity search to find
+    # candidate memories that may be updated with new information.
+    &quot;embedding_model&quot;: &quot;projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/text-embedding-005&quot;
+  },
+  &quot;ttl_config&quot;: {
+    # Default TTL for memory revisions is 365 days.
+    &quot;memory_revision_default_ttl&quot;: f&quot;{365 * 24 * 60 * 60}s&quot;
+  },
+  &quot;unstructured_memory_configs&quot;: [
+    {
+      # Extract user information, preferences, key conversation details,
+      # and information that the user explicitly asked to be remembered.
+      &quot;memory_topics&quot;: [
+        {&quot;managed_memory_topic&quot;: {&quot;managed_topic_enum&quot;: &quot;USER_PERSONAL_INFO&quot;}},
+        {&quot;managed_memory_topic&quot;: {&quot;managed_topic_enum&quot;: &quot;USER_PREFERENCES&quot;}},
+        {&quot;managed_memory_topic&quot;: {&quot;managed_topic_enum&quot;: &quot;KEY_CONVERSATION_DETAILS&quot;}},
+        {&quot;managed_memory_topic&quot;: {&quot;managed_topic_enum&quot;: &quot;EXPLICIT_INSTRUCTIONS&quot;}}
+      ],
+      &quot;consolidation_config&quot;: {
+        # Only use the latest memory revision of each candidate memory during
+        # consolidation.
+        &quot;revisions_per_candidate_count&quot;: 1
+      },
+      # Only use the pre-defined set of examples.
+      &quot;generate_memories_examples&quot;: [],
+      # Generate memories in the first person.
+      &quot;enable_third_person_memories&quot;: False
+    }
+  ],
+  # Memory revisions will be persisted. This can be overridden on a request-level.
+  &quot;disable_memory_revisions&quot;: False
+}
+</code></pre>
+<h3 id="class-based">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedSemanticMemoryConfig
+from agentplatform.types import ManagedSemanticMemoryConfigGenerationConfig as GenerationConfig
+from agentplatform.types import ManagedSemanticMemoryConfigSimilaritySearchConfig as SimilaritySearchConfig
+from agentplatform.types import ManagedSemanticMemoryConfigTtlConfig as TtlConfig
+from agentplatform.types import ManagedTopicEnum
+from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+from agentplatform.types import MemoryBankCustomizationConfigConsolidationConfig as ConsolidationConfig
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopic as MemoryTopic
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicManagedMemoryTopic as ManagedMemoryTopic
+
+managed_semantic_memory_config = ManagedSemanticMemoryConfig(
+  generation_config=GenerationConfig(
+    # `gemini-3.5-flash` will be used to extract and consolidate memories.
+    # Note: The global endpoint will be used for regions that don't have a
+    # regional endpoint available.
+    model=&quot;projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/gemini-3.5-flash&quot;
+  ),
+  similarity_search_config=SimilaritySearchConfig(
+    # `text-embedding-005` will be used for similarity search, including
+    # during consolidation. Consolidation uses similarity search to find
+    # candidate memories that may be updated with new information.
+    embedding_model=&quot;projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/text-embedding-005&quot;
+  ),
+  ttl_config=TtlConfig(
+    # Default TTL for memory revisions is 365 days.
+    memory_revision_default_ttl=f&quot;{365 * 24 * 60 * 60}s&quot;
+  ),
+  unstructured_memory_configs=[
+    CustomizationConfig(
+      # Extract personal information, preferences, key conversation details,
+      # and information that the user explicitly asked to be remembered.
+      memory_topics=[
+        MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.USER_PERSONAL_INFO)),
+        MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.USER_PREFERENCES)),
+        MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.KEY_CONVERSATION_DETAILS)),
+        MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+            managed_topic_enum=ManagedTopicEnum.EXPLICIT_INSTRUCTIONS))
+      ],
+      # Only use the pre-defined set of examples.
+      generate_memories_examples=[],
+      consolidation_config=ConsolidationConfig(
+        # Only use the latest memory revision of each candidate memory during
+        # consolidation.
+        revisions_per_candidate_count=1
+      ),
+      # Generate memories in the first person.
+      enable_third_person_memories=False,
+    )
+  ],
+  # Memory revisions will be persisted. This can be overridden on a request-level.
+  disable_memory_revisions=False
+)
+</code></pre>
+<p>您可以在建立或更新執行個體時調整 Memory Bank 設定。下列範例示範如何以特定的 Memory Bank 設定建立執行個體。</p>
+<pre><code class="language-python">memory_bank = client.memory_banks.create(
+    managed_semantic_memory_config=managed_semantic_memory_config
+)
+</code></pre>
+<h3 id="_8">自然語言記憶自訂設定</h3>
+<p>若要自訂 Memory Bank 擷取自然語言記憶的方式，請在設定執行個體時設定擷取行為。使用下列選項自訂行為：</p>
+<ul>
+<li><a href="../../scale/memory-bank/setup.html#configure-memory-topics">設定記憶主題</a>：定義 Memory Bank 應視為有意義而保存的資訊類型。只有符合這些記憶主題之一的資訊，才會被 Memory Bank 保存。</li>
+<li><a href="../../scale/memory-bank/setup.html#configure-few-shots">提供少樣本範例</a>：向 Memory Bank 示範預期的記憶擷取行為。</li>
+<li><a href="../../scale/memory-bank/setup.html#memory-perspective">設定記憶視角</a>：設定記憶應以第一人稱（預設）還是第三人稱產生。</li>
+<li><a href="../../scale/memory-bank/setup.html#consolidation-customization">設定整合</a>：設定 Memory Bank 在整合每個記憶候選項時，考量多少個記憶修訂版本。</li>
+<li><a href="../../scale/memory-bank/setup.html#apply-customization-config">套用自訂設定</a>：使用 <code>unstructured_memory_configs</code> 將自訂設定套用至您的執行個體。</li>
+</ul>
+<p>您可以將自訂 Memory Bank 擷取行為想成兩個步驟：告知與示範。記憶主題<em>告知</em> Memory Bank 要保存哪些資訊。少樣本範例<em>示範</em> Memory Bank 哪種資訊應產生特定的記憶，幫助它學習您期望它理解的模式、細微差別與措辭。</p>
+<p>您可以視需要為不同的範圍層級設定不同的行為。舉例來說，對工作階段層級記憶有意義的主題，可能對使用者層級記憶（跨多個工作階段）沒有意義。若要為某個記憶子集設定行為，請設定自訂設定的範圍鍵。只有包含這些範圍鍵的 <code>GenerateMemories</code> 請求才會使用該設定。您也可以省略 <code>scope_key</code> 欄位，設定預設行為（套用至所有範圍鍵集合）。此設定會套用至所有沒有與其他自訂設定的範圍鍵完全相符的請求。</p>
+<p>舉例來說，<code>user_level_config</code> 只會套用至完全使用範圍鍵 <code>user_id</code> 的 <code>GenerateMemories</code> 請求（即 <code>scope={"user_id": "123"}</code> 且沒有其他鍵）。<code>default_config</code> 則會套用至其他請求：</p>
+<h3 id="dictionary_1">Dictionary</h3>
+<pre><code class="language-python">
+user_level_config = {
+  &quot;scope_keys&quot;: [&quot;user_id&quot;],
+  &quot;memory_topics&quot;: [...],
+  &quot;generate_memories_examples&quot;: [...]
+}
+
+default_config = {
+  &quot;memory_topics&quot;: [...],
+  &quot;generate_memories_examples&quot;: [...]
+}
+
+managed_semantic_memory_config = {
+  &quot;unstructured_memory_configs&quot;: [
+    user_level_config,
+    default_config
+  ]
+}
+</code></pre>
+<h3 id="class-based_1">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedSemanticMemoryConfig
+from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+
+user_level_config = CustomizationConfig(
+  scope_keys=[&quot;user_id&quot;],
+  memory_topics=[...],
+  generate_memories_examples=[...]
+)
+
+default_config = CustomizationConfig(
+  memory_topics=[...],
+  generate_memories_examples=[...]
+)
+
+managed_semantic_memory_config = ManagedSemanticMemoryConfig(
+  unstructured_memory_configs=[
+    user_level_config,
+    default_config,
+  ]
+)
+</code></pre>
+<h4 id="_9">設定記憶主題</h4>
+<p>「記憶主題」識別 Memory Bank 視為有意義、因此應保存為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories">產生的記憶</a>的資訊。Memory Bank 支援兩種類型的記憶主題：</p>
+<ul>
+<li><strong>代管主題</strong>：標籤與指示由 Memory Bank 定義。您只需要提供代管主題的名稱。例如，</li>
+</ul>
+<p>### Dictionary</p>
+<p><code>python
+  memory_topic = {
+    "managed_memory_topic": {
+      "managed_topic_enum": "USER_PERSONAL_INFO"
+    }
+  }</code></p>
+<p>### Class-based</p>
+<p>```python
+  from agentplatform.types import ManagedTopicEnum
+  from agentplatform.types import MemoryBankCustomizationConfigMemoryTopic as MemoryTopic
+  from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicManagedMemoryTopic as ManagedMemoryTopic</p>
+<p>memory_topic = MemoryTopic(
+      managed_memory_topic=ManagedMemoryTopic(
+          managed_topic_enum=ManagedTopicEnum.USER_PERSONAL_INFO
+      )
+  )
+  ```</p>
+<p>Memory Bank 支援下列代管主題：
+  - <strong>使用者資訊</strong> (<code>USER_PERSONAL_INFO</code>)：關於使用者的重要資訊，例如姓名、關係、嗜好與重要日期。例如「I work at Google」或「My wedding anniversary is on December 31」。
+  - <strong>使用者偏好</strong> (<code>USER_PREFERENCES</code>)：明示或暗示的喜好、厭惡、偏好風格或模式。例如「I prefer the middle seat.」
+  - <strong>關鍵對話事件與任務結果</strong> (<code>KEY_CONVERSATION_DETAILS</code>)：對話中的重要里程碑或結論。例如「I booked plane tickets for a round trip between JFK and SFO. I leave on June 1, 2025 and return on June 7, 2025.」
+  - <strong>明確的記住／忘記指示</strong> (<code>EXPLICIT_INSTRUCTIONS</code>)：使用者明確要求代理程式記住或忘記的資訊。例如，如果使用者說「Remember that I primarily use Python」，Memory Bank 就會產生類似「I primarily use Python」的記憶。
+- <strong>自訂主題</strong>：標籤與指示由您在設定 Memory Bank 執行個體時定義。它們會用於 Memory Bank 擷取步驟的提示詞中。例如，</p>
+<p>### Dictionary</p>
+<p><code>python
+  memory_topic = {
+    "custom_memory_topic": {
+      "label": "business_feedback",
+      "description": """Specific user feedback about their experience at
+      the coffee shop. This includes opinions on drinks, food, pastries, ambiance,
+      staff friendliness, service speed, cleanliness, and any suggestions for
+      improvement."""
+      }
+  }</code></p>
+<p>### Class-based</p>
+<p>```python
+  from agentplatform.types import MemoryBankCustomizationConfigMemoryTopic as MemoryTopic
+  from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicCustomMemoryTopic as CustomMemoryTopic</p>
+<p>memory_topic = MemoryTopic(
+    custom_memory_topic=CustomMemoryTopic(
+      label="business_feedback",
+      description="""Specific user feedback about their experience at
+      the coffee shop. This includes opinions on drinks, food, pastries, ambiance,
+      staff friendliness, service speed, cleanliness, and any suggestions for
+      improvement."""
+    )
+  )
+  ```</p>
+<p>使用自訂主題時，建議同時提供<a href="../../scale/memory-bank/setup.html#configure-few-shots">少樣本範例</a>，示範應如何從您的對話中擷取記憶。</p>
+<p>透過自訂，您可以使用記憶主題的任意組合。舉例來說，您可以使用可用代管記憶主題的子集：</p>
+<h3 id="dictionary_2">Dictionary</h3>
+<pre><code class="language-python">customization_config = {
+  &quot;memory_topics&quot;: [
+    { &quot;managed_memory_topic&quot;: { &quot;managed_topic_enum&quot;: &quot;USER_PERSONAL_INFO&quot; } },
+    { &quot;managed_memory_topic&quot;: { &quot;managed_topic_enum&quot;: &quot;USER_PREFERENCES&quot; } }
+  ]
+}
+</code></pre>
+<h3 id="class-based_2">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedTopicEnum
+from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopic as MemoryTopic
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicManagedMemoryTopic as ManagedMemoryTopic
+
+customization_config = CustomizationConfig(
+  memory_topics=[
+      MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+              managed_topic_enum=ManagedTopicEnum.USER_PERSONAL_INFO)
+      ),
+      MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+              managed_topic_enum=ManagedTopicEnum.USER_PREFERENCES)
+      ),
+  ]
+)
+</code></pre>
+<p>您也可以使用代管與自訂主題的組合（或只使用自訂主題）：</p>
+<h3 id="dictionary_3">Dictionary</h3>
+<pre><code class="language-python">customization_config = {
+  &quot;memory_topics&quot;: [
+    { &quot;managed_memory_topic&quot;: { &quot;managed_topic_enum&quot;: &quot;USER_PERSONAL_INFO&quot; } },
+    {
+      &quot;custom_memory_topic&quot;: {
+        &quot;label&quot;: &quot;business_feedback&quot;,
+        &quot;description&quot;: &quot;&quot;&quot;Specific user feedback about their experience at
+the coffee shop. This includes opinions on drinks, food, pastries, ambiance,
+staff friendliness, service speed, cleanliness, and any suggestions for
+improvement.&quot;&quot;&quot;
+        }
+    }
+  ]
+}
+</code></pre>
+<h3 id="class-based_3">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedTopicEnum
+from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopic as MemoryTopic
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicCustomMemoryTopic as CustomMemoryTopic
+from agentplatform.types import MemoryBankCustomizationConfigMemoryTopicManagedMemoryTopic as ManagedMemoryTopic
+
+customization_config = CustomizationConfig(
+  memory_topics=[
+      MemoryTopic(
+          managed_memory_topic=ManagedMemoryTopic(
+              managed_topic_enum=ManagedTopicEnum.USER_PERSONAL_INFO)
+      ),
+      MemoryTopic(
+          custom_memory_topic=CustomMemoryTopic(
+              label=&quot;business_feedback&quot;,
+              description=&quot;&quot;&quot;Specific user feedback about their experience at
+the coffee shop. This includes opinions on drinks, food, pastries, ambiance,
+staff friendliness, service speed, cleanliness, and any suggestions for
+improvement.&quot;&quot;&quot;
+          )
+    )
+  ]
+)
+</code></pre>
+<h4 id="_10">少樣本範例</h4>
+<p>少樣本範例讓您能向 Memory Bank 示範預期的記憶擷取行為。舉例來說，您可以提供一段範例輸入對話，以及預期從該對話中擷取出的記憶。</p>
+<p>我們建議在使用自訂主題時，永遠搭配少樣本範例，讓 Memory Bank 能學習預期的行為。使用代管主題時，少樣本範例為選用，因為 Memory Bank 已為每個主題定義了範例。若要示範不預期產生記憶的對話，請提供空的 <code>generated_memories</code> 清單。</p>
+<p>舉例來說，您可以提供少樣本範例，示範如何從顧客訊息中擷取關於您業務的意見回饋：</p>
+<h3 id="dictionary_4">Dictionary</h3>
+<pre><code class="language-python">example = {
+    &quot;conversationSource&quot;: {
+      &quot;events&quot;: [
+        {
+          &quot;content&quot;: {
+            &quot;role&quot;: &quot;model&quot;,
+            &quot;parts&quot;: [{ &quot;text&quot;: &quot;Welcome back to The Daily Grind! We'd love to hear your feedback on your visit.&quot; }] }
+        },
+        {
+          &quot;content&quot;: {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;parts&quot;: [{ &quot;text&quot;: &quot;Hey. The drip coffee was a bit lukewarm today, which was a bummer. Also, the music was way too loud, I could barely hear my friend.&quot; }] }
+        }
+      ]
+    },
+    &quot;generatedMemories&quot;: [
+      {
+        &quot;fact&quot;: &quot;The user reported that the drip coffee was lukewarm.&quot;
+      },
+      {
+        &quot;fact&quot;: &quot;The user felt the music in the shop was too loud.&quot;
+      }
+    ]
+}
+</code></pre>
+<h3 id="class-based_4">Class-based</h3>
+<pre><code class="language-python">from google.genai.types import Content, Part
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExample as GenerateMemoriesExample
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExampleConversationSource as ConversationSource
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExampleConversationSourceEvent as ConversationSourceEvent
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExampleGeneratedMemory as ExampleGeneratedMemory
+
+example = GenerateMemoriesExample(
+    conversation_source=ConversationSource(
+        events=[
+            ConversationSourceEvent(
+                content=Content(
+                    role=&quot;model&quot;,
+                    parts=[Part(text=&quot;Welcome back to The Daily Grind! We'd love to hear your feedback on your visit.&quot;)]
+                )
+            ),
+            ConversationSourceEvent(
+                content=Content(
+                    role=&quot;user&quot;,
+                    parts=[Part(text= &quot;Hey. The drip coffee was a bit lukewarm today, which was a bummer. Also, the music was way too loud, I could barely hear my friend.&quot;)]
+                )
+            )
+        ]
+    ),
+    generated_memories=[
+        ExampleGeneratedMemory(
+            fact=&quot;The user reported that the drip coffee was lukewarm.&quot;
+        ),
+        ExampleGeneratedMemory(
+            fact=&quot;The user felt the music in the shop was too loud.&quot;
+        )
+    ]
+)
+</code></pre>
+<p>您也可以提供不應產生任何記憶的對話範例，方法是為預期輸出（<code>generated_memories</code>）提供空清單：</p>
+<h3 id="dictionary_5">Dictionary</h3>
+<pre><code class="language-python">example = {
+    &quot;conversationSource&quot;: {
+        &quot;events&quot;: [
+          {
+              &quot;content&quot;: {
+                  &quot;role&quot;: &quot;model&quot;,
+                  &quot;parts&quot;: [{ &quot;text&quot;: &quot;Good morning! What can I get for you at The Daily Grind?&quot; }] }
+          },
+          {
+              &quot;content&quot;: {
+                  &quot;role&quot;: &quot;user&quot;,
+                  &quot;parts&quot;: [{ &quot;text&quot;: &quot;Thanks for the coffee.&quot; }] }
+          }
+        ]
+    },
+    &quot;generatedMemories&quot;: []
+}
+</code></pre>
+<h3 id="class-based_5">Class-based</h3>
+<pre><code class="language-python">from google.genai.types import Content, Part
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExample as GenerateMemoriesExample
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExampleConversationSource as ConversationSource
+from agentplatform.types import MemoryBankCustomizationConfigGenerateMemoriesExampleConversationSourceEvent as ConversationSourceEvent
+
+example = GenerateMemoriesExample(
+    conversation_source=ConversationSource(
+        events=[
+            ConversationSourceEvent(
+                content=Content(
+                    role=&quot;model&quot;,
+                    parts=[Part(text=&quot;Welcome back to The Daily Grind! We'd love to hear your feedback on your visit.&quot;)]
+                )
+            ),
+            ConversationSourceEvent(
+                content=Content(
+                    role=&quot;user&quot;,
+                    parts=[Part(text= &quot;Thanks for the coffee!&quot;)]
+                )
+            )
+        ]
+    ),
+    generated_memories=[]
+)
+</code></pre>
+<h4 id="_11">記憶視角</h4>
+<p>根據預設，記憶以第一人稱產生（例如「I use Memory Bank for memory management.」）。您可以使用 <code>enable_third_person_memories</code> 參數，設定 Memory Bank 以第三人稱產生（例如「The user uses Memory Bank for memory management.」）。</p>
+<h3 id="dictionary_6">Dictionary</h3>
+<pre><code class="language-python">customization_config = {
+  &quot;enable_third_person_memories&quot;: True
+}
+</code></pre>
+<h3 id="class-based_6">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+
+customization_config = CustomizationConfig(
+    enable_third_person_memories=True
+)
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您<a href="../../scale/memory-bank/setup.html#configure-few-shots">提供少樣本範例</a>，請確保其視角與您執行個體設定的視角一致。</p>
+</blockquote>
+<h4 id="_12">整合自訂</h4>
+<p>在<a href="../../scale/memory-bank/generate-memories.html">整合</a>期間，Memory Bank 會決定如何將新取得的資訊整合至您既有的記憶集合中。Memory Bank 會評估是要新增 (ADD) 新記憶、以額外脈絡更新 (UPDATE) 既有記憶，還是刪除 (DELETE) 過時的記憶。</p>
+<p>為了確保高品質且經佐證的記憶，Memory Bank 可以選擇性地分析記憶的歷史記錄，以區分長期趨勢與一次性的異常值。</p>
+<p>根據預設，Memory Bank 只會將新資訊與候選記憶的最新快照（即<a href="../../scale/memory-bank/revisions.html">「記憶修訂版本」</a>）進行比較。若要增加此分析的深度，請設定 <code>revisions_per_candidate_count</code> 參數。此參數定義 Memory Bank 在整合期間，考量每個「候選記憶」（即正在評估是否更新的特定記錄）的多少個先前修訂版本。</p>
+<h3 id="dictionary_7">Dictionary</h3>
+<pre><code class="language-python">customization_config = {
+  &quot;consolidation_config&quot;: {
+    &quot;revisions_per_candidate_count&quot;: 10
+  }
+}
+</code></pre>
+<h3 id="class-based_7">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import MemoryBankCustomizationConfig as CustomizationConfig
+from agentplatform.types import MemoryBankCustomizationConfigConsolidationConfig as ConsolidationConfig
+
+customization_config = CustomizationConfig(
+    consolidation_config=ConsolidationConfig(
+      revisions_per_candidate_count=10
+    )
+)
+</code></pre>
+<p>提高 <code>revisions_per_candidate_count</code>，能將匯入資訊的重複納入考量，從而產生更一致且經佐證的記憶。不過，較高的數量會增加整合過程中的 token 消耗量。</p>
+<h4 id="_13">套用自訂設定</h4>
+<p>若要將自訂設定套用至您的 Memory Bank 執行個體，請將其提供在 <code>managed_semantic_memory_config</code> 的 <code>unstructured_memory_configs</code> 清單中：</p>
+<h3 id="dictionary_8">Dictionary</h3>
+<pre><code class="language-python">managed_semantic_memory_config = {
+  &quot;unstructured_memory_configs&quot;: [customization_config],
+  # Include other configurations (similarity search, generation, TTL)...
+}
+</code></pre>
+<h3 id="class-based_8">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedSemanticMemoryConfig
+
+managed_semantic_memory_config = ManagedSemanticMemoryConfig(
+  unstructured_memory_configs=[customization_config],
+  # Include other configurations (similarity search, generation, TTL)...
+)
+</code></pre>
+<h3 id="_14">相似度搜尋設定</h3>
+<p>相似度搜尋設定控制您的執行個體用於相似度搜尋的嵌入模型。相似度搜尋用於識別哪些記憶應成為<a href="../../scale/memory-bank/generate-memories.html">整合</a>的候選項，以及用於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories#similarity-search">以相似度搜尋為基礎的記憶擷取</a>。如果未提供此設定，Memory Bank 會使用 <code>text-embedding-005</code> 作為預設模型。</p>
+<p>如果您預期使用者對話會使用非英文語言，請使用支援多種語言的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings.md.txt">模型</a>，例如 <code>gemini-embedding-2</code>、<code>gemini-embedding-001</code> 或 <code>text-multilingual-embedding-002</code>，以提升擷取品質。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您使用 <code>gemini-embedding-2</code> 作為嵌入模型，您必須在該模型的資源名稱中使用下列其中一個位置：<code>global</code>、<code>us</code> 或 <code>eu</code>。Memory Bank 不支援對 <code>gemini-embedding-2</code> 使用區域位置（例如 <code>us-central1</code>）。</p>
+</blockquote>
+<h3 id="dictionary_9">Dictionary</h3>
+<pre><code class="language-python">similarity_search_config = {
+    &quot;embedding_model&quot;: &quot;EMBEDDING_MODEL&quot;,
+}
+</code></pre>
+<h3 id="class-based_9">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedSemanticMemoryConfigSimilaritySearchConfig as SimilaritySearchConfig
+
+similarity_search_config = SimilaritySearchConfig(
+    embedding_model=&quot;EMBEDDING_MODEL&quot;
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">EMBEDDING_MODEL</var>：用於相似度搜尋的 Google 文字嵌入模型，格式為 <code>projects/{project}/locations/{location}/publishers/google/models/{model}</code>。</li>
+</ul>
+<h3 id="_15">產生設定</h3>
+<p>產生設定控制用於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories">產生記憶</a>的 LLM，包括擷取記憶，以及將新記憶與既有記憶整合。</p>
+<p>自 2026 年 6 月 29 日起，Memory Bank 使用 <code>gemini-3.5-flash</code> 作為預設模型。在該日期之前建立的執行個體使用 <code>gemini-2.5-flash</code>。</p>
+<p>對於使用預設模型的新 Memory Bank 執行個體：</p>
+<ul>
+<li>位於 <code>us</code> 多區域或 <code>us-*</code> 單一區域（例如 us-central1）的 Memory Bank 執行個體，使用多區域 <code>us</code> 的 Gemini 3.5 端點。</li>
+<li>位於 <code>eu</code> 多區域或 <code>eu-*</code> 單一區域（例如 europe-west2）的 Memory Bank 執行個體，使用多區域 <code>eu</code> 的 Gemini 3.5 端點。</li>
+<li>所有其他 Memory Bank 區域使用全球 Gemini 3.5 端點。</li>
+</ul>
+<p>對於在 2026 年 6 月 29 日之前使用預設模型建立的 Memory Bank 執行個體，Memory Bank 會對沒有區域 Gemini 2.5 端點可用的區域，使用 <code>global</code> Gemini 端點。</p>
+<h3 id="dictionary_10">Dictionary</h3>
+<pre><code class="language-python">generation_config = {
+  &quot;model&quot;: &quot;LLM_MODEL&quot;,
+}
+</code></pre>
+<h3 id="class-based_10">Class-based</h3>
+<pre><code class="language-python">from agentplatform.types import ManagedSemanticMemoryConfigGenerationConfig as GenerationConfig
+
+generation_config = GenerationConfig(
+  model=&quot;LLM_MODEL&quot;
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">LLM_MODEL</var>：用於擷取與整合記憶的 Google LLM 模型，格式為 <code>projects/{project}/locations/{location}/publishers/google/models/{model}</code>。</li>
+</ul>
+<h3 id="ttl">存留時間 (TTL) 設定</h3>
+<p>TTL 設定控制 Memory Bank 應如何動態設定記憶的到期時間。到期時間經過後，記憶將無法再供擷取，並會被刪除。</p>
+<p>如果未提供此設定，已建立或已更新記憶的到期時間就不會被動態設定，因此除非手動設定到期時間，否則記憶不會到期。</p>
+<p>TTL 設定有兩個選項：</p>
+<ul>
+<li><strong>預設 TTL</strong>：此 TTL 會套用至所有建立或更新記憶的作業，包括 <code>UpdateMemory</code>、<code>CreateMemory</code> 與 <code>GenerateMemories</code>。</li>
+</ul>
+<p>### Dictionary</p>
+<p><code>python
+  ttl_config = {
+      "default_ttl": f"TTLs"
+  }</code></p>
+<p>### Class-based</p>
+<p>```python
+  from agentplatform.types import ManagedSemanticMemoryConfigTtlConfig as TtlConfig</p>
+<p>ttl_config = TtlConfig(
+      default_ttl=f"TTLs"
+  )
+  ```</p>
+<p>請替換下列項目：
+  - <var translate="no">TTL</var>：TTL 的持續時間（以秒為單位）。對於已更新的記憶，新計算的到期時間（現在 + TTL）會覆寫 Memory 先前的到期時間。
+- <strong>細緻（依作業）TTL</strong>：TTL 會根據建立或更新該 Memory 的作業來計算。如果某個作業未設定，則該作業不會更新 Memory 的到期時間。</p>
+<p>### Dictionary</p>
+<p><code>python
+  ttl_config = {
+      "granular_ttl": {
+          "create_ttl": f"CREATE_TTLs",
+          "generate_created_ttl": f"GENERATE_CREATED_TTLs",
+          "generate_updated_ttl": f"GENERATE_UPDATED_TTLs"
+      }
+  }</code></p>
+<p>### Class-based</p>
+<p>```python
+  from agentplatform.types import ManagedSemanticMemoryConfigTtlConfig as TtlConfig
+  from agentplatform.types import ManagedSemanticMemoryConfigTtlConfigGranularTtlConfig as GranularTtlConfig</p>
+<p>ttl_config = TtlConfig(
+      granular_ttl_config=GranularTtlConfig(
+          create_ttl=f"CREATE_TTLs",
+          generate_created_ttl=f"GENERATE_CREATED_TTLs",
+          generate_updated_ttl=f"GENERATE_UPDATED_TTLs",
+      )
+  )
+  ```</p>
+<p>請替換下列項目：
+  - <var translate="no">CREATE_TTL</var>：使用 <code>CreateMemory</code> 建立的記憶的 TTL 持續時間（以秒為單位）。
+  - <var translate="no">GENERATE_CREATED_TTL</var>：使用 <code>GenerateMemories</code> 建立的記憶的 TTL 持續時間（以秒為單位）。
+  - <var translate="no">GENERATE_UPDATED_TTL</var>：使用 <code>GenerateMemories</code> 更新的記憶的 TTL 持續時間（以秒為單位）。新計算的到期時間（現在 + TTL）會覆寫 Memory 先前的到期時間。</p>
+<h2 id="_16">後續步驟</h2>
+<p>快速入門</p>
+<h3 id="memory-bank-api"><a href="../../scale/memory-bank/api-quickstart.html">Memory Bank API 快速入門</a></h3>
+<p>開始使用 Memory Bank API 來管理長期記憶。</p>
+<p>快速入門</p>
+<h3 id="agent-development-kit"><a href="../../scale/memory-bank/adk-quickstart.html">使用 Agent Development Kit 的快速入門</a></h3>
+<p>建構一個能回想使用者偏好的 ADK 代理程式。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup" target="_blank" rel="noopener">Setup</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始使用</a></li><li class="l3"><a href="#google-cloud">設定您的 Google Cloud 專案</a></li><li class="l3"><a href="#_2">取得必要權限</a></li><li class="l3"><a href="#_3">安裝程式庫</a></li><li class="l3"><a href="#_4">驗證</a></li><li class="l2"><a href="#agent-platform-sdk">設定 Agent Platform SDK 用戶端</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#_5">多區域與全球端點</a></li><li class="l2"><a href="#memory-bank">建立或更新 Memory Bank 執行個體</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#agent-runtime">搭配 Agent Runtime 使用</a></li><li class="l3"><a href="#adkapp">AdkApp</a></li><li class="l3"><a href="#_6">自訂代理程式</a></li><li class="l3"><a href="#_7">在所有其他執行階段中使用</a></li><li class="l3"><a href="#create">Create</a></li><li class="l3"><a href="#update">Update</a></li><li class="l2"><a href="#memory-bank_1">設定您的 Memory Bank 執行個體</a></li><li class="l3"><a href="#google-cloud_1">在 Google Cloud 主控台中設定</a></li><li class="l3"><a href="#agent-platform-sdk_3">使用 Agent Platform SDK 設定</a></li><li class="l3"><a href="#dictionary">Dictionary</a></li><li class="l3"><a href="#class-based">Class-based</a></li><li class="l3"><a href="#_8">自然語言記憶自訂設定</a></li><li class="l3"><a href="#dictionary_1">Dictionary</a></li><li class="l3"><a href="#class-based_1">Class-based</a></li><li class="l3"><a href="#dictionary_2">Dictionary</a></li><li class="l3"><a href="#class-based_2">Class-based</a></li><li class="l3"><a href="#dictionary_3">Dictionary</a></li><li class="l3"><a href="#class-based_3">Class-based</a></li><li class="l3"><a href="#dictionary_4">Dictionary</a></li><li class="l3"><a href="#class-based_4">Class-based</a></li><li class="l3"><a href="#dictionary_5">Dictionary</a></li><li class="l3"><a href="#class-based_5">Class-based</a></li><li class="l3"><a href="#dictionary_6">Dictionary</a></li><li class="l3"><a href="#class-based_6">Class-based</a></li><li class="l3"><a href="#dictionary_7">Dictionary</a></li><li class="l3"><a href="#class-based_7">Class-based</a></li><li class="l3"><a href="#dictionary_8">Dictionary</a></li><li class="l3"><a href="#class-based_8">Class-based</a></li><li class="l3"><a href="#_14">相似度搜尋設定</a></li><li class="l3"><a href="#dictionary_9">Dictionary</a></li><li class="l3"><a href="#class-based_9">Class-based</a></li><li class="l3"><a href="#_15">產生設定</a></li><li class="l3"><a href="#dictionary_10">Dictionary</a></li><li class="l3"><a href="#class-based_10">Class-based</a></li><li class="l3"><a href="#ttl">存留時間 (TTL) 設定</a></li><li class="l2"><a href="#_16">後續步驟</a></li><li class="l3"><a href="#memory-bank-api">Memory Bank API 快速入門</a></li><li class="l3"><a href="#agent-development-kit">使用 Agent Development Kit 的快速入門</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
