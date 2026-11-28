@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用合作夥伴模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/partner-models/use-partner-models">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Partner Models</a><span class="sep">›</span>使用合作夥伴模型</div>
+<article><h1>使用合作夥伴模型</h1>
+<p>Gemini Enterprise Agent Platform 支援一份由 Google 合作夥伴開發的精選模型清單。
+合作夥伴模型可以搭配
+<a href="../../index.html">Gemini Enterprise Agent Platform</a> 以模型即
+服務（MaaS）的形式使用，並以受管理的 API 形式提供。當您使用合作夥伴模型時，
+您仍會將請求傳送至 Gemini Enterprise Agent Platform 端點。合作夥伴模型
+是無伺服器的，因此不需要佈建或管理基礎架構。</p>
+<p>合作夥伴模型可以透過 Model Garden 探索。您也可以
+使用 Model Garden 部署模型。如要進一步瞭解，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models">在
+Model Garden 中探索 AI
+模型</a>。
+雖然每個可用合作夥伴模型的資訊都可以在 Model Garden 的模型
+卡上找到，但本指南僅記錄那些在
+Gemini Enterprise Agent Platform 上以 MaaS 形式運作的第三方模型。</p>
+<p>Anthropic 的 Claude 與 Mistral 模型就是可在 Gemini Enterprise Agent Platform 上使用的第三方受管理模型範例。</p>
+<blockquote>
+<p>[!NOTE]
+Anthropic 訂有政策，禁止特定經銷商轉售其產品。如果您的 Google Cloud 帳單帳戶是由被禁止的經銷商管理，您將無法接受服務條款或啟用 Claude 模型。如果發生這種情況，請直接聯絡您的經銷商。</p>
+</blockquote>
+<h2 id="_1">合作夥伴模型</h2>
+<p>下列合作夥伴模型在 Gemini Enterprise Agent Platform
+Model Garden（MaaS）上以受管理 API 的形式提供：</p>
+<table>
+<thead>
+<tr>
+<th>模型名稱</th>
+<th>模態</th>
+<th>說明</th>
+<th>快速入門</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT 6.2 Astra（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 的高能力合作夥伴模型，專為要求嚴苛的專業工作打造，例如複雜的程式設計與遵循範本的交付成果。</td>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra">模型詳情</a></td>
+</tr>
+<tr>
+<td>GPT 6.2 Sol（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 的快速、多功能合作夥伴模型，專為日常專業工作打造，例如功能實作、偵錯、程式碼審查與重複性工作流程。</td>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol">模型詳情</a></td>
+</tr>
+<tr>
+<td>GPT 6.0 Astra（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 能力最高的合作夥伴模型，專為複雜的多步驟推理、困難的工程任務與長時程代理工作流程打造。</td>
+<td><a href="../../models/partner-models/openai/gpt-6-astra.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>GPT 6.1 Sol（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 的旗艦合作夥伴模型，專為自主程式設計、代理式工具編排與複雜的分析工作負載打造。</td>
+<td><a href="../../models/partner-models/openai/gpt-6-1-sol.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>GPT 6.1 Terra（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 的高吞吐量、成本均衡推理模型，專為一般企業工作負載與大量自動化打造。</td>
+<td><a href="../../models/partner-models/openai/gpt-6-1-terra.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>GPT 6.0 Luna（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>OpenAI 的低延遲合作夥伴模型，專為快速的互動式程式設計助理與對延遲敏感的企業工作負載最佳化。</td>
+<td><a href="../../models/partner-models/openai/gpt-6-luna.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>來自 Meta 的 Muse Wonder（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>來自 Meta 的 Muse Wonder 是一款高能力推理模型，專為複雜的軟體工程與長時程代理工作打造，包括多步驟程式設計、自主代理與電腦使用。</td>
+<td><a href="../../models/partner-models/meta/muse-wonder-1-0.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>來自 Meta 的 Muse Ember（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>來自 Meta 的 Muse Ember 是一款高效率的推理模型，適用於大量的代理任務，例如工具呼叫、程式設計子任務、路由、擷取與長文件，並具備 100 萬 token 的上下文視窗。</td>
+<td><a href="../../models/partner-models/meta/muse-ember-1-0.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>來自 Meta 的 Muse Spark 1.3（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言、視覺</td>
+<td>來自 Meta 的 Muse Spark 1.3 是一款為代理工作流程與競賽程式設計訓練的推理模型。它支援內建的工具呼叫與 Model Context Protocol（MCP）支援，並具備 100 萬 token 的上下文視窗，適用於多步驟任務。</td>
+<td><a href="../../models/partner-models/meta/muse-spark-1-3.html">模型詳情</a></td>
+</tr>
+<tr>
+<td>Grok 4.7</td>
+<td>語言</td>
+<td>xAI 的高能力模型，專為程式設計與知識工作打造。它會在困難任務上投入更長時間，並檢查自己的工作成果。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/xai/model-garden/grok-4.7">模型卡</a></td>
+</tr>
+<tr>
+<td>Grok 4.6</td>
+<td>語言</td>
+<td>xAI 的高能力模型，專為程式設計、代理任務與知識工作打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/xai/model-garden/grok-4.6">模型卡</a></td>
+</tr>
+<tr>
+<td>Grok 4.3（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言</td>
+<td>xAI 的高效能模型。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/xai/model-garden/grok-4.3">模型卡</a></td>
+</tr>
+<tr>
+<td>Grok 4.20（Reasoning）（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言</td>
+<td>Grok 4.20（Reasoning）是 xAI 的高效能模型，幻覺率低。它擅長文件理解任務與長時程代理工具呼叫。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/xai/model-garden/grok-4.20-reasoning">模型卡</a></td>
+</tr>
+<tr>
+<td>Grok 4.20（Non-reasoning）（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言</td>
+<td>Grok 4.20（Non-Reasoning）是 xAI 的高效能非思考模型，幻覺率低。它擅長對延遲敏感的用途，例如客戶支援與分類。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/xai/model-garden/grok-4.20-non-reasoning">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Haiku 5.5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Haiku 5.5 on Google Cloud 是一款高效能、具成本效益的模型，專為程式設計、子代理與大規模對延遲敏感的體驗打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-haiku-5-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Sonnet 5.5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Sonnet 5.5 on Google Cloud 專為大規模的程式設計、代理與專業工作打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-5-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Sonnet 5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Sonnet 5 on Google Cloud 專為大規模的程式設計、代理與專業工作打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 5.5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Opus 5.5 on Google Cloud 是 Anthropic 最先進的 Opus 模型，能驅動長時間執行的代理，同時在程式設計與專業工作上帶來提升。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-5-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Opus 5 on Google Cloud 是 Anthropic 的高智慧模型，專為程式設計、代理與專業工作打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Fable 5.2 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Fable 5.2 on Google Cloud 專為技術與科學工作設計，包括程式設計與財務。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5-2">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Fable 5.1 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Fable 5.1 on Google Cloud 專為自主知識工作與程式設計最佳化，可處理長時間執行、複雜且非同步的任務。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5-1">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Fable 5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Fable 5 on Google Cloud 是 Anthropic 的一款模型，專為自主知識工作與程式設計設計，適用於複雜的多日專案。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 4.8 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Claude Opus 4.8 是一款高智慧的 Opus 模型，專為程式設計與代理打造，為企業工作流程提供更深入的推理。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-8">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 4.7 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Opus 4.7 on Google Cloud 是 Anthropic 的高智慧模型，在程式設計、代理、電腦使用與企業工作流程方面皆為業界領先。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-7">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Sonnet 4.6 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Sonnet 4.6 on Google Cloud 以大規模提供前沿智慧——專為程式設計、代理與企業工作流程打造。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-4-6">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 4.6 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Opus 4.6 on Google Cloud 是 Anthropic 的高智慧模型，在程式設計、代理、電腦使用與企業工作流程方面皆為業界領先。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-6">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Opus 4.5 on Google Cloud（已淘汰）</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Opus 4.5 on Google Cloud 是 Anthropic 的高智慧模型，在程式設計、代理、電腦使用與企業工作流程方面皆為業界領先。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Sonnet 4.5 on Google Cloud（已淘汰）</td>
+<td>語言、視覺</td>
+<td>Anthropic 的中型模型，用於驅動真實世界的代理，具備程式設計、電腦使用、網路安全，以及處理試算表等辦公檔案的能力。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-4-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude Haiku 4.5 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Anthropic 的 Claude Haiku 4.5 on Google Cloud 是一款高效能模型，適用於各種用途與程式設計任務，兼具驅動免費產品與大量使用者體驗所需的速度與成本效益。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-haiku-4-5">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude 3.5 Sonnet v2 on Google Cloud</td>
+<td>語言、視覺</td>
+<td>Claude 3.5 Sonnet on Google Cloud 是一款高效能模型，適用於真實世界的軟體工程任務與代理能力。Claude 3.5 Sonnet on Google Cloud 以與前一代相同的價格與速度提供這些進展。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-3-5-sonnet-v2">模型卡</a></td>
+</tr>
+<tr>
+<td>Anthropic 的 Claude 3.5 Sonnet on Google Cloud</td>
+<td>語言</td>
+<td>Claude 3.5 Sonnet on Google Cloud 在 Anthropic 的多項廣泛評估中，表現優於 Anthropic 的 Claude 3 Opus on Google Cloud，同時具備 Anthropic 中階模型 Claude 3 Sonnet on Google Cloud 的速度與成本。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-3-5-sonnet">模型卡</a></td>
+</tr>
+<tr>
+<td>Jamba 1.5 Large（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言</td>
+<td>AI21 Labs 的 Jamba 1.5 Large 專為提供卓越品質的回應、高吞吐量，以及相較於同級其他模型更具競爭力的定價而設計。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/ai21/model-garden/jamba-1.5-large">模型卡</a></td>
+</tr>
+<tr>
+<td>Jamba 1.5 Mini（<a href="https://cloud.google.com/products#product-launch-stages">Preview</a>）</td>
+<td>語言</td>
+<td>AI21 Labs 的 Jamba 1.5 Mini 在品質、吞吐量與低成本之間取得了良好的平衡。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/ai21/model-garden/jamba-1.5-mini">模型卡</a></td>
+</tr>
+<tr>
+<td>Mistral Medium 3</td>
+<td>語言</td>
+<td>Mistral Medium 3 是一款多功能模型，適用於各種任務，包括程式設計、數學推理、理解長文件、摘要與對話。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-medium-3">模型卡</a></td>
+</tr>
+<tr>
+<td>Mistral OCR (25.05)</td>
+<td>語言、視覺</td>
+<td>Mistral OCR (25.05) 是一款用於文件理解的光學字元辨識 API。這個模型能理解文件的每個元素，例如媒體、文字、表格與方程式。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-ocr-2505">模型卡</a></td>
+</tr>
+<tr>
+<td>Mistral Small 3.1 (25.03)</td>
+<td>語言</td>
+<td>Mistral Small 3.1 (25.03) 是 Mistral 的 Small 模型的一個版本，具備多模態能力與更長的上下文長度。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-small-2503">模型卡</a></td>
+</tr>
+<tr>
+<td>Codestral 2</td>
+<td>語言、程式碼</td>
+<td>Codestral 2 是 Mistral 的程式碼產生專用模型，專為高精度的中間填空（FIM）補全打造，協助開發人員透過共用的指令與補全 API 端點撰寫程式碼並與之互動。</td>
+<td><a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/codestral-2">模型卡</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gen-ai">使用 Gen AI 評估服務評估合作夥伴模型</h2>
+<p>Gen AI 評估服務支援評估合作夥伴模型，例如 Anthropic
+與 Llama 模型。合作夥伴模型評估透過
+Model Garden 支援，因此您必須先啟用
+<a href="https://console.cloud.google.com/agent-platform/model-garden">模型</a>，才能對合作夥伴模型執行評估。</p>
+<p>如要進一步瞭解，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-genai-console">使用主控台
+執行評估</a>。</p>
+<h2 id="gemini-enterprise-agent-platform">具容量保證的 Gemini Enterprise Agent Platform 合作夥伴模型定價</h2>
+<p>Google 為部分合作夥伴模型提供 Provisioned Throughput，以固定費用為您的模型保留
+吞吐量容量。您可以決定吞吐量容量，以及要在哪些區域保留該容量。由於
+Provisioned Throughput 請求的優先順序高於標準隨用隨付
+請求，Provisioned Throughput 能提高可用性。當
+系統過載時，只要吞吐量維持在您保留的吞吐量容量以下，您的請求仍可完成。如要進一步瞭解
+或訂閱這項服務，請<a href="https://cloud.google.com/contact/">聯絡業務團隊</a>。</p>
+<h2 id="_2">區域、全域與多區域端點</h2>
+<p>對於區域端點，請求會由您指定的區域提供服務。在
+您有資料落地要求，或模型不支援
+全域端點的情況下，請使用區域端點。</p>
+<p>當您使用全域端點時，Google 可以從您所用模型支援的任何區域
+處理並提供您的請求，在某些情況下這可能
+導致較高的延遲。全域端點有助於提升
+整體可用性，並有助於減少錯誤。</p>
+<p>多區域端點讓您能以高可用性存取合作夥伴模型，同時將資料落地維持在較廣的地理範圍內，例如美國。</p>
+<p>您選擇的端點類型不同，價格也會有所差異。如要進一步瞭解配額與功能，請查看相關的第三方模型頁面。</p>
+<h3 id="_3">全域端點</h3>
+<p>如要使用全域端點，請將區域設為 <code>global</code>。</p>
+<p>例如，curl 指令的請求 URL 使用下列格式：
+<code>https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/PUBLISHER_NAME/models/MODEL_NAME</code></p>
+<p>對於 Agent Platform SDK，區域端點是預設值。請將
+區域設為 <code>GLOBAL</code> 以使用全域端點。</p>
+<p><strong>支援全域端點的模型</strong></p>
+<p>全域端點適用於下列模型：</p>
+<ul>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Sonnet 5.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Fable 5.2 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Fable 5.1 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Sonnet 5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 5.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Fable 5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 4.8 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 4.7 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 4.6 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Sonnet 4.6 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Opus 4.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Sonnet 4.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Claude 3.7 Sonnet on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Claude 3.5 Sonnet v2 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Haiku 5.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/claude/use-claude.html#regions">Anthropic 的 Claude Haiku 4.5 on Google Cloud</a></li>
+<li><a href="../../models/partner-models/grok/grok-4-20.html">Grok 4.20</a></li>
+<li><a href="../../models/partner-models/grok/grok-4-3.html">Grok 4.3</a></li>
+<li><a href="../../models/partner-models/grok/grok-4-6.html">Grok 4.6</a></li>
+<li><a href="../../models/partner-models/grok/grok-4-7.html">Grok 4.7</a></li>
+<li><a href="../../models/partner-models/meta/muse-spark-1-3.html">來自 Meta 的 Muse Spark 1.3</a></li>
+<li><a href="../../models/partner-models/meta/muse-wonder-1-0.html">來自 Meta 的 Muse Wonder</a></li>
+<li><a href="../../models/partner-models/meta/muse-ember-1-0.html">來自 Meta 的 Muse Ember</a></li>
+</ul>
+<p><br /></p>
+<p>來自 Meta 的 Muse 模型使用與 OpenAI 相容的
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.publishers.v1.responses.md.txt">Responses API</a>，
+端點為
+<code>https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/meta/v1/responses</code>，
+而不是
+<code>publishers/PUBLISHER_NAME/models/MODEL_NAME</code>。
+請在 <code>model</code> 欄位中傳入裸模型 ID <code>muse-wonder-1.0</code>、
+<code>muse-ember-1.0</code> 或 <code>muse-spark-1.3</code>。如要進一步瞭解，請參閱
+<a href="../../models/partner-models/meta.html#use-meta-models">使用 Meta 模型</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 使用全域端點時支援提示詞快取。使用全域端點時不支援 Provisioned Throughput。</p>
+</blockquote>
+<p><strong>限制全域 API 端點的使用</strong></p>
+<p>如要協助強制使用區域端點，請使用
+<code>constraints/gcp.restrictEndpointUsage</code> 機構政策限制，封鎖
+對全域 API 端點的請求。如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/docs/security/compliance/restrict-endpoint-usage.md.txt">限制端點使用</a>。</p>
+<h3 id="_4">多區域端點</h3>
+<p>多區域端點讓您能以高可用性存取合作夥伴模型，同時將資料落地維持在較廣的地理範圍內，例如美國或歐盟。</p>
+<p>請選取您要使用的多區域對應的分頁：</p>
+<h3 id="us">US</h3>
+<p>如要使用美國多區域端點，請將端點 URL 設為 <code>aiplatform.us.rep.googleapis.com</code>。</p>
+<p>curl 指令的請求 URL 使用下列格式：
+<code>https://aiplatform.us.rep.googleapis.com/v1/projects/PROJECT_ID/locations/us/publishers/anthropic/models/MODEL_NAME</code></p>
+<h3 id="eu">EU</h3>
+<p>如要使用歐盟多區域端點，請將端點 URL 設為 <code>aiplatform.eu.rep.googleapis.com</code>。</p>
+<p>curl 指令的請求 URL 使用下列格式：
+<code>https://aiplatform.eu.rep.googleapis.com/v1/projects/PROJECT_ID/locations/eu/publishers/anthropic/models/MODEL_NAME</code></p>
+<p>如要進一步瞭解 <code>MODEL_NAME</code> 格式，請參閱 <a href="https://platform.claude.com/docs/en/build-with-claude/claude-on-vertex-ai#accessing-vertex-ai">Anthropic 文件</a>。</p>
+<p><strong>支援多區域端點的模型：</strong></p>
+<p>多區域端點支援所有 4.7 版及更新版本的 Claude 模型（例如 <code>claude-opus-4-7</code>、<code>claude-opus-4-8</code> 與 <code>claude-fable-5</code>）。請使用完整的模型 ID，必要時包括版本日期。</p>
+<p>Grok 4.6（<code>grok-4.6</code>）與 Grok 4.7（<code>grok-4.7</code>）可在美國多區域端點上使用。Grok 模型使用與 OpenAI 相容的 Chat Completions 與 <a href="../../models/partner-models/grok/responses.html">Responses</a> API，因此請求路徑使用 <code>endpoints/openapi</code>。例如：<code>https://aiplatform.us.rep.googleapis.com/v1/projects/PROJECT_ID/locations/us/endpoints/openapi/responses</code>。</p>
+<p><strong>範例請求：</strong></p>
+<p>以下示範如何使用 <code>curl</code> 呼叫多區域端點：</p>
+<pre><code class="language-bash">export PROJECT_ID=&quot;YOUR_PROJECT_ID&quot;
+# Example using claude-opus-4-7
+
+# Option 1: US Region
+export LOCATION=&quot;us&quot;
+export ENDPOINT=&quot;aiplatform.us.rep.googleapis.com&quot;
+
+# Option 2: EU Region
+# export LOCATION=&quot;eu&quot;
+# export ENDPOINT=&quot;aiplatform.eu.rep.googleapis.com&quot;
+
+export MODEL_ID=&quot;claude-opus-4-7&quot;
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://${ENDPOINT}/v1/projects/${PROJECT_ID}/locations/${LOCATION}/publishers/anthropic/models/${MODEL_ID}:rawPredict&quot; \
+  -d '{
+    &quot;max_tokens&quot;: 300,
+    &quot;messages&quot;: [
+      {
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: [
+          {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;Why is the sky blue?&quot;
+          }
+        ]
+      }
+    ],
+    &quot;anthropic_version&quot;: &quot;vertex-2023-10-16&quot;
+  }'
+</code></pre>
+<p><strong>多區域配額：</strong></p>
+<p>系統會強制執行專用的多區域配額。您可以在 Google Cloud 主控台中查看這些預設配額值並申請提高。</p>
+<ul>
+<li>
+<p><strong>美國配額範例：</strong></p>
+</li>
+<li>
+<p><code>UsOnlinePredictionInputTokensPerMinutePerBaseModel</code></p>
+</li>
+<li><code>UsOnlinePredictionOutputTokensPerMinutePerBaseModel</code></li>
+<li><code>UsOnlinePredictionRequestsPerMinPerProjectPerBaseModel</code></li>
+<li><code>UsOnlinePredictionWebSearchRequestsPerProjectPerPublisher</code></li>
+<li>
+<p><strong>歐盟配額範例：</strong></p>
+</li>
+<li>
+<p><code>EuOnlinePredictionInputTokensPerMinutePerBaseModel</code></p>
+</li>
+<li><code>EuOnlinePredictionOutputTokensPerMinutePerBaseModel</code></li>
+<li><code>EuOnlinePredictionRequestsPerMinPerProjectPerBaseModel</code></li>
+<li><code>EuOnlinePredictionWebSearchRequestsPerProjectPerPublisher</code></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 使用多區域端點時支援提示詞快取。使用多區域端點時不支援 Provisioned Throughput。</p>
+</blockquote>
+<h2 id="_5">授予使用者存取合作夥伴模型的權限</h2>
+<p>為了讓您能啟用合作夥伴模型並發出提示詞請求，Google Cloud
+管理員必須<a href="../../models/partner-models/use-partner-models.html#set-permissions">設定必要權限</a>，並<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models#set-organization-policy">確認
+機構政策允許使用必要
+API</a>。</p>
+<h3 id="_6">設定使用合作夥伴模型所需的權限</h3>
+<p>使用合作夥伴模型需要下列角色與權限：</p>
+<ul>
+<li>
+<p>您必須擁有 Consumer Procurement Entitlement Manager
+  Identity and Access Management（IAM）角色。任何獲得這個角色授與的人都可以
+  在 Model Garden 中啟用合作夥伴模型。</p>
+</li>
+<li>
+<p>您必須擁有 <code>aiplatform.endpoints.predict</code> 權限。這個權限
+  包含在 Agent Platform User IAM 角色中。如要
+  進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control.md.txt#aiplatform.user">Agent Platform User</a> 與
+  <a href="../../models/access-control.html#permissions">存取權控管</a>。</p>
+</li>
+</ul>
+<h3 id="_7">主控台</h3>
+<ol>
+<li>如要將 Consumer Procurement Entitlement Manager IAM
+   角色授予使用者，請前往 <strong>IAM</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/projectselector/iam-admin/iam">前往 IAM</a>
+2. 在「主體」欄中，找到您要為其
+   啟用合作夥伴模型存取權的使用者<a href="https://docs.cloud.google.com/iam/docs/overview.md.txt#concepts_related_identity">主體</a>，
+   然後按一下該列的
+   「編輯主體」。</p>
+<ol start="3">
+<li>
+<p>在「編輯存取權」窗格中，按一下
+   「新增其他角色」。</p>
+</li>
+<li>
+<p>在「選取角色」中，選取「Consumer Procurement Entitlement Manager」。</p>
+</li>
+<li>
+<p>在「編輯存取權」窗格中，按一下
+   「新增其他角色」。</p>
+</li>
+<li>
+<p>在「選取角色」中，選取「Agent Platform User」。</p>
+</li>
+<li>
+<p>按一下「儲存」。</p>
+</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<ol>
+<li>在 Google Cloud 主控台中啟用 Cloud Shell。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/?cloudshell=true">啟用 Cloud Shell</a>
+2. 授予在 Model Garden 中啟用合作夥伴模型所需的 Consumer Procurement Entitlement Manager 角色</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding  PROJECT_ID \
+   --member=PRINCIPAL --role=roles/consumerprocurement.entitlementManager</code>
+3. 授予包含發出提示詞請求所需的
+   <code>aiplatform.endpoints.predict</code> 權限的 Agent Platform User 角色：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding  PROJECT_ID \
+   --member=PRINCIPAL --role=roles/aiplatform.user</code></p>
+<p>請將 <code>PRINCIPAL</code> 換成主體的
+   識別碼。識別碼的格式為
+   <code>user|group|serviceAccount:email</code> 或 <code>domain:domain</code>——例如
+   <code>user:cloudysanfrancisco@gmail.com</code>、
+   <code>group:admins@example.com</code>、
+   <code>serviceAccount:test123@example.domain.com</code> 或
+   <code>domain:example.domain.com</code>。</p>
+<p>輸出是一份政策繫結清單，其中包括下列內容：</p>
+<pre><code>   -   members:
+     -   user:PRINCIPAL
+     role: roles/roles/consumerprocurement.entitlementManager
+</code></pre>
+<p>如要進一步瞭解，請參閱
+   <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt#grant-single-role">授予單一角色</a>
+   與
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/projects/add-iam-policy-binding"><code>gcloud projects add-iam-policy-binding</code></a>。</p>
+<h3 id="_8">設定合作夥伴模型存取的機構政策</h3>
+<p>如要啟用合作夥伴模型，您的機構政策必須允許下列
+API：Cloud Commerce Consumer Procurement API - <code>cloudcommerceconsumerprocurement.googleapis.com</code></p>
+<p>如果貴組織設有機構政策來
+<a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/restricting-resources">限制服務使用</a>，
+那麼機構管理員必須透過
+<a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/restricting-resources#setting_the_organization_policy">設定機構政策</a>，確認
+<code>cloudcommerceconsumerprocurement.googleapis.com</code> 已獲允許。</p>
+<p>此外，如果您有機構政策限制在
+Model Garden 中使用模型，該政策必須允許存取合作夥伴模型。如要
+進一步瞭解，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access">控管模型
+存取</a>。</p>
+<h3 id="_9">合作夥伴模型的法規遵循</h3>
+<p>當合作夥伴模型在 Gemini Enterprise Agent Platform 上以受管理 API 的形式使用時，
+<a href="../../models.html">Agent Platform 上的生成式 AI</a> 的<a href="https://cloud.google.com/security/compliance/services-in-scope/">認證</a>會繼續
+適用。如果您需要模型本身的詳細資訊，可以在
+各自的模型卡中找到更多資訊，或聯絡各自的模型
+發布者。</p>
+<p>在 Gemini Enterprise Agent Platform 上，合作夥伴模型的資料會以靜態形式儲存在所選的區域或多區域中，
+但資料處理的區域化方式可能有所不同。如需合作夥伴模型資料處理
+承諾的詳細清單，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#genai-partner-models">合作夥伴模型的資料
+落地</a>。</p>
+<p>使用 Gemini Enterprise API（包括合作夥伴模型）時，客戶提示詞與模型回應不會與第三方分享。Google 僅會
+依照客戶的指示處理客戶資料，詳情請見我們的
+<a href="https://cloud.google.com/terms/data-processing-addendum">Cloud 資料處理增補條款</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models" target="_blank" rel="noopener">Use Partner Models</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">合作夥伴模型</a></li><li class="l2"><a href="#gen-ai">使用 Gen AI 評估服務評估合作夥伴模型</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform">具容量保證的 Gemini Enterprise Agent Platform 合作夥伴模型定價</a></li><li class="l2"><a href="#_2">區域、全域與多區域端點</a></li><li class="l3"><a href="#_3">全域端點</a></li><li class="l3"><a href="#_4">多區域端點</a></li><li class="l3"><a href="#us">US</a></li><li class="l3"><a href="#eu">EU</a></li><li class="l2"><a href="#_5">授予使用者存取合作夥伴模型的權限</a></li><li class="l3"><a href="#_6">設定使用合作夥伴模型所需的權限</a></li><li class="l3"><a href="#_7">主控台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#_8">設定合作夥伴模型存取的機構政策</a></li><li class="l3"><a href="#_9">合作夥伴模型的法規遵循</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

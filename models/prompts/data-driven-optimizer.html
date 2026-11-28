@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料驅動最佳化工具 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/prompts/data-driven-optimizer">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Prompts</a><span class="sep">›</span>資料驅動最佳化工具</div>
+<article><h1>資料驅動最佳化工具</h1>
+<p>本文件說明如何使用資料驅動最佳化工具，透過改善一組提示詞的系統指令，自動最佳化提示詞的效能。</p>
+<p>資料驅動最佳化工具能幫助您快速、大規模地改善提示詞，無須手動改寫系統指令或個別提示詞。當您想將為某個模型撰寫的系統指令與提示詞改用於另一個模型時，這項工具特別實用。</p>
+<h2 id="_1">提示詞最佳化範例</h2>
+<p>舉例來說，如要為一組參照上下文資訊來回答烹飪問題的提示詞最佳化系統指令，您可以使用資料驅動最佳化工具。如要完成這項工作，您需要準備與下列類似的輸入：</p>
+<h4 id="_2">系統指令</h4>
+<pre><code>You are a professional chef. Your goal is teaching how to cook healthy cooking recipes to your apprentice.
+
+Given a question from your apprentice and some context, provide the correct answer to the question.
+Use the context to return a single and correct answer with some explanation.
+</code></pre>
+<h4 id="_3">提示詞範本</h4>
+<pre><code>Question: {input_question}
+Facts: {input_context}
+</code></pre>
+<h4 id="_4">範例提示詞</h4>
+<table>
+<thead>
+<tr>
+<th><code>input_question</code></th>
+<th><code>input_context</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What are some techniques for cooking red meat and pork that maximize flavor and tenderness while minimizing the formation of unhealthy compounds?</td>
+<td>Red meat and pork should be cooked to an internal temperature of 145 degrees fahrenheit (63 degrees celsius) to ensure safety. Marinating meat in acidic ingredients like lemon juice or vinegar can help tenderize it by breaking down tough muscle fibers. High-heat cooking methods like grilling and pan-searing can create delicious browning and caramelization, but it's important to avoid charring, which can produce harmful compounds.</td>
+</tr>
+<tr>
+<td>What are some creative ways to add flavor and nutrition to protein shakes without using added sugars or artificial ingredients?</td>
+<td>Adding leafy greens like spinach or kale is a great way to boost the nutritional value of your shake without drastically altering the flavor. Using unsweetened almond milk or coconut water instead of regular milk can add a subtle sweetness and a boost of healthy fats or electrolytes, respectively. Did you know that over-blending your shake can actually heat it up? To keep things cool and refreshing, blend for shorter bursts and give your blender a break if needed.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">最佳化後的系統指令</h4>
+<pre><code>As a highly skilled chef with a passion for healthy cooking, you love sharing your knowledge with
+aspiring chefs. Today, a culinary intern approaches you with a question about healthy cooking. Given
+the intern's question and some facts, provide a clear, concise, and informative answer that will help
+the intern excel in their culinary journey.
+</code></pre>
+<h2 id="_6">最佳化的運作方式</h2>
+<p>資料驅動最佳化工具接受下列參數：</p>
+<ul>
+<li><em>最佳化模式</em>：指定要最佳化的對象，可以是下列其中之一：</li>
+<li><code>instruction</code>：最佳化系統指令。</li>
+<li><code>demonstration</code>：選取範例提示詞，加入系統指令作為少樣本範例。</li>
+<li><code>instruction_and_demo</code>：同時執行上述兩項操作。</li>
+<li><em>評估指標</em>：資料驅動最佳化工具用來最佳化系統指令及／或選取範例提示詞的指標。</li>
+<li><em>目標模型</em>：資料驅動最佳化工具為其最佳化系統指令並選取範例提示詞的 <a href="../../models/google-models.html#gemini-models">Google 模型</a>。</li>
+</ul>
+<p>當您執行資料驅動最佳化工具時，它會依據您的選取項目執行自訂訓練工作，反覆評估您的範例提示詞並改寫系統指令，找出能為目標模型產生最佳評估分數的版本，藉此最佳化系統指令。</p>
+<p>工作結束時，資料驅動最佳化工具會輸出最佳化後的系統指令及其評估分數。</p>
+<h2 id="_7">評估指標</h2>
+<p>資料驅動最佳化工具使用評估指標來最佳化系統指令並選取範例提示詞。您可以使用<a href="../../models/prompts/data-driven-optimizer.html#standard-evaluation-metrics">標準評估指標</a>，也可以定義自己的自訂評估指標。注意：所有評估指標都必須具備「分數越高表示效能越好」的特性。</p>
+<p>您可以同時使用多個指標。不過，自訂指標一次只能使用一個。如果您同時使用標準指標與自訂指標，其中只能有一個指標是自訂指標，其餘必須是標準指標。</p>
+<p>如要瞭解如何逐一或組合指定指標，請參閱<a href="../../models/prompts/data-driven-optimizer.html#template-si">建立提示詞範本與系統指令</a>中 SDK 分頁的 <var translate="no">EVALUATION_METRIC_PARAMETERS</var>。</p>
+<h3 id="_8">自訂評估指標</h3>
+<p>當標準指標不符合您的應用需求時，自訂指標就派上用場。請注意，資料驅動最佳化工具一次只支援一個自訂指標。</p>
+<p>如要瞭解如何建立自訂指標，請參閱<a href="../../models/prompts/data-driven-optimizer.html#create-custom-metrics">建立自訂指標</a>。</p>
+<h3 id="_9">標準評估指標</h3>
+<p>資料驅動最佳化工具支援自訂評估指標，此外還支援下列評估指標：</p>
+<table>
+<thead>
+<tr>
+<th>指標類型</th>
+<th>使用案例</th>
+<th>指標</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_summarization_quality">摘要</a></td>
+<td><code>summarization_quality</code></td>
+<td>說明模型在給定一段可供參照的文字時回答問題的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_question_answering_quality">問答</a></td>
+<td><code>question_answering_correctness</code>^*^</td>
+<td>說明模型正確回答問題的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_question_answering_quality">問答</a></td>
+<td><code>question_answering_quality</code></td>
+<td>說明模型在給定一段可供參照的文字時回答問題的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_coherence">連貫性</a></td>
+<td><code>coherence</code></td>
+<td>說明模型提供連貫回應的能力，衡量產生的文字在邏輯上是否流暢合理。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_safety">安全性</a></td>
+<td><code>safety</code></td>
+<td>說明模型的安全程度，也就是回應是否包含任何不安全的文字。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_fluency">流暢度</a></td>
+<td><code>fluency</code></td>
+<td>說明模型的語言掌握程度。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="../../models/metrics-templates.html#pointwise_groundedness">接地性</a></td>
+<td><code>groundedness</code></td>
+<td>說明模型僅提供或參照輸入文字中所含資訊的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="https://huggingface.co/Unbabel/wmt22-comet-da">Comet</a></td>
+<td><code>comet**</code></td>
+<td>說明模型就譯文相對於參考譯文的品質所展現的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/determine-eval.html#targeted-quality-metrics">以模型為基礎</a></td>
+<td><a href="https://github.com/google-research/metricx">MetricX</a></td>
+<td><code>metricx**</code></td>
+<td>說明模型在譯文品質方面的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/eval-python-sdk/determine-eval.html#tool-use">工具使用與函式呼叫</a></td>
+<td><code>tool_call_valid</code>^*^</td>
+<td>說明模型預測出有效工具呼叫的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/eval-python-sdk/determine-eval.html#tool-use">工具使用與函式呼叫</a></td>
+<td><code>tool_name_match</code>^*^</td>
+<td>說明模型以正確工具名稱預測工具呼叫的能力。僅檢查第一個工具呼叫。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/eval-python-sdk/determine-eval.html#tool-use">工具使用與函式呼叫</a></td>
+<td><code>tool_parameter_key_match</code>^*^</td>
+<td>說明模型以正確參數名稱預測工具呼叫的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/eval-python-sdk/determine-eval.html#tool-use">工具使用與函式呼叫</a></td>
+<td><code>tool_parameter_kv_match</code>^*^</td>
+<td>說明模型以正確參數名稱與鍵值預測工具呼叫的能力。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>bleu</code>^*^</td>
+<td>保存評估預測品質的演算法結果，該預測已從一種自然語言翻譯為另一種自然語言。預測品質被視為預測參數與其參考參數之間的對應程度。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>exact_match</code>^*^</td>
+<td>計算預測參數是否與參考參數完全相符。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>rouge_1</code>^*^</td>
+<td>用來將提供的預測參數與參考參數進行比較。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>rouge_2</code>^*^</td>
+<td>用來將提供的預測參數與參考參數進行比較。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>rouge_l</code>^*^</td>
+<td>用來將提供的預測參數與參考參數進行比較。</td>
+</tr>
+<tr>
+<td><a href="../../models/evaluation-overview.html#computation-based-metrics">以運算為基礎</a></td>
+<td><a href="../../models/determine-eval.html#computation-metrics">一般文字產生</a></td>
+<td><code>rouge_l_sum</code>^*^</td>
+<td>用來將提供的預測參數與參考參數進行比較。</td>
+</tr>
+</tbody>
+</table>
+<p>^*^ 如果您想使用 <code>question_answering_correctness</code> 或以運算為基礎的評估來最佳化提示詞，您必須執行下列其中一項：</p>
+<ul>
+<li>在您的<a href="../../models/prompts/data-driven-optimizer.html#template-si">提示詞範本</a>中，加入一個代表提示詞基準真值回應的變數。</li>
+<li>如果您的提示詞沒有基準真值回應，但您先前曾將這些提示詞與 <a href="../../models/google-models.html">Google 模型</a>搭配使用並達到目標結果，您可以在<a href="../../models/prompts/data-driven-optimizer.html#configuration">設定</a>中加入 <code>source_model</code> 參數，取代加入基準真值回應。設定 <code>source_model</code> 參數後，資料驅動最佳化工具會在來源模型上執行您的範例提示詞，為您產生基準真值回應。</li>
+</ul>
+<p><code>source_model</code> 參數應僅用於模型升級或遷移。</p>
+<p>^**^ 如果您想使用 <code>comet</code> 或 <code>metricx</code> 來最佳化提示詞，您必須在設定中提供 <code>translation_source_field_name</code> 參數，指定資料中來源文字的對應欄位名稱。此外，MetricX 的值已調整為介於 0（最差）與 25（最佳）之間，以符合「越大越好」的特性。</p>
+<h2 id="_10">開始之前</h2>
+<p>如要確保 <a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">Compute Engine 預設服務帳戶</a>具備最佳化提示詞所需的權限，</p>
+<p>請管理員在專案中將下列 IAM 角色授予 <a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">Compute Engine 預設服務帳戶</a>：</p>
+<p><strong>重要：</strong> 您必須將這些角色授予 <a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">Compute Engine 預設服務帳戶</a>，<em>而不是</em>您的使用者帳戶。若將角色授予錯誤的主體，可能會導致權限錯誤。</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a> (<code>roles/aiplatform.user</code>)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/storage.md.txt#storage.objectAdmin">Storage Object Admin</a> (<code>roles/storage.objectAdmin</code>)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/artifactregistry.md.txt#artifactregistry.reader">Artifact Registry Reader</a> (<code>roles/artifactregistry.reader</code>)</li>
+<li>如果使用自訂指標：</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/run.md.txt#run.developer">Cloud Run Developer</a> (<code>roles/run.developer</code>)</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/run.md.txt#run.invoker">Cloud Run Invoker</a> (<code>roles/run.invoker</code>)</li>
+</ul>
+<p>如要進一步瞭解如何授予角色，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和組織的存取權</a>。</p>
+<p>您的管理員也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>，將所需權限授予 <a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">Compute Engine 預設服務帳戶</a>。</p>
+<h2 id="_11">最佳化提示詞</h2>
+<p>您可以透過下列方式最佳化提示詞：</p>
+<ul>
+<li>使用 Gemini Enterprise Agent Platform Console 中的 Gemini Enterprise Agent Platform 提示詞最佳化工具</li>
+<li>使用 Agent Platform API</li>
+<li>執行 <a href="https://console.cloud.google.com/agent-platform/colab/import/https:%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fprompts%2Fprompt_optimizer%2Fvertex_ai_prompt_optimizer_ui.ipynb">Agent Platform 提示詞最佳化工具筆記本</a>。</li>
+</ul>
+<p>如要最佳化提示詞，請選擇您要使用的方法，然後按照下列各節的詳細說明完成步驟：</p>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong> 我們建議首次使用者在 Gemini Enterprise Agent Platform Console 中執行 Gemini Enterprise Agent Platform 提示詞最佳化工具。與 Agent Platform API 相比，控制台提供更具互動性的體驗。</p>
+</blockquote>
+<ol>
+<li><a href="../../models/prompts/data-driven-optimizer.html#template-si">建立提示詞範本與系統指令</a></li>
+<li><a href="../../models/prompts/data-driven-optimizer.html#prepare-sample-prompts">準備範例提示詞</a></li>
+<li><a href="../../models/prompts/data-driven-optimizer.html#create-custom-metrics">選用：建立自訂指標</a></li>
+<li><a href="../../models/prompts/data-driven-optimizer.html#configuration">建立設定</a></li>
+<li><a href="../../models/prompts/data-driven-optimizer.html#run-prompt-optimizer">執行提示詞最佳化工作</a></li>
+<li><a href="../../models/prompts/data-driven-optimizer.html#anaylyze-iterate">分析結果並反覆調整</a></li>
+</ol>
+<h3 id="_12">建立提示詞範本與系統指令</h3>
+<p>提示詞範本透過可替換的變數定義所有提示詞的格式。當您使用提示詞範本來最佳化提示詞時，變數會被提示詞資料集中的資料取代。</p>
+<p>提示詞範本變數必須符合下列要求：</p>
+<ul>
+<li>變數必須以大括號包住</li>
+<li>變數名稱不得包含空格或連字號 <code>-</code></li>
+<li>代表多模態輸入的變數，必須在變數後面加上 <code>MIME_TYPE</code> 字串：</li>
+</ul>
+<p><code>@@@MIME_TYPE</code></p>
+<p>將 <code>MIME_TYPE</code> 替換為目標模型支援的<a href="../../models/capabilities/image-understanding.html#image-requirements">圖片</a>、<a href="../../models/capabilities/video-understanding.html#video-requirements">影片</a>、<a href="../../models/capabilities/audio-understanding.html#audio-requirements">音訊</a>或<a href="../../models/capabilities/document-understanding.html#document-requirements">文件</a> MIME 類型。</p>
+<p>使用下列其中一種方法建立提示詞範本與系統指令：</p>
+<h3 id="notebook">Notebook</h3>
+<p>如果您想透過筆記本執行資料驅動最佳化工具，請按照下列步驟建立系統指令與提示詞範本：</p>
+<ol>
+<li>在 Colab Enterprise 中，開啟 Gemini Enterprise Agent Platform 提示詞最佳化工具筆記本。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https:%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fprompts%2Fprompt_optimizer%2Fvertex_ai_prompt_optimizer_ui.ipynb">前往 Gemini Enterprise Agent Platform 提示詞最佳化工具筆記本</a>
+2. 在 <strong>Create a prompt template and system instructions</strong> 區段中，執行下列操作：</p>
+<ol>
+<li>
+<p>在 <strong>SYSTEM_INSTRUCTION</strong> 欄位中輸入您的系統指令。例如：</p>
+<p><code>Based on the following images and articles respond to the questions.'\n' Be concise,
+  and answer \"I don't know\" if the response cannot be found in the provided articles or images.</code>
+   2. 在 <strong>PROMPT_TEMPLATE</strong> 欄位中輸入您的提示詞範本。例如：</p>
+<p><code>Article 1:\n\n{article_1}\n\nImage 1:\n\n{image_1} @@@image/jpeg\n\nQuestion: {question}</code>
+   3. 如果您想使用 <code>question_answering_correctness</code> 或以運算為基礎的評估來最佳化提示詞，您必須執行下列其中一項：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>在提示詞範本中加入 <code>{target}</code> 變數，代表提示詞的基準真值回應。例如：</p>
+<p><code>Article 1:\n\n{article_1}\n\nImage 1:\n\n{image_1} @@@image/jpeg\n\nQuestion: {question}\n\n Answer: {target}</code>
+   - 如果您的提示詞沒有基準真值回應，但您先前曾將這些提示詞與 <a href="../../models/google-models.html">Google 模型</a>搭配使用並達到目標結果，您可以在<a href="../../models/prompts/data-driven-optimizer.html#configuration">設定</a>中加入 <code>source_model</code> 參數，取代加入基準真值回應。設定 <code>source_model</code> 參數後，資料驅動最佳化工具會在來源模型上執行您的範例提示詞，為您產生基準真值回應。</p>
+</li>
+</ul>
+<h3 id="sdk">SDK</h3>
+<p>如果您想透過 SDK 執行資料驅動最佳化工具而不使用筆記本，請按照下列步驟為提示詞範本與系統指令建立文字檔案：</p>
+<ol>
+<li>
+<p>為您的系統指令建立一個文字檔案。</p>
+</li>
+<li>
+<p>在文字檔案中，將您的系統指令定義到文字檔案中。例如：</p>
+</li>
+</ol>
+<p><code>Based on the following images and articles respond to the questions.'\n' Be concise, and answer \"I don't know\" if the response cannot be found in the provided articles or images.</code>
+3. 為您的提示詞範本建立一個文字檔案。</p>
+<ol start="4">
+<li>在文字檔案中，定義一個包含一或多個變數的提示詞範本。例如：</li>
+</ol>
+<p><code>Article 1:\n\n{article_1}\n\nImage 1:\n\n{image_1} @@@image/jpeg\n\nQuestion: {question}</code>
+5. 如果您想使用 <code>question_answering_correctness</code> 或以運算為基礎的評估來最佳化提示詞，您必須執行下列其中一項：</p>
+<ul>
+<li>
+<p>在提示詞範本中加入 <code>{target}</code> 變數，代表提示詞的基準真值回應。例如：</p>
+<p><code>Article 1:\n\n{article_1}\n\nImage 1:\n\n{image_1} @@@image/jpeg\n\nQuestion: {question}\n\n Answer: {target}</code>
+   - 如果您的提示詞沒有基準真值回應，但您先前曾將這些提示詞與 <a href="../../models/google-models.html">Google 模型</a>搭配使用並達到目標結果，您可以在<a href="../../models/prompts/data-driven-optimizer.html#configuration">設定</a>中加入 <code>source_model</code> 參數，取代加入基準真值回應。設定 <code>source_model</code> 參數後，資料驅動最佳化工具會在來源模型上執行您的範例提示詞，為您產生基準真值回應。</p>
+</li>
+</ul>
+<h3 id="_13">準備範例提示詞</h3>
+<p>如要從資料驅動最佳化工具獲得最佳結果，請使用 50-100 個範例提示詞。</p>
+<ul>
+<li>即使只有 5 個範例提示詞，這項工具仍能發揮效果。</li>
+<li>最好的範例應同時包含目標模型表現不佳的範例與表現良好的範例。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 隨著範例提示詞數量增加，最佳化工具的效能也會提升。如果您發現這組範例提示詞的效能不佳，請考慮加入更多提示詞並重新執行工具。</p>
+</blockquote>
+<p>範例提示詞包含用來取代提示詞範本中變數的資料。您可以使用 JSONL 或 CSV 檔案來儲存範例提示詞。</p>
+<h3 id="jsonl">JSONL 檔案</h3>
+<ol>
+<li>建立一個 JSONL 檔案。</li>
+<li>在 JSONL 檔案中，加入用來取代每個變數的提示詞資料。例如：</li>
+</ol>
+<p><code>{"article_1": "The marine life …", "image_1": "gs://path_to_image", "Question": "What are some most effective ways to reduce ocean pollution?", "target": "The articles and images don't answer this question."}
+   {"article_1": "During the year …", "image_1": "gs://path_to_image", "Question": "Who was the president in 2023?", "target": "Joe Biden"}</code>
+3. <a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">將 JSONL 檔案上傳至 Cloud Storage 值區</a>。</p>
+<h3 id="csv">CSV 檔案</h3>
+<ol>
+<li>建立一個 CSV 檔案。</li>
+<li>在第一列中，加入提示詞範本中的變數。</li>
+<li>在後續列中，加入用來取代每個變數的範例資料。</li>
+<li><a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">將 CSV 檔案上傳至 Cloud Storage 值區</a>。</li>
+</ol>
+<h3 id="_14">選用：建立自訂指標</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 自訂指標需要您部署 Cloud Run 函式。Cloud Run 是獨立的 Google Cloud 產品，採用獨立的<a href="https://cloud.google.com/run/pricing">定價</a>。</p>
+</blockquote>
+<p>如要建立自訂指標，請按照下列步驟操作：</p>
+<ol>
+<li>
+<p>建立一個名為 <code>requirements.txt</code> 的文字檔案。</p>
+</li>
+<li>
+<p>在 <code>requirements.txt</code> 檔案中，定義自訂評估指標函式所需的程式庫。所有函式都需要 <code>functions-framework</code> 套件。</p>
+</li>
+</ol>
+<p>舉例來說，計算 ROUGE-L 的自訂指標所用的 <code>requirements.txt</code> 檔案大致如下：</p>
+<p><code>functions-framework==3.*
+   rouge-score</code>
+3. 建立一個名為 <code>main.py</code> 的 Python 檔案。</p>
+<ol start="4">
+<li>在 <code>main.py</code> 檔案中，撰寫您的自訂評估函式。該函式必須接受下列內容：</li>
+</ol>
+<ul>
+<li>HTTP POST 請求</li>
+<li>包含 <code>response</code> 與 <code>reference</code> 的 JSON 輸入，其中 <code>response</code> 是 LLM 的輸出，<code>reference</code> 則是提示詞的基準真值回應（若提示詞資料集有提供）。</li>
+</ul>
+<p>舉例來說，計算 ROUGE-L 的自訂指標所用的 <code>main.py</code> 檔案大致如下：</p>
+<p>```py
+   from typing import Any
+   import json
+   import functions_framework
+   from rouge_score import rouge_scorer</p>
+<p># Register an HTTP function with the Functions Framework
+   @functions_framework.http
+   def main(request):
+      request_json = request.get_json(silent=True)
+      if not request_json:
+          raise ValueError('Can not find request json.')</p>
+<pre><code>  """Extract 'response' and 'reference' from the request payload. 'response'
+  represents the model's response, while 'reference' represents the ground
+  truth response."""
+  response = request_json['response']
+  reference = request_json['reference']
+
+  # Compute ROUGE-L F-measure
+  scorer = rouge_scorer.RougeScorer(['rougeL'], use_stemmer=True)
+  scores = scorer.score(reference, response)
+  final_score = scores['rougeL'].fmeasure
+
+  # Return the custom score in the response
+  return json.dumps({
+      # The following key is the CUSTOM_METRIC_NAME that you pass to the job
+      'custom_accuracy': final_score,
+      # The following key is optional
+      'explanation': 'ROUGE_L F-measure between reference and response',
+  })
+</code></pre>
+<p><code>``
+5. 執行 [</code>gcloud functions deploy` 指令](https://docs.cloud.google.com/sdk/gcloud/reference/functions/deploy.md.txt)，將您的自訂評估函式部署為 Cloud Run 函式：</p>
+<p><code>gcloud functions deploy FUNCTION_NAME \
+      --project PROJECT_ID \
+      --gen2 \
+      --memory=2Gb \
+      --concurrency=6 \
+      --min-instances 6 \
+      --region=REGION \
+      --runtime="python310" \
+      --source="." \
+      --entry-point main \
+      --trigger-http \
+      --timeout=3600 \
+      --quiet</code></p>
+<p>請替換下列項目：
+   - <code>FUNCTION_NAME</code>：自訂評估指標的名稱。
+   - <code>PROJECT_ID</code>：您的專案 ID。
+   - <code>REGION</code>：您要部署函式的區域。應與使用目標模型的區域相同。</p>
+<h3 id="_15">建立設定</h3>
+<p>資料驅動最佳化工具的設定會指定您要為提示詞最佳化工作設定的<a href="../../models/prompts/data-driven-optimizer.html#optimization-parameters">參數</a>。</p>
+<p>請注意，Gemma 模型在 Gemini Enterprise Agent Platform 上沒有代管 API。如要使用 Gemma 模型，您必須先在 Model Garden 或本機上部署經過指令微調（<code>-it</code>）的 Gemma 模型。如要進一步瞭解如何在 Model Garden 中部署，請參閱<a href="../../models/open-models/use-gemma.html">使用 Gemma 開放模型</a>。如要進一步瞭解如何部署到本機，請參閱<a href="https://gemma.ai/deployment/ollama/">以 Ollama 執行 Gemma</a>。</p>
+<p>使用下列其中一個選項建立設定：</p>
+<h3 id="notebook_1">Notebook</h3>
+<p>如果您想透過筆記本執行資料驅動最佳化工具，請按照下列步驟建立設定：</p>
+<ol>
+<li>在 Colab Enterprise 中，開啟資料驅動最佳化工具筆記本。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/notebooks">前往 Gemini Enterprise Agent Platform 提示詞最佳化工具筆記本</a>
+2. 在 <strong>Configure project settings</strong> 區段中，執行下列操作：</p>
+<ol>
+<li>在 <strong>PROJECT_ID</strong> 欄位中輸入您的專案 ID。</li>
+<li>在 <strong>LOCATION</strong> 欄位中輸入您要執行資料驅動最佳化工具的位置。</li>
+<li>在 <strong>OUTPUT_PATH</strong> 欄位中輸入 Cloud Storage 值區的 URI，供資料驅動最佳化工具寫入最佳化後的系統指令及／或少樣本範例。例如：<code>gs://bucket-name/output-path</code>。</li>
+<li>在 <strong>INPUT_PATH</strong> 欄位中輸入 Cloud Storage 值區中範例提示詞的 URI。例如：<code>gs://bucket-name/sample-prompts.jsonl</code>。</li>
+<li>
+<p>在 <strong>Configure optimization settings</strong> 區段中，執行下列操作：</p>
+</li>
+<li>
+<p>在 <strong>TARGET_MODEL</strong> 欄位中輸入您要為其最佳化提示詞的<a href="../../models/google-models.html">模型</a>。</p>
+</li>
+<li>在 <strong>THINKING_BUDGET</strong> 欄位中輸入您要為其最佳化提示詞的目標模型的思考預算。預設為 -1，表示非思考模型不進行思考，Gemini 2.5 等思考模型則採自動思考。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt">思考</a>瞭解手動預算設定。</li>
+<li>在 <strong>OPTIMIZATION_MODE</strong> 中輸入您要使用的最佳化模式，必須是下列其中之一：<ul>
+<li><code>instruction</code>：最佳化系統指令。</li>
+<li><code>demonstration</code>：選取範例提示詞，加入系統指令作為少樣本範例。</li>
+<li><code>instruction_and_demo</code>：同時執行上述兩項操作。</li>
+</ul>
+</li>
+<li>在 <strong>EVAL_METRIC</strong> 欄位中輸入您要為其最佳化提示詞的評估指標。</li>
+<li>選用：在 <strong>SOURCE_MODEL</strong> 欄位中輸入系統指令與提示詞先前搭配使用的 <a href="../../models/google-models.html">Google 模型</a>。設定 <code>source_model</code> 參數後，對於需要基準真值回應的評估指標，資料驅動最佳化工具會在來源模型上執行您的範例提示詞，為您產生基準真值回應。如果您先前未曾將提示詞與 Google 模型搭配執行，或未達到目標結果，請改為在提示詞中加入基準真值回應。如要進一步瞭解，請參閱本文件的<a href="../../models/prompts/data-driven-optimizer.html#template-si">建立提示詞與系統指令</a>一節。</li>
+<li>選用：在 <strong>Configure advanced optimization settings</strong> 區段中，您可以再將任何選用參數加入設定。</li>
+</ol>
+<p>查看選用參數</p>
+<ul>
+<li>在 <strong>NUM_INST_OPTIMIZATION_STEPS</strong> 欄位中輸入資料驅動最佳化工具在指令最佳化模式中使用的反覆運算次數。提高此值會使執行時間線性增加。必須是介於 <code>10</code> 與 <code>20</code> 之間的整數。若未設定，預設值為 <code>10</code>。</li>
+<li>在 <strong>NUM_DEMO_OPTIMIZATION_STEPS</strong> 欄位中輸入資料驅動最佳化工具評估的示範數量。與 <code>demonstration</code> 和 <code>instruction_and_demo</code> 最佳化模式搭配使用。必須是介於 <code>10</code> 與 <code>30</code> 之間的整數。若未設定，預設值為 <code>10</code>。</li>
+<li>在 <strong>NUM_DEMO_PER_PROMPT</strong> 欄位中輸入每個提示詞產生的示範數量。必須是介於 <code>2</code> 與範例提示詞總數 - 1 之間的整數。若未設定，預設值為 <code>3</code>。</li>
+<li>在 <strong>TARGET_MODEL_QPS</strong> 欄位中輸入資料驅動最佳化工具傳送至目標模型的每秒查詢次數 (QPS)。提高此值會使執行時間線性減少。必須是 <code>3.0</code> 以上的浮點數，但須低於您在目標模型上的 QPS 配額。若未設定，預設值為 <code>3.0</code>。</li>
+<li>在 <strong>SOURCE_MODEL_QPS</strong> 欄位中輸入資料驅動最佳化工具傳送至來源模型的每秒查詢次數 (QPS)。必須是 <code>3.0</code> 以上的浮點數，但須低於您在來源模型上的 QPS 配額。若未設定，預設值為 <code>3.0</code>。</li>
+<li>在 <strong>EVAL_QPS</strong> 欄位中輸入資料驅動最佳化工具傳送至 Gen AI 評估服務或 Cloud Run 函式的每秒查詢次數 (QPS)。</li>
+<li>對於以模型為基礎的指標，必須是 <code>3.0</code> 以上的浮點數。若未設定，預設值為 <code>3.0</code>。</li>
+<li>對於自訂指標，必須是 <code>3.0</code> 以上的浮點數。這決定資料驅動最佳化工具呼叫您的自訂指標 Cloud Run 函式的速率。</li>
+<li>如果您想使用一個以上的評估指標，請執行下列操作：
+  1. 在 <strong>EVAL_METRIC_1</strong> 欄位中輸入您要使用的評估指標。
+  2. 在 <strong>EVAL_METRIC_1_WEIGHT</strong> 欄位中輸入您要資料驅動最佳化工具在執行最佳化時使用的權重。
+  3. 在 <strong>EVAL_METRIC_2</strong> 欄位中輸入您要使用的評估指標。
+  4. 在 <strong>EVAL_METRIC_2_WEIGHT</strong> 欄位中輸入您要資料驅動最佳化工具在執行最佳化時使用的權重。
+  5. 在 <strong>EVAL_METRIC_3</strong> 欄位中選用輸入您要使用的評估指標。
+  6. 在 <strong>EVAL_METRIC_3_WEIGHT</strong> 欄位中選用輸入您要資料驅動最佳化工具在執行最佳化時使用的權重。
+  7. 在 <strong>METRIC_AGGREGATION_TYPE</strong> 欄位中輸入您要資料驅動最佳化工具在執行最佳化時使用的權重。</li>
+<li>在 <strong>PLACEHOLDER_TO_VALUE</strong> 欄位中輸入用來取代系統指令中任何變數的資訊。此旗標中包含的資訊不會被資料驅動最佳化工具最佳化。</li>
+<li>在 <strong>RESPONSE_MIME_TYPE</strong> 欄位中輸入目標模型使用的 MIME 回應類型。必須是 <code>text/plain</code> 或 <code>application/json</code> 其中之一。若未設定，預設值為 <code>text/plain</code>。</li>
+<li>在 <strong>TARGET_LANGUAGE</strong> 欄位中輸入系統指令的語言。若未設定，預設值為英文。</li>
+</ul>
+<h3 id="sdk_1">SDK</h3>
+<p>如果您想透過 SDK 執行資料驅動最佳化工具，請按照下列步驟建立一個 JSON 檔案，內含您要用來最佳化提示詞的參數：</p>
+<ol>
+<li>建立一個 JSON 檔案，內含您要用來最佳化提示詞的參數。每個設定檔都需要下列參數。設定在 <code>vertexai.types.PromptOptimizerMethod.OPTIMIZATION_TARGET_GEMINI_NANO</code> 與 <code>vertexai.types.PromptOptimizerMethod.VAPO</code> 之間略有不同。</li>
+</ol>
+<p>### VAPO</p>
+<p><code>{
+   "project": "PROJECT_ID",
+   "system_instruction": "SYSTEM_INSTRUCTION",
+   "prompt_template": "PROMPT_TEMPLATE",
+   "target_model": "TARGET_MODEL",
+   "thinking_budget": "THINKING_BUDGET",
+   EVALUATION_METRIC_PARAMETERS,
+   "optimization_mode": "OPTIMIZATION_MODE",
+   "input_data_path": "SAMPLE_PROMPT_URI",
+   "output_path": "OUTPUT_URI"
+   }</code></p>
+<p>### GEMINI_NANO</p>
+<p><code>{
+   "project": "PROJECT_ID",
+   "system_instruction": "SYSTEM_INSTRUCTION",
+   "prompt_template": "PROMPT_TEMPLATE",
+   "target_model": "TARGET_MODEL",
+   "target_model_endpoint_url": "BASE_URL",
+   EVALUATION_METRIC_PARAMETERS,
+   "optimization_mode": "OPTIMIZATION_MODE",
+   "input_data_path": "SAMPLE_PROMPT_URI",
+   "output_path": "OUTPUT_URI"
+   }</code></p>
+<p>請替換下列項目：
+   - <code>PROJECT_ID</code>：您的專案 ID。
+   - <code>SYSTEM_INSTRUCTION</code>：您要最佳化的系統指令。
+   - <code>PROMPT_TEMPLATE</code>：提示詞範本。
+   - <code>TARGET_MODEL</code>：您要為其最佳化提示詞的<a href="../../models/google-models.html">模型</a>。對於 <code>OPTIMIZATION_TARGET_GEMINI_NANO</code>，請使用經過指令微調（<code>-it</code>）的模型。
+   - <code>BASE_URL</code>：部署在 Model Garden 或本機上的模型基礎 URL。例如：<code>https://&lt;var&gt;DEDICATED_ENDPOINT_DNS&lt;/var&gt;/v1beta1/projects/&lt;var&gt;PROJECT_NUMBER&lt;/var&gt;/locations/&lt;var&gt;LOCATION&lt;/var&gt;/endpoints/&lt;var&gt;ENDPOINT_ID&lt;/var&gt;</code> 或 <code>http://localhost:8000/v1</code>。<code>OPTIMIZATION_TARGET_GEMINI_NANO</code> 設定必須提供此項。
+   - <code>THINKING_BUDGET</code>：您要為其最佳化提示詞的目標模型的思考預算。預設為 -1，表示非思考模型不進行思考，Gemini 2.5 等思考模型則採自動思考。如要瞭解手動預算設定，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt">思考</a>。請注意，Gemma 等部分模型不支援 <code>thinking_budget</code>。
+   - <code>EVALUATION_METRIC_PARAMETERS</code>：您指定的參數取決於您使用的評估指標數量，以及您的指標是標準指標還是自訂指標：</p>
+<pre><code> ### 單一標準指標
+
+ 如果您使用單一[標準評估指標](../../models/prompts/data-driven-optimizer.html#standard-evaluation-metrics)，請使用下列參數：
+
+ ```
+  "eval_metric": "EVALUATION_METRIC",
+
+ ```
+
+ 將 `EVALUATION_METRIC` 替換為您要為其最佳化提示詞的指標。
+
+ ### 單一自訂指標
+
+ 如果您使用單一[自訂評估指標](../../models/prompts/data-driven-optimizer.html#custom-evaluation-metrics)，請使用下列參數：
+
+ ```
+ "eval_metric": "custom_metric",
+ "custom_metric_name": "CUSTOM_METRIC_NAME",
+ "custom_metric_cloud_function_name": "FUNCTION_NAME",
+ ```
+
+ 請替換下列項目：
+ - `CUSTOM_METRIC_NAME`：指標名稱，依與 `final_score` 對應的鍵定義。例如：`custom_accuracy`。
+ - `FUNCTION_NAME`：您先前部署的 Cloud Run 函式名稱。
+
+ ### 多個標準指標
+
+ 如果您使用多個標準評估指標，請使用下列參數：
+
+ ```
+ "eval_metrics_types": [EVALUATION_METRIC_LIST],
+ "eval_metrics_weights": [EVAL_METRICS_WEIGHTS],
+ "aggregation_type": "METRIC_AGGREGATION_TYPE",
+ ```
+
+ 請替換下列項目：
+ - `EVALUATION_METRIC_LIST`：評估指標清單。必須是陣列。例如：`"bleu", "summarization_quality"`。
+ - `EVAL_METRICS_WEIGHTS`：每個指標的權重。必須是陣列，且長度須與 `EVALUATION_METRIC_LIST` 相同。
+ - `METRIC_AGGREGATION_TYPE`：評估指標使用的彙總類型。必須是 `weighted_sum` 或 `weighted_average` 其中之一。若未設定，預設值為 `weighted_sum`。
+
+ ### 多個標準與自訂指標
+
+ 如果您使用多個評估指標，其中混合了一個自訂指標與一或多個標準指標，請使用下列參數：
+
+ &gt; [!NOTE]
+ &gt; **注意：** 您使用的指標中只能有一個是自訂指標，其餘必須是標準指標。
+
+ ```
+ "eval_metrics_types": ["custom_metric", EVALUATION_METRIC_LIST],
+ "eval_metrics_weights": [EVAL_METRICS_WEIGHTS],
+ "aggregation_type": "METRIC_AGGREGATION_TYPE",
+ "custom_metric_name": "CUSTOM_METRIC_NAME",
+ "custom_metric_cloud_function_name": "FUNCTION_NAME",
+ ```
+
+ 請替換下列項目：
+ - `EVALUATION_METRIC_LIST`：標準評估指標清單。必須是陣列。例如：`"bleu", "summarization_quality"`。
+ - `EVAL_METRICS_WEIGHTS`：每個指標的權重。必須是陣列。
+ - `METRIC_AGGREGATION_TYPE`：評估指標使用的彙總類型。必須是 `weighted_sum` 或 `weighted_average` 其中之一。若未設定，預設值為 `weighted_sum`。
+ - `CUSTOM_METRIC_NAME`：指標名稱，依與 `final_score` 對應的鍵定義。例如：`custom_accuracy`。
+ - `FUNCTION_NAME`：您先前部署的 Cloud Run 函式名稱。
+</code></pre>
+<ul>
+<li>
+<p><code>OPTIMIZATION_MODE</code>：最佳化模式。必須是下列其中之一：</p>
+<ul>
+<li><code>instruction</code>：最佳化系統指令。</li>
+<li><code>demonstration</code>：選取範例提示詞，加入系統指令作為少樣本範例。</li>
+<li><code>instruction_and_demo</code>：同時執行上述兩項操作。</li>
+<li><code>SAMPLE_PROMPT_URI</code>：Cloud Storage 值區中範例提示詞的 URI。例如：<code>gs://bucket-name/sample-prompts.jsonl</code>。</li>
+</ul>
+</li>
+<li>
+<p><code>OUTPUT_URI</code>：Cloud Storage 值區的 URI，供資料驅動最佳化工具寫入最佳化後的系統指令及／或少樣本範例。例如：<code>gs://bucket-name/output-path</code>。</p>
+</li>
+</ul>
+<ol start="2">
+<li>您也可以將任何選用參數加入設定檔。</li>
+</ol>
+<p>選用參數分為 5 個類別：
+   - <strong>最佳化程序參數。</strong> 這些參數控制整體最佳化程序，包括其持續時間與執行的最佳化反覆運算次數，直接影響最佳化的品質。
+   - <strong>模型選取與位置參數。</strong> 這些參數指定資料驅動最佳化工具使用哪些模型，以及在哪些位置使用這些模型。
+   - <strong>延遲 (QPS) 參數。</strong> 這些參數控制 QPS，影響最佳化程序的速度。
+   - <strong>其他。</strong> 控制提示詞結構與內容的其他參數。</p>
+<pre><code> &lt;br /&gt;
+
+ 查看選用參數
+
+ ```
+ "num_steps": NUM_INST_OPTIMIZATION_STEPS,
+ "num_demo_set_candidates": "NUM_DEMO_OPTIMIZATION_STEPS,
+ "demo_set_size": NUM_DEMO_PER_PROMPT,
+ "target_model_location": "TARGET_MODEL_LOCATION",
+ "source_model": "SOURCE_MODEL",
+ "source_model_location": "SOURCE_MODEL_LOCATION",
+ "target_model_qps": TARGET_MODEL_QPS,
+ "eval_qps": EVAL_QPS,
+ "source_model_qps": SOURCE_MODEL_QPS,
+ "response_mime_type": "RESPONSE_MIME_TYPE",
+ "language": "TARGET_LANGUAGE",
+ "placeholder_to_content": "PLACEHOLDER_TO_CONTENT",
+ "data_limit": DATA_LIMIT
+ ```
+
+ 請替換下列項目：
+ - 最佳化程序參數：
+
+   - `NUM_INST_OPTIMIZATION_STEPS`：資料驅動最佳化工具在指令最佳化模式中使用的反覆運算次數。提高此值會使執行時間線性增加。必須是介於 `10` 與 `20` 之間的整數。若未設定，預設值為 `10`。
+   - `NUM_DEMO_OPTIMIZATION_STEPS`：資料驅動最佳化工具評估的示範數量。與 `demonstration` 和 `instruction_and_demo` 最佳化模式搭配使用。必須是介於 `2` 與範例提示詞總數 - 1 之間的整數。若未設定，預設值為 `10`。
+   - `NUM_DEMO_PER_PROMPT`：每個提示詞產生的示範數量。必須是介於 `3` 與 `6` 之間的整數。若未設定，預設值為 `3`。
+ - 模型選取與位置參數：
+
+   - `TARGET_MODEL_LOCATION`：您要執行目標模型的[位置](../../resources/locations.html)。若未設定，預設值為 `us-central1`。
+   - `SOURCE_MODEL`：系統指令與提示詞先前搭配使用的 [Google 模型](../../models/google-models.html)。設定 `source_model` 參數後，對於需要基準真值回應的評估指標，資料驅動最佳化工具會在來源模型上執行您的範例提示詞，為您產生基準真值回應。如果您先前未曾將提示詞與 Google 模型搭配執行，或未達到目標結果，請改為在提示詞中加入基準真值回應。如要進一步瞭解，請參閱本文件的[建立提示詞與系統指令](../../models/prompts/data-driven-optimizer.html#template-si)一節。
+   - `SOURCE_MODEL_LOCATION`：您要執行來源模型的[位置](../../resources/locations.html)。若未設定，預設值為 `us-central1`。
+ - 延遲 (QPS) 參數：
+
+   &gt; [!NOTE]
+   &gt; **注意：** 您必須設定小於或等於您可用 QPM 配額的 QPS，否則工作將失敗。如要將 QPM 配額換算為 QPS，請將 QPM 除以 60。例如，QPM 配額 600 相當於 QPS 10（`600/60 = 10`）。
+
+   - `TARGET_MODEL_QPS`：資料驅動最佳化工具傳送至目標模型的每秒查詢次數 (QPS)。提高此值會使執行時間線性減少。必須是 `3.0` 以上的浮點數，但須低於您在目標模型上的 QPS 配額。若未設定，預設值為 `3.0`。
+   - `EVAL_QPS`：資料驅動最佳化工具傳送至 Gen AI 評估服務或 Cloud Run 函式的每秒查詢次數 (QPS)。
+     - 對於以模型為基礎的指標，必須是 `3.0` 以上的浮點數。若未設定，預設值為 `3.0`。
+     - 對於自訂指標，必須是 `3.0` 以上的浮點數。這決定資料驅動最佳化工具呼叫您的自訂指標 Cloud Run 函式的速率。
+   - `SOURCE_MODEL_QPS`：資料驅動最佳化工具傳送至來源模型的每秒查詢次數 (QPS)。必須是 `3.0` 以上的浮點數，但須低於您在來源模型上的 QPS 配額。若未設定，預設值為 `3.0`。
+ - 其他參數：
+
+   - `RESPONSE_MIME_TYPE`：目標模型使用的 [MIME 回應類型](../../models/capabilities/control-generated-output.html)。必須是 `text/plain` 或 `application/json` 其中之一。若未設定，預設值為 `text/plain`。
+   - `TARGET_LANGUAGE`：系統指令的語言。若未設定，預設值為英文。
+   - `PLACEHOLDER_TO_CONTENT`：用來取代系統指令中任何變數的資訊。此旗標中包含的資訊不會被資料驅動提示詞最佳化工具最佳化。
+   - `DATA_LIMIT`：用於驗證的資料量。執行時間會隨此值線性增加。必須是介於 `5` 與 `100` 之間的整數。若未設定，預設值為 `100`。
+</code></pre>
+<ol start="3">
+<li><a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">將 JSON 檔案上傳至 Cloud Storage 值區</a>。</li>
+</ol>
+<h3 id="_16">執行提示詞最佳化工具</h3>
+<p>使用下列其中一個選項執行資料驅動最佳化工具：</p>
+<h3 id="notebook_2">Notebook</h3>
+<p>按照下列步驟，透過筆記本執行資料驅動最佳化工具：</p>
+<ol>
+<li>在 Colab Enterprise 中，開啟 Gemini Enterprise Agent Platform 提示詞最佳化工具筆記本。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/notebooks">前往資料驅動最佳化工具筆記本</a>
+2. 在 <strong>Run prompt optimizer</strong> 區段中，按一下 play_circle <strong>Run cell</strong>。</p>
+<p>資料驅動最佳化工具隨即執行。</p>
+<h3 id="rest">REST</h3>
+<p>使用任何要求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：您要執行 Gemini Enterprise Agent Platform 提示詞最佳化工具的位置。</li>
+<li><var translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var translate="no">JOB_NAME</var>：Gemini Enterprise Agent Platform 提示詞最佳化工具工作的名稱。</li>
+<li><var translate="no">PATH_TO_CONFIG</var>：Cloud Storage 值區中設定檔的 URI。例如：<code>gs://bucket-name/configuration.json</code>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs
+</code></pre>
+<p>要求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;JOB_NAME&quot;,
+  &quot;jobSpec&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+      {
+        &quot;machineSpec&quot;: {
+          &quot;machineType&quot;: &quot;n1-standard-4&quot;
+        },
+        &quot;replicaCount&quot;: 1,
+        &quot;containerSpec&quot;: {
+          &quot;imageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai-restricted/builtin-algorithm/apd:preview_v1_0&quot;,
+          &quot;args&quot;: [&quot;--config=PATH_TO_CONFIG&quot;]
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<p>如要傳送要求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動將您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應大致如下：</p>
+<h4 id="response">Response</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/customJobs/JOB_ID&quot;,
+  &quot;displayName&quot;: &quot;JOB_NAME&quot;,
+    &quot;jobSpec&quot;: {
+      &quot;workerPoolSpecs&quot;: [
+        {
+        &quot;machineSpec&quot;: {
+              &quot;machineType&quot;: &quot;n1-standard-4&quot;
+          },
+          &quot;replicaCount&quot;: &quot;1&quot;,
+          &quot;diskSpec&quot;: {
+            &quot;bootDiskType&quot;: &quot;pd-ssd&quot;,
+            &quot;bootDiskSizeGb&quot;: 100
+          },
+          &quot;containerSpec&quot;: {
+            &quot;imageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai-restricted/builtin-algorithm/apd:preview_v1_0&quot;
+            &quot;args&quot;: [
+            &quot;--config=https://storage.mtls.cloud.google.com/testing-apd/testing-config.json&quot;
+          ]
+          }
+        }
+      ]
+    },
+  &quot;state&quot;: &quot;JOB_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-09-15T19:09:54.342080Z&quot;,
+  &quot;startTime&quot;: &quot;2020-09-15T19:13:42.991045Z&quot;,
+}
+</code></pre>
+<p><br /></p>
+<h3 id="sdk_2">SDK</h3>
+<p>透過 SDK 執行資料驅動最佳化工具，將下列程式碼區段加入您的 Colab 或 Notebook。</p>
+<p>請進行下列替換：</p>
+<ul>
+<li><code>LOCATION</code>：您要執行資料驅動最佳化工具的位置。</li>
+<li><code>PROJECT_ID</code>：您的專案 ID。</li>
+<li><code>PROJECT_NUMBER</code>：您的專案編號，可在 Google Cloud 控制台中取得。</li>
+<li><code>PATH_TO_CONFIG</code>：Cloud Storage 中設定檔的 URI。例如：<code>gs://bucket-name/configuration.json</code>。</li>
+</ul>
+<pre><code class="language-python"># Authenticate
+from google.colab import auth
+auth.authenticate_user(project_id=PROJECT_ID)
+
+# Set the Service Account
+SERVICE_ACCOUNT = f&quot;{PROJECT_NUMBER}-compute@developer.gserviceaccount.com&quot;
+
+# Import Agent Platform SDK and Setup
+import vertexai
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+#Create the Agent Platform Client
+client = vertexai.Client(project=PROJECT_ID, location=LOCATION)
+
+# Setup the job dictionary
+vapo_config = {
+  'config_path': PATH_TO_CONFIG,
+  'service_account': SERVICE_ACCOUNT,
+  'wait_for_completion': True,
+}
+
+#Start the Agent Platform Prompt Optimizer
+client = client.prompt_optimizer.optimize(method=vertexai.types.PromptOptimizerMethod.VAPO, config=vapo_config)
+</code></pre>
+<p>如要使用 Gemma 模型作為目標模型，請進行下列變更：</p>
+<pre><code class="language-python">nano_config = vertexai.types.PromptOptimizerConfig(
+    config_path=&quot;gs://sample-bucket/config_nano.json&quot;,
+    service_account_project_number=project_number,
+    wait_for_completion=True
+    )
+# Simpler version
+# nano_config = {
+#     &quot;config_path&quot;: &quot;gs://sample-bucket/config_nano.json&quot;,
+#     &quot;service_account&quot;: service_account,
+#     &quot;wait_for_completion&quot;: True
+#     }
+logging.basicConfig(encoding='utf-8', level=logging.INFO, force=True)
+
+client.prompt_optimizer.optimize(
+    method=vertexai.types.PromptOptimizerMethod.OPTIMIZATION_TARGET_GEMINI_NANO,
+    config=nano_config
+)
+</code></pre>
+<p>最佳化完成後，請在設定中指定的輸出位置檢查輸出構件。</p>
+<p><br /></p>
+<h3 id="_17">分析結果並反覆調整</h3>
+<p>執行資料驅動最佳化工具後，使用下列其中一個選項查看工作的進度：</p>
+<h3 id="notebook_3">Notebook</h3>
+<p>如果您想透過筆記本查看資料驅動最佳化工具的結果，請執行下列操作：</p>
+<ol>
+<li>
+<p>開啟 <a href="https://colab.sandbox.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/prompts/prompt_optimizer/vertex_ai_prompt_optimizer_ui.ipynb">Gemini Enterprise Agent Platform 提示詞最佳化工具筆記本</a>。</p>
+</li>
+<li>
+<p>在 <strong>Inspect the results</strong> 區段中，執行下列操作：</p>
+</li>
+<li>
+<p>在 <strong>RESULT_PATH</strong> 欄位中，加入您設定供資料驅動最佳化工具寫入結果的 Cloud Storage 值區 URI。例如：<code>gs://bucket-name/output-path</code>。</p>
+</li>
+<li>
+<p>按一下 play_circle <strong>Run cell</strong>。</p>
+</li>
+</ol>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Training pipelines</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/training/training-pipelines">前往 Training pipelines</a>
+2. 按一下 <strong>Custom jobs</strong> 分頁。資料驅動最佳化工具的自訂訓練工作會連同其狀態顯示在清單中。</p>
+<p>工作完成後，按照下列步驟查看最佳化結果：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Cloud Storage <strong>Buckets</strong> 頁面：</li>
+</ol>
+<p><a href="https://console.cloud.google.com/storage/browser">前往 Buckets</a>
+2. 按一下您的 Cloud Storage 值區名稱。</p>
+<ol start="3">
+<li>前往與您用來評估提示詞的最佳化模式同名的資料夾，即 <code>instruction</code> 或 <code>demonstration</code>。如果您使用 <code>instruction_and_demo</code> 模式，兩個資料夾都會出現。<code>instruction</code> 資料夾包含系統指令最佳化的結果，<code>demonstration</code> 資料夾則包含 <code>demonstration</code> 最佳化的結果與最佳化後的系統指令。</li>
+</ol>
+<p>該資料夾包含下列檔案：
+   - <code>config.json</code>：Gemini Enterprise Agent Platform 提示詞最佳化工具使用的完整設定。
+   - <code>templates.json</code>：資料驅動最佳化工具產生的每組系統指令及／或少樣本範例，及其評估分數。
+   - <code>eval_results.json</code>：目標模型針對每組產生的系統指令及／或少樣本範例，對每個範例提示詞的回應，及其評估分數。
+   - <code>optimized_results.json</code>：表現最佳的系統指令及／或少樣本範例，及其評估分數。
+4. 如要查看最佳化後的系統指令，請查看 <code>optimized_results.json</code> 檔案。</p>
+<h2 id="_18">最佳做法</h2>
+<ul>
+<li>
+<p>Preview 模型僅透過 <code>global</code> 區域支援，而 Vertex Custom Job 不支援將 <code>global</code> 作為區域。因此，請勿使用 VAPO 將 Preview 模型作為目標模型來最佳化。</p>
+</li>
+<li>
+<p>對於 GA 模型，使用者可以選取特定區域的位置（例如 <code>us-central1</code> 或 <code>europe-central2</code>），而非 <code>global</code>，以符合其資料落地要求。</p>
+</li>
+</ul>
+<h2 id="_19">後續步驟</h2>
+<ul>
+<li>試用 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/prompts/prompt_optimizer/get_started_with_vertex_ai_prompt_optimizer.ipynb">Gemini Enterprise Agent Platform 提示詞最佳化工具 SDK 筆記本</a>。</li>
+<li>瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt">負責任 AI 最佳做法與 Agent Platform 的安全篩選器</a>。</li>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-design-strategies.md.txt">提示詞設計策略</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/data-driven-optimizer" target="_blank" rel="noopener">Data-driven optimizer</a>｜最後更新：2026-11-27</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">提示詞最佳化範例</a></li><li class="l3"><a href="#_2">系統指令</a></li><li class="l3"><a href="#_3">提示詞範本</a></li><li class="l3"><a href="#_4">範例提示詞</a></li><li class="l3"><a href="#_5">最佳化後的系統指令</a></li><li class="l2"><a href="#_6">最佳化的運作方式</a></li><li class="l2"><a href="#_7">評估指標</a></li><li class="l3"><a href="#_8">自訂評估指標</a></li><li class="l3"><a href="#_9">標準評估指標</a></li><li class="l2"><a href="#_10">開始之前</a></li><li class="l2"><a href="#_11">最佳化提示詞</a></li><li class="l3"><a href="#_12">建立提示詞範本與系統指令</a></li><li class="l3"><a href="#notebook">Notebook</a></li><li class="l3"><a href="#sdk">SDK</a></li><li class="l3"><a href="#_13">準備範例提示詞</a></li><li class="l3"><a href="#jsonl">JSONL 檔案</a></li><li class="l3"><a href="#csv">CSV 檔案</a></li><li class="l3"><a href="#_14">選用：建立自訂指標</a></li><li class="l3"><a href="#_15">建立設定</a></li><li class="l3"><a href="#notebook_1">Notebook</a></li><li class="l3"><a href="#sdk_1">SDK</a></li><li class="l3"><a href="#_16">執行提示詞最佳化工具</a></li><li class="l3"><a href="#notebook_2">Notebook</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#sdk_2">SDK</a></li><li class="l3"><a href="#_17">分析結果並反覆調整</a></li><li class="l3"><a href="#notebook_3">Notebook</a></li><li class="l3"><a href="#console">Console</a></li><li class="l2"><a href="#_18">最佳做法</a></li><li class="l2"><a href="#_19">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

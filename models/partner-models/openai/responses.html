@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responses API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/partner-models/openai/responses">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Partner Models</a><span class="sep">›</span><a href="/catalog.html#models">Openai</a><span class="sep">›</span>Responses API</div>
+<article><h1>Responses API</h1>
+<blockquote>
+<p>[!NOTE]</p>
+<p><strong>Private Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>, and the
+<a href="https://cloud.google.com/trustedtester/aitos">Additional Terms for Generative AI
+Preview Products</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>Gemini Enterprise Agent Platform 上的 OpenAI 合作夥伴模型支援
+OpenAI Responses API（<code>publishers/openai/v1/responses</code>），可從文字與圖片輸入產生文字、
+呼叫工具、控制推理強度，
+以及壓縮對話。</p>
+<h2 id="_1">事前準備</h2>
+<p>如要在 Gemini Enterprise Agent Platform 上使用 OpenAI 合作夥伴模型，必須完成
+下列步驟。您的 Google Cloud 專案必須已啟用 Gemini Enterprise Agent Platform API
+（<code>aiplatform.googleapis.com</code>）。</p>
+<ol>
+<li>
+<p>完成 <a href="../../../models/partner-models/openai.html#preview-access">OpenAI GPT 模型</a> 中的入門步驟，
+   包括透過 Google Cloud Marketplace 購買產品，以及在 Model Garden 中啟用
+   模型。</p>
+</li>
+<li>
+<p>如果貴組織的政策限制模型存取權，
+   請<a href="../../../models/control-model-access.html">在該政策中允許該模型</a>。</p>
+</li>
+</ol>
+<h3 id="_2">必要角色</h3>
+<p>如要取得呼叫 OpenAI 合作夥伴模型所需的
+權限，</p>
+<p>請管理員在專案中授予您
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）IAM 角色。</p>
+<p>如要進一步瞭解如何授予角色，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和機構的存取權</a>。</p>
+<p>您也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂
+角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的
+角色</a>取得必要權限。</p>
+<h2 id="_3">端點</h2>
+<p>OpenAI 合作夥伴模型由下列
+Agent Platform 基礎 URL 提供服務：</p>
+<ul>
+<li><strong>全域端點（<code>global</code>）：</strong> <code>https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/openai/v1</code></li>
+<li><strong>美國多區域端點（<code>us</code>）：</strong> <code>https://aiplatform.us.rep.googleapis.com/v1/projects/PROJECT_ID/locations/us/publishers/openai/v1</code></li>
+</ul>
+<p>請將 <code>&lt;var&gt;PROJECT_ID&lt;/var&gt;</code> 換成您的 Google Cloud 專案 ID。</p>
+<h2 id="openai-python-sdk-responses-api">使用 OpenAI Python SDK 呼叫 Responses API</h2>
+<p>您可以將 <code>base_url</code> 設為您的 Agent Platform 端點，並傳入重新整理過的 Google Cloud OAuth 2.0
+存取 token 作為 <code>api_key</code>，來使用官方 <code>openai</code> Python 程式庫。對於無狀態請求與 ZDR
+工作負載，請設定 <code>store=False</code>。</p>
+<pre><code class="language-python">import google.auth
+from google.auth.transport.requests import Request
+from openai import OpenAI
+
+credentials, _ = google.auth.default(
+    scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+)
+credentials.refresh(Request())
+
+project_id = &quot;PROJECT_ID&quot;
+base_url = (
+    f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}&quot;
+    &quot;/locations/global/publishers/openai/v1&quot;
+)
+
+client = OpenAI(
+    base_url=base_url,
+    api_key=credentials.token,
+)
+
+response = client.responses.create(
+    model=&quot;gpt-6.1-sol&quot;,
+    input=&quot;Explain how Zero Data Retention works on Agent Platform.&quot;,
+    reasoning={&quot;effort&quot;: &quot;medium&quot;},
+    store=False,
+)
+print(response.output_text)
+</code></pre>
+<h3 id="_4">串流回應</h3>
+<p>如要透過伺服器傳送事件（SSE）串流增量文字差異，請設定
+<code>stream=True</code>：</p>
+<pre><code class="language-python">import google.auth
+from google.auth.transport.requests import Request
+from openai import OpenAI
+
+credentials, _ = google.auth.default(
+    scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+)
+credentials.refresh(Request())
+
+project_id = &quot;PROJECT_ID&quot;
+base_url = (
+    f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}&quot;
+    &quot;/locations/global/publishers/openai/v1&quot;
+)
+
+client = OpenAI(
+    base_url=base_url,
+    api_key=credentials.token,
+)
+
+stream = client.responses.create(
+    model=&quot;gpt-6-luna&quot;,
+    input=&quot;Write a short Python function to validate a JSON schema.&quot;,
+    stream=True,
+    store=False,
+)
+
+for event in stream:
+    if event.type == &quot;response.output_text.delta&quot;:
+        print(event.delta, end=&quot;&quot;)
+</code></pre>
+<h3 id="_5">壓縮對話記錄</h3>
+<p>對於長時程的代理工作階段，請呼叫獨立的壓縮端點
+（<code>POST .../responses/compact</code>），將先前的訊息壓縮成加密的
+壓縮項目，再傳入後續的無狀態 <code>/responses</code> 呼叫：</p>
+<pre><code class="language-python">import google.auth
+from google.auth.transport.requests import Request
+from openai import OpenAI
+
+credentials, _ = google.auth.default(
+    scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+)
+credentials.refresh(Request())
+
+project_id = &quot;PROJECT_ID&quot;
+base_url = (
+    f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}&quot;
+    &quot;/locations/global/publishers/openai/v1&quot;
+)
+
+client = OpenAI(
+    base_url=base_url,
+    api_key=credentials.token,
+)
+
+compacted = client.responses.compact(
+    model=&quot;gpt-6-astra&quot;,
+    input=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Audit our multi-region VPC firewall rules.&quot;},
+        {&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: &quot;I checked the ingress rules for us-east1 and us-central1.&quot;},
+    ],
+)
+print(compacted.output)
+</code></pre>
+<h2 id="openai-nodejs-sdk-responses-api">使用 OpenAI Node.js SDK 呼叫 Responses API</h2>
+<p>您可以搭配 Google Cloud OAuth
+憑證使用官方 <code>openai</code> Node.js 程式庫：</p>
+<pre><code class="language-javascript">import OpenAI from &quot;openai&quot;;
+
+const projectId = &quot;PROJECT_ID&quot;;
+const client = new OpenAI({
+  apiKey: process.env.GOOGLE_CLOUD_ACCESS_TOKEN,
+  baseURL: `https://aiplatform.googleapis.com/v1/projects/${projectId}/locations/global/publishers/openai/v1`,
+});
+
+const response = await client.responses.create({
+  model: &quot;gpt-6-luna&quot;,
+  input: &quot;Write a short summary of how authentication works on Agent Platform.&quot;,
+  store: false,
+});
+console.log(response.output_text);
+</code></pre>
+<h2 id="openai-go-sdk-responses-api">使用 OpenAI Go SDK 呼叫 Responses API</h2>
+<p>您可以搭配 Google Cloud OAuth
+憑證使用官方 <code>openai-go</code> 程式庫：</p>
+<pre><code class="language-go">package main
+
+import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;os&quot;
+
+    &quot;github.com/openai/openai-go/v3&quot;
+    &quot;github.com/openai/openai-go/v3/option&quot;
+    &quot;github.com/openai/openai-go/v3/responses&quot;
+)
+
+func main() {
+    ctx := context.Background()
+    projectID := &quot;PROJECT_ID&quot;
+    client := openai.NewClient(
+        option.WithAPIKey(os.Getenv(&quot;GOOGLE_CLOUD_ACCESS_TOKEN&quot;)),
+        option.WithBaseURL(&quot;https://aiplatform.googleapis.com/v1/projects/&quot;+projectID+&quot;/locations/global/publishers/openai/v1&quot;),
+    )
+
+    response, err := client.Responses.New(ctx, responses.ResponseNewParams{
+        Model: &quot;gpt-6-luna&quot;,
+        Input: responses.ResponseNewParamsInputUnion{
+            OfString: openai.String(&quot;Write a one-sentence bedtime story about a unicorn.&quot;),
+        },
+        Store: openai.Bool(false),
+    })
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println(response.OutputText())
+}
+</code></pre>
+<h2 id="curl-responses-api">使用 curl 呼叫 Responses API</h2>
+<p>您可以使用 curl 直接向 Responses API 傳送 REST 請求。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/openai/v1/responses
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;gpt-6.1-sol&quot;,
+  &quot;input&quot;: &quot;Summarize the key differences between Google Cloud and OpenAI terms.&quot;,
+  &quot;reasoning&quot;: {&quot;effort&quot;: &quot;medium&quot;},
+  &quot;store&quot;: false
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令使用應用程式預設憑證。如果您尚未設定，請執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/login.md.txt"><code>gcloud auth application-default login</code></a>。如要進一步瞭解，請參閱<a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定 ADC</a>。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/openai/v1/responses&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令使用應用程式預設憑證。如果您尚未設定，請執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/application-default/login.md.txt"><code>gcloud auth application-default login</code></a>。如要進一步瞭解，請參閱<a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定 ADC</a>。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth application-default print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/openai/v1/responses&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功的狀態碼（2xx）與空白回應。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 設定 <code>store: false</code> 會將請求設為無狀態，但不會啟用零資料保留（ZDR）。ZDR 需要 OpenAI 的專案層級核准。</p>
+</blockquote>
+<h2 id="_6">錯誤處理</h2>
+<p>請在正式環境工作負載中，針對 429 與 5xx 回應建置帶有抖動的指數退避機制。</p>
+<table>
+<thead>
+<tr>
+<th>狀態碼</th>
+<th>可能原因</th>
+<th>建議動作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>401</code></td>
+<td>存取 token 已過期或無效。</td>
+<td>重新整理您的 Google Cloud 存取 token，然後重試請求。</td>
+</tr>
+<tr>
+<td><code>403</code></td>
+<td>呼叫者身分缺少必要權限，或 API、專案或模型未啟用。</td>
+<td>確認 IAM 角色、API 啟用狀態、專案允許清單與 Model Garden 啟用狀態。</td>
+</tr>
+<tr>
+<td><code>404</code></td>
+<td>端點路徑、位置或模型識別碼不正確。</td>
+<td>確認基礎 URL、位置區段與模型名稱。</td>
+</tr>
+<tr>
+<td><code>429</code></td>
+<td>已達速率、配額或可用容量上限。</td>
+<td>以指數方式退避後重試。如果持續發生，請聯絡您的客戶團隊。</td>
+</tr>
+<tr>
+<td><code>5xx</code></td>
+<td>暫時性的伺服器狀況。</td>
+<td>以指數退避方式重試。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="codex-google-cloud">將 Codex 連線至 Google Cloud</h2>
+<p>您可以設定 OpenAI Codex（CLI 或桌面應用程式），使用 Google Cloud 驗證，
+將模型請求透過您的 Google Cloud 專案路由。如需完整的設定說明、互動式登入步驟與手動
+<code>config.toml</code> 選項，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/codex">將 OpenAI Codex 連線至
+Google Cloud</a>。</p>
+<h2 id="_7">後續步驟</h2>
+<ul>
+<li>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/codex">將 OpenAI Codex 連線至
+  Google Cloud</a> 中設定開發人員工具。</li>
+<li>在 <a href="../../../models/partner-models/openai.html">OpenAI GPT 模型</a> 中查看模型規格、ZDR 程序與適用條款。</li>
+<li>瞭解<a href="../../../models/abuse-monitoring.html">濫用監控</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention">零資料
+  保留</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/responses" target="_blank" rel="noopener">Responses</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#_3">端點</a></li><li class="l2"><a href="#openai-python-sdk-responses-api">使用 OpenAI Python SDK 呼叫 Responses API</a></li><li class="l3"><a href="#_4">串流回應</a></li><li class="l3"><a href="#_5">壓縮對話記錄</a></li><li class="l2"><a href="#openai-nodejs-sdk-responses-api">使用 OpenAI Node.js SDK 呼叫 Responses API</a></li><li class="l2"><a href="#openai-go-sdk-responses-api">使用 OpenAI Go SDK 呼叫 Responses API</a></li><li class="l2"><a href="#curl-responses-api">使用 curl 呼叫 Responses API</a></li><li class="l3"><a href="#curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</a></li><li class="l3"><a href="#powershellwindows">PowerShell（Windows）</a></li><li class="l2"><a href="#_6">錯誤處理</a></li><li class="l2"><a href="#codex-google-cloud">將 Codex 連線至 Google Cloud</a></li><li class="l2"><a href="#_7">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
