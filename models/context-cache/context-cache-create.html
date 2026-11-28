@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立脈絡快取 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/context-cache/context-cache-create">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Context Cache</a><span class="sep">›</span>建立脈絡快取</div>
+<article><h1>建立脈絡快取</h1>
+<p>使用脈絡快取之前，您必須先建立它。您建立的脈絡快取包含大量資料，可用於向 Gemini 模型發出的多個請求。快取內容會儲存在您提出建立快取請求的區域。</p>
+<p>快取內容可以是 Gemini 多模態模型支援的任何 MIME 類型。例如，您可以快取大量文字、音訊或影片。您也可以指定多個要快取的檔案。詳情請參閱下列頁面：</p>
+<ul>
+<li><a href="../../models/capabilities/image-understanding.html">圖片理解</a></li>
+<li><a href="../../models/capabilities/video-understanding.html">影片理解</a></li>
+<li><a href="../../models/capabilities/audio-understanding.html">音訊理解</a></li>
+</ul>
+<p>您可以使用 blob、文字，或儲存在 Cloud Storage 值區中的檔案路徑，來指定要快取的內容。如果要快取的內容大小超過 10 MB，您必須使用儲存在 Cloud Storage 值區中的檔案 URI 來指定。建立 Cloud Storage 值區以存放檔案的方法，請參閱<a href="https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt">建立值區</a>。</p>
+<p>快取內容的存續時間有限。脈絡快取的預設到期時間為建立後 60 分鐘。如果您想要不同的到期時間，可以在建立脈絡快取時使用 <code>ttl</code> 或 <code>expire_time</code> 屬性指定。您也可以更新尚未到期的脈絡快取的到期時間。指定 <code>ttl</code> 與 <code>expire_time</code> 的方法，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-update.md.txt">更新到期時間</a>。</p>
+<p>脈絡快取到期後即無法再使用。如果您想在日後的提示詞請求中引用已到期脈絡快取中的內容，您需要重新建立該脈絡快取。</p>
+<h3 id="_1">位置支援</h3>
+<p>脈絡快取支援<a href="../../resources/locations.html#global-endpoint">全域端點</a>。</p>
+<h3 id="_2">加密金鑰支援</h3>
+<p>脈絡快取支援客戶管理的加密金鑰（CMEK），讓您掌控快取資料的加密方式，並以您自行管理與擁有的加密金鑰保護機密資訊，提供額外的安全與法規遵循保障。</p>
+<p>詳情請參閱<a href="../../models/context-cache/context-cache-create.html#context-cache-cmek">範例</a>。</p>
+<p>使用全域端點時不支援 CMEK。</p>
+<h3 id="access-transparency">Access Transparency 支援</h3>
+<p>脈絡快取支援 <a href="https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview.md.txt">Access Transparency</a>。</p>
+<h2 id="_3">建立脈絡快取範例</h2>
+<p>下列範例說明如何建立脈絡快取。</p>
+<h3 id="python">Python</h3>
+<h4 id="_4">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>詳情請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>from google import genai
+from google.genai.types import Content, CreateCachedContentConfig, HttpOptions, Part
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+
+system_instruction = """
+You are an expert researcher. You always stick to the facts in the sources provided, and never make up new facts.
+Now look at these research papers, and answer the following questions.
+"""
+
+contents = [
+    Content(
+        role="user",
+        parts=[
+            Part.from_uri(
+                file_uri="gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf",
+                mime_type="application/pdf",
+            ),
+            Part.from_uri(
+                file_uri="gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf",
+                mime_type="application/pdf",
+            ),
+        ],
+    )
+]
+
+content_cache = client.caches.create(
+    model="gemini-3.5-flash",
+    config=CreateCachedContentConfig(
+        contents=contents,
+        system_instruction=system_instruction,
+        # (Optional) For enhanced security, the content cache can be encrypted using a Cloud KMS key
+        # kms_key_name = "projects/.../locations/.../keyRings/.../cryptoKeys/..."
+        display_name="example-cache",
+        ttl="86400s",
+    ),
+)
+
+print(content_cache.name)
+print(content_cache.usage_metadata)
+# Example response:
+#   projects/111111111111/locations/.../cachedContents/1111111111111111111
+#   CachedContentUsageMetadata(audio_duration_seconds=None, image_count=167,
+#       text_count=153, total_token_count=43130, video_duration_seconds=None)
+</code></pre>
+<h3 id="go">Go</h3>
+<p>了解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">Go</a>。</p>
+<p>詳情請參閱
+<a href="https://pkg.go.dev/google.golang.org/genai">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>import (
+    "context"
+    "encoding/json"
+    "fmt"
+    "io"
+    "time"
+
+    genai "google.golang.org/genai"
+)
+
+// createContentCache shows how to create a content cache with an expiration parameter.
+func createContentCache(w io.Writer) (string, error) {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
+    })
+    if err != nil {
+        return "", fmt.Errorf("failed to create genai client: %w", err)
+    }
+
+    modelName := "gemini-2.5-flash"
+
+    systemInstruction := "You are an expert researcher. You always stick to the facts " +
+        "in the sources provided, and never make up new facts. " +
+        "Now look at these research papers, and answer the following questions."
+
+    cacheContents := []*genai.Content{
+        {
+            Parts: []*genai.Part{
+                {FileData: &amp;genai.FileData{
+                    FileURI:  "gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf",
+                    MIMEType: "application/pdf",
+                }},
+                {FileData: &amp;genai.FileData{
+                    FileURI:  "gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf",
+                    MIMEType: "application/pdf",
+                }},
+            },
+            Role: genai.RoleUser,
+        },
+    }
+    config := &amp;genai.CreateCachedContentConfig{
+        Contents: cacheContents,
+        SystemInstruction: &amp;genai.Content{
+            Parts: []*genai.Part{
+                {Text: systemInstruction},
+            },
+        },
+        DisplayName: "example-cache",
+        TTL:         time.Duration(time.Duration.Seconds(86400)),
+    }
+
+    res, err := client.Caches.Create(ctx, modelName, config)
+    if err != nil {
+        return "", fmt.Errorf("failed to create content cache: %w", err)
+    }
+
+    cachedContent, err := json.MarshalIndent(res, "", "  ")
+    if err != nil {
+        return "", fmt.Errorf("failed to marshal cache info: %w", err)
+    }
+
+    // See the documentation: https://pkg.go.dev/google.golang.org/genai#CachedContent
+    fmt.Fprintln(w, string(cachedContent))
+
+    // Example response:
+    // {
+    //   "name": "projects/111111111111/locations/us-central1/cachedContents/1111111111111111111",
+    //   "displayName": "example-cache",
+    //   "model": "projects/111111111111/locations/us-central1/publishers/google/models/gemini-2.5-flash",
+    //   "createTime": "2025-02-18T15:05:08.29468Z",
+    //   "updateTime": "2025-02-18T15:05:08.29468Z",
+    //   "expireTime": "2025-02-19T15:05:08.280828Z",
+    //   "usageMetadata": {
+    //     "imageCount": 167,
+    //     "textCount": 153,
+    //     "totalTokenCount": 43125
+    //   }
+    // }
+
+    return res.Name, nil
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>了解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">Java</a>。</p>
+<p>詳情請參閱
+<a href="https://central.sonatype.com/artifact/com.google.genai/google-genai">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>import com.google.genai.Client;
+import com.google.genai.types.CachedContent;
+import com.google.genai.types.Content;
+import com.google.genai.types.CreateCachedContentConfig;
+import com.google.genai.types.HttpOptions;
+import com.google.genai.types.Part;
+import java.time.Duration;
+import java.util.Optional;
+
+public class ContentCacheCreateWithTextGcsPdf {
+
+  public static void main(String[] args) {
+    // TODO(developer): Replace these variables before running the sample.
+    String modelId = "gemini-2.5-flash";
+    contentCacheCreateWithTextGcsPdf(modelId);
+  }
+
+  // Creates a cached content using text and gcs pdfs files
+  public static Optional&lt;String&gt; contentCacheCreateWithTextGcsPdf(String modelId) {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (Client client =
+        Client.builder()
+            .location("global")
+            .vertexAI(true)
+            .httpOptions(HttpOptions.builder().apiVersion("v1").build())
+            .build()) {
+
+      // Set the system instruction
+      Content systemInstruction =
+          Content.fromParts(
+              Part.fromText(
+                  "You are an expert researcher. You always stick to the facts"
+                      + " in the sources provided, and never make up new facts.\n"
+                      + "Now look at these research papers, and answer the following questions."));
+
+      // Set pdf files
+      Content contents =
+          Content.fromParts(
+              Part.fromUri(
+                  "gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf", "application/pdf"),
+              Part.fromUri(
+                  "gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf", "application/pdf"));
+
+      // Configuration for cached content using pdfs files and text
+      CreateCachedContentConfig config =
+          CreateCachedContentConfig.builder()
+              .systemInstruction(systemInstruction)
+              .contents(contents)
+              .displayName("example-cache")
+              .ttl(Duration.ofSeconds(86400))
+              .build();
+
+      CachedContent cachedContent = client.caches.create(modelId, config);
+      cachedContent.name().ifPresent(System.out::println);
+      cachedContent.usageMetadata().ifPresent(System.out::println);
+      // Example response:
+      // projects/111111111111/locations/global/cachedContents/1111111111111111111
+      // CachedContentUsageMetadata{audioDurationSeconds=Optional.empty, imageCount=Optional[167],
+      // textCount=Optional[153], totalTokenCount=Optional[43125],
+      // videoDurationSeconds=Optional.empty}
+      return cachedContent.name();
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<h4 id="_5">安裝</h4>
+<pre><code>npm install @google/genai
+</code></pre>
+<p>詳情請參閱
+<a href="https://googleapis.github.io/js-genai/">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>const {GoogleGenAI} = require('@google/genai');
+
+const GOOGLE_CLOUD_PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
+const GOOGLE_CLOUD_LOCATION = process.env.GOOGLE_CLOUD_LOCATION || 'global';
+async function generateContentCache(
+  projectId = GOOGLE_CLOUD_PROJECT,
+  location = GOOGLE_CLOUD_LOCATION
+) {
+  const client = new GoogleGenAI({
+    vertexai: true,
+    project: projectId,
+    location: location,
+    httpOptions: {
+      apiVersion: 'v1',
+    },
+  });
+
+  const systemInstruction = `
+  You are an expert researcher. You always stick to the facts in the sources provided, and never make up new facts.
+  Now look at these research papers, and answer the following questions.
+  `;
+
+  const contents = [
+    {
+      role: 'user',
+      parts: [
+        {
+          fileData: {
+            fileUri:
+              'gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf',
+            mimeType: 'application/pdf',
+          },
+        },
+        {
+          fileData: {
+            fileUri: 'gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf',
+            mimeType: 'application/pdf',
+          },
+        },
+      ],
+    },
+  ];
+
+  const contentCache = await client.caches.create({
+    model: 'gemini-2.5-flash',
+    config: {
+      contents: contents,
+      systemInstruction: systemInstruction,
+      displayName: 'example-cache',
+      ttl: '86400s',
+    },
+  });
+
+  console.log(contentCache);
+  console.log(contentCache.name);
+
+  // Example response:
+  //  projects/111111111111/locations/us-central1/cachedContents/1111111111111111111
+  //  CachedContentUsageMetadata(audio_duration_seconds=None, image_count=167,
+  //  text_count=153, total_token_count=43130, video_duration_seconds=None)
+
+  return contentCache.name;
+}
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>您可以使用 REST，透過 Agent Platform API 向發布者模型端點傳送 POST 請求，來建立脈絡快取。下列範例說明如何使用儲存在 Cloud Storage 值區中的檔案建立脈絡快取。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，也是快取內容的儲存位置。支援的區域清單請參閱<a href="../../resources/locations.html">可用的區域</a>。</li>
+<li><var class="edit" scope="CACHE_DISPLAY_NAME" translate="no">CACHE_DISPLAY_NAME</var>：有意義的顯示名稱，用來描述並協助您識別每個脈絡快取。</li>
+<li><var class="edit" scope="MIME_TYPE" translate="no">MIME_TYPE</var>：要快取之內容的 MIME 類型。</li>
+<li><var class="edit" scope="CONTENT_TO_CACHE_URI" translate="no">CONTENT_TO_CACHE_URI</var>: 要快取之內容的 Cloud Storage URI。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：用於快取的模型。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID&quot;,
+  &quot;displayName&quot;: &quot;CACHE_DISPLAY_NAME&quot;,
+  &quot;contents&quot;: [{
+    &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [{
+        &quot;fileData&quot;: {
+          &quot;mimeType&quot;: &quot;MIME_TYPE&quot;,
+          &quot;fileUri&quot;: &quot;CONTENT_TO_CACHE_URI&quot;
+        }
+      }]
+  },
+  {
+    &quot;role&quot;: &quot;model&quot;,
+      &quot;parts&quot;: [{
+        &quot;text&quot;: &quot;This is sample text to demonstrate explicit caching.&quot;
+      }]
+  }]
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<h4 id="_6">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/us-central1/cachedContents/CACHE_ID&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/us-central1/publishers/google/models/gemini-3.5-flash&quot;,
+  &quot;createTime&quot;: &quot;2024-06-04T01:11:50.808236Z&quot;,
+  &quot;updateTime&quot;: &quot;2024-06-04T01:11:50.808236Z&quot;,
+  &quot;expireTime&quot;: &quot;2024-06-04T02:11:50.794542Z&quot;
+}
+</code></pre>
+<h3 id="curl_1">curl 指令範例</h3>
+<pre><code class="language-bash">LOCATION=&quot;us-central1&quot;
+MODEL_ID=&quot;gemini-3.5-flash&quot;
+PROJECT_ID=&quot;test-project&quot;
+MIME_TYPE=&quot;video/mp4&quot;
+CACHED_CONTENT_URI=&quot;gs://path-to-bucket/video-file-name.mp4&quot;
+
+curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/cachedContents -d \
+'{
+  &quot;model&quot;:&quot;projects/${PROJECT_ID}/locations/${LOCATION}/publishers/google/models/${MODEL_ID}&quot;,
+  &quot;contents&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;fileData&quot;: {
+            &quot;mimeType&quot;: &quot;${MIME_TYPE}&quot;,
+            &quot;fileUri&quot;: &quot;${CACHED_CONTENT_URI}&quot;
+          }
+        }
+      ]
+    }
+  ]
+}'
+</code></pre>
+<p><br /></p>
+<h2 id="cmek">使用 CMEK 建立脈絡快取</h2>
+<p>如要以 CMEK 實作脈絡快取，請按照<a href="https://docs.cloud.google.com/kms/docs/create-key.md.txt">操作說明</a>建立 CMEK，並確認 Gemini Enterprise Agent Platform 的每產品、每專案服務帳戶（P4SA）對該金鑰具備必要的 Cloud Key Management Service CryptoKey Encrypter/Decrypter 權限。如此一來，您就能安全地建立及管理快取內容，並進行 {<code>List</code>, <code>Update</code>, <code>Delete</code>, <code>Get</code>} 等其他 <code>CachedContent</code> 呼叫，無須反覆指定 Cloud KMS 金鑰。</p>
+<h3 id="rest_1">REST</h3>
+<p>您可以使用 REST，透過 Agent Platform API 向發布者模型端點傳送 POST 請求，來建立脈絡快取。下列範例說明如何使用儲存在 Cloud Storage 值區中的檔案建立脈絡快取。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，也是快取內容的儲存位置。支援的區域清單請參閱<a href="../../resources/locations.html">可用的區域</a>。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>: gemini-3.5-flash.</li>
+<li><var class="edit" scope="CACHE_DISPLAY_NAME" translate="no">CACHE_DISPLAY_NAME</var>：有意義的顯示名稱，用來描述並協助您識別每個脈絡快取。</li>
+<li><var class="edit" scope="MIME_TYPE" translate="no">MIME_TYPE</var>：要快取之內容的 MIME 類型。</li>
+<li><var class="edit" scope="CACHED_CONTENT_URI" translate="no">CACHED_CONTENT_URI</var>: 要快取之內容的 Cloud Storage URI。</li>
+<li><var class="edit" scope="KMS_KEY_NAME" translate="no">KMS_KEY_NAME</var>：Cloud KMS 金鑰名稱。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-3.5-flash&quot;,
+  &quot;displayName&quot;: &quot;CACHE_DISPLAY_NAME&quot;,
+  &quot;contents&quot;: [{
+    &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [{
+        &quot;fileData&quot;: {
+          &quot;mimeType&quot;: &quot;MIME_TYPE&quot;,
+          &quot;fileUri&quot;: &quot;CONTENT_TO_CACHE_URI&quot;
+        }
+      }]}],
+    &quot;encryptionSpec&quot;: {
+      &quot;kmsKeyName&quot;: &quot;KMS_KEY_NAME&quot;
+    }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/cachedContents&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<h4 id="_7">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/us-central1/cachedContents/CACHE_ID&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/us-central1/publishers/google/models/gemini-3.5-flash&quot;,
+  &quot;createTime&quot;: &quot;2024-06-04T01:11:50.808236Z&quot;,
+  &quot;updateTime&quot;: &quot;2024-06-04T01:11:50.808236Z&quot;,
+  &quot;expireTime&quot;: &quot;2024-06-04T02:11:50.794542Z&quot;
+}
+</code></pre>
+<h3 id="curl_3">curl 指令範例</h3>
+<pre><code class="language-bash">LOCATION=&quot;us-central1&quot;
+MODEL_ID=&quot;gemini-3.5-flash&quot;
+PROJECT_ID=&quot;test-project&quot;
+MIME_TYPE=&quot;video/mp4&quot;
+CACHED_CONTENT_URI=&quot;gs://path-to-bucket/video-file-name.mp4&quot;
+KMS_KEY_NAME=&quot;projects/${PROJECT_ID}/locations/{LOCATION}/keyRings/your-key-ring/cryptoKeys/your-key&quot;
+
+curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/cachedContents -d \
+'{
+
+&quot;model&quot;: &quot;projects/{PROJECT_ID}}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}&quot;,
+  &quot;contents&quot; : [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;file_data&quot;: {
+            &quot;mime_type&quot;:&quot;{MIME_TYPE}&quot;,
+            &quot;file_uri&quot;:&quot;{CACHED_CONTENT_URI}&quot;
+          }
+        }
+      ]
+    }
+  ],
+  &quot;encryption_spec&quot; :
+  {
+    &quot;kms_key_name&quot;:&quot;{KMS_KEY_NAME}&quot;
+  }
+}'
+
+</code></pre>
+<h3 id="genai-sdk-for-python">GenAI SDK for Python</h3>
+<p><strong>安裝</strong></p>
+<pre><code class="language-bash">pip install --upgrade google-genai
+</code></pre>
+<p>詳情請參閱 <a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便搭配 Gemini Enterprise Agent Platform 使用 Google Gen AI SDK：</p>
+<pre><code class="language-python"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=us-central1
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code class="language-python">import os
+from google import genai
+from google.genai.types import Content, CreateCachedContentConfig, HttpOptions, Part
+
+os.environ['GOOGLE_CLOUD_PROJECT'] = 'vertexsdk'
+os.environ['GOOGLE_CLOUD_LOCATION'] = 'us-central1'
+os.environ['GOOGLE_GENAI_USE_ENTERPRISE'] = 'True'
+
+client = genai.Client(http_options=HttpOptions(api_version=&quot;v1&quot;))
+
+system_instruction = &quot;&quot;&quot;
+You are an expert researcher. You always stick to the facts in the sources provided, and never make up new facts.
+Now look at these research papers, and answer the following questions.
+&quot;&quot;&quot;
+
+contents = [
+    Content(
+        role=&quot;user&quot;,
+        parts=[
+            Part.from_uri(
+                file_uri=&quot;gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf&quot;,
+                mime_type=&quot;application/pdf&quot;,
+            ),
+            Part.from_uri(
+                file_uri=&quot;gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf&quot;,
+                mime_type=&quot;application/pdf&quot;,
+            ),
+        ],
+    )
+]
+
+content_cache = client.caches.create(
+    model=&quot;gemini-3.5-flash&quot;,
+    config=CreateCachedContentConfig(
+        contents=contents,
+        system_instruction=system_instruction,
+        display_name=&quot;example-cache&quot;,
+        kms_key_name=&quot;projects/vertexsdk/locations/us-central1/keyRings/your-project/cryptoKeys/your-key&quot;,
+        ttl=&quot;86400s&quot;,
+    ),
+)
+
+print(content_cache.name)
+print(content_cache.usage_metadata)
+
+</code></pre>
+<h3 id="genai-sdk-for-go">GenAI SDK for Go</h3>
+<p>了解如何安裝或更新 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview.md.txt">Google Gen AI SDK for Go</a>。</p>
+<p>詳情請參閱 <a href="https://pkg.go.dev/google.golang.org/genai">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便搭配 Gemini Enterprise Agent Platform 使用 Google Gen AI SDK：</p>
+<pre><code class="language-go">
+import (
+    &quot;context&quot;
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+
+    genai &quot;google.golang.org/genai&quot;
+)
+
+// createContentCache shows how to create a content cache with an expiration parameter.
+func createContentCache(w io.Writer) (string, error) {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: &quot;v1beta1&quot;},
+    })
+    if err != nil {
+        return &quot;&quot;, fmt.Errorf(&quot;failed to create genai client: %w&quot;, err)
+    }
+
+    modelName := &quot;gemini-3.5-flash&quot;
+
+    systemInstruction := &quot;You are an expert researcher. You always stick to the facts &quot; +
+        &quot;in the sources provided, and never make up new facts. &quot; +
+        &quot;Now look at these research papers, and answer the following questions.&quot;
+
+    cacheContents := []*genai.Content{
+        {
+            Parts: []*genai.Part{
+                {FileData: &amp;genai.FileData{
+                    FileURI:  &quot;gs://cloud-samples-data/generative-ai/pdf/2312.11805v3.pdf&quot;,
+                    MIMEType: &quot;application/pdf&quot;,
+                }},
+                {FileData: &amp;genai.FileData{
+                    FileURI:  &quot;gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf&quot;,
+                    MIMEType: &quot;application/pdf&quot;,
+                }},
+            },
+            Role: &quot;user&quot;,
+        },
+    }
+    config := &amp;genai.CreateCachedContentConfig{
+        Contents: cacheContents,
+        SystemInstruction: &amp;genai.Content{
+            Parts: []*genai.Part{
+                {Text: systemInstruction},
+            },
+        },
+        DisplayName: &quot;example-cache&quot;,
+        KmsKeyName:  &quot;projects/vertexsdk/locations/us-central1/keyRings/your-project/cryptoKeys/your-key&quot;,
+        TTL:         &quot;86400s&quot;,
+    }
+
+    res, err := client.Caches.Create(ctx, modelName, config)
+    if err != nil {
+        return &quot;&quot;, fmt.Errorf(&quot;failed to create content cache: %w&quot;, err)
+    }
+
+    cachedContent, err := json.MarshalIndent(res, &quot;&quot;, &quot;  &quot;)
+    if err != nil {
+        return &quot;&quot;, fmt.Errorf(&quot;failed to marshal cache info: %w&quot;, err)
+    }
+
+    // See the documentation: https://pkg.go.dev/google.golang.org/genai#CachedContent
+    fmt.Fprintln(w, string(cachedContent))
+
+    return res.Name, nil
+}
+
+</code></pre>
+<h2 id="_8">後續步驟</h2>
+<ul>
+<li>了解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-use.md.txt">使用脈絡快取</a>。</li>
+<li>了解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-update.md.txt">更新脈絡快取的到期時間</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-create" target="_blank" rel="noopener">Create a context cache</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">位置支援</a></li><li class="l2"><a href="#_2">加密金鑰支援</a></li><li class="l2"><a href="#access-transparency">Access Transparency 支援</a></li><li class="l2"><a href="#_3">建立脈絡快取範例</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#curl_1">curl 指令範例</a></li><li class="l2"><a href="#cmek">使用 CMEK 建立脈絡快取</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#curl_3">curl 指令範例</a></li><li class="l3"><a href="#genai-sdk-for-python">GenAI SDK for Python</a></li><li class="l3"><a href="#genai-sdk-for-go">GenAI SDK for Go</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

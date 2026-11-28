@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactions API 開發人員指南 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/capabilities/interactions/developer-guide">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Capabilities</a><span class="sep">›</span><a href="/catalog.html#models">Interactions</a><span class="sep">›</span>Interactions API 開發人員指南</div>
+<article><h1>Interactions API 開發人員指南</h1>
+<blockquote>
+<p>[!NOTE]
+如需 Interactions API 的使用範例，請在下列任一環境中執行「Gemini API: Getting started with Interactions API」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_interactions_api.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fgetting-started%2Fintro_interactions_api.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/getting-started/intro_interactions_api.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_interactions_api.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>Interactions API 提供統一且具狀態的介面，可在 Gemini Enterprise Agent Platform 上使用 Gemini 模型與自主代理程式建構生成式 AI 應用程式。使用 Interactions API，您可以管理工作階段儲存空間與多回合對話、即時串流回應、強制結構化輸出、叫用內建工具與接地、執行函式呼叫，以及協調長時間執行的背景任務。</p>
+<p>本指南說明如何安裝 Google Gen AI SDK、驗證您的用戶端，並實作常見的互動工作流程。互動生命週期的概念詳細資訊，請參閱 <a href="../../../models/capabilities/interactions.html">Interactions API 總覽</a>。</p>
+<h2 id="_1">開始之前</h2>
+<p>在向 Interactions API 送出請求之前，請先設定您的 Google Cloud 專案與開發環境：</p>
+<p><br /></p>
+<h3 id="_2">關鍵概念</h3>
+<p>請先查看下列概念，以瞭解 Interactions API 如何管理狀態與回應：</p>
+<ul>
+<li>
+<p><strong><code>Interaction</code></strong>：Interactions API 以一個核心資源為中心：<code>Interaction</code>。<code>Interaction</code> 代表對話或任務中的一個完整回合，追蹤模型思考、工具呼叫與最終輸出的時間順序。它為提示詞-回應互動與複雜的多步驟代理程式工作流程提供統一的封裝。</p>
+</li>
+<li>
+<p><strong>具狀態保留</strong>：互動預設會儲存在伺服器端（Python 中為 <code>store=True</code>，TypeScript/JavaScript 中為 <code>store: true</code>）。已儲存的互動會保留 7 天，之後自動刪除。設定 <code>store=False</code> 可改用無狀態模式，停用伺服器端保留，並符合 Zero Data Retention (ZDR)。無狀態模式也會停用 <code>previous_interaction_id</code> 串連與非同步執行（<code>background=True</code>）。</p>
+</li>
+<li>
+<p><strong>回應輔助工具</strong>：Google Gen AI SDK <code>2.3.0</code> 版及後續版本在互動回應上提供便利屬性，包括 <code>interaction.output_text</code>、<code>interaction.output_image</code> 與 <code>interaction.output_audio</code>。使用 <code>interaction.output_text</code> 讀取文字回應，無須手動索引 steps 陣列（例如 <code>interaction.steps[-1].content[0].text</code>）。</p>
+</li>
+</ul>
+<h3 id="_3">需求</h3>
+<p>在與 Interactions API 整合之前，請確認您的環境與請求符合下列需求：</p>
+<ul>
+<li>
+<p><strong>SDK 版本支援</strong>：使用其中一個<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions#sdks">支援的 Google Gen AI SDK 程式庫</a>。</p>
+</li>
+<li>
+<p><strong>支援的模型</strong>：使用受支援的 Gemini 3 或後續模型。較早的模型系列不支援此 API。支援模型的完整清單，請參閱<a href="../../../models/capabilities/interactions.html#supported-models">支援的模型</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate.md.txt">遷移至最新模型版本</a>。</p>
+</li>
+<li>
+<p><strong>回合範圍參數</strong>：<code>tools</code>、<code>system_instruction</code> 與 <code>generation_config</code> 等設定參數只適用於目前的回合。如果您的工作流程需要在多回合對話中持續使用這些參數，請在後續每個互動回合都傳遞它們。</p>
+</li>
+<li>
+<p><strong>Gemini 4 Argon 上的長解碼</strong>：如要在 <code>gemini-4-argon</code> 或 <code>gemini-4-argon-cyber-permissive</code> 上生成超過 65,536 tokens 的單回合輸出（最多 1,048,576 tokens 減去輸入 tokens），請使用 Google Gen AI SDK 自動接續（Python 為 <code>google-genai &gt;= 2.34.0</code>、TypeScript/JavaScript 為 <code>@google/genai &gt;= 2.32.0</code>、Go 為 <code>&gt;= 1.77.0</code>、Java 為 <code>&gt;= 1.80.0</code>）、<code>background=True</code>，或在 <code>v1beta1</code> 端點上使用 <code>continuation_token</code>。程式碼範例與接續規則，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon#long-decodes">Gemini 4 Argon 開發人員指南中的長解碼</a>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong> 如果您使用 AI 程式撰寫助理，可以從 <a href="https://github.com/google/skills/blob/main/skills/cloud/gemini-interactions-api/SKILL.md"><code>google/skills</code> GitHub 存放庫</a>安裝 Interactions API 代理程式技能。</p>
+</blockquote>
+<h2 id="google-gen-ai-sdk">安裝 Google Gen AI SDK</h2>
+<p>為您偏好的語言安裝或升級 Google Gen AI SDK：</p>
+<h3 id="python">Python</h3>
+<pre><code class="language-bash">pip install --upgrade &quot;google-genai&gt;=2.3.0&quot;
+</code></pre>
+<h3 id="typescript-javascript">TypeScript / JavaScript</h3>
+<pre><code class="language-bash">npm install &quot;@google/genai&gt;=2.3.0&quot;
+</code></pre>
+<h3 id="go">Go</h3>
+<pre><code class="language-bash">go get google.golang.org/genai
+</code></pre>
+<h3 id="java">Java</h3>
+<pre><code class="language-xml">&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;com.google.genai&lt;/groupId&gt;
+    &lt;artifactId&gt;google-genai&lt;/artifactId&gt;
+    &lt;version&gt;1.78.0&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<h2 id="_4">驗證您的用戶端</h2>
+<p>您可以使用下列任一驗證方法，連線至 Agent Platform 上的 Interactions API：</p>
+<ul>
+<li><a href="../../../models/capabilities/interactions/developer-guide.html#connect-adc">使用 Application Default Credentials 的 Google Cloud 專案</a></li>
+<li><a href="../../../models/capabilities/interactions/developer-guide.html#connect-api-key">使用 API 金鑰的快速模式</a></li>
+</ul>
+<h3 id="google-cloud-application-default-credentials-adc">使用 Google Cloud 專案與 Application Default Credentials (ADC) 連線</h3>
+<p>此驗證方法適用於 Google Cloud 上的企業工作負載與正式部署。如要使用 Application Default Credentials (ADC) 進行驗證，請以以下屬性初始化用戶端：</p>
+<ul>
+<li><code>enterprise=True</code></li>
+<li><code>project="PROJECT_ID"</code></li>
+<li><code>location="global"</code></li>
+</ul>
+<p>如果您尚未設定本機憑證，請執行 <code>gcloud auth application-default login</code>。</p>
+<p>在下列程式碼範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 程式碼範例使用 <code>gemini-3.8-flash</code> 作為範例。最適合您使用案例的模型識別碼，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions#supported-models">支援的模型</a>。</p>
+</blockquote>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Explain serverless computing in one sentence.&quot;,
+)
+
+print(interaction.output_text)
+</code></pre>
+<h3 id="typescript-javascript_1">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Explain serverless computing in one sentence.&quot;,
+});
+
+console.log(interaction.output_text);
+</code></pre>
+<h3 id="rest">REST</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;input&quot;: [{
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [{
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Explain serverless computing in one sentence.&quot;
+      }]
+    }]
+  }'
+</code></pre>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong> 您也可以使用環境變數設定 SDK，讓 <code>genai.Client()</code> 自動解析您的專案設定，無須內嵌引數：<code>export GOOGLE_GENAI_USE_ENTERPRISE=true</code>、<code>export GOOGLE_CLOUD_PROJECT="PROJECT_ID"</code> 與 <code>export GOOGLE_CLOUD_LOCATION="global"</code>。</p>
+</blockquote>
+<h3 id="api">使用快速模式（API 金鑰）連線</h3>
+<p>此驗證方法適用於快速原型開發、輕量指令碼，或以 API 金鑰進行驗證的環境。初始化用戶端時傳入您的 API 金鑰，或在 <code>x-goog-api-key</code> HTTP 標頭中傳入。</p>
+<p>在下列程式碼範例中，請將 <var translate="no">API_KEY</var> 取代為您的 API 金鑰，並將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID。</p>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    api_key=&quot;API_KEY&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Explain serverless computing in one sentence.&quot;,
+)
+
+print(interaction.output_text)
+</code></pre>
+<h3 id="typescript-javascript_2">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    apiKey: &quot;API_KEY&quot;,
+});
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Explain serverless computing in one sentence.&quot;,
+});
+
+console.log(interaction.output_text);
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;x-goog-api-key: API_KEY&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;input&quot;: [{
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [{
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Explain serverless computing in one sentence.&quot;
+      }]
+    }]
+  }'
+</code></pre>
+<h2 id="_5">常見的互動工作流程</h2>
+<p>設定好用戶端之後，您可以使用 <code>interactions.create</code> 方法管理工作階段儲存空間與多回合對話、即時串流輸出 tokens、生成通過架構驗證的 JSON、叫用內建工具與接地、呼叫外部函式，以及執行自主代理程式。</p>
+<h3 id="_6">管理工作階段儲存空間與對話狀態</h3>
+<p>Interactions API 同時支援伺服器端具狀態儲存（<code>store=True</code>，預設）與用戶端管理的無狀態執行（<code>store=False</code>）。下表比較具狀態與無狀態互動模式：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>具狀態模式（<code>store=true</code>，預設）</th>
+<th>無狀態模式（<code>store=false</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>伺服器端保存</strong></td>
+<td>將輸入、中間步驟與輸出儲存在伺服器上 7 天。</td>
+<td>停用伺服器端互動儲存，以支援 <a href="../../../resources/zero-data-retention.html#customer-data-retention">Zero Data Retention (ZDR)</a> 工作流程。</td>
+</tr>
+<tr>
+<td><strong>多回合脈絡</strong></td>
+<td>在 <code>previous_interaction_id</code> 中傳遞前一個互動的 <code>id</code>，串連各回合。</td>
+<td>每一回合都需要在 <code>input</code> 中傳遞先前對話 <code>steps</code> 的完整陣列。傳遞 <code>previous_interaction_id</code> 會傳回 <code>400 Bad Request</code> 錯誤。</td>
+</tr>
+<tr>
+<td><strong>背景執行（<code>background=true</code>）</strong></td>
+<td>支援長時間執行的模型與代理程式互動。</td>
+<td>不支援。非同步背景執行需要伺服器端狀態保存。</td>
+</tr>
+<tr>
+<td><strong>工作階段生命週期方法</strong></td>
+<td>支援擷取（<code>get</code>）、列出（<code>list</code>）、取消（<code>cancel</code>）與刪除（<code>delete</code>）互動。</td>
+<td>在同步或串流回應完成後無法擷取。</td>
+</tr>
+<tr>
+<td><strong>靜態加密</strong></td>
+<td>預設使用 Google 擁有且管理的加密金鑰加密，或在 <code>us</code> 與 <code>eu</code> 多區域中使用<a href="../../../models/capabilities/interactions/developer-guide.html#cmek">客戶管理的加密金鑰 (CMEK)</a>。</td>
+<td>沒有互動狀態會以靜態方式儲存。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_7">執行具狀態的多回合對話</h4>
+<p>Interactions API 預設會將對話狀態儲存在伺服器上（Python 中為 <code>store=True</code>，TypeScript/JavaScript 中為 <code>store: true</code>）。如要繼續既有的對話，請將前一個互動的 <code>id</code> 傳遞至 <code>previous_interaction_id</code> 參數。Agent Platform 會擷取已儲存的對話脈絡、附加新的回合，並重複使用快取的前置 tokens。</p>
+<p>在跨端點串連互動時，請遵守下列位置規則：</p>
+<ul>
+<li>
+<p><strong>相同位置</strong>：您可以在相同位置內串連互動（例如 <code>global</code> 到 <code>global</code>、<code>us</code> 到 <code>us</code>，或 <code>eu</code> 到 <code>eu</code>）。</p>
+</li>
+<li>
+<p><strong>跨不同位置</strong>：不支援跨不同端點位置串連（在 <code>global</code> 與 <code>us</code> 或 <code>eu</code> 之間，或在 <code>us</code> 與 <code>eu</code> 之間）。每個端點都將互動狀態儲存在隔離的儲存空間中，因此參照在其他位置建立的互動 ID 會傳回 <code>404 Not Found</code> 錯誤。</p>
+</li>
+</ul>
+<p>在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID：</p>
+<h3 id="python_3">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+# Turn 1: Start a stateful conversation (store=True by default)
+turn1 = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Hi! My name is John. I am working on AI agents.&quot;,
+    store=True,
+)
+print(f&quot;Turn 1: {turn1.output_text}&quot;)
+
+# Turn 2: Reference the stored conversation state using previous_interaction_id
+turn2 = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;What is my name?&quot;,
+    previous_interaction_id=turn1.id,
+)
+print(f&quot;Turn 2: {turn2.output_text}&quot;)
+</code></pre>
+<h3 id="typescript-javascript_3">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+// Turn 1: Start a stateful conversation (store: true by default)
+const turn1 = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Hi! My name is John. I am working on AI agents.&quot;,
+    store: true,
+});
+console.log(`Turn 1: ${turn1.output_text}`);
+
+// Turn 2: Reference the stored conversation state using previous_interaction_id
+const turn2 = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;What is my name?&quot;,
+    previous_interaction_id: turn1.id,
+});
+console.log(`Turn 2: ${turn2.output_text}`);
+</code></pre>
+<h3 id="java_1">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionsInput;
+import com.google.genai.gaos.models.interactions.Model;
+import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+// Turn 1: Start a stateful conversation (store is true by default)
+CreateModelInteraction req1 =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(InteractionsInput.of(&quot;Hi! My name is John. I am working on AI agents.&quot;))
+        .store(true)
+        .build();
+
+Interaction turn1 =
+    client.interactions.create(CreateInteractionRequestBody.of(req1)).interaction().orElseThrow();
+System.out.println(&quot;Turn 1: &quot; + turn1.outputText().orElse(&quot;&quot;));
+
+// Turn 2: Reference the stored conversation state using previousInteractionId
+CreateModelInteraction req2 =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .previousInteractionId(turn1.id().orElseThrow())
+        .input(InteractionsInput.of(&quot;What is my name?&quot;))
+        .build();
+
+Interaction turn2 =
+    client.interactions.create(CreateInteractionRequestBody.of(req2)).interaction().orElseThrow();
+System.out.println(&quot;Turn 2: &quot; + turn2.outputText().orElse(&quot;&quot;));
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<pre><code class="language-bash"># Turn 1: Start a stateful conversation
+curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;store&quot;: true,
+    &quot;input&quot;: &quot;Hi! My name is John. I am working on AI agents.&quot;
+  }'
+
+# Turn 2: Pass the interaction ID from Turn 1 in previous_interaction_id
+curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
+    &quot;input&quot;: &quot;What is my name?&quot;
+  }'
+</code></pre>
+<h4 id="_8">執行無狀態的多回合對話</h4>
+<p>如果您的工作負載需要 <a href="../../../resources/zero-data-retention.html#customer-data-retention">Zero Data Retention (ZDR)</a>，請在每個請求上明確設定 <code>store=False</code>（TypeScript/JavaScript 中為 <code>store: false</code>，REST 中為 <code>"store": false</code>）。</p>
+<p>在無狀態模式下，您需要在用戶端管理對話記錄，方法是維護一份 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#Resource:Step"><code>Step</code></a> 物件清單（<code>user_input</code>、<code>thought</code>、<code>function_call</code>、<code>function_result</code> 與 <code>model_output</code>），並在每一回合將累積的 <code>steps</code> 陣列送入 <code>input</code>：</p>
+<h3 id="python_4">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+history = [
+    {
+        &quot;type&quot;: &quot;user_input&quot;,
+        &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Hi! My name is John.&quot;}],
+    }
+]
+
+# Turn 1: Stateless request (store=False)
+turn1 = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=history,
+    store=False,
+)
+print(f&quot;Turn 1: {turn1.output_text}&quot;)
+
+# Append the model's generated steps and the next user turn to local history
+history.extend(turn1.steps)
+history.append(
+    {
+        &quot;type&quot;: &quot;user_input&quot;,
+        &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What is my name?&quot;}],
+    }
+)
+
+# Turn 2: Send the full step history with store=False
+turn2 = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=history,
+    store=False,
+)
+print(f&quot;Turn 2: {turn2.output_text}&quot;)
+</code></pre>
+<h3 id="typescript-javascript_4">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI, Step } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const history: Step[] = [
+    {
+        type: &quot;user_input&quot;,
+        content: [{ type: &quot;text&quot;, text: &quot;Hi! My name is John.&quot; }],
+    },
+];
+
+// Turn 1: Stateless request (store: false)
+const turn1 = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: history,
+    store: false,
+});
+console.log(`Turn 1: ${turn1.output_text}`);
+
+// Append the model's generated steps and the next user turn to local history
+if (turn1.steps) {
+    history.push(...turn1.steps);
+}
+history.push({
+    type: &quot;user_input&quot;,
+    content: [{ type: &quot;text&quot;, text: &quot;What is my name?&quot; }],
+});
+
+// Turn 2: Send the full step history with store: false
+const turn2 = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: history,
+    store: false,
+});
+console.log(`Turn 2: ${turn2.output_text}`);
+</code></pre>
+<h3 id="java_2">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionsInput;
+import com.google.genai.gaos.models.interactions.Model;
+import com.google.genai.gaos.models.interactions.Step;
+import com.google.genai.gaos.models.interactions.TextContent;
+import com.google.genai.gaos.models.interactions.UserInputContent;
+import com.google.genai.gaos.models.interactions.UserInputStep;
+import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import java.util.ArrayList;
+import java.util.List;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+List&lt;Step&gt; history = new ArrayList&lt;&gt;();
+history.add(
+    Step.of(
+        UserInputStep.builder()
+            .content(
+                List.of(
+                    UserInputContent.of(
+                        TextContent.builder().text(&quot;Hi! My name is John.&quot;).build())))
+            .build()));
+
+// Turn 1: Stateless request (store(false))
+CreateModelInteraction req1 =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(InteractionsInput.ofSteps(history))
+        .store(false)
+        .build();
+
+Interaction turn1 =
+    client.interactions.create(CreateInteractionRequestBody.of(req1)).interaction().orElseThrow();
+System.out.println(&quot;Turn 1: &quot; + turn1.outputText().orElse(&quot;&quot;));
+
+// Append the model's generated steps and the next user turn to local history
+turn1.steps().ifPresent(history::addAll);
+history.add(
+    Step.of(
+        UserInputStep.builder()
+            .content(
+                List.of(
+                    UserInputContent.of(
+                        TextContent.builder().text(&quot;What is my name?&quot;).build())))
+            .build()));
+
+// Turn 2: Send the full step history with store(false)
+CreateModelInteraction req2 =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(InteractionsInput.ofSteps(history))
+        .store(false)
+        .build();
+
+Interaction turn2 =
+    client.interactions.create(CreateInteractionRequestBody.of(req2)).interaction().orElseThrow();
+System.out.println(&quot;Turn 2: &quot; + turn2.outputText().orElse(&quot;&quot;));
+</code></pre>
+<h3 id="rest_3">REST</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;store&quot;: false,
+    &quot;input&quot;: [
+      {
+        &quot;type&quot;: &quot;user_input&quot;,
+        &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Hi! My name is John.&quot;}]
+      },
+      {
+        &quot;type&quot;: &quot;model_output&quot;,
+        &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Hello John! How can I help you today?&quot;}]
+      },
+      {
+        &quot;type&quot;: &quot;user_input&quot;,
+        &quot;content&quot;: [{&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What is my name?&quot;}]
+      }
+    ]
+  }'
+</code></pre>
+<h4 id="_9">保留與工作階段生命週期</h4>
+<p>已儲存的互動（<code>store=True</code>）遵循下列保留與分支規則：</p>
+<ul>
+<li>
+<p><strong>7 天存活時間 (TTL)</strong>：每個已儲存的互動會自其 <code>created</code> 時間戳起保留 7 天，並在 7 天 TTL 到期時自動刪除。</p>
+</li>
+<li>
+<p><strong>父項與子項獨立儲存</strong>：當您使用 <code>previous_interaction_id</code> 串連新回合時，Agent Platform 會將祖先對話記錄複製到新的互動記錄中。由於每個回合都儲存自己的對話記錄副本，較早回合到期或刪除會產生下列影響：</p>
+</li>
+<li>
+<p><strong>從較晚的回合繼續可以成功</strong>：如果回合 1（<code>interaction_1</code>）在回合 2（<code>interaction_2</code>）已建立後到期或被刪除，您仍可使用 <code>previous_interaction_id=interaction_2.id</code> 建立回合 3，直到 <code>interaction_2</code> 本身到期或被刪除為止。</p>
+</li>
+<li>
+<p><strong>從已到期或已刪除的回合分支會失敗</strong>：嘗試直接參照已到期或已刪除的互動 ID，在 <code>previous_interaction_id</code> 中建立新互動，會傳回 <code>400 Bad Request</code>（<code>Previous Interaction ID not found</code>）錯誤。</p>
+</li>
+</ul>
+<h4 id="_10">擷取、列出、取消與刪除已儲存的互動</h4>
+<p>您可以在互動的整個生命週期中，使用下列方法檢查與管理已儲存的互動：</p>
+<ul>
+<li>
+<p><strong>擷取互動（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#getInteractionById"><code>interactions.get</code></a>）</strong>：依 <code>id</code> 取得完整的 <code>Interaction</code> 資源，包括 <code>user_input</code> 步驟、中間的 <code>thought</code> 與工具步驟，以及 <code>model_output</code> 步驟。設定 <code>stream=True</code>（以及選用的 <code>last_event_id</code>）可串流或恢復進行中的互動。</p>
+</li>
+<li>
+<p><strong>列出互動（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#listInteractions"><code>interactions.list</code></a>）</strong>：透過 REST 使用 <code>page_size</code>（預設 <code>10</code>，上限 <code>500</code>）與 <code>page_token</code>，查詢專案中已儲存的互動 ID。傳回 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#Resource:InteractionMetadata"><code>InteractionMetadata</code></a> 資源清單。</p>
+</li>
+<li>
+<p><strong>取消進行中的互動（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#cancelInteractionById"><code>interactions.cancel</code></a>）</strong>：停止處於 <code>in_progress</code> 或 <code>requires_action</code> 狀態的非同步背景互動（<code>background=True</code>），並將其狀態轉換為 <code>cancelled</code>。取消前已生成的 tokens 仍會向您收費。</p>
+</li>
+<li>
+<p><strong>刪除已儲存的互動（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#deleteInteraction"><code>interactions.delete</code></a>）</strong>：在 7 天 TTL 到期之前，永久移除已儲存的互動。只有處於終止狀態（<code>completed</code>、<code>failed</code> 或 <code>cancelled</code>）的互動可以刪除；如果互動仍在背景執行，請先取消再刪除。</p>
+</li>
+</ul>
+<p>在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID，並將 <var translate="no">INTERACTION_ID</var> 取代為目標互動 ID：</p>
+<h3 id="python_5">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+# Retrieve a stored interaction by ID
+interaction = client.interactions.get(id=&quot;INTERACTION_ID&quot;)
+print(f&quot;Status: {interaction.status}&quot;)
+
+# Cancel an in-progress background interaction
+cancelled = client.interactions.cancel(id=&quot;INTERACTION_ID&quot;)
+print(f&quot;After cancel: {cancelled.status}&quot;)
+
+# Delete a completed, failed, or cancelled interaction before its 7-day TTL
+client.interactions.delete(id=&quot;INTERACTION_ID&quot;)
+print(&quot;Interaction deleted.&quot;)
+</code></pre>
+<h3 id="typescript-javascript_5">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+// Retrieve a stored interaction by ID
+const interaction = await ai.interactions.get(&quot;INTERACTION_ID&quot;);
+console.log(`Status: ${interaction.status}`);
+
+// Cancel an in-progress background interaction
+const cancelled = await ai.interactions.cancel(&quot;INTERACTION_ID&quot;);
+console.log(`After cancel: ${cancelled.status}`);
+
+// Delete a completed, failed, or cancelled interaction before its 7-day TTL
+await ai.interactions.delete(&quot;INTERACTION_ID&quot;);
+console.log(&quot;Interaction deleted.&quot;);
+</code></pre>
+<h3 id="java_3">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionStatus;
+import com.google.genai.gaos.models.operations.CancelInteractionByIdResponse;
+import com.google.genai.gaos.models.operations.GetInteractionByIdRequest;
+import com.google.genai.gaos.models.operations.GetInteractionByIdResponse;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+String interactionId = &quot;INTERACTION_ID&quot;;
+
+// Retrieve a stored interaction by ID
+GetInteractionByIdResponse getResponse =
+    client.interactions.get(new GetInteractionByIdRequest(interactionId));
+Interaction interaction = getResponse.interaction().orElseThrow();
+System.out.println(&quot;Status: &quot; + interaction.status().map(InteractionStatus::value).orElse(&quot;&quot;));
+
+// Cancel an in-progress background interaction
+CancelInteractionByIdResponse cancelResponse = client.interactions.cancel(interactionId);
+Interaction cancelled = cancelResponse.interaction().orElseThrow();
+System.out.println(&quot;After cancel: &quot; + cancelled.status().map(InteractionStatus::value).orElse(&quot;&quot;));
+
+// Delete a completed, failed, or cancelled interaction before its 7-day TTL
+client.interactions.delete(interactionId);
+System.out.println(&quot;Interaction deleted.&quot;);
+</code></pre>
+<h3 id="rest_4">REST</h3>
+<pre><code class="language-bash"># Retrieve a stored interaction by ID
+curl -X GET &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions/INTERACTION_ID&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot;
+
+# List stored interactions (up to 500 per page)
+curl -X GET &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions?page_size=10&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot;
+
+# Cancel an in-progress background interaction
+curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions/INTERACTION_ID/cancel&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot;
+
+# Delete a completed, failed, or cancelled interaction
+curl -X DELETE &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions/INTERACTION_ID&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot;
+</code></pre>
+<h4 id="_11">具狀態儲存空間的配額與限制</h4>
+<p>除了模型 token 與請求速率限制之外，具狀態互動（<code>store=True</code>）還受下列專案層級的儲存與並行限制：</p>
+<table>
+<thead>
+<tr>
+<th>配額或系統限制</th>
+<th>預設限制（每個專案）</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>每天具狀態互動建立輸送量</strong></td>
+<td>每天 <code>240 GiB</code></td>
+<td>在 <code>store=true</code> 的 <code>interactions.create</code> 請求中，每天寫入伺服器端儲存空間的互動資料總量上限。</td>
+</tr>
+<tr>
+<td><strong>每天具狀態互動擷取輸送量</strong></td>
+<td>每天 <code>480 GiB</code></td>
+<td>在 <code>interactions.get</code> 請求，以及使用 <code>previous_interaction_id</code> 載入先前回合的多回合請求中，每天讀取的已儲存互動資料總量上限。</td>
+</tr>
+<tr>
+<td><strong>並行的具狀態互動</strong></td>
+<td><code>500</code> 個並行互動</td>
+<td>專案中同時執行的有效具狀態互動數量上限。</td>
+</tr>
+</tbody>
+</table>
+<p>如需在 Agent Platform 上查看與管理配額的詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt">配額與系統限制</a>。</p>
+<h3 id="_12">即時串流回應</h3>
+<p>如要降低互動式應用程式感知到的延遲，您可以在模型回應生成時即時串流。呼叫 <code>interactions.create</code> 時設定 <code>stream=True</code>（TypeScript/JavaScript 中為 <code>stream: true</code>），即可接收可疊代的伺服器送出事件串流。篩選 <code>step.delta</code> 事件，即可在文字區塊到達時增量呈現：</p>
+<h3 id="python_6">Python</h3>
+<pre><code class="language-python">response = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Write a short poem about debugging.&quot;,
+    stream=True,
+)
+
+for event in response:
+    if event.event_type == &quot;step.delta&quot; and hasattr(event.delta, &quot;text&quot;):
+        print(event.delta.text, end=&quot;&quot;, flush=True)
+print()
+</code></pre>
+<h3 id="typescript-javascript_6">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">const responseStream = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Write a short poem about debugging.&quot;,
+    stream: true,
+});
+
+for await (const event of responseStream) {
+    if (event.event_type === &quot;step.delta&quot; &amp;&amp; event.delta &amp;&amp; &quot;text&quot; in event.delta) {
+        process.stdout.write(event.delta.text);
+    }
+}
+console.log();
+</code></pre>
+<h3 id="_13">生成結構化輸出</h3>
+<p>當您的應用程式需要可預測、機器可讀格式的回應時，您可以限制模型輸出，使其符合特定的 JSON 架構。將您的目標架構——例如 Python 中的 Pydantic 模型 JSON 架構，或 TypeScript/JavaScript 中的 <code>Type</code> 架構物件——直接傳遞至多型 <code>response_format</code> 參數：</p>
+<h3 id="python_7">Python</h3>
+<pre><code class="language-python">from pydantic import BaseModel, Field
+
+class Book(BaseModel):
+    title: str = Field(description=&quot;The title of the book&quot;)
+    author: str = Field(description=&quot;The book's author&quot;)
+    year_published: int
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Recommend one famous sci-fi book.&quot;,
+    response_format=Book.model_json_schema(),
+)
+
+# The output text is valid JSON matching the Book schema
+print(interaction.output_text)
+</code></pre>
+<h3 id="typescript-javascript_7">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { Type } from &quot;@google/genai&quot;;
+
+const BookSchema = {
+    type: Type.OBJECT,
+    properties: {
+        title: { type: Type.STRING, description: &quot;The title of the book&quot; },
+        author: { type: Type.STRING, description: &quot;The book's author&quot; },
+        yearPublished: { type: Type.INTEGER },
+    },
+    required: [&quot;title&quot;, &quot;author&quot;, &quot;yearPublished&quot;],
+};
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Recommend one famous sci-fi book.&quot;,
+    response_format: BookSchema,
+});
+
+console.log(interaction.output_text);
+</code></pre>
+<h3 id="_14">使用函式呼叫（工具使用）</h3>
+<p>函式呼叫讓模型可以要求執行自訂函式或外部 API，以在形成最終回應之前收集資訊。在具狀態互動工作流程中，函式呼叫遵循兩回合模式：</p>
+<ol>
+<li>
+<p><strong>宣告並傳遞工具</strong>：在初始請求的 <code>tools</code> 參數中提供您的函式宣告。</p>
+</li>
+<li>
+<p><strong>執行並傳回結果</strong>：檢查回應步驟（<code>interaction.steps</code>）中的 <code>function_call</code> 步驟，使用模型提供的 <code>arguments</code> 執行您的本機函式，然後送出後續互動，其中包含以 <code>call_id</code> 與 <code>previous_interaction_id</code> 連結的 <code>function_result</code> 項目。</p>
+</li>
+</ol>
+<h3 id="python_8">Python</h3>
+<pre><code class="language-python"># Define a declarative function tool schema
+stock_tool = {
+    &quot;type&quot;: &quot;function&quot;,
+    &quot;name&quot;: &quot;get_stock_price&quot;,
+    &quot;description&quot;: &quot;Gets the stock price for a given ticker symbol.&quot;,
+    &quot;parameters&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+            &quot;ticker&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;The stock ticker symbol&quot;}
+        },
+        &quot;required&quot;: [&quot;ticker&quot;],
+    },
+}
+
+def get_stock_price(ticker: str) -&gt; float:
+    &quot;&quot;&quot;Executes the local tool function.&quot;&quot;&quot;
+    if ticker.upper() == &quot;GOOG&quot;:
+        return 175.50
+    return 100.0
+
+# Turn 1: Pass the tool declaration to the model
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;What is the stock price of GOOG?&quot;,
+    tools=[stock_tool],
+)
+
+# Inspect the interaction steps for function call requests
+for step in interaction.steps:
+    if step.type == &quot;function_call&quot; and step.name == &quot;get_stock_price&quot;:
+        ticker_arg = step.arguments.get(&quot;ticker&quot;)
+        price = get_stock_price(ticker_arg)
+
+        # Turn 2: Submit the function execution result to the conversation
+        final_turn = client.interactions.create(
+            model=&quot;gemini-3.8-flash&quot;,
+            input=[{
+                &quot;type&quot;: &quot;function_result&quot;,
+                &quot;call_id&quot;: step.id,
+                &quot;result&quot;: {&quot;price&quot;: price},
+            }],
+            previous_interaction_id=interaction.id,
+        )
+        print(final_turn.output_text)
+</code></pre>
+<h3 id="typescript-javascript_8">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">// Define a declarative function tool schema
+const stockTool = {
+    type: &quot;function&quot;,
+    name: &quot;getStockPrice&quot;,
+    description: &quot;Gets the stock price for a given ticker symbol.&quot;,
+    parameters: {
+        type: &quot;object&quot;,
+        properties: {
+            ticker: { type: &quot;string&quot;, description: &quot;The stock ticker symbol&quot; },
+        },
+        required: [&quot;ticker&quot;],
+    },
+};
+
+function getStockPrice({ ticker }: { ticker: string }): number {
+    if (ticker.toUpperCase() === &quot;GOOG&quot;) return 175.50;
+    return 100.00;
+}
+
+// Turn 1: Pass the tool declaration to the model
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;What is the stock price of GOOG?&quot;,
+    tools: [stockTool],
+});
+
+// Inspect the interaction steps for function call requests
+for (const step of interaction.steps ?? []) {
+    if (step.type === &quot;function_call&quot; &amp;&amp; step.name === &quot;getStockPrice&quot;) {
+        const tickerArg = step.arguments.ticker as string;
+        const price = getStockPrice({ ticker: tickerArg });
+
+        // Turn 2: Submit the function execution result to the conversation
+        const finalTurn = await ai.interactions.create({
+            model: &quot;gemini-3.8-flash&quot;,
+            input: [{
+                type: &quot;function_result&quot;,
+                call_id: step.id,
+                result: { price },
+            }],
+            previous_interaction_id: interaction.id,
+        });
+        console.log(finalTurn.output_text);
+    }
+}
+</code></pre>
+<h3 id="_15">使用內建工具</h3>
+<p>除了用戶端<a href="../../../models/capabilities/interactions/developer-guide.html#function-calling">函式呼叫</a>之外，Interactions API 也為 Gemini 3 模型支援內建的伺服器端工具。當您在 <code>tools</code> 參數中啟用內建工具時，Agent Platform 會在單一 <code>interactions.create</code> 呼叫期間在伺服器上執行該工具，並將工具叫用（<code>*_call</code>）與輸出（<code>*_result</code>）步驟記錄在 <code>interaction.steps</code> 中。</p>
+<p>Interactions API 支援下列內建工具：</p>
+<ul>
+<li>
+<p><strong><a href="../../../models/capabilities/interactions/developer-guide.html#code-execution">程式碼執行</a></strong> (<code>{"type": "code_execution"}</code>)：在沙箱環境中生成並執行 Python 程式碼，進行計算、資料分析與以程式碼為基礎的推理。支援的程式庫、計費與限制，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt">程式碼執行</a>。</p>
+</li>
+<li>
+<p><strong><a href="../../../models/capabilities/interactions/developer-guide.html#url-context">URL 脈絡</a></strong> (<code>{"type": "url_context"}</code>)：擷取並分析提示詞中所含公開網路 URL 的內容。索引快取、即時擷取，以及將 URL 脈絡與搜尋結合的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context.md.txt">URL 脈絡</a>。</p>
+</li>
+<li>
+<p><strong><a href="../../../models/capabilities/interactions/developer-guide.html#grounding">使用 Google 搜尋接地</a></strong> (<code>{"type": "google_search"}</code>)：以即時網路資訊為模型回應接地，並傳回內嵌引文。請參閱<a href="../../../models/capabilities/interactions/developer-guide.html#grounding">使用 Google 搜尋為回應接地</a>。</p>
+</li>
+<li>
+<p><strong><a href="../../../models/computer-use.html">電腦使用</a></strong> (<code>{"type": "computer_use"}</code>)：啟用瀏覽器與使用者介面自動化工作流程。設定與安全控制，請參閱<a href="../../../models/computer-use.html">電腦使用</a>。</p>
+</li>
+</ul>
+<h4 id="python_9">執行 Python 程式碼</h4>
+<p>如要啟用程式碼執行，請在 <code>tools</code> 清單中納入 <code>{"type": "code_execution"}</code>。傳回的 <code>interaction.steps</code> 陣列包含 <code>code_execution_call</code> 步驟（帶有 <code>arguments.code</code> 與 <code>arguments.language</code>）、<code>code_execution_result</code> 步驟（帶有 <code>result</code> 與 <code>is_error</code>），以及最終的 <code>model_output</code> 步驟。</p>
+<p>在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID：</p>
+<h3 id="python_10">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Calculate the 50th Fibonacci number and find its closest prime.&quot;,
+    tools=[{&quot;type&quot;: &quot;code_execution&quot;}],
+)
+
+for step in interaction.steps:
+    if step.type == &quot;code_execution_call&quot;:
+        print(f&quot;Generated code:\n{step.arguments.code}&quot;)
+    elif step.type == &quot;code_execution_result&quot;:
+        print(f&quot;Execution result:\n{step.result}&quot;)
+    elif step.type == &quot;model_output&quot;:
+        for content in step.content:
+            if content.type == &quot;text&quot;:
+                print(content.text)
+</code></pre>
+<h3 id="typescript-javascript_9">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Calculate the 50th Fibonacci number and find its closest prime.&quot;,
+    tools: [{ type: &quot;code_execution&quot; }],
+});
+
+for (const step of interaction.steps ?? []) {
+    if (step.type === &quot;code_execution_call&quot;) {
+        console.log(`Generated code:\n${step.arguments?.code}`);
+    } else if (step.type === &quot;code_execution_result&quot;) {
+        console.log(`Execution result:\n${step.result}`);
+    } else if (step.type === &quot;model_output&quot;) {
+        for (const content of step.content ?? []) {
+            if (content.type === &quot;text&quot;) {
+                console.log(content.text);
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="java_4">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.CodeExecution;
+import com.google.genai.gaos.models.interactions.CodeExecutionCallStep;
+import com.google.genai.gaos.models.interactions.CodeExecutionResultStep;
+import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionsInput;
+import com.google.genai.gaos.models.interactions.Model;
+import com.google.genai.gaos.models.interactions.Step;
+import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import java.util.List;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+CreateModelInteraction request =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(
+            InteractionsInput.of(
+                &quot;Calculate the 50th Fibonacci number and find its closest prime.&quot;))
+        .tools(List.of(CodeExecution.builder().build()))
+        .build();
+
+Interaction interaction =
+    client.interactions.create(CreateInteractionRequestBody.of(request)).interaction().orElseThrow();
+
+for (Step step : interaction.steps().orElse(List.of())) {
+    if (step instanceof CodeExecutionCallStep callStep) {
+        callStep
+            .arguments()
+            .flatMap(args -&gt; args.code())
+            .ifPresent(code -&gt; System.out.println(&quot;Generated code:\n&quot; + code));
+    } else if (step instanceof CodeExecutionResultStep resultStep) {
+        resultStep
+            .result()
+            .ifPresent(res -&gt; System.out.println(&quot;Execution result:\n&quot; + res));
+    }
+}
+System.out.println(interaction.outputText().orElse(&quot;&quot;));
+</code></pre>
+<h3 id="rest_5">REST</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;input&quot;: &quot;Calculate the 50th Fibonacci number and find its closest prime.&quot;,
+    &quot;tools&quot;: [{&quot;type&quot;: &quot;code_execution&quot;}]
+  }'
+</code></pre>
+<h4 id="url">使用 URL 脈絡擷取網頁內容</h4>
+<p>如要讓模型擷取並分析提示詞中參照的網頁，請在 <code>tools</code> 清單中納入 <code>{"type": "url_context"}</code>。API 會將擷取的 URL 記錄在 <code>url_context_call</code> 與 <code>url_context_result</code> 步驟中，並將 <code>url_citation</code> 註釋附加到 <code>model_output</code> 中生成的文字上。</p>
+<p>在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID，並將 <var translate="no">YOUR_URL_1</var> 與 <var translate="no">YOUR_URL_2</var> 取代為要比較的公開 URL：</p>
+<h3 id="python_11">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Compare the key findings from YOUR_URL_1 and YOUR_URL_2.&quot;,
+    tools=[{&quot;type&quot;: &quot;url_context&quot;}],
+)
+
+print(interaction.output_text)
+</code></pre>
+<h3 id="typescript-javascript_10">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Compare the key findings from YOUR_URL_1 and YOUR_URL_2.&quot;,
+    tools: [{ type: &quot;url_context&quot; }],
+});
+
+console.log(interaction.output_text);
+</code></pre>
+<h3 id="java_5">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionsInput;
+import com.google.genai.gaos.models.interactions.Model;
+import com.google.genai.gaos.models.interactions.URLContext;
+import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import java.util.List;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+CreateModelInteraction request =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(
+            InteractionsInput.of(
+                &quot;Compare the key findings from YOUR_URL_1 and YOUR_URL_2.&quot;))
+        .tools(List.of(URLContext.builder().build()))
+        .build();
+
+Interaction interaction =
+    client.interactions.create(CreateInteractionRequestBody.of(request)).interaction().orElseThrow();
+
+System.out.println(interaction.outputText().orElse(&quot;&quot;));
+</code></pre>
+<h3 id="rest_6">REST</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;input&quot;: &quot;Compare the key findings from YOUR_URL_1 and YOUR_URL_2.&quot;,
+    &quot;tools&quot;: [{&quot;type&quot;: &quot;url_context&quot;}]
+  }'
+</code></pre>
+<h3 id="google">使用 Google 搜尋為回應接地</h3>
+<p>接地將 Gemini 模型連接到可驗證的外部來源，以減少幻覺並提供附引文的最新答案。Agent Platform 上接地選項的總覽，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview">接地總覽</a>、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt">使用 Google 搜尋接地</a>與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/web-grounding-enterprise.md.txt">Web Grounding for Enterprise</a>。</p>
+<p>當您在 <code>tools</code> 清單中傳遞 <code>{"type": "google_search"}</code> 啟用使用 Google 搜尋接地時，Interactions API 會直接在 <code>interaction.steps</code> 時間軸中傳回搜尋與歸因資料：</p>
+<ul>
+<li>
+<p><strong><code>google_search_call</code></strong>：包含模型發出的搜尋查詢（<code>step.arguments.queries</code>）。</p>
+</li>
+<li>
+<p><strong><code>google_search_result</code></strong>：包含搜尋建議（<code>result[].search_suggestions</code>），這是一段用於在使用者介面中呈現搜尋建議的 HTML/CSS 程式碼片段。帶有來源 URL 與標題的網路資源，會以內嵌 <code>url_citation</code> 註釋的形式，提供在 <code>model_output</code> 文字區塊上。</p>
+</li>
+<li>
+<p><strong>內嵌 <code>url_citation</code> 註釋</strong>：<code>model_output</code> 步驟內的每個 <code>text</code> 內容區塊（<code>TextContent</code>）都可以包含 <code>annotations</code> 陣列。每個 <code>url_citation</code> 註釋會識別回應文字中的字元或位元組範圍（<code>start_index</code> 與 <code>end_index</code>），以及來源 <code>title</code> 與 <code>url</code>。</p>
+</li>
+</ul>
+<p>在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID：</p>
+<h3 id="python_12">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=&quot;Who won the 2026 Super Bowl?&quot;,
+    tools=[{&quot;type&quot;: &quot;google_search&quot;}],
+)
+
+print(interaction.output_text)
+
+# Parse inline url_citation annotations from model_output steps
+print(&quot;\nSources:&quot;)
+for step in interaction.steps:
+    if step.type == &quot;model_output&quot; and step.content:
+        for content in step.content:
+            if content.type == &quot;text&quot; and getattr(content, &quot;annotations&quot;, None):
+                for annotation in content.annotations:
+                    if annotation.type == &quot;url_citation&quot;:
+                        span = content.text[annotation.start_index:annotation.end_index]
+                        print(f&quot;- [{annotation.title}]({annotation.url}) (cited text: {span!r})&quot;)
+</code></pre>
+<h3 id="typescript-javascript_11">TypeScript / JavaScript</h3>
+<pre><code class="language-typescript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const ai = new GoogleGenAI({
+    enterprise: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const interaction = await ai.interactions.create({
+    model: &quot;gemini-3.8-flash&quot;,
+    input: &quot;Who won the 2026 Super Bowl?&quot;,
+    tools: [{ type: &quot;google_search&quot; }],
+});
+
+console.log(interaction.output_text);
+
+// Parse inline url_citation annotations from model_output steps
+console.log(&quot;\nSources:&quot;);
+for (const step of interaction.steps ?? []) {
+    if (step.type === &quot;model_output&quot;) {
+        for (const content of step.content ?? []) {
+            if (content.type === &quot;text&quot; &amp;&amp; content.annotations) {
+                for (const annotation of content.annotations) {
+                    if (annotation.type === &quot;url_citation&quot;) {
+                        const span = content.text.slice(
+                            annotation.start_index,
+                            annotation.end_index,
+                        );
+                        console.log(
+                            `- [${annotation.title}](${annotation.url}) (cited text: &quot;${span}&quot;)`,
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="java_6">Java</h3>
+<pre><code class="language-java">import com.google.genai.Client;
+import com.google.genai.gaos.models.interactions.Annotation;
+import com.google.genai.gaos.models.interactions.Content;
+import com.google.genai.gaos.models.interactions.CreateModelInteraction;
+import com.google.genai.gaos.models.interactions.GoogleSearch;
+import com.google.genai.gaos.models.interactions.Interaction;
+import com.google.genai.gaos.models.interactions.InteractionsInput;
+import com.google.genai.gaos.models.interactions.Model;
+import com.google.genai.gaos.models.interactions.ModelOutputStep;
+import com.google.genai.gaos.models.interactions.Step;
+import com.google.genai.gaos.models.interactions.TextContent;
+import com.google.genai.gaos.models.interactions.URLCitation;
+import com.google.genai.gaos.models.operations.CreateInteractionRequestBody;
+import java.util.List;
+
+Client client =
+    Client.builder()
+        .enterprise(true)
+        .project(&quot;PROJECT_ID&quot;)
+        .location(&quot;global&quot;)
+        .build();
+
+CreateModelInteraction request =
+    CreateModelInteraction.builder()
+        .model(Model.of(&quot;gemini-3.8-flash&quot;))
+        .input(InteractionsInput.of(&quot;Who won the 2026 Super Bowl?&quot;))
+        .tools(List.of(GoogleSearch.builder().build()))
+        .build();
+
+Interaction interaction =
+    client.interactions.create(CreateInteractionRequestBody.of(request)).interaction().orElseThrow();
+
+System.out.println(interaction.outputText().orElse(&quot;&quot;));
+
+// Parse inline URLCitation annotations from ModelOutputStep blocks
+System.out.println(&quot;\nSources:&quot;);
+for (Step step : interaction.steps().orElse(List.of())) {
+    if (step instanceof ModelOutputStep outputStep) {
+        for (Content content : outputStep.content().orElse(List.of())) {
+            if (content instanceof TextContent textContent) {
+                for (Annotation annotation : textContent.annotations().orElse(List.of())) {
+                    if (annotation instanceof URLCitation citation) {
+                        System.out.printf(
+                            &quot;- %s: %s (span: %d..%d)%n&quot;,
+                            citation.title().orElse(&quot;&quot;),
+                            citation.url().orElse(&quot;&quot;),
+                            citation.startIndex().orElse(0L),
+                            citation.endIndex().orElse(0L));
+                    }
+                }
+            }
+        }
+    }
+}
+</code></pre>
+<h3 id="rest_7">REST</h3>
+<pre><code class="language-bash"># Request
+curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+    &quot;input&quot;: &quot;Who won the 2026 Super Bowl?&quot;,
+    &quot;tools&quot;: [{&quot;type&quot;: &quot;google_search&quot;}]
+  }'
+</code></pre>
+<p>回應包含 <code>google_search_call</code>、<code>google_search_result</code> 與 <code>model_output</code> 步驟，並帶有內嵌 <code>url_citation</code> 註釋：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROA&quot;,
+  &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;google_search_call&quot;,
+      &quot;id&quot;: &quot;search_call_1&quot;,
+      &quot;arguments&quot;: {
+        &quot;queries&quot;: [&quot;2026 Super Bowl winner&quot;]
+      }
+    },
+    {
+      &quot;type&quot;: &quot;google_search_result&quot;,
+      &quot;call_id&quot;: &quot;search_call_1&quot;,
+      &quot;result&quot;: [
+        {
+          &quot;search_suggestions&quot;: &quot;&lt;!-- HTML and CSS for search suggestions --&gt;&quot;
+        }
+      ]
+    },
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;The Seattle Seahawks won Super Bowl LX on February 8, 2026.&quot;,
+          &quot;annotations&quot;: [
+            {
+              &quot;type&quot;: &quot;url_citation&quot;,
+              &quot;start_index&quot;: 0,
+              &quot;end_index&quot;: 59,
+              &quot;title&quot;: &quot;Super Bowl LX&quot;,
+              &quot;url&quot;: &quot;https://example.com/super-bowl-lx&quot;
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="_16">執行代理程式與長時間執行的背景任務</h3>
+<p>除了基礎模型之外，Interactions API 也讓您可以使用 <code>agent</code> 參數叫用專門的自主代理程式：</p>
+<ul>
+<li><strong><code>antigravity-preview-05-2026</code></strong>：通用型託管代理程式，在安全的沙箱 Linux 環境中具備程式碼執行、檔案管理與網路瀏覽功能。如需詳細資訊，請參閱<a href="../../../build/managed-agents/interact-with-agents.html">與代理程式互動</a>。</li>
+<li><strong><code>deep-research-preview-04-2026</code></strong>：Gemini Deep Research Agent，負責規劃並執行多步驟網路研究任務，將多個來源的發現綜整為完整的報告。如需詳細資訊，請參閱<a href="../../../agents/use-deep-research.html">使用 Gemini Deep Research Agent</a>。</li>
+<li><strong>自訂代理程式</strong>：使用 <code>client.agents.create()</code> 設定與佈建的自訂代理程式資源。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 託管代理程式會在安全的雲端執行環境中自主執行，可存取多步驟搜尋、推理與執行工具。</p>
+</blockquote>
+<p>由於代理程式工作流程通常需要幾分鐘才能完成，請設定 <code>background=True</code>，將其以非同步方式在背景執行。API 會立即傳回帶有 <code>id</code> 的 <code>Interaction</code> 物件，您可以使用 <code>client.interactions.get()</code> 輪詢，直到 <code>interaction.status</code> 轉換為 <code>completed</code>：</p>
+<p>在試用此範例之前，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID。</p>
+<pre><code class="language-python">import time
+from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    input=&quot;Analyze competitive positioning for solar energy providers.&quot;,
+    agent=&quot;deep-research-preview-04-2026&quot;,
+    background=True,
+)
+
+print(f&quot;Research started: {interaction.id}&quot;)
+
+while True:
+    interaction = client.interactions.get(interaction.id)
+    if interaction.status == &quot;completed&quot;:
+        print(interaction.output_text)
+        break
+    elif interaction.status in (&quot;failed&quot;, &quot;cancelled&quot;):
+        print(f&quot;Research ended with status: {interaction.status}&quot;)
+        break
+    time.sleep(10)
+</code></pre>
+<h3 id="cloud-storage">存取已上傳的 Cloud Storage 檔案</h3>
+<p>您可以使用 Interactions API 存取已上傳的 Cloud Storage 檔案。
+files. 在下列範例中，請將 <var translate="no">PROJECT_ID</var> 取代為您的 Google Cloud 專案 ID：</p>
+<pre><code class="language-python">from google import genai
+
+# Credentials must belong to an identity with storage.objects.get permissions
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;user_input&quot;,
+            &quot;content&quot;: [
+                {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Summarize the attached document:&quot;},
+                {
+                    &quot;type&quot;: &quot;document&quot;,
+                    &quot;uri&quot;: &quot;gs://my-secure-bucket/quarterly_report.pdf&quot;,
+                    &quot;mime_type&quot;: &quot;application/pdf&quot;,
+                },
+            ],
+        }
+    ],
+)
+
+print(interaction.output_text)
+</code></pre>
+<p>將 Cloud Storage URI（例如 <code>gs://bucket-name/path/to/file</code>）傳遞至 Interactions API 時，請求會先使用呼叫者的憑證驗證讀取權限，然後呼叫專案的 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）才會從 Cloud Storage 擷取該物件。</p>
+<p>如要在互動請求中傳遞 Cloud Storage 檔案，呼叫主體（使用者帳戶、服務帳戶或聯合身分）必須對所有參照的物件具有 <code>storage.objects.get</code> 權限。對於跨專案 Cloud Storage 值區，或具有自訂 IAM 政策的 Cloud Storage 值區，請同時授予呼叫主體與呼叫專案的服務代理程式讀取權限。</p>
+<p>每個標準 Gemini 模型互動請求最多支援 100 個不重複的 Cloud Storage（<code>gs://</code>）URI（每個檔案最多 2 GiB 減 500 KiB）。當您使用 <code>previous_interaction_id</code> 串連具狀態回合時，Agent Platform 會在對話記錄與目前回合之間，累計計算不重複的 <code>gs://</code> URI。託管代理程式互動（設定 <code>agent</code> 而非 <code>model</code> 的請求）、Gemini Omni 模型與 Lyria 3 模型不受此 100 個 URI 限制。</p>
+<h4 id="cloud-storage-iam">設定存取 Cloud Storage 檔案的 IAM 角色</h4>
+<p>授予包含 <code>storage.objects.get</code> 權限的其中一個標準預先定義角色：</p>
+<ul>
+<li>
+<p>Storage Object Viewer（<code>roles/storage.objectViewer</code>）：物件的讀取權限（建議）。</p>
+</li>
+<li>
+<p>Storage Object User（<code>roles/storage.objectUser</code>）：物件的讀取與寫入權限。</p>
+</li>
+</ul>
+<p>如要使用 Google Cloud CLI 授予使用者帳戶存取權限，請使用下列指令：</p>
+<pre><code class="language-bash">gcloud storage buckets add-iam-policy-binding gs://BUCKET_NAME \
+    --member=&quot;user:user-email@example.com&quot; \
+    --role=&quot;roles/storage.objectViewer&quot;
+</code></pre>
+<p>如要授予特定呼叫服務帳戶存取權限，請使用下列指令：</p>
+<pre><code class="language-bash">gcloud storage buckets add-iam-policy-binding gs://BUCKET_NAME \
+    --member=&quot;serviceAccount:sa-name@PROJECT_ID.iam.gserviceaccount.com&quot; \
+    --role=&quot;roles/storage.objectViewer&quot;
+</code></pre>
+<h4 id="cloud-storage_1">疑難排解 Cloud Storage 檔案存取</h4>
+<p>如果呼叫主體缺少足夠的權限，Interactions API 會傳回類似下列的 <code>403 Forbidden</code> 錯誤：</p>
+<pre><code>Access error:
+PERMISSION_DENIED - 403 Forbidden: Calling principal lacks
+storage.objects.get on one or more Cloud Storage URIs.
+</code></pre>
+<p>如要解決此問題，請在 Cloud Storage 值區或物件上，將 Storage Object Viewer 角色（<code>roles/storage.objectViewer</code>）授予已驗證的呼叫者（對於跨專案或自訂 IAM 的 Cloud Storage 值區，也授予呼叫專案的 Agent Platform Service Agent）。</p>
+<p>如果指定的物件不存在，或值區權限使呼叫者無法查看物件是否存在，Interactions API 會傳回類似下列的 <code>404 Not Found</code> 錯誤：</p>
+<pre><code>Access error:
+NOT_FOUND - 404 Not Found: The object does not exist, or bucket
+permissions prevent revealing object existence.
+</code></pre>
+<p>如要解決此問題，請確認 Cloud Storage URI 正確，並確認已驗證的呼叫者對該值區具有讀取權限。</p>
+<p>如果模型互動請求在目前回合與任何連結的 <code>previous_interaction_id</code> 記錄之間，參照了超過 100 個不重複的 Cloud Storage URI，Interactions API 會傳回類似下列的 <code>400 Bad Request</code> 錯誤：</p>
+<pre><code>INVALID_ARGUMENT - 400 Bad Request: Request references 101 distinct gs:// URIs, which exceeds the maximum of 100.
+</code></pre>
+<p>如要解決此問題，請執行下列其中一項操作：</p>
+<ul>
+<li>當不再需要較早回合的檔案時，開始一個不帶 <code>previous_interaction_id</code> 的新互動。</li>
+<li>合併較小的文件，或在請求酬載限制內（同步或串流請求為壓縮後 256 MiB；當 <code>service_tier</code> 設定為 <code>deferred</code> 且 <code>background</code> 與 <code>store</code> 都設為 <code>true</code> 時為未壓縮 9.75 MiB）以內嵌方式傳遞額外檔案。</li>
+<li>對於參照 <code>gs://</code> URI 數量達到各模態模型項目上限（圖片與 PDF 合計 3,000 個、音訊檔案 1,000 個、影片 10 部，納入純文字檔案時最多 6,500 個檔案）的請求，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt"><code>generateContent</code></a>。</li>
+</ul>
+<h3 id="cmek">使用 CMEK 加密互動資料</h3>
+<p>具狀態互動（Python 中為 <code>store=True</code>，TypeScript/JavaScript 中為 <code>store: true</code>）會將互動資料以靜態方式儲存最多 7 天。如要使用您自己的加密金鑰（而非 Google 擁有且管理的加密金鑰）保護這些資料，請使用<em>服務設定檔</em>。服務設定檔會將 Cloud Key Management Service 金鑰連結到專案、位置與 API 範圍。只要服務設定檔存在，Agent Platform 就會自動加密已儲存的互動資料——您的互動請求格式不會改變。</p>
+<p>Interactions API 的服務設定檔 CMEK 支援 <code>us</code> 與 <code>eu</code> 多區域。不支援 <code>global</code> 區域。</p>
+<p>如要為 Interactions API 設定 CMEK，請執行下列步驟：</p>
+<ol>
+<li>在您的專案上啟用 Cloud KMS API 與 Agent Platform API。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#serving-profile-before-you-begin">開始之前</a>。</li>
+<li>在 <code>us</code> 或 <code>eu</code> 多區域中建立 Cloud KMS 金鑰。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#creating-key-ring-and-key">建立金鑰環與金鑰</a>。</li>
+<li>在該金鑰上，授予 Gemini Enterprise Agent Platform 服務代理程式 <code>roles/cloudkms.cryptoKeyEncrypterDecrypter</code> 角色。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#grant-permissions">授予 Agent Platform 權限</a>。</li>
+<li>在同一個多區域（<code>us</code> 或 <code>eu</code>）中建立服務設定檔，將 <code>scope</code> 設定為 <code>INTERACTIONS_API</code>，並將 <code>cmekConfig.encryptionSpec.kmsKeyName</code> 設定為您的金鑰：</li>
+</ol>
+<p><code>bash
+   curl -X POST \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     -H "Content-Type: application/json" \
+     "https://aiplatform.LOCATION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/servingProfiles?servingProfileId=SERVING_PROFILE_ID" \
+     -d '{
+       "displayName": "Interactions API CMEK profile",
+       "description": "CMEK for Interactions API",
+       "scope": "INTERACTIONS_API",
+       "cmekConfig": {
+         "encryptionSpec": {
+           "kmsKeyName": "projects/KMS_PROJECT_ID/locations/LOCATION/keyRings/KEY_RING_NAME/cryptoKeys/KEY_NAME"
+         }
+       }
+     }'</code></p>
+<p>等待長時間執行的建立作業完成（<code>"done": true</code>）。如需管理、更新或刪除服務設定檔的詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#serving-profile-create">建立服務設定檔</a>。
+5. 將您的互動請求送至與服務設定檔相同的 <code>us</code> 或 <code>eu</code> 多區域。服務設定檔 CMEK 在 <code>global</code> 端點上無法使用。</p>
+<ul>
+<li><strong>Google Gen AI SDK</strong>：以 <code>location="us"</code> 或 <code>location="eu"</code> 初始化用戶端（TypeScript/JavaScript 中為 <code>location: "us"</code> 或 <code>location: "eu"</code>）。</li>
+<li><strong>REST</strong>：將請求送至多區域端點 <code>https://aiplatform.LOCATION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/interactions</code>，其中 <var translate="no">LOCATION</var> 為 <code>us</code> 或 <code>eu</code>。</li>
+</ul>
+<p>如果您停用金鑰或撤銷服務代理程式的存取權限，建立或讀取已儲存互動的請求會以 <code>FAILED_PRECONDITION</code> 錯誤失敗。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 在您建立服務設定檔之前儲存的資料，不會以您的金鑰追溯重新加密。</p>
+</blockquote>
+<h2 id="rest_8">進階 REST 工作流程</h2>
+<p>對於以 Shell 為基礎的自動化、CI/CD 管線，或沒有 Python 或 TypeScript/JavaScript 執行階段的環境，您可以使用 <code>curl</code> 透過 HTTP 直接呼叫 Interactions API。</p>
+<h3 id="rest_9">REST 端點</h3>
+<p>將 <code>POST</code> 請求送至下列 Interactions API 端點：</p>
+<pre><code class="language-console">POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/interactions
+</code></pre>
+<p>在您的請求中取代下列變數：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">LOCATION</var>：設定為 <code>global</code>（或使用多區域主機 <code>https://aiplatform.LOCATION.rep.googleapis.com</code> 的 <code>us</code> 或 <code>eu</code>，用於<a href="../../../resources/data-residency.html">資料落地</a>或 <a href="../../../models/capabilities/interactions/developer-guide.html#cmek">CMEK</a>）。</li>
+</ul>
+<h3 id="_17">設定環境變數與驗證</h3>
+<p>在執行下列各節的 <code>curl</code> 範例之前，請匯出您的專案 ID、目標模型或代理程式 ID，以及從 Application Default Credentials 生成的 OAuth 2.0 存取 token：</p>
+<pre><code class="language-bash">PROJECT_ID=&quot;PROJECT_ID&quot;
+MODEL_ID=&quot;gemini-3.8-flash&quot;
+AGENT_ID=&quot;deep-research-preview-04-2026&quot;
+ACCESS_TOKEN=$(gcloud auth print-access-token)
+</code></pre>
+<h3 id="_18">同步回應格式</h3>
+<p>同步 <code>POST</code> 請求會傳回 JSON <code>interaction</code> 物件，其中包含唯一的互動 <code>id</code>、執行 <code>status</code>、對話 <code>steps</code>，以及 token <code>usage</code> 中繼資料：</p>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;your-interaction-id&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Serverless computing is a cloud execution model where the cloud provider dynamically manages the allocation and provisioning of servers, charging customers based on actual usage rather than pre-purchased capacity.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;usage&quot;: {
+    &quot;total_tokens&quot;: 24751,
+    &quot;total_input_tokens&quot;: 23894,
+    &quot;total_output_tokens&quot;: 857
+  },
+  &quot;created&quot;: &quot;2026-05-08T10:44:43Z&quot;,
+  &quot;updated&quot;: &quot;2026-05-08T10:44:43Z&quot;,
+  &quot;environment_id&quot;: &quot;your-environment-id&quot;,
+  &quot;object&quot;: &quot;interaction&quot;
+}
+</code></pre>
+<h3 id="_19">繼續多回合具狀態互動</h3>
+<p>如要透過 REST 繼續已儲存的對話，請在 JSON 請求主體的 <code>previous_interaction_id</code> 欄位中，傳遞先前回應的 <code>id</code>。</p>
+<p>在試用此範例之前，請將 <var translate="no">PREVIOUS_INTERACTION_ID</var> 取代為先前互動傳回的 <code>id</code>。</p>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer ${ACCESS_TOKEN}&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;'&quot;${MODEL_ID}&quot;'&quot;,
+    &quot;store&quot;: true,
+    &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
+    &quot;input&quot;: [{
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [{
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Can you elaborate on that?&quot;
+      }]
+    }]
+  }'
+</code></pre>
+<h3 id="_20">使用伺服器送出事件串流輸出</h3>
+<p>如要透過 REST 串流增量更新，請在 JSON 請求主體中納入 <code>"stream": true</code>：</p>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer ${ACCESS_TOKEN}&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;model&quot;: &quot;'&quot;${MODEL_ID}&quot;'&quot;,
+    &quot;stream&quot;: true,
+    &quot;input&quot;: [{
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [{
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Write a long story about space travel.&quot;
+      }]
+    }]
+  }'
+</code></pre>
+<p>當 <code>"stream": true</code> 設定後，伺服器會以 <code>Transfer-Encoding: chunked</code> 與 <code>Content-Type: text/event-stream</code>（Server-Sent Events）回應。串流中的每個事件都包含 <code>data:</code> 前置字串，其中帶有包含 <code>event_type</code> 與步驟差異內容的 JSON 酬載。<code>curl</code> 會自動保持 HTTP 連線開啟，並在互動完成之前，將傳入的區塊即時寫入 <code>stdout</code>。</p>
+<h3 id="_21">在背景執行託管代理程式</h3>
+<p>如要透過 REST 以非同步方式啟動長時間執行的託管代理程式任務，請指定目標 <code>agent</code>、設定 <code>"background": true</code>，並設定 <code>"environment": "remote"</code>：</p>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/global/interactions&quot; \
+  -H &quot;Authorization: Bearer ${ACCESS_TOKEN}&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -d '{
+    &quot;agent&quot;: &quot;'&quot;${AGENT_ID}&quot;'&quot;,
+    &quot;environment&quot;: &quot;remote&quot;,
+    &quot;background&quot;: true,
+    &quot;input&quot;: [{
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [{
+        &quot;type&quot;: &quot;text&quot;,
+        &quot;text&quot;: &quot;Analyze competitive positioning for commercial solar energy providers.&quot;
+      }]
+    }]
+  }'
+</code></pre>
+<h2 id="_22">後續步驟</h2>
+<p>探索下列資源，進一步瞭解 Interactions API、內建工具與接地：</p>
+<ul>
+<li>
+<p>在 <a href="../../../models/capabilities/interactions.html">Interactions API 總覽</a>中進一步瞭解關鍵概念。</p>
+</li>
+<li>
+<p>在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt">Interactions API 參考文件</a>中探索請求與回應架構。</p>
+</li>
+<li>
+<p>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt">程式碼執行</a>、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context.md.txt">URL 脈絡</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt">使用 Google 搜尋接地</a>。</p>
+</li>
+<li>
+<p>瞭解如何<a href="../../../build/managed-agents/interact-with-agents.html">與託管代理程式互動</a>
+  and <a href="../../../agents/use-deep-research.html">use the Gemini Deep Research Agent</a>.</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide" target="_blank" rel="noopener">Developer Guide</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l3"><a href="#_2">關鍵概念</a></li><li class="l3"><a href="#_3">需求</a></li><li class="l2"><a href="#google-gen-ai-sdk">安裝 Google Gen AI SDK</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#typescript-javascript">TypeScript / JavaScript</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#java">Java</a></li><li class="l2"><a href="#_4">驗證您的用戶端</a></li><li class="l3"><a href="#google-cloud-application-default-credentials-adc">使用 Google Cloud 專案與 Application Default Credentials (ADC) 連線</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#typescript-javascript_1">TypeScript / JavaScript</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#api">使用快速模式（API 金鑰）連線</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#typescript-javascript_2">TypeScript / JavaScript</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_5">常見的互動工作流程</a></li><li class="l3"><a href="#_6">管理工作階段儲存空間與對話狀態</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#typescript-javascript_3">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#typescript-javascript_4">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_2">Java</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#typescript-javascript_5">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_3">Java</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#_12">即時串流回應</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l3"><a href="#typescript-javascript_6">TypeScript / JavaScript</a></li><li class="l3"><a href="#_13">生成結構化輸出</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l3"><a href="#typescript-javascript_7">TypeScript / JavaScript</a></li><li class="l3"><a href="#_14">使用函式呼叫（工具使用）</a></li><li class="l3"><a href="#python_8">Python</a></li><li class="l3"><a href="#typescript-javascript_8">TypeScript / JavaScript</a></li><li class="l3"><a href="#_15">使用內建工具</a></li><li class="l3"><a href="#python_10">Python</a></li><li class="l3"><a href="#typescript-javascript_9">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_4">Java</a></li><li class="l3"><a href="#rest_5">REST</a></li><li class="l3"><a href="#python_11">Python</a></li><li class="l3"><a href="#typescript-javascript_10">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_5">Java</a></li><li class="l3"><a href="#rest_6">REST</a></li><li class="l3"><a href="#google">使用 Google 搜尋為回應接地</a></li><li class="l3"><a href="#python_12">Python</a></li><li class="l3"><a href="#typescript-javascript_11">TypeScript / JavaScript</a></li><li class="l3"><a href="#java_6">Java</a></li><li class="l3"><a href="#rest_7">REST</a></li><li class="l3"><a href="#_16">執行代理程式與長時間執行的背景任務</a></li><li class="l3"><a href="#cloud-storage">存取已上傳的 Cloud Storage 檔案</a></li><li class="l3"><a href="#cmek">使用 CMEK 加密互動資料</a></li><li class="l2"><a href="#rest_8">進階 REST 工作流程</a></li><li class="l3"><a href="#rest_9">REST 端點</a></li><li class="l3"><a href="#_17">設定環境變數與驗證</a></li><li class="l3"><a href="#_18">同步回應格式</a></li><li class="l3"><a href="#_19">繼續多回合具狀態互動</a></li><li class="l3"><a href="#_20">使用伺服器送出事件串流輸出</a></li><li class="l3"><a href="#_21">在背景執行託管代理程式</a></li><li class="l2"><a href="#_22">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推論中繼資料記錄 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/capabilities/inference-metadata-logging">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Capabilities</a><span class="sep">›</span>推論中繼資料記錄</div>
+<article><h1>推論中繼資料記錄</h1>
+<p>Agent Platform 可以為您的專案提供的每個推論請求寫入一個結構化記錄條目。每個條目會記錄該請求的中繼資料：模型、區域、token 計數（包括輸入 token、輸出 token、快取 token、思考 token）、Provisioned Throughput 消耗、端到端請求延遲、錯誤代碼，以及您附加的任何標頭標籤或請求標籤。條目會寫入 Cloud Logging，您可以在 <a href="https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt">Observability Analytics</a> 中使用 SQL 查詢這些條目。如要開啟記錄功能，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#enable">啟用推論請求中繼資料記錄</a>。</p>
+<p>推論請求記錄只會記錄中繼資料，不會記錄提示詞或回應。如果您需要提示詞與回應內容，請改用<a href="../../models/capabilities/request-response-logging.html">請求-回應記錄</a>。</p>
+<p>本頁說明如何啟用推論請求中繼資料記錄、每個條目的內容，以及如何查詢這些記錄。</p>
+<h2 id="_1">使用案例</h2>
+<p>推論請求中繼資料記錄可以回答彙總指標無法回答的問題：</p>
+<ul>
+<li>為每個請求附加您自己的標頭標籤、請求標籤或兩者，將 token 支出歸因於團隊、應用程式或租戶。</li>
+<li>查看哪些個別請求計入您的 Provisioned Throughput 配額，哪些是依需求提供服務的。</li>
+<li>依標頭標籤或請求標籤，細分輸送量、延遲與錯誤率。</li>
+<li>逐一請求衡量快取行為，而非僅看彙總數據。</li>
+<li>取得秒級的使用量可見性，例如專案為何收到 429 錯誤，或 Provisioned Throughput 為何溢出。如需解決 429 錯誤的步驟，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/error-code-429.md.txt">疑難排解錯誤代碼 429</a>。如要找出收到這些錯誤的秒數，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#query-errors">依區域的錯誤率與延遲</a>。</li>
+</ul>
+<h2 id="api">記錄功能支援的 API 方法</h2>
+<p>下列項目支援推論請求中繼資料記錄：</p>
+<ul>
+<li>使用 <code>generateContent</code> 或 <code>streamGenerateContent</code> 的 Gemini 模型，包括透過這些方法進行的圖片生成。</li>
+<li>使用 <code>rawPredict</code> 或 <code>streamRawPredict</code> 的 Claude 模型。其他合作夥伴模型不會被記錄。Claude 欄位名稱請參閱 <a href="../../models/capabilities/inference-metadata-logging.html#claude-models">Claude 模型的 token 計數</a>。</li>
+</ul>
+<p>Provisioned Throughput 與所有隨用隨付選項皆受支援。</p>
+<p>下列項目不受支援：</p>
+<ul>
+<li><code>chatCompletions</code>.</li>
+<li><code>embedContent</code>、<code>predict</code> 與 <code>countTokens</code>。透過 <code>predict</code> 生成圖片的模型（例如 Imagen）不會被記錄。</li>
+<li>對微調模型的請求，包括以監督式微調調整的 Gemini 模型。</li>
+<li>微調工作、批次推論，以及任何其他長時間執行的作業。</li>
+<li>您自行部署在自訂容器中的模型。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 用戶端在完成前取消的請求不會產生記錄條目。</p>
+</blockquote>
+<h2 id="_2">啟用推論請求中繼資料記錄</h2>
+<p>您可以為整個專案，或為特定區域中的特定模型，設定推論請求中繼資料記錄。如果您需要在機構層級啟用，請聯絡您的客戶團隊。記錄設定可能需要幾分鐘才會生效。</p>
+<h3 id="_3">開始之前</h3>
+<ul>
+<li>確認您在專案上具有下列 IAM 權限：<code>aiplatform.endpoints.setPublisherModelConfig</code> 與 <code>aiplatform.endpoints.fetchPublisherModelConfig</code>（用於變更與讀取設定），以及 <code>logging.buckets.get</code>、<code>logging.buckets.list</code>、<code>logging.buckets.update</code> 與 <code>logging.operations.get</code>（用於升級記錄值區）。包含這些權限的預先定義角色，請參閱<a href="../../models/access-control.html">存取控制</a>與 <a href="https://docs.cloud.google.com/logging/docs/access-control.md.txt">Logging 的存取控制</a>。</li>
+<li>決定是否要將 <code>_Default</code> 記錄值區<a href="https://docs.cloud.google.com/logging/docs/buckets.md.txt#upgrade-bucket">升級</a>至 Observability Analytics。您需要完成升級，才能使用 SQL 查詢條目，或在 Google Cloud 主控台中查看詳細指標。升級需要幾分鐘，且無法復原。升級前寫入的條目，之後無法使用 SQL 查詢。</li>
+<li>查看 <a href="https://cloud.google.com/stackdriver/pricing">Cloud Logging 定價</a>。條目會儲存值區的保留期限（預設 30 天），並會產生 Cloud Logging 擷取與儲存費用。如要估算成本，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#pricing">定價</a>。</li>
+</ul>
+<h3 id="_4">在主控台中啟用</h3>
+<p>在主控台中啟用，會為專案中的每個模型（Gemini 與 Claude）開啟記錄，涵蓋 Provisioned Throughput 與記錄功能支援的所有隨用隨付選項。如果 <code>_Default</code> 記錄值區尚未升級，也會一併升級。它會設定<a href="../../models/capabilities/inference-metadata-logging.html#precedence">設定優先順序</a>中所述的專案層級預設值。開始之前，請先查看<a href="../../models/capabilities/inference-metadata-logging.html#enable-before-you-begin">權限與值區升級</a>。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Provisioned Throughput</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/provisioned-throughput">前往 Provisioned Throughput</a>
+2. 執行下列其中一項操作：</p>
+<ul>
+<li>在顯示 <strong>Gemini Enterprise Agent Platform is upgrading observability</strong> 的橫幅中，點按 <strong>Enable</strong>。</li>
+<li>在工具列中，點按 <strong>Metrics settings</strong>。選取 <strong>Enable detailed metrics</strong>，然後點按 <strong>Save</strong>。</li>
+</ul>
+<p><img alt="Provisioned Throughput 頁面上的可觀測性升級橫幅" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/inference-logging-upgrade-banner.png" /> <strong>圖 1.</strong> Provisioned Throughput 頁面上的可觀測性升級橫幅。 <img alt="Metrics settings 面板，已選取 Enable detailed metrics" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/inference-logging-metrics-settings.png" /> <strong>圖 2.</strong> Metrics settings 面板，已選取 Enable detailed metrics。
+3. 在 <strong>Enable detailed metrics?</strong> 對話框中，查看記錄與值區升級的詳細資訊，然後點按 <strong>Enable</strong>。</p>
+<p>對話框會在記錄功能開啟後隨即關閉。值區升級會在背景繼續進行，可能需要幾分鐘。升級期間，橫幅會顯示 "Detailed metrics are on, and this project's <code>_Default</code> log bucket is being upgraded to Observability Analytics."</p>
+<p>如果橫幅反而回報值區尚未升級，請點按 <strong>Upgrade</strong> 重試。如果回報值區無法升級，則逐一請求的記錄將無法查詢。請點按 <strong>Metrics settings</strong> 並選取 <strong>Disable detailed metrics</strong>，以停止產生費用。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您缺少<a href="../../models/capabilities/inference-metadata-logging.html#enable-before-you-begin">必要權限</a>，<strong>Enable</strong> 與 <strong>Upgrade</strong> 按鈕將無法使用。如要只為單一模型或單一區域啟用記錄，請<a href="../../models/capabilities/inference-metadata-logging.html#enable-logging">使用 REST API</a>。啟用後，請<a href="../../models/capabilities/inference-metadata-logging.html#verify">驗證記錄功能是否正常運作</a>，然後查看<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput.md.txt#detailed-metrics">詳細指標</a>。</p>
+</blockquote>
+<h3 id="_5">設定優先順序</h3>
+<p>Agent Platform 會依下列順序解析每個請求的設定：</p>
+<ol>
+<li>單一模型與單一區域的設定（若有設定）。</li>
+<li>專案層級的預設值（若未設定單一模型設定）。</li>
+<li>若兩者皆未設定，則記錄功能關閉。</li>
+</ol>
+<p>單一模型設定的優先順序高於專案預設值。您可以為整個專案啟用記錄，再為單一區域中的某個高流量模型關閉，反之亦然。</p>
+<h3 id="rest-api">使用 REST API 啟用</h3>
+<p>您可以使用 <code>setPublisherModelConfig</code> 方法設定推論請求中繼資料記錄，將 <code>inferenceEventLoggingConfig.state</code> 設定為 <code>ENABLED</code>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 此設定僅適用於 REST API 的 <code>v1beta1</code> 版本。</p>
+<p>[!CAUTION]
+<strong>警告：</strong> 設定單一模型設定時，請送出 <code>updateMask</code>。如果省略，系統會取代該模型上的整個發布者模型設定，清除先前在該模型上設定的任何請求-回應記錄設定。專案層級的呼叫只會更新您納入的設定，因此該處的 <code>updateMask</code> 為選用。</p>
+</blockquote>
+<p>如要設定專案層級的預設值，請對專案定址：</p>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID:setPublisherModelConfig&quot; \
+  -d '{
+        &quot;publisherModelConfig&quot;: {
+          &quot;inferenceEventLoggingConfig&quot;: {&quot;state&quot;: &quot;ENABLED&quot;}
+        },
+        &quot;updateMask&quot;: &quot;inferenceEventLoggingConfig&quot;
+      }'
+</code></pre>
+<p>如要覆寫單一區域中的某個模型，請對發布者模型定址：</p>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/PUBLISHER/models/MODEL:setPublisherModelConfig&quot; \
+  -d '{
+        &quot;publisherModelConfig&quot;: {
+          &quot;inferenceEventLoggingConfig&quot;: {&quot;state&quot;: &quot;ENABLED&quot;}
+        },
+        &quot;updateMask&quot;: &quot;inferenceEventLoggingConfig&quot;
+      }'
+</code></pre>
+<p>Gemini 模型的 <code>PUBLISHER</code> 請設定為 <code>google</code>，Claude 模型則設定為 <code>anthropic</code>。例如，如要在全域端點上為 Claude Sonnet 4.5 啟用記錄，請使用 <code>publishers/anthropic/models/claude-sonnet-4-5</code>，並將 <code>LOCATION</code> 設定為 <code>global</code>。Claude 模型 ID 請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude.md.txt">Claude 模型</a>。</p>
+<p>此方法會傳回長時間執行的作業。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>LOCATION</code> 必須與模型端點的位置相符。在全域端點上提供的發布者模型需要 <code>global</code>。不相符時會傳回 <code>INVALID_ARGUMENT</code>，並在錯誤中指出有效的位置。</p>
+</blockquote>
+<h3 id="_6">取得記錄設定</h3>
+<p>使用 <code>fetchPublisherModelConfig</code> 方法讀取目前的設定。使用專案可讀取專案層級的預設值，使用發布者模型則可讀取其覆寫設定。</p>
+<pre><code class="language-bash">curl -X GET \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID:fetchPublisherModelConfig&quot;
+</code></pre>
+<pre><code class="language-bash">curl -X GET \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/PUBLISHER/models/MODEL:fetchPublisherModelConfig&quot;
+</code></pre>
+<p>回應包含該資源上已設定的設定：</p>
+<pre><code class="language-json">{
+  &quot;inferenceEventLoggingConfig&quot;: {
+    &quot;state&quot;: &quot;ENABLED&quot;
+  }
+}
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 從未寫入的設定不會出現在回應中。缺少狀態，或狀態為 <code>STATE_UNSPECIFIED</code>，都會視為已停用。</p>
+</blockquote>
+<h3 id="_7">驗證記錄功能是否正常運作</h3>
+<ol>
+<li>向您已啟用的模型送出一個請求。</li>
+<li>
+<p>在 <a href="../../models/capabilities/inference-metadata-logging.html#logs-explorer">Logs Explorer</a> 中執行下列查詢。大多數條目會在 12 秒內出現；請預留最多 5 分鐘。</p>
+<p>logName="projects/PROJECT_ID/logs/aiplatform.googleapis.com%2Finference_request"</p>
+</li>
+<li>
+<p>如要確認 SQL 可正常運作，請開啟 Observability Analytics 並執行任一<a href="../../models/capabilities/inference-metadata-logging.html#observability-analytics">範例查詢</a>。如果查詢回報找不到資料集，表示<a href="https://docs.cloud.google.com/logging/docs/buckets.md.txt#upgrade-bucket">記錄值區升級</a>尚未完成。</p>
+</li>
+</ol>
+<p><img alt="Logs Explorer 中的 inference_request 條目，展開為 jsonPayload" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/inference-logging-logs-explorer-entry.png" /> <strong>圖 3.</strong> Logs Explorer 中的 inference_request 條目，展開為 jsonPayload。</p>
+<h3 id="_8">停用記錄</h3>
+<p>在 Google Cloud 主控台中，前往 <strong>Provisioned Throughput</strong> 頁面，點按 <strong>Metrics settings</strong>，選取 <strong>Disable detailed metrics</strong>，然後點按 <strong>Save</strong>。此操作會還原<a href="../../models/capabilities/inference-metadata-logging.html#enable-console">在主控台中啟用</a>的設定。</p>
+<p>使用 REST API 時，請依照下列步驟操作。</p>
+<p>在您當初啟用記錄的同一個資源上，將 <code>inferenceEventLoggingConfig.state</code> 設定為 <code>DISABLED</code>，即可停用記錄。</p>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID:setPublisherModelConfig&quot; \
+  -d '{
+        &quot;publisherModelConfig&quot;: {
+          &quot;inferenceEventLoggingConfig&quot;: {&quot;state&quot;: &quot;DISABLED&quot;}
+        },
+        &quot;updateMask&quot;: &quot;inferenceEventLoggingConfig&quot;
+      }'
+</code></pre>
+<p>由於單一模型設定的優先順序高於專案預設值，在專案層級停用，並不會關閉已明確啟用的模型。請一併清除或停用單一模型設定。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 停用會停止寫入新條目。已寫入的條目會保留在記錄值區中，直到其保留期限到期為止。</p>
+</blockquote>
+<h2 id="_9">記錄的寫入位置</h2>
+<p>條目會寫入下列記錄：</p>
+<pre><code>projects/PROJECT_NUMBER/logs/aiplatform.googleapis.com%2Finference_request
+</code></pre>
+<p>在該處，您可以使用標準的 Cloud Logging 目的地：</p>
+<ul>
+<li><strong>Observability Analytics</strong>：在 Google Cloud 主控台的 <a href="https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt">Observability Analytics</a> 中使用 SQL 查詢條目。</li>
+<li><strong>連結的 BigQuery 資料集</strong>：連結資料集，即可從 BigQuery 讀取相同資料。詳情請參閱<a href="https://docs.cloud.google.com/logging/docs/analyze/query-linked-dataset.md.txt">查詢連結的 BigQuery 資料集</a>。</li>
+<li><strong>匯總接收器</strong>：使用單一接收器，收集資料夾或機構下每個專案的條目。依 <code>logName="projects/*/logs/aiplatform.googleapis.com%2Finference_request"</code> 篩選。</li>
+</ul>
+<p>如要從資料夾或機構中的每個專案收集條目，請參閱<a href="https://docs.cloud.google.com/logging/docs/export/aggregated_sinks_overview.md.txt">匯總接收器總覽</a>。</p>
+<p>條目在請求完成後不久即可查詢。大多數條目在 12 秒內即可查詢；請預留最多 5 分鐘。</p>
+<h2 id="_10">記錄條目架構</h2>
+<p>每個條目包含兩個部分，您需要分別查詢：受監控的資源及其標籤（用於識別提供請求服務的對象），以及 JSON 酬載（記錄請求的行為）。下列各節將分別說明這兩者。</p>
+<h3 id="_11">資源標籤</h3>
+<p>對於共用發布者模型，受監控的資源類型為 <code>aiplatform.googleapis.com/PublisherModel</code>，具有下列標籤。</p>
+<table>
+<thead>
+<tr>
+<th>標籤</th>
+<th>類型</th>
+<th>附註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resource_container</code></td>
+<td><code>STRING</code></td>
+<td>提供請求服務的專案。</td>
+</tr>
+<tr>
+<td><code>location</code></td>
+<td><code>STRING</code></td>
+<td>提供請求服務的區域，例如 <code>us-central1</code>。送往全域端點的請求會回報 <code>global</code>。</td>
+</tr>
+<tr>
+<td><code>publisher</code></td>
+<td><code>STRING</code></td>
+<td>模型發布者，例如 <code>google</code> 或 <code>anthropic</code>。</td>
+</tr>
+<tr>
+<td><code>model_user_id</code></td>
+<td><code>STRING</code></td>
+<td>模型，例如 <code>gemini-2.5-pro</code>。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於送往全域端點的任何請求，<code>location</code> 標籤都會回報 <code>global</code>。如要將輸送量歸因於特定區域，請將請求送往該區域的端點。</p>
+</blockquote>
+<h3 id="_12">酬載欄位</h3>
+<table>
+<thead>
+<tr>
+<th>欄位名稱</th>
+<th>類型</th>
+<th>附註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>method</code></td>
+<td><code>ENUM</code></td>
+<td><code>GENERATE_CONTENT</code>、<code>STREAM_GENERATE_CONTENT</code>、<code>RAW_PREDICT</code> 或 <code>STREAM_RAW_PREDICT</code>。</td>
+</tr>
+<tr>
+<td><code>trafficType</code></td>
+<td><code>ENUM</code></td>
+<td>提供請求服務的消耗選項。目前的值為 <code>PROVISIONED_THROUGHPUT</code>、<code>ON_DEMAND</code>、<code>ON_DEMAND_FLEX</code> 與 <code>ON_DEMAND_PRIORITY</code>。失敗的請求上不會出現。</td>
+</tr>
+<tr>
+<td><code>requestStartTime</code></td>
+<td><code>TIMESTAMP</code></td>
+<td>服務前端接受請求的時間。</td>
+</tr>
+<tr>
+<td><code>requestDuration</code></td>
+<td><code>STRING</code></td>
+<td>端到端服務延遲，格式為持續時間字串，例如 <code>3.53s</code>。</td>
+</tr>
+<tr>
+<td><code>generateContentDetails.usageMetadata</code></td>
+<td><code>JSON</code></td>
+<td><code>generateContent</code> 與 <code>streamGenerateContent</code> 的 token 計數，包括各模態的明細。圖片輸出會在此處以 <code>candidatesTokensDetails</code> 中的 <code>IMAGE</code> 條目呈現。</td>
+</tr>
+<tr>
+<td><code>rawPredictDetails.usageMetadata</code></td>
+<td><code>JSON</code></td>
+<td><code>rawPredict</code> 與 <code>streamRawPredict</code> 的 token 計數，包括合作夥伴模型。</td>
+</tr>
+<tr>
+<td><code>provisionedThroughput</code></td>
+<td><code>JSON</code></td>
+<td>出現在 Provisioned Throughput 流量中。</td>
+</tr>
+<tr>
+<td><code>httpHeaders</code></td>
+<td><code>JSON</code></td>
+<td>擷取的請求標頭。</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>JSON</code></td>
+<td>僅在嚴重程度為 <code>ERROR</code> 時出現。</td>
+</tr>
+<tr>
+<td><code>principal</code></td>
+<td><code>JSON</code></td>
+<td>發出請求的服務帳戶（若可用）。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 失敗的請求只會記錄其失敗的事實，而不會記錄它原本會消耗的資源。錯誤條目上不會出現 <code>trafficType</code> 欄位與 <code>usageMetadata</code> 物件。您不需要標籤也能找出溢出或降級：兩者都可以從成功的條目中，運用擷取的路由標頭與 <code>trafficType</code> 識別。詳情請參閱<a href="../../models/capabilities/inference-metadata-logging.html#spillover">識別溢出請求</a>與<a href="../../models/capabilities/inference-metadata-logging.html#downgrades">識別降級請求</a>。失敗的條目也會擷取您送出的 <code>X-Vertex-AI-LLM-Request-Type</code> 與 <code>X-Vertex-AI-LLM-Shared-Request-Type</code> 標頭，讓您可以依您要求的消耗選項將失敗分組。</p>
+</blockquote>
+<p><code>LogEntry.labels</code> 欄位帶有 <code>gen_ai.operation.name</code>，遵循 OpenTelemetry GenAI 語義慣例。<code>generateContent</code> 與 <code>streamGenerateContent</code> 都會回報 <code>generate_content</code>。<code>rawPredict</code> 與 <code>streamRawPredict</code> 都會回報 <code>raw_predict</code>。</p>
+<h3 id="provisioned-throughput">Provisioned Throughput 欄位</h3>
+<table>
+<thead>
+<tr>
+<th>欄位名稱</th>
+<th>類型</th>
+<th>附註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ptChargedInputTokenCount</code></td>
+<td><code>INT64</code></td>
+<td>套用消耗率後，計入 Provisioned Throughput 配額的輸入 token。</td>
+</tr>
+<tr>
+<td><code>ptChargedOutputTokenCount</code></td>
+<td><code>INT64</code></td>
+<td>套用消耗率後，計入 Provisioned Throughput 配額的輸出 token。</td>
+</tr>
+<tr>
+<td><code>accountingResource</code></td>
+<td><code>STRING</code></td>
+<td>該請求所支用的 Provisioned Throughput 承諾所屬的專案。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 這些計數已針對快取、模態轉換與消耗率比例調整過。它們是權威的消耗數據。請勿再次對其套用消耗乘數。</p>
+<p>[!NOTE]
+<strong>注意：</strong> 這些是配額計數，不是計費金額。Provisioned Throughput 採訂閱制計費，因此這些欄位衡量的是每個請求使用了多少您購買的輸送量。</p>
+</blockquote>
+<h3 id="_13">識別溢出請求</h3>
+<p>當請求符合 Provisioned Throughput 的資格，但因您的輸送量已用盡而改以依需求方式提供服務時，該請求即為溢出。溢出條目的 <code>trafficType</code> 為 <code>ON_DEMAND</code>，且沒有 <code>provisionedThroughput</code> 物件。一般的隨用隨付請求看起來也一樣，因此請使用下列規則區分兩者：</p>
+<ul>
+<li>如果您送出的 <code>X-Vertex-AI-LLM-Request-Type</code> 值為 <code>shared</code>，表示您是刻意將請求路由至隨用隨付。這不是溢出。</li>
+<li>如果您沒有送出 <code>X-Vertex-AI-LLM-Request-Type</code> 標頭，或送出的值不是 <code>dedicated</code> 或 <code>shared</code>，且條目回報 <code>ON_DEMAND</code>，則該請求已溢出，前提是您在該區域中為該模型具有 Provisioned Throughput。</li>
+<li>如果您沒有該模型的 Provisioned Throughput，則每個 <code>ON_DEMAND</code> 條目都是一般的隨用隨付。</li>
+</ul>
+<p>標頭值請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput.md.txt">使用 Provisioned Throughput</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 擷取的 <code>x-vertex-ai-llm-request-type</code> 標頭可以包含多個值。對於 Claude 模型，平台會在您送出的值之外，再加上 <code>standard</code> 值。請檢查 <code>values</code> 陣列中的每個值，而不只是第一個。</p>
+</blockquote>
+<p>計算溢出請求數量的查詢，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#query-spillover">每分鐘溢出</a>。</p>
+<h3 id="_14">識別降級請求</h3>
+<p>當您要求某個隨用隨付選項，但請求改以另一個選項提供服務時，該請求即為降級。請將您送出的 <code>X-Vertex-AI-LLM-Shared-Request-Type</code> 標頭，與提供請求服務的 <code>trafficType</code> 進行比較：</p>
+<table>
+<thead>
+<tr>
+<th>您送出的標頭值</th>
+<th>按請求提供服務時的 <code>trafficType</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>priority</code></td>
+<td><code>ON_DEMAND_PRIORITY</code></td>
+</tr>
+<tr>
+<td><code>flex</code></td>
+<td><code>ON_DEMAND_FLEX</code></td>
+</tr>
+</tbody>
+</table>
+<p>成功條目上的任何其他 <code>trafficType</code>，都表示該請求已降級，或該模型不提供您要求的選項。查詢請參閱<a href="../../models/capabilities/inference-metadata-logging.html#query-downgrades">依模型的降級</a>。</p>
+<h3 id="_15">錯誤代碼</h3>
+<p>失敗的請求會以 <code>ERROR</code> 嚴重程度寫入，並帶有包含 gRPC 狀態代碼與標準原因的 <code>error</code> 物件。原因是固定的字串，絕不會包含提示詞文字、回應文字或您的標頭值。</p>
+<table>
+<thead>
+<tr>
+<th>代碼</th>
+<th>狀態</th>
+<th>典型的 HTTP 狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>8</code></td>
+<td>資源已耗盡，例如配額限制。</td>
+<td><code>429</code></td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>作業完成前期限已到期。</td>
+<td><code>504</code></td>
+</tr>
+<tr>
+<td><code>14</code></td>
+<td>服務無法使用。</td>
+<td><code>503</code></td>
+</tr>
+<tr>
+<td><code>13</code></td>
+<td>發生內部錯誤。</td>
+<td><code>500</code></td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>請求包含無效的引數。</td>
+<td><code>400</code></td>
+</tr>
+<tr>
+<td><code>7</code></td>
+<td>呼叫者沒有權限。</td>
+<td><code>403</code></td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>找不到要求的實體。</td>
+<td><code>404</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">附加自訂標頭標籤</h2>
+<p>如要將使用量歸因於您自己的維度，例如團隊、應用程式或租戶，請送出帶有前置字串 <code>x-goog-agent-platform-observability-label-</code> 的請求標頭：</p>
+<pre><code>x-goog-agent-platform-observability-label-team: payments
+x-goog-agent-platform-observability-label-application: invoice-ocr
+</code></pre>
+<p>每個標頭都會出現在條目的 <code>jsonPayload.httpHeaders</code> 下。標頭標籤適用於使用 <code>generateContent</code> 與 <code>streamGenerateContent</code> 的 Gemini 模型，以及使用 <code>rawPredict</code> 與 <code>streamRawPredict</code> 的 Claude 模型，涵蓋 Provisioned Throughput 與所有隨用隨付選項。</p>
+<p>如需帶有標頭標籤的範例 API 呼叫、它們產生的記錄條目、支援的模型、限制，以及標頭標籤與請求標籤的比較，請參閱<a href="../../models/capabilities/add-labels-to-api-calls.html">自訂中繼資料標籤</a>。如要查詢這些標籤，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#query-labels">依自訂標頭標籤的使用量</a>。</p>
+<h2 id="logs-explorer">使用 Logs Explorer 查詢記錄</h2>
+<p>使用 Logs Explorer 找出並檢查個別的推論請求。除了啟用記錄功能之外，它不需要任何設定，而且會直接讀取記錄，因此條目一到達即可見。</p>
+<p>在 Google Cloud 主控台中，前往 <strong>Logs Explorer</strong> 頁面，並在查詢編輯器欄位中使用 Logging 查詢語言輸入查詢。如需窗格與控制項的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/logging/docs/view/logs-explorer-interface.md.txt">Logs Explorer 介面</a>。</p>
+<p>從記錄名稱開始，它會選取專案中的每個推論請求條目：</p>
+<pre><code>logName="projects/PROJECT_ID/logs/aiplatform.googleapis.com%2Finference_request"
+</code></pre>
+<p>加入條件以縮小結果範圍。不同行的條件會以 AND 組合。</p>
+<ul>
+<li>如要選取由單一區域提供服務的請求，請加入 <code>resource.labels.location="us-central1"</code>。</li>
+<li>如要選取單一 API 方法，請加入 <code>jsonPayload.method="GENERATE_CONTENT"</code>。</li>
+<li>如要只選取 Provisioned Throughput 流量，請加入 <code>jsonPayload.trafficType="PROVISIONED_THROUGHPUT"</code>。</li>
+<li>如要只選取配額錯誤，請加入 <code>severity=ERROR</code> 與 <code>jsonPayload.error.code=8</code>。</li>
+<li>如要選取單一自訂標頭標籤值，請加入 <code>jsonPayload.httpHeaders."x-goog-agent-platform-observability-label-team".values="payments"</code>。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 包含連字號的欄位名稱必須加上引號，如自訂標頭標籤範例所示。</p>
+</blockquote>
+<p>Logs Explorer 會篩選並顯示條目，但不會彙總它們。如要計數、分組或繪製條目圖表，請使用 Observability Analytics。在 <strong>Query results</strong> 工具列中，點按 <strong>Analyze results</strong>，即可將目前的查詢帶過去。該按鈕只會在記錄值區升級後出現。</p>
+<h2 id="observability-analytics">使用 Observability Analytics 查詢與分析記錄</h2>
+<p>您可以使用 Observability Analytics 查詢與分析記錄。</p>
+<h3 id="_17">開始之前</h3>
+<p>Observability Analytics 可以回答 Logs Explorer 無法回答的問題。Logs Explorer 會找出並顯示個別條目，適合追蹤單一請求的場合。Observability Analytics 會對整個集合執行 SQL，因此可以計數、分組、聯結並計算百分位數。本節的每個問題都需要彙總：每個團隊的支出、每個專案的消耗，以及每個區域的 p95 延遲，都無法逐一條目回答。</p>
+<p>這需要您專案中的 <code>_Default</code> 記錄值區已升級為使用 <a href="https://docs.cloud.google.com/logging/docs/analyze/query-and-view.md.txt">Observability Analytics</a>。如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/logging/docs/buckets.md.txt">設定記錄值區</a>。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 請在送出要分析的流量之前升級值區。在升級之前寫入的條目不會回填，之後也無法查詢。</p>
+<p>[!NOTE]
+<strong>注意：</strong> 表格路徑中的 <code>global</code> 是 <code>_Default</code> 記錄值區的位置，而不是提供服務的區域。該值區保存來自每個區域的條目。如要依提供服務的區域篩選，請使用 <code>resource.labels.location</code>，如<a href="../../models/capabilities/inference-metadata-logging.html#query-throughput">依區域與模型的輸送量</a>所示。如果您的機構將 <code>_Default</code> 值區儲存在其他位置，請將 <code>global</code> 取代為該位置。</p>
+</blockquote>
+<p>下列範例在 Observability Analytics 中執行。請將 <code>PROJECT_ID</code> 取代為您的專案。</p>
+<h3 id="_18">依區域與模型的輸送量</h3>
+<pre><code class="language-sql">SELECT
+  JSON_VALUE(resource.labels.location)      AS region,
+  JSON_VALUE(resource.labels.model_user_id) AS model,
+  JSON_VALUE(json_payload.trafficType)      AS traffic_type,
+  COUNT(*)                                  AS requests,
+  SUM(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.promptTokenCount) AS INT64))     AS input_tokens,
+  SUM(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.candidatesTokenCount) AS INT64)) AS output_tokens
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+GROUP BY region, model, traffic_type
+ORDER BY requests DESC
+</code></pre>
+<h3 id="provisioned-throughput_1">依專案的 Provisioned Throughput 消耗</h3>
+<pre><code class="language-sql">SELECT
+  JSON_VALUE(resource.labels.location) AS region,
+  JSON_VALUE(json_payload.provisionedThroughput.accountingResource) AS pt_project,
+  COUNTIF(JSON_VALUE(json_payload.trafficType) = &quot;PROVISIONED_THROUGHPUT&quot;) AS pt_requests,
+  COUNTIF(JSON_VALUE(json_payload.trafficType) = &quot;ON_DEMAND&quot;)              AS on_demand_requests,
+  SUM(CAST(JSON_VALUE(json_payload.provisionedThroughput.ptChargedInputTokenCount)  AS INT64)) AS pt_input_tokens,
+  SUM(CAST(JSON_VALUE(json_payload.provisionedThroughput.ptChargedOutputTokenCount) AS INT64)) AS pt_output_tokens
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+GROUP BY region, pt_project
+ORDER BY pt_input_tokens DESC
+</code></pre>
+<h3 id="_19">依自訂標頭標籤的使用量</h3>
+<pre><code class="language-sql">SELECT
+  JSON_VALUE(json_payload.httpHeaders
+    [&quot;x-goog-agent-platform-observability-label-team&quot;].values[0]) AS team,
+  COUNT(*) AS requests,
+  SUM(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.totalTokenCount) AS INT64)) AS total_tokens
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+GROUP BY team
+ORDER BY total_tokens DESC
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 包含連字號的標頭名稱需要使用括號標記法。點標記法不適用於這些鍵。</p>
+</blockquote>
+<h3 id="tokengemini-claude">每分鐘消耗的 token，Gemini 與 Claude 並列</h3>
+<p>此查詢會以每個發布者一欄的方式，回報每分鐘消耗的 token。每欄對 token 類型的加權方式，與該發布者的 <code>publisher/online_serving/consumed_token_throughput</code> 指標相同，因此每欄都與 Cloud Monitoring 相符。Gemini 與 Claude 對輸出與快取 token 的加權方式不同，因此請勿將兩欄相加。Claude 欄位請參閱 <a href="../../models/capabilities/inference-metadata-logging.html#claude-models">Claude 模型的 token 計數</a>。</p>
+<pre><code class="language-sql">SELECT
+  TIMESTAMP_TRUNC(timestamp, MINUTE) AS minute_ts,
+  SUM(IF(JSON_VALUE(resource.labels.publisher) = &quot;google&quot;,
+    IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.promptTokenCount) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.toolUsePromptTokenCount) AS INT64), 0)
+      - 0.9 * IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.cachedContentTokenCount) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.candidatesTokenCount) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.thoughtsTokenCount) AS INT64), 0), 0)) AS gemini_consumed_tokens,
+  SUM(IF(JSON_VALUE(resource.labels.publisher) = &quot;anthropic&quot;,
+    IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.input_tokens) AS INT64), 0)
+      + 0.1  * IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_read_input_tokens) AS INT64), 0)
+      + 1.25 * IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_creation_input_tokens) AS INT64), 0)
+      + 0.75 * IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_creation.ephemeral_1h_input_tokens) AS INT64), 0)
+      + 5    * IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.output_tokens) AS INT64), 0), 0)) AS claude_consumed_tokens
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+GROUP BY minute_ts
+ORDER BY minute_ts DESC
+</code></pre>
+<h3 id="gemini-claude">Gemini 與 Claude 的快取命中率</h3>
+<p>快取命中率等於快取輸入 token 除以總輸入 token。Gemini 的輸入包括工具使用 token，因為快取可以涵蓋這些 token。Claude 的輸入則是未快取輸入加上快取讀取與快取寫入。每個發布者的快取方式，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt">脈絡快取總覽</a>與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/prompt-caching.md.txt">Claude 提示詞快取</a>。</p>
+<pre><code class="language-sql">SELECT
+  JSON_VALUE(resource.labels.model_user_id) AS model,
+  JSON_VALUE(json_payload.trafficType)      AS traffic_type,
+  ROUND(100 * SAFE_DIVIDE(
+    SUM(IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.cachedContentTokenCount) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_read_input_tokens) AS INT64), 0)),
+    SUM(GREATEST(
+          IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.promptTokenCount) AS INT64), 0)
+          + IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.toolUsePromptTokenCount) AS INT64), 0),
+          IFNULL(CAST(JSON_VALUE(json_payload.generateContentDetails.usageMetadata.cachedContentTokenCount) AS INT64), 0))
+      + IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.input_tokens) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_read_input_tokens) AS INT64), 0)
+      + IFNULL(CAST(JSON_VALUE(json_payload.rawPredictDetails.usageMetadata.cache_creation_input_tokens) AS INT64), 0))), 1) AS cache_hit_rate_pct
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND JSON_VALUE(json_payload.trafficType) IS NOT NULL
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+GROUP BY model, traffic_type
+ORDER BY model, traffic_type
+</code></pre>
+<h3 id="_20">依模型的降級</h3>
+<p>此查詢會比較每個請求要求的隨用隨付選項，與實際提供服務的選項。降級的識別方式，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#downgrades">識別降級請求</a>。</p>
+<pre><code class="language-sql">WITH entries AS (
+  SELECT
+    JSON_VALUE(resource.labels.model_user_id) AS model,
+    severity,
+    JSON_VALUE(json_payload.trafficType)      AS served,
+    (SELECT LOWER(v)
+     FROM UNNEST(JSON_VALUE_ARRAY(json_payload.httpHeaders[&quot;x-vertex-ai-llm-shared-request-type&quot;].values)) AS v
+     WHERE LOWER(v) IN (&quot;priority&quot;, &quot;flex&quot;)
+     LIMIT 1)                                 AS requested
+  FROM `PROJECT_ID.global._Default._Default`
+  WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+    AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 DAY)
+)
+SELECT
+  model,
+  requested,
+  COUNTIF(served = CONCAT(&quot;ON_DEMAND_&quot;, UPPER(requested))) AS served_as_requested,
+  COUNTIF(served IS NOT NULL
+          AND served != CONCAT(&quot;ON_DEMAND_&quot;, UPPER(requested))) AS downgraded,
+  COUNTIF(severity = &quot;ERROR&quot;)                              AS failed
+FROM entries
+WHERE requested IS NOT NULL
+GROUP BY model, requested
+ORDER BY downgraded DESC
+</code></pre>
+<h3 id="_21">每分鐘溢出</h3>
+<p>此查詢會計算在該時間窗內具有 Provisioned Throughput 流量的每個模型，每分鐘的溢出請求數量。溢出的識別方式，請參閱<a href="../../models/capabilities/inference-metadata-logging.html#spillover">識別溢出請求</a>。</p>
+<pre><code class="language-sql">WITH entries AS (
+  SELECT
+    timestamp,
+    JSON_VALUE(resource.labels.location)      AS region,
+    JSON_VALUE(resource.labels.model_user_id) AS model,
+    JSON_VALUE(json_payload.trafficType)      AS traffic_type,
+    EXISTS(
+      SELECT 1
+      FROM UNNEST(JSON_VALUE_ARRAY(json_payload.httpHeaders[&quot;x-vertex-ai-llm-request-type&quot;].values)) AS v
+      WHERE LOWER(v) IN (&quot;dedicated&quot;, &quot;shared&quot;)) AS routed_by_header
+  FROM `PROJECT_ID.global._Default._Default`
+  WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+    AND severity = &quot;INFO&quot;
+    AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+),
+pt_models AS (
+  SELECT DISTINCT region, model FROM entries WHERE traffic_type = &quot;PROVISIONED_THROUGHPUT&quot;
+)
+SELECT
+  TIMESTAMP_TRUNC(e.timestamp, MINUTE) AS minute_ts,
+  e.region,
+  e.model,
+  COUNTIF(e.traffic_type = &quot;PROVISIONED_THROUGHPUT&quot;)              AS pt_requests,
+  COUNTIF(e.traffic_type = &quot;ON_DEMAND&quot; AND NOT e.routed_by_header) AS spillover_requests
+FROM entries AS e
+JOIN pt_models USING (region, model)
+GROUP BY minute_ts, e.region, e.model
+HAVING spillover_requests &gt; 0
+ORDER BY minute_ts DESC
+</code></pre>
+<h3 id="_22">依區域的錯誤率與延遲</h3>
+<pre><code class="language-sql">SELECT
+  JSON_VALUE(resource.labels.location) AS region,
+  TIMESTAMP_TRUNC(timestamp, MINUTE)   AS minute_ts,
+  COUNT(*)                             AS total,
+  COUNTIF(severity = &quot;ERROR&quot;)          AS errors,
+  COUNTIF(CAST(JSON_VALUE(json_payload.error.code) AS INT64) = 8) AS resource_exhausted,
+  APPROX_QUANTILES(
+    CAST(REGEXP_REPLACE(JSON_VALUE(json_payload.requestDuration), r&quot;s$&quot;, &quot;&quot;) AS FLOAT64),
+    100)[OFFSET(95)] AS p95_latency_seconds
+FROM `PROJECT_ID.global._Default._Default`
+WHERE log_id = &quot;aiplatform.googleapis.com/inference_request&quot;
+  AND timestamp &gt; TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 6 HOUR)
+GROUP BY region, minute_ts
+ORDER BY minute_ts DESC
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>requestDuration</code> 欄位是持續時間字串，例如 <code>3.53s</code>。在將其轉換為數字之前，請先去除尾端的 <code>s</code>。</p>
+</blockquote>
+<h2 id="claude-token">Claude 模型的 token 計數</h2>
+<p>Claude 模型會在 <code>rawPredictDetails.usageMetadata</code> 下，使用 Claude API 欄位名稱回報用量。<code>rawPredict</code> 與 <code>streamRawPredict</code> 寫入的欄位相同；對於串流，記錄會合併串流中回報的用量。</p>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>計數內容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>input_tokens</code></td>
+<td>未從快取讀取或寫入快取的輸入 token。</td>
+</tr>
+<tr>
+<td><code>cache_read_input_tokens</code></td>
+<td>從提示詞快取讀取的輸入 token。</td>
+</tr>
+<tr>
+<td><code>cache_creation_input_tokens</code></td>
+<td>寫入提示詞快取的輸入 token，兩種 TTL 合計。</td>
+</tr>
+<tr>
+<td><code>cache_creation.ephemeral_5m_input_tokens</code></td>
+<td>TTL 為 5 分鐘的快取寫入。</td>
+</tr>
+<tr>
+<td><code>cache_creation.ephemeral_1h_input_tokens</code></td>
+<td>TTL 為 1 小時的快取寫入。</td>
+</tr>
+<tr>
+<td><code>output_tokens</code></td>
+<td>輸出 token，包括延伸思考。請勿另外加上思考 token。</td>
+</tr>
+</tbody>
+</table>
+<p>Claude 的總輸入是 <code>input_tokens</code> 加上 <code>cache_read_input_tokens</code> 再加上 <code>cache_creation_input_tokens</code>。Gemini 則不同：<code>promptTokenCount</code> 已包含快取的 token。</p>
+<p>Claude 條目不帶有模態明細。標頭標籤在 Gemini 與 Claude 上的運作方式相同；請參閱<a href="../../models/capabilities/inference-metadata-logging.html#labels">附加自訂標頭標籤</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對 Claude Count Tokens API 的呼叫會以 <code>RAW_PREDICT</code> 條目呈現，<code>model_user_id</code> 為 <code>count-tokens</code>，且沒有用量欄位。計算請求數量時請將其排除。</p>
+</blockquote>
+<h2 id="_23">定價</h2>
+<p>推論請求中繼資料記錄會寫入 Cloud Logging，並以 Cloud Logging 擷取與儲存計費。透過 Observability Analytics 查詢，會以 Cloud Monitoring 使用量計費。連結 BigQuery 資料集不會增加 BigQuery 儲存費用。</p>
+<p>條目大小取決於您的請求，例如它們帶有多少標頭標籤。如要估算成本，請為具代表性的工作負載啟用記錄一天，使用<a href="https://docs.cloud.google.com/logging/docs/analyze/log-volume.md.txt">記錄量分析</a>測量擷取的量，然後在 <a href="https://cloud.google.com/products/calculator">Google Cloud 定價計算機</a>中推估您的每月用量。</p>
+<h2 id="_24">後續步驟</h2>
+<ul>
+<li>瞭解如何使用指標<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-observability.md.txt">監控模型</a>。</li>
+<li>瞭解如何<a href="../../models/capabilities/add-labels-to-api-calls.html">使用自訂中繼資料標籤監控成本</a>。</li>
+<li>如果您需要提示詞與回應內容，請使用<a href="../../models/capabilities/request-response-logging.html">請求-回應記錄</a>。</li>
+<li>閱讀 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt">Provisioned Throughput</a> 相關說明。</li>
+<li>在 Google Cloud 主控台中查看 Provisioned Throughput 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput.md.txt#detailed-metrics">詳細指標</a>。</li>
+<li>疑難排解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/error-code-429.md.txt">429 錯誤</a>。</li>
+<li>使用<a href="https://docs.cloud.google.com/logging/docs/export/aggregated_sinks_overview.md.txt">匯總接收器</a>，從資料夾或機構中的每個專案收集條目。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging" target="_blank" rel="noopener">Inference Metadata Logging</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">使用案例</a></li><li class="l2"><a href="#api">記錄功能支援的 API 方法</a></li><li class="l2"><a href="#_2">啟用推論請求中繼資料記錄</a></li><li class="l3"><a href="#_3">開始之前</a></li><li class="l3"><a href="#_4">在主控台中啟用</a></li><li class="l3"><a href="#_5">設定優先順序</a></li><li class="l3"><a href="#rest-api">使用 REST API 啟用</a></li><li class="l3"><a href="#_6">取得記錄設定</a></li><li class="l3"><a href="#_7">驗證記錄功能是否正常運作</a></li><li class="l3"><a href="#_8">停用記錄</a></li><li class="l2"><a href="#_9">記錄的寫入位置</a></li><li class="l2"><a href="#_10">記錄條目架構</a></li><li class="l3"><a href="#_11">資源標籤</a></li><li class="l3"><a href="#_12">酬載欄位</a></li><li class="l3"><a href="#provisioned-throughput">Provisioned Throughput 欄位</a></li><li class="l3"><a href="#_13">識別溢出請求</a></li><li class="l3"><a href="#_14">識別降級請求</a></li><li class="l3"><a href="#_15">錯誤代碼</a></li><li class="l2"><a href="#_16">附加自訂標頭標籤</a></li><li class="l2"><a href="#logs-explorer">使用 Logs Explorer 查詢記錄</a></li><li class="l2"><a href="#observability-analytics">使用 Observability Analytics 查詢與分析記錄</a></li><li class="l3"><a href="#_17">開始之前</a></li><li class="l3"><a href="#_18">依區域與模型的輸送量</a></li><li class="l3"><a href="#provisioned-throughput_1">依專案的 Provisioned Throughput 消耗</a></li><li class="l3"><a href="#_19">依自訂標頭標籤的使用量</a></li><li class="l3"><a href="#tokengemini-claude">每分鐘消耗的 token，Gemini 與 Claude 並列</a></li><li class="l3"><a href="#gemini-claude">Gemini 與 Claude 的快取命中率</a></li><li class="l3"><a href="#_20">依模型的降級</a></li><li class="l3"><a href="#_21">每分鐘溢出</a></li><li class="l3"><a href="#_22">依區域的錯誤率與延遲</a></li><li class="l2"><a href="#claude-token">Claude 模型的 token 計數</a></li><li class="l2"><a href="#_23">定價</a></li><li class="l2"><a href="#_24">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

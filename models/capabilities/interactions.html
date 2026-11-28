@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactions API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/capabilities/interactions">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Capabilities</a><span class="sep">›</span>Interactions API</div>
+<article><h1>Interactions API</h1>
+<p>Interactions API 提供統一且具狀態的介面，可使用 Gemini 模型與託管於 Gemini Enterprise Agent Platform 的代理程式，建構生成式 AI 應用程式與代理程式工作流程。<code>generateContent</code> API 仍與 Interactions API 並行獲得完整支援。</p>
+<h2 id="interactions-api">為什麼使用 Interactions API？</h2>
+<p>Interactions API 為建構生成式 AI 應用程式與代理程式工作流程提供多項關鍵優勢：</p>
+<ul>
+<li><strong>單一 API 同時支援模型與代理程式</strong>：以統一的端點與模式，既可呼叫標準 Gemini 模型，也可直接呼叫專門的代理程式（例如 Gemini Deep Research Agent 與自訂託管代理程式）。</li>
+<li><strong>開箱即用的新功能</strong>：例如可選的伺服器端對話狀態（使用 <code>previous_interaction_id</code>）、便於除錯與 UI 呈現的可觀察執行步驟，以及使用 <code>background=true</code> 的長時間執行任務背景執行。</li>
+</ul>
+<h2 id="interactions-api_1">Interactions API 的運作方式</h2>
+<p>Interactions API 以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#Resource:Interaction"><code>Interaction</code></a> 資源為核心。<code>Interaction</code> 代表對話或任務中的一個完整回合，作為工作階段記錄，內含依時間順序排列的執行 <code>steps</code>：</p>
+<ul>
+<li><strong><code>user_input</code></strong>：該回合提供的輸入訊息、多模態檔案或工具結果。透過 <code>interactions.get</code> 擷取的已儲存互動會包含 <code>user_input</code> 步驟以提供完整脈絡，而 <code>interactions.create</code> 回應只會傳回該回合產生的步驟。</li>
+<li><strong><code>thought</code></strong>：模型或代理程式在規劃回應時產生的中間推理摘要。</li>
+<li><strong>工具呼叫與結果步驟</strong>：用戶端或伺服器端工具的叫用與輸出（例如 <code>function_call</code> 與 <code>function_result</code>）。</li>
+<li><strong><code>model_output</code></strong>：模型或代理程式產生的最終文字、結構化 JSON 或多模態內容。</li>
+</ul>
+<p>當您呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt#CreateInteraction"><code>interactions.create</code></a> 時，Agent Platform 會處理您的輸入、執行任何已設定的伺服器端工具或代理程式迴圈，並傳回產生的 <code>Interaction</code> 資源。Python、TypeScript/JavaScript 與 REST 的程式碼範例，請參閱 <a href="../../models/capabilities/interactions/developer-guide.html">Interactions API 開發人員指南</a>。</p>
+<h2 id="_1">支援的模型</h2>
+<p>下列 Gemini 模型支援 Interactions API：</p>
+<h4 id="_2">點按展開支援的模型</h4>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview.md.txt">Gemini Omni Flash</a> preview</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt">Gemini Omni 1.2 Flash</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt">Gemini Omni 1.1 Flash</a> preview</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt">Gemini 4 Hydrogen</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber">Gemini 4 Carbon for cyber</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt">Gemini 4 Carbon</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber">Gemini 4 Argon Cyber Permissive</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt">Gemini 4 Argon</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt">Gemini 3.8 Flash Cyber</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt">Gemini 3.8 Flash</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt">Gemini 3.7 Flash</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt">Gemini 3.6 Flash</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt">Gemini 3.5 Flash</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt">Gemini 3.1 Pro</a> preview</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt">Gemini 3.1 Flash-Lite</a></li>
+</ul>
+<p>除了前述清單中的 Gemini 模型之外，Interactions API 還支援下列生成式音樂模型：
+* <code>lyria-3-clip-preview</code> 與 <code>lyria-3-pro-preview</code>：用於高傳真音訊片段與完整歌曲創作的生成式音樂模型（僅在 <code>store=false</code> 的無狀態互動中支援）。</p>
+<h2 id="_3">支援的代理程式</h2>
+<p>您可以透過 Interactions API 叫用下列代理程式，方法是指定 <code>agent</code> 參數而非 <code>model</code>：</p>
+<ul>
+<li><code>antigravity-preview-05-2026</code>：通用型自主代理程式，專為多步驟推理、程式撰寫、檔案操作與工具使用而設計。</li>
+<li><code>deep-research-preview-04-2026</code>：<a href="../../agents/use-deep-research.html">Gemini Deep Research Agent</a>，專為自主、多步驟的網路研究與綜整而設計。</li>
+<li>部署於 Agent Platform 的<a href="../../build/managed-agents/interact-with-agents.html">自訂託管代理程式</a>。</li>
+</ul>
+<h2 id="_4">功能與規格</h2>
+<p>下列各節說明 Interactions API 的核心功能、技術規格與營運注意事項。</p>
+<h3 id="_5">狀態管理</h3>
+<p>Interactions API 預設會將互動儲存在伺服器上（<code>store=true</code>）7 天，讓您能以 <code>previous_interaction_id</code> 串連多回合對話，並執行非同步背景任務（<code>background=true</code>）。若要改用無狀態執行並支援 <a href="../../resources/zero-data-retention.html#customer-data-retention">Zero Data Retention (ZDR)</a> 工作流程，請設定 <code>store=false</code>。詳情請參閱<a href="../../models/capabilities/interactions/developer-guide.html#stateful-conversations">管理工作階段儲存空間與對話狀態</a>。</p>
+<h3 id="_6">請求與多模態限制</h3>
+<p>Interactions API 對請求酬載與多模態輸入設有下列限制：</p>
+<ul>
+<li><strong>請求酬載限制</strong>：同步與串流 <code>interactions.create</code> 請求的壓縮後 HTTP 請求酬載不得超過 256 MiB。當 <code>service_tier</code> 設定為 <code>deferred</code> 時（須同時將 <code>background</code> 與 <code>store</code> 設為 <code>true</code>），未壓縮的請求不得超過 9.75 MiB。</li>
+<li><strong>Cloud Storage 檔案的 URI 限制</strong>：標準 Gemini 模型互動請求每個請求最多支援 100 個不重複的 Cloud Storage（<code>gs://</code>）URI，包括透過 <code>previous_interaction_id</code> 從先前對話回合延續而來的 URI。託管代理程式互動、Gemini Omni 模型與 Lyria 3 模型不受此 100 個 URI 限制。權限與多回合 URI 處理方式，請參閱<a href="../../models/capabilities/interactions/developer-guide.html#access-storage-files">存取已上傳的 Cloud Storage 檔案</a>。</li>
+<li><strong>多模態項目與 token 限制</strong>：標準 Gemini 模型接受與 <code>generateContent</code> 相同的各模態項目數量（圖片與 PDF 合計最多 3,000 個、音訊檔案最多 1,000 個、影片最多 10 部，納入純文字檔案時多模態檔案合計最多 6,500 個），並受模型 1,048,576-token 脈絡視窗的限制。單一 Cloud Storage 檔案不得超過 2 GiB 減 500 KiB，公開 HTTP 或 HTTPS URL 不得超過 15 MiB。若要在單一請求中傳送超過 100 個檔案，請在請求酬載限制內以內嵌方式傳遞額外附件，或呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt"><code>generateContent</code></a>。</li>
+</ul>
+<h3 id="_7">支援的工具與接地</h3>
+<p>Interactions API 中 Gemini 3 模型支援下列內建工具、接地提供者與搜尋功能：</p>
+<ul>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt">使用 Google 搜尋接地</a> 與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/web-grounding-enterprise.md.txt">Web Grounding for Enterprise</a></strong>：以 Google 搜尋或 Web Grounding for Enterprise 的即時網路資訊為模型回應接地。</li>
+<li><strong>Gemini Enterprise Agent Platform 上的 Agent Search 與 RAG Engine</strong>：使用 Agent Search 與 RAG Engine，以私有企業資料存放區與文件存放庫為模型回應接地。</li>
+<li><strong>Exa Web Search</strong>：以 Exa 搜尋 API 的網路搜尋結果為模型回應接地。</li>
+<li><strong>Parallel Web Search</strong>：以 Parallel Web Systems 搜尋 API 提供的即時公開網路資料為模型回應接地。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context.md.txt">URL 脈絡</a></strong>：擷取並分析提示詞中所含公開網路 URL 的內容。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt">程式碼執行</a></strong>：讓模型在安全、沙箱化的環境中產生並執行 Python 程式碼。</li>
+<li><strong><a href="../../models/computer-use.html">電腦使用</a></strong>：啟用瀏覽器與使用者介面自動化工作流程。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt">函式呼叫</a></strong>：讓模型透過傳回結構化函式引數，連接到外部工具、API 與資料庫。</li>
+</ul>
+<p>Interactions API 支援 Web Grounding for Enterprise 與使用 Google 搜尋接地。您對這些功能的使用另受其<a href="https://cloud.google.com/terms/service-terms">服務專屬條款</a>約束。</p>
+<h3 id="_8">計費</h3>
+<p>Interactions API 的使用量依 token 消耗量計費。</p>
+<p>中斷或未完成請求的計費方式如下：</p>
+<ul>
+<li><strong>手動取消</strong>：若互動在完成前被取消（例如送出取消請求），系統會就取消當下已消耗的 token 向您收費。</li>
+<li><strong>失敗的請求</strong>：若互動請求因內部系統錯誤或後端故障而失敗，您無須為該失敗的請求付費。</li>
+</ul>
+<h3 id="_9">安全性與法規遵循</h3>
+<p>Interactions API 支援下列<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">安全控制</a>、法規遵循認證與端點設定：</p>
+<ul>
+<li><strong>端點</strong>：Interactions API 支援全域端點（<code>aiplatform.googleapis.com</code> 上的 <code>locations/global</code>）以及 <code>us</code> 與 <code>eu</code> 多區域端點（<code>aiplatform.us.rep.googleapis.com</code> 上的 <code>locations/us</code> 與 <code>aiplatform.eu.rep.googleapis.com</code> 上的 <code>locations/eu</code>）。不支援單一區域端點（例如 <code>us-central1</code> 或 <code>europe-west1</code>）。</li>
+<li><strong><a href="../../resources/data-residency.html">資料落地</a></strong>：使用 <code>us</code> 與 <code>eu</code> 多區域端點（<code>locations/us</code> 與 <code>locations/eu</code>）時，Interactions API 同時支援 ML 處理（使用中）與靜態儲存互動資料（<code>store=true</code>）的資料落地。送往 <code>global</code> 端點的請求不提供資料落地保證。</li>
+<li><strong>客戶管理的加密金鑰 (CMEK)</strong>：Interactions API 透過 <code>us</code> 與 <code>eu</code> 多區域中的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt#serving-profiles">服務設定檔</a>（<code>scope</code> 設定為 <code>INTERACTIONS_API</code>），支援<a href="../../models/capabilities/interactions/developer-guide.html#cmek">已儲存互動資料的 CMEK</a>。<code>global</code> 端點不支援 CMEK。</li>
+<li><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls.md.txt">VPC Service Controls (VPC-SC)</a></strong>：Interactions API 支援 VPC-SC，協助保護您的 API 邊界並降低資料外洩風險。</li>
+<li><strong><a href="https://docs.cloud.google.com/assured-workloads/access-transparency/docs/overview.md.txt">Access Transparency (AXT)</a></strong>：Interactions API 支援 AXT 記錄，讓您在 Google 人員存取已儲存的互動內容時，獲得近乎即時的可見性。</li>
+<li><strong>安全性與法規遵循認證</strong>：Interactions API 在 Google Cloud FedRAMP High 授權邊界內符合 <a href="https://cloud.google.com/security/compliance/fedramp">FedRAMP High</a> 要求。Interactions API 不符合美國國防部 (DoD) Impact Level 5 (IL5) 或國際武器貿易條例 (ITAR) 的要求。</li>
+</ul>
+<h2 id="sdk">支援的 SDK</h2>
+<p>您可以使用統一的 Google Gen AI SDK 或直接 REST 呼叫來存取 Interactions API：</p>
+<ul>
+<li><strong>Python</strong>：<code>google-genai</code> <code>2.3.0</code> 版或更新版本</li>
+<li><strong>TypeScript / JavaScript</strong>：<code>@google/genai</code> <code>2.3.0</code> 版或更新版本</li>
+<li><strong>Go</strong>：<code>google.golang.org/genai</code></li>
+<li><strong>Java</strong>：<code>com.google.genai:google-genai</code></li>
+</ul>
+<p>舊版 SDK（<code>google-cloud-aiplatform</code>、<code>@google-cloud/vertexai</code> 與 <code>google-generativeai</code>）不支援 Interactions API。</p>
+<h2 id="_10">後續步驟</h2>
+<ul>
+<li>在 <a href="../../models/capabilities/interactions/developer-guide.html">Interactions API 開發人員指南</a>中安裝 Google Gen AI SDK 並執行您的第一個請求。</li>
+<li>試用 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_interactions_api.ipynb">Interactions API 快速入門筆記本</a>。</li>
+<li>在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt">Interactions API 參考文件</a>中探索方法與資源結構定義。</li>
+<li>瞭解如何<a href="../../build/managed-agents/interact-with-agents.html">與託管代理程式互動</a>，以及<a href="../../agents/use-deep-research.html">使用 Gemini Deep Research Agent</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions" target="_blank" rel="noopener">Interactions</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#interactions-api">為什麼使用 Interactions API？</a></li><li class="l2"><a href="#interactions-api_1">Interactions API 的運作方式</a></li><li class="l2"><a href="#_1">支援的模型</a></li><li class="l3"><a href="#_2">點按展開支援的模型</a></li><li class="l2"><a href="#_3">支援的代理程式</a></li><li class="l2"><a href="#_4">功能與規格</a></li><li class="l3"><a href="#_5">狀態管理</a></li><li class="l3"><a href="#_6">請求與多模態限制</a></li><li class="l3"><a href="#_7">支援的工具與接地</a></li><li class="l3"><a href="#_8">計費</a></li><li class="l3"><a href="#_9">安全性與法規遵循</a></li><li class="l2"><a href="#sdk">支援的 SDK</a></li><li class="l2"><a href="#_10">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
