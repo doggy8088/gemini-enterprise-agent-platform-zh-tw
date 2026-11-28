@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>呼叫開放模型 API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/maas/call-open-model-apis">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Maas</a><span class="sep">›</span>呼叫開放模型 API</div>
+<article><h1>呼叫開放模型 API</h1>
+<p>Gemini Enterprise Agent Platform 上的許多開放模型，都透過 Gemini Enterprise Agent Platform <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.endpoints.chat/completions.md.txt">Chat Completions API</a>，以全代管、無伺服器模型的形式提供 API。這些模型不需要佈建或管理基礎架構。</p>
+<p>你可以串流回應，以降低終端使用者感受到的延遲。串流回應會使用<em>伺服器傳送事件</em>（SSE）逐步串流回應內容。</p>
+<p>本頁說明如何對支援 OpenAI chat completions API 的開放模型進行串流與非串流呼叫。如需 Llama 專屬的注意事項，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/llama/use-llama.md.txt">請求 Llama 預測</a>。</p>
+<h2 id="_1">事前準備</h2>
+<p>如要在 Gemini Enterprise Agent Platform 上使用開放模型，必須先完成下列步驟。必須啟用 Agent Platform API（<code>aiplatform.googleapis.com</code>）與 Cloud Commerce Consumer Procurement API（<code>cloudcommerceconsumerprocurement.googleapis.com</code>），才能在 Gemini Enterprise Agent Platform 上使用開放模型。如果你已有啟用這些 API 的專案，可以直接使用該專案，不必另外建立新專案。</p>
+<ol>
+<li>前往你想使用的模型的 Model Garden 模型資訊卡，然後按一下「啟用」，在你的專案中啟用該模型。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a></p>
+<h3 id="_2">必要角色</h3>
+<p>如要取得啟用及使用開放模型所需的權限，請管理員在你的專案中授予你下列 IAM 角色：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/consumerprocurement.md.txt#consumerprocurement.entitlementManager">Consumer Procurement Entitlement Manager</a>（<code>roles/consumerprocurement.entitlementManager</code>）</li>
+</ul>
+<p>如要進一步瞭解如何授予角色，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和機構的存取權</a>。</p>
+<p>你也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得必要權限。</p>
+<p>如要進一步瞭解如何授予權限及設定開放模型的機構政策，請參閱<a href="../../models/maas/grant-access-open-models.html">授予使用者開放模型的存取權</a>。</p>
+<h2 id="_3">對開放模型進行串流呼叫</h2>
+<p>下列範例會對開放模型進行串流呼叫：</p>
+<h3 id="python">Python</h3>
+<p>試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Python 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<p>執行這個範例之前，請務必設定 <code>OPENAI_BASE_URL</code> 環境變數。詳情請參閱<a href="../../models/migrate/openai/auth-and-credentials.html">驗證與憑證</a>。</p>
+<pre><code class="language-python">from openai import OpenAI
+client = OpenAI()
+
+stream = client.chat.completions.create(
+    model=&quot;MODEL&quot;,
+    messages=[{&quot;role&quot;: &quot;ROLE&quot;, &quot;content&quot;: &quot;CONTENT&quot;}],
+    max_tokens=MAX_OUTPUT_TOKENS,
+    stream=True,
+)
+for chunk in stream:
+    print(chunk.choices[0].delta.content or &quot;&quot;, end=&quot;&quot;)
+</code></pre>
+<ul>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：你想使用的模型名稱，例如 <code>openai/gpt-oss-120b-maas</code>。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。你可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型會以 <code>user</code> 和 <code>assistant</code> 輪流對話的方式運作。如果最後一則訊息使用 <code>assistant</code> 角色，回應內容會直接接續該訊息的內容。你可以利用這一點來限制模型回應的一部分。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可產生的 token 數量上限。一個 token 約為四個字元。100 tokens 大約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若要較短的回應請指定較小的值，若可能需要較長的回應請指定較大的值。</p>
+<h3 id="rest">REST</h3>
+<p>設定好環境之後，你可以使用 REST 測試文字提示詞。下列範例會將請求傳送至發布者模型端點。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：你的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：你想使用的模型名稱，例如 <code>openai/gpt-oss-120b-maas</code>。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。你可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型會以 <code>user</code> 和 <code>assistant</code> 輪流對話的方式運作。如果最後一則訊息使用 <code>assistant</code> 角色，回應內容會直接接續該訊息的內容。你可以利用這一點來限制模型回應的一部分。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可產生的 token 數量上限。一個 token 約為四個字元。100 tokens 大約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若要較短的回應請指定較小的值，若可能需要較長的回應請指定較大的值。
+- <var class="edit" scope="STREAM" translate="no">STREAM</var>：指定是否串流回應的布林值。串流回應可降低終端使用者感受到的延遲。設為 <code>true</code> 可串流回應，設為 <code>false</code> 則一次傳回完整回應。</p>
+<p>HTTP 方法和網址：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions
+</code></pre>
+<p>JSON 請求主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;MODEL&quot;,
+  &quot;messages&quot;: [
+    {
+      &quot;role&quot;: &quot;ROLE&quot;,
+      &quot;content&quot;: &quot;CONTENT&quot;
+    }
+  ],
+  &quot;max_tokens&quot;: MAX_OUTPUT_TOKENS,
+  &quot;stream&quot;: true
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以你的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以你的使用者帳戶登入 <code>gcloud</code> CLI。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions&quot; | Select-Object -Expand Content
+</code></pre>
+<p>你應該會收到類似下列內容的 JSON 回應。</p>
+<h4 id="_4">回應</h4>
+<pre><code>data: {
+  &quot;choices&quot;: [
+    {
+      &quot;delta&quot;: {
+        &quot;content&quot;: &quot;CONTENT&quot;,
+        &quot;role&quot;: &quot;assistant&quot;
+      },
+      &quot;index&quot;: 0,
+      &quot;logprobs&quot;: null
+    }
+  ],
+  &quot;created&quot;: 1234567890,
+  &quot;id&quot;: &quot;2025-06-11|10:00:00.292195-07|9.7.144.202|-123456789&quot;,
+  &quot;model&quot;: &quot;MODEL&quot;,
+  &quot;object&quot;: &quot;chat.completion.chunk&quot;,
+  &quot;system_fingerprint&quot;: &quot;&quot;
+}
+
+data: {
+  &quot;choices&quot;: [
+    {
+      &quot;delta&quot;: {
+        &quot;content&quot;: &quot;CONTENT&quot;,
+        &quot;role&quot;: &quot;assistant&quot;
+      },
+      &quot;finish_reason&quot;: &quot;stop&quot;,
+      &quot;index&quot;: 0,
+      &quot;logprobs&quot;: null
+    }
+  ],
+  &quot;created&quot;: 1234567890,
+  &quot;id&quot;: &quot;2025-06-11|10:00:00.292195-07|9.7.144.202|-123456789&quot;,
+  &quot;model&quot;: &quot;MODEL&quot;,
+  &quot;object&quot;: &quot;chat.completion.chunk&quot;,
+  &quot;system_fingerprint&quot;: &quot;&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 131,
+    &quot;prompt_tokens&quot;: 14,
+    &quot;total_tokens&quot;: 145
+  }
+}
+
+data: [DONE]
+</code></pre>
+<p><br /></p>
+<h2 id="_5">對開放模型進行非串流呼叫</h2>
+<p>下列範例會對開放模型進行非串流呼叫：</p>
+<h3 id="python_1">Python</h3>
+<p>試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Python 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<p>執行這個範例之前，請務必設定 <code>OPENAI_BASE_URL</code> 環境變數。詳情請參閱<a href="../../models/migrate/openai/auth-and-credentials.html">驗證與憑證</a>。</p>
+<pre><code class="language-python">from openai import OpenAI
+client = OpenAI()
+
+completion = client.chat.completions.create(
+    model=&quot;MODEL&quot;,
+    messages=[{&quot;role&quot;: &quot;ROLE&quot;, &quot;content&quot;: &quot;CONTENT&quot;}],
+    max_tokens=MAX_OUTPUT_TOKENS,
+    stream=False,
+)
+print(completion.choices[0].message)
+</code></pre>
+<ul>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：你想使用的模型名稱，例如 <code>openai/gpt-oss-120b-maas</code>。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。你可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型會以 <code>user</code> 和 <code>assistant</code> 輪流對話的方式運作。如果最後一則訊息使用 <code>assistant</code> 角色，回應內容會直接接續該訊息的內容。你可以利用這一點來限制模型回應的一部分。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可產生的 token 數量上限。一個 token 約為四個字元。100 tokens 大約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若要較短的回應請指定較小的值，若可能需要較長的回應請指定較大的值。</p>
+<h3 id="rest_1">REST</h3>
+<p>設定好環境之後，你可以使用 REST 測試文字提示詞。下列範例會將請求傳送至發布者模型端點。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：你的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：你想使用的模型名稱，例如 <code>openai/gpt-oss-120b-maas</code>。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。你可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型會以 <code>user</code> 和 <code>assistant</code> 輪流對話的方式運作。如果最後一則訊息使用 <code>assistant</code> 角色，回應內容會直接接續該訊息的內容。你可以利用這一點來限制模型回應的一部分。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可產生的 token 數量上限。一個 token 約為四個字元。100 tokens 大約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若要較短的回應請指定較小的值，若可能需要較長的回應請指定較大的值。
+- <var class="edit" scope="STREAM" translate="no">STREAM</var>：指定是否串流回應的布林值。串流回應可降低終端使用者感受到的延遲。設為 <code>true</code> 可串流回應，設為 <code>false</code> 則一次傳回完整回應。</p>
+<p>HTTP 方法和網址：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions
+</code></pre>
+<p>JSON 請求主體：</p>
+<pre><code>{
+  &quot;model&quot;: &quot;MODEL&quot;,
+  &quot;messages&quot;: [
+    {
+      &quot;role&quot;: &quot;ROLE&quot;,
+      &quot;content&quot;: &quot;CONTENT&quot;
+    }
+  ],
+  &quot;max_tokens&quot;: MAX_OUTPUT_TOKENS,
+  &quot;stream&quot;: false
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以你的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設你已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以你的使用者帳戶登入 <code>gcloud</code> CLI。你可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi/chat/completions&quot; | Select-Object -Expand Content
+</code></pre>
+<p>你應該會收到類似下列內容的 JSON 回應。</p>
+<h4 id="_6">回應</h4>
+<pre><code>{
+  &quot;choices&quot;: [
+    {
+      &quot;finish_reason&quot;: &quot;stop&quot;,
+      &quot;index&quot;: 0,
+      &quot;logprobs&quot;: null,
+      &quot;message&quot;: {
+        &quot;content&quot;: &quot;CONTENT&quot;,
+        &quot;role&quot;: &quot;assistant&quot;
+      }
+    }
+  ],
+  &quot;created&quot;: 1234567890,
+  &quot;id&quot;: &quot;2025-06-11|10:00:00.292195-07|9.7.144.202|-123456789&quot;,
+  &quot;model&quot;: &quot;MODEL&quot;,
+  &quot;object&quot;: &quot;chat.completion&quot;,
+  &quot;system_fingerprint&quot;: &quot;&quot;,
+  &quot;usage&quot;: {
+    &quot;completion_tokens&quot;: 367,
+    &quot;prompt_tokens&quot;: 14,
+    &quot;total_tokens&quot;: 381
+  }
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_7">區域端點與全球端點</h2>
+<p>使用區域端點時，請求會由你指定的區域提供服務。如果有資料落地（data residency）需求，或某個模型不支援全球端點，請使用區域端點。</p>
+<p>使用全球端點時，Google 可以從你所用模型支援的任何區域處理並提供你的請求。在某些情況下，這可能會導致較高的延遲。全球端點有助於提升整體可用性並減少錯誤。</p>
+<p>使用全球端點與區域端點的價格並無差異。不過，全球端點的配額與支援的模型功能可能與區域端點不同。詳情請參閱相關的第三方模型頁面。</p>
+<h3 id="_8">指定全球端點</h3>
+<p>如要使用全球端點，請將區域設為 <code>global</code>。</p>
+<p>舉例來說，curl 指令的請求網址使用下列格式：
+<code>https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/openapi</code></p>
+<p>Agent Platform SDK 預設使用區域端點。如要使用全球端點，請將區域設為 <code>GLOBAL</code>。</p>
+<h3 id="api">限制全球 API 端點的使用</h3>
+<p>如要協助強制使用區域端點，可以使用機構政策限制 <code>constraints/gcp.restrictEndpointUsage</code> 來封鎖對全球 API 端點的請求。詳情請參閱<a href="https://docs.cloud.google.com/docs/security/compliance/restrict-endpoint-usage.md.txt">限制端點使用</a>。</p>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>瞭解如何使用<a href="../../models/maas/capabilities/function-calling.html">函式呼叫</a>。</li>
+<li>瞭解<a href="../../models/maas/capabilities/structured-output.html">結構化輸出</a>。</li>
+<li>瞭解<a href="../../models/maas/capabilities/batch-prediction.html">批次預測</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/call-open-model-apis" target="_blank" rel="noopener">Call open model APIs</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#_3">對開放模型進行串流呼叫</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_5">對開放模型進行非串流呼叫</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_7">區域端點與全球端點</a></li><li class="l3"><a href="#_8">指定全球端點</a></li><li class="l3"><a href="#api">限制全球 API 端點的使用</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
