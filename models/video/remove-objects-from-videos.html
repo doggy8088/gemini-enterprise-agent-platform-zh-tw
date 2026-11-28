@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從影片中移除物件 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/video/remove-objects-from-videos">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Video</a><span class="sep">›</span>從影片中移除物件</div>
+<article><h1>從影片中移除物件</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>您可以使用 Gemini Enterprise Agent Platform 上的 Veo，從您生成的影片中移除物件。您提供遮罩和影片物件，然後使用文字提示詞描述您想要的輸出。在 Preview 期間支援 Agent Platform API。支援的介面包括 Google Cloud 控制台和 Gemini Enterprise Agent Platform API。</p>
+<p>以下模型支援從影片中移除物件：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/2-0-generate#2.0-generate-001"><code>veo-2.0-generate-001</code></a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/2-0-generate#2.0-generate-exp"><code>veo-2.0-generate-exp</code></a> preview</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/2-0-generate#2.0-generate-preview"><code>veo-2.0-generate-preview</code></a> preview</li>
+</ul>
+<p>如要進一步瞭解如何撰寫有效的影片生成文字提示詞，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide">Veo 提示詞指南</a>。</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/vision/getting-started/gemini_omni_flash_video_gen.ipynb">在 Colab 中試用 Gemini Omni Flash</a></p>
+<h2 id="_1">開始之前</h2>
+<ol>
+<li>為您的環境設定驗證。</li>
+</ol>
+<p>選取您打算如何使用本頁範例的分頁：</p>
+<p>### Console</p>
+<p>當您使用 Google Cloud 控制台存取 Google Cloud 服務和 API 時，不需要設定驗證。</p>
+<p>### Python</p>
+<p>如要在本機開發環境中使用本頁的 Python 範例，請安裝並初始化 gcloud CLI，然後使用您的使用者憑證設定應用程式預設憑證。
+   1.
+      <a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</p>
+<ol start="2">
+<li>如果您使用外部身分提供者 (IdP)，必須先<a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud">使用您的聯合身分登入 gcloud CLI</a>。</li>
+</ol>
+<p>3.</p>
+<pre><code>  如果您使用本機殼層，請為您的使用者帳戶建立本機驗證憑證：
+
+  ```bash
+  gcloud auth application-default login
+  ```
+
+  如果您使用 Cloud Shell，就不需要執行這個步驟。
+
+
+  如果傳回驗證錯誤，且您使用外部身分提供者 (IdP)，請確認您已[使用您的聯合身分登入 gcloud CLI](https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud)。
+</code></pre>
+<p>如要進一步瞭解，請參閱 Google Cloud 驗證文件中的<a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment">為本機開發環境設定 ADC</a>。</p>
+<p>### REST</p>
+<p>如要在本機開發環境中使用本頁的 REST API 範例，請使用您提供給 gcloud CLI 的憑證。
+   1. <a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。
+   2. 如果您使用外部身分提供者 (IdP)，必須先 <a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud">使用您的聯合身分登入 gcloud CLI</a>。</p>
+<p>如要進一步瞭解，請參閱 Google Cloud 驗證文件中的<a href="https://docs.cloud.google.com/docs/authentication/rest">驗證以使用 REST</a>。</p>
+<h2 id="_2">從影片中移除物件</h2>
+<p><br /></p>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Agent Platform &gt; Media Studio</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/vertex-ai/studio/media/video">Media Studio</a>
+2. 按一下 <strong>Video</strong>。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Task</strong> 選單中，選取 <strong>Video inpaint (insert)</strong>。</p>
+</li>
+<li>
+<p>從 <strong>Model</strong> 選單中，從顯示的選項中選取模型。</p>
+</li>
+<li>
+<p>在 <strong>Input video</strong> 區段中，按一下 <strong>Add</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Prompt</strong> 方塊中，輸入描述要生成影片的文字提示詞。</p>
+</li>
+<li>
+<p>選用：調整以下 <strong>Parameters</strong>：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>Number of results</strong>：調整滑桿或輸入介於 <strong>1</strong> 和 <strong>4</strong> 之間的值。</p>
+</li>
+<li>
+<p><strong>Mask behavior</strong>：從顯示的選項中選取一個選項。</p>
+</li>
+<li>
+<p><strong>Output directory</strong>：按一下 <strong>Browse</strong>，建立或選取用來儲存生成檔案的 <a href="https://docs.cloud.google.com/storage/docs/buckets">Cloud Storage 值區</a>。</p>
+</li>
+</ul>
+<ol start="8">
+<li>按一下 <strong>Run</strong>。</li>
+</ol>
+<h3 id="python">Python</h3>
+<h4 id="install">Install</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>如要進一步瞭解，請參閱 <a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便搭配 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>import time
+from google import genai
+from google.genai.types import GenerateVideosSource, GenerateVideosConfig, Image, Video, VideoGenerationMask, VideoGenerationMaskMode
+
+client = genai.Client()
+
+# TODO(developer): Update and un-comment below line
+# output_gcs_uri = "gs://your-bucket/your-prefix"
+
+operation = client.models.generate_videos(
+    model="veo-2.0-generate-preview",
+    source=GenerateVideosSource(
+        video=Video(uri="gs://cloud-samples-data/generative-ai/video/truck.mp4", mime_type="video/mp4")
+    ),
+    config=GenerateVideosConfig(
+        mask=VideoGenerationMask(
+            image=Image(
+                gcs_uri="gs://cloud-samples-data/generative-ai/image/truck-inpainting-dynamic-mask.png",
+                mime_type="image/png",
+            ),
+            mask_mode=VideoGenerationMaskMode.REMOVE,
+        ),
+        output_gcs_uri=output_gcs_uri,
+    ),
+)
+
+while not operation.done:
+    time.sleep(15)
+    operation = client.operations.get(operation)
+    print(operation)
+
+if operation.response:
+    print(operation.result.generated_videos[0].video.uri)
+
+# Example response:
+# gs://your-bucket/your-prefix
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>如要進一步瞭解 Veo API，請參閱以下內容：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict">方法：<code>endpoints.predict</code></a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/VideoGenerationModelInstance"><code>VideoGenerationModelInstance</code></a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/VideoGenerationModelParams"><code>VideoGenerationModelParams</code></a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/VideoGenerationModelResult"><code>VideoGenerationModelResult</code></a></li>
+</ul>
+<ol>
+<li>使用以下指令傳送影片生成請求。這個請求會啟動長時間執行的作業，並將輸出儲存到您指定的 Cloud Storage 值區。</li>
+</ol>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>TEXT_PROMPT</code>：用來引導影片生成的文字提示詞。</li>
+<li>
+<h2 id="mask_storage_uri-cloud-storage-uri"><code>MASK_STORAGE_URI</code> 遮罩物件的 Cloud Storage 值區 URI 路徑。</h2>
+<p><code>MASK_MIME_TYPE</code> 圖片遮罩的 MIME 類型。只能是以下其中之一：</p>
+</li>
+<li>
+<p><code>image/png</code></p>
+</li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li>
+<h2 id="video_input_storage_uri-the-cloud-storage-bucket-uri-path-video-input-object"><code>VIDEO_INPUT_STORAGE_URI</code> The Cloud Storage bucket URI path video input object.</h2>
+<p><code>VIDEO_MIME_TYPE</code> The MIME
+  type of the video object. Only one of the following:</p>
+</li>
+<li>
+<p><code>video/mov</code></p>
+</li>
+<li><code>video/mpeg</code></li>
+<li><code>video/mp4</code></li>
+<li><code>video/mpg</code></li>
+<li><code>video/avi</code></li>
+<li><code>video/wmv</code></li>
+<li><code>video/mpegps</code></li>
+<li><code>video/flv</code></li>
+<li><code>OUTPUT_STORAGE_URI</code>: Optional: The Cloud Storage bucket to store the output videos. If not provided, a Base64-bytes encoded video is returned in the response. For example: <code>gs://video-bucket/output/</code>.</li>
+<li><code>RESPONSE_COUNT</code>: The number of video files you want to generate. Accepted integer values: 1-4.</li>
+<li><strong>Additional optional parameters</strong></li>
+</ul>
+<p>視您的用途使用以下選用變數。在 <code>"parameters": {}</code> 物件中加入部分或全部以下參數。</p>
+<p><code>"parameters": {
+    "aspectRatio": "ASPECT_RATIO",
+    "negativePrompt": "NEGATIVE_PROMPT",
+    "personGeneration": "PERSON_SAFETY_SETTING",
+    // "resolution": RESOLUTION, // Veo 3 models only
+    "sampleCount": RESPONSE_COUNT,
+    "seed": SEED_NUMBER
+  }</code>
+  - <code>ASPECT_RATIO</code>：選用：描述生成影片長寬比的字串值。您可以使用以下值：
+    - <code>"16:9"</code> 表示橫向
+    - <code>"9:16"</code> 表示直向</p>
+<pre><code>預設值為 `"16:9"`
+</code></pre>
+<ul>
+<li><code>NEGATIVE_PROMPT</code>：選用：描述您想避免模型生成的內容的字串值。</li>
+<li>
+<p><code>PERSON_SAFETY_SETTING</code>：選用：控制生成人物或臉部之安全設定的字串值。您可以使用以下值：</p>
+<ul>
+<li><code>"allow_adult"</code>：只允許生成成人人物和臉部。</li>
+<li><code>"disallow"</code>：不生成人物或臉部。</li>
+</ul>
+<p>預設值為 <code>"allow_adult"</code>。
+  - <code>RESOLUTION</code>：選用：控制生成影片解析度的字串值。僅 <strong>Veo 3 模型</strong>支援。您可以使用以下值：
+- <code>"720p"</code>
+- <code>"1080p"</code>
+- <code>"4k"</code>（僅 Veo 3.1 Preview 模型）</p>
+<p>預設值為 <code>"720p"</code>。
+  - <code>RESPONSE_COUNT</code>：選用。描述要生成影片數量的整數值。可接受的值範圍為 <code>1</code> 到 <code>4</code>。
+  - <code>SEED_NUMBER</code>：選用。模型用來生成確定性影片的 uint32 值。在不變更其他參數的情況下，在請求中指定種子編號，可引導模型產生相同的影片。可接受的值範圍為 <code>0</code> 到 <code>4294967295</code>。</p>
+</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-2.0-generate-preview:predictLongRunning
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;TEXT_PROMPT&quot;,
+      // The following fields can be repeated for up to three total
+      // images.
+      &quot;mask&quot;: {
+        &quot;gcsUri&quot;: &quot;MASK_STORAGE_URI&quot;,
+        &quot;mimeType&quot;: &quot;MASK_MIME_TYPE&quot;,
+        &quot;maskMode&quot;: &quot;remove&quot;
+      },
+      &quot;video&quot;: {
+        &quot;gcsUri&quot;: &quot;VIDEO_INPUT_STORAGE_URI&quot;,
+        &quot;mimeType&quot;: &quot;VIDEO_MIME_TYPE&quot;
+      }
+    }
+  ],
+  &quot;parameters&quot;: {
+    &quot;storageUri&quot;: &quot;OUTPUT_STORAGE_URI&quot;,
+    &quot;sampleCount&quot;: RESPONSE_COUNT,
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇以下其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> The following command assumes that you have logged in to the <code>gcloud</code> CLI with your user account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> or <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a> , or by using <a href="https://docs.cloud.google.com/shell/docs">Cloud Shell</a>, which automatically logs you into the <code>gcloud</code> CLI . You can check the currently active account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行以下指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-2.0-generate-preview:predictLongRunning&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> The following command assumes that you have logged in to the <code>gcloud</code> CLI with your user account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> or <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a> . You can check the currently active account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行以下指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-2.0-generate-preview:predictLongRunning&quot; | Select-Object -Expand Content
+</code></pre>
+<p>這個請求會傳回含有不重複作業 ID 的完整作業名稱。使用這個完整作業名稱來輪詢該影片生成請求的狀態。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-2.0-generate-001/operations/a1b07c8e-7b5a-4aba-bb34-3e1ccb8afcc8&quot;
+}
+</code></pre>
+<p><br /></p>
+<ol>
+<li>選用：檢查影片生成長時間執行作業的狀態。</li>
+</ol>
+<p>使用任何請求資料之前，請先進行以下替換：
+   - <var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">專案 ID</a>。
+   - <var translate="no">MODEL_ID</var>：要使用的模型 ID。
+   - <var translate="no">OPERATION_ID</var>：原始生成影片請求傳回的不重複作業 ID。</p>
+<p>HTTP 方法和 URL：</p>
+<p><code>POST https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/MODEL_ID:fetchPredictOperation</code></p>
+<p>請求 JSON 主體：</p>
+<p><code>{
+     "operationName": "projects/PROJECT_ID/locations/us-central1/publishers/google/models/MODEL_ID/operations/OPERATION_ID"
+   }</code></p>
+<p>如要傳送請求，請選擇以下其中一個選項：</p>
+<p>#### curl</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> The following command assumes that you have logged in to the <code>gcloud</code> CLI with your user account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> or <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a> , or by using <a href="https://docs.cloud.google.com/shell/docs">Cloud Shell</a>, which automatically logs you into the <code>gcloud</code> CLI . You can check the currently active account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行以下指令：</p>
+<p><code>curl -X POST \
+        -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+        -H "Content-Type: application/json; charset=utf-8" \
+        -d @request.json \
+        "https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/MODEL_ID:fetchPredictOperation"</code></p>
+<p>#### PowerShell</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> The following command assumes that you have logged in to the <code>gcloud</code> CLI with your user account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> or <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a> . You can check the currently active account by running <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行以下指令：</p>
+<p>```
+   $cred = gcloud auth print-access-token
+   $headers = @{ "Authorization" = "Bearer $cred" }</p>
+<p>Invoke-WebRequest <code>-Method POST</code>
+       -Headers $headers <code>-ContentType: "application/json; charset=utf-8"</code>
+       -InFile request.json `
+       -Uri "https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/MODEL_ID:fetchPredictOperation" | Select-Object -Expand Content
+   ```
+   這個請求會傳回作業的相關資訊，包括作業是否仍在執行或已完成。</p>
+<p>#### Response</p>
+<p><code>{
+     "name": "projects/PROJECT_ID/locations/us-central1/publishers/google/models/MODEL_ID/operations/OPERATION_ID",
+     "done": true,
+     "response": {
+       "raiMediaFilteredCount": 0,
+       "@type": "type.googleapis.com/cloud.ai.large_models.vision.GenerateVideoResponse",
+       "videos": [
+         {
+           "gcsUri":"gs://BUCKET_NAME/TIMESTAMPED_FOLDER/sample_0.mp4",
+           "mimeType": "video/mp4"
+         }
+       ]
+     }
+   }</code></p>
+<p><br /></p>
+<p><br /></p>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide">影片生成提示詞指南</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-text">從文字生成影片</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide">進一步瞭解提示詞</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/responsible-ai-and-usage-guidelines">瞭解影片生成的負責任 AI 與使用指南</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/remove-objects-from-videos" target="_blank" rel="noopener">Remove Objects From Videos</a>｜最後更新：2026-09-16</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">從影片中移除物件</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#mask_storage_uri-cloud-storage-uri">MASK_STORAGE_URI 遮罩物件的 Cloud Storage 值區 URI 路徑。</a></li><li class="l2"><a href="#video_input_storage_uri-the-cloud-storage-bucket-uri-path-video-input-object">VIDEO_INPUT_STORAGE_URI The Cloud Storage bucket URI path video input object.</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#powershell">PowerShell</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

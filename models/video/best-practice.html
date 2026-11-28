@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最佳做法 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/video/best-practice">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Video</a><span class="sep">›</span>最佳做法</div>
+<article><h1>最佳做法</h1>
+<p>本指南提供最佳做法，協助您產生高品質的
+Gemini Omni 與 Veo 影片。</p>
+<p>如要進一步瞭解如何撰寫有效的提示詞，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/video-gen-prompt-guide">影片生成
+提示詞指南</a>。</p>
+<h2 id="_1">使用清楚且具體的提示詞</h2>
+<p>清楚直接、消除歧義的提示詞有助於產生更好的影片
+輸出結果。</p>
+<ul>
+<li>
+<p><strong>不建議</strong>："I envision a scene
+  where, like, the main focus, a dude, is kinda sad, and it's like, dark, and
+  the camera is sort of, from below, you know?"</p>
+</li>
+<li>
+<p><strong>建議</strong>："Low-angle close-up
+  shot of a man with a somber expression. The scene is dimly lit, conveying a
+  melancholic mood"</p>
+</li>
+</ul>
+<h2 id="_2">避免使用引號</h2>
+<p>為避免模型在影片中呈現文字，請在說話者的動作之後使用冒號（<code>:</code>）
+來表示台詞，並避免使用引號（<code>"</code>）。</p>
+<ul>
+<li>
+<p><strong>不建議</strong>：A woman says: "My
+  name is Clara."</p>
+</li>
+<li>
+<p><strong>建議</strong>：A woman says: My name
+  is Clara.</p>
+</li>
+</ul>
+<h2 id="_3">使用多種長寬比</h2>
+<p>使用長寬比可提升影片在多個平台上的表現。
+不同平台針對不同的長寬比做了最佳化。瞭解
+各平台的長寬比，對於行銷與廣告至關重要。</p>
+<p>以下是主要的長寬比及其主要用途：</p>
+<ul>
+<li>
+<p><strong>16:9</strong>：也稱為「橫向」或「寬螢幕」，被視為電視、顯示器、大多數影片顯示裝置、YouTube、簡報，以及橫向模式手機的標準
+  。16:9 長寬比也有助於
+  捕捉更多背景，例如風景景觀。</p>
+</li>
+<li>
+<p><strong>9:16</strong>：也稱為直向、垂直或旋轉寬螢幕。9:16
+  對於 TikTok、Instagram Reels 和
+  YouTube Shorts 等行動優先平台不可或缺。9:16 長寬比也有助於拍攝人像或具有強烈垂直方向的高大物體，例如建築物、樹木或
+  瀑布。</p>
+</li>
+</ul>
+<h2 id="_4">短影片聚焦於單一場景</h2>
+<p>對於短影片，每個提示詞應專注於單一、聚焦的時刻。試圖
+在短影片的一個提示詞中串連多個不同事件（先 A 再 B 再 C）
+往往會產生混亂或不完整的影片。</p>
+<ul>
+<li>
+<p><strong>不建議</strong>："A detective finds a
+  clue in a library, then drives across the city at night, and then confronts
+  a suspect in a warehouse"</p>
+</li>
+<li>
+<p><strong>建議</strong>：將每個部分分別產生為獨立的
+  片段：</p>
+</li>
+<li>
+<p><strong>片段 1</strong>："close-up on a detective's gloved hand brushing dust off an
+    old book in a dark library, revealing a hidden symbol"</p>
+</li>
+<li>
+<p><strong>片段 2</strong>："a car driving through a neon-lit city at night, with rain
+    streaking across the windshield, in a film noir style"</p>
+</li>
+<li>
+<p><strong>片段 3</strong>："inside a shadowy warehouse, a detective stands opposite a
+    silhouetted figure, creating a tense atmosphere"</p>
+</li>
+</ul>
+<h2 id="gemini-omni">運用 Gemini Omni 強化工作流程</h2>
+<p>Gemini Omni 可以在整個影片創作過程中成為強大的夥伴，
+從構思到評估皆然。</p>
+<p><strong>建立影片之前：將 Gemini Omni 當作專業提示詞專家</strong></p>
+<p>與其從零開始，您可以請 Gemini Omni 擔任
+專業提示詞專家。讓它將您的基本想法精煉為詳細的提示詞。舉例來說
+，您可以給它如下的指令：</p>
+<pre><code>"Act as an expert prompter for a generative AI video generation model. Look at
+this image, and write a prompt that INSTRUCTION. Ensure your
+prompt is comprehensive and detailed."
+</code></pre>
+<p>將 <code>INSTRUCTION</code> 替換為給予模型的進一步
+指令。</p>
+<p><strong>建立影片之後：將 Gemini Omni 當作「第二雙眼睛」</strong></p>
+<p>影片產生後，Gemini Omni 可以評估最終
+輸出結果、對照公司或品牌指南檢查，並標記任何可能
+有問題、需要人工審查的區域。</p>
+<h2 id="_5">達成角色與聲音的一致性</h2>
+<p><strong>建立詳細的角色描述</strong>：角色描述是
+一致性的基礎。為確保可重複使用性與聲音一致性，請為
+角色取一個名字並指定特定的聲音風格。接著，以一組豐富且不可變動的特徵充實
+描述：體格與年齡、
+髮色與髮型、臉部結構、眼睛顏色與形狀，以及任何鮮明的
+標記。您可以使用 Gemini Omni 產生詳盡的文字
+角色臉部特徵描述。</p>
+<p><strong>一致地套用描述</strong>：將整份未經修改的
+角色描述複製並貼上到每個新場景或動作的提示詞中。只
+修改描述新動作或場景的部分。為改善您的
+工作流程，您也可以將 Gemini Omni 當作場景產生器。提供
+Gemini Omni 您的最終角色描述，請它
+為您產生多個場景提示詞。</p>
+<p><strong>使用相同的 seed 參數</strong>：為確保多個場景之間視覺、風格與
+聲音輸出的一致性，請使用相同的 seed 參數。</p>
+<p><strong>範例：</strong>以下影片使用相同的 seed 參數與
+下列提示詞產生。每個提示詞中重複出現的角色與聲音描述以粗體標示
+：
+<a href="https://www.youtube.com/watch?v=TZ8go3Q7Sqo">影片</a></p>
+<p><strong>場景 1 的提示詞</strong>：</p>
+<pre><code>"A medium shot, with the camera slowly dollying forward in a dimly lit, grand
+Parisian archive. Dust motes dance in a single beam of light from a high window.
+Clara, a historian in her early 30s, with observant, dark brown
+eyes that hold a quiet intensity. She has chin-length, black hair styled in a
+classic bob. She is dressed in a sophisticated, dark navy-blue
+wool coat, with a silk scarf patterned with subtle gold and cream designs tied
+around her neck. She stands before a large, ancient wooden table, carefully
+turning the fragile, yellowed page of a massive, leather-bound book. Her
+expression is one of deep concentration. In a voice that is crisp
+and clear, with a thoughtful, analytical tone and a standard American
+accent, Clara says: It has to be here"
+</code></pre>
+<p><strong>場景 2 的提示詞</strong>：</p>
+<pre><code>"A wide shot of the Pont des Arts in Paris at twilight, the sky a mix of deep
+blue and soft orange. The lights of the city are beginning to twinkle on along
+the Seine. Clara, a historian in her early 30s, with observant, dark brown
+eyes that hold a quiet intensity. She has chin-length, black hair styled in a
+classic bob. She is dressed in a sophisticated, dark
+navy-blue wool coat, with a silk scarf patterned with subtle gold and cream designs tied around her neck. She leans against the railing, looking out at the
+water, a small, triumphant smile on her face. She pulls a folded, old map from
+her coat pocket and looks down at it. In a voice that is crisp and
+clear, with a thoughtful, analytical tone and a standard American
+accent, Clara says: I knew it. The path starts from here"
+</code></pre>
+<p><strong>場景 3 的提示詞</strong>：</p>
+<pre><code>"An eye-level shot in a small, hidden Parisian courtyard, overgrown with ivy and
+lit by a single, warm gas lamp. Clara, a historian in her early
+30s, with observant, dark brown eyes that hold a quiet intensity. She has chin-length, black hair styled in a
+classic bob. She is dressed in a sophisticated, dark navy-blue wool coat, with a silk scarf patterned with subtle gold and cream designs tied around her neck. She kneels down and runs her
+fingers over an ancient, carved symbol on a stone paver, almost completely
+obscured by moss. Her eyes light up with discovery. In a voice
+that is crisp and clear, with a thoughtful, analytical tone and a standard American
+accent, Clara says: After all these years, I've found
+it"
+</code></pre>
+<h2 id="_6">圖像轉影片</h2>
+<p>以下各節是在使用圖像轉影片時相當重要的
+最佳做法。</p>
+<h3 id="_7">使用高品質的來源圖像</h3>
+<p>使用圖像轉影片功能時，來源圖像的品質
+非常重要。Gemini Omni 與 Veo 以來源圖像作為
+後續一切內容的基礎，包括角色細節、光線，以及
+整體藝術風格。</p>
+<p>銳利、清晰且構圖良好的照片能產生更連貫且
+更高品質的影片。將來源圖像視為影片的第一個影格
+：開頭越強，結尾越好。</p>
+<h3 id="_8">提示詞只描述動作</h3>
+<p>來源圖像已經提供了主體、場景與風格。將提示詞
+聚焦在您想看到的動作上。</p>
+<ul>
+<li>
+<p><strong>不建議</strong>：重複描述圖像中描繪的
+  角色、背景或光線。多餘的
+  提示詞會混淆模型並導致不佳的結果。</p>
+</li>
+<li>
+<p><strong>建議</strong>：在提示詞中描述攝影機
+  運動、主體動畫與環境變化。</p>
+</li>
+</ul>
+<h3 id="_9">以一般用語指稱來源圖像中的角色</h3>
+<p>在動作提示詞中，以「the
+subject」、「the woman」、「he」、「she」或「they」等一般用語指稱角色。</p>
+<h3 id="_10">引導攝影機的運動</h3>
+<p>您可以引導三種類型的運動，可單獨使用或組合使用。</p>
+<ul>
+<li>
+<p><strong>攝影機運動</strong>：攝影機移動，但場景保持靜止。這是
+  增加動態感最簡單且最可靠的方法。</p>
+</li>
+<li>
+<p>範例："Slow dolly in on the subject."</p>
+</li>
+<li>
+<p><strong>主體動畫</strong>：主角或物體移動。最適合細微、
+  逼真的動作。</p>
+</li>
+<li>
+<p>範例："The character's hair and clothes flutter gently in the wind."</p>
+</li>
+<li>
+<p><strong>環境動畫</strong>：背景或氛圍活了起來。</p>
+</li>
+<li>
+<p>範例："Fog rolls in slowly across the landscape."</p>
+</li>
+</ul>
+<p><strong>範例</strong>：以下影片與提示詞使用
+下列圖像示範主體動畫：</p>
+<p><img alt="一輛老舊、有些破損的藍色皮卡車，停在一片向日葵田前" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/video/images/veo-subject-animation-sample-image.webp" />
+<a href="https://www.youtube.com/watch?v=McOgmOGs6N0">影片</a></p>
+<pre><code>"A sweeping drone-like aerial view starting from ground level and rising to
+reveal the entire landscape in epic proportions"
+</code></pre>
+<h2 id="_11">最佳做法摘要</h2>
+<p>下表彙整本文件建議的最佳做法：</p>
+<table>
+<thead>
+<tr>
+<th>主題</th>
+<th>任務</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提示詞</td>
+<td>- <a href="../../models/video/best-practice.html#use-clear-and-specific-prompts">使用清楚且具體的提示詞</a> - <a href="../../models/video/best-practice.html#avoid-quotation-marks">避免使用引號</a> - <a href="../../models/video/best-practice.html#focus-short-videos-on-a-single-scene">短影片聚焦於單一場景</a> - <a href="../../models/video/best-practice.html#enhance-workflow-with-gemini">運用 Gemini Omni 強化工作流程</a></td>
+</tr>
+<tr>
+<td>影片生成</td>
+<td>- <a href="../../models/video/best-practice.html#use-multiple-aspect-ratios">使用多種長寬比</a> - <a href="../../models/video/best-practice.html#achieve-character-and-voice-consistency">達成角色與聲音的一致性</a></td>
+</tr>
+<tr>
+<td>圖像轉影片</td>
+<td>- <a href="../../models/video/best-practice.html#use-high-quality-source-image">使用高品質的來源圖像</a> - <a href="../../models/video/best-practice.html#prompt-for-motion-only">提示詞只描述動作</a> - <a href="../../models/video/best-practice.html#use-general-terms">以一般用語指稱來源圖像中的角色</a> - <a href="../../models/video/best-practice.html#direct-camera-movement">引導攝影機的運動</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>
+<p><a href="../../models/video/video-gen-prompt-guide.html">影片生成提示詞指南</a></p>
+</li>
+<li>
+<p><a href="../../models/video/generate-videos-from-text.html">從文字提示詞產生影片</a></p>
+</li>
+<li>
+<p><a href="../../models/video/generate-videos-from-an-image.html">從圖像產生影片</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-first-and-last-frames">使用第一個與最後一個影片
+  影格產生影片</a></p>
+</li>
+<li>
+<p><a href="../../models/video/generate-videos-from-references.html">從參考素材產生影片</a></p>
+</li>
+<li>
+<p><a href="../../models/video/extend-videos.html">延伸影片</a></p>
+</li>
+<li>
+<p><a href="../../models/video/edit-videos.html">編輯影片</a></p>
+</li>
+<li>
+<p><a href="../../models/video/responsible-ai-and-usage-guidelines.html">瞭解影片生成的負責任 AI 與使用指南</a></p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/best-practice" target="_blank" rel="noopener">Best practice</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">使用清楚且具體的提示詞</a></li><li class="l2"><a href="#_2">避免使用引號</a></li><li class="l2"><a href="#_3">使用多種長寬比</a></li><li class="l2"><a href="#_4">短影片聚焦於單一場景</a></li><li class="l2"><a href="#gemini-omni">運用 Gemini Omni 強化工作流程</a></li><li class="l2"><a href="#_5">達成角色與聲音的一致性</a></li><li class="l2"><a href="#_6">圖像轉影片</a></li><li class="l3"><a href="#_7">使用高品質的來源圖像</a></li><li class="l3"><a href="#_8">提示詞只描述動作</a></li><li class="l3"><a href="#_9">以一般用語指稱來源圖像中的角色</a></li><li class="l3"><a href="#_10">引導攝影機的運動</a></li><li class="l2"><a href="#_11">最佳做法摘要</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
