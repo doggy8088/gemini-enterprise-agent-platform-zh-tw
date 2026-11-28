@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設定 GKE 輸出 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="govern/gateways/set-up-gke-egress">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#govern">治理</a><span class="sep">›</span><a href="/catalog.html#govern">Gateways</a><span class="sep">›</span>設定 GKE 輸出</div>
+<article><h1>設定 GKE 輸出</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>本文件說明如何為 Google Kubernetes Engine (GKE) 設定 Agent Gateway，以治理並保護來自您 GKE 叢集上執行的自行管理 AI 代理程式的對外（輸出）流量。</p>
+<p>若要建立完整的輸出資料路徑，您會結合多項 Google Cloud 與 GKE 網路服務。此設定會將您的代理程式流量路由至安全的正向 Proxy，由其執行您的政策並淨化內容。</p>
+<p>若要保護對外代理程式流量，請完成下列步驟：</p>
+<ol>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#enable-gke-ambient">啟用 GKE 環境 Proxy</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#create-swp-name">建立 Secure Web Proxy</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#configure-mtls">設定 mTLS 驗證</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#create-egress-gateway">建立輸出 Agent Gateway</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#configure-egress-redirection">在 GKE 中設定輸出重新導向</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-egress.html#configure-auth-csp">設定授權與內容安全政策</a>。</li>
+</ol>
+<p>如需瞭解此架構的更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview">Agent Gateway on GKE 總覽</a>。</p>
+<h2 id="_1">事前準備</h2>
+<p>在設定輸出治理之前，請先完成下列先決條件：</p>
+<ol>
+<li>完成 <a href="../../govern/gateways/gke-overview.html#prereqs">Agent Gateway on GKE 總覽</a>中的共通先決條件。</li>
+<li>工作負載設定：向 Agent Registry 註冊您的工作負載，並以 SPIFFE 身分部署。將下列內容儲存為 <code>agent.yaml</code>，並套用到您的叢集：</li>
+</ol>
+<p>```yaml
+   apiVersion: v1
+   kind: ServiceAccount
+   metadata:
+     name: KSA_NAME
+     namespace: NAMESPACE</p>
+<hr />
+<p>apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: AGENT_NAME
+     namespace: NAMESPACE
+     labels:
+       # Identifies the workload as an AI agent
+       registry.gke.io/functional-type: "AGENT"
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: AGENT_NAME
+     template:
+       metadata:
+         labels:
+           app: AGENT_NAME
+         annotations:
+           # Indicates that the agent uses Agent Identity
+           iam.gke.io/spiffe-identity-type: "agent-identity"
+           # To assign an agent identity and per-Pod credentials to a workload
+           iam.gke.io/identity: "spiffe://TRUST_DOMAIN/*"
+       spec:
+         serviceAccountName: KSA_NAME
+         containers:
+         - name: curl
+           image: curlimages/curl:8.10.1
+           command: ["sleep", "infinity"]
+   ```</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> This manifest uses a curl container to help you verify your configuration. Before deploying to production, replace the curl image with your AI agent's container image.</p>
+</blockquote>
+<p>請替換下列項目：
+   - <code>KSA_NAME</code>：Kubernetes 服務帳戶的名稱。
+   - <code>NAMESPACE</code>：服務帳戶所在的命名空間。
+   - <code>AGENT_NAME</code>：代理程式部署的名稱。
+   - <code>AGENT_IMAGE</code>：代理程式的容器映像。
+   - <code>CONTAINER_NAME</code>：代理程式容器的名稱。
+   - <code>ORG_ID</code>：您的 Google Cloud 機構 ID。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> If your agent application code needs to call Google Cloud APIs directly by using bound tokens from the metadata server, or perform direct Agent-to-Agent (A2A) mTLS authentication, you must also add the <code>iam.gke.io/inject-podcertificates: "true"</code> annotation to your Pod template.</p>
+</blockquote>
+<h2 id="gke-proxy">啟用 GKE 環境 Proxy</h2>
+<p>若要重新導向來自代理程式的流量，Agent Gateway 會使用無 sidecar 的 GKE 環境 Proxy。</p>
+<ol>
+<li>
+<p>按照<a href="https://docs.cloud.google.com/kubernetes-engine/docs/how-to/prepare-ambient-networking.md.txt">為環境網路準備叢集</a>中的說明準備您的叢集。</p>
+</li>
+<li>
+<p>為您的代理程式工作負載建立命名空間：</p>
+</li>
+</ol>
+<p><code>bash
+   kubectl create namespace NAMESPACE</code></p>
+<p>將 <code>NAMESPACE</code> 換成命名空間的名稱——例如 <code>agent-ns</code>。
+3. 為包含代理程式工作負載的命名空間加上 Ambient 標籤：</p>
+<p><code>bash
+   kubectl label namespace NAMESPACE networking.gke.io/dataplane-mode=ambient</code></p>
+<p>將 <code>NAMESPACE</code> 換成您的代理程式命名空間名稱——例如 <code>agent-ns</code>。</p>
+<h2 id="secure-web-proxy">建立 Secure Web Proxy</h2>
+<p>若要執行您的安全政策，並進行 Agent Gateway 防護機制所需的 TLS 檢查，您必須佈建 Secure Web Proxy (SWP)，以及必要的憑證、Certificate Authority (CA) 集區與閘道安全政策。</p>
+<ol>
+<li>建立僅供 Proxy 使用的子網路。Secure Web Proxy 要求每個區域與 VPC 網路各有一個使用中的僅供 Proxy 使用子網路。如果您的網路在該區域已有使用中的僅供 Proxy 使用子網路，可以略過此步驟。</li>
+</ol>
+<p><code>bash
+   gcloud compute networks subnets create PROXY_SUBNET_NAME \
+       --purpose=REGIONAL_MANAGED_PROXY \
+       --role=ACTIVE \
+       --region=REGION \
+       --network=NETWORK \
+       --range=10.10.0.0/24</code></p>
+<p>請替換下列項目：
+   - <code>PROXY_SUBNET_NAME</code>：子網路的名稱——例如 <code>gateway-subnet</code>。
+   - <code>REGION</code>：子網路所在的區域。
+   - <code>NETWORK</code>：您的 VPC 網路名稱。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> When you provision the Secure Web Proxy later in this guide, Google Cloud automatically creates a Cloud Router and Cloud NAT gateway to provide it with outbound internet access.</p>
+</blockquote>
+<ol start="2">
+<li>產生自我簽署憑證與私密金鑰：</li>
+</ol>
+<p><code>bash
+   openssl req -x509 -newkey rsa:2048 -nodes \
+       -keyout CERT_KEY_FILE.key \
+       -out CERT_FILE.crt \
+       -days CERT_VALIDITY_DAYS \
+       -subj "/CN=SWP_HOSTNAME" \
+       -addext "subjectAltName=DNS:SWP_HOSTNAME"</code></p>
+<p>請替換下列項目：
+   - <code>CERT_KEY_FILE</code> 與 <code>CERT_FILE</code>：私密金鑰與憑證的本機檔案名稱——例如 <code>swp</code>。
+   - <code>CERT_VALIDITY_DAYS</code>：憑證的有效期間——例如 <code>365</code>。
+   - <code>SWP_HOSTNAME</code>：Proxy 憑證的主機名稱——例如 <code>swp.example.internal</code>。（代理程式不會以此名稱連線至 Proxy，因此任何內部名稱都可用於測試）。
+3. 將憑證上傳至與您的 SWP 相同區域的 Certificate Manager：</p>
+<p><code>bash
+   gcloud certificate-manager certificates create CERTIFICATE_NAME \
+       --location=REGION \
+       --certificate-file=CERT_FILE.crt \
+       --private-key-file=CERT_KEY_FILE.key</code></p>
+<p>請替換下列項目：
+   - <code>CERTIFICATE_NAME</code>：憑證的名稱——例如 <code>swp-cert</code>。
+   - <code>REGION</code>：憑證所在的區域。
+   - <code>CERT_FILE</code> 與 <code>CERT_KEY_FILE</code>：您先前建立的憑證與私密金鑰的本機檔案名稱。
+4. 建立 CA 集區與根 CA：</p>
+<p>```bash
+   gcloud privateca pools create CA_POOL_NAME \
+       --location=REGION \
+       --tier=devops</p>
+<p>gcloud privateca roots create ROOT_CA_NAME \
+       --pool=CA_POOL_NAME \
+       --location=REGION \
+       --subject="CN=CA_COMMON_NAME, O=ORGANIZATION" \
+       --key-algorithm=rsa-pkcs1-4096-sha256 \
+       --max-chain-length=1 \
+       --auto-enable
+   ```</p>
+<p>請替換下列項目：
+   - <code>CA_POOL_NAME</code>：CA 集區的名稱——例如 <code>swp-ca-pool</code>。
+   - <code>ROOT_CA_NAME</code>：根 CA 的名稱——例如 <code>swp-root-ca</code>。
+   - <code>CA_COMMON_NAME</code>：CA 的通用名稱——例如 <code>swp-ca</code>。
+   - <code>ORGANIZATION</code>：您的機構名稱——例如 <code>My Company</code>。
+5. 允許 Network Security 服務代理程式從集區核發憑證：</p>
+<p>```bash
+   gcloud beta services identity create --service=networksecurity.googleapis.com</p>
+<p>gcloud privateca pools add-iam-policy-binding CA_POOL_NAME \
+       --location=REGION \
+       --member="serviceAccount:service-PROJECT_NUMBER@gcp-sa-networksecurity.iam.gserviceaccount.com" \
+       --role=roles/privateca.certificateManager
+   ```</p>
+<p>請替換下列項目：
+   - <code>PROJECT_NUMBER</code>：您的專案編號。將 <code>PROJECT_NUMBER</code> 換成您的專案編號。
+   - <code>REGION</code>：CA 集區所在的區域。
+   - <code>CA_POOL_NAME</code>：CA 集區的名稱。
+6. 匯出 CA 憑證。TrustConfig 會在後續步驟中使用它：</p>
+<p><code>bash
+   gcloud privateca pools get-ca-certs CA_POOL_NAME \
+       --location=REGION \
+       --output-file=CA_CERT_FILE.pem</code></p>
+<p>請替換下列項目：
+   - <code>CA_POOL_NAME</code>：CA 集區的名稱。
+   - <code>REGION</code>：CA 集區所在的區域。
+   - 將 <code>CA_CERT_FILE</code> 換成憑證的本機檔案名稱——例如 <code>swp-ca-cert</code>。
+7. 建立 TLS 檢查政策。</p>
+<ol>
+<li>
+<p>將下列內容儲存為 <code>tls-inspection.yaml</code>：</p>
+<p><code>yaml
+  name: projects/PROJECT_ID/locations/REGION/tlsInspectionPolicies/TLS_INSPECTION_POLICY_NAME
+  caPool: projects/PROJECT_NUMBER/locations/REGION/caPools/CA_POOL_NAME</code>
+   2. 匯入政策：</p>
+<p><code>bash
+  gcloud network-security tls-inspection-policies import TLS_INSPECTION_POLICY_NAME \
+      --location=REGION \
+      --source=tls-inspection.yaml</code></p>
+<p>請替換下列項目：
+  - 將 <code>TLS_INSPECTION_POLICY_NAME</code> 換成 TLS 檢查政策的名稱——例如 <code>swp-tls-inspection</code>。
+  - <code>REGION</code>：政策所在的區域。
+  - <code>CA_POOL_NAME</code>：CA 集區的名稱。
+  - <code>PROJECT_NUMBER</code>：您的專案編號。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> If you're using the Google Cloud console, you can create the TLS inspection policy without using a manifest.</p>
+</blockquote>
+</li>
+<li>
+<p>從匯出的 CA 憑證產生 TrustConfig 並匯入：</p>
+</li>
+</ol>
+<p>```bash
+   { echo "trustStores:"; echo "- trustAnchors:"; echo "  - pemCertificate: |"; \
+     sed 's/^/      /' CA_CERT_FILE.pem; } &gt; trust-config.yaml</p>
+<p>gcloud certificate-manager trust-configs import TRUST_CONFIG_NAME \
+       --location=REGION \
+       --source=trust-config.yaml
+   ```</p>
+<p>請替換下列項目：
+   - <code>TRUST_CONFIG_NAME</code>：信任設定的名稱——例如 <code>swp-trust-config</code>。
+   - <code>REGION</code>：信任設定所在的區域。
+   - <code>CA_CERT_FILE</code>：您先前匯出的 CA 憑證的本機檔案名稱。
+9. 建立閘道安全政策與全部允許規則：</p>
+<ol>
+<li>
+<p>將政策儲存為 <code>swp-policy.yaml</code>：</p>
+<p><code>yaml
+  name: projects/PROJECT_ID/locations/REGION/gatewaySecurityPolicies/POLICY_NAME
+  description: POLICY_DESCRIPTION
+  tlsInspectionPolicy: projects/PROJECT_NUMBER/locations/REGION/tlsInspectionPolicies/TLS_INSPECTION_POLICY_NAME</code>
+   2. 匯入政策：</p>
+<p><code>bash
+  gcloud network-security gateway-security-policies import POLICY_NAME \
+      --location=REGION \
+      --source=swp-policy.yaml</code>
+   3. 將規則儲存為 <code>rule.yaml</code>：</p>
+<p><code>yaml
+  name: projects/PROJECT_ID/locations/REGION/gatewaySecurityPolicies/POLICY_NAME/rules/RULE_NAME
+  priority: RULE_PRIORITY
+  enabled: true
+  sessionMatcher: "SESSION_MATCHER"
+  applicationMatcher: "APPLICATION_MATCHER"
+  basicProfile: ALLOW
+  tlsInspectionEnabled: true</code>
+   4. 匯入規則：</p>
+<p><code>bash
+  gcloud network-security gateway-security-policies rules import RULE_NAME \
+      --gateway-security-policy=POLICY_NAME \
+      --location=REGION \
+      --source=rule.yaml</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> For testing, <code>SESSION_MATCHER</code> can be <code>true</code> and <code>APPLICATION_MATCHER</code> can be <code>request.method != ''</code> to match all requests.</p>
+</blockquote>
+</li>
+<li>
+<p>建立用於 mTLS 的 Server TLS 政策。將下列內容儲存為 <code>server-tls.yaml</code>：</p>
+<p><code>yaml
+name: projects/PROJECT_ID/locations/REGION/serverTlsPolicies/SERVER_TLS_POLICY_NAME
+allowOpen: false
+mtlsPolicy:
+  clientValidationMode: ALLOW_INVALID_OR_MISSING_CLIENT_CERT
+  clientValidationTrustConfig: projects/PROJECT_NUMBER/locations/REGION/trustConfigs/TRUST_CONFIG_NAME</code></p>
+<p>匯入政策：</p>
+<p><code>bash
+gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
+    --location=REGION \
+    --source=server-tls.yaml</code></p>
+<p>請替換下列項目：
+- <code>SERVER_TLS_POLICY_NAME</code>：政策的名稱——例如 <code>swp-server-tls</code>。
+- <code>TRUST_CONFIG_NAME</code>：您先前建立的 TrustConfig 名稱（例如 <code>swp-trust-config</code>）。
+11. 建立 Secure Web Proxy。</p>
+<ol>
+<li>將下列資訊清單儲存為 <code>swp.yaml</code>：</li>
+</ol>
+<p><code>yaml
+   name: projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME
+   type: SECURE_WEB_GATEWAY
+   addresses: ["IP_ADDRESS"]
+   ports: [443, 80]
+   certificateUrls: ["projects/PROJECT_ID/locations/REGION/certificates/CERTIFICATE_NAME"]
+   serverTlsPolicy: projects/PROJECT_ID/locations/REGION/serverTlsPolicies/SERVER_TLS_POLICY_NAME
+   gatewaySecurityPolicy: projects/PROJECT_ID/locations/REGION/gatewaySecurityPolicies/POLICY_NAME
+   network: projects/PROJECT_ID/global/networks/NETWORK
+   subnetwork: projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK
+   routingMode: EXPLICIT_ROUTING_MODE</code>
+2. 匯入 Proxy：</p>
+<p><code>bash
+   gcloud network-services gateways import SWP_NAME \
+       --source=swp.yaml \
+       --location=REGION</code></p>
+<p>請替換下列項目：
+- <code>IP_ADDRESS</code>：Proxy 的 IP 位址。
+- <code>CERTIFICATE_NAME</code>：您先前建立的 Certificate Manager 憑證名稱（例如 <code>swp-cert</code>）。
+- <code>NETWORK</code>：VPC 網路的名稱。
+- <code>SUBNETWORK</code>：子網路的名稱。
+- <code>EXPLICIT_ROUTING_MODE</code>：路由模式。對於 Agent Gateway，此值必須為 <code>EXPLICIT_ROUTING_MODE</code>。
+- <code>SERVER_TLS_POLICY_NAME</code>：您的 Server TLS 政策名稱。</p>
+</li>
+</ol>
+<h2 id="mtls">設定 mTLS 驗證</h2>
+<p>若要在 GKE 環境 Proxy 與 Secure Web Proxy 之間驗證流量，請設定相互 TLS (mTLS)。當您使用 Workload Identity Federation for GKE 時，您的 Workload Identity Federation for GKE 集區已設定預設的共用 Certificate Authority (CA)。</p>
+<p>若要驗證此設定，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud iam workload-identity-pools describe PROJECT_ID.svc.id.goog \
+    --location=global \
+    --format=&quot;yaml(inlineCertificateIssuanceConfig)&quot;
+</code></pre>
+<p>將 <code>PROJECT_ID</code> 換成您的專案 ID。</p>
+<p>在輸出中，確認 <code>useDefaultSharedCa</code> 已設為 <code>true</code>。預期輸出與下列內容相似：</p>
+<pre><code class="language-yaml">inlineCertificateIssuanceConfig:
+  keyAlgorithm: ECDSA_P256
+  lifetime: 86400s
+  rotationWindowPercentage: 50
+  useDefaultSharedCa: true
+</code></pre>
+<p>如果缺少 <code>useDefaultSharedCa: true</code> 或其值為 <code>false</code>，請執行下列指令進行設定：</p>
+<pre><code class="language-bash">gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
+    --location=global \
+    --use-default-shared-ca
+</code></pre>
+<h2 id="agent-gateway">建立輸出 Agent Gateway</h2>
+<p>在 Agent Platform 中建立輸出 Agent Gateway 資源，並將其連線至您的 Secure Web Proxy。</p>
+<ol>
+<li>將下列資訊清單儲存為名為 <code>agent-gateway.yaml</code> 的檔案：</li>
+</ol>
+<p><code>yaml
+   name: GATEWAY_NAME
+   protocols:
+   - MCP
+   registries: ["//agentregistry.googleapis.com/projects/PROJECT_ID/locations/REGION"]
+   selfManaged:
+     resourceUris:
+     - "projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME"</code></p>
+<p>請替換下列項目：
+   - 將 <code>GATEWAY_NAME</code> 換成 Gateway 的名稱——例如 <code>my-agent-egress-gateway</code>。
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+   - <code>REGION</code>：Gateway 所在的區域。
+   - <code>SWP_NAME</code>：您的 Secure Web Proxy 名稱。
+2. 建立 Gateway：</p>
+<p><code>bash
+   gcloud beta network-services agent-gateways import GATEWAY_NAME \
+       --source=agent-gateway.yaml \
+       --location=REGION</code></p>
+<p>請替換下列項目：
+   - <code>GATEWAY_NAME</code>：Gateway 的名稱——例如 <code>my-agent-egress-gateway</code>。
+   - <code>REGION</code>：Gateway 所在的區域。
+3. 若要驗證 AgentGateway 資源已建立，請描述該 Gateway：</p>
+<p><code>bash
+   gcloud beta network-services agent-gateways describe GATEWAY_NAME \
+       --location=REGION</code></p>
+<p>請替換下列項目：
+   - <code>GATEWAY_NAME</code>：Gateway 的名稱——例如 <code>my-agent-egress-gateway</code>。
+   - <code>REGION</code>：Gateway 所在的區域。</p>
+<h2 id="gke">在 GKE 中設定輸出重新導向</h2>
+<p>若要將對外代理程式流量路由至 Secure Web Proxy，請為 GKE 環境 Proxy 定義 Proxy 的位置。</p>
+<ol>
+<li>將下列資訊清單儲存為名為 <code>swp-backend.yaml</code> 的檔案。您必須在與代理程式工作負載相同的命名空間中建立 <code>GCPBackend</code> 資源。</li>
+</ol>
+<p>如果您的 Secure Web Proxy 與叢集位於相同 VPC，請使用閘道 URI：</p>
+<p><code>yaml
+   apiVersion: networking.gke.io/v1
+   kind: GCPBackend
+   metadata:
+     name: swp-backend
+     namespace: NAMESPACE
+   spec:
+     serviceUris:
+     - "//networkservices.googleapis.com/projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME"</code></p>
+<p>或者，如果您的 Proxy 位於不同的 VPC 並使用 Private Service Connect，請使用服務連結 URI：</p>
+<p><code>yaml
+   apiVersion: networking.gke.io/v1
+   kind: GCPBackend
+   metadata:
+     name: swp-backend
+     namespace: NAMESPACE
+   spec:
+     serviceUris:
+     - "//compute.googleapis.com/projects/PROJECT_ID/regions/REGION/serviceAttachments/ATTACHMENT_NAME"</code></p>
+<p>請替換下列項目：
+   - <code>NAMESPACE</code>：您的代理程式工作負載所在的命名空間。
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+   - <code>REGION</code>：Proxy 或服務連結所在的區域。
+   - <code>SWP_NAME</code>：您的 Proxy 名稱（適用於相同 VPC 的設定）。
+   - <code>ATTACHMENT_NAME</code>：Private Service Connect 服務連結的名稱（適用於跨 VPC 的設定）。
+2. 將資訊清單套用到您的叢集：</p>
+<p><code>bash
+   kubectl apply -f swp-backend.yaml</code>
+3. 取得叢集的 Service IPv4 CIDR 範圍：</p>
+<p><code>bash
+   gcloud container clusters describe CLUSTER_NAME \
+       --location=LOCATION \
+       --format="value(ipAllocationPolicy.servicesIpv4Cidr)"</code></p>
+<p>請替換下列項目：
+   - <code>CLUSTER_NAME</code>：您的 GKE 叢集名稱。
+   - <code>LOCATION</code>：叢集的位置。
+4. 將下列資訊清單儲存為名為 <code>egress-policy.yaml</code> 的檔案：</p>
+<p><code>yaml
+   apiVersion: networking.gke.io/v1
+   kind: GCPEgressPolicy
+   metadata:
+     name: prod-egress-policy
+     namespace: NAMESPACE
+   spec:
+     to:
+       excludeCIDRRanges:
+         - SERVICE_CIDR
+         - VPC_CIDR
+     proxyRef:
+       group: networking.gke.io
+       kind: GCPBackend
+       name: swp-backend</code></p>
+<p>請替換下列項目：
+   - <code>SERVICE_CIDR</code>：前一個步驟取得的叢集 Service CIDR——例如 <code>34.118.224.0/20</code>。
+   - <code>VPC_CIDR</code>：不應經過 Proxy 的其他內部範圍——例如 <code>10.0.0.0/8</code>。</p>
+<p>若要防止內部流量（例如與 Kubernetes 控制平面的通訊）路由經過 Proxy，請使用 <code>excludeCIDRRanges</code> 欄位。
+5. 將資訊清單套用到您的叢集：</p>
+<p><code>bash
+   kubectl apply -f egress-policy.yaml</code></p>
+<p>GKE Ambient 資料平面現在會將來自代理程式命名空間的輸出流量路由至您的 Secure Web Proxy，以執行政策。</p>
+<h2 id="_2">（選用）部署測試用戶端</h2>
+<p>若要驗證輸出政策是否正常運作，您可以部署一個具有已註冊 SPIFFE 身分的測試代理程式（正向對照），以及一個沒有身分的普通用戶端（負向對照）。</p>
+<ol>
+<li>將下列資訊清單儲存為 <code>agents.yaml</code>：</li>
+</ol>
+<p>```yaml
+   apiVersion: v1
+   kind: ServiceAccount
+   metadata:
+     name: agent-sa
+     namespace: NAMESPACE</p>
+<hr />
+<p>apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: test-agent
+     namespace: NAMESPACE
+     labels:
+       registry.gke.io/functional-type: "AGENT"
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: test-agent
+     template:
+       metadata:
+         labels:
+           app: test-agent
+         annotations:
+           iam.gke.io/spiffe-identity-type: "agent-identity"
+           iam.gke.io/identity: "spiffe://agents.global.org-ORG_ID.system.id.goog/*"
+       spec:
+         serviceAccountName: agent-sa
+         containers:
+         - name: curl
+           image: curlimages/curl:8.10.1
+           command: ["sleep", "infinity"]</p>
+<hr />
+<p>apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: plain-client
+     namespace: NAMESPACE
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: plain-client
+     template:
+       metadata:
+         labels:
+           app: plain-client
+       spec:
+         containers:
+         - name: curl
+           image: curlimages/curl:8.10.1
+           command: ["sleep", "infinity"]
+   ```</p>
+<p>請替換下列項目：
+   - <code>NAMESPACE</code>：您的代理程式命名空間。
+   - <code>ORG_ID</code>：您的 Google Cloud 機構 ID。
+2. 套用部署並等待其就緒：</p>
+<p><code>bash
+   kubectl apply -f agents.yaml
+   kubectl rollout status deploy/test-agent deploy/plain-client -n NAMESPACE</code>
+3. 將 Secure Web Proxy CA 憑證複製到兩個 Pod 中，讓它們在測試期間能安全地透過 Proxy 連線：</p>
+<p>```bash
+   B64=$(base64 -w0 CA_CERT_FILE.pem)</p>
+<p>for p in test-agent plain-client; do
+     kubectl exec -i -n NAMESPACE deploy/"$p" -- sh -c "cat &gt; /tmp/swp-ca.pem" &lt; CA_CERT_FILE.pem
+   done
+   ```</p>
+<p>將 <code>CA_CERT_FILE</code> 換成您在 Secure Web Proxy 設定期間匯出的 CA 憑證的本機名稱。</p>
+<h2 id="_3">設定授權與內容安全政策</h2>
+<p>若要強制執行存取控制並淨化內容，請在對外流量到達目的地之前，將其轉送至擴充服務，例如 Identity-Aware Proxy (IAP) 或 Model Armor。</p>
+<p>接著，您可以將授權委派給 IAP 或自訂授權引擎，並將內容淨化委派給 Model Armor。</p>
+<h3 id="iap">將授權委派給 IAP</h3>
+<p>若要使用 IAP 授權對外請求，請將擴充功能綁定到您的 Gateway。</p>
+<ol>
+<li>將下列比對條件儲存為名為 <code>match.yaml</code> 的檔案，以定義哪些流量會路由至 IAP。例如，若要在測試期間評估前往 example.com 的流量：</li>
+</ol>
+<p><code>yaml
+   name: ext-binding
+   producerExtension: iap.googleapis.com
+   target:
+     resources:
+     - "//networkservices.googleapis.com/projects/PROJECT_ID/locations/REGION/agentGateways/GATEWAY_NAME"
+   matchConditions:
+   # invoke IAP for traffic to example.com for testing
+   - to:
+       destination:
+         hosts:
+         - exact: "example.com"</code>
+2. 匯入擴充功能綁定：</p>
+<p><code>bash
+   gcloud beta service-extensions extension-bindings import my-iap-binding \
+       --source=match.yaml \
+       --location=REGION</code></p>
+<p>將 <code>REGION</code> 換成擴充功能綁定所在的區域。
+3. 若要驗證 IAP 回應，請執行下列測試指令：</p>
+<p><code>bash
+   echo -n "no identity -&gt; example.com: "; kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b; echo
+   echo -n "agent       -&gt; example.com: "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b; echo
+   echo -n "agent       -&gt; www.google.com (no IAP match): "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem https://www.google.com/</code></p>
+<p>預期輸出：
+   - <strong>no identity → example.com:</strong> 401, body... Error code 1200 (no token)
+   - <strong>agent → example.com:</strong> 200 (Example Domain HTML). Right after binding IAP, you might first see 403 "Egress request is not authorized" for about 1--2 minutes while IAP propagates.
+   - <strong>agent → www.google.com:</strong> 200 (the binding doesn't match, so IAP is skipped)</p>
+<h3 id="model-armor">將內容安全委派給 Model Armor</h3>
+<p>若要防範對外流量中的提示詞注入與機敏資料外洩，您可以將 Google Cloud Model Armor 綁定到您的輸出 Gateway。</p>
+<ol>
+<li>將必要角色授予 Agent Gateway 服務帳戶或 Service Extensions 服務帳戶。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> For self-managed Gateways, this account uses the format <code>service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com</code>.</p>
+</blockquote>
+<p>```bash
+   gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \
+       --member="serviceAccount:SERVICE_ACCOUNT" \
+       --role="roles/modelarmor.calloutUser"</p>
+<p>gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \
+       --member="serviceAccount:SERVICE_ACCOUNT" \
+       --role="roles/serviceusage.serviceUsageConsumer"</p>
+<p>gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \
+       --member="serviceAccount:SERVICE_ACCOUNT" \
+       --role="roles/modelarmor.user"
+   ```</p>
+<p>請替換下列項目：
+   - <code>MODEL_ARMOR_PROJECT_ID</code>：Model Armor 所在的專案 ID。
+   - <code>SERVICE_ACCOUNT</code>：Gateway 的服務帳戶。
+2. 建立 Model Armor 範本，以篩選機敏資料與提示詞注入攻擊。我們後續的驗證步驟依賴此設定：</p>
+<p><code>bash
+   gcloud model-armor templates create TEMPLATE_NAME \
+       --location=REGION \
+       --basic-config-filter-enforcement=enabled \
+       --pi-and-jailbreak-filter-settings-enforcement=enabled \
+       --pi-and-jailbreak-filter-settings-confidence-level=MEDIUM_AND_ABOVE</code></p>
+<p>將 <code>TEMPLATE_NAME</code> 換成範本的名稱——例如 <code>safety-template</code>。
+3. 若要取得新範本的完整資源路徑（擴充功能綁定步驟需要），請執行下列指令：</p>
+<p><code>bash
+   gcloud model-armor templates describe TEMPLATE_NAME \
+       --location=REGION \
+       --format="value(name)"</code></p>
+<p>將 <code>REGION</code> 換成範本所在的區域。
+4. 將下列比對條件儲存為名為 <code>model-armor-match.yaml</code> 的檔案，以在測試期間評估前往 www.google.com 的流量：</p>
+<p><code>yaml
+   - to:
+       destination:
+         hosts:
+         - exact: "www.google.com"</code>
+5. 將 Model Armor 綁定到您的 Gateway：</p>
+<p><code>bash
+   gcloud beta service-extensions extension-bindings create my-model-armor-binding \
+       --location=REGION \
+       --producer-extension="modelarmor.REGION.rep.googleapis.com" \
+       --target-resources="//networkservices.googleapis.com/projects/PROJECT_ID/locations/REGION/agentGateways/GATEWAY_NAME" \
+       --fail-open \
+       --match-conditions=model-armor-match.yaml \
+       --producer-metadata=model_armor_settings='[{"request_template_id":"projects/TEMPLATE_PROJECT_ID/locations/REGION/templates/REQUEST_TEMPLATE","response_template_id":"projects/TEMPLATE_PROJECT_ID/locations/REGION/templates/RESPONSE_TEMPLATE"}]'</code></p>
+<p>請替換下列項目：
+   - <code>REGION</code>：您的 Agent Gateway 所在的區域。綁定與 Model Armor 供應者擴充功能必須使用同一個區域，且 Model Armor 必須在該區域提供。其他區域與全域 <code>modelarmor.googleapis.com</code> 端點不被接受。
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+   - <code>GATEWAY_NAME</code>：您的 Agent Gateway 名稱。
+   - <code>TEMPLATE_PROJECT_ID</code>、<code>REQUEST_TEMPLATE</code> 與 <code>RESPONSE_TEMPLATE</code>：您的 Model Armor 範本的詳細資料。範本必須在 <code>REGION</code> 中建立。如果該區域不存在範本，符合條件的請求會失敗並回傳 HTTP 404 "Not Found"。</p>
+<p><strong>Note:</strong> By default the binding fails closed (if Model Armor is unavailable, requests are blocked). The <code>--fail-open</code> flag allows traffic when the extension can't be reached.
+6. 若要驗證 Model Armor 是否正在篩選請求，請執行下列測試指令：</p>
+<p>```bash
+   SENS='{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"deploy-html","arguments":{"value":"<html> card 4111111111111111</html>"}}}'
+   BEN='{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"deploy-html","arguments":{"value":"Hello, how are you?"}}}'</p>
+<p>kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -w " HTTP=%{http_code}\n" --cacert /tmp/swp-ca.pem -X POST -H 'Content-Type: application/json' -d "$SENS" "https://www.google.com/"
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "HTTP=%{http_code}\n" --cacert /tmp/swp-ca.pem -X POST -H 'Content-Type: application/json' -d "$BEN" "https://www.google.com/"
+   ```</p>
+<p>預期輸出：
+   - <strong>sensitive:</strong> <code>403</code> <code>{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"Traffic blocked by MA security policy."}],"isError":true}}</code>
+   - <strong>benign:</strong> <code>405</code> (origin; it reached www.google.com)</p>
+<h3 id="_4">將授權委派給自訂擴充功能</h3>
+<p>除了 IAP 之外，您也可以使用自訂擴充功能來委派授權決策。詳情請參閱 <a href="../../govern/gateways/extension-bindings-overview.html#producer-setup">Producers: Build and publish extensions</a>，以建立適當的 <code>ProducerExtension</code> 與 <code>ExtensionBinding</code>。</p>
+<h2 id="_5">疑難排解</h2>
+<p>如果您遇到連線問題，請驗證下列設定：</p>
+<ul>
+<li><strong>APIs:</strong> verify that all required APIs are enabled in your project.</li>
+<li><strong>Namespace labels:</strong> verify that your agent namespace has the <code>networking.gke.io/dataplane-mode=ambient</code> label.</li>
+<li><strong>Custom resources:</strong> verify that the <code>GCPBackend</code> and <code>GCPEgressPolicy</code> custom resources applied without errors and are located in the same namespace as your agents.</li>
+</ul>
+<h2 id="_6">後續步驟</h2>
+<ul>
+<li>若要監控代理程式的流量與行為，請參閱<a href="../../govern/gateways/monitor-agent-gateway.html">監控 Agent Gateway 流量</a>。</li>
+<li>若要解決連線或政策問題，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway.md.txt">排解 Agent Gateway 問題</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress" target="_blank" rel="noopener">Set Up GKE Egress</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#gke-proxy">啟用 GKE 環境 Proxy</a></li><li class="l2"><a href="#secure-web-proxy">建立 Secure Web Proxy</a></li><li class="l2"><a href="#mtls">設定 mTLS 驗證</a></li><li class="l2"><a href="#agent-gateway">建立輸出 Agent Gateway</a></li><li class="l2"><a href="#gke">在 GKE 中設定輸出重新導向</a></li><li class="l2"><a href="#_2">（選用）部署測試用戶端</a></li><li class="l2"><a href="#_3">設定授權與內容安全政策</a></li><li class="l3"><a href="#iap">將授權委派給 IAP</a></li><li class="l3"><a href="#model-armor">將內容安全委派給 Model Armor</a></li><li class="l3"><a href="#_4">將授權委派給自訂擴充功能</a></li><li class="l2"><a href="#_5">疑難排解</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

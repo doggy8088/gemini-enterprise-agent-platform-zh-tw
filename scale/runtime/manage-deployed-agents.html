@@ -469,7 +469,7 @@ Agent Gateway 與 Identity and Access Management (IAM) 中的政策控制撤銷�
 <td>更新操作完成需數秒到數分鐘。</td>
 </tr>
 <tr>
-<td><strong>在 Agent Gateway 的 Unified Access Policies (UAPs) 中套用拒絕規則</strong>（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt"><code>iamEnforcementMode: "ENFORCE"</code></a>）</td>
+<td><strong>在 Agent Gateway 的 Unified Access Policies (UAPs) 中套用拒絕規則</strong>（<a href="../../govern/policies/configure-iam-policies-uap.html"><code>iamEnforcementMode: "ENFORCE"</code></a>）</td>
 <td>封鎖經由 Agent Gateway 路由的向外工具呼叫、Model Context Protocol (MCP) 請求與代理程式對代理程式呼叫，同時讓執行階段容器保持運作以供檢查。在新的授權檢查時評估；除非重新授權，否則不會強制終止開啟中的串流連線。</td>
 <td>最終一致：通常在 2 分鐘內生效，但全域傳播可能需要 7 分鐘或更久。群組或 <code>principalSet</code> 成員資格更新可能需要數分鐘到數小時才能同步。</td>
 </tr>
@@ -488,7 +488,7 @@ Agent Gateway 與 Identity and Access Management (IAM) 中的政策控制撤銷�
    - <strong>完全終止（緊急停止開關）</strong>：若要立即停止所有執行中的容器並使代理程式的 SPIFFE 身分失效，請使用 Google Cloud 主控台、在 Agent Platform SDK 中使用 <code>client.runtimes.delete(name="RESOURCE_NAME", force=True)</code>，或使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines/delete.md.txt"><code>reasoningEngines.delete</code></a> REST 方法<a href="../../scale/runtime/manage-deployed-agents.html#delete">刪除已部署的代理程式</a>。
    - <strong>不刪除代理程式的流量回退</strong>：若要在停止流向故障修訂版本的同時保留代理程式資源與其身分，請以 <code>trafficSplitManual</code> 更新代理程式，將根流量的 100% 路由至已知的良好修訂版本，或更新 <code>spec.deployment_spec.agent_gateway_config</code> 來封存既有的修訂版本。如果呼叫方直接叫用修訂版本資源路徑，請刪除或封存該特定修訂版本。操作說明請參閱<a href="../../scale/runtime/manage-revisions-and-traffic.html#configure-traffic">管理修訂版本與流量</a>。</li>
 <li><strong>撤銷下游工具與資源存取權</strong>：
-   - 若要封鎖經由 Agent Gateway 的向外工具與 MCP 伺服器呼叫，請為代理程式的 <code>principal://</code> 或 <code>principalSet://</code> 識別碼在繫結至閘道的 UAP 中加入 <code>DENY</code> 規則，並確認 <code>iamEnforcementMode</code> 已設為 <code>"ENFORCE"</code>。操作說明請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt">設定 IAM 政策以治理代理程式存取</a>。
+   - 若要封鎖經由 Agent Gateway 的向外工具與 MCP 伺服器呼叫，請為代理程式的 <code>principal://</code> 或 <code>principalSet://</code> 識別碼在繫結至閘道的 UAP 中加入 <code>DENY</code> 規則，並確認 <code>iamEnforcementMode</code> 已設為 <code>"ENFORCE"</code>。操作說明請參閱<a href="../../govern/policies/configure-iam-policies-uap.html">設定 IAM 政策以治理代理程式存取</a>。
    - 若要封鎖直接的 Google Cloud API 呼叫，請撤銷授予代理程式身分或其自訂服務帳戶的 IAM 角色，或附加 <a href="https://docs.cloud.google.com/iam/docs/deny-overview.md.txt">IAM 拒絕政策</a>或 <a href="../../scale/runtime/agent-identity.html#restrict-access-pab">Principal Access Boundary 政策</a>。</li>
 <li><strong>考量傳播時間窗並驗證遏制成效</strong>：
    - 當代理程式正在積極執行非預期的工具呼叫時，不要只依賴 IAM 或 UAP 政策更新。政策變更需要 2 到 7 分鐘（<code>principalSet</code> 更新則更久）才能全域傳播。請務必將政策撤銷與執行階段刪除或修訂版本流量重新路由搭配使用，以達到立即停止的效果。
