@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設定 VPC Service Controls | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/sandbox/configure-vpc-sc">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Sandbox</a><span class="sep">›</span>設定 VPC Service Controls</div>
+<article><h1>設定 VPC Service Controls</h1>
+<p>使用 <a href="https://docs.cloud.google.com/vpc/docs/private-service-connect.md.txt">Private Service Connect</a> (PSC-E / PSC-I) 控制 Agent Platform 沙箱的私人輸入與網際網路輸出。這些控制可讓沙箱在周界內或無周界的情況下，符合 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview.md.txt">VPC Service Controls</a> 的要求。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如需瞭解 VPC Service Controls 如何適用於更廣泛的 Agent Runtime 與其他 Agent Platform 服務，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls">搭配 Agent Platform 使用 VPC Service Controls</a>。</p>
+</blockquote>
+<h2 id="_1">總覽</h2>
+<p><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview.md.txt">VPC Service Controls</a> 可讓您定義服務周界，隔離 Google Cloud 資源，以降低資料外洩的風險。Gemini Enterprise Agent Platform 沙箱為您的代理程式提供安全、隔離的運算環境，可執行不受信任的程式碼、驅動網頁瀏覽器（電腦使用），或執行自訂容器映像檔。沙箱會公開互動式資料平面並進行對外呼叫，因此以兩種 Private Service Connect 控制加以治理：私人輸入 (PSC-E) 與輸出控制 (PSC-I)。</p>
+<p>當您在周界內執行沙箱時，下列內容會受到保護並留在您的邊界之內：</p>
+<ul>
+<li>代理程式在沙箱工作階段期間讀取或寫入的資料（沙箱磁碟上的檔案、記憶體內狀態）。</li>
+<li>沙箱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/manage-snapshots.md.txt">快照</a>，可擷取磁碟與記憶體內狀態，並自動儲存在 Cloud Storage 值區中。</li>
+<li>與沙箱資料平面交換的請求與回應（例如電腦使用指令與螢幕截圖）。</li>
+<li>從 Artifact Registry 拉取的自訂容器映像檔。</li>
+<li>沙箱對 Google API 發出的呼叫（例如 Cloud Storage 或 Agent Platform）。</li>
+</ul>
+<p>您也可以在沒有 VPC Service Controls 周界的情況下設定輸入與輸出控制，因為讓沙箱符合 VPC Service Controls 要求的正是 PSC-E（私人輸入）與 PSC-I（輸出）。如要在沒有 VPC Service Controls 周界的情況下設定輸入與輸出，請跳至<a href="../../scale/sandbox/configure-vpc-sc.html#control-egress">使用 Private Service Connect 介面 (PSC-I) 控制沙箱輸出</a>。</p>
+<h2 id="_2">限制與注意事項</h2>
+<p>為沙箱設定 VPC Service Controls 與 Private Service Connect 時，請留意下列限制與安全邊界：</p>
+<ul>
+<li><strong>沒有內建的沙箱網域允許清單</strong>：沙箱與 <code>SandboxEnvironmentTemplate</code> 資源沒有內建的網域允許清單欄位。在 <code>egress_control_config</code> 上啟用 <code>internet_access: True</code> 且未設定 <code>network_attachment</code>，會授予對公開 IP 位址不受限制的對外存取（<code>0.0.0.0/0</code>，不含私人 RFC 1918 範圍與 <code>169.254.0.0/16</code> 中繼資料範圍）。如要依網域名稱 (FQDN)、URL 或 IP 位址限制對外連線，您必須使用 Private Service Connect 介面 (<code>network_attachment</code>) 將沙箱輸出橋接至您的 VPC，並在 VPC 中使用 Cloud Next Generation Firewall (Cloud NGFW) 或 Secure Web Proxy (Secure Web Proxy) 強制執行篩選。</li>
+<li><strong>私人輸入僅限單一消費者專案</strong>：私人輸入 (PSC-E) 最多只能為一個消費者專案啟用，且該專案必須與沙箱執行所在的同一個使用者專案。</li>
+<li><strong>DNS 解析與防通道</strong>：當輸出橋接至您的 VPC 時，僅支援透過 Cloud DNS 對等互連 (<code>dns_peering_configs</code>) 的私人名稱解析；公開 DNS 轉送已停用，以防止 DNS 通道外洩。</li>
+<li><strong>Cloud Audit Logs 與網路威脅檢查</strong>：Cloud Audit Logs 會記錄控制平面生命週期呼叫與資料平面執行 RPC（<code>ExecuteSandboxEnvironment</code>、<code>BidiExecuteSandboxEnvironment</code> 與 <code>AuthorizeSandboxEnvironmentAccess</code>），但受 VPC Service Controls 保護的資源無法提供請求與回應酬載記錄。容器內個別子程序與網路通訊端不會記錄在 Cloud Audit Logs 中；如要檢查對外連線並偵測網路威脅，請在 VPC 中啟用 VPC Flow Logs、Cloud NGFW 規則記錄、Cloud DNS 查詢記錄與 Secure Web Proxy 記錄。</li>
+<li><strong>沙箱內隔離身分</strong>：沙箱內的程式碼以無特權的租戶身分執行，在您的專案上沒有任何 Identity and Access Management (IAM) 角色，不會繼承父代理程式的 <a href="../../scale/runtime/agent-identity.html">Agent Identity</a> 或服務帳戶，也無法向 Compute Engine 中繼資料伺服器 (<code>169.254.169.254:80</code>) 查詢憑證。詳情請參閱<a href="../../scale/sandbox.html#execution-identity">執行身分與憑證邊界</a>。</li>
+<li><strong>周界存取層級</strong>：除非呼叫者符合周界上的存取層級，否則會拒絕來自周界外的程式化與主控台存取。</li>
+</ul>
+<h2 id="_3">事前準備</h2>
+<p>為沙箱設定 VPC Service Controls 或 Private Service Connect 之前，請先完成下列先決條件：</p>
+<ul>
+<li>建立或找出包含您專案的 VPC Service Controls <a href="https://docs.cloud.google.com/vpc-service-controls/docs/create-service-perimeters.md.txt">服務周界</a>。為了讓沙箱受到 VPC Service Controls 周界保護，您的 Google Cloud 專案必須在您建立沙箱之前就位於周界內。</li>
+<li>在專案中啟用 Agent Platform API (<code>aiplatform.googleapis.com</code>)。</li>
+<li>在執行沙箱的區域中備有 VPC 網路。</li>
+<li>確認您具備所需角色：</li>
+<li>周界的 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/access-control.md.txt#required_roles">Access Context Manager 管理員</a>角色</li>
+<li>擁有網路連結專案中的 Compute Network Admin (<code>roles/compute.networkAdmin</code>)。</li>
+</ul>
+<h2 id="agent-platform">將 Agent Platform 新增至服務周界</h2>
+<p>將 Agent Platform API 新增至 VPC Service Controls 周界的受限制服務清單。這會保護 Agent Platform（包括沙箱控制平面），並封鎖對該 API 的公開網際網路存取，除非呼叫者位於<a href="https://docs.cloud.google.com/vpc-service-controls/docs/use-access-levels.md.txt">存取層級</a>上。</p>
+<ol>
+<li>在 Google Cloud 主控台中開啟 <strong>VPC Service Controls</strong>，並編輯您的周界。</li>
+<li>在<strong>受限制的服務</strong>下，新增 <strong>Agent Platform API</strong> (<code>aiplatform.googleapis.com</code>)。</li>
+<li>確保沙箱使用的依附元件位於同一個周界中，通常是 <strong>Cloud Storage</strong> (<code>storage.googleapis.com</code>) 與 <strong>Artifact Registry</strong> (<code>artifactregistry.googleapis.com</code>，用於自訂容器映像檔）。快照儲存會自動為您處理。</li>
+<li>如要恢復周界外受信任使用者（例如您的公司網路）的存取權，請將存取層級附加至周界。</li>
+</ol>
+<h2 id="google-api">選用：設定 Google API 的私人存取</h2>
+<p>在 VPC Service Controls 周界內，沙箱會透過受限制的虛擬 IP 位址 (VIP) 私下連線至 Google API。從您自己的 VPC 與地端網路，也請使用受限制的 VIP，讓請求永遠不會經過公開網際網路：</p>
+<ul>
+<li>將 <code>*.googleapis.com</code> 路由至受限制的 VIP <code>199.36.153.4/30</code>，並在呼叫 Google API 的子網路上啟用 <a href="https://docs.cloud.google.com/vpc/docs/private-google-access.md.txt">Private Google Access</a>。</li>
+<li>為 <code>googleapis.com</code>（如果您會拉取映像檔，也包括 <code>pkg.dev</code> / <code>gcr.io</code>）建立 Cloud DNS 私人區域，解析至受限制的 VIP。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您使用 Private Service Connect 存取 Google API，可以定義自訂端點 IP 與 DNS 名稱。請參閱<a href="https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-apis.md.txt">設定 Private Service Connect 以存取 Google API</a>。</p>
+</blockquote>
+<h2 id="private-service-connect-psc-i">使用 Private Service Connect 介面 (PSC-I) 控制沙箱輸出</h2>
+<p>由於沙箱不包含內建的網域允許清單設定，只要您需要允許清單對外網域 (FQDN)、篩選 URL，或讓沙箱連線至私人服務，請使用 Private Service Connect 介面 (PSC-I)。PSC-I 會將所有沙箱輸出橋接至您的 VPC，讓您能以自己的 VPC 安全控制治理並記錄該流量，無論您的專案是否位於 VPC Service Controls 周界內。</p>
+<p>本步驟中的每個資源，都建立在擁有沙箱的使用者專案中，或其共用 VPC 主機專案中。輸出會導向您在範本上設定的單一 VPC 網路與網路連結。</p>
+<h3 id="_4">建立網路連結</h3>
+<p>為沙箱建立網路連結：</p>
+<pre><code class="language-bash"># A dedicated subnet for the PSC interface (minimum /28)
+gcloud compute networks subnets create sandbox-psc-subnet \
+    --network=YOUR_VPC \
+    --range=10.0.0.0/28 \
+    --region=REGION
+
+# The network attachment the sandbox connects into
+gcloud compute networks network-attachments create sandbox-egress-na \
+    --region=REGION \
+    --connection-preference=ACCEPT_AUTOMATIC \
+    --subnets=sandbox-psc-subnet
+</code></pre>
+<h3 id="_5">從沙箱範本參照連結</h3>
+<p>在 <code>SandboxEnvironmentTemplate</code> 上設定輸出欄位，讓沙箱透過您的 VPC 路由輸出：</p>
+<pre><code class="language-python">from vertexai import Client
+
+client = Client(project=&quot;PROJECT_ID&quot;, location=&quot;REGION&quot;,
+                http_options={&quot;api_version&quot;: &quot;v1beta1&quot;})
+
+templates = client.agent_engines.sandboxes.templates
+op = templates.create(
+    name=agent_instance_name,
+    display_name=&quot;cu-vpcsc-template&quot;,
+    config={
+        &quot;custom_container_environment&quot;: {
+            &quot;custom_container_spec&quot;: {&quot;image_uri&quot;: &quot;IMAGE_URI&quot;},
+            &quot;ports&quot;: [{&quot;port&quot;: 8080, &quot;protocol&quot;: &quot;TCP&quot;}],
+        },
+        &quot;egress_control_config&quot;: {
+            &quot;internet_access&quot;: True, # Enables outbound access from the sandbox. With VPC-SC, that traffic is bridged into your VPC.
+            &quot;customer_vpc_network&quot;:
+                &quot;projects/PROJECT_ID/global/networks/YOUR_VPC&quot;, # The VPC network in your project that egress is bridged into. Checked by VPC-SC at creation time.
+            &quot;network_attachment&quot;:
+                &quot;projects/PROJECT_ID/regions/REGION/networkAttachments/sandbox-egress-na&quot;, # The network attachment that accepts the sandbox's PSC interface.
+        },
+    },
+)
+</code></pre>
+<p>PSC 介面會建立通往您 VPC 的私人路徑，當 <code>internet_access</code> 啟用時，平台會自動將沙箱的輸出導向該介面。</p>
+<p>如要設定並治理離開 VPC 的路徑，請決定您需要網際網路輸出還是僅私人輸出：</p>
+<ul>
+<li><a href="../../scale/sandbox/configure-vpc-sc.html#set-up-internet-egress"><strong>網際網路輸出：</strong></a> 如需網際網路輸出，必須使用 Cloud NAT，並使用 Cloud Next Generation Firewall (Cloud NGFW) 規則或 Secure Web Proxy 進行目的地控制。</li>
+<li><a href="../../scale/sandbox/configure-vpc-sc.html#setup-private-egress"><strong>僅私人輸出</strong></a>（連線至 VPC 或地端服務，不連網際網路）：不需要 Cloud NAT。您只需要路由、防火牆規則與 DNS 對等互連。</li>
+</ul>
+<h4 id="_6">設定網際網路輸出並治理目的地</h4>
+<p>沙箱以內部 (RFC 1918) 位址進入您的 VPC，因此需要 <a href="https://docs.cloud.google.com/nat/docs/overview.md.txt">Cloud NAT</a> 才能連線至網際網路。如果您的目的地依來源 IP 允許清單控管，請保留靜態輸出 IP。</p>
+<pre><code class="language-bash"># Reserve a static egress IP (optional, for destination-side allow-listing)
+gcloud compute addresses create sandbox-egress-ip --region=REGION
+
+# Cloud Router + NAT for the region, scoped to the PSC subnet
+gcloud compute routers create sandbox-egress-router \
+    --network=YOUR_VPC --region=REGION
+
+gcloud compute routers nats create sandbox-egress-nat \
+    --router=sandbox-egress-router --region=REGION \
+    --nat-external-ip-pool=sandbox-egress-ip \
+    --nat-custom-subnet-ip-ranges=sandbox-psc-subnet
+</code></pre>
+<p>如要限制沙箱流量經過 VPC 時可連線的目的地，請選擇您需要的控制層級：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/firewall/docs/about-firewalls.md.txt"><strong>Cloud NGFW</strong></a>（網路層）：全域網路防火牆政策，包含允許規則（支援 FQDN 物件）以及對其他所有流量的預設拒絕：</li>
+</ul>
+<p>```bash
+  gcloud compute network-firewall-policies create sandbox-egress-policy --global</p>
+<p># Allow only the destinations your agent needs (by FQDN)
+  gcloud compute network-firewall-policies rules create 1000 \
+      --firewall-policy=sandbox-egress-policy --global-firewall-policy \
+      --direction=EGRESS --action=allow --layer4-configs=tcp:443 \
+      --dest-fqdns=api.partner.example.com</p>
+<p># Default-deny the rest of egress
+  gcloud compute network-firewall-policies rules create 65000 \
+      --firewall-policy=sandbox-egress-policy --global-firewall-policy \
+      --direction=EGRESS --action=deny --layer4-configs=all \
+      --dest-ip-ranges=0.0.0.0/0</p>
+<p>gcloud compute network-firewall-policies associations create \
+      --firewall-policy=sandbox-egress-policy --global-firewall-policy \
+      --network=YOUR_VPC
+  ```
+- <a href="https://docs.cloud.google.com/secure-web-proxy/docs/overview.md.txt"><strong>Secure Web Proxy</strong></a>（應用程式／L7）：在 VPC 中部署 Secure Web Proxy 作為輸出檢查點，實現具 TLS 感知、依 URL 的政策，並將 PSC 子網路的輸出路由經過它。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如要監控對外連線並偵測沙箱內潛在的威脅或資料外洩企圖，請在允許與拒絕規則上啟用 <a href="https://docs.cloud.google.com/firewall/docs/using-firewall-rules-logging">Firewall Rules Logging</a> (<code>--enable-logging</code>)、在 <code>sandbox-psc-subnet</code> 上啟用 <a href="https://docs.cloud.google.com/vpc/docs/flow-logs.md.txt">VPC Flow Logs</a>，並在 Secure Web Proxy 中啟用存取記錄。</p>
+</blockquote>
+<h4 id="_7">設定僅私人輸出</h4>
+<p>如果沙箱只需要 VPC 或地端的私人服務，請確保 VPC 有通往目的地的路由，以來自 PSC 子網路 (<code>10.0.0.0/28</code>) 的輸出防火牆規則允許它，並<a href="https://docs.cloud.google.com/dns/docs/zones/zones-overview.md.txt#peering_zones">透過 DNS 對等互連解析服務名稱</a>。</p>
+<h3 id="dns">設定 DNS 對等互連</h3>
+<p>讓沙箱透過您的 VPC 進行名稱解析，而不是使用公開解析器（這也能封鎖 DNS 通道外洩）。在 VPC 中建立包含沙箱所需記錄的 Cloud DNS 私人區域，然後設定 <a href="https://docs.cloud.google.com/dns/docs/zones/zones-overview.md.txt#peering_zones">DNS 對等互連</a>，讓沙箱從該區域解析名稱。</p>
+<h3 id="vpc">授予服務代理程式存取權（共用 VPC）</h3>
+<p>如果網路連結位於與沙箱執行專案不同的專案（專案 A 與專案 B），請將專案 B 的 Agent Platform 服務代理程式在專案 A 上的 Compute Network User 角色授予它：</p>
+<pre><code class="language-bash"># Agent Platform service agent of the project that runs the sandbox
+service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com
+
+# On the project that owns the network attachment
+gcloud projects add-iam-policy-binding NETWORK_PROJECT_ID \
+    --member=&quot;serviceAccount:service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com&quot; \
+    --role=&quot;roles/compute.networkUser&quot;
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li><code>PROJECT_NUMBER</code>：執行沙箱之專案的專案編號。</li>
+<li><code>NETWORK_PROJECT_ID</code>：擁有網路連結之專案的 ID。</li>
+</ul>
+<h2 id="private-service-connect-psc-e">使用 Private Service Connect (PSC-E) 啟用私人輸入</h2>
+<p>互動式工作負載會公開用戶端必須連線的資料平面。請透過 VPC 中的私人 Private Service Connect 端點 (PSC-E) 連線至該資料平面，而不是透過公開網際網路。</p>
+<h3 id="_8">宣告允許的消費者專案</h3>
+<p>在範本上設定輸入設定，指定允許連線的消費者專案。只有沙箱執行所在的同一個使用者專案，才能對沙箱 VPC 進行私人輸入。</p>
+<p>從該同一個專案的 VPC 連線至沙箱：</p>
+<pre><code class="language-python">config = {
+    # ...custom_container_environment, egress_control_config...
+    &quot;ingress_control_config&quot;: {
+        &quot;private_service_connect_config&quot;: {
+            # Must be the same project the sandbox runs in.
+            &quot;enable_private_service_connect&quot;: True,
+        }
+    },
+}
+</code></pre>
+<h3 id="vpc-psc">在 VPC 中建立 PSC 端點</h3>
+<p>建立沙箱後，從其連線資訊讀取服務連結：</p>
+<pre><code class="language-python"># The sandbox returns a service attachment to connect to
+service_attachment = sandbox.connection_info.service_attachment
+</code></pre>
+<p>接著，保留內部 IP 位址，並在 VPC 中建立以該服務連結為目標的轉送規則 (PSC 端點)：</p>
+<pre><code class="language-bash"># Reserve an internal IP and create the PSC endpoint
+gcloud compute addresses create sandbox-ingress-ip \
+    --region=REGION --subnet=YOUR_SUBNET
+
+gcloud compute forwarding-rules create sandbox-ingress-ep \
+    --region=REGION \
+    --network=YOUR_VPC \
+    --address=sandbox-ingress-ip \
+    --target-service-attachment=SERVICE_ATTACHMENT_URI
+</code></pre>
+<p>該專案 VPC 中（或可透過它連線）的用戶端，現在可透過端點的私人 IP 連線至沙箱（例如透過沙箱 WebSocket 或 CDP 連接埠連線的用戶端）。</p>
+<h2 id="_9">後續步驟</h2>
+<p>如要繼續設定並保護您的沙箱，請參閱下列資源：</p>
+<ul>
+<li>閱讀<a href="../../scale/sandbox.html">沙箱總覽</a>與<a href="../../scale/sandbox/custom-containers.html">自訂容器 (BYOC)</a>。</li>
+<li>瞭解 <a href="../../scale/runtime/private-service-connect-interface.html">Private Service Connect 介面如何與 Agent Runtime 搭配運作</a>。</li>
+<li>查看 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md.txt">VPC Service Controls 疑難排解</a>。</li>
+<li>依照 <a href="https://codelabs.developers.google.com/agent-engine-psc-interface-private">Agent Engine PSC 介面程式碼研究室</a> 進行端對端輸出逐步操作。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/configure-vpc-sc" target="_blank" rel="noopener">Configure VPC SC</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#_2">限制與注意事項</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l2"><a href="#agent-platform">將 Agent Platform 新增至服務周界</a></li><li class="l2"><a href="#google-api">選用：設定 Google API 的私人存取</a></li><li class="l2"><a href="#private-service-connect-psc-i">使用 Private Service Connect 介面 (PSC-I) 控制沙箱輸出</a></li><li class="l3"><a href="#_4">建立網路連結</a></li><li class="l3"><a href="#_5">從沙箱範本參照連結</a></li><li class="l3"><a href="#dns">設定 DNS 對等互連</a></li><li class="l3"><a href="#vpc">授予服務代理程式存取權（共用 VPC）</a></li><li class="l2"><a href="#private-service-connect-psc-e">使用 Private Service Connect (PSC-E) 啟用私人輸入</a></li><li class="l3"><a href="#_8">宣告允許的消費者專案</a></li><li class="l3"><a href="#vpc-psc">在 VPC 中建立 PSC 端點</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

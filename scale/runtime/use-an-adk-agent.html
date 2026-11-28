@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 ADK 代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/runtime/use-an-adk-agent">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Runtime</a><span class="sep">›</span>使用 ADK 代理程式</div>
+<article><h1>使用 ADK 代理程式</h1>
+<h2 id="_1">開始之前</h2>
+<p>本教學假設您已閱讀並依照下列文件中的說明操作：</p>
+<ul>
+<li><a href="../../build/runtime/create-an-adk-agent.html">建立 Agent Development Kit (ADK) 代理程式</a>：將 <code>agent</code> 建立為 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp"><code>AdkApp</code></a> 的執行個體。</li>
+<li><a href="../../build/runtime/setup.html#authentication">使用者驗證</a>：以使用者身分驗證，以便查詢代理程式。</li>
+<li><a href="../../build/runtime/setup.html#sdk-import">匯入並初始化 SDK</a>：初始化用戶端，以便取得已部署的執行個體（如有需要）。</li>
+</ul>
+<h2 id="_2">取得代理程式的執行個體</h2>
+<p>若要查詢 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp"><code>AdkApp</code></a>，您需要先
+<a href="../../scale/runtime/deploy-an-agent.html#create-agent-platform-instance">建立新的執行個體</a> 或
+<a href="../../scale/runtime/manage-deployed-agents.html#get">取得現有的執行個體</a>。</p>
+<p>若要取得與特定資源 ID 對應的 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp"><code>AdkApp</code></a>：</p>
+<h3 id="agent-platform-sdk">Agent Platform SDK</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(  # For service interactions via client.runtimes
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+)
+
+adk_app = client.runtimes.get(name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;)
+
+print(adk_app)
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>PROJECT_ID</code> 是 Google Cloud <a href="../../build/runtime/setup.html#project">專案 ID</a>，您在此專案下<a href="../../build/runtime/create-an-agent.html">建立</a>並<a href="../../scale/runtime/deploy-an-agent.html">部署</a>代理程式，</li>
+<li><code>LOCATION</code> 是<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援的區域</a>之一，且</li>
+<li><code>RESOURCE_ID</code> 是已部署代理程式作為 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt"><code>reasoningEngine</code> 資源</a>的 ID。</li>
+</ul>
+<h3 id="python-requests">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import requests
+
+def get_identity_token():
+    credentials, _ = google_auth.default()
+    auth_request = google_requests.Request()
+    credentials.refresh(auth_request)
+    return credentials.token
+
+response = requests.get(
+f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;,
+    headers={
+        &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot;,
+        &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+    },
+)
+</code></pre>
+<h3 id="rest-api">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID
+</code></pre>
+<p>使用 Agent Platform SDK 時，<code>adk_app</code> 物件對應到
+<a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.types.AgentRuntime"><code>AgentRuntime</code></a> 類別，其中包含下列內容：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.types.ReasoningEngine"><code>adk_app.api_resource</code></a>，包含已部署代理程式的資訊。您也可以呼叫 <code>adk_app.operation_schemas()</code> 回傳 <code>adk_app</code> 支援的操作清單。詳情請參閱<a href="../../scale/runtime/use-an-adk-agent.html#supported-operations">支援的操作</a>。</li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.runtimes.Runtimes"><code>adk_app.api_client</code></a>，可進行同步服務互動</li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.runtimes.AsyncRuntimes"><code>adk_app.async_api_client</code></a>，可進行非同步服務互動</li>
+</ul>
+<p>本節其餘內容假設您已有一個名為 <code>adk_app</code> 的 <code>AgentRuntime</code> 執行個體。</p>
+<h2 id="_3">支援的操作</h2>
+<p><code>AdkApp</code> 支援下列操作：</p>
+<ul>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#stream-responses"><code>async_stream_query</code></a>：串流查詢的回應。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#create-session"><code>async_create_session</code></a>：建立新的工作階段。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#list-sessions"><code>async_list_sessions</code></a>：列出可用的工作階段。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#get-session"><code>async_get_session</code></a>：擷取特定的工作階段。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#delete-session"><code>async_delete_session</code></a>：刪除特定的工作階段。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#add-session-to-memory"><code>async_add_session_to_memory</code></a>：產生工作階段的記憶。</p>
+</li>
+<li>
+<p><a href="../../scale/runtime/use-an-adk-agent.html#search-memory"><code>async_search_memory</code></a>：擷取記憶。</p>
+</li>
+</ul>
+<p>若要列出所有支援的操作：</p>
+<h3 id="agent-platform-sdk_1">Agent Platform SDK</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">adk_app.operation_schemas()
+</code></pre>
+<h3 id="python-requests_1">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">import json
+
+json.loads(response.content).get(&quot;spec&quot;).get(&quot;classMethods&quot;)
+</code></pre>
+<h3 id="rest-api_1">REST API</h3>
+<p>以 curl 請求回應中的 <code>spec.class_methods</code> 表示。</p>
+<h2 id="_4">管理工作階段</h2>
+<p>將代理程式部署至 Agent Platform 後，<code>AdkApp</code> 會使用雲端代管的工作階段。本節說明如何使用代管工作階段。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 這些說明假設您在開發代理程式時，沒有使用 <code>session_service_builder</code> <a href="../../build/runtime/create-an-adk-agent.html#manage-sessions">自訂資料庫</a>。</p>
+</blockquote>
+<h3 id="_5">建立工作階段</h3>
+<p>若要為使用者建立工作階段，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_create_session"><code>AdkApp.async_create_session</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_2">Agent Platform SDK</h3>
+<pre><code class="language-python">session = await adk_app.async_create_session(user_id=&quot;USER_ID&quot;)
+
+print(session)
+</code></pre>
+<h3 id="python-requests_2">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import requests
+import json
+
+def get_identity_token():
+  credentials, _ = google_auth.default()
+  auth_request = google_requests.Request()
+  credentials.refresh(auth_request)
+  return credentials.token
+
+response = requests.post(
+  f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query&quot;,
+  headers={
+    &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot;,
+    &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+  },
+  data=json.dumps({
+    &quot;class_method&quot;: &quot;async_create_session&quot;,
+    &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;},
+  }),
+)
+print(response.content)
+</code></pre>
+<h3 id="rest-api_2">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query -d '{&quot;class_method&quot;: &quot;async_create_session&quot;, &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;},}'
+</code></pre>
+<ul>
+<li><var translate="no">USER_ID</var>：自行選擇使用者 ID，字元數上限為 128。
+  例如 <code>user-123</code>。</li>
+</ul>
+<p>工作階段會以 <a href="https://google.github.io/adk-docs/sessions/session/#the-session-object">ADK 工作階段物件</a>的字典表示形式建立。</p>
+<h3 id="_6">列出工作階段</h3>
+<p>若要列出某位使用者的工作階段，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_list_sessions"><code>AdkApp.async_list_sessions</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_3">Agent Platform SDK</h3>
+<pre><code class="language-python">response = await adk_app.async_list_sessions(user_id=&quot;USER_ID&quot;):
+for session in response.sessions:
+    print(session)
+</code></pre>
+<h3 id="python-requests_3">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import requests
+import json
+
+def get_identity_token():
+  credentials, _ = google_auth.default()
+  auth_request = google_requests.Request()
+  credentials.refresh(auth_request)
+  return credentials.token
+
+response = requests.post(
+  f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query&quot;,
+  headers={
+    &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot;,
+    &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+  },
+  data=json.dumps({
+    &quot;class_method&quot;: &quot;async_list_sessions&quot;,
+    &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;},
+  }),
+)
+print(response.content)
+</code></pre>
+<h3 id="rest-api_3">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query -d '{&quot;class_method&quot;: &quot;async_list_sessions&quot;, &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;},}'
+</code></pre>
+<p>其中 <var translate="no">USER_ID</var> 是您定義的使用者 ID。例如 <code>user-123</code>。</p>
+<p>若有回傳任何工作階段，它們會使用 <a href="https://google.github.io/adk-docs/sessions/session/#the-session-object">ADK 工作階段物件</a>的字典形式。</p>
+<h3 id="_7">取得工作階段</h3>
+<p>若要取得特定的工作階段，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_get_session"><code>AdkApp.async_get_session</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_4">Agent Platform SDK</h3>
+<pre><code class="language-python">session = await adk_app.async_get_session(user_id=&quot;USER_ID&quot;, session_id=&quot;SESSION_ID&quot;)
+
+print(session)
+</code></pre>
+<h3 id="python-requests_4">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import requests
+import json
+
+def get_identity_token():
+  credentials, _ = google_auth.default()
+  auth_request = google_requests.Request()
+  credentials.refresh(auth_request)
+  return credentials.token
+
+response = requests.post(
+  f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query&quot;,
+  headers={
+    &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot;,
+    &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+  },
+  data=json.dumps({
+    &quot;class_method&quot;: &quot;async_get_session&quot;,
+    &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;, &quot;session_id&quot;: &quot;SESSION_ID&quot;},
+  }),
+)
+print(response.content)
+</code></pre>
+<h3 id="rest-api_4">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query -d '{&quot;class_method&quot;: &quot;async_get_session&quot;, &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;, &quot;session_id&quot;: &quot;SESSION_ID&quot;},}'
+</code></pre>
+<p><code>session</code> 是 <a href="https://google.github.io/adk-docs/sessions/session/#the-session-object">ADK 工作階段物件</a>的字典表示形式。</p>
+<h3 id="_8">刪除工作階段</h3>
+<p>若要刪除工作階段，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_delete_session"><code>AdkApp.async_delete_session</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_5">Agent Platform SDK</h3>
+<pre><code class="language-python">await adk_app.async_delete_session(user_id=&quot;USER_ID&quot;, session_id=&quot;SESSION_ID&quot;)
+</code></pre>
+<h3 id="python-requests_5">Python requests 程式庫</h3>
+<p>執行下列程式碼：</p>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import requests
+import json
+
+def get_identity_token():
+  credentials, _ = google_auth.default()
+  auth_request = google_requests.Request()
+  credentials.refresh(auth_request)
+  return credentials.token
+
+response = requests.post(
+  f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query&quot;,
+  headers={
+    &quot;Content-Type&quot;: &quot;application/json; charset=utf-8&quot;,
+    &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+  },
+  data=json.dumps({
+    &quot;class_method&quot;: &quot;async_delete_session&quot;,
+    &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;, &quot;session_id&quot;: &quot;SESSION_ID&quot;},
+  }),
+)
+print(response.content)
+</code></pre>
+<h3 id="rest-api_5">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:query -d '{&quot;class_method&quot;: &quot;async_delete_session&quot;, &quot;input&quot;: {&quot;user_id&quot;: &quot;USER_ID&quot;, &quot;session_id&quot;: &quot;SESSION_ID&quot;},}'
+</code></pre>
+<h2 id="_9">串流查詢的回應</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>streamQuery</code> 請求的最長持續時間為 15 分鐘。若工作流程需要更長的執行時間，請改用<a href="../../scale/runtime/use-an-adk-agent.html#long-running-query-jobs">長時間執行的查詢工作</a>。</p>
+</blockquote>
+<p>若要從工作階段中的代理程式串流回應，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_stream_query"><code>AdkApp.async_stream_query</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_6">Agent Platform SDK</h3>
+<pre><code class="language-python">async for event in adk_app.async_stream_query(
+    user_id=&quot;USER_ID&quot;,
+    #session_id=&quot;SESSION_ID&quot;,  # Optional
+    message=&quot;What is the exchange rate from US dollars to SEK today?&quot;,
+):
+  print(event)
+</code></pre>
+<h3 id="python-requests_6">Python requests 程式庫</h3>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import json
+import requests
+
+def get_identity_token():
+    credentials, _ = google_auth.default()
+    auth_request = google_requests.Request()
+    credentials.refresh(auth_request)
+    return credentials.token
+
+requests.post(
+    f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:streamQuery?alt=sse&quot;,
+    headers={
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+    },
+    data=json.dumps({
+        &quot;class_method&quot;: &quot;async_stream_query&quot;,
+        &quot;input&quot;: {
+            &quot;user_id&quot;: &quot;USER_ID&quot;,
+            #&quot;session_id&quot;: &quot;SESSION_ID&quot;,
+            &quot;message&quot;: &quot;What is the exchange rate from US dollars to SEK today?&quot;,
+        },
+    }),
+    stream=True,
+)
+</code></pre>
+<h3 id="rest-api_6">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:streamQuery?alt=sse -d '{
+  &quot;class_method&quot;: &quot;async_stream_query&quot;,
+  &quot;input&quot;: {
+    &quot;user_id&quot;: &quot;USER_ID&quot;,
+    &quot;message&quot;: &quot;What is the exchange rate from US dollars to SEK today?&quot;
+  }
+}'
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>session_id=</code> 引數為選用。若未指定，系統會自動建立新的工作階段並用於處理該查詢。若提供的工作階段 ID 不存在，會回傳空回應。若您只是要確認代理程式是否可連通，建議省略此引數。</p>
+</blockquote>
+<p>若您使用 Agent Platform SDK，應會收到對話的延續內容，形式如下列一連串字典：</p>
+<pre><code class="language-python">{'author': 'currency_exchange_agent',
+ 'content': {'parts': [{'function_call': {'args': {'currency_date': '2025-04-03',
+                                                   'currency_from': 'USD',
+                                                   'currency_to': 'SEK'},
+                                          'id': 'adk-2b9230a6-4b92-4a1b-9a65-b708ff6c68b6',
+                                          'name': 'get_exchange_rate'}}],
+             'role': 'model'},
+ 'id': 'bOPHtzji',
+ # ...
+}
+{'author': 'currency_exchange_agent',
+ 'content': {'parts': [{'function_response': {'id': 'adk-2b9230a6-4b92-4a1b-9a65-b708ff6c68b6',
+                                              'name': 'get_exchange_rate',
+                                              'response': {'amount': 1.0,
+                                                           'base': 'USD',
+                                                           'date': '2025-04-03',
+                                                           'rates': {'SEK': 9.6607}}}}],
+             'role': 'user'},
+ 'id': '9AoDFmiL',
+ # ...
+}
+{'author': 'currency_exchange_agent',
+ 'content': {'parts': [{'text': 'The exchange rate from USD to SEK on '
+                                '2025-04-03 is 1 USD to 9.6607 SEK.'}],
+             'role': 'model'},
+ 'id': 'hmle7trT',
+ # ...
+}
+</code></pre>
+<h3 id="_10">以多模態內容查詢代理程式</h3>
+<p>若要將非文字或多模態內容（例如圖片、影片、音訊或
+文件）傳送給代理程式，請將表示
+<a href="https://googleapis.github.io/python-genai/genai.html#google.genai.types.Content"><code>types.Content</code></a>
+物件的字典傳給 <code>async_stream_query</code> 的 <code>message=</code> 參數（或對 <code>types.Content</code>
+執行個體呼叫 <code>content.model_dump(exclude_none=True, mode="json")</code>）。對於儲存在 Cloud Storage 中的檔案，請在 <code>parts</code> 中以
+<code>file_data</code> 指定 <code>file_uri</code> 與 <code>mime_type</code>：</p>
+<h3 id="agent-platform-sdk_7">Agent Platform SDK</h3>
+<pre><code class="language-python">video_message = {
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: [
+        {
+            &quot;file_data&quot;: {
+                &quot;file_uri&quot;: &quot;gs://cloud-samples-data/generative-ai/video/pixel8.mp4&quot;,
+                &quot;mime_type&quot;: &quot;video/mp4&quot;,
+            },
+        },
+        {
+            &quot;text&quot;: &quot;Describe the attached media in 5 words!&quot;,
+        },
+    ],
+}
+
+async for event in adk_app.async_stream_query(
+    user_id=&quot;USER_ID&quot;,
+    #session_id=&quot;SESSION_ID&quot;,  # Optional
+    message=video_message,
+):
+  print(event)
+</code></pre>
+<h3 id="python-requests_7">Python requests 程式庫</h3>
+<pre><code class="language-python">from google import auth as google_auth
+from google.auth.transport import requests as google_requests
+import json
+import requests
+
+def get_identity_token():
+    credentials, _ = google_auth.default()
+    auth_request = google_requests.Request()
+    credentials.refresh(auth_request)
+    return credentials.token
+
+requests.post(
+    f&quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:streamQuery?alt=sse&quot;,
+    headers={
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+        &quot;Authorization&quot;: f&quot;Bearer {get_identity_token()}&quot;,
+    },
+    data=json.dumps({
+        &quot;class_method&quot;: &quot;async_stream_query&quot;,
+        &quot;input&quot;: {
+            &quot;user_id&quot;: &quot;USER_ID&quot;,
+            #&quot;session_id&quot;: &quot;SESSION_ID&quot;,
+            &quot;message&quot;: {
+                &quot;role&quot;: &quot;user&quot;,
+                &quot;parts&quot;: [
+                    {
+                        &quot;file_data&quot;: {
+                            &quot;file_uri&quot;: &quot;gs://cloud-samples-data/generative-ai/video/pixel8.mp4&quot;,
+                            &quot;mime_type&quot;: &quot;video/mp4&quot;,
+                        },
+                    },
+                    {
+                        &quot;text&quot;: &quot;Describe the attached media in 5 words!&quot;,
+                    },
+                ],
+            },
+        },
+    }),
+    stream=True,
+)
+</code></pre>
+<h3 id="rest-api_7">REST API</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:streamQuery?alt=sse -d '{
+  &quot;class_method&quot;: &quot;async_stream_query&quot;,
+  &quot;input&quot;: {
+    &quot;user_id&quot;: &quot;USER_ID&quot;,
+    &quot;message&quot;: {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;file_data&quot;: {
+            &quot;file_uri&quot;: &quot;gs://cloud-samples-data/generative-ai/video/pixel8.mp4&quot;,
+            &quot;mime_type&quot;: &quot;video/mp4&quot;
+          }
+        },
+        {
+          &quot;text&quot;: &quot;Describe the attached media in 5 words!&quot;
+        }
+      ]
+    }
+  }
+}'
+</code></pre>
+<p>Gemini 支援的 MIME 類型清單，請參閱下列文件：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding.md.txt#supported-models">圖片</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding.md.txt#supported-models">影片</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/audio-understanding.md.txt#supported-models">音訊</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/document-understanding.md.txt">文件</a></li>
+</ul>
+<h2 id="_11">長時間執行的查詢工作</h2>
+<p>對於可能需要較長時間才能完成的查詢（最長七天），您可以將其作為長時間執行的工作來執行。這些工作會以非同步方式執行。您可以稍後查看工作狀態並擷取結果。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 長時間執行的工作只能在 2026 年 4 月 22 日（含）之後建立的 <code>reasoningEngine</code> 資源上執行。您無法更新先前建立的 <code>reasoningEngine</code> 資源來執行長時間執行的工作。</p>
+</blockquote>
+<h3 id="_12">為非同步查詢部署代理程式</h3>
+<p>若要部署代理程式，請依照
+<a href="../../scale/runtime/deploy-an-agent.html">部署代理程式</a>中的一般說明操作。
+若採來源型部署，請將 <code>deploymentSpec.agentFramework</code> 欄位設為
+<code>google-adk</code>。</p>
+<p>若您自行建置容器映像檔並使用自訂 API 端點，
+使用 SDK 建立代理程式時，必須加入下列環境變數：</p>
+<pre><code class="language-json">&quot;env_vars&quot; = {
+    &quot;API_ENDPOINT_PREFIX&quot;: &quot;/api/myendpoint&quot;
+}
+</code></pre>
+<h3 id="_13">啟動長時間執行的查詢工作</h3>
+<p>開始之前，您必須將服務代理程式 <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code> 授予 <code>roles/storage.objectCreator</code> 角色，使其能存取輸出檔案的儲存空間 bucket。</p>
+<p>若要啟動長時間執行的查詢工作：</p>
+<h3 id="agent-platform-sdk_8">Agent Platform SDK</h3>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+)
+
+response = client.runtimes.run_query_job(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;,
+    config={
+        &quot;query&quot;: '{&quot;input&quot;:{&quot;user_id&quot;:&quot;USER_ID&quot;, &quot;message&quot;:&quot;What is the exchange rate from US dollars to SEK today?&quot;}}',
+        &quot;output_gcs_uri&quot;: &quot;gs://GCS_BUCKET_NAME/OUTPUT_FILE&quot;,
+    },
+)
+print(response)
+</code></pre>
+<p>使用 SDK 時，<code>output_gcs_uri</code> 可以是目錄或檔案名稱。若為檔案名稱，系統會使用該檔案儲存回應。若為目錄，系統會自動產生檔案來存放回應。無論哪種情況，輸入查詢都會儲存在與輸出檔案相同的目錄中，且檔案名稱前綴相同。</p>
+<h3 id="rest">REST</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:asyncQuery -d \
+'{
+  &quot;input_gcs_uri&quot;: &quot;gs://GCS_BUCKET_NAME/INPUT_FILE&quot;,
+  &quot;output_gcs_uri&quot;: &quot;gs://GCS_BUCKET_NAME/OUTPUT_FILE&quot;
+}'
+</code></pre>
+<p>呼叫 REST API 時，<code>input_gcs_uri</code> 欄位必須指向包含
+查詢的檔案。檔案內容必須是帶有 <code>input</code> 欄位的 JSON 物件，
+與 <code>QueryReasoningEngineRequest</code> 的 <code>input</code> 欄位相符（例如
+<code>{ "input": { "user_id": "hello", "message":"$QUERY"} }</code>）。若此輸入檔案位於
+與輸出位置不同的 bucket 中，您還必須將服務代理程式
+<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>
+授予 <code>roles/storage.objectReader</code> 角色，使其能存取輸入
+檔案所在的儲存空間 bucket。</p>
+<p><code>output_gcs_uri</code> 必須是檔案名稱。</p>
+<h3 id="_14">查看長時間執行查詢工作的狀態</h3>
+<p>若要查看長時間執行查詢工作的狀態並擷取結果：</p>
+<h3 id="agent-platform-sdk_9">Agent Platform SDK</h3>
+<pre><code class="language-python">response = client.runtimes.check_query_job(
+    name=&quot;JOB_NAME&quot;,
+    config={
+        &quot;retrieve_result&quot;: True,
+    },
+)
+print(response)
+</code></pre>
+<h3 id="_15">取消長時間執行的查詢工作</h3>
+<p>若要取消長時間執行的查詢工作，您必須持有長時間執行查詢工作回傳的 LRO 資源名稱。</p>
+<h3 id="agent-platform-sdk_10">Agent Platform SDK</h3>
+<pre><code class="language-python">response = client.runtimes.cancel_query_job(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;,
+    config={
+        &quot;operation_name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID&quot;,
+    },
+)
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-bash">curl \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID:cancelAsyncQuery -d \
+'{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;,
+  &quot;operation_name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID&quot;
+}'
+</code></pre>
+<p>取消是非同步的。取消請求一旦被接受便會立即回傳，
+但工作可能仍會透過 <code>check_query_job</code> 回報 <code>RUNNING</code> 狀態，
+直到已在執行中的工作（例如阻塞式工具呼叫）完成為止。</p>
+<p>工作取消後，其操作會以錯誤碼 <code>1</code>
+（<code>CANCELLED</code>）與訊息 <code>Cancelled by user.</code> 完成。請注意，<code>check_query_job</code>
+會將每個以錯誤完成的操作回報為 <code>FAILED</code> 狀態，
+因此取消的工作會回報為 <code>FAILED</code>，而不是以獨立的
+取消狀態表示。請檢查錯誤碼，以區分取消與真正的失敗。</p>
+<h2 id="_16">管理記憶</h2>
+<p>若您在<a href="../../build/runtime/create-an-adk-agent.html#manage-memories">代理程式定義</a>中加入 <code>PreloadMemoryTool</code>
+並將代理程式部署至 Agent Platform，<code>AdkApp</code> 會使用 <a href="../../scale/memory-bank.html">Memory Bank</a>。本節
+說明如何透過
+<a href="https://google.github.io/adk-docs/sessions/memory/#vertex-ai-memory-bank">ADK 記憶服務</a>的預設實作，從代理程式產生與擷取記憶。</p>
+<p>記憶產生回呼、擷取工具與其他執行環境，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk">搭配 ADK 使用 Memory Bank</a>。</p>
+<h3 id="_17">將工作階段加入記憶</h3>
+<p>若要保留工作階段中有意義資訊的記憶（可在未來的
+工作階段中使用），請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_add_session_to_memory"><code>async_add_session_to_memory</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_11">Agent Platform SDK</h3>
+<pre><code class="language-python">await adk_app.async_add_session_to_memory(session=&quot;SESSION_DICT&quot;)
+</code></pre>
+<p>其中 <code>SESSION_DICT</code> 是 <a href="https://google.github.io/adk-docs/sessions/session/#the-session-object">ADK 工作階段物件</a>的字典形式。</p>
+<h3 id="_18">搜尋記憶</h3>
+<p>若要搜尋代理程式的記憶，您可以使用
+<a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_search_memory"><code>async_search_memory</code></a> 方法：</p>
+<h3 id="agent-platform-sdk_12">Agent Platform SDK</h3>
+<pre><code class="language-python">response = await adk_app.async_search_memory(
+    user_id=&quot;USER_ID&quot;,
+    query=&quot;QUERY&quot;,
+)
+print(response)
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>USER_ID</code> 是相關記憶的範圍。</li>
+<li><code>QUERY</code> 是要執行相似度搜尋的查詢。</li>
+</ul>
+<h2 id="_19">後續步驟</h2>
+<ul>
+<li><a href="../../scale/runtime/use-an-agent.html">使用代理程式</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/agent-evaluation.md.txt">評估代理程式</a>。</li>
+<li><a href="../../scale/runtime/manage-deployed-agents.html">管理已部署的代理程式</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support.md.txt">取得支援</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent" target="_blank" rel="noopener">Use an ADK agent</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">取得代理程式的執行個體</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#_3">支援的操作</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_1">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l2"><a href="#_4">管理工作階段</a></li><li class="l3"><a href="#_5">建立工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_2">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l3"><a href="#_6">列出工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_3">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l3"><a href="#_7">取得工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_4">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l3"><a href="#_8">刪除工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_5">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_5">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l2"><a href="#_9">串流查詢的回應</a></li><li class="l3"><a href="#agent-platform-sdk_6">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_6">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#_10">以多模態內容查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk_7">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_7">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li><li class="l2"><a href="#_11">長時間執行的查詢工作</a></li><li class="l3"><a href="#_12">為非同步查詢部署代理程式</a></li><li class="l3"><a href="#_13">啟動長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_8">Agent Platform SDK</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_14">查看長時間執行查詢工作的狀態</a></li><li class="l3"><a href="#agent-platform-sdk_9">Agent Platform SDK</a></li><li class="l3"><a href="#_15">取消長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_10">Agent Platform SDK</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_16">管理記憶</a></li><li class="l3"><a href="#_17">將工作階段加入記憶</a></li><li class="l3"><a href="#agent-platform-sdk_11">Agent Platform SDK</a></li><li class="l3"><a href="#_18">搜尋記憶</a></li><li class="l3"><a href="#agent-platform-sdk_12">Agent Platform SDK</a></li><li class="l2"><a href="#_19">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

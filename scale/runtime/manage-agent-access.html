@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理代理程式存取權 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/runtime/manage-agent-access">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Runtime</a><span class="sep">›</span>管理代理程式存取權</div>
+<article><h1>管理代理程式存取權</h1>
+<p>管理 Gemini Enterprise Agent Platform 中已部署代理程式的存取權，涉及為代理程式存取外部資源，以及外部用戶端存取代理程式這兩個方向設定驗證與授權。本文說明可用的驗證方法，包括代理程式身分、服務帳戶、API 金鑰與 OAuth 用戶端。</p>
+<p>不同的存取模式適用不同的驗證方法：</p>
+<table>
+<thead>
+<tr>
+<th>驗證方法</th>
+<th>使用案例</th>
+<th>關於此驗證方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../scale/runtime/manage-agent-access.html#agent-identity">代理程式身分</a>（預覽）</td>
+<td>直接從代理程式內部存取資料來源。</td>
+<td>以代理程式身分部署的代理程式，可依您授予該代理程式的 IAM 權限存取資源。</td>
+</tr>
+<tr>
+<td><a href="../../scale/runtime/manage-agent-access.html#roles">服務帳戶</a></td>
+<td>直接從代理程式內部存取資料來源。</td>
+<td>已部署的代理程式可存取其服務帳戶有權存取的所有資源。</td>
+</tr>
+<tr>
+<td><a href="../../scale/runtime/manage-agent-access.html#secrets">API 金鑰</a></td>
+<td>從代理程式內部使用 API 金鑰向端點傳送請求。</td>
+<td>使用此驗證方法前，請先確認您要使用的 API 支援 API 金鑰。</td>
+</tr>
+<tr>
+<td><a href="../../scale/runtime/manage-agent-access.html#oauth-clients-and-credentials">OAuth 用戶端 ID</a></td>
+<td>處理代理程式最終使用者的使用者帳戶、註冊、登入或授權。</td>
+<td>需要您的代理程式向使用者請求並取得同意。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">代理程式身分</h2>
+<p>如果您使用代理程式身分<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#identity-and-permissions">為代理程式設定身分與權限</a>，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity">搭配 Agent Runtime 使用代理程式身分</a>，瞭解如何管理資源的存取控制。</p>
+<h2 id="_2">服務帳戶</h2>
+<p>如果您使用服務帳戶<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#identity-and-permissions">為代理程式設定身分與權限</a>，您部署在 Agent Runtime 上的代理程式會使用 <em>AI Platform Reasoning Engine Service Agent</em> 或您的自訂服務帳戶來執行。</p>
+<h3 id="ai-platform-reasoning-engine-service-agent">AI Platform Reasoning Engine Service Agent</h3>
+<p><em>AI Platform Reasoning Engine Service Agent</em> 服務帳戶的格式為
+<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>。</p>
+<p>此服務帳戶具有 <em>Vertex AI Reasoning Engine Service Agent</em>
+<strong>角色</strong>（<code>roles/aiplatform.reasoningEngineServiceAgent</code>），
+授予已部署代理程式所需的預設權限。您可以在
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.reasoningEngineServiceAgent">IAM 文件</a>中查看預設權限的完整清單。</p>
+<h3 id="_3">列出已部署代理程式的角色</h3>
+<h3 id="console">Console</h3>
+<ol>
+<li>前往 <strong>IAM</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a>
+2. 選取與您的 Google Cloud 專案對應的專案。</p>
+<ol start="3">
+<li>
+<p>找到與您用作代理程式身分的
+   <a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>
+   相符的 <strong>Principal</strong>（主體）。</p>
+</li>
+<li>
+<p>已部署代理程式的角色可在 <strong>Role</strong>（角色）欄中找到。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於 <em>AI Platform Reasoning Engine Service Agent</em> 服務帳戶，您需要選取「Include Google-provided role grants」（包含 Google 提供的角色授予），才能在主體表格中顯示該服務帳戶。</p>
+</blockquote>
+<h3 id="gcloud">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud projects get-iam-policy PROJECT_ID_OR_NUMBER \
+  --flatten=&quot;bindings[].members&quot; \
+  --filter=&quot;bindings.members:serviceAccount:PRINCIPAL&quot; \
+  --format=&quot;value(bindings.role)&quot;
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>PROJECT_ID_OR_NUMBER</code> 是您專案的 ID 或編號，且</li>
+<li><code>PRINCIPAL</code> 依據代理程式部署至 Runtime 時所使用的<a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>而定。</li>
+</ul>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt#iam-get-policy-gcloud">IAM 文件</a>與
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/projects/get-iam-policy">CLI 參考文件</a>。</p>
+<h3 id="python">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-api-python-client
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼，列出已部署代理程式的角色：</p>
+<pre><code class="language-python">from google.cloud import resourcemanager_v3
+from google.iam.v1 import iam_policy_pb2
+
+project_id = &quot;PROJECT_ID&quot;
+principal = &quot;PRINCIPAL&quot;
+
+crm_service = resourcemanager_v3.ProjectsClient()
+policy = crm_service.get_iam_policy(iam_policy_pb2.GetIamPolicyRequest(
+    resource=f&quot;projects/{project_id}&quot;
+))
+for binding in policy.bindings:
+    for member in binding.members:
+        if principal in member:
+            print(binding.role)
+</code></pre>
+<p>其中 <code>PRINCIPAL</code> 依據代理程式部署至 Runtime 時所使用的
+<a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>
+而定。</p>
+<h3 id="_4">為已部署的代理程式授予角色</h3>
+<h3 id="console_1">Console（建議）</h3>
+<ol>
+<li>前往 <strong>IAM</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a>
+2. 選取與您的 Google Cloud 專案對應的專案。</p>
+<ol start="3">
+<li>
+<p>找到與您用作代理程式身分的
+   <a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>
+   相符的 <strong>Principal</strong>（主體）。</p>
+</li>
+<li>
+<p>點選編輯按鈕、加入所需角色，再點選儲存按鈕，即可為 <strong>Principal</strong> 加入所需角色。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於 <em>AI Platform Reasoning Engine Service Agent</em> 服務帳戶，您需要選取「Include Google-provided role grants」（包含 Google 提供的角色授予），才能在主體表格中顯示該服務帳戶。</p>
+</blockquote>
+<h3 id="gcloud_1">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud projects add-iam-policy-binding PROJECT_ID --member=PRINCIPAL --role=ROLE_NAME
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>PRINCIPAL</code> 依據代理程式部署至 Runtime 時所使用的<a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>而定。</li>
+<li><code>ROLE_NAME</code> 是您要授予的角色名稱。預先定義角色清單請參閱<a href="https://docs.cloud.google.com/iam/docs/understanding-roles">瞭解角色</a>。</li>
+</ul>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt#iam-grant-single-role-gcloud">IAM 文件</a>與
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/projects/add-iam-policy-binding">CLI 參考文件</a>。</p>
+<h3 id="python_1">Python</h3>
+<p>我們不建議自行撰寫 Python 程式碼來為已部署的代理程式授予或撤銷角色。建議改用 Google Cloud 主控台或 <code>gcloud</code>
+進行一次性操作，或使用 <a href="https://cloud.google.com/blog/topics/developers-practitioners/implementing-iam-access-control-code-hashicorp-terraform">Terraform</a> 以程式化方式管理 IAM
+存取控制。如果您想或需要在 Python 中進行此操作，請參閱
+<a href="https://docs.cloud.google.com/iam/docs/write-policy-client-libraries.md.txt#client-libraries-usage-python">IAM 用戶端程式庫文件</a>。</p>
+<h3 id="_5">撤銷已部署代理程式的角色</h3>
+<h3 id="console_2">Console（建議）</h3>
+<ol>
+<li>前往 <strong>IAM</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a>
+2. 選取與您的 Google Cloud 專案對應的專案。</p>
+<ol start="3">
+<li>
+<p>找到與您用作代理程式身分的
+   <a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>
+   相符的 <strong>Principal</strong>（主體）。</p>
+</li>
+<li>
+<p>點選編輯按鈕、移除對應角色，再點選儲存按鈕，即可撤銷 <strong>Principal</strong> 的角色。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於 <em>AI Platform Reasoning Engine Service Agent</em> 服務帳戶，您需要選取「Include Google-provided role grants」（包含 Google 提供的角色授予），才能在主體表格中顯示該服務帳戶。</p>
+</blockquote>
+<h3 id="gcloud_2">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud projects remove-iam-policy-binding PROJECT_ID --member=PRINCIPAL --role=ROLE_NAME
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>PRINCIPAL</code> 依據代理程式部署至 Runtime 時所使用的<a href="../../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>而定。</li>
+<li><code>ROLE_NAME</code> 是您要撤銷的角色名稱。預先定義角色清單請參閱<a href="https://docs.cloud.google.com/iam/docs/understanding-roles">瞭解角色</a>。</li>
+</ul>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt#iam-revoke-single-role-gcloud">IAM 文件</a>與
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/projects/remove-iam-policy-binding">CLI 參考文件</a>。</p>
+<h3 id="python_2">Python</h3>
+<p>我們不建議自行撰寫 Python 程式碼來為已部署的代理程式授予或撤銷角色。建議改用 Google Cloud 主控台或 <code>gcloud</code>
+進行一次性操作，或使用 <a href="https://cloud.google.com/blog/topics/developers-practitioners/implementing-iam-access-control-code-hashicorp-terraform">Terraform</a> 以程式化方式管理 IAM
+存取控制。如果您想或需要在 Python 中進行此操作，請參閱
+<a href="https://docs.cloud.google.com/iam/docs/write-policy-client-libraries.md.txt#client-libraries-usage-python">IAM 用戶端程式庫文件</a>。</p>
+<h2 id="api">API 金鑰</h2>
+<p>API 金鑰使用密鑰（secret），密鑰包含一或多個密鑰版本，以及標籤與複寫資訊等中繼資料。密鑰的實際酬載儲存在
+<a href="https://docs.cloud.google.com/secret-manager/docs/add-secret-version.md.txt">密鑰版本</a>中。密鑰（透過 Secret Manager）是在
+<a href="https://docs.cloud.google.com/secret-manager/docs/access-control.md.txt#principle-of-least-privilege">專案層級</a>
+管理的，可在多個已部署代理程式之間共用。若要列出 Secret Manager 中與某個
+代理程式對應的密鑰，您可以加上標籤並用標籤進行篩選。</p>
+<h3 id="_6">建立密鑰</h3>
+<h3 id="console_3">Console</h3>
+<ol>
+<li>前往 <strong>Secret Manager</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/secret-manager">前往 Secret Manager</a>
+2. 在 <strong>Secret Manager</strong> 頁面上，點選 <strong>Create Secret</strong>（建立密鑰）。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Name</strong>（名稱）欄位中，輸入密鑰的名稱（例如 <code>my-secret</code>）。</p>
+</li>
+<li>
+<p>選用：若要在建立初始密鑰時一併加入密鑰版本，請在
+   <strong>Secret value</strong>（密鑰值）欄位中輸入密鑰的值（例如 <code>abcd1234</code>）。</p>
+</li>
+<li>
+<p>前往 <strong>Labels</strong>（標籤），然後點選 <strong>Add label</strong>（新增標籤）。</p>
+</li>
+<li>
+<p>輸入鍵與其對應值以建立標籤。</p>
+</li>
+<li>
+<p>點選 <strong>Create secret</strong>（建立密鑰）。</p>
+</li>
+</ol>
+<h3 id="gcloud_3">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets create SECRET_ID --replication-policy=&quot;automatic&quot;
+gcloud secrets versions add SECRET_ID --data-file=&quot;FILE_PATH&quot;
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整識別碼。</li>
+<li><code>FILE_PATH</code> 是包含版本詳情的檔案完整路徑（含檔案名稱）。</li>
+</ul>
+<p>詳情請參閱 Secret Manager 文件中關於建立
+<a href="https://docs.cloud.google.com/secret-manager/docs/creating-and-accessing-secrets.md.txt#create-secret-gcloud">密鑰</a>
+與<a href="https://docs.cloud.google.com/secret-manager/docs/add-secret-version.md.txt#secretmanager-add-secret-version-gcloud">密鑰版本</a>，
+或 CLI 參考文件中關於建立<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/create.md.txt">密鑰</a>
+與<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/add">密鑰版本</a>的說明。</p>
+<h3 id="python_3">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-cloud-secret-manager
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼：</p>
+<pre><code class="language-python">from google.cloud import secretmanager
+import google_crc32c
+
+client = secretmanager.SecretManagerServiceClient()
+secret = client.create_secret(request={
+    &quot;parent&quot;: &quot;projects/PROJECT_ID&quot;,
+    &quot;secret_id&quot;: &quot;SECRET_ID&quot;,
+    &quot;secret&quot;: {  # google.cloud.secretmanager_v1.types.Secret
+        # Required. The replication policy cannot be changed after the Secret has been created.
+        &quot;replication&quot;: {&quot;automatic&quot;: {}},
+        # Optional. Labels to associate with the secret.
+        &quot;labels&quot;: {&quot;type&quot;: &quot;api_key&quot;, &quot;provider&quot;: &quot;anthropic&quot;},
+        # Optional. The secret's time-to-live in seconds with format (e.g.,
+        # &quot;900s&quot; for 15 minutes). If specified, the secret versions will be
+        # automatically deleted upon reaching the end of the TTL period.
+        &quot;ttl&quot;: &quot;TTL&quot;,
+    },
+})
+
+anthropic_api_key = &quot;API_KEY&quot;  # The secret to be stored.
+payload_bytes = anthropic_api_key.encode(&quot;UTF-8&quot;)
+# Optional. Calculate payload checksum.
+crc32c = google_crc32c.Checksum()
+crc32c.update(payload_bytes)
+
+version = client.add_secret_version(request={
+    &quot;parent&quot;: secret.name,
+    &quot;payload&quot;: {
+        &quot;data&quot;: payload_bytes,
+        &quot;data_crc32c&quot;: int(crc32c.hexdigest(), 16),  # Optional.
+    },
+})
+print(f&quot;Added secret version: {version.name}&quot;)
+</code></pre>
+<h3 id="_7">取得密鑰</h3>
+<h3 id="console_4">Console</h3>
+<ol>
+<li>前往 <strong>Secret Manager</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/secret-manager">前往 Secret Manager</a>
+2. 在 <strong>Secret Manager</strong> 頁面上，點選密鑰的名稱以查看其說明。</p>
+<ol start="3">
+<li><strong>Secret detail</strong>（密鑰詳情）頁面會列出該密鑰的相關資訊。</li>
+</ol>
+<h3 id="gcloud_4">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets versions describe VERSION_ID --secret=SECRET_ID
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>VERSION_ID</code> 是密鑰版本的 ID，且</li>
+<li><code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整識別碼。</li>
+</ul>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/secret-manager/docs/view-secret-version.md.txt#secretmanager-get-secret-version-gcloud">Secret Manager 文件</a>，
+或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/describe">CLI 參考文件</a>。</p>
+<h3 id="python_4">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-cloud-secret-manager
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼：</p>
+<pre><code class="language-python">from google.cloud import secretmanager
+
+client = secretmanager.SecretManagerServiceClient()
+name = client.secret_path(&quot;PROJECT_ID&quot;, &quot;SECRET_ID&quot;)
+response = client.get_secret(request={&quot;name&quot;: name})
+</code></pre>
+<h3 id="_8">列出密鑰</h3>
+<h3 id="console_5">Console</h3>
+<ol>
+<li>前往 <strong>Secret Manager</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/secret-manager">前往 Secret Manager</a>
+2. 在密鑰表格中，點選 <strong>Filter</strong>（篩選）欄位。</p>
+<ol start="3">
+<li>
+<p>選擇篩選屬性及其對應值，例如 <code>Location:asia-east1</code>。</p>
+</li>
+<li>
+<p>表格會依輸入的值自動篩選。</p>
+</li>
+<li>
+<p>（選用）若要篩選密鑰版本：選取一個密鑰以存取其
+   版本，然後使用 <strong>Versions</strong>（版本）表格中的 <strong>Filter</strong>（篩選）選項。</p>
+</li>
+</ol>
+<h3 id="gcloud_5">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI。</p>
+<p>若要列出專案的所有密鑰，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets list --filter=&quot;FILTER&quot;
+</code></pre>
+<p>其中 <code>FILTER</code> 是字串（例如 <code>name:asecret OR name:bsecret</code>）
+或規則運算式（例如 <code>name ~ "secret_ab.*"</code>）。</p>
+<p>若要列出密鑰的所有版本，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets versions list SECRET_ID
+</code></pre>
+<p>其中 <code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整
+識別碼。</p>
+<p>詳情請參閱 Secret Manager 文件中關於
+<a href="https://docs.cloud.google.com/secret-manager/docs/filtering.md.txt#secretmanager-filter-secret-gcloud">篩選密鑰</a>與
+<a href="https://docs.cloud.google.com/secret-manager/docs/view-secret-version.md.txt#secretmanager-list-secret-versions-gcloud">列出密鑰版本</a>，
+或 CLI 參考文件中關於列出<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/list">密鑰</a>
+與<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/list">密鑰版本</a>的說明。</p>
+<h3 id="python_5">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-cloud-secret-manager
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼：</p>
+<pre><code class="language-python">from google.cloud import secretmanager
+client = secretmanager.SecretManagerServiceClient()
+for secret in client.list_secrets(request={
+    &quot;parent&quot;: &quot;projects/PROJECT_ID&quot;,
+    &quot;filter&quot;: &quot;FILTER&quot;, # e.g. &quot;labels.provider=anthropic&quot;
+}):
+    print(f&quot;Found secret: {secret.name}&quot;)
+</code></pre>
+<h3 id="_9">更新密鑰</h3>
+<h3 id="console_6">Console</h3>
+<ol>
+<li>前往 <strong>Secret Manager</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/secret-manager">前往 Secret Manager</a>
+2. 在 <strong>Secret Manager</strong> 頁面上，點選密鑰名稱旁的核取方塊。</p>
+<ol start="3">
+<li>
+<p>如果 <strong>Info Panel</strong>（資訊面板）已關閉，點選 <strong>Show Info Panel</strong>（顯示資訊面板）將其顯示。</p>
+</li>
+<li>
+<p>在 <strong>Info Panel</strong> 中，選取 <strong>Labels</strong>（標籤）分頁。</p>
+</li>
+<li>
+<p>點選 <strong>Add label</strong>（新增標籤），並輸入標籤的鍵與值。</p>
+</li>
+<li>
+<p>點選 <strong>Save</strong>（儲存）。</p>
+</li>
+</ol>
+<h3 id="gcloud_6">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI，然後執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets update SECRET_ID --update-labels=KEY=VALUE
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整識別碼，</li>
+<li><code>KEY</code> 是標籤的鍵，且</li>
+<li><code>VALUE</code> 是標籤的對應值。</li>
+</ul>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/secret-manager/docs/edit-secrets.md.txt#secretmanager-update-secret-gcloud">Secret Manager 文件</a>或
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/update">CLI 參考文件</a>。</p>
+<h3 id="python_6">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-cloud-secret-manager
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼：</p>
+<pre><code class="language-python">from google.cloud import secretmanager
+client = secretmanager.SecretManagerServiceClient()
+name = client.secret_path(&quot;PROJECT_ID&quot;, &quot;SECRET_ID&quot;)
+response = client.update_secret(request={
+    &quot;secret&quot;: {
+        &quot;name&quot;: name,
+        &quot;labels&quot;: {&quot;type&quot;: &quot;api_key&quot;, &quot;provider&quot;: &quot;anthropic&quot;}, # updated labels
+    },
+    &quot;update_mask&quot;: {&quot;paths&quot;: [&quot;labels&quot;]},
+})
+print(f&quot;Updated secret: {response.name}&quot;)
+</code></pre>
+<h3 id="_10">刪除密鑰</h3>
+<h3 id="console_7">Console</h3>
+<ol>
+<li>前往 <strong>Secret Manager</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/secret-manager">前往 Secret Manager</a>
+2. 在 <strong>Secret Manager</strong> 頁面上，在該密鑰的 <strong>Actions</strong>（動作）欄中點選 <strong>View more</strong>（查看更多）。</p>
+<ol start="3">
+<li>
+<p>在選單中選取 <strong>Delete</strong>（刪除）。</p>
+</li>
+<li>
+<p>在 <strong>Delete secret</strong>（刪除密鑰）對話框中，輸入密鑰的名稱。</p>
+</li>
+<li>
+<p>點選 <strong>Delete secret</strong>（刪除密鑰）按鈕。</p>
+</li>
+</ol>
+<h3 id="gcloud_7">gcloud</h3>
+<p>先<a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a>並<a href="https://docs.cloud.google.com/sdk/docs/initialize.md.txt">初始化</a>
+<code>gcloud</code> CLI。</p>
+<p>若要刪除密鑰版本，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets versions destroy VERSION_ID --secret=SECRET_ID
+</code></pre>
+<p>其中</p>
+<ul>
+<li><code>VERSION_ID</code> 是密鑰版本的資源名稱，且</li>
+<li><code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整識別碼。</li>
+</ul>
+<p>若要刪除密鑰及其所有版本，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud secrets delete SECRET_ID
+</code></pre>
+<p>其中 <code>SECRET_ID</code> 是密鑰的 ID 或密鑰的完整識別碼</p>
+<p>詳情請參閱 Secret Manager 文件中關於
+<a href="https://docs.cloud.google.com/secret-manager/docs/delete-secrets.md.txt#secretmanager-delete-secret-gcloud">刪除密鑰</a>與
+<a href="https://docs.cloud.google.com/secret-manager/docs/destroy-secret-version.md.txt#secretmanager-destroy-secret-version-gcloud">銷毀密鑰版本</a>，或
+CLI 參考文件中關於<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/delete">刪除密鑰</a>與
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/secrets/versions/destroy">銷毀密鑰版本</a>的說明。</p>
+<h3 id="python_7">Python</h3>
+<p>先執行下列指令安裝用戶端程式庫：</p>
+<pre><code class="language-bash">pip install google-cloud-secret-manager
+</code></pre>
+<p>接著<a href="../../build/runtime/setup.html#authentication">驗證您的身分</a>，
+並執行下列程式碼：</p>
+<pre><code class="language-python">from google.cloud import secretmanager
+client = secretmanager.SecretManagerServiceClient()
+name = client.secret_path(&quot;PROJECT_ID&quot;, &quot;SECRET_ID&quot;)
+client.delete_secret(request={&quot;name&quot;: name})
+</code></pre>
+<h2 id="oauth">OAuth 用戶端與憑證</h2>
+<p>用戶端 ID 用於向 Google 的 OAuth 伺服器識別單一代理程式。如果
+您的代理程式在多個平台上執行，每個平台都需要各自的用戶端 ID。整體而言，
+若要整合以 OAuth 為基礎的代理程式，步驟如下：</p>
+<ol>
+<li>
+<p>建立 OAuth 用戶端與憑證。</p>
+</li>
+<li>
+<p>將用戶端 ID 與密鑰儲存在 Secret Manager 中。（請參閱<a href="../../scale/runtime/manage-agent-access.html#create-secret">建立密鑰</a>。）</p>
+</li>
+<li>
+<p>在<a href="https://docs.cloud.google.com/agent-builder/agent-engine/develop/custom#secret-manager">開發期間</a>從您的代理程式存取該密鑰。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 詳情請參閱<a href="https://developers.google.com/identity/protocols/oauth2/">設定 OAuth 2.0</a>。如需 OAuth 用戶端類型的詳細資訊，請參閱<a href="https://support.google.com/cloud/answer/6158849">瞭解詳情</a>。</p>
+</blockquote>
+<h3 id="oauth_1">建立 OAuth 用戶端憑證</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Google Auth Platform &gt; Clients</strong>（用戶端）頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/auth/clients">前往 Google Auth Platform &gt; Clients</a>
+2. （如有需要）如果畫面顯示「Google Auth Platform not configured yet」（Google Auth Platform 尚未設定），點選 <strong>Get Started</strong>（開始使用）並填寫 <strong>Project Configurations</strong>（專案設定）。（之後可以再更新。）如需生產環境就緒的詳情，請參閱 <a href="https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance">OAuth 2.0 政策合規</a>。</p>
+<ol start="3">
+<li>
+<p>點選 <strong>Create Client</strong>（建立用戶端）。</p>
+</li>
+<li>
+<p>將 <strong>Application type</strong>（應用程式類型）設為 <code>Web application</code>。</p>
+</li>
+<li>
+<p>將 OAuth 用戶端的名稱設為 <code>OAUTH_CLIENT_DISPLAY_NAME</code>。</p>
+</li>
+<li>
+<p>在 <strong>Authorized redirect URIs</strong>（已授權的重新導向 URI）下，加入 <code>REDIRECT_URI</code> 的 URI。</p>
+</li>
+<li>
+<p>在 Client Secrets（用戶端密鑰）下，點選「download JSON」（下載 JSON）按鈕。系統會下載一個
+   <code>client_secret.json</code> 檔案，內容如下：</p>
+</li>
+</ol>
+<pre><code class="language-python">{'web': {
+    'client_id': &quot;CLIENT_ID&quot;,
+    'client_secret': &quot;CLIENT_SECRET&quot;,
+    'project_id': &quot;PROJECT_ID&quot;,
+    'redirect_uris': [REDIRECT_URIs],
+    'auth_uri': 'https://accounts.google.com/o/oauth2/auth',
+    'token_uri': 'https://www.googleapis.com/oauth2/v3/token',
+    'auth_provider_x509_cert_url': 'https://www.googleapis.com/oauth2/v1/certs',
+    'javascript_origins': &quot;JAVASCRIPT_ORIGINS&quot;,  # Optional.
+}}
+</code></pre>
+<ol>
+<li>將用戶端 ID 與密鑰儲存在 <a href="../../scale/runtime/manage-agent-access.html#create-secret">Secret Manager</a> 中，例如：</li>
+</ol>
+<pre><code class="language-python">from google.cloud import secretmanager
+import google_crc32c
+import json
+
+client = secretmanager.SecretManagerServiceClient()
+secret = client.create_secret(request={
+    &quot;parent&quot;: &quot;projects/PROJECT_ID&quot;,
+    &quot;secret_id&quot;: &quot;OAUTH_SECRET_ID&quot;, # e.g. &quot;oauth-client-demo&quot;
+    &quot;secret&quot;: {
+        &quot;labels&quot;: {&quot;type&quot;: &quot;oauth_client&quot;},
+        &quot;replication&quot;: {&quot;automatic&quot;: {}},
+    },
+})
+
+payload_bytes = json.dumps(cred).encode(&quot;UTF-8&quot;)
+crc32c = google_crc32c.Checksum()
+crc32c.update(payload_bytes)
+
+client.add_secret_version(request={
+    &quot;parent&quot;: secret.name,
+    &quot;payload&quot;: {
+        &quot;data&quot;: payload_bytes,
+        &quot;data_crc32c&quot;: int(crc32c.hexdigest(), 16),
+    },
+})
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 您可以透過 <a href="https://console.cloud.google.com/security/secret-manager">Google Cloud 主控台</a>確認 OAuth 用戶端憑證已儲存在 Secret Manager 中。</p>
+</blockquote>
+<h3 id="oauth_2">列出 OAuth 用戶端</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往列出 OAuth 用戶端憑證的 <strong>Google Auth Platform &gt; Clients</strong>（用戶端）頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/auth/clients">前往 Google Auth Platform &gt; Clients</a></p>
+<h3 id="oauth_3">刪除 OAuth 用戶端</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Google Auth Platform &gt; Clients</strong>（用戶端）頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/auth/clients">前往 Google Auth Platform &gt; Clients</a>
+2. 選取要刪除的 OAuth 用戶端憑證，然後點選刪除。</p>
+<h2 id="cmek">客戶管理的加密金鑰（CMEK）</h2>
+<p>依預設，Google Cloud 會使用 Google 管理的加密金鑰，自動加密靜態資料。
+如果您對保護資料的金鑰有特定的合規或法規要求，可以為已部署的
+代理程式使用<a href="https://docs.cloud.google.com/kms/docs/cmek.md.txt">客戶管理的加密金鑰（CMEK）</a>。</p>
+<p>如需 CMEK 的一般要求，以及在 Gemini Enterprise Agent Platform 中使用 CMEK 的指引，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt">Gemini Enterprise Agent Platform 的 CMEK</a>
+文件，包括：</p>
+<ul>
+<li>專案設定（計費與已啟用的 API）</li>
+<li>建立金鑰環與金鑰</li>
+<li>所需的權限授予</li>
+</ul>
+<p>若要為您的代理程式啟用 CMEK，您需要在建立 Agent Platform 執行個體時，透過 <code>encryption_spec</code>
+指定您的 Cloud Key Management Service 金鑰。程式碼範例請參閱
+<a href="../../scale/runtime/deploy-an-agent.html#cmek">設定客戶管理的加密金鑰</a>。</p>
+<h3 id="_11">限制</h3>
+<p>將 CMEK 搭配
+Agent Runtime 使用時，適用以下限制：</p>
+<ul>
+<li>
+<p><strong>多區域與全域端點限制：</strong> Agent Runtime 上已部署的
+  代理程式僅支援 Cloud Key Management Service 中的單一區域金鑰，且
+  金鑰環與金鑰所在的區域必須與您的 Agent Platform
+  執行個體所在區域相符。在多區域端點（<code>us</code> 或 <code>eu</code>）上部署啟用 CMEK 的代理程式執行階段
+  並不受支援。不過，如果您建立一個獨立的上層 Agent Platform 執行個體而不部署代理程式
+  執行階段程式碼（用來儲存 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt#cmek">Agent Platform Sessions</a> 或
+  <a href="../../scale/memory-bank.html#cmek">Agent Platform Memory Bank</a> 資料），您可以在區域與多區域
+  位置（<code>us</code> 搭配 <code>us</code> 金鑰，或 <code>eu</code> 搭配 <code>europe</code> 金鑰）設定 CMEK。<code>global</code>
+  端點不支援任何資源的 CMEK。</p>
+</li>
+<li>
+<p><strong>CMEK 執行個體的加密金鑰無法更新：</strong> 代理程式一旦以 CMEK 金鑰
+  部署，該部署的加密金鑰就無法變更。若要使用新金鑰，您必須部署新的 Agent Platform 執行個體。</p>
+</li>
+<li>
+<p><strong>特定中繼資料與營運資料不會以您的金鑰加密：</strong> CMEK
+  會加密代理程式靜態的核心資料。不過，特定的中繼資料與
+  執行階段營運資料<strong>不會</strong>以您的金鑰加密，而是
+  使用 Google 的預設加密方式加密，包括：</p>
+</li>
+<li>
+<p>代理程式中繼資料：</p>
+<ul>
+<li>顯示名稱</li>
+<li>說明</li>
+</ul>
+</li>
+<li>執行階段營運資料：<ul>
+<li>服務帳戶電子郵件</li>
+<li>代理程式物件類別方法名稱</li>
+<li>環境變數</li>
+</ul>
+</li>
+</ul>
+<h2 id="vpc-service-controlsvpc-sc">VPC Service Controls（VPC-SC）</h2>
+<p>Agent Runtime 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls.md.txt">VPC Service Controls</a>，
+可強化資料安全性並降低資料外洩的風險。</p>
+<p>設定 VPC Service Controls 後，已部署的代理程式仍可安全存取
+Google API 與服務（例如 BigQuery API、Cloud SQL Admin API 與
+Agent Platform API），確保在您定義的周界內順暢運作。
+更重要的是，VPC Service Controls 能有效封鎖所有公開網際網路存取，
+將資料移動限制在您授權的網路邊界內，大幅強化
+企業的安全態勢。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您在 VPC-SC 環境中使用 Agent Runtime，可能需要在周界中設定額外的輸入規則，允許來自 Agent Runtime Service Agent（<code>service-PROJECT_NUMBER
+@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）的輸入流量。</p>
+</blockquote>
+<p>可用的部署選項列於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent">部署
+代理程式</a>。
+視您的部署選項而定，需要設定下列輸入規則：</p>
+<ul>
+<li>對於以 pickle 為基礎的部署，需要允許輸入至 <code>storage.googleapis.com</code> 服務與 <code>artifactregistry.googleapis.com</code> 服務。</li>
+<li>對於以原始碼為基礎的部署、以 git 為基礎的部署，以及自帶 Dockerfile（BYOD）部署，需要允許輸入至 <code>artifactregistry.googleapis.com</code> 服務。</li>
+<li>對於自帶容器（BYOC）部署，不需要額外的輸入規則。</li>
+</ul>
+<h3 id="agent-gateway-vpc-service-controls">搭配 Agent Gateway 使用 VPC Service Controls</h3>
+<p>對於 2026 年 9 月 8 日之後建立的 Agent-to-Anywhere（輸出）部署，
+Agent Gateway 支援 VPC Service Controls。若要在
+VPC Service Controls 服務周界內搭配 Agent Gateway 執行 Agent Runtime，您的部署必須符合
+下列要求：</p>
+<ul>
+<li>閘道必須使用代理程式連線範本（<code>AgentConnectivityTemplate</code>），並將 <code>vpcEgress</code> 設為 <code>ALL_TRAFFIC</code>，讓所有向外的代理程式流量都經由您的 VPC 網路路由。</li>
+<li>您的 VPC 網路必須為 <code>googleapis.com.</code> 設定私有的 Cloud DNS 區域與 DNS 對等互連，將 Google API 流量解析至 <code>restricted.googleapis.com</code>（<code>199.36.153.4/30</code>）或內部的 Private Service Connect 端點。</li>
+<li>如果您的代理程式繫結至強制執行的閘道，您必須在 Agent Registry 中將所需的區域與 mTLS <code>Agent Platform API</code> 端點加入許可清單。</li>
+</ul>
+<p>逐步設定說明請參閱下列資源：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-vpc-connectivity.md.txt#vpc-sc-compliance">Agent Gateway 的 VPC Service Controls 合規</a></li>
+<li><a href="../../scale/runtime/agent-gateway-runtime-deploy.html">透過 Agent Gateway 路由 Agent Runtime 流量</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt#vpc-sc">Sessions 的 VPC Service Controls</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access" target="_blank" rel="noopener">Manage agent access</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">代理程式身分</a></li><li class="l2"><a href="#_2">服務帳戶</a></li><li class="l3"><a href="#ai-platform-reasoning-engine-service-agent">AI Platform Reasoning Engine Service Agent</a></li><li class="l3"><a href="#_3">列出已部署代理程式的角色</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#_4">為已部署的代理程式授予角色</a></li><li class="l3"><a href="#console_1">Console（建議）</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_5">撤銷已部署代理程式的角色</a></li><li class="l3"><a href="#console_2">Console（建議）</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l2"><a href="#api">API 金鑰</a></li><li class="l3"><a href="#_6">建立密鑰</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#gcloud_3">gcloud</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#_7">取得密鑰</a></li><li class="l3"><a href="#console_4">Console</a></li><li class="l3"><a href="#gcloud_4">gcloud</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#_8">列出密鑰</a></li><li class="l3"><a href="#console_5">Console</a></li><li class="l3"><a href="#gcloud_5">gcloud</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#_9">更新密鑰</a></li><li class="l3"><a href="#console_6">Console</a></li><li class="l3"><a href="#gcloud_6">gcloud</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l3"><a href="#_10">刪除密鑰</a></li><li class="l3"><a href="#console_7">Console</a></li><li class="l3"><a href="#gcloud_7">gcloud</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l2"><a href="#oauth">OAuth 用戶端與憑證</a></li><li class="l3"><a href="#oauth_1">建立 OAuth 用戶端憑證</a></li><li class="l3"><a href="#oauth_2">列出 OAuth 用戶端</a></li><li class="l3"><a href="#oauth_3">刪除 OAuth 用戶端</a></li><li class="l2"><a href="#cmek">客戶管理的加密金鑰（CMEK）</a></li><li class="l3"><a href="#_11">限制</a></li><li class="l2"><a href="#vpc-service-controlsvpc-sc">VPC Service Controls（VPC-SC）</a></li><li class="l3"><a href="#agent-gateway-vpc-service-controls">搭配 Agent Gateway 使用 VPC Service Controls</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

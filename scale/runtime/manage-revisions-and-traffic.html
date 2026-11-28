@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理修訂版本與流量 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="scale/runtime/manage-revisions-and-traffic">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#scale">擴展</a><span class="sep">›</span><a href="/catalog.html#scale">Runtime</a><span class="sep">›</span>管理修訂版本與流量</div>
+<article><h1>管理修訂版本與流量</h1>
+<blockquote>
+<p>[!WARNING]
+<strong>預覽</strong></p>
+<p>此功能受《服務專屬條款》「一般服務條款」一節中「Pre-GA 產品條款」的規範（<a href="https://cloud.google.com/terms/service-terms#1">Service Specific Terms</a>）。Pre-GA 功能以「現況」提供，支援可能有限。詳情請參閱<a href="https://cloud.google.com/products#product-launch-stages">產品發布階段說明</a>。</p>
+<p>當您搭配 AI Agents 使用此功能時，協議中適用於 AI Agents 的條款即適用。</p>
+</blockquote>
+<p>在 Gemini Enterprise Agent Platform 中，您可以為代理程式建立不可變的版本，也就是<em>修訂版本</em>（revision）。接著，您可以在不同的使用中修訂版本之間分配流量。流量分配可讓您測試新的修訂版本並逐步提高其流量，也能基於其他目的在修訂版本之間分配流量。</p>
+<p>建立修訂版本的功能永遠處於啟用狀態，您不需要開啟
+此功能。如需建立修訂版本的資訊，請參閱
+<a href="../../scale/runtime/manage-revisions-and-traffic.html#revisions_and_states">修訂版本與狀態</a>。</p>
+<p>如果您尚未建立任何修訂版本，您需要先
+建立修訂版本，才能如本頁所述查看修訂版本並設定它們之間的流量。</p>
+<p>目前，修訂版本與流量分配可透過
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1.md.txt">v1beta1 API</a> 使用。</p>
+<p>本頁說明如何管理代理程式修訂版本與流量分配。</p>
+<h2 id="_1">修訂版本與狀態</h2>
+<p>修訂版本是代理程式的快照。當您建立代理程式或更新其<a href="../../scale/runtime/manage-revisions-and-traffic.html#versioned_and_unversioned_fields">版本化欄位</a>時，系統會建立該代理程式的不可變修訂版本。當修訂版本可供查詢時，其狀態為 <strong>Active</strong>（使用中）。請注意，視<a href="../../scale/runtime/manage-revisions-and-traffic.html#configure-traffic">流量設定</a>而定，它不一定會收到任何查詢。當修訂版本被封存時，它會永久停止提供流量且無法還原。封存的修訂版本僅保留供歷史參考。</p>
+<p>您可以使用修訂版本的資源名稱來識別它，資源名稱可透過<a href="../../scale/runtime/manage-revisions-and-traffic.html#list_agent_revisions">列出代理程式修訂版本</a>找到。</p>
+<h2 id="_2">修訂版本上限</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> Gemini Enterprise Agent Platform 強制規定每個專案每個區域最多 6,000 個修訂版本（<code>aiplatform.googleapis.com/agent_engine_revisions_per_project_per_region</code>），每個代理程式最多 950 個修訂版本（<code>aiplatform.googleapis.com/agent_engine_revisions_per_agent</code>）。這些上限無法調整。依預設，Gemini Enterprise Agent Platform 會自動移除較舊的修訂版本，協助您維持在這些上限之內。不過，如果沒有足夠符合資格可刪除的修訂版本（例如所有修訂版本都在提供流量），建立新修訂版本的嘗試就會失敗。您也可以手動刪除修訂版本。詳情請參閱<a href="../../scale/runtime/manage-revisions-and-traffic.html#cleanup">管理修訂版本清理</a>。</p>
+</blockquote>
+<p>封存的修訂版本不再占用修訂版本名額。變更 Agent Gateway 繫結會封存每一個既有的修訂版本（請參閱 <a href="../../scale/runtime/manage-revisions-and-traffic.html#agent-gateway">Agent Gateway 與修訂版本</a>），因此變更繫結會釋放配額而非消耗配額。封存的修訂版本仍可刪除。</p>
+<h2 id="_3">版本化與非版本化欄位</h2>
+<p>本節列出已部署代理程式的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt#ReasoningEngineSpec">ReasoningEngineSpec</a> 定義中，您可以更新以建立代理程式修訂版本的欄位。</p>
+<p>當您更新<em>版本化欄位</em>時，系統會建立新的修訂版本。</p>
+<p>當您更新<em>非版本化欄位</em>，或代理程式定義中<em>版本化欄位</em>以外的欄位時，代理程式會在其所有修訂版本中一併更新。</p>
+<p>以下是<em>版本化欄位</em>：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt#PackageSpec">PackageSpec</a></li>
+<li><code>pickleObjectGcsUri</code></li>
+<li><code>dependencyFilesGcsUri</code></li>
+<li><code>requirementsGcsUri</code></li>
+<li><code>pythonVersion</code></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt#DeploymentSpec">DeploymentSpec</a></li>
+<li><code>env[]</code></li>
+<li><code>secretEnv[]</code></li>
+<li><code>firstPartyImageOverride</code></li>
+<li><code>agentServerMode</code></li>
+<li><code>pscInterfaceConfig</code></li>
+<li><code>minInstances</code></li>
+<li><code>maxInstances</code></li>
+<li><code>resourceLimits</code></li>
+<li><code>containerConcurrency</code></li>
+<li><code>classMethods[]</code></li>
+<li><code>agentFramework</code></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt#SourceCodeSpec">SourceCodeSpec</a></li>
+<li><code>source</code></li>
+<li><code>languageSpec</code></li>
+<li><code>identityType</code></li>
+<li><code>agentCard[]</code></li>
+</ul>
+<h2 id="_4">列出代理程式修訂版本</h2>
+<p>您可以列出已部署代理程式的所有修訂版本。</p>
+<p>若要尋找您代理程式的資源 ID，請參閱<a href="../../scale/runtime/deploy-an-agent.html#resource-identifier">取得代理程式資源 ID</a>。</p>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Agent Platform 中，前往 <strong>Govern &gt; Deployments</strong>（治理 &gt; 部署）。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a>
+2. 點選代理程式的名稱。</p>
+<ol start="3">
+<li>
+<p>選取 <strong>Revisions</strong>（修訂版本）分頁。</p>
+</li>
+<li>
+<p>頁面頂端會顯示修訂版本的下列資訊：</p>
+</li>
+<li>
+<p><strong>Split mode</strong>（分配模式）：可以是「Manual」（手動）或「Latest」（最新）。詳情請參閱「管理流向修訂版本的流量」。</p>
+</li>
+<li><strong>Active revisions</strong>（使用中修訂版本）：使用中修訂版本的數量與修訂版本總數的比較。</li>
+<li><strong>Latest revision</strong>（最新修訂版本）：最新修訂版本的名稱，以及其接收的流量百分比。</li>
+<li><strong>Primary revision</strong>（主要修訂版本）：主要修訂版本的名稱，它接收大部分流量。</li>
+<li>
+<p>清單會顯示該代理程式的所有修訂版本，並包含下列資訊：</p>
+</li>
+<li>
+<p><strong>Name</strong>（名稱）：修訂版本名稱或編號。</p>
+</li>
+<li><strong>State</strong>（狀態）：修訂版本的狀態。</li>
+<li><strong>Traffic</strong>（流量）：路由至該修訂版本的流量百分比。</li>
+<li><strong>Created</strong>（建立時間）：修訂版本建立的日期與時間。</li>
+</ol>
+<h3 id="agent-platform-sdk">Agent Platform SDK</h3>
+<p>下列程式碼列出指定已部署代理程式的修訂版本記錄。若要列出修訂版本，您必須識別您代理程式的唯一<a href="../../scale/runtime/deploy-an-agent.html#resource-identifier">資源 ID</a>。</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    http_options={&quot;api_version&quot;: &quot;v1beta1&quot;},
+)
+
+revisions = client.runtimes.revisions.list(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;
+)
+
+for revision in revisions:
+    print(revision)
+</code></pre>
+<p>請將程式碼中的下列變數替換掉：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+</ul>
+<p><br /></p>
+<h3 id="rest">REST</h3>
+<p>呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.runtimeRevisions/list.md.txt"><code>reasoningEngineRuntimeRevisions.list</code></a> 方法。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions
+</code></pre>
+<p>若要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;reasoningEngineRuntimeRevisions&quot;: [
+      {
+        &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;,
+        &quot;spec&quot;: {
+          // Revision-specific config attributes (e.g., package specs, requirements)
+        },
+        &quot;createTime&quot;: &quot;2026-05-01T13:26:01Z&quot;,
+        &quot;state&quot;: &quot;ACTIVE&quot;
+      }...
+    ]
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_5">取得修訂版本的詳情</h2>
+<p>您可以擷取特定修訂版本的詳情。</p>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>前往 <strong>Govern &gt; Deployments</strong>（治理 &gt; 部署）。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a>
+2. 點選代理程式的名稱。</p>
+<ol start="3">
+<li>
+<p>前往 <strong>Revisions</strong>（修訂版本）分頁。</p>
+</li>
+<li>
+<p>在修訂版本詳情頁面上，點選 <strong>Revision name</strong>（修訂版本名稱）。</p>
+</li>
+<li>
+<p>此畫面會顯示修訂版本的相關資訊，包括建立時間與狀態。</p>
+</li>
+</ol>
+<h3 id="agent-platform-sdk_1">Agent Platform SDK</h3>
+<p>下列程式碼擷取指定已部署代理程式修訂版本的資源詳情：</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    http_options={&quot;api_version&quot;: &quot;v1beta1&quot;},
+)
+
+revision = client.runtimes.revisions.get(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;
+)
+
+print(revision)
+</code></pre>
+<p>請將程式碼中的下列變數替換掉：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p><br /></p>
+<h3 id="rest_1">REST</h3>
+<p>呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.runtimeRevisions/get.md.txt"><code>reasoningEngineRuntimeRevisions.get</code></a> 方法。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID
+</code></pre>
+<p>若要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_1">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;
+</code></pre>
+<h4 id="powershellwindows_1">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;,
+  &quot;spec&quot;: {
+    // Revision-specific config attributes (e.g., package specs, requirements)
+  },
+  &quot;createTime&quot;: &quot;2026-05-06T13:05:24Z&quot;,
+  &quot;state&quot;: &quot;ACTIVE&quot;
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_6">設定修訂版本之間的流量分配</h2>
+<p>您可以管理流量在使用中修訂版本之間的分配方式。請注意，只有導向根 <code>reasoningEngine</code> 資源的查詢才會進行流量分配。明確將查詢導向特定修訂版本資源路徑，會繞過流量規則。</p>
+<p>流量透過下列兩種方法之一分配：</p>
+<ul>
+<li><strong>依百分比</strong>：依百分比設定時，指定百分比的流量會流向每個代理程式修訂版本。指定的每個百分比都必須是整數。百分比總和必須等於 100%。即使嚴格來說只有 1 個使用中的修訂版本，您仍可設定流量分配（100% 重新導向至該修訂版本）。</li>
+<li><strong>流向最新修訂版本</strong>：所有流量都導向最新修訂版本。當新的代理程式修訂版本建立時，流量會自動導向該新修訂版本。</li>
+</ul>
+<p>手動分配只能以使用中的修訂版本為目標。指定已封存的修訂版本會傳回 <code>FAILED_PRECONDITION</code>：</p>
+<pre><code>Traffic target revision {revision} is not an active revision of this Agent Engine. Update traffic_config to reference only active revisions.
+</code></pre>
+<h3 id="console_2">Console</h3>
+<p>若要設定流量管理：</p>
+<ol>
+<li>前往 <strong>Govern &gt; Deployments</strong>（治理 &gt; 部署）。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a>
+2. 點選代理程式的名稱。</p>
+<ol start="3">
+<li>
+<p>前往 <strong>Revisions</strong>（修訂版本）分頁。</p>
+</li>
+<li>
+<p>在修訂版本詳情頁面上，點選 <strong>Manage traffic</strong>（管理流量）。</p>
+</li>
+<li>
+<p>在 <strong>Split mode</strong>（分配模式）下，選取下列其中一個選項：</p>
+</li>
+<li>
+<p><strong>Manual</strong>（手動）：指定流向每個修訂版本的流量百分比。</p>
+</li>
+<li><strong>Always latest</strong>（永遠最新）：在此情況下，100% 的流量流向最新（最近建立）的修訂版本。</li>
+<li>選取 <strong>Save</strong>（儲存）以儲存您的變更。</li>
+</ol>
+<h3 id="agent-platform-sdk_2">Agent Platform SDK</h3>
+<p>下列程式碼示範如何設定依百分比的流量分配。</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    http_options={&quot;api_version&quot;: &quot;v1beta1&quot;},
+)
+
+client.runtimes.update(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;,
+    config={
+        &quot;traffic_config&quot;: {
+            &quot;trafficSplitManual&quot;: {
+                &quot;targets&quot;: [
+                    {
+                        &quot;runtimeRevisionName&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID_1&quot;,
+                        &quot;percent&quot;: 50,
+                    },
+                    {
+                        &quot;runtimeRevisionName&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID_2&quot;,
+                        &quot;percent&quot;: 50,
+                    },
+                ]
+            }
+        }
+    },
+)
+</code></pre>
+<p>請將程式碼中的下列變數替換掉：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID_1</code>：第一個修訂版本的修訂版本 ID</li>
+<li><code>REVISION_ID_2</code>：第二個修訂版本的修訂版本 ID</li>
+</ul>
+<p><br /></p>
+<h3 id="rest_2">REST</h3>
+<p>若要設定流量永遠流向最新修訂版本（預設），請以 <code>traffic_config</code> 欄位更新 <code>ReasoningEngine</code> 資源，並指定 <code>trafficSplitAlwaysLatest</code>：</p>
+<pre><code class="language-json">{
+  &quot;trafficConfig&quot;: {
+    &quot;trafficSplitAlwaysLatest&quot;: {}
+  }
+}
+</code></pre>
+<p>若要在代理程式的執行階段修訂版本之間分配流量，請以 <code>traffic_config</code> 欄位更新 <code>ReasoningEngine</code> 資源，並提供流量目標清單及其各自的百分比。下列範例示範如何跨兩個修訂版本設定手動分配。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID_1</code>：第一個修訂版本的修訂版本 ID</li>
+<li><code>REVISION_ID_2</code>：第二個修訂版本的修訂版本 ID</li>
+<li><code>TRAFFIC_PERCENTAGE_1</code>：您希望第一個修訂版本的流量百分比</li>
+<li><code>TRAFFIC_PERCENTAGE_2</code>：您希望第二個修訂版本的流量百分比</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID?update_mask=traffic_config
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;trafficConfig&quot;: {
+    &quot;trafficSplitManual&quot;: {
+      &quot;targets&quot;: [
+          {
+            &quot;runtimeRevisionName&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID_1&quot;,
+            &quot;percent&quot;: TRAFFIC_PERCENTAGE_1
+          },
+          {
+            &quot;runtimeRevisionName&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID_2&quot;,
+            &quot;percent&quot;: TRAFFIC_PERCENTAGE_2
+          }
+        ]
+      }
+    }
+}
+</code></pre>
+<p>若要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_2">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID?update_mask=traffic_config&quot;
+</code></pre>
+<h4 id="powershellwindows_2">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID?update_mask=traffic_config&quot; | Select-Object -Expand Content
+</code></pre>
+<p>此請求會啟動長時間執行的操作（LRO）。起初，您會收到標準的操作回應。設定變更完成後，回應會顯示 <code>done</code> 並重述您的設定。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID&quot;,
+  &quot;done&quot;: false
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_7">查詢特定修訂版本</h2>
+<p>您可以透過 SDK 或 API 查詢特定修訂版本。修訂版本必須處於使用中狀態才能查詢。直接向特定修訂版本發出的查詢會繞過流量分配規則。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 擁有查詢特定修訂版本的權限（`reasoningEngineRuntimeRevisions.query`）並不必然授予查詢根代理程式本身的權限。</p>
+</blockquote>
+<h3 id="agent-platform-sdk_3">Agent Platform SDK</h3>
+<p>下列程式碼查詢特定的使用中修訂版本：</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    http_options={&quot;api_version&quot;: &quot;v1beta1&quot;},
+)
+
+revision = client.runtimes.revisions.get(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;
+)
+
+response = revision.query(
+    input={&quot;your_input_key&quot;: &quot;your_input_value&quot;},
+    config={&quot;class_method&quot;: &quot;your_class_method&quot;},
+)
+
+print(response)
+</code></pre>
+<p>請將程式碼中的下列變數替換掉：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p><br /></p>
+<h3 id="rest_3">REST</h3>
+<p>呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.runtimeRevisions/query.md.txt"><code>reasoningEngineRuntimeRevisions.query</code></a> 方法。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID:query
+</code></pre>
+<p>若要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_3">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID:query&quot;
+</code></pre>
+<h4 id="powershellwindows_3">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID:query&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h2 id="agent-gateway">Agent Gateway 與修訂版本</h2>
+<p>在代理程式上附加、變更或卸除 Agent Gateway 繫結，會建立新的修訂版本，並<strong>封存</strong>變更前存在的每一個修訂版本。只有新修訂版本保持使用中。此操作不可逆；封存的修訂版本無法還原。</p>
+<p>由於變更繫結會封存每一個現有修訂版本，因此只有在所有流量都已位於最新修訂版本時才允許變更。只要設定了任何手動分配，API 就會拒絕變更，即使該分配恰好將 100% 流量放在最新修訂版本上也一樣。拒絕會傳回 <code>FAILED_PRECONDITION</code>：</p>
+<pre><code>Changing spec.deployment_spec.agent_gateway_config archives every existing runtime revision, so it is only allowed while all traffic is on the latest revision. Set traffic_config.traffic_split_always_latest, or clear traffic_config, before changing the Agent Gateway configuration.
+</code></pre>
+<p>若要變更使用手動流量分配的代理程式上的閘道：</p>
+<ol>
+<li>設定 <code>traffic_config.traffic_split_always_latest</code>（或清除 <code>traffic_config</code>），切換為永遠最新路由。請參閱<a href="../../scale/runtime/manage-revisions-and-traffic.html#configure-traffic">設定修訂版本之間的流量分配</a>。</li>
+<li>變更 <code>spec.deployment_spec.agent_gateway_config</code>。這會建立新修訂版本並封存每一個先前的修訂版本。</li>
+<li>如果您再次需要手動分配，請以繫結變更後建立的修訂版本來建構。</li>
+</ol>
+<p>封存的修訂版本仍可透過 API 存取，其完整的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt#ReasoningEngineSpec">ReasoningEngineSpec</a> 也會保留。若要建立與封存修訂版本等效的新修訂版本，請<a href="../../scale/runtime/manage-revisions-and-traffic.html#get_the_details_of_a_revision">取得封存修訂版本的詳情</a>，並以相同的<a href="../../scale/runtime/manage-revisions-and-traffic.html#versioned_and_unversioned_fields">版本化欄位</a>部署新的修訂版本。重複使用相同的容器映像檔 URI 可重現相同的執行階段；重複使用相同的原始碼位置與類別方法可重現相同的行為。</p>
+<h2 id="_8">監控修訂版本</h2>
+<p>透過在記錄中以修訂版本編號作為中繼資料來追蹤，監控修訂版本的活動與問題。如需設定記錄的資訊，請參閱<a href="../../scale/runtime/logging.html">設定記錄</a>。</p>
+<h2 id="_9">建立新的代理程式修訂版本</h2>
+<p>若要建立新的修訂版本，您需要更新已部署代理程式的版本化欄位。操作說明請參閱<a href="../../scale/runtime/manage-deployed-agents.html#update">更新已部署的代理程式</a>。</p>
+<p>如果您更新<a href="../../scale/runtime/manage-revisions-and-traffic.html#versioned_and_unversioned_fields">版本化欄位</a>，系統會自動建立新的修訂版本。如果您更新非版本化欄位，代理程式會在其所有現有修訂版本中更新，而不會建立新的修訂版本。</p>
+<h2 id="_10">管理修訂版本清理</h2>
+<p>Gemini Enterprise Agent Platform 會自動移除舊的修訂版本，協助您維持在修訂版本上限之內。您也可以手動刪除修訂版本。</p>
+<h3 id="_11">自動垃圾回收</h3>
+<p>依預設，Gemini Enterprise Agent Platform 為所有代理程式啟用自動垃圾回收。您無法停用它。垃圾回收只會在代理程式更新操作中執行；它不會作為背景工作執行。</p>
+<ul>
+<li><strong>執行時機：</strong> 如果更新操作試圖超過設定的修訂版本上限，Gemini Enterprise Agent Platform 會在同一操作中先刪除最舊的符合資格修訂版本，然後再建立新修訂版本。如果您降低上限，Gemini Enterprise Agent Platform 會立即刪除足夠數量的最舊符合資格修訂版本，以符合新上限。</li>
+<li><strong>符合資格的修訂版本：</strong> 修訂版本必須符合下列所有條件，才有資格被刪除：</li>
+<li>處於 <code>ACTIVE</code> 狀態。</li>
+<li>未包含在流量設定中（接收 0% 流量）。</li>
+<li><strong>失敗情況：</strong> 如果沒有足夠符合資格的修訂版本來釋放空間，Gemini Enterprise Agent Platform 會以 <code>FAILED_PRECONDITION</code> 錯誤拒絕更新操作。它不會刪除任何修訂版本，也不會建立新的修訂版本。您必須先將修訂版本從流量設定中移除或提高上限，然後再重試。</li>
+</ul>
+<h4 id="_12">設定上限</h4>
+<p>上限由代理程式上的 <code>revision_garbage_collection_strategy.keep_n_latest.max_revisions</code> 欄位定義。您可以在建立代理程式時設定此欄位，或之後透過更新請求變更它。</p>
+<ul>
+<li><strong>新代理程式的預設值：</strong> 100 個修訂版本。</li>
+<li><strong>現有代理程式的預設值：</strong> 950 個修訂版本。</li>
+<li><strong>允許範圍：</strong> 1 到 950。0 或更小的值會被拒絕。大於 950 的值會被拒絕，因為 950 是無法提高的硬性配額。</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong> 已刪除的修訂版本無法還原。</p>
+</blockquote>
+<h3 id="_13">手動刪除</h3>
+<p>您可以透過刪除來手動移除代理程式修訂版本。您只能刪除
+未在流量管理中處於使用中狀態的修訂版本，因為它們未被設定為
+接收流量。請參閱
+<a href="../../scale/runtime/manage-revisions-and-traffic.html#configure-traffic">設定修訂版本之間的流量分配</a>，
+瞭解如何設定修訂版本是否接收流量。</p>
+<h3 id="console_3">Console</h3>
+<p>若要刪除代理程式的修訂版本：</p>
+<ol>
+<li>前往 <strong>Govern &gt; Deployments</strong>（治理 &gt; 部署）。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a>
+2. 點選代理程式的名稱。</p>
+<ol start="3">
+<li>
+<p>前往 <strong>Revisions</strong>（修訂版本）分頁。</p>
+</li>
+<li>
+<p>在修訂版本詳情頁面上，點選 <strong>Revision name</strong>（修訂版本名稱）。</p>
+</li>
+<li>
+<p>找到要移除的修訂版本所在的列。</p>
+</li>
+<li>
+<p>點選 <strong>Delete</strong>（刪除，垃圾桶）圖示。</p>
+</li>
+<li>
+<p>出現提示時，確認刪除該修訂版本。</p>
+</li>
+</ol>
+<h3 id="agent-platform-sdk_4">Agent Platform SDK</h3>
+<p>下列程式碼刪除指定的代理程式修訂版本：</p>
+<pre><code class="language-python">import agentplatform
+
+client = agentplatform.Client(
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;LOCATION&quot;,
+    http_options={&quot;api_version&quot;: &quot;v1beta1&quot;},
+)
+
+client.runtimes.revisions.delete(
+    name=&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;
+)
+</code></pre>
+<p>請將程式碼中的下列變數替換掉：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p><br /></p>
+<h3 id="rest_4">REST</h3>
+<p>呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.reasoningEngines.runtimeRevisions/delete.md.txt"><code>reasoningEngineRuntimeRevisions.delete</code></a> 方法。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
+<li><code>LOCATION</code>：支援的區域</li>
+<li><code>RESOURCE_ID</code>：已部署代理程式的資源 ID</li>
+<li><code>REVISION_ID</code>：特定執行階段修訂版本的唯一 ID</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID
+</code></pre>
+<p>若要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_4">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot;
+</code></pre>
+<h4 id="powershellwindows_4">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID/runtimeRevisions/REVISION_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic" target="_blank" rel="noopener">Manage revisions and traffic</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">修訂版本與狀態</a></li><li class="l2"><a href="#_2">修訂版本上限</a></li><li class="l2"><a href="#_3">版本化與非版本化欄位</a></li><li class="l2"><a href="#_4">列出代理程式修訂版本</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_5">取得修訂版本的詳情</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_6">設定修訂版本之間的流量分配</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#_7">查詢特定修訂版本</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l2"><a href="#agent-gateway">Agent Gateway 與修訂版本</a></li><li class="l2"><a href="#_8">監控修訂版本</a></li><li class="l2"><a href="#_9">建立新的代理程式修訂版本</a></li><li class="l2"><a href="#_10">管理修訂版本清理</a></li><li class="l3"><a href="#_11">自動垃圾回收</a></li><li class="l3"><a href="#_13">手動刪除</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l3"><a href="#rest_4">REST</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
