@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自訂限制條件 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search/custom-constraints">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search</a><span class="sep">›</span>自訂限制條件</div>
+<article><h1>自訂限制條件</h1>
+<p><br /></p>
+<p>本頁說明如何使用 Organization Policy Service 自訂限制條件，限制
+對下列 Google Cloud 資源的特定作業：</p>
+<ul>
+<li><code>aiplatform.googleapis.com/Index</code></li>
+<li><code>aiplatform.googleapis.com/IndexEndpoint</code></li>
+</ul>
+<p>如要進一步瞭解 Organization Policy，請參閱
+<a href="https://docs.cloud.google.com/organization-policy/overview.md.txt#custom-organization-policies">Custom organization policies</a>。</p>
+<h2 id="_1">關於組織政策與限制條件</h2>
+<p>Google Cloud Organization Policy Service 讓您能集中、以程式化方式
+控管組織的資源。身為
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/orgpolicy.md.txt#orgpolicy.policyAdmin">組織政策管理員</a>，您可以定義組織
+政策，這是一組稱為<em>限制條件</em>的限制，適用於
+Google Cloud 資源以及這些資源在
+<a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy.md.txt">Google Cloud 資源階層</a>中的子資源。您可以在組織、資料夾或專案層級強制執行組織
+政策。</p>
+<p>Organization Policy 為各種 Google Cloud 服務提供內建的<a href="https://docs.cloud.google.com/organization-policy/reference/org-policy-constraints.md.txt">受管理限制條件</a>
+。然而，如果您想要對組織政策中受限制的特定欄位進行更細緻、
+可自訂的控管，您也可以建立<em>自訂限制條件</em>，並在組織政策中使用這些
+自訂限制條件。</p>
+<h3 id="_2">政策繼承</h3>
+<p>依預設，組織政策會由您強制執行政策的資源的
+子資源繼承。例如，如果您在某個資料夾上強制執行政策，
+Google Cloud 會對該資料夾中的所有專案強制執行該政策。如要進一步瞭解這項行為以及如何變更，請參閱
+<a href="https://docs.cloud.google.com/organization-policy/hierarchy-evaluation.md.txt#disallow_inheritance">Hierarchy evaluation rules</a>。</p>
+<h2 id="_3">事前準備</h2>
+<ol>
+<li>確保您知道自己的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-organization.md.txt#retrieving_your_organization_id">組織 ID</a>。</li>
+</ol>
+<h3 id="_4">必要角色</h3>
+<p>如要取得
+管理自訂組織政策所需的權限，</p>
+<p>請管理員在組織資源上授予您
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/orgpolicy.md.txt#orgpolicy.policyAdmin">Organization Policy Administrator</a> (<code>roles/orgpolicy.policyAdmin</code>) IAM 角色。</p>
+<p>如要進一步瞭解如何授予角色，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">Manage access to projects, folders, and organizations</a>。</p>
+<p>您也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂
+角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的
+角色</a>取得必要的權限。</p>
+<h2 id="gemini-enterprise-agent-platform">Gemini Enterprise Agent Platform 支援的資源</h2>
+<p>下表列出您可以在自訂限制條件中參照的 Gemini Enterprise Agent Platform 資源。</p>
+<table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.description</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.displayName</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.encryptionSpec.kmsKeyName</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.indexUpdateMethod</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.metadata</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/Index</td>
+<td><code>resource.metadataSchemaUri</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.description</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.displayName</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.encryptionSpec.kmsKeyName</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.network</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.privateServiceConnectConfig.enablePrivateServiceConnect</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.privateServiceConnectConfig.projectAllowlist</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.privateServiceConnectConfig.pscAutomationConfigs.network</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.privateServiceConnectConfig.pscAutomationConfigs.projectId</code></td>
+</tr>
+<tr>
+<td>aiplatform.googleapis.com/IndexEndpoint</td>
+<td><code>resource.publicEndpointEnabled</code></td>
+</tr>
+</tbody>
+</table>
+<p><br /></p>
+<h2 id="_5">設定自訂限制條件</h2>
+<p>自訂限制條件在 YAML 檔案中定義，內容包括您要強制執行組織政策的服務所支援的資源、方法、
+條件與動作。自訂限制條件的條件使用
+<a href="https://github.com/google/cel-spec/blob/master/doc/intro.md">Common Expression Language (CEL)</a> 定義。如要進一步瞭解如何使用 CEL 在自訂限制條件中建構
+條件，請參閱 <a href="https://docs.cloud.google.com/organization-policy/create-custom-constraints.md.txt#common_expression_language">Creating and managing custom constraints</a> 的 CEL 一節。</p>
+<h3 id="console">Console</h3>
+<p>如要建立自訂限制條件，請執行下列步驟：</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Organization policies</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/orgpolicies">Go to Organization policies</a>
+2. 從專案挑選器中，選取您要設定組織政策的專案。
+3. 點按 <strong>Custom constraint</strong>。
+4. 在 <strong>Display name</strong> 方塊中，輸入限制條件的易讀名稱。這個名稱會用於錯誤訊息中，也可用於識別與偵錯。請勿在顯示名稱中使用個人識別資訊 (PII) 或敏感資料，因為這個名稱可能會出現在錯誤訊息中。這個欄位最多可包含 200 個字元。
+5. 在 <strong>Constraint ID</strong> 方塊中，輸入您要為新自訂限制條件使用的 ID。自訂限制條件只能包含字母（包括大小寫）或數字，例如 <code>custom.disableUnencryptedIndexes</code>。這個欄位最多可包含 70 個字元，不含前置字串 (<code>custom.</code>)，例如 <code>organizations/123456789/customConstraints/custom</code>。請勿在限制條件 ID 中包含 PII 或敏感資料，因為它可能會出現在錯誤訊息中。
+6. 在 <strong>Description</strong> 方塊中，輸入限制條件的易讀說明。當政策遭到違反時，這個說明會用作錯誤訊息。請包含政策違反發生的原因以及如何解決政策違反的詳細資訊。請勿在說明中包含 PII 或敏感資料，因為它可能會出現在錯誤訊息中。這個欄位最多可包含 2000 個字元。
+7. 在 <strong>Resource type</strong> 方塊中，選取包含您要限制的物件與欄位的 Google Cloud REST 資源名稱——例如 <code>container.googleapis.com/Cluster</code>。大多數資源類型最多支援 20 個自訂限制條件。如果您嘗試建立更多自訂限制條件，作業將失敗。
+8. 在 <strong>Enforcement method</strong> 下，選取要對 REST <code>CREATE</code> 方法強制執行限制條件，或同時對 <code>CREATE</code> 與 <code>UPDATE</code> 方法強制執行。如果您以 <code>UPDATE</code> 方法對違反限制條件的資源強制執行限制條件，對該資源的變更將被組織政策封鎖，除非該變更能解決違反情事。
+9. 如要查看每個服務支援的方法，請在 <a href="https://docs.cloud.google.com/organization-policy/reference/custom-constraint-supported-services.md.txt">Services that support custom constraints</a> 中找到該服務。
+10. 如要定義條件，請點按 <strong>Edit condition</strong>。
+    1. 在 <strong>Add condition</strong> 面板中，建立一個參照受支援服務資源的 CEL 條件，例如 <code>resource.autopilot.enabled == false</code>。這個欄位最多可包含 1,500 個字元。如需 CEL 使用方式的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/creating-managing-custom-constraints#common_expression_language">Common Expression Language</a>。如要進一步瞭解您可以在自訂限制條件中使用的服務資源，請參閱 <a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/custom-constraint-supported-services">Custom constraint supported services</a>。
+    2. 點按 <strong>Save</strong>。
+11. 在 <strong>Action</strong> 下，選取條件符合時要允許還是拒絕所評估的方法。
+12. 拒絕動作表示，如果條件評估為 true，建立或更新資源的作業將被封鎖。
+13. 允許動作表示，只有在條件評估為 true 時，才允許建立或更新資源的作業。除了條件中明確列出的情況外，其他所有情況都會被封鎖。
+14. 點按 <strong>Create constraint</strong>。
+15. 當您在每個欄位中都輸入了值之後，這個自訂限制條件的等價 YAML 設定會出現在右側。</p>
+<h3 id="gcloud">gcloud</h3>
+<ol>
+<li>如要建立自訂限制條件，請使用下列格式建立 YAML 檔案：</li>
+</ol>
+<pre><code class="language-yaml">name: organizations/ORGANIZATION_ID/customConstraints/CONSTRAINT_NAME
+resourceTypes: RESOURCE_NAME
+methodTypes:
+  - CREATE
+  - UPDATE 
+condition: &quot;CONDITION&quot;
+actionType: ACTION
+displayName: DISPLAY_NAME
+description: DESCRIPTION
+</code></pre>
+<ol start="2">
+<li>將下列項目替換：
+   - <code>ORGANIZATION_ID</code>：您的組織 ID，例如 <code>123456789</code>。
+   - <code>CONSTRAINT_NAME</code>：您要為新自訂限制條件使用的名稱。自訂限制條件只能包含字母（包括大小寫）或數字，例如 <code>custom.disableUnencryptedIndexes</code>。這個欄位最多可包含 70 個字元，不含前置字串 (<code>custom.</code>)——例如 <code>organizations/123456789/customConstraints/custom</code>。請勿在限制條件 ID 中包含 PII 或敏感資料，因為它可能會出現在錯誤訊息中。
+   - <code>RESOURCE_NAME</code>：包含您要限制的物件與欄位的 Google Cloud 資源完整名稱。例如 <code>aiplatform.googleapis.com/Index</code>。大多數資源類型最多支援 20 個自訂限制條件。如果您嘗試建立更多自訂限制條件，作業將失敗。
+   - <code>methodTypes</code>：限制條件強制執行的 REST 方法。可以是 <code>CREATE</code>，或同時是 <code>CREATE</code> 與 <code>UPDATE</code>。如果您以 <code>UPDATE</code> 方法對違反限制條件的資源強制執行限制條件，對該資源的變更將被組織政策封鎖，除非該變更能解決違反情事。
+   - 如要查看支援的方法，請在 <a href="https://docs.cloud.google.com/organization-policy/reference/custom-constraint-supported-services.md.txt">Services that support custom constraints</a> 中找到該服務。
+   - <code>CONDITION</code>：針對受支援服務資源的表示法撰寫的 <a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/creating-managing-custom-constraints#common_expression_language">CEL 條件</a>。這個欄位最多可包含 1,500 個字元。例如 <code>"has(resource.encryptionSpec) == false"</code>。
+   - 如要進一步瞭解可用於撰寫條件的資源，請參閱 <a href="../../build/vector-search/custom-constraints.html#supported_resources">Supported resources</a>。
+   - <code>ACTION</code>：<code>condition</code> 符合時要採取的動作。可能的值為 <code>ALLOW</code> 與 <code>DENY</code>。
+   - 允許動作表示，如果條件評估為 true，允許建立或更新資源的作業。這也表示，除了條件中明確列出的情況外，其他所有情況都會被封鎖。
+   - 拒絕動作表示，如果條件評估為 true，建立或更新資源的作業將被封鎖。
+   - <code>DISPLAY_NAME</code>：限制條件的易讀名稱。這個名稱會用於錯誤訊息中，也可用於識別與偵錯。請勿在顯示名稱中包含 PII 或敏感資料，因為它可能會出現在錯誤訊息中。這個欄位最多可包含 200 個字元。
+   - <code>DESCRIPTION</code>：限制條件的易讀說明，在政策遭到違反時顯示為錯誤訊息。這個欄位最多可包含 2000 個字元。</li>
+<li>建立新自訂限制條件的 YAML 檔案後，您必須進行設定，讓它可以在組織的組織政策中使用。如要設定自訂限制條件，請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/org-policies/set-custom-constraint"><code>gcloud org-policies set-custom-constraint</code></a> 指令：</li>
+</ol>
+<pre><code class="language-bash">gcloud org-policies set-custom-constraint CONSTRAINT_PATH
+</code></pre>
+<ol start="4">
+<li>將 <code>CONSTRAINT_PATH</code> 替換為您的自訂限制條件檔案的完整路徑。例如 <code>/home/user/customconstraint.yaml</code>。</li>
+<li>這項作業完成後，您的自訂限制條件就會出現在 Google Cloud 組織政策清單中，成為可用的組織政策。</li>
+<li>如要驗證自訂限制條件是否存在，請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/org-policies/list-custom-constraints"><code>gcloud org-policies list-custom-constraints</code></a> 指令：</li>
+</ol>
+<pre><code class="language-bash">gcloud org-policies list-custom-constraints --organization=ORGANIZATION_ID
+</code></pre>
+<ol start="7">
+<li>將 <code>ORGANIZATION_ID</code> 替換為您的組織資源 ID。</li>
+<li>如要進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/creating-managing-policies#viewing_organization_policies">Viewing organization policies</a>。</li>
+</ol>
+<h2 id="_6">強制執行自訂組織政策</h2>
+<p>您可以建立參照限制條件的組織政策，然後將該組織政策套用至 Google Cloud 資源，藉此強制執行限制條件。</p>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Organization policies</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/orgpolicies">Go to Organization policies</a>
+2. 從專案挑選器中，選取您要設定組織政策的專案。
+3. 從 <strong>Organization policies</strong> 頁面的清單中，選取您的限制條件，查看該限制條件的 <strong>Policy details</strong> 頁面。
+4. 如要為這個資源設定組織政策，請點按 <strong>Manage policy</strong>。
+5. 在 <strong>Edit policy</strong> 頁面上，選取 <strong>Override parent's policy</strong>。
+6. 點按 <strong>Add a rule</strong>。
+7. 在 <strong>Enforcement</strong> 一節中，選取是否強制執行這個組織政策。
+8. 選用：如要讓組織政策以標籤為條件，請點按 <strong>Add condition</strong>。請注意，如果您為組織政策新增條件式規則，您必須至少新增一條無條件規則，否則政策無法儲存。如要進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/organization-policy/scope-policies.md.txt">Scope organization policies with tags</a>。
+9. 點按 <strong>Test changes</strong>，模擬組織政策的效果。如要進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/policy-intelligence/docs/test-organization-policies.md.txt">Test organization policy changes with Policy Simulator</a>。
+10. 如要以試運行模式強制執行組織政策，請點按 <strong>Set dry run policy</strong>。如要進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/organization-policy/test-policies.md.txt">Test organization policies</a>。
+11. 確認試運行模式的組織政策如預期運作後，點按 <strong>Set policy</strong> 設定正式政策。</p>
+<h3 id="gcloud_1">gcloud</h3>
+<ol>
+<li>如要建立具有布林規則的組織政策，請建立參照該限制條件的政策 YAML 檔案：</li>
+</ol>
+<pre><code class="language-yaml">name: projects/PROJECT_ID/policies/CONSTRAINT_NAME
+spec:
+  rules:
+  - enforce: true
+
+dryRunSpec:
+  rules:
+  - enforce: true
+</code></pre>
+<ol start="2">
+<li>將下列項目替換：
+   - <code>PROJECT_ID</code>：您要強制執行限制條件的專案。
+   - <code>CONSTRAINT_NAME</code>：您為自訂限制條件定義的名稱。例如 <code>custom.disableUnencryptedIndexes</code>。</li>
+<li>如要以<a href="https://docs.cloud.google.com/organization-policy/test-policies.md.txt">試運行模式</a>強制執行組織政策，請使用 <code>dryRunSpec</code> 旗標執行下列指令：</li>
+</ol>
+<pre><code class="language-bash">gcloud org-policies set-policy POLICY_PATH --update-mask=dryRunSpec
+</code></pre>
+<ol start="4">
+<li>將 <code>POLICY_PATH</code> 替換為您的組織政策 YAML 檔案的完整路徑。政策最多需要 15 分鐘才會生效。</li>
+<li>確認試運行模式的組織政策如預期運作後，使用 <code>org-policies set-policy</code> 指令與 <code>spec</code> 旗標設定正式政策：</li>
+</ol>
+<pre><code class="language-bash">gcloud org-policies set-policy POLICY_PATH --update-mask=spec
+</code></pre>
+<ol start="6">
+<li>將 <code>POLICY_PATH</code> 替換為您的組織政策 YAML 檔案的完整路徑。政策最多需要 15 分鐘才會生效。</li>
+</ol>
+<h2 id="_7">測試自訂組織政策</h2>
+<p>下列範例建立一個自訂限制條件與政策，封鎖
+在指定組織中建立未加密的索引。</p>
+<p>開始之前，您應該知道下列資訊：</p>
+<ul>
+<li>您的組織 ID</li>
+<li>專案 ID</li>
+</ul>
+<h3 id="_8">建立自訂限制條件</h3>
+<ol>
+<li>將下列檔案儲存為 <code>constraint-disable-unencrypted-indexes.yaml</code>：</li>
+</ol>
+<p><code>yaml
+   name: organizations/ORGANIZATION_ID/customConstraints/custom.disableUnencryptedIndexes
+   resourceTypes:
+   - aiplatform.googleapis.com/Index
+   methodTypes:
+   - CREATE
+   condition: "has(resource.encryptionSpec) == false"
+   actionType: DENY
+   displayName: Block creation of unencrypted Indexes
+   description: This constraint blocks the creation of Index resources that aren't encrypted</code></p>
+<p>將 <code>ORGANIZATION_ID</code> 替換為您的組織 ID。</p>
+<p>這定義了一個限制條件，封鎖建立沒有
+   加密規格的 Index 資源。
+2. 套用限制條件：</p>
+<p><code>bash
+   gcloud org-policies set-custom-constraint ~/constraint-disable-unencrypted-indexes.yaml</code>
+3. 驗證限制條件是否存在：</p>
+<p><code>bash
+   gcloud org-policies list-custom-constraints --organization=ORGANIZATION_ID</code></p>
+<p>輸出與下列內容相似：</p>
+<pre><code>   CUSTOM_CONSTRAINT                  ACTION_TYPE   METHOD_TYPES   RESOURCE_TYPES                    DISPLAY_NAME
+   custom.disableUnencryptedIndexes   DENY          CREATE         aiplatform.googleapis.com/Index   Block creation of unencrypted Indexes
+   ...
+</code></pre>
+<h3 id="_9">建立政策</h3>
+<ol>
+<li>將下列檔案儲存為 <code>policy-disable-unencrypted-indexes.yaml</code>：</li>
+</ol>
+<p><code>yaml
+   name: organizations/ORGANIZATION_ID/policies/custom.disableUnencryptedIndexes
+   spec:
+     rules:
+     - enforce: true</code></p>
+<p>將 <code>ORGANIZATION_ID</code> 替換為您的組織 ID。
+2. 套用政策：</p>
+<p><code>bash
+   gcloud org-policies set-policy ~/policy-disable-unencrypted-indexes.yaml</code>
+3. 驗證政策是否存在：</p>
+<p><code>bash
+   gcloud org-policies list --organization=ORGANIZATION_ID</code></p>
+<p>輸出與下列內容相似：</p>
+<pre><code>   CONSTRAINT                            LIST_POLICY   BOOLEAN_POLICY   ETAG
+   custom.disableUnencryptedIndexes     -             SET              COCsm5QGENiXi2E=
+</code></pre>
+<p>套用政策後，請等待約兩分鐘，讓 Google Cloud
+開始強制執行政策。</p>
+<h3 id="_10">測試政策</h3>
+<ol>
+<li>建立沒有加密的 Index 資源：</li>
+</ol>
+<p><code>bash
+   gcloud ai indexes create \
+   --metadata-file=&lt;var&gt;LOCAL_PATH_TO_METADATA_FILE&lt;/var&gt; \
+   --display-name=&lt;var&gt;INDEX_NAME&lt;/var&gt; \
+   --region=&lt;var&gt;LOCATION&lt;/var&gt; \
+   --project=&lt;var&gt;PROJECT_ID&lt;/var&gt;</code></p>
+<p>輸出與下列內容相似：</p>
+<pre><code>   ERROR: (gcloud.ai.indexes.create) FAILED_PRECONDITION: Operation denied by org policy on resource 'projects/PROJECT_ID/locations/LOCATION': ["custom.disableUnencryptedIndexes": "This constraint blocks the creation of Index resources that aren't encrypted"]
+   - '@type': type.googleapis.com/google.rpc.ErrorInfo
+   domain: googleapis.com
+   metadata:
+       customConstraints: customConstraints/custom.disableUnencryptedIndexes
+       service: aiplatform.googleapis.com
+   reason: CUSTOM_ORG_POLICY_VIOLATION
+</code></pre>
+<h2 id="_11">常見用途的自訂組織政策範例</h2>
+<p>下表提供一些常見自訂限制條件的語法範例。</p>
+<table>
+<thead>
+<tr>
+<th>Description</th>
+<th>Constraint syntax</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Don't allow public index endpoints.</td>
+<td><code>yaml name: organizations/ORGANIZATION_ID/customConstraints/custom.denyPublicIndexEndpoint resourceTypes: - aiplatform.googleapis.com/IndexEndpoint methodTypes: - CREATE - UPDATE condition: resource.publicEndpointEnabled == true actionType: DENY displayName: Deny public IndexEndpoint description: IndexEndpoint shouldn't be public</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/organization-policy/overview.md.txt">Organization Policy Service</a>。</li>
+<li>進一步瞭解如何<a href="https://docs.cloud.google.com/organization-policy/create-organization-policies.md.txt">建立與管理組織政策</a>。</li>
+<li>查看受管理的<a href="https://docs.cloud.google.com/organization-policy/reference/org-policy-constraints.md.txt">組織政策限制條件</a>完整清單。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/custom-constraints" target="_blank" rel="noopener">Custom constraints</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">關於組織政策與限制條件</a></li><li class="l3"><a href="#_2">政策繼承</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l3"><a href="#_4">必要角色</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform">Gemini Enterprise Agent Platform 支援的資源</a></li><li class="l2"><a href="#_5">設定自訂限制條件</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l2"><a href="#_6">強制執行自訂組織政策</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l2"><a href="#_7">測試自訂組織政策</a></li><li class="l3"><a href="#_8">建立自訂限制條件</a></li><li class="l3"><a href="#_9">建立政策</a></li><li class="l3"><a href="#_10">測試政策</a></li><li class="l2"><a href="#_11">常見用途的自訂組織政策範例</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

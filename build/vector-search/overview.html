@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Search 總覽 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search/overview">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search</a><span class="sep">›</span>Vector Search 總覽</div>
+<article><h1>Vector Search 總覽</h1>
+<p>Vector Search 是強大的向量搜尋引擎，建立在 Google Research 開發的突破性
+技術之上。運用
+<a href="https://research.google/blog/announcing-scann-efficient-vector-similarity-search/">ScaNN</a>
+演算法，Vector Search 讓您能建構新一代的搜尋與
+推薦系統，以及生成式 AI 應用程式。</p>
+<p>您可以受益於驅動 Google 核心
+產品（包括 Google Search、YouTube 與 Google Play）的同一套研究與技術。
+這表示您能獲得值得信賴的擴充性、可用性與效能，
+足以處理龐大的資料集，並在全球規模下
+提供閃電般快速的結果。透過 Vector Search，您能獲得企業級
+解決方案，在自己的應用程式中實現尖端的語意搜尋功能。</p>
+<p>|---|---|
+| <a href="https://cloud.google.com/blog/products/ai-machine-learning/multimodal-generative-ai-search"><img alt="Vector Search live demo" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/1._demo1.gif" /></a> 部落格：<a href="https://cloud.google.com/blog/products/ai-machine-learning/multimodal-generative-ai-search">Multimodal search with Vector Search</a> | <a href="https://www.youtube.com/watch?v=vJlgiqPupFw"><img alt="Next 24 Infinite Nature Demo" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/infinite-nature-demo.gif" /></a> <a href="https://www.youtube.com/watch?v=vJlgiqPupFw">Next 24 Infinite Nature Demo</a> |
+| <a href="https://cloud.google.com/transform/infinite-fleurs-ai-assisted-creativity-demo-cannes-lions"><img alt="Infinite Fleurs: Discover AI-assisted creativity in full bloom" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/infinite-fleurs-ai-creativity-demo2.gif" /></a> <a href="https://cloud.google.com/transform/infinite-fleurs-ai-assisted-creativity-demo-cannes-lions">Infinite Fleurs: Discover AI-assisted creativity in full bloom</a> | <a href="https://www.youtube.com/watch?v=GbFlYebXtAw"><img alt="Vector Search live demo" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/video-one-piece.png" /></a> <a href="https://www.youtube.com/watch?v=GbFlYebXtAw">Experience multimodal AI with manga ONE PIECE</a> |</p>
+<h2 id="_1">開始使用</h2>
+<p><a href="https://www.youtube.com/watch?v=YlAWtEAJl9g">影片</a></p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/try-it.md.txt">Vector Search 互動式示範</a>：
+查看即時示範，瞭解向量搜尋技術實際能做到的範例，
+並快速上手 Vector Search。</p>
+<p><a href="../../build/vector-search/quickstart.html">Vector Search 快速入門</a>：在
+30 分鐘內試用 Vector Search，使用範例資料集建構、部署及查詢
+Vector Search 索引。本教學涵蓋設定、資料
+準備、索引建立、部署、查詢與清理。</p>
+<p><a href="../../build/vector-search/setup.html">事前準備</a>：選擇並訓練模型來準備您的嵌入，
+並準備您的資料。接著，選擇公開
+或私有端點，將查詢索引部署至該端點。</p>
+<p><a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#vector-search">Vector Search 定價與定價計算工具</a>：
+Vector Search 定價包含用於託管已部署索引的虛擬機器費用，
+以及建構與更新索引的費用。
+即使是最小規模的設定（每月不到 100 美元），也能為中等規模的使用案例提供高輸送量。如要估算每月費用：</p>
+<ol>
+<li>前往 <a href="https://cloud.google.com/products/calculator">Google Cloud 定價計算工具</a>。</li>
+<li>按一下「Add to estimate」。</li>
+<li>搜尋 Gemini Enterprise Agent Platform。</li>
+<li>按一下「Gemini Enterprise Agent Platform」按鈕。</li>
+<li>從「Service type」下拉式選單中選擇「Gemini Enterprise Agent Platform Vector Search」。</li>
+<li>保留預設設定或自行設定。每月預估費用會顯示在「Cost details」面板中。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>資料集大小與限制條件（篩選）會影響分片數量。限制條件數量過多會增加記憶體用量，並導致建立更多分片，以分散記憶體負載。</p>
+</blockquote>
+<h2 id="_2">文件</h2>
+<h3 id="_3">管理索引與端點</h3>
+<p><a href="../../build/vector-search/create-manage-index.html#index_overview">索引總覽</a></p>
+<p><a href="../../build/vector-search/create-manage-index.html#index-metadata-file">設定索引</a></p>
+<p><a href="../../build/vector-search/create-manage-index.html#create-index">建立索引</a></p>
+<p><a href="../../build/vector-search/deploy-index-public.html#create-index-endpoint">建立索引端點</a></p>
+<p><a href="../../build/vector-search/query-index-public-endpoint.html">查詢資料</a></p>
+<h3 id="_4">進階主題</h3>
+<p><a href="../../build/vector-search/about-hybrid-search.html">混合搜尋</a></p>
+<h3 id="api">API</h3>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/python-sdk/use-python-sdk.md.txt#sdk-vs-client-library">Agent Platform SDK 與用戶端程式庫的比較</a></p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries.md.txt">安裝 Gemini Enterprise Agent Platform 用戶端程式庫</a></p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/python-sdk/use-python-sdk.md.txt">Agent Platform SDK for Python</a></p>
+<ul>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.MatchingEngineIndex.md.txt">Class MatchingEngineIndex</a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.MatchingEngineIndexEndpoint.md.txt">Class MatchingEngineIndexEndpoint</a></li>
+</ul>
+<p><a href="https://docs.cloud.google.com/python/docs/reference.md.txt">Python 用戶端</a></p>
+<ul>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform_v1.services.index_endpoint_service.md.txt">Package index_endpoint_service</a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform_v1.services.index_service.md.txt">Package index_service</a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform_v1.services.match_service.md.txt">Package match_service</a></li>
+</ul>
+<p><a href="https://docs.cloud.google.com/java/docs/reference.md.txt">Java 用戶端</a></p>
+<ul>
+<li><a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1.IndexServiceClient.md.txt">Class IndexServiceClient</a></li>
+<li><a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1.IndexEndpointServiceClient.md.txt">Class IndexEndpointServiceClient</a></li>
+<li><a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1.MatchServiceClient.md.txt">Class MatchServiceClient</a></li>
+</ul>
+<h3 id="_5">更多資源</h3>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/quotas.md.txt#vector-search">Vector Search 配額與限制</a></p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/support.md.txt">取得支援</a></p>
+<h2 id="_6">使用案例與部落格</h2>
+<p>向量搜尋技術正成為使用 AI 的企業的核心樞紐。
+就像關聯式資料庫在 IT 系統中的作用一樣，它會依據相關性連結文件、內容、產品、使用者、事件等各種
+業務元素。除了搜尋文件與圖片等傳統媒體之外，Vector Search 還能支援智慧
+推薦、將業務問題與解決方案配對，甚至將 IoT 訊號
+連結至監控警示。這是一款多功能的工具，對於因應
+日益成長的 AI 企業資料版圖不可或缺。</p>
+<p>|---|---|
+| <br /> <img alt="Search and information retrieval" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/magnifying-glass-icon.png" /> <strong>搜尋／資訊擷取</strong> <img alt="Vector Search for Recommendation Systems" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/recommendation-systems-icon.png" /> <strong>推薦系統</strong> <br /> | <br /> <strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/build-fast-and-scalable-ai-applications-with-vertex-ai">How Gemini Enterprise Agent Platform vector search helps unlock high-performance gen AI apps</a>：</strong> Vector Search 支援多種應用，包括電子商務、RAG 系統與推薦引擎，以及聊天機器人、多模態搜尋等。混合搜尋更能提升小眾詞彙的搜尋結果。Bloomreach、eBay 與 Mercado Libre 等客戶使用 Gemini Enterprise Agent Platform，看中的是其效能、擴充性與成本效益，並獲得更快的搜尋速度與更高的轉換率等效益。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/ebay-uses-vertex-ai-vector-search-for-recommendations">eBay uses Vector Search for recommendations</a>：</strong> 說明 eBay 如何將 Vector Search 用於其推薦系統。這項技術讓 eBay 能在其龐大的型錄中找出相似產品，改善使用者體驗。<strong><a href="https://cloud.google.com/blog/topics/developers-practitioners/mercari-leverages-googles-vector-search-technology-create-new-marketplace">Mercari leverages Google's vector search technology to create a new marketplace</a>：</strong> 說明 Mercari 如何使用 Vector Search 改善其新的市集平台。Vector Search 支援該平台的推薦功能，協助使用者更有效率地找到相關產品。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/how-to-use-grounding-for-your-llms-with-text-embeddings">Gemini Enterprise Agent Platform Embeddings for Text: Grounding LLMs made easy</a>：</strong> 聚焦於使用 Gemini Enterprise Agent Platform Embeddings 為文字資料接地 LLM。Vector Search 在找出相關文字段落方面扮演重要角色，確保模型的回應以事實資訊為依據。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/multimodal-generative-ai-search">What is Multimodal Search: "LLMs with vision" change businesses</a>：</strong> 探討多模態搜尋，它結合了 LLM 與視覺理解能力。內容說明 Vector Search 如何處理及比較文字與圖片資料，帶來更全面的搜尋體驗。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/combine-text-image-power-with-vertex-ai">Unlock multimodal search at scale: Combine text \&amp; image power with Gemini Enterprise Agent Platform</a>：</strong> 說明如何使用 Gemini Enterprise Agent Platform 建構多模態搜尋引擎，結合文字與圖片搜尋，並採用加權 Rank-Biased Reciprocal Rank 集成方法。這能改善使用者體驗，並提供更相關的結果。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/scaling-deep-retrieval-tensorflow-two-towers-architecture">Scaling deep retrieval with TensorFlow Recommenders and Vector Search</a>：</strong> 說明如何使用 TensorFlow Recommenders 與 Vector Search 建構播放清單推薦系統，涵蓋深度擷取模型、訓練、部署與擴充。 <br /> |
+| <br /> <img alt="Gen AI in Use" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/gen-ai-icon.png" /> <strong>Gen AI：為 RAG 與代理程式擷取</strong> <br /> | <br /> <strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/vertex-ai-and-denodo-unlock-enterprise-data-with-gen-ai">Gemini Enterprise Agent Platform and Denodo unlock enterprise data with Gen AI</a>：</strong> 展示 Gemini Enterprise Agent Platform 與 Denodo 的整合如何讓企業使用生成式 AI 從資料中獲得深入分析。Vector Search 是在企業環境中有效率地存取及分析相關資料的關鍵。<strong><a href="https://cloud.google.com/transform/infinite-nature-gen-ai-biodiversity-demo-industry-applications">Infinite Nature and the nature of industries: This 'wild' demo shows the diverse possibilities of AI</a>：</strong> 展示一個示範，說明 AI 在不同產業中的潛力。它運用 Vector Search 支援生成式推薦與多模態語意搜尋。<strong><a href="https://cloud.google.com/transform/infinite-fleurs-ai-assisted-creativity-demo-cannes-lions">Infinite Fleurs: Discover AI-assisted creativity in full bloom</a>：</strong> Google 的 Infinite Fleurs 是一項使用 Vector Search 與 Gemini 模型的 AI 實驗，依據使用者提示詞生成獨一無二的花束。這項技術展現了 AI 在各產業激發創意的潛力。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/llamaindex-for-rag-on-google-cloud">LlamaIndex for RAG on Google Cloud</a>：</strong> 說明如何使用 LlamaIndex，搭配大型語言模型促進檢索增強生成 (RAG)。LlamaIndex 運用 Vector Search 從知識庫中擷取相關資訊，產生更準確且符合脈絡的回應。<strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/rag-and-grounding-on-vertex-ai">RAG and grounding on Gemini Enterprise Agent Platform</a>：</strong> 探討 Gemini Enterprise Agent Platform 上的 RAG 與接地技術。Vector Search 協助在擷取過程中找出相關的接地資訊，讓生成的內容更準確可靠。<strong><a href="https://python.langchain.com/docs/integrations/vectorstores/google_vertex_ai_vector_search">Vector Search on LangChain</a>：</strong> 提供指南，說明如何將 Vector Search 與 LangChain 搭配使用，為文字資料建構及部署向量資料庫索引，包括問答與 PDF 處理。 <br /> |
+| <img alt="Computer Data Analytics Icon" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/computer-icon.png" /> <strong>BI、資料分析、監控等</strong> <br /> | <br /> <strong><a href="https://cloud.google.com/blog/products/ai-machine-learning/real-time-ai-with-google-cloud-vertex-ai/">Enabling real-time AI with Streaming Ingestion in Agent Platform</a>：</strong> 探討 Vector Search 中的串流更新，以及它如何提供即時 AI 功能。這項技術可即時處理及分析傳入的資料串流。 <br /> |</p>
+<h2 id="_7">相關資源</h2>
+<p>您可以使用下列資源開始使用 Vector Search：</p>
+<ul>
+<li><a href="../../build/vector-search/overview.html#notebooks-solutions">筆記本與解決方案</a></li>
+<li><a href="../../build/vector-search/overview.html#training">教學與訓練</a></li>
+<li><a href="../../build/vector-search/overview.html#related-products">相關產品</a></li>
+<li><a href="../../build/vector-search/overview.html#deep-dive-resources">深入探討素材</a></li>
+</ul>
+<h3 id="_8">筆記本與解決方案</h3>
+<p><br /></p>
+<p><br /></p>
+<p>|---|---|
+| <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/vector-search-quickstart.ipynb"><img alt="Agent Platform Vector Search Quickstart" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/run-a-query-preview.png" /></a> | <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/intro-textemb-vectorsearch.ipynb"><img alt="Getting Started with Text Embeddings and Vector Search" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/ann-conceptual-diagram.png" /></a> |
+| <strong><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/vector-search-quickstart.ipynb">Agent Platform Vector Search Quickstart</a>：</strong> 提供 Vector Search 的總覽。專為剛接觸這個平台、想快速上手的使用者設計。 | <strong><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/intro-textemb-vectorsearch.ipynb">Getting Started with Text Embeddings and Vector Search</a>：</strong> 介紹文字嵌入與向量搜尋。說明這些技術的運作方式，以及如何運用它們改善搜尋結果。 |
+| <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/hybrid-search.ipynb"><img alt="A Hybrid Search Tutorial with Vector Search" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/sparse-embeddings-conceptual-example.png" /></a> | <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/rag-engine/rag_engine_vector_search.ipynb"><img alt="Gemini RAG Engine with Vector Search" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/vector-search-rag-engine-preview.png" /></a> |
+| <strong><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/embeddings/hybrid-search.ipynb">Combining Semantic \&amp; Keyword Search: A Hybrid Search Tutorial with Gemini Enterprise Agent Platform Vector Search</a>：</strong> 提供如何使用 Vector Search 進行混合搜尋的說明。涵蓋設定及設定混合搜尋系統的步驟。 | <strong><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/rag-engine/rag_engine_vector_search.ipynb">RAG Engine on Gemini Enterprise Agent Platform with Vector Search</a>：</strong> 探討 RAG Engine 與 Vector Search 的搭配使用。討論結合這兩項技術的好處，並提供在實際應用中如何運用它們的範例。 |
+| <a href="https://cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search"><img alt="Infrastructure for a RAG-capable generative AI application using Agent Platform and Vector Search" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/infrastructure-architecture.png" /></a> | <a href="https://cloud.google.com/architecture/implement-two-tower-retrieval-large-scale-candidate-generation"><img alt="The Google Cloud architecture" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/vector-search/images/google-cloud-architecture.png" /></a> |
+| <strong><a href="https://cloud.google.com/architecture/gen-ai-rag-vertex-ai-vector-search">Infrastructure for a RAG-capable generative AI application using Gemini Enterprise Agent Platform and Vector Search</a>：</strong> 詳細說明使用 Vector Search、Cloud Run 與 Cloud Storage 建構生成式 AI 應用程式與 RAG 的架構，涵蓋使用案例、設計選擇與關鍵考量。 | <strong><a href="https://cloud.google.com/architecture/implement-two-tower-retrieval-large-scale-candidate-generation">Implement two-tower retrieval for large-scale candidate generation</a>：</strong> 提供參考架構，說明如何使用 Gemini Enterprise Agent Platform 實現端對端的雙塔候選生成工作流程。雙塔建模框架是強大的擷取技術，適用於個人化使用案例，因為它能學習兩個不同實體（例如網路查詢與候選項目）之間的語意相似度。 |</p>
+<h3 id="_9">訓練</h3>
+<p><a href="https://www.cloudskillsboost.google/focuses/81832?catalog_rank=%7B%22rank%22:1,%22num_filters%22:0,%22has_search%22:true%7D&amp;parent=catalog&amp;search_id=39820664"><strong>Getting Started with Vector Search and Embeddings</strong></a>
+Vector Search 用於找出相似或相關的項目。它可用於
+推薦、搜尋、聊天機器人與文字分類。流程
+包括建立嵌入、將嵌入上傳至 Google Cloud，以及為查詢建立索引。這個實驗室聚焦於使用 Gemini Enterprise Agent Platform 的文字嵌入，不過
+也可以為其他資料類型生成嵌入。</p>
+<p><a href="https://www.cloudskillsboost.google/course_templates/939?catalog_rank=%7B%22rank%22:2,%22num_filters%22:0,%22has_search%22:true%7D&amp;search_id=39820664"><strong>Vector Search and Embeddings</strong></a>
+本課程介紹 Vector Search，並說明如何
+使用它搭配用於嵌入的大型語言模型 (LLM) API，建構搜尋應用程式。本課程包含 Vector Search
+與文字嵌入的概念課程、在 Gemini Enterprise Agent Platform 上建構 Vector Search
+的實作示範，以及實作實驗室。</p>
+<p><a href="https://www.deeplearning.ai/short-courses/google-cloud-vertex-ai/"><strong>Understanding and Applying Text Embeddings</strong></a>
+Gemini Enterprise Agent Platform Embeddings API 會生成文字嵌入，也就是</p>
+<p>文字的數值表示法，用於識別相似項目等工作。</p>
+<p>在本課程中，您將使用文字嵌入執行分類與
+語意搜尋等工作，並結合語意搜尋與 LLM，使用 Gemini Enterprise Agent Platform 建構問答
+系統。</p>
+<p><a href="https://developers.google.com/machine-learning/crash-course/embeddings"><strong>Machine Learning Crash Course: Embeddings</strong></a>
+本課程介紹詞嵌入，並將其與稀疏表示法對比。
+內容探討取得嵌入的方法，並區分靜態
+嵌入與脈絡嵌入。</p>
+<h3 id="_10">相關產品</h3>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings.md.txt"><strong>Gemini Enterprise Agent Platform Embeddings</strong></a>
+提供 Embeddings API 的總覽。文字與多模態嵌入的使用案例，
+以及其他資源與相關 Google Cloud 服務的連結。</p>
+<p><a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/ranking.md.txt"><strong>Agent Search on Gemini Enterprise Agent Platform ranking API</strong></a>
+ranking API 使用預先訓練的
+語言模型，依據文件與查詢的相關性重新排序文件，並提供精確的分數。它非常適合改善來自包括 Vector Search 在內各種來源的搜尋結果。</p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/featurestore.md.txt"><strong>Feature Store on Gemini Enterprise Agent Platform</strong></a>
+讓您使用 BigQuery 作為資料來源，管理及提供特徵資料。
+它會佈建用於線上服務的資源，充當中繼資料層，直接從 BigQuery 提供
+最新的特徵值。Agent Platform Feature Store 可
+即時擷取 Vector Store 為查詢傳回之項目的特徵值。</p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction.md.txt"><strong>Agent Platform Pipelines</strong></a>
+Agent Platform Pipelines 讓您能以無伺服器方式，透過 ML 管道協調 ML 工作流程，實現 ML 系統的自動化、監控與治理。您可以批次執行使用 Kubeflow Pipelines 或
+TensorFlow Extended (TFX) 架構定義的 ML 管道。Pipelines 可
+建構自動化管道來生成嵌入、建立及更新
+Vector Search 索引，並為正式環境的搜尋
+與推薦系統形成 MLOps 設定。</p>
+<h3 id="_11">深入探討資源</h3>
+<p><a href="https://cloud.google.com/blog/products/ai-machine-learning/improve-gen-ai-search-with-vertex-ai-embeddings-and-task-types"><strong>Enhancing your gen AI use case with Gemini Enterprise Agent Platform embeddings and task types</strong></a>
+聚焦於使用 Gemini Enterprise Agent Platform Embeddings
+與工作類型改善生成式 AI 應用程式。Vector Search 可搭配工作類型嵌入使用，
+透過找出更相關的
+資訊，強化生成內容的脈絡與準確度。</p>
+<p><a href="https://www.tensorflow.org/recommenders"><strong>TensorFlow Recommenders</strong></a>
+用於建構推薦系統的開放原始碼程式庫。它簡化了
+從資料準備到部署的流程，並支援彈性的模型建構。
+TFRS 提供教學與資源，能建立精密的
+推薦模型。</p>
+<p><a href="https://www.tensorflow.org/ranking"><strong>TensorFlow Ranking</strong></a>
+TensorFlow Ranking 是開放原始碼程式庫，用於建構可擴充的
+神經網路學習排序 (LTR) 模型。它支援各種損失函數與
+排名指標，應用於搜尋、推薦等領域。
+這個程式庫由 Google AI 積極開發中。</p>
+<p><a href="https://research.google/blog/announcing-scann-efficient-vector-similarity-search/"><strong>Announcing ScaNN: Efficient Vector Similarity Search</strong></a>
+Google 的 ScaNN 是一種高效率向量相似度搜尋演算法，運用
+新穎的技術，提升找出最近鄰的準確度與速度。
+它優於現有方法，在需要語意搜尋的機器學習
+工作中應用廣泛。Google 的研究範圍涵蓋各個領域，
+包括基礎 ML 與 AI 對社會的影響。</p>
+<p><a href="https://research.google/blog/soar-new-algorithms-for-even-faster-vector-search-with-scann/"><strong>SOAR: New algorithms for even faster Vector Search with ScaNN</strong></a>
+Google 的 SOAR 演算法透過引入
+受控的冗餘，提升了 Vector Search 的效率，讓搜尋更快、索引更小。SOAR 會將
+向量指派至多個叢集，建立「備援」搜尋路徑，以改善效能。</p>
+<h2 id="_12">相關影片</h2>
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=Y5Jm_Gtfhsg">影片</a>   </p>
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=Y5Jm_Gtfhsg"><strong>Get Started with Vector Search using Agent Platform</strong></a></p>
+<p>Vector Search 是建構 AI 應用程式的強大工具。
+這部影片介紹這項技術，並提供逐步
+開始使用的指南。</p>
+<hr />
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=mLY2e4n0lKE">影片</a>   </p>
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=mLY2e4n0lKE"><strong>Learn Hybrid Search with Vector Search</strong></a></p>
+<p>Vector Search 可用於混合搜尋，讓您結合
+向量搜尋的威力與傳統
+搜尋引擎的彈性與速度。這部影片介紹混合搜尋，並說明如何使用
+Vector Search 進行混合搜尋。</p>
+<hr />
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=_6qSVLuLRY4">影片</a>   </p>
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=_6qSVLuLRY4"><strong>You're Already Using Vector Search! Here's How to Be an Expert</strong></a></p>
+<p>您知道嗎？您可能每天都在不知不覺中使用向量搜尋。
+從在社群媒體上找到那個難以尋覓的產品，到追蹤腦海中揮之不去的歌曲，
+向量搜尋正是這些日常體驗背後的 AI 魔力。</p>
+<hr />
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=BgfSCTdlvAA">影片</a>   </p>
+<p><br /></p>
+<p><a href="https://www.youtube.com/watch?v=BgfSCTdlvAA"><strong>New "task type" embedding from the DeepMind team improves RAG search quality</strong></a></p>
+<p>使用 Google DeepMind 團隊開發的新型 <em>task type</em>
+嵌入，改善 RAG 系統的準確度與相關性。跟著影片瞭解
+RAG 搜尋品質的常見挑戰，以及工作類型嵌入如何
+有效彌合問題與答案之間的語意落差，帶來
+更有效的擷取與更佳的 RAG 效能。</p>
+<h2 id="vector-search">Vector Search 術語</h2>
+<p>這份清單包含一些您需要瞭解的重要術語，才能
+使用 Vector Search：</p>
+<ul>
+<li>
+<p><strong>Vector</strong>：向量是具有大小與方向的浮點值清單。
+  它可用於表示任何類型的資料，例如數字、空間中的點，
+  以及方向。</p>
+</li>
+<li>
+<p><strong>Embedding</strong>：嵌入是一種向量，用於以捕捉資料語意的方式表示
+  資料。嵌入通常
+  使用機器學習技術建立，常用於自然
+  語言處理 (NLP) 與其他機器學習應用。</p>
+</li>
+<li>
+<p><strong>Dense embeddings</strong>：稠密嵌入表示文字的語意，
+    使用大多包含非零值的陣列。透過稠密
+    嵌入，可依據語意
+    相似度傳回相似的搜尋結果。</p>
+</li>
+<li>
+<p><strong>Sparse embeddings</strong>：稀疏嵌入表示文字語法，
+    使用高維度陣列，其中非零值相較於稠密嵌入非常少。稀疏嵌入常用於關鍵字搜尋。</p>
+</li>
+<li>
+<p><strong>Hybrid search</strong>：混合搜尋同時使用稠密與稀疏嵌入，
+  讓您能依據關鍵字搜尋與
+  語意搜尋的組合進行搜尋。Vector Search 支援依據稠密
+  嵌入、稀疏嵌入與混合搜尋進行搜尋。</p>
+</li>
+<li>
+<p><strong>Index</strong>：索引是為了相似度搜尋而一起部署的向量集合。
+  可以將向量新增至索引，或從索引中移除。相似度搜尋
+  查詢會發送至特定索引，並搜尋該索引中的向量。</p>
+</li>
+<li>
+<p><strong>Ground truth</strong>：這個術語是指對照真實世界驗證機器
+  學習的準確度，例如 ground truth 資料集。</p>
+</li>
+<li>
+<p><strong>Recall</strong>：召回率是指索引傳回的最近鄰中，實際為真正最近鄰的百分比。例如，若針對 20 個最近鄰的最近鄰查詢傳回了 19 個 ground truth 最近鄰，
+  召回率為 19/20x100 = 95%。</p>
+</li>
+<li>
+<p><strong>Restrict</strong>：限制功能會使用布林規則，將搜尋限制在索引的子集合內。Restrict 也稱為「篩選」。透過
+  Vector Search，您可以使用數字篩選與文字屬性
+  篩選。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/overview" target="_blank" rel="noopener">Overview</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始使用</a></li><li class="l2"><a href="#_2">文件</a></li><li class="l3"><a href="#_3">管理索引與端點</a></li><li class="l3"><a href="#_4">進階主題</a></li><li class="l3"><a href="#api">API</a></li><li class="l3"><a href="#_5">更多資源</a></li><li class="l2"><a href="#_6">使用案例與部落格</a></li><li class="l2"><a href="#_7">相關資源</a></li><li class="l3"><a href="#_8">筆記本與解決方案</a></li><li class="l3"><a href="#_9">訓練</a></li><li class="l3"><a href="#_10">相關產品</a></li><li class="l3"><a href="#_11">深入探討資源</a></li><li class="l2"><a href="#_12">相關影片</a></li><li class="l2"><a href="#vector-search">Vector Search 術語</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

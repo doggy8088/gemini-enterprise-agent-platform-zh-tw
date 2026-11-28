@@ -1,0 +1,1345 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立與管理索引 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search/create-manage-index">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search</a><span class="sep">›</span>建立與管理索引</div>
+<article><h1>建立與管理索引</h1>
+<p>下列各節說明如何設定、建立、列出與刪除您的
+索引。</p>
+<h2 id="_1">索引總覽</h2>
+<p>索引是由您的嵌入向量組成的一個或多個檔案。這些向量
+來自您想用 Vector Search 部署與查詢的大量資料。
+使用 Vector Search，您可以建立兩種類型的索引，
+取決於您打算如何用資料更新它們。您可以建立專為
+<a href="../../build/vector-search/create-manage-index.html#create-index-batch">批次更新</a>設計的索引，或專為<a href="../../build/vector-search/create-manage-index.html#create-stream-index">串流更新</a>設計的索引。</p>
+<p>批次索引適用於您想以批次方式更新索引的情況，資料
+是在一段固定時間內儲存累積的，例如每週或每月
+處理的系統。串流索引則適用於您想在新資料加入資料儲存區時就更新索引資料的情況，例如
+您經營一家書店，想盡快在線上展示新庫存。您
+選擇哪一種類型很重要，因為設定與需求各不相同。</p>
+<h2 id="_2">設定索引參數</h2>
+<p>在您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexes/create">建立
+索引</a>之前，
+請先設定索引的參數。</p>
+<p>例如，建立一個名為 <code>index_metadata.json</code> 的檔案：</p>
+<pre><code class="language-json">{
+  &quot;contentsDeltaUri&quot;: &quot;gs://BUCKET_NAME/path&quot;,
+  &quot;config&quot;: {
+    &quot;dimensions&quot;: 100,
+    &quot;approximateNeighborsCount&quot;: 150,
+    &quot;distanceMeasureType&quot;: &quot;DOT_PRODUCT_DISTANCE&quot;,
+    &quot;shardSize&quot;: &quot;SHARD_SIZE_MEDIUM&quot;,
+    &quot;algorithm_config&quot;: {
+      &quot;treeAhConfig&quot;: {
+        &quot;leafNodeEmbeddingCount&quot;: 5000,
+        &quot;fractionLeafNodesToSearch&quot;: 0.03
+      }
+    }
+  }
+}
+</code></pre>
+<p>您可以在
+<a href="../../build/vector-search/configuring-indexes.html">Index configuration parameters</a> 中找到這些欄位各自的定義。</p>
+<h2 id="_3">建立索引</h2>
+<h3 id="_4">索引大小</h3>
+<p>索引資料會被拆分為稱為分片的等大部份來處理。當您
+建立索引時，必須指定要使用的分片大小。稠密與稀疏嵌入合併計算時，支援的
+大小如下：</p>
+<ul>
+<li><code>SHARD_SIZE_SMALL</code>：每個分片 2 GiB。</li>
+<li><code>SHARD_SIZE_MEDIUM</code>：每個分片 20 GiB。</li>
+<li><code>SHARD_SIZE_LARGE</code>：每個分片 50 GiB。</li>
+</ul>
+<p>對於稀疏嵌入，支援的大小為分片位元組大小的 20%。</p>
+<p>您可以用來部署索引的機器類型
+（<a href="../../build/vector-search/deploy-index-public.html">使用公開端點</a>或
+<a href="../../build/vector-search/deploy-index-vpc.html">使用 VPC 端點</a>）
+取決於索引的分片大小。下表顯示每種機器類型支援的分片
+大小：</p>
+<table>
+<thead>
+<tr>
+<th>Machine type</th>
+<th><code>SHARD_SIZE_SMALL</code></th>
+<th><code>SHARD_SIZE_MEDIUM</code></th>
+<th><code>SHARD_SIZE_LARGE</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n1-standard-16</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td><code>n1-standard-32</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>e2-standard-2</code></td>
+<td>Yes (default)</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>e2-standard-16</code></td>
+<td>Yes</td>
+<td>Yes (default)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>e2-highmem-16</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes (default)</td>
+</tr>
+<tr>
+<td><code>n2d-standard-32</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>如要瞭解分片大小與機器類型如何影響定價，請參閱
+<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#vector-search">Gemini Enterprise Agent Platform 定價頁面</a>。如要瞭解
+分片大小如何影響效能，請參閱
+<a href="../../build/vector-search/create-manage-index.html#performance-parameters">Configuration parameters that impact performance</a>。</p>
+<h3 id="_5">建立用於批次更新的索引</h3>
+<p>使用這些說明來建立與部署您的索引。如果您的
+嵌入還沒準備好，您可以跳至<a href="../../build/vector-search/create-manage-index.html#create-empty-index-batch">建立空白批次索引</a>。
+使用這個選項，在建立索引時不需要嵌入資料。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>dimensions</code> 欄位僅與稠密嵌入有關。</p>
+</blockquote>
+<p>如要<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexes/create">建立
+索引</a>：</p>
+<h3 id="gcloud">gcloud</h3>
+<p>在使用下方任何指令資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCAL_PATH_TO_METADATA_FILE</var>：中繼資料檔案的本機路徑。</li>
+<li><var translate="no">INDEX_NAME</var>：索引的顯示名稱。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes create \
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE \
+    --display-name=INDEX_NAME \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes create `
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE `
+    --display-name=INDEX_NAME `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes create ^
+    --metadata-file=LOCAL_PATH_TO_METADATA_FILE ^
+    --display-name=INDEX_NAME ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<p>您應該會收到與下列內容相似的回應：</p>
+<pre><code>You can poll for the status of the operation for the response
+to include &quot;done&quot;: true. Use the following example to poll the status.
+
+  $ gcloud ai operations describe 1234567890123456789 --project=my-test-project --region=us-central1
+</code></pre>
+<p>請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/operations/describe.md.txt">gcloud ai operations</a>，進一步瞭解
+<code>describe</code> 指令。</p>
+<h3 id="rest">REST</h3>
+<p>在使用任何請求資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INPUT_DIR</var>：索引內容的 Cloud Storage 目錄路徑。</li>
+<li><var translate="no">INDEX_NAME</var>：索引的顯示名稱。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;display_name&quot;: &quot;INDEX_NAME&quot;,
+  &quot;metadata&quot;: {
+    &quot;contentsDeltaUri&quot;: &quot;INPUT_DIR&quot;,
+    &quot;config&quot;: {
+      &quot;dimensions&quot;: 100,
+      &quot;approximateNeighborsCount&quot;: 150,
+      &quot;distanceMeasureType&quot;: &quot;DOT_PRODUCT_DISTANCE&quot;,
+      &quot;algorithm_config&quot;: {
+        &quot;treeAhConfig&quot;: {
+          &quot;leafNodeEmbeddingCount&quot;: 500,
+          &quot;leafNodesToSearchPercent&quot;: 7
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<p>如要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到與下列內容相似的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateIndexOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2022-01-08T01:21:10.147035Z&quot;,
+      &quot;updateTime&quot;: &quot;2022-01-08T01:21:10.147035Z&quot;
+    }
+  }
+}
+</code></pre>
+<h3 id="terraform">Terraform</h3>
+<p>下列範例使用 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_index"><code>google_vertex_ai_index</code></a> Terraform 資源，建立用於批次更新的索引。</p>
+<p>如要瞭解如何套用或移除 Terraform 設定，請參閱
+<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">Basic Terraform commands</a>。</p>
+<pre><code class="language-terraform"># Cloud Storage bucket name must be unique
+resource &quot;random_id&quot; &quot;bucket_name_suffix&quot; {
+  byte_length = 8
+}
+
+# Create a Cloud Storage bucket
+resource &quot;google_storage_bucket&quot; &quot;bucket&quot; {
+  name                        = &quot;vertex-ai-index-bucket-${random_id.bucket_name_suffix.hex}&quot;
+  location                    = &quot;us-central1&quot;
+  uniform_bucket_level_access = true
+}
+
+# Create index content
+resource &quot;google_storage_bucket_object&quot; &quot;data&quot; {
+  name    = &quot;contents/data.json&quot;
+  bucket  = google_storage_bucket.bucket.name
+  content = &lt;&lt;EOF
+{&quot;id&quot;: &quot;42&quot;, &quot;embedding&quot;: [0.5, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;cat&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;feline&quot;]}]}
+{&quot;id&quot;: &quot;43&quot;, &quot;embedding&quot;: [0.6, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;dog&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;canine&quot;]}]}
+EOF
+}
+
+resource &quot;google_vertex_ai_index&quot; &quot;default&quot; {
+  region       = &quot;us-central1&quot;
+  display_name = &quot;sample-index-batch-update&quot;
+  description  = &quot;A sample index for batch update&quot;
+  labels = {
+    foo = &quot;bar&quot;
+  }
+
+  metadata {
+    contents_delta_uri = &quot;gs://${google_storage_bucket.bucket.name}/contents&quot;
+    config {
+      dimensions                  = 2
+      approximate_neighbors_count = 150
+      distance_measure_type       = &quot;DOT_PRODUCT_DISTANCE&quot;
+      algorithm_config {
+        tree_ah_config {
+          leaf_node_embedding_count    = 500
+          leaf_nodes_to_search_percent = 7
+        }
+      }
+    }
+  }
+  index_update_method = &quot;BATCH_UPDATE&quot;
+
+  timeouts {
+    create = &quot;2h&quot;
+    update = &quot;1h&quot;
+  }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>。</p>
+<pre><code>def vector_search_create_index(
+    project: str, location: str, display_name: str, gcs_uri: Optional[str] = None
+) -&gt; aiplatform.MatchingEngineIndex:
+    """Create a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        display_name (str): Required. The index display name
+        gcs_uri (str): Optional. The Google Cloud Storage uri for index content
+
+    Returns:
+        The created MatchingEngineIndex.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create Index
+    index = aiplatform.MatchingEngineIndex.create_tree_ah_index(
+        display_name=display_name,
+        contents_delta_uri=gcs_uri,
+        description="Matching Engine Index",
+        dimensions=100,
+        approximate_neighbors_count=150,
+        leaf_node_embedding_count=500,
+        leaf_nodes_to_search_percent=7,
+        index_update_method="BATCH_UPDATE",  # Options: STREAM_UPDATE, BATCH_UPDATE
+        distance_measure_type=aiplatform.matching_engine.matching_engine_index_config.DistanceMeasureType.DOT_PRODUCT_DISTANCE,
+    )
+
+    return index
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用這個範例之前，請先按照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+如要進一步瞭解，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.CreateIndexRequest;
+import com.google.cloud.aiplatform.v1.Index;
+import com.google.cloud.aiplatform.v1.Index.IndexUpdateMethod;
+import com.google.cloud.aiplatform.v1.IndexServiceClient;
+import com.google.cloud.aiplatform.v1.IndexServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+import com.google.protobuf.Value;
+import com.google.protobuf.util.JsonFormat;
+import java.util.concurrent.TimeUnit;
+
+public class CreateIndexSample {
+
+  public static void main(String[] args) throws Exception {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String location = &quot;YOUR_LOCATION&quot;;
+    String displayName = &quot;YOUR_INDEX_DISPLAY_NAME&quot;;
+    String contentsDeltaUri = &quot;gs://YOUR_BUCKET/&quot;;
+    String metadataJson =
+        String.format(
+            &quot;{\n&quot;
+                + &quot;  \&quot;contentsDeltaUri\&quot;: \&quot;%s\&quot;,\n&quot;
+                + &quot;  \&quot;config\&quot;: {\n&quot;
+                + &quot;    \&quot;dimensions\&quot;: 100,\n&quot;
+                + &quot;        \&quot;approximateNeighborsCount\&quot;: 150,\n&quot;
+                + &quot;        \&quot;distanceMeasureType\&quot;: \&quot;DOT_PRODUCT_DISTANCE\&quot;,\n&quot;
+                + &quot;        \&quot;shardSize\&quot;: \&quot;SHARD_SIZE_MEDIUM\&quot;,\n&quot;
+                + &quot;        \&quot;algorithm_config\&quot;: {\n&quot;
+                + &quot;      \&quot;treeAhConfig\&quot;: {\n&quot;
+                + &quot;        \&quot;leafNodeEmbeddingCount\&quot;: 5000,\n&quot;
+                + &quot;            \&quot;fractionLeafNodesToSearch\&quot;: 0.03\n&quot;
+                + &quot;      }\n&quot;
+                + &quot;    }\n&quot;
+                + &quot;  }\n&quot;
+                + &quot;}&quot;,
+            contentsDeltaUri);
+
+    createIndexSample(project, location, displayName, metadataJson);
+  }
+
+  public static Index createIndexSample(
+      String project, String location, String displayName, String metadataJson) throws Exception {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (IndexServiceClient indexServiceClient =
+        IndexServiceClient.create(
+            IndexServiceSettings.newBuilder()
+                .setEndpoint(location + &quot;-aiplatform.googleapis.com:443&quot;)
+                .build())) {
+      Value.Builder metadataBuilder = Value.newBuilder();
+      JsonFormat.parser().merge(metadataJson, metadataBuilder);
+
+      CreateIndexRequest request =
+          CreateIndexRequest.newBuilder()
+              .setParent(LocationName.of(project, location).toString())
+              .setIndex(
+                  Index.newBuilder()
+                      .setDisplayName(displayName)
+                      .setMetadata(metadataBuilder)
+                      .setIndexUpdateMethod(IndexUpdateMethod.BATCH_UPDATE))
+              .build();
+
+      return indexServiceClient.createIndexAsync(request).get(5, TimeUnit.MINUTES);
+    }
+  }
+}
+</code></pre>
+<h3 id="console">Console</h3>
+<p>使用這些說明來建立用於批次更新的索引。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">Go to Vector Search</a>
+2. 點按 <strong>Create new index</strong> 開啟 <strong>Index</strong> 窗格。<strong>Create a new index</strong> 窗格隨即出現。
+3. 在 <strong>Display name</strong> 欄位中，提供一個可唯一識別您索引的名稱。
+4. 在 <strong>Description</strong> 欄位中，提供這個索引用途的說明。
+5. 在 <strong>Region</strong> 欄位中，從下拉式選單選取一個區域。
+6. 在 Cloud Storage 欄位中，搜尋並選取儲存您向量資料的 Cloud Storage 資料夾。
+7. 在 <strong>Algorithm type</strong> 下拉式選單中，選取 Vector Search 用於高效搜尋的演算法類型。如果您選取 treeAh 演算法，請輸入近似鄰居數量。
+8. 在 <strong>Dimensions</strong> 欄位中，輸入您輸入向量的維度數。
+9. 在 <strong>Update method</strong> 欄位中，選取 <strong>Batch</strong>。
+10. 在 <strong>Shard size</strong> 欄位中，從下拉式選單選取您想要的分片大小。
+11. 點按 <strong>Create</strong>。您的新索引準備好後，就會出現在索引清單中。注意：建置時間最多可能需要一小時才能完成。</p>
+<h4 id="_6">建立空白批次索引</h4>
+<p>如要立即建立並部署您的索引，您可以建立空白批次索引。
+使用這個選項，在建立索引時不需要嵌入資料。</p>
+<p>如要建立空白索引，請求與建立用於批次更新的索引
+幾乎相同。差異在於您移除了 <code>contentsDeltaUri</code> 欄位，
+因為您沒有連結資料位置。以下是一個空白批次索引範例：</p>
+<h4 id="_7">空白索引請求範例</h4>
+<pre><code>{
+  &quot;display_name&quot;: INDEX_NAME,
+  &quot;indexUpdateMethod&quot;: &quot;BATCH_UPDATE&quot;,
+  &quot;metadata&quot;: {
+    &quot;config&quot;: {
+      &quot;dimensions&quot;: 100,
+      &quot;approximateNeighborsCount&quot;: 150,
+      &quot;distanceMeasureType&quot;: &quot;DOT_PRODUCT_DISTANCE&quot;,
+      &quot;algorithm_config&quot;: {
+        &quot;treeAhConfig&quot;: {
+          &quot;leafNodeEmbeddingCount&quot;: 500,
+          &quot;fractionLeafNodesToSearch&quot;: 0.07
+        }
+      }
+    }
+  }
+}
+
+</code></pre>
+<h3 id="_8">建立用於串流更新的索引</h3>
+<p>使用這些說明來建立與部署您的串流索引。如果您的
+嵌入還沒準備好，請跳至<a href="../../build/vector-search/create-manage-index.html#create-stream-index-empty">建立用於串流更新的空白索引</a>。
+使用這個選項，在建立索引時不需要嵌入資料。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>dimensions</code> 欄位僅與稠密嵌入有關。</p>
+</blockquote>
+<h3 id="rest_1">REST</h3>
+<p>在使用任何請求資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_NAME</var>：索引的顯示名稱。</li>
+<li><var translate="no">DESCRIPTION</var>：索引的說明。</li>
+<li><var translate="no">INPUT_DIR</var>：索引內容的 Cloud Storage 目錄路徑。</li>
+<li><var translate="no">DIMENSIONS</var>：嵌入向量的維度數。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://ENDPOINT-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  displayName: &quot;INDEX_NAME&quot;,
+  description: &quot;DESCRIPTION&quot;,
+  metadata: {
+     contentsDeltaUri: &quot;INPUT_DIR&quot;,
+     config: {
+        dimensions: &quot;DIMENSIONS&quot;,
+        approximateNeighborsCount: 150,
+        distanceMeasureType: &quot;DOT_PRODUCT_DISTANCE&quot;,
+        algorithmConfig: {treeAhConfig: {leafNodeEmbeddingCount: 10000, leafNodesToSearchPercent: 2}}
+     },
+  },
+  indexUpdateMethod: &quot;STREAM_UPDATE&quot;
+}
+</code></pre>
+<p>如要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_1">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://ENDPOINT-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot;
+</code></pre>
+<h4 id="powershell-windows_1">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://ENDPOINT-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到與下列內容相似的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.ui.CreateIndexOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-12-05T23:17:45.416117Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-12-05T23:17:45.416117Z&quot;,
+      &quot;state&quot;: &quot;RUNNING&quot;,
+      &quot;worksOn&quot;: [
+        &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID&quot;
+      ]
+    }
+  }
+}
+</code></pre>
+<h3 id="terraform_1">Terraform</h3>
+<p>下列範例使用 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_index"><code>google_vertex_ai_index</code></a> Terraform 資源，建立用於串流更新的索引。</p>
+<p>如要瞭解如何套用或移除 Terraform 設定，請參閱
+<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">Basic Terraform commands</a>。</p>
+<pre><code class="language-terraform"># Cloud Storage bucket name must be unique
+resource &quot;random_id&quot; &quot;default&quot; {
+  byte_length = 8
+}
+
+# Create a Cloud Storage bucket
+resource &quot;google_storage_bucket&quot; &quot;bucket&quot; {
+  name                        = &quot;vertex-ai-index-bucket-${random_id.default.hex}&quot;
+  location                    = &quot;us-central1&quot;
+  uniform_bucket_level_access = true
+}
+
+# Create index content
+resource &quot;google_storage_bucket_object&quot; &quot;data&quot; {
+  name    = &quot;contents/data.json&quot;
+  bucket  = google_storage_bucket.bucket.name
+  content = &lt;&lt;EOF
+{&quot;id&quot;: &quot;42&quot;, &quot;embedding&quot;: [0.5, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;cat&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;feline&quot;]}]}
+{&quot;id&quot;: &quot;43&quot;, &quot;embedding&quot;: [0.6, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;dog&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;canine&quot;]}]}
+EOF
+}
+
+resource &quot;google_vertex_ai_index&quot; &quot;streaming_index&quot; {
+  region       = &quot;us-central1&quot;
+  display_name = &quot;sample-index-streaming-update&quot;
+  description  = &quot;A sample index for streaming update&quot;
+  labels = {
+    foo = &quot;bar&quot;
+  }
+
+  metadata {
+    contents_delta_uri = &quot;gs://${google_storage_bucket.bucket.name}/contents&quot;
+    config {
+      dimensions                  = 2
+      approximate_neighbors_count = 150
+      distance_measure_type       = &quot;DOT_PRODUCT_DISTANCE&quot;
+      algorithm_config {
+        tree_ah_config {
+          leaf_node_embedding_count    = 500
+          leaf_nodes_to_search_percent = 7
+        }
+      }
+    }
+  }
+  index_update_method = &quot;STREAM_UPDATE&quot;
+
+  timeouts {
+    create = &quot;2h&quot;
+    update = &quot;1h&quot;
+  }
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>。</p>
+<pre><code>def vector_search_create_streaming_index(
+    project: str, location: str, display_name: str, gcs_uri: Optional[str] = None
+) -&gt; aiplatform.MatchingEngineIndex:
+    """Create a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        display_name (str): Required. The index display name
+        gcs_uri (str): Optional. The Google Cloud Storage uri for index content
+
+    Returns:
+        The created MatchingEngineIndex.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create Index
+    index = aiplatform.MatchingEngineIndex.create_tree_ah_index(
+        display_name=display_name,
+        contents_delta_uri=gcs_uri,
+        description="Matching Engine Index",
+        dimensions=100,
+        approximate_neighbors_count=150,
+        leaf_node_embedding_count=500,
+        leaf_nodes_to_search_percent=7,
+        index_update_method="STREAM_UPDATE",  # Options: STREAM_UPDATE, BATCH_UPDATE
+        distance_measure_type=aiplatform.matching_engine.matching_engine_index_config.DistanceMeasureType.DOT_PRODUCT_DISTANCE,
+    )
+
+    return index
+</code></pre>
+<h3 id="java_1">Java</h3>
+<p>在試用這個範例之前，請先按照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+如要進一步瞭解，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.CreateIndexRequest;
+import com.google.cloud.aiplatform.v1.Index;
+import com.google.cloud.aiplatform.v1.Index.IndexUpdateMethod;
+import com.google.cloud.aiplatform.v1.IndexServiceClient;
+import com.google.cloud.aiplatform.v1.IndexServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+import com.google.protobuf.Value;
+import com.google.protobuf.util.JsonFormat;
+import java.util.concurrent.TimeUnit;
+
+public class CreateStreamingIndexSample {
+
+  public static void main(String[] args) throws Exception {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String location = &quot;YOUR_LOCATION&quot;;
+    String displayName = &quot;YOUR_INDEX_DISPLAY_NAME&quot;;
+    String contentsDeltaUri = &quot;gs://YOUR_BUCKET/&quot;;
+    String metadataJson =
+        String.format(
+            &quot;{\n&quot;
+                + &quot;  \&quot;contentsDeltaUri\&quot;: \&quot;%s\&quot;,\n&quot;
+                + &quot;  \&quot;config\&quot;: {\n&quot;
+                + &quot;    \&quot;dimensions\&quot;: 100,\n&quot;
+                + &quot;        \&quot;approximateNeighborsCount\&quot;: 150,\n&quot;
+                + &quot;        \&quot;distanceMeasureType\&quot;: \&quot;DOT_PRODUCT_DISTANCE\&quot;,\n&quot;
+                + &quot;        \&quot;shardSize\&quot;: \&quot;SHARD_SIZE_MEDIUM\&quot;,\n&quot;
+                + &quot;        \&quot;algorithm_config\&quot;: {\n&quot;
+                + &quot;      \&quot;treeAhConfig\&quot;: {\n&quot;
+                + &quot;        \&quot;leafNodeEmbeddingCount\&quot;: 5000,\n&quot;
+                + &quot;            \&quot;fractionLeafNodesToSearch\&quot;: 0.03\n&quot;
+                + &quot;      }\n&quot;
+                + &quot;    }\n&quot;
+                + &quot;  }\n&quot;
+                + &quot;}&quot;,
+            contentsDeltaUri);
+
+    createStreamingIndexSample(project, location, displayName, metadataJson);
+  }
+
+  public static Index createStreamingIndexSample(
+      String project, String location, String displayName, String metadataJson) throws Exception {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (IndexServiceClient indexServiceClient =
+        IndexServiceClient.create(
+            IndexServiceSettings.newBuilder()
+                .setEndpoint(location + &quot;-aiplatform.googleapis.com:443&quot;)
+                .build())) {
+      Value.Builder metadataBuilder = Value.newBuilder();
+      JsonFormat.parser().merge(metadataJson, metadataBuilder);
+
+      CreateIndexRequest request =
+          CreateIndexRequest.newBuilder()
+              .setParent(LocationName.of(project, location).toString())
+              .setIndex(
+                  Index.newBuilder()
+                      .setDisplayName(displayName)
+                      .setMetadata(metadataBuilder)
+                      .setIndexUpdateMethod(IndexUpdateMethod.STREAM_UPDATE))
+              .build();
+
+      return indexServiceClient.createIndexAsync(request).get(5, TimeUnit.MINUTES);
+    }
+  }
+}
+</code></pre>
+<h3 id="console_1">Console</h3>
+<p>使用這些說明在 Google Cloud 主控台中建立用於串流更新的索引。</p>
+<p>如要<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexes/create.md.txt">建立索引</a>，使其可用於
+串流更新，步驟與設定批次更新索引相似，
+只是您需要將 <code>indexUpdateMethod</code> 設為 <code>STREAM_UPDATE</code>。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往
+   <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">Go to
+   Vector Search</a>
+2. 點按 <strong>Create new index</strong> 開啟 <strong>Index</strong> 窗格。<strong>Create a new index</strong> 窗格隨即出現。
+3. 在 <strong>Display name</strong> 欄位中，提供一個可唯一識別您索引的名稱。
+4. 在 <strong>Description</strong> 欄位中，提供這個索引用途的說明。
+5. 在 <strong>Region</strong> 欄位中，從下拉式選單選取一個區域。
+6. 在 Cloud Storage 欄位中，搜尋並選取儲存您向量資料的 Cloud Storage 資料夾。
+7. 在 <strong>Algorithm type</strong> 下拉式選單中，選取 Vector Search 用於執行搜尋的演算法類型。如果您選取 treeAh 演算法，請輸入近似鄰居數量。
+8. 在 <strong>Dimensions</strong> 欄位中，輸入您輸入向量的維度數。
+9. 在 <strong>Update method</strong> 欄位中，選取 <strong>Stream</strong>。
+10. 在 <strong>Shard size</strong> 欄位中，從下拉式選單選取您想要的分片大小。
+11. 點按 <strong>Create</strong>。您的新索引準備好後，就會出現在索引清單中。注意：建置時間最多可能需要一小時才能完成。</p>
+<h4 id="_9">建立用於串流更新的空白索引</h4>
+<p>如要立即建立並部署您的索引，您可以建立用於串流的空白索引。
+使用這個選項，在建立索引時不需要嵌入資料。</p>
+<p>如要建立空白索引，請求與建立用於串流的索引
+幾乎相同。差異在於您移除了 <code>contentsDeltaUri</code> 欄位，
+因為您沒有連結資料位置。以下是一個空白串流索引範例：</p>
+<h4 id="_10">空白索引請求範例</h4>
+<pre><code>{
+  &quot;display_name&quot;: INDEX_NAME,
+  &quot;indexUpdateMethod&quot;: &quot;STREAM_UPDATE&quot;,
+  &quot;metadata&quot;: {
+    &quot;config&quot;: {
+      &quot;dimensions&quot;: 100,
+      &quot;approximateNeighborsCount&quot;: 150,
+      &quot;distanceMeasureType&quot;: &quot;DOT_PRODUCT_DISTANCE&quot;,
+      &quot;algorithm_config&quot;: {
+        &quot;treeAhConfig&quot;: {
+          &quot;leafNodeEmbeddingCount&quot;: 500,
+          &quot;leafNodesToSearchPercent&quot;: 7
+        }
+      }
+    }
+  }
+}
+
+</code></pre>
+<h2 id="_11">列出索引</h2>
+<h3 id="gcloud_1">gcloud</h3>
+<p>在使用下方任何指令資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_NAME</var>：索引的顯示名稱。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_1">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes list \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell_1">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes list `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe_1">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes list ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<p>您應該會收到與下列內容相似的回應：</p>
+<pre><code>You can poll for the status of the operation for the response
+to include &quot;done&quot;: true. Use the following example to poll the status.
+
+  $ gcloud ai operations describe 1234567890123456789 --project=my-test-project --region=us-central1
+</code></pre>
+<p>請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/operations/describe.md.txt">gcloud ai operations</a>，進一步瞭解
+<code>describe</code> 指令。</p>
+<h3 id="rest_2">REST</h3>
+<p>在使用任何請求資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_NAME</var>：索引的顯示名稱。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes
+</code></pre>
+<p>如要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_2">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot;
+</code></pre>
+<h4 id="powershell-windows_2">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexes&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到與下列內容相似的 JSON 回應：</p>
+<pre><code>{
+ &quot;indexes&quot;: [
+   {
+     &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID&quot;,
+     &quot;displayName&quot;: &quot;INDEX_NAME&quot;,
+     &quot;metadataSchemaUri&quot;: &quot;gs://google-cloud-aiplatform/schema/matchingengine/metadata/nearest_neighbor_search_1.0.0.yaml&quot;,
+     &quot;metadata&quot;: {
+       &quot;config&quot;: {
+         &quot;dimensions&quot;: 100,
+         &quot;approximateNeighborsCount&quot;: 150,
+         &quot;distanceMeasureType&quot;: &quot;DOT_PRODUCT_DISTANCE&quot;,
+         &quot;featureNormType&quot;: &quot;NONE&quot;,
+         &quot;algorithmConfig&quot;: {
+           &quot;treeAhConfig&quot;: {
+             &quot;maxLeavesToSearch&quot;: 50,
+             &quot;leafNodeCount&quot;: 10000
+           }
+         }
+       }
+     },
+     &quot;etag&quot;: &quot;AMEw9yNU8YX5IvwuINeBkVv3yNa7VGKk11GBQ8GkfRoVvO7LgRUeOo0qobYWuU9DiEc=&quot;,
+     &quot;createTime&quot;: &quot;2020-11-08T21:56:30.558449Z&quot;,
+     &quot;updateTime&quot;: &quot;2020-11-08T22:39:25.048623Z&quot;
+   }
+ ]
+}
+</code></pre>
+<h3 id="python_2">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>。</p>
+<pre><code>def vector_search_list_index(
+    project: str, location: str
+) -&gt; List[aiplatform.MatchingEngineIndex]:
+    """List vector search indexes.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+
+    Returns:
+        List of aiplatform.MatchingEngineIndex
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # List Indexes
+    return aiplatform.MatchingEngineIndex.list()
+</code></pre>
+<h3 id="java_2">Java</h3>
+<p>在試用這個範例之前，請先按照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+如要進一步瞭解，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.Index;
+import com.google.cloud.aiplatform.v1.IndexServiceClient;
+import com.google.cloud.aiplatform.v1.IndexServiceClient.ListIndexesPagedResponse;
+import com.google.cloud.aiplatform.v1.IndexServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+
+public class ListIndexesSample {
+
+  public static void main(String[] args) throws Exception {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String location = &quot;YOUR_LOCATION&quot;;
+
+    for (Index index : listIndexesSample(project, location).iterateAll()) {
+      System.out.println(index.getName());
+    }
+  }
+
+  public static ListIndexesPagedResponse listIndexesSample(String project, String location)
+      throws Exception {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (IndexServiceClient indexServiceClient =
+        IndexServiceClient.create(
+            IndexServiceSettings.newBuilder()
+                .setEndpoint(location + &quot;-aiplatform.googleapis.com:443&quot;)
+                .build())) {
+      String parent = LocationName.of(project, location).toString();
+      return indexServiceClient.listIndexes(parent);
+    }
+  }
+}
+</code></pre>
+<h3 id="console_2">Console</h3>
+<p>使用這些說明來查看您的索引清單。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">Go to
+   Vector Search</a>
+2. 畫面會顯示您使用中的索引清單。</p>
+<h2 id="_12">調校索引</h2>
+<p>調校索引需要設定會影響
+已部署索引效能的設定參數，尤其是召回率與延遲。這些
+參數在您首次建立索引時設定。您可以
+<a href="../../build/vector-search/create-manage-index.html#brute-force-index">使用暴力索引</a>來測量召回率。</p>
+<h3 id="_13">影響效能的設定參數</h3>
+<p>下列設定參數可在建立索引時設定，
+並在使用
+Vector Search 時影響召回率、延遲、可用性與成本。本指南適用於大多數情況。不過，請務必
+以您的設定進行實驗，確保它們適合您的用途
+。</p>
+<p>參數定義請參閱 <a href="../../build/vector-search/configuring-indexes.html">Index configuration parameters</a>。</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>About</th>
+<th>Performance impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shardSize</code></td>
+<td>控制每部機器上的資料量。選取分片大小時，請估計您的資料集未來會有多大。如果您的資料集大小有上限，請選取適當的分片大小來容納它。如果沒有上限，或您的用途對延遲變異極為敏感，建議選取較大的分片大小。</td>
+<td>如果您設定較多數量、<em>較小</em>的分片，搜尋期間會處理較多候選結果。較多分片可能以下列方式影響效能： - 召回率：提高 - 延遲：可能增加，變異較大 - 可用性：分片中斷影響的資料百分比較小 - 成本：如果使用相同機器類型搭配較多分片，成本可能增加 如果您設定較少數量、<em>較大</em>的分片，搜尋期間處理的候選結果較少。較少分片可能以下列方式影響效能： - 召回率：降低 - 延遲：減少，變異較小 - 可用性：分片中斷影響的資料百分比較大 - 成本：如果使用相同機器類型搭配較少分片，成本可能降低</td>
+</tr>
+<tr>
+<td><code>distanceMeasureType</code></td>
+<td>決定用於計算資料點與查詢向量之間距離的演算法。</td>
+<td>下列 <code>distanceMeasureType</code> 設定有助於降低查詢延遲： - <code>DOT_PRODUCT_DISTANCE</code> 對降低延遲最佳化得最好 - 餘弦相似度建議使用 <code>DOT_PRODUCT_DISTANCE</code> 結合將 <code>FeatureNormType</code> 設為 <code>UNIT_L2_NORM</code></td>
+</tr>
+<tr>
+<td><code>leafNodeEmbeddingCount</code></td>
+<td>每個葉節點的嵌入數量。依預設，這個數字設為 1000。一般而言，變更 <code>leafNodeEmbeddingCount</code> 的值，影響比變更其他參數的值小。</td>
+<td><em>增加</em>每個葉節點的嵌入數量可以降低延遲，但會降低召回品質。它可能以下列方式影響效能： - 召回率：因搜尋目標較不精準而降低 - 延遲：降低，只要在大多數用途中該值不超過 15k - 可用性：無影響 - 成本：可能降低，因為相同 QPS 需要的複本較少 <em>減少</em>每個葉節點的嵌入數量可能以下列方式影響效能： - 召回率：可能提高，因為收集到更精準鎖定的葉節點 - 延遲：增加 - 可用性：無影響 - 成本：可能增加，因為相同 QPS 需要的複本較多</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_14">使用暴力索引測量召回率</h3>
+<p>如要取得精確的最近鄰，請使用採用暴力演算法的索引。
+暴力演算法以較高延遲為代價，提供 100% 的召回率。
+使用暴力索引測量召回率，通常不是正式環境提供服務的好選擇，但您可能會發現它在離線評估
+各種索引選項的召回率時很有用。</p>
+<p>如要建立採用暴力演算法的索引，請在索引中繼資料中指定
+<code>brute_force_config</code>：</p>
+<pre><code class="language-sh">curl -X POST -H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer `gcloud auth print-access-token`&quot; \
+https://us-central1-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/us-central1/indexes \
+-d '{
+    displayName: &quot;'${DISPLAY_NAME}'&quot;,
+    description: &quot;'${DESCRIPTION}'&quot;,
+    metadata: {
+       contentsDeltaUri: &quot;'${INPUT_DIR}'&quot;,
+       config: {
+          dimensions: 100,
+          approximateNeighborsCount: 150,
+          distanceMeasureType: &quot;DOT_PRODUCT_DISTANCE&quot;,
+          featureNormType: &quot;UNIT_L2_NORM&quot;,
+          algorithmConfig: {
+             bruteForceConfig: {}
+          }
+       },
+    },
+}'
+</code></pre>
+<h2 id="_15">刪除索引</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 在所有 <code>index.deployed_indexes</code> 都取消部署之前，您無法刪除該 <code>index</code>。</p>
+</blockquote>
+<h3 id="gcloud_2">gcloud</h3>
+<p>在使用下方任何指令資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_2">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes delete INDEX_ID \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell_2">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes delete INDEX_ID `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe_2">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確保您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>，或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證與專案初始化。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai indexes delete INDEX_ID ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<h3 id="rest_3">REST</h3>
+<p>在使用任何請求資料之前，
+請進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID
+</code></pre>
+<p>如要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_3">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID&quot;
+</code></pre>
+<h4 id="powershell-windows_3">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到與下列內容相似的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexes/INDEX_ID/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeleteOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2022-01-08T02:35:56.364956Z&quot;,
+      &quot;updateTime&quot;: &quot;2022-01-08T02:35:56.364956Z&quot;
+    }
+  },
+  &quot;done&quot;: true,
+  &quot;response&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.protobuf.Empty&quot;
+  }
+}
+</code></pre>
+<h3 id="python_3">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>。</p>
+<pre><code>def vector_search_delete_index(
+    project: str, location: str, index_name: str
+) -&gt; None:
+    """Delete a vector search index.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    # Delete the index
+    index.delete()
+</code></pre>
+<h3 id="java_3">Java</h3>
+<p>在試用這個範例之前，請先按照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要進一步瞭解，請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+如要進一步瞭解，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.IndexName;
+import com.google.cloud.aiplatform.v1.IndexServiceClient;
+import com.google.cloud.aiplatform.v1.IndexServiceSettings;
+import java.util.concurrent.TimeUnit;
+
+public class DeleteIndexSample {
+
+  public static void main(String[] args) throws Exception {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String location = &quot;YOUR_LOCATION&quot;;
+    String indexId = &quot;YOUR_INDEX_ID&quot;;
+
+    deleteIndexSample(project, location, indexId);
+  }
+
+  public static void deleteIndexSample(String project, String location, String indexId)
+      throws Exception {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (IndexServiceClient indexServiceClient =
+        IndexServiceClient.create(
+            IndexServiceSettings.newBuilder()
+                .setEndpoint(location + &quot;-aiplatform.googleapis.com:443&quot;)
+                .build())) {
+      String indexName = IndexName.of(project, location, indexId).toString();
+      indexServiceClient.deleteIndexAsync(indexName).get(5, TimeUnit.MINUTES);
+    }
+  }
+}
+</code></pre>
+<h3 id="console_3">Console</h3>
+<p>使用這些說明來刪除一個或多個索引。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往 <strong>Deploy and Use</strong> 區段。選取 <strong>Vector Search</strong></li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">Go to Vector Search</a>
+2. 畫面會顯示您使用中的索引清單。
+3. 如要刪除索引，請前往與該索引同一列的選項選單，選取 <strong>Delete</strong>。</p>
+<h2 id="_16">後續步驟</h2>
+<ul>
+<li>瞭解 <a href="../../build/vector-search/configuring-indexes.html">Index configuration parameters</a></li>
+<li>瞭解如何<a href="../../build/vector-search/deploy-index-public.html">部署與管理公開索引端點</a></li>
+<li>瞭解如何<a href="../../build/vector-search/deploy-index-vpc.html">在 VPC 網路中部署與管理索引端點</a></li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/update-rebuild-index.md.txt">更新與重建您的索引</a></li>
+<li>瞭解如何<a href="../../build/vector-search/monitor.html">監控索引</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/create-manage-index" target="_blank" rel="noopener">Create and manage indexes</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">索引總覽</a></li><li class="l2"><a href="#_2">設定索引參數</a></li><li class="l2"><a href="#_3">建立索引</a></li><li class="l3"><a href="#_4">索引大小</a></li><li class="l3"><a href="#_5">建立用於批次更新的索引</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#_8">建立用於串流更新的索引</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#terraform_1">Terraform</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l2"><a href="#_11">列出索引</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#java_2">Java</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l2"><a href="#_12">調校索引</a></li><li class="l3"><a href="#_13">影響效能的設定參數</a></li><li class="l3"><a href="#_14">使用暴力索引測量召回率</a></li><li class="l2"><a href="#_15">刪除索引</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#java_3">Java</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l2"><a href="#_16">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

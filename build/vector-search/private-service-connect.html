@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Search Private Service Connect | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search/private-service-connect">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search</a><span class="sep">›</span>Vector Search Private Service Connect</div>
+<article><h1>Vector Search Private Service Connect</h1>
+<p>Private Service Connect 允許跨 VPC 網路私下使用服務，
+這些網路可屬於不同的群組、團隊、專案
+與組織。您可以使用自己定義、且在 VPC 網路內部的 IP 地址來發布及使用服務，並讓
+Vector Search 端點執行向量相似度搜尋。</p>
+<p>在 Vector Search
+端點上啟用 Private Service Connect，適用於以下使用案例：</p>
+<ol>
+<li>需要低延遲且安全的連線至 Vector Search 服務後端。</li>
+<li>專屬 VPC 對等互連保留的 IP 空間有限。</li>
+<li>需要從多個使用者 VPC 網路存取服務後端。</li>
+</ol>
+<p>如要進一步瞭解如何設定 Private Service Connect，請前往
+Virtual Private Cloud (VPC) 文件中的 <a href="https://docs.cloud.google.com/vpc/docs/private-service-connect.md.txt">Private Service Connect 總覽</a>。</p>
+<h2 id="_1">建立索引端點</h2>
+<p>您必須在建立端點時啟用 Private Service Connect。
+這個程序與在 Gemini Enterprise Agent Platform 中建立其他端點類似。</p>
+<h3 id="rest">REST</h3>
+<ul>
+<li>
+<p><var translate="no">PROJECT</var>：您要在其中建立 Gemini Enterprise Agent Platform 資源的服務專案 ID。</p>
+</li>
+<li>
+<p><var translate="no">REGION</var>：網路區域。</p>
+</li>
+<li>
+<p><var translate="no">DISPLAY_NAME</var>：要為端點指定的顯示名稱。
+  這個名稱用於建立端點的 ID，之後無法更新。</p>
+</li>
+<li>
+<p><var translate="no">VPC_PROJECTS</var>：若為共用 VPC 設定，
+  這是以逗號分隔的 VPC 主專案清單。
+  若為獨立 VPC 設定，這與 <var translate="no">PROJECT</var> 相同。</p>
+</li>
+</ul>
+<pre><code class="language-bash">PROJECT=PROJECT_ID
+VPC_PROJECT=VPC_PROJECT_ID
+REGION=us-central1
+VERTEX_ENDPOINT=REGION-aiplatform.googleapis.com
+curl -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Authorization: Bearer `gcloud auth print-access-token`&quot; \
+  https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/REGION/indexEndpoints \
+  -d '{
+     &quot;displayName&quot;: &quot;DISPLAY_NAME&quot;,
+     &quot;privateServiceConnectConfig&quot;: {
+       &quot;enablePrivateServiceConnect&quot;: true,
+       &quot;projectAllowlist&quot;: [ &quot;VPC_PROJECT_1&quot;, &quot;VPC_PROJECT_2&quot;, &quot;VPC_PROJECT_N&quot;]
+     }
+   }
+</code></pre>
+<h3 id="_2">主控台</h3>
+<p>如要建立端點：</p>
+<ol>
+<li>按一下下列按鈕，前往 Google Cloud 主控台中的 Vector Search。畫面會顯示您作用中的索引清單。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往 Vector Search</a>
+2. 選取「Index endpoints」分頁。畫面會顯示您的索引端點。</p>
+<ol start="3">
+<li>
+<p>按一下「Create new endpoint」。「Create a new index endpoint」面板隨即開啟。</p>
+</li>
+<li>
+<p>在「Display name」中，輸入索引端點的顯示名稱。
+   這個名稱用於建立端點的 ID，之後無法更新。</p>
+</li>
+<li>
+<p>從「Region」下拉式選單中選取區域。</p>
+</li>
+<li>
+<p>在「Access」底下，按一下「Private Service Connect (Preview)」。</p>
+</li>
+<li>
+<p>畫面會顯示文字欄位，讓您指定要使用哪些 VPC
+   專案。加入您要使用的 VPC 專案 ID 或編號。</p>
+</li>
+<li>
+<p>按一下「Create」。</p>
+</li>
+</ol>
+<h2 id="_3">關於索引部署選項</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如果您的 <code>DeployedIndex</code> 每個分片使用的副本少於兩個，則不在 <a href="https://cloud.google.com/terms/vector-search/sla">Agent Platform 服務水準協議</a>涵蓋範圍內。若要讓您的 <code>DeployedIndex</code> 受 SLA 涵蓋，您必須將 <code>minReplicaCount</code> 設為至少 2 以上，且必須針對工作負載大小充分佈建。若要充分佈建，我們建議在 CPU／記憶體用量持續運作於 60% 時加入額外的副本。</p>
+</blockquote>
+<p>您可以透過自動或手動服務連線來部署索引。</p>
+<ul>
+<li><a href="../../build/vector-search/private-service-connect.html#automate">使用 Private Service Connect 自動化部署</a>：設定服務連線政策並部署索引。設定服務連線政策可讓您部署至特定網路，無須每次都建立運算地址與轉送規則。</li>
+<li><a href="../../build/vector-search/private-service-connect.html#manual-connect">使用手動連線部署</a>：部署索引，並手動建立運算地址與轉送規則。如果您需要為同一個服務連結 URI 使用多個 IP 地址，可以選擇這個選項，不過這不是常見的使用案例。</li>
+</ul>
+<h2 id="private-service-connect">使用 Private Service Connect 自動化部署</h2>
+<p>您可以設定服務連線政策，這樣在每次部署索引後，就不必手動
+建立運算地址與轉送規則。</p>
+<ol>
+<li>首先，<a href="../../build/vector-search/private-service-connect.html#create-scp">建立服務連線政策</a>，指定要部署索引的網路、服務類別與區域。這是一次性的設定。如果您已完成此步驟，請跳至下一個程序。</li>
+<li><a href="../../build/vector-search/private-service-connect.html#deploy-index-automatic">部署索引</a>。</li>
+</ol>
+<h3 id="_4">限制</h3>
+<p>自動化每個專案每個網路只允許一個 IP 地址。如果您需要
+使用多個 IP 地址，請參閱<a href="../../build/vector-search/private-service-connect.html#manual-connect">手動部署索引</a>。</p>
+<h3 id="_5">建立服務連線政策</h3>
+<p>您必須是網路管理員，才能建立用於
+自動化索引部署的服務連線政策。</p>
+<p>如要自動化索引部署，請按照下列步驟操作：</p>
+<ol>
+<li>建立您的服務連線政策。</li>
+</ol>
+<ul>
+<li>
+<p><var translate="no">PROJECT</var>：您要在其中建立
+     Gemini Enterprise Agent Platform 資源的服務專案。</p>
+</li>
+<li>
+<p><var translate="no">VPC_PROJECT</var>：您的用戶端 VPC 所在的專案。若為
+     單一 VPC 設定，這與 $PROJECT 相同。若為
+     共用 VPC 設定，這是 VPC 主專案。</p>
+</li>
+<li>
+<p><var translate="no">NETWORK_NAME</var>：要部署至的網路名稱，格式為
+     <code>projects//global/networks/</code>。</p>
+</li>
+<li>
+<p><var translate="no">REGION</var>：網路區域。</p>
+</li>
+<li>
+<p><var translate="no">PSC_SUBNETS</var>：要使用的 Private Service Connect
+     子網路。</p>
+</li>
+</ul>
+<p><code>bash
+   gcloud network-connectivity service-connection-policies create &lt;policy_name&gt; \
+   --project=&lt;vpc_project&gt; --network=&lt;network_name&gt; # in the format projects/&lt;project_id&gt;/global/networks/&lt;network_name&gt; \
+   --service-class=gcp-vertexai --region=&lt;region&gt; --subnets=&lt;psc subnets&gt;</code>
+2. 查看您的服務連線政策。</p>
+<p><code>bash
+   gcloud network-connectivity service-connection-policies list --project=&lt;vpc_project&gt; ---region=&lt;region&gt;</code></p>
+<p>如需服務連線政策的更多資訊，請前往
+<a href="https://docs.cloud.google.com/vpc/docs/configure-service-connection-policies.md.txt">設定服務連線政策</a>。</p>
+<h3 id="_6">部署索引</h3>
+<h3 id="rest_1">REST</h3>
+<ul>
+<li>
+<p><var translate="no">PROJECT</var>：您要在其中建立
+  Gemini Enterprise Agent Platform 資源的服務專案。</p>
+</li>
+<li>
+<p><var translate="no">VPC_PROJECT</var>：您的用戶端 VPC 所在的專案。若為
+  共用 VPC 設定，這是 VPC 主專案。</p>
+</li>
+<li>
+<p><var translate="no">DISPLAY_NAME</var>：要為端點指定的顯示名稱。
+  這個名稱用於建立端點的 ID，之後無法更新。</p>
+</li>
+<li>
+<p><var translate="no">NETWORK_NAME</var>：要部署至的網路名稱，格式為
+  <code>projects//global/networks/</code>。</p>
+</li>
+<li>
+<p><var translate="no">REGION</var>：網路區域。</p>
+</li>
+<li>
+<p><var translate="no">PSC_SUBNETS</var>：要使用的 Private Service Connect 子網路。</p>
+</li>
+</ul>
+<pre><code class="language-bash">PROJECT=PROJECT
+VPC_PROJECTS=VPC_PROJECTS
+REGION=REGION
+curl -X POST -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;
+-H &quot;Content-Type: application/json; charset=utf-8&quot; &quot;https://LOCATIONAL_ENDPOINT.googleapis.com/v1/projects/PROJECT_NUMBER/locations/REGION/indexEndpoints/INDEX_ENDPOINT_ID:deployIndex&quot;
+-d '{
+  &quot;deployedIndex&quot;: {
+    &quot;id&quot;: &quot;DEPLOYED_INDEX_ID&quot;,
+    &quot;index&quot;: &quot;projects/PROJECT/locations/us-central1/indexes/INDEX_ID &quot;,
+    &quot;displayName&quot;: &quot;DISPLAY_NAME&quot;,
+    &quot;psc_automation_configs&quot;: [
+      { &quot;project_id&quot;: &quot;PROJECT_1&quot;, &quot;network&quot;: &quot;NETWORK_NAME_1&quot; },
+      { &quot;project_id&quot;: &quot;PROJECT_2&quot;, &quot;network&quot;: &quot;NETWORK_NAME_2&quot; },
+      { &quot;project_id&quot;: &quot;PROJECT_N&quot;, &quot;network&quot;: &quot;NETWORK_NAME_N&quot; }]
+    }
+}'
+</code></pre>
+<h3 id="_7">主控台</h3>
+<p>如要部署端點：</p>
+<ol>
+<li>按一下下列按鈕，前往 Google Cloud 主控台中的 Vector Search。畫面會顯示您作用中的索引清單。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往 Vector Search</a>
+2. 按一下您要部署之已啟用 Private Service Connect 的
+   Vector Search 端點的「Deploy」按鈕。「Deploy index」滑出
+   面板隨即顯示。</p>
+<ol start="3">
+<li>
+<p>在「Display name」中，輸入已部署索引的顯示名稱。
+   這個名稱用於建立 ID，之後無法更新。</p>
+</li>
+<li>
+<p>按一下「Endpoint」，選擇您要部署至的索引端點。</p>
+</li>
+<li>
+<p>您可以選擇按一下「Machine type」，手動選擇要將索引部署至的機器類型。依預設，機器類型會依據索引
+   分片大小自動選取。</p>
+</li>
+</ol>
+<p>您現在需要加入 Private Service Connect 自動化設定。方法如下：</p>
+<ol>
+<li>
+<p>在「PSC automation configs」區段中，
+   按一下「Add new config」。</p>
+</li>
+<li>
+<p>輸入要連線的 VPC 專案名稱。</p>
+</li>
+<li>
+<p>輸入要連線之 VPC 專案的網路名稱。格式必須為
+   <code>projects/</code><strong><code>&lt;project_number&gt;</code></strong> <code>/global/networks/</code><strong><code>&lt;network_name&gt;</code></strong>。</p>
+</li>
+<li>
+<p>您可以選擇按一下「Add new config」，
+   繼續加入 Private Service Connect 自動化設定。</p>
+</li>
+<li>
+<p>按一下「Deploy」完成。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>部署可能需要超過 30 分鐘才能完成。</p>
+</blockquote>
+<h3 id="_8">刪除服務連線政策</h3>
+<p>如果您需要刪除服務連線政策，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud network-connectivity service-connection-policies delete --project=&lt;vpc_project&gt; ---region=&lt;region&gt; &lt;policy_name&gt;
+</code></pre>
+<p>如需服務連線政策的更多資訊，請前往
+<a href="https://docs.cloud.google.com/vpc/docs/configure-service-connection-policies.md.txt">設定服務連線政策</a>。</p>
+<h2 id="_9">使用手動連線部署</h2>
+<p>部署索引，並在您的 VPC 專案中建立轉送規則。</p>
+<h3 id="_10">部署索引</h3>
+<p>索引準備就緒後，在這個步驟中，您要將索引
+部署至先前以啟用 Private Service Connect 所建立的端點。</p>
+<h3 id="gcloud">gcloud</h3>
+<p>本範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/index-endpoints/deploy-index"><code>gcloud ai index-endpoints deploy-index</code>
+指令</a>。</p>
+<p>使用下列任何指令資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_ENDPOINT_ID</var>：索引端點的 ID。</li>
+<li><var translate="no">DEPLOYED_INDEX_ID</var>：由使用者指定的字串，用於唯一識別已部署的索引。必須以英文字母開頭，且只能包含英文字母、數字或底線。格式規範請參閱 <a href="https://cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1#google.cloud.aiplatform.v1.DeployedIndex">DeployedIndex.id</a>。</li>
+<li><var translate="no">DEPLOYED_INDEX_ENDPOINT_NAME</var>：已部署索引端點的顯示名稱。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 初始化具有驗證與專案的 Google Cloud CLI；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai index-endpoints deploy-index INDEX_ENDPOINT_ID \
+    --deployed-index-id=DEPLOYED_INDEX_ID \
+    --display-name=DEPLOYED_INDEX_ENDPOINT_NAME \
+    --index=INDEX_ID \
+    --region=LOCATION \
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 初始化具有驗證與專案的 Google Cloud CLI；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai index-endpoints deploy-index INDEX_ENDPOINT_ID `
+    --deployed-index-id=DEPLOYED_INDEX_ID `
+    --display-name=DEPLOYED_INDEX_ENDPOINT_NAME `
+    --index=INDEX_ID `
+    --region=LOCATION `
+    --project=PROJECT_ID
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 初始化具有驗證與專案的 Google Cloud CLI；或執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai index-endpoints deploy-index INDEX_ENDPOINT_ID ^
+    --deployed-index-id=DEPLOYED_INDEX_ID ^
+    --display-name=DEPLOYED_INDEX_ENDPOINT_NAME ^
+    --index=INDEX_ID ^
+    --region=LOCATION ^
+    --project=PROJECT_ID
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var translate="no">INDEX_ENDPOINT_ID</var>：索引端點的 ID。</li>
+<li><var translate="no">DEPLOYED_INDEX_ID</var>：由使用者指定的字串，用於唯一識別已部署的索引。必須以英文字母開頭，且只能包含英文字母、數字或底線。格式規範請參閱 <a href="https://cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1#google.cloud.aiplatform.v1.DeployedIndex">DeployedIndex.id</a>。</li>
+<li><var translate="no">DEPLOYED_INDEX_ENDPOINT_NAME</var>：已部署索引端點的顯示名稱。</li>
+<li><var translate="no">INDEX_ID</var>：索引的 ID。</li>
+<li><var translate="no">LOCATION</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您專案自動生成的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexEndpoints/INDEX_ENDPOINT_ID:deployIndex
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+ &quot;deployedIndex&quot;: {
+   &quot;id&quot;: &quot;DEPLOYED_INDEX_ID&quot;,
+   &quot;index&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/indexes/INDEX_ID&quot;,
+   &quot;displayName&quot;: &quot;DEPLOYED_INDEX_ENDPOINT_NAME&quot;
+ }
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動將您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前作用中的帳戶。</p>
+</blockquote>
+<p>將請求主體存入名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexEndpoints/INDEX_ENDPOINT_ID:deployIndex&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前作用中的帳戶。</p>
+</blockquote>
+<p>將請求主體存入名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/indexEndpoints/INDEX_ENDPOINT_ID:deployIndex&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+ &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/indexEndpoints/INDEX_ENDPOINT_ID/operations/OPERATION_ID&quot;,
+ &quot;metadata&quot;: {
+   &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeployIndexOperationMetadata&quot;,
+   &quot;genericMetadata&quot;: {
+     &quot;createTime&quot;: &quot;2022-10-19T17:53:16.502088Z&quot;,
+     &quot;updateTime&quot;: &quot;2022-10-19T17:53:16.502088Z&quot;
+   },
+   &quot;deployedIndexId&quot;: &quot;DEPLOYED_INDEX_ID&quot;
+ }
+}
+</code></pre>
+<h3 id="terraform">Terraform</h3>
+<p>下列範例使用 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_index_endpoint_deployed_index"><code>vertex_ai_index_endpoint_deployed_index</code></a> Terraform 資源來建立已部署的索引端點。</p>
+<p>如要瞭解如何套用或移除 Terraform 設定，請參閱
+<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">Terraform 基本指令</a>。</p>
+<pre><code class="language-terraform">provider &quot;google&quot; {
+  region = &quot;us-central1&quot;
+}
+
+resource &quot;google_vertex_ai_index_endpoint_deployed_index&quot; &quot;default&quot; {
+  depends_on        = [google_vertex_ai_index_endpoint.default]
+  index_endpoint    = google_vertex_ai_index_endpoint.default.id
+  index             = google_vertex_ai_index.default.id
+  deployed_index_id = &quot;deployed_index_for_psc&quot;
+}
+
+resource &quot;google_vertex_ai_index_endpoint&quot; &quot;default&quot; {
+  display_name = &quot;sample-endpoint&quot;
+  description  = &quot;A sample index endpoint with Private Service Connect enabled&quot;
+  region       = &quot;us-central1&quot;
+  private_service_connect_config {
+    enable_private_service_connect = true
+    project_allowlist = [
+      data.google_project.project.project_id,
+    ]
+  }
+}
+
+data &quot;google_project&quot; &quot;project&quot; {}
+
+# Cloud Storage bucket name must be unique
+resource &quot;random_id&quot; &quot;default&quot; {
+  byte_length = 8
+}
+
+# Create a Cloud Storage bucket
+resource &quot;google_storage_bucket&quot; &quot;bucket&quot; {
+  name                        = &quot;vertex-ai-index-bucket-${random_id.default.hex}&quot;
+  location                    = &quot;us-central1&quot;
+  uniform_bucket_level_access = true
+}
+
+# Create index content
+resource &quot;google_storage_bucket_object&quot; &quot;data&quot; {
+  name    = &quot;contents/data.json&quot;
+  bucket  = google_storage_bucket.bucket.name
+  content = &lt;&lt;EOF
+{&quot;id&quot;: &quot;42&quot;, &quot;embedding&quot;: [0.5, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;cat&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;feline&quot;]}]}
+{&quot;id&quot;: &quot;43&quot;, &quot;embedding&quot;: [0.6, 1.0], &quot;restricts&quot;: [{&quot;namespace&quot;: &quot;class&quot;, &quot;allow&quot;: [&quot;dog&quot;, &quot;pet&quot;]},{&quot;namespace&quot;: &quot;category&quot;, &quot;allow&quot;: [&quot;canine&quot;]}]}
+EOF
+}
+
+resource &quot;google_vertex_ai_index&quot; &quot;default&quot; {
+  region       = &quot;us-central1&quot;
+  display_name = &quot;sample-index-batch-update&quot;
+  description  = &quot;A sample index for batch update&quot;
+  labels = {
+    foo = &quot;bar&quot;
+  }
+
+  metadata {
+    contents_delta_uri = &quot;gs://${google_storage_bucket.bucket.name}/contents&quot;
+    config {
+      dimensions                  = 2
+      approximate_neighbors_count = 150
+      distance_measure_type       = &quot;DOT_PRODUCT_DISTANCE&quot;
+      algorithm_config {
+        tree_ah_config {
+          leaf_node_embedding_count    = 500
+          leaf_nodes_to_search_percent = 7
+        }
+      }
+    }
+  }
+  index_update_method = &quot;BATCH_UPDATE&quot;
+
+  timeouts {
+    create = &quot;2h&quot;
+    update = &quot;1h&quot;
+  }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需更多資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<pre><code>def vector_search_deploy_index(
+    project: str,
+    location: str,
+    index_name: str,
+    index_endpoint_name: str,
+    deployed_index_id: str,
+) -&gt; None:
+    """Deploy a vector search index to a vector search index endpoint.
+
+    Args:
+        project (str): Required. Project ID
+        location (str): Required. The region name
+        index_name (str): Required. The index to update. A fully-qualified index
+          resource name or a index ID.  Example:
+          "projects/123/locations/us-central1/indexes/my_index_id" or
+          "my_index_id".
+        index_endpoint_name (str): Required. Index endpoint to deploy the index
+          to.
+        deployed_index_id (str): Required. The user specified ID of the
+          DeployedIndex.
+    """
+    # Initialize the Vertex AI client
+    aiplatform.init(project=project, location=location)
+
+    # Create the index instance from an existing index
+    index = aiplatform.MatchingEngineIndex(index_name=index_name)
+
+    # Create the index endpoint instance from an existing endpoint.
+    index_endpoint = aiplatform.MatchingEngineIndexEndpoint(
+        index_endpoint_name=index_endpoint_name
+    )
+
+    # Deploy Index to Endpoint
+    index_endpoint = index_endpoint.deploy_index(
+        index=index, deployed_index_id=deployed_index_id
+    )
+
+    print(index_endpoint.deployed_indexes)
+</code></pre>
+<h3 id="_11">主控台</h3>
+<p>請使用下列說明部署您的索引。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往「Deploy and Use」區段。選取「Vector Search」。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/matching-engine/indexes">前往
+   Vector Search</a>。畫面會顯示您作用中的索引清單。
+2. 選取您要部署的索引名稱。索引詳細資料頁面隨即開啟。
+3. 在索引詳細資料頁面中，按一下「Deploy to endpoint」。索引部署面板隨即開啟。
+4. 輸入顯示名稱 — 這個名稱會作為 ID，之後無法更新。
+5. 從「Endpoint」下拉式選單中，選取您要將這個索引部署至的端點。注意：如果索引已部署至該端點，該端點將無法選取。
+6. 選用：在「Machine type」欄位中，選取 standard 或 high-memory。
+7. 選用。選取「Enable autoscaling」，依據工作負載的需求自動調整節點數量。如果停用自動調整規模，副本的預設數量為 2。
+8. 按一下「Deploy」，將索引部署至端點。注意：部署大約需要 30 分鐘。</p>
+<p><br /></p>
+<h3 id="vpc">在 VPC 專案中建立轉送規則</h3>
+<p>索引部署完成後，索引端點會傳回服務連結
+URI，<em>而非</em> IP 地址。您需要在 VPC 專案中建立運算地址，以及
+以使用所建立運算地址的服務連結為目標的轉送規則。如要建立運算地址，請使用下列範例：</p>
+<pre><code class="language-bash">gcloud compute addresses create ${ADDRESS_NAME:?} \
+    --region=${REGION:?} \
+    --subnet=${SUBNET_NAME:?} \
+    --project=${VPC_PROJECT:?}
+</code></pre>
+<p>如要使用所建立的
+運算地址，建立以服務連結 URI 為目標的轉送規則，請使用下列範例：</p>
+<pre><code class="language-bash">SERVICE_ATTACHMENT_URI=`gcloud ai index-endpoints describe {INDEX_ENDPOINT_ID}
+--format=&quot;value(deployedIndexes.privateEndpoints.serviceAttachment)&quot;`
+
+gcloud compute forwarding-rules create ${ENDPOINT_NAME:?} \
+    --network=${NETWORK_NAME:?} \
+    --address=${ADDRESS_NAME:?} \
+    --target-service-attachment=${SERVICE_ATTACHMENT_URI:?} \
+    --project=${VPC_PROJECT:?} \
+    --region=${REGION:?}
+</code></pre>
+<h4 id="ip-dns">（選用）為 IP 地址建立 DNS 記錄</h4>
+<p>如果您想連線及載入時不必記住實際的 IP 地址，可以
+建立 DNS 記錄。這個步驟是選用的。</p>
+<pre><code class="language-bash">DNS_NAME_SUFFIX=matchingengine.vertexai.goog. # Don't forget the &quot;.&quot; in the end.
+DNS_NAME=${INDEX_ENDPOINT_ID:?}.${REGION:?}.${DNS_NAME_SUFFIX:?}
+
+gcloud dns managed-zones create ${DNS_ZONE_NAME:?} \
+    --dns-name=${DNS_NAME_SUFFIX:?} \
+    --visibility=private \
+    --project=${VPC_PROJECT:?} \
+    --region=${REGION:?}
+
+gcloud dns record-sets create ${DNS_NAME:?} \
+    --rrdatas=${IP_ADDRESS:?} \
+    --type=A --ttl=60 \
+    --zone=${DNS_ZONE_NAME:?} \
+    --project=${VPC_PROJECT:?} \
+    --region=${REGION:?}
+</code></pre>
+<h2 id="_12">將查詢傳送至索引端點</h2>
+<p>現在您已使用 Private Service Connect 建立端點
+並建立索引，可以開始執行查詢。</p>
+<p>如要查詢索引，請參閱<a href="../../build/vector-search/query-index-vpc.html">查詢索引以取得最近鄰</a>。</p>
+<h2 id="_13">後續步驟</h2>
+<ul>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/update-rebuild-index.md.txt">更新及重建索引</a></li>
+<li>瞭解如何<a href="../../build/vector-search/monitor.html">監控索引端點</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search/private-service-connect" target="_blank" rel="noopener">Private Service Connect</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">建立索引端點</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_2">主控台</a></li><li class="l2"><a href="#_3">關於索引部署選項</a></li><li class="l2"><a href="#private-service-connect">使用 Private Service Connect 自動化部署</a></li><li class="l3"><a href="#_4">限制</a></li><li class="l3"><a href="#_5">建立服務連線政策</a></li><li class="l3"><a href="#_6">部署索引</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#_7">主控台</a></li><li class="l3"><a href="#_8">刪除服務連線政策</a></li><li class="l2"><a href="#_9">使用手動連線部署</a></li><li class="l3"><a href="#_10">部署索引</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#_11">主控台</a></li><li class="l3"><a href="#vpc">在 VPC 專案中建立轉送規則</a></li><li class="l2"><a href="#_12">將查詢傳送至索引端點</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
