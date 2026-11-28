@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用嵌入模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/rag-engine/use-embedding-models">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Rag Engine</a><span class="sep">›</span>使用嵌入模型</div>
+<article><h1>使用嵌入模型</h1>
+<p>Gemini Enterprise Agent Platform 上的 RAG Engine 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">VPC-SC 安全控制</a> 與
+CMEK，但不支援資料駐留與 AXT 安全控制。</p>
+<p>本頁說明嵌入模型的選擇，並向您展示如何使用
+您的嵌入模型來建立 RAG 語料庫。您的
+嵌入模型與 RAG 語料庫之間的關聯，在 RAG 語料庫的整個生命週期內保持固定。</p>
+<h2 id="_1">嵌入簡介</h2>
+<p>嵌入是輸入的數值表示。您可以在
+應用程式中使用嵌入來辨識複雜的含義與語意關係，並
+處理與產生語言。</p>
+<p>嵌入的運作方式是將文字、圖片與影片轉換為稱為 <em>vectors</em> 的浮點數陣列。兩個向量在嵌入
+空間中越接近，其輸入的相似度就越高。</p>
+<p>嵌入模型是語意擷取系統的重要組成部分。
+擷取系統的效能取決於嵌入模型
+對您資料中關係的對映品質。</p>
+<h2 id="_2">嵌入模型的選擇</h2>
+<p>RAG Engine 實作了擷取增強生成
+(RAG)，並提供您下列嵌入模型的選擇，可在
+RAG 語料庫中使用：</p>
+<table>
+<thead>
+<tr>
+<th>Embedding model type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gemini Enterprise Agent Platform text embedding models</td>
+<td>由發布者（例如 Google）訓練的模型。這些模型在大型文字資料集上訓練，為許多工作提供強大的基準。</td>
+</tr>
+<tr>
+<td>Fine-tuned Agent Platform text embedding models</td>
+<td>Agent Platform 文字嵌入模型經過微調，具備專業知識或高度量身打造的效能。</td>
+</tr>
+<tr>
+<td>OSS embedding models</td>
+<td>第三方開放原始碼嵌入模型，提供僅英文與多語言兩種變體。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">支援的嵌入模型</h2>
+<p>嵌入模型用於建立語料庫，並在回應生成期間用於搜尋與擷取。本節列出支援的嵌入模型。</p>
+<table>
+<thead>
+<tr>
+<th>Model version</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text-embedding-005</code></td>
+<td>預設嵌入模型。建議與 RAG 語料庫搭配使用。</td>
+</tr>
+<tr>
+<td><code>text-embedding-004</code></td>
+<td><code>text-embedding-004</code> 直接透過嵌入 API 存取，不在 Model Garden 中提供。</td>
+</tr>
+<tr>
+<td><code>text-multilingual-embedding-002</code></td>
+<td>建議與 RAG 語料庫搭配使用。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">開放原始碼嵌入模型</h3>
+<p>同時也支援下列開放嵌入模型。您可以在
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models.md.txt">Model Garden</a> 中找到它們。</p>
+<ul>
+<li><code>e5-base-v2</code></li>
+<li><code>e5-large-v2</code></li>
+<li><code>e5-small-v2</code></li>
+<li><code>multilingual-e5-large</code></li>
+<li><code>multilingual-e5-small</code></li>
+</ul>
+<h2 id="agent-platform">使用 Agent Platform 文字嵌入模型</h2>
+<p>Agent Platform 文字嵌入 API 支援多種嵌入
+模型，可產生具有 768 個維度的 <em>dense embedding vector</em>。<em>Dense
+embeddings</em> 儲存文字的含義，不同於往往直接將字詞對映為數字的 <em>sparse vectors</em>。在
+生成式 AI 中使用稠密向量嵌入的好處是，您不必搜尋直接的字詞或語法比對，
+而能更有效地搜尋與查詢含義相符的段落，即使
+這些段落並未使用相同的語言。</p>
+<p>如需支援模型的清單，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions#embeddings-models">Embeddings
+models</a>。</p>
+<h3 id="gecko">Gecko 模型</h3>
+<p>Gecko 模型提供僅英文與多語言版本。不同於
+微調過的 Gecko 模型，發布者 Gecko 模型不需要部署，
+因此是與 RAG Engine 搭配使用的首選模型組合。</p>
+<p>若要辨識所使用的預設嵌入模型，或需要建議與 RAG 語料庫搭配使用的 Gecko 模型清單，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-embedding-models#supported-embedding-models">支援的嵌入
+模型</a>。</p>
+<h3 id="gecko_1">當 Gecko 模型停止提供時</h3>
+<p>發布者 Gecko 模型可能會停止提供。若發生此情況，發布者
+Gecko 模型將無法與 RAG Engine 搭配使用，即使是
+在停止提供之前建立的 RAG 語料庫也不例外。當您的 Gecko 模型
+停止提供時，您必須遷移 RAG 語料庫，也就是建立
+新的 RAG 語料庫並重新匯入資料。另一種做法是使用微調過的
+Gecko 模型或自行部署的 OSS 嵌入模型，這些在
+模型停止提供後仍受支援。</p>
+<h3 id="gecko-rag">使用發布者 Gecko 模型建立 RAG 語料庫</h3>
+<p>這些程式碼範例示範如何使用發布者 Gecko
+模型建立 RAG 語料庫。</p>
+<h3 id="curl">curl</h3>
+<pre><code class="language-bash">  ENDPOINT=us-central1-aiplatform.googleapis.com
+  PROJECT_ID=YOUR_PROJECT_ID
+
+  // Set this to your choice of publisher Gecko model. Note that the full resource name of the publisher model is required.
+  // Example: projects/${PROJECT_ID}/locations/us-central1/publishers/google/models/text-embedding-004
+  ENDPOINT_NAME=YOUR_ENDPOINT_NAME
+
+  // Set a display name for your corpus.
+  // For example, &quot;my test corpus&quot;
+  CORPUS_DISPLAY_NAME=YOUR_CORPUS_DISPLAY_NAME
+
+  // CreateRagCorpus
+  // Input: ENDPOINT, PROJECT_ID, ENDPOINT_NAME, CORPUS_DISPLAY_NAME
+  curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://${ENDPOINT}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora \
+  -d '{
+        &quot;display_name&quot; : '\&quot;&quot;${CORPUS_DISPLAY_NAME}&quot;\&quot;',
+        &quot;rag_embedding_model_config&quot; : {
+              &quot;vertex_prediction_endpoint&quot;: {
+                    &quot;endpoint&quot;: '\&quot;&quot;${ENDPOINT_NAME}&quot;\&quot;'
+              }
+        }
+  }'
+</code></pre>
+<h3 id="agent-platform-sdk-for-python">Agent Platform SDK for Python</h3>
+<pre><code class="language-python">  import vertexai
+  from vertexai import rag
+
+  # Set Project
+  PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+  vertexai.init(project=${PROJECT_ID}, location=&quot;us-central1&quot;)
+
+  # Configure a Google first-party embedding model
+  embedding_model_config = rag.RagEmbeddingModelConfig(
+        publisher_model=&quot;publishers/google/models/text-embedding-004&quot;
+  )
+
+  # Name your corpus
+  DISPLAY_NAME = &quot;YOUR_CORPUS_DISPLAY_NAME&quot;
+
+  rag_corpus = rag.create_corpus(
+        display_name=DISPLAY_NAME, rag_embedding_model_config=embedding_model_config
+  )
+</code></pre>
+<h2 id="agent-platform_1">使用微調過的 Agent Platform 文字嵌入模型</h2>
+<p>雖然基礎發布者模型在大型文字資料集上訓練，
+並為許多工作提供強大的基準，但有些情境下，您
+可能需要模型具備專業知識或高度量身打造的
+效能。在這類情況下，模型調校可讓您使用相關資料微調模型的
+表示。這種做法的另一項好處是，當模型經過微調後，產生的映像由您擁有，
+且不受 Gecko 模型淘汰的影響。所有微調過的 Gecko 嵌入模型
+產生的嵌入都具有 768 維向量。如需進一步瞭解這些
+模型，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings">取得文字
+嵌入</a>。</p>
+<p>如需調校嵌入模型的更多資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/embeddings.md.txt">調校文字嵌入</a>。</p>
+<p>這些程式碼範例示範如何使用您已部署的、
+微調過的 Gecko 模型建立 RAG 語料庫。</p>
+<h3 id="curl_1">curl</h3>
+<pre><code class="language-console">  ENDPOINT=us-central1-aiplatform.googleapis.com
+  PROJECT_ID=YOUR_PROJECT_ID
+
+  // Your Agent Platform endpoint resource with the deployed fine-tuned Gecko model
+  // Example: projects/${PROJECT_ID}/locations/${LOCATION}/endpoints/${ENDPOINT_ID}
+  ENDPOINT_NAME=YOUR_ENDPOINT_NAME
+
+  // Set a display name for your corpus.
+  // For example, &quot;my test corpus&quot;
+  CORPUS_DISPLAY_NAME=YOUR_CORPUS_DISPLAY_NAME
+
+  // CreateRagCorpus
+  // Input: ENDPOINT, PROJECT_ID, ENDPOINT_NAME, CORPUS_DISPLAY_NAME
+  curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://${ENDPOINT}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora \
+  -d '{
+        &quot;display_name&quot; : '\&quot;&quot;${CORPUS_DISPLAY_NAME}&quot;\&quot;',
+        &quot;rag_embedding_model_config&quot; : {
+                &quot;vertex_prediction_endpoint&quot;: {
+                      &quot;endpoint&quot;: '\&quot;&quot;${ENDPOINT_NAME}&quot;\&quot;'
+                }
+        }
+    }'
+</code></pre>
+<h3 id="agent-platform-sdk-for-python_1">Agent Platform SDK for Python</h3>
+<pre><code class="language-python">  import vertexai
+  from vertexai import rag
+
+  # Set Project
+  PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+  vertexai.init(project=${PROJECT_ID}, location=&quot;us-central1&quot;)
+
+  # Your Vertex Endpoint resource with the deployed fine-tuned Gecko model
+  ENDPOINT_ID = &quot;YOUR_MODEL_ENDPOINT_ID&quot;
+  MODEL_ENDPOINT = &quot;projects/${PROJECT_ID}/locations/us-central1/endpoints/${ENDPOINT_ID}&quot;
+
+  embedding_model_config = rag.RagEmbeddingModelConfig(
+      endpoint=${MODEL_ENDPOINT},
+  )
+
+  # Name your corpus
+  DISPLAY_NAME = &quot;YOUR_CORPUS_DISPLAY_NAME&quot;
+
+  rag_corpus = rag.create_corpus(
+      display_name=${DISPLAY_NAME}, rag_embedding_model_config=embedding_model_config
+  )
+</code></pre>
+<h2 id="oss">使用 OSS 嵌入模型</h2>
+<p>RAG Engine 支援第三方開放原始碼嵌入
+模型，提供僅英文與多語言變體。下表列出支援的
+E5 模型。</p>
+<table>
+<thead>
+<tr>
+<th>Model version</th>
+<th>Base model</th>
+<th>Parameters</th>
+<th>embedding dimension</th>
+<th>English only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>e5-base-v2</code></td>
+<td><code>MiniLM</code></td>
+<td>109M</td>
+<td>768</td>
+<td>✔</td>
+</tr>
+<tr>
+<td><code>e5-large-v2</code></td>
+<td><code>MiniLM</code></td>
+<td>335M</td>
+<td>1,024</td>
+<td>✔</td>
+</tr>
+<tr>
+<td><code>e5-small-v2</code></td>
+<td><code>MiniLM</code></td>
+<td>33M</td>
+<td>384</td>
+<td>✔</td>
+</tr>
+<tr>
+<td><code>multilingual-e5-large</code></td>
+<td><code>xlm-roberta-large</code></td>
+<td>560M</td>
+<td>1,024</td>
+<td>✗</td>
+</tr>
+<tr>
+<td><code>multilingual-e5-small</code></td>
+<td><code>microsoft/Multilingual-MiniLM-L12-H384</code></td>
+<td>118M</td>
+<td>384</td>
+<td>✗</td>
+</tr>
+</tbody>
+</table>
+<p>若要將 E5 模型與 RAG Engine 搭配使用，E5 模型
+必須從 Model Garden 部署。若要部署您的 E5 模型，請參閱 Google Cloud 主控台中的 <a href="https://console.cloud.google.com/agent-platform/publishers/intfloat/model-garden/e5">E5
+Text
+Embedding</a>。</p>
+<p>這些程式碼範例示範如何使用您已部署的 E5
+模型建立 RAG 語料庫。</p>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-bash">  ENDPOINT=us-central1-aiplatform.googleapis.com
+  PROJECT_ID=YOUR_PROJECT_ID
+
+  // Your Vertex Endpoint resource with the deployed E5 model
+  // Example: projects/${PROJECT_ID}/locations/${LOCATION}/endpoints/${ENDPOINT_ID}
+  ENDPOINT_NAME=YOUR_ENDPOINT_NAME
+
+  // Set a display name for your corpus.
+  // For example, &quot;my test corpus&quot;
+  CORPUS_DISPLAY_NAME=YOUR_CORPUS_DISPLAY_NAME
+
+  // CreateRagCorpus
+  // Input: ENDPOINT, PROJECT_ID, ENDPOINT_NAME, CORPUS_DISPLAY_NAME
+  curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://${ENDPOINT}/v1beta1/projects/${PROJECT_ID}/locations/us-central1/ragCorpora \
+  -d '{
+        &quot;display_name&quot; : '\&quot;&quot;${CORPUS_DISPLAY_NAME&lt;/var&gt;}&quot;\&quot;',
+        &quot;rag_embedding_model_config&quot; : {
+                &quot;vertex_prediction_endpoint&quot;: {
+                      &quot;endpoint&quot;: '\&quot;&quot;${ENDPOINT_NAME}&quot;\&quot;'
+                }
+        }
+    }'
+</code></pre>
+<h3 id="agent-platform-sdk-for-python_2">Agent Platform SDK for Python</h3>
+<pre><code>  import vertexai
+  from vertexai import rag
+
+  # Set Project
+  PROJECT_ID = "YOUR_PROJECT_ID"
+  vertexai.init(project=PROJECT_ID, location="us-central1")
+
+  # Your Vertex Endpoint resource with the deployed E5 model
+  ENDPOINT_ID = "YOUR_MODEL_ENDPOINT_ID"
+  MODEL_ENDPOINT = "projects/{PROJECT_ID}/locations/us-central1/endpoints/{ENDPOINT_ID}"
+
+  embedding_model_config = rag.RagEmbeddingModelConfig(
+      endpoint=MODEL_ENDPOINT,
+  )
+
+  # Name your corpus
+  DISPLAY_NAME = "YOUR_CORPUS_DISPLAY_NAME"
+
+  rag_corpus = rag.create_corpus(
+      display_name=DISPLAY_NAME, rag_embedding_model_config=embedding_model_config
+  )
+</code></pre>
+<h2 id="_5">後續步驟</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/supported-documents">RAG Engine 的文件類型</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-embedding-models" target="_blank" rel="noopener">Use Embedding Models</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">嵌入簡介</a></li><li class="l2"><a href="#_2">嵌入模型的選擇</a></li><li class="l2"><a href="#_3">支援的嵌入模型</a></li><li class="l3"><a href="#_4">開放原始碼嵌入模型</a></li><li class="l2"><a href="#agent-platform">使用 Agent Platform 文字嵌入模型</a></li><li class="l3"><a href="#gecko">Gecko 模型</a></li><li class="l3"><a href="#gecko_1">當 Gecko 模型停止提供時</a></li><li class="l3"><a href="#gecko-rag">使用發布者 Gecko 模型建立 RAG 語料庫</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#agent-platform-sdk-for-python">Agent Platform SDK for Python</a></li><li class="l2"><a href="#agent-platform_1">使用微調過的 Agent Platform 文字嵌入模型</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_1">Agent Platform SDK for Python</a></li><li class="l2"><a href="#oss">使用 OSS 嵌入模型</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_2">Agent Platform SDK for Python</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>跨語料庫檢索 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/rag-engine/cross-corpus-retrieval">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Rag Engine</a><span class="sep">›</span>跨語料庫檢索</div>
+<article><h1>跨語料庫檢索</h1>
+<p>Gemini Enterprise Agent Platform 上的 RAG Engine 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">VPC-SC 安全控制</a> 與 CMEK。不支援資料落地與 AXT 安全控制。</p>
+<p><strong>重要事項</strong>：建立 RAG 語料庫時，請設定語料庫的 <code>description</code>。<code>description</code> 在建立後無法編輯。<strong>高品質的說明對有效的跨語料庫檢索至關重要</strong>，因為系統會依據這些說明，為您的查詢選取適當的語料庫。</p>
+<p>本頁說明兩個支援 RAG 跨語料庫檢索的 API：AsyncRetrieveContexts 與 AskContexts，其後端由代理式檢索 (Agentic Retrieval) 驅動。</p>
+<p>AsyncRetrieveContexts API：這是一個非同步 API，可讓使用者從多個受 RAG 管理的語料庫中檢索相關上下文。這是一個長時間執行的 API。使用者可使用作業 ID 取得查詢的狀態與結果。</p>
+<p>AskContexts API：這是一個同步 API，會搜尋多個受 RAG 管理的語料庫，直接產生查詢的答案。</p>
+<p><strong>重要事項</strong>：如要使用此功能，您必須在專案中將 <strong>Agent Platform User</strong> 角色授予 RAG Engine on Gemini Enterprise Agent Platform 服務帳戶：<code>service-[Your project's automatically generated project number]@gcp-sa-vertex-rag.iam.gserviceaccount.com</code>。</p>
+<p><strong>重要事項</strong>：此功能僅在 <code>us-central1</code> 提供。</p>
+<h2 id="_1">系統架構與語料庫選取</h2>
+<p>本節說明 RAG 跨語料庫檢索系統的架構，以及它如何為檢索選取適當的語料庫。</p>
+<h3 id="_2">系統架構</h3>
+<p>跨語料庫檢索系統採用代理式方法，協調跨多個語料庫的檢索作業。架構的高階總覽包含下列元件：</p>
+<ul>
+<li>協調器／路由器 (Orchestrator/Router)：接收使用者查詢，並協調檢索流程。</li>
+<li>規劃代理程式 (Planning Agent)：分析查詢，並依據各語料庫的 <code>descriptions</code> 判斷哪些語料庫最相關。</li>
+<li>檢索引擎 (Retrieval Engine)：對選定的 RAG 語料庫執行語意搜尋。</li>
+<li>推理代理程式 (Reasoning Agent)：評估檢索到的上下文是否足以回答查詢。若不足，它會產生回饋，依據充分上下文感知 (Sufficient Context Awareness, SCA) 觸發另一輪檢索迴圈。詳情請參閱 <a href="https://research.google/blog/deeper-insights-into-retrieval-augmented-generation-the-role-of-sufficient-context/">SCA 部落格文章</a> 與 <a href="https://openreview.net/forum?id=Jjr2Odj8DJ">研究論文</a>。</li>
+<li>LLM 產生器（適用於 <code>AskContexts</code>）：綜整檢索到的上下文，產生最終答案。</li>
+</ul>
+<p><img alt="跨語料庫檢索架構" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/build/rag-engine/images/cross-corpus-retrieval-architecture.png" /></p>
+<h3 id="_3">語料庫的選取方式</h3>
+<p>當查詢跨多個受 RAG 管理的語料庫執行時，系統必須判斷哪個語料庫含有回答查詢所需的資訊。這是透過<strong>代理式檢索 (Agentic Retrieval)</strong> 達成的：</p>
+<ol>
+<li>語料庫對應：系統維護一份可用 RAG 語料庫的對應表，連同其技術說明（在 RAG 語料庫的 <code>description</code> 欄位中指定）。</li>
+<li>語意比對：策略規劃代理程式（由 Gemini 模型驅動）會將使用者的查詢與可用語料庫的 <code>descriptions</code> 進行評估比對。</li>
+<li>定向路由：規劃器會產生一份檢索計畫，將查詢的特定部分對應到最相關的語料庫，確保檢索聚焦且有效率，而非天真地搜尋所有語料庫。</li>
+</ol>
+<h2 id="_4">程式碼範例</h2>
+<p>下列程式碼範例示範如何使用 RAG 跨語料庫檢索 API。</p>
+<h3 id="asyncretrievecontexts-api">AsyncRetrieveContexts API</h3>
+<p>此程式碼範例示範如何以非同步方式從多個 RAG 語料庫檢索上下文。</p>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = &quot;PROJECT_ID&quot;
+LOCATION = &quot;LOCATION&quot;
+RAG_CORPUS_1_ID = &quot;RAG_CORPUS_1_ID&quot;
+RAG_CORPUS_2_ID = &quot;RAG_CORPUS_2_ID&quot;
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+# Async retrieve contexts from multiple corpora
+# This can be run in an environment like a Colab notebook.
+response = await rag.async_retrieve_contexts(
+    text=&quot;Why is the sky blue?&quot;,
+    rag_resources=[
+        rag.RagResource(
+            rag_corpus=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_1_ID}&quot;,
+        ),
+        rag.RagResource(
+            rag_corpus=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_2_ID}&quot;,
+        ),
+    ],
+)
+print(response)
+</code></pre>
+<h3 id="rest">REST</h3>
+<pre><code class="language-bash">PROJECT_ID=&quot;PROJECT_ID&quot;
+LOCATION=&quot;LOCATION&quot;
+RAG_CORPUS_1_ID=&quot;RAG_CORPUS_1_ID&quot;
+RAG_CORPUS_2_ID=&quot;RAG_CORPUS_2_ID&quot;
+QUERY=&quot;Why is the sky blue?&quot;
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://${LOCATION}-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/${LOCATION}:asyncRetrieveContexts&quot; \
+  -d '{
+    &quot;query&quot;: {
+      &quot;text&quot;: &quot;'&quot;$QUERY&quot;'&quot;
+    },
+    &quot;tools&quot;: {
+      &quot;retrieval&quot;: {
+        &quot;disable_attribution&quot;: false,
+        &quot;vertex_rag_store&quot;: {
+          &quot;rag_resources&quot;: {
+            &quot;rag_corpus&quot;: &quot;projects/'&quot;${PROJECT_ID}&quot;'/locations/'&quot;${LOCATION}&quot;'/ragCorpora/'&quot;${RAG_CORPUS_1_ID}&quot;'&quot;
+          },
+          &quot;rag_resources&quot;: {
+            &quot;rag_corpus&quot;: &quot;projects/'&quot;${PROJECT_ID}&quot;'/locations/'&quot;${LOCATION}&quot;'/ragCorpora/'&quot;${RAG_CORPUS_2_ID}&quot;'&quot;
+          }
+        }
+      }
+    }
+  }'
+</code></pre>
+<h4 id="_5">取得作業結果</h4>
+<p>由於 <code>AsyncRetrieveContexts</code> 是長時間執行的作業，您可以使用 <code>GetOperations</code> API，以作業 ID 輪詢取得結果。</p>
+<h3 id="python_1">Python</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 前例所示的高階 Python SDK <code>rag.async_retrieve_contexts</code> 會自動等待作業完成。若您需要手動輪詢作業，或擷取先前作業的結果，請使用下列範例。</p>
+</blockquote>
+<pre><code class="language-python">from google.cloud import aiplatform_v1beta1
+
+PROJECT_ID = &quot;PROJECT_ID&quot;
+LOCATION = &quot;LOCATION&quot;
+OPERATION_ID = &quot;OPERATION_ID&quot;
+
+client = aiplatform_v1beta1.VertexRagServiceClient(
+    client_options={&quot;api_endpoint&quot;: f&quot;{LOCATION}-aiplatform.googleapis.com&quot;}
+)
+
+operation = client.get_operation(
+    request={&quot;name&quot;: f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/operations/{OPERATION_ID}&quot;}
+)
+
+if operation.done:
+    print(operation.response)
+else:
+    print(&quot;Operation is still running&quot;)
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-bash">PROJECT_ID=&quot;PROJECT_ID&quot;
+LOCATION=&quot;LOCATION&quot;
+OPERATION_ID=&quot;OPERATION_ID&quot;
+
+curl -X GET \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://${LOCATION}-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/${LOCATION}/operations/${OPERATION_ID}&quot;
+</code></pre>
+<h3 id="askcontexts-api">AskContexts API</h3>
+<p>此程式碼範例示範如何以同步方式搜尋多個 RAG 語料庫，直接產生答案。</p>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = &quot;PROJECT_ID&quot;
+LOCATION = &quot;LOCATION&quot;
+RAG_CORPUS_1_ID = &quot;RAG_CORPUS_1_ID&quot;
+RAG_CORPUS_2_ID = &quot;RAG_CORPUS_2_ID&quot;
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+# Ask contexts from multiple corpora
+response = rag.ask_contexts(
+    text=&quot;Why is the sky blue?&quot;,
+    rag_resources=[
+        rag.RagResource(
+            rag_corpus=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_1_ID}&quot;,
+        ),
+        rag.RagResource(
+            rag_corpus=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_2_ID}&quot;,
+        ),
+    ],
+)
+print(response)
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<pre><code class="language-bash">PROJECT_ID=&quot;PROJECT_ID&quot;
+LOCATION=&quot;LOCATION&quot;
+RAG_CORPUS_1_ID=&quot;RAG_CORPUS_1_ID&quot;
+RAG_CORPUS_2_ID=&quot;RAG_CORPUS_2_ID&quot;
+QUERY=&quot;Why is the sky blue?&quot;
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://${LOCATION}-aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/${LOCATION}:askContexts&quot; \
+  -d '{
+    &quot;query&quot;: {
+      &quot;text&quot;: &quot;'&quot;$QUERY&quot;'&quot;
+    },
+    &quot;tools&quot;: {
+      &quot;retrieval&quot;: {
+        &quot;disable_attribution&quot;: false,
+        &quot;vertex_rag_store&quot;: {
+          &quot;rag_resources&quot;: {
+            &quot;rag_corpus&quot;: &quot;projects/'&quot;${PROJECT_ID}&quot;'/locations/'&quot;${LOCATION}&quot;'/ragCorpora/'&quot;${RAG_CORPUS_1_ID}&quot;'&quot;
+          },
+          &quot;rag_resources&quot;: {
+            &quot;rag_corpus&quot;: &quot;projects/'&quot;${PROJECT_ID}&quot;'/locations/'&quot;${LOCATION}&quot;'/ragCorpora/'&quot;${RAG_CORPUS_2_ID}&quot;'&quot;
+          }
+        }
+      }
+    }
+  }'
+</code></pre>
+<h2 id="_6">後續步驟</h2>
+<ul>
+<li>如要進一步瞭解 RAG API，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api">RAG Engine API</a>。</li>
+<li>如要進一步瞭解 RAG 的回應，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-output-explained.md.txt">RAG Engine 的檢索與產生輸出</a>。</li>
+<li>如要瞭解 RAG Engine，請參閱 <a href="../../build/rag-engine/rag-overview.html">RAG Engine 總覽</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/cross-corpus-retrieval" target="_blank" rel="noopener">Cross Corpus Retrieval</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">系統架構與語料庫選取</a></li><li class="l3"><a href="#_2">系統架構</a></li><li class="l3"><a href="#_3">語料庫的選取方式</a></li><li class="l2"><a href="#_4">程式碼範例</a></li><li class="l3"><a href="#asyncretrievecontexts-api">AsyncRetrieveContexts API</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#askcontexts-api">AskContexts API</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>沙箱環境 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/managed-agents/sandbox-environment">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Managed Agents</a><span class="sep">›</span>沙箱環境</div>
+<article><h1>沙箱環境</h1>
+<blockquote>
+<p>[!WARNING]
+本產品為 Pre-GA 供應項目，受 <a href="https://cloud.google.com/terms/service-terms#1">服務專屬條款</a>「一般服務條款」章節中的「Pre-GA 供應項目條款」、<a href="https://cloud.google.com/terms/service-terms#1">服務專屬條款</a> 中的「代理式 AI 服務」條款，以及 <a href="https://cloud.google.com/trustedtester/aitos">生成式 AI 預覽產品附加條款</a> 約束。Pre-GA 產品與功能可能僅提供有限支援，且 Pre-GA 產品與功能的變更可能與其他 Pre-GA 版本不相容。詳情請參閱 <a href="https://cloud.google.com/products/#product-launch-stages">產品發布階段說明</a>。</p>
+<p>這些 Pre-GA 產品正處於內部測試與審查的各個階段。因此，<strong>請勿將專有、敏感或其他機密資料用於這些產品</strong>。這些產品僅供客戶進行有限的測試與評估，您不得將其用於商業或正式環境用途。</p>
+</blockquote>
+<p>Agent Platform 上的 Managed Agents API 採用標準、隔離的 Linux 沙箱運作。在這個安全、全代管的執行容器中，自訂代理程式開箱即可進行推理、規劃工作流程、執行 bash 指令，以及讀寫檔案。</p>
+<p>每個沙箱環境都提供以下核心系統與控制功能：</p>
+<ul>
+<li>
+<p><strong>持久性檔案系統：</strong> 在多輪互動之間，安全地保存檔案、代理程式邏輯與執行狀態。</p>
+</li>
+<li>
+<p><strong>Bash 終端機：</strong> 提供安全的環境，可執行終端機指令、執行自訂指令碼，以及處理本機檔案。</p>
+</li>
+<li>
+<p><strong>網路隔離：</strong> 預設停用。您可以明確宣告網路 <code>allowlist</code>，讓代理程式存取公開網際網路資源或下載外部程式庫。</p>
+</li>
+<li>
+<p><strong>可擴充的整合功能：</strong> 支援動態匯入自訂功能，包括標準 Web API、Model Context Protocol (MCP) 伺服器，或來自 Skill Registry 的技能。</p>
+</li>
+</ul>
+<h2 id="_1">沙箱權限與安全性</h2>
+<p>為維持標準的企業安全邊界，遠端沙箱依下列權限模型運作：</p>
+<ul>
+<li>
+<p><strong>網路隔離：</strong> 預設情況下，沙箱無法存取外部網路。在環境設定中設定網域許可清單，即可明確啟用連線功能。許可清單範例請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#configure-network-access">設定網路存取</a>。</p>
+</li>
+<li>
+<p><strong>最小權限執行：</strong> 啟用網路存取後，容器仍不具備特殊權限的管理憑證或權限。預設情況下，它只能查詢可公開存取的網際網路位置。</p>
+</li>
+<li>
+<p><strong>Cloud Storage 與 Skill Registry 掛載的資料範圍：</strong> 當您附加來自 <a href="../../build/managed-agents/create-manage.html#create-basic-agent">Cloud Storage</a> 或 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/skill-registry">Skill Registry</a> 的外部資料來源時，環境會取得範圍受限的授權 token，設計上僅能存取代理程式設定中指定的特定目錄或技能。沙箱不含任何環境憑證，也無法存取您專案中的其他存放區或檔案。</p>
+</li>
+<li>
+<p><strong>MCP 憑證範圍：</strong> <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/create-manage#create-agent-mcp">Model Context Protocol (MCP) 伺服器</a> 的標頭設定含有後端驗證 token，僅在存取您設定中所定義的特定 MCP 端點時才會傳送。</p>
+</li>
+</ul>
+<h2 id="_2">執行與生命週期管理</h2>
+<p>下列標準參數規範沙箱的執行與生命週期：</p>
+<ul>
+<li>
+<p><strong>沙箱環境：</strong> 代理程式在全代管的沙箱環境中執行，並使用 Antigravity harness 進行協調調度。</p>
+</li>
+<li>
+<p><strong>沙箱存留時間 (TTL)：</strong> 沙箱環境的標準存留時間 (TTL) 為 7 天。每次新的互動都會自動重設此計時器，確保使用中的代理程式持續可用。</p>
+</li>
+<li>
+<p><strong>代理程式設定持久性：</strong> 後端會持久保存代理程式設定，直到您向 Agents API 傳送明確的 <code>DELETE</code> 請求為止。</p>
+</li>
+<li>
+<p><strong>代理程式協作：</strong> 當您在互動時提供相同的 <code>env_id</code>，多個代理程式會共用同一個環境。</p>
+</li>
+</ul>
+<h2 id="_3">預先安裝的軟體</h2>
+<p>沙箱包含一組標準 Linux 工具程式：</p>
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>套件／工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UNIX 工具</strong></td>
+<td>- <code>bc</code> - <code>curl</code> - <code>fd-find</code> - <code>gawk</code> - <code>gcloud CLI</code> - <code>git</code> - <code>htop</code> - <code>iproute2</code> - <code>jq</code> - <code>lsof</code> - <code>procps</code> - <code>ripgrep</code> - <code>rsync</code> - <code>tree</code> - <code>unzip</code> - <code>wget</code> - <code>which</code></td>
+</tr>
+<tr>
+<td><strong>Python 3.11 套件</strong></td>
+<td>- <code>ast-grep-cli</code> - <code>beautifulsoup4</code> - <code>google-genai</code> - <code>numpy</code> - <code>pandas</code> - <code>pyyaml</code> - <code>requests</code></td>
+</tr>
+<tr>
+<td><strong>Node.js 20 全域套件</strong></td>
+<td>- <code>create-next-app</code> - <code>create-vite</code> - <code>typescript</code></td>
+</tr>
+</tbody>
+</table>
+<p>啟用網路存取時，代理程式可在執行階段使用 <code>pip install</code> 或 <code>npm install</code> 安裝其他套件。這些套件會保存在環境快照中，並在重複使用相同 <code>env_id</code> 的互動中持續可用。</p>
+<h2 id="_4">技能掛載架構</h2>
+<p>當您在代理程式的 <code>base_environment.sources</code> 中設定來自 Skill Registry 等來源的外部技能時，這些資源會直接附加到沙箱檔案系統中。系統會將每個技能放入指定的目標目錄，並保留原始技能套件的目錄結構。這樣的組織方式有助於確保代理程式能找到個別的技能檔案。</p>
+<h3 id="_5">來源設定範例</h3>
+<p>以下範例從 Skill Registry 附加三項技能：</p>
+<pre><code class="language-json">&quot;sources&quot;: [
+  {
+    &quot;type&quot;: &quot;skill_registry&quot;,
+    &quot;source&quot;: &quot;projects/{projectID}/locations/{location}/skills/pdf-skill&quot;,
+    &quot;target&quot;: &quot;/.agent/skills/&quot;
+  },
+  {
+    &quot;type&quot;: &quot;skill_registry&quot;,
+    &quot;source&quot;: &quot;projects/{projectID}/locations/{location}/skills/finance-skill&quot;,
+    &quot;target&quot;: &quot;/.agent/skills/&quot;
+  },
+  {
+    &quot;type&quot;: &quot;skill_registry&quot;,
+    &quot;source&quot;: &quot;projects/{projectID}/locations/{location}/skills/git-skill&quot;,
+    &quot;target&quot;: &quot;/.agent/other-skills/&quot;
+  }
+]
+</code></pre>
+<h3 id="_6">掛載後的沙箱檔案系統結構</h3>
+<p>沙箱環境佈建完成後，檔案會掛載並在容器中組織如下：</p>
+<pre><code>/ (root)
+└── .agent/
+    ├── skills/                    &lt;-- Mount Target for pdf-skill &amp; finance-skill
+    │   ├── pdf-skill/             &lt;-- Preserved skill directory
+    │   │   ├── SKILL.md
+    │   │   └── scripts/
+    │   └── finance-skill/         &lt;-- Preserved skill directory
+    │       ├── SKILL.md
+    │       └── scripts/
+    └── other-skills/              &lt;-- Mount Target for git-skill
+        └── git-skill/             &lt;-- Preserved skill directory
+            ├── SKILL.md
+            └── scripts/
+</code></pre>
+<h2 id="_7">沙箱內建工具</h2>
+<p>在代管環境中執行時，代理程式可使用數項預設工具：</p>
+<table>
+<thead>
+<tr>
+<th>工具名稱</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bash</code></td>
+<td>在沙箱終端機中執行 shell 指令，並傳回輸出。</td>
+</tr>
+<tr>
+<td><code>file_system</code></td>
+<td>讀取、寫入及刪除檔案內容，並列出目錄內容。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">後續步驟</h2>
+<p>總覽</p>
+<h3 id="agent-platform-managed-agents-api"><a href="../../build/managed-agents.html">Agent Platform 上的 Managed Agents API 總覽</a></h3>
+<p>瞭解 Agent Platform 上的 Managed Agents API：一個以設定為導向、REST 優先的環境，用於建構自主代理程式。</p>
+<p>指南</p>
+<h3 id="_9"><a href="../../build/managed-agents/create-manage.html">建立及管理代理程式</a></h3>
+<p>瞭解如何使用 REST API 建立、更新、列出、取得及刪除代理程式。</p>
+<p>指南</p>
+<h3 id="_10"><a href="../../build/managed-agents/interact-with-agents.html">與代理程式互動</a></h3>
+<p>瞭解如何在執行階段與代理程式互動、管理工作階段狀態，以及動態覆寫設定。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/sandbox-environment" target="_blank" rel="noopener">Sandbox Environment</a>｜最後更新：2026-11-21</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">沙箱權限與安全性</a></li><li class="l2"><a href="#_2">執行與生命週期管理</a></li><li class="l2"><a href="#_3">預先安裝的軟體</a></li><li class="l2"><a href="#_4">技能掛載架構</a></li><li class="l3"><a href="#_5">來源設定範例</a></li><li class="l3"><a href="#_6">掛載後的沙箱檔案系統結構</a></li><li class="l2"><a href="#_7">沙箱內建工具</a></li><li class="l2"><a href="#_8">後續步驟</a></li><li class="l3"><a href="#agent-platform-managed-agents-api">Agent Platform 上的 Managed Agents API 總覽</a></li><li class="l3"><a href="#_9">建立及管理代理程式</a></li><li class="l3"><a href="#_10">與代理程式互動</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

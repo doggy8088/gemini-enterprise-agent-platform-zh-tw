@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用資料擷取 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/rag-engine/use-data-ingestion">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Rag Engine</a><span class="sep">›</span>使用資料擷取</div>
+<article><h1>使用資料擷取</h1>
+<p>Gemini Enterprise Agent Platform 上的 RAG Engine 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">VPC-SC 安全控制</a> 與
+CMEK，但不支援資料駐留與 AXT 安全控制。</p>
+<p>本頁說明如何使用受支援的資料來源（例如 Cloud Storage、Google Drive、Slack、Jira 或 SharePoint）執行資料擷取，以及如何
+將該資料與 RAG Engine 搭配使用。
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.ragCorpora.ragFiles/import.md.txt">ragFiles.import</a>
+方法提供這些資料來源的資料連接器。</p>
+<h2 id="rag">RAG 支援的資料來源</h2>
+<p>支援下列資料來源：</p>
+<ul>
+<li><strong>上傳本機檔案：</strong> 使用 <code>upload_file</code> 進行單一檔案上傳（上限 25 MB），這是同步呼叫。</li>
+<li><strong>Cloud Storage：</strong> 從 Cloud Storage 匯入檔案。</li>
+<li><strong>Google Drive：</strong> 從 Google Drive 匯入目錄。</li>
+</ul>
+<p>必須授予服務帳戶正確的權限，才能匯入檔案。
+  否則，不會匯入任何檔案，也不會顯示錯誤訊息。如需檔案大小限制的更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/supported-documents">支援的文件
+  類型</a>。</p>
+<p>若要進行驗證並授予權限，請執行下列操作：
+  1. 前往 Google Cloud 專案的 <a href="https://console.cloud.google.com/iam-admin/iam">IAM 頁面</a>。
+  2. 選取 <strong>Include Google-provided role grant</strong>。
+  3. 搜尋 <strong>Agent Platform RAG Data Service Agent</strong> 服務帳戶。
+  4. 在雲端硬碟資料夾上點按 <strong>Share</strong>，並與該服務帳戶共用。
+  5. 在您的 Google Drive 資料夾或檔案上，授予服務帳戶 <code>Viewer</code> 權限。Google Drive 資源 ID 可在網頁 URL 中找到。
+- <strong><a href="../../build/rag-engine/use-data-ingestion.html#import-from-slack">Slack</a></strong>：使用資料
+  連接器從 Slack 匯入檔案。</p>
+<ul>
+<li><strong><a href="../../build/rag-engine/use-data-ingestion.html#import-from-jira">Jira</a></strong>：使用資料
+  連接器從 Jira 匯入檔案。</li>
+</ul>
+<h2 id="_1">資料去重複</h2>
+<p>如果同一個檔案被多次匯入且未經變更，該檔案會因已存在而被略過。因此，<code>response.skipped_rag_files_count</code>
+指的是匯入過程中被略過的檔案數量。</p>
+<p>符合下列條件時，檔案會被略過：</p>
+<ul>
+<li>檔案已匯入。</li>
+<li>檔案未經變更。</li>
+<li>檔案的分塊設定未經變更。</li>
+</ul>
+<h2 id="_2">瞭解匯入失敗</h2>
+<p>若要瞭解匯入失敗，本節說明匯入請求回應中的中繼資料，以及資料接收端（data sink），也就是您所匯入資料的目的地。</p>
+<h3 id="_3">回應中繼資料</h3>
+<p>您可以使用 <code>response.metadata</code>（SDK 中的回應物件）查看
+匯入結果、請求時間與回應時間。</p>
+<h3 id="_4">匯入結果接收端</h3>
+<p>在 SDK 中，<code>import_result_sink</code> 是選用的函式參數，可
+設定為有效的字串值。</p>
+<p>如果提供了 <code>import_result_sink</code>，成功與失敗的檔案結果
+都會寫入接收端。將所有結果都寫入接收端，能更容易
+瞭解某些檔案可能匯入失敗的原因，以及哪些檔案未
+匯入。</p>
+<p><code>import_result_sink</code> 必須是 Cloud Storage 路徑或 BigQuery
+資料表。</p>
+<ul>
+<li>
+<p>如果 <code>import_result_sink</code> 是 Cloud Storage 路徑，應使用
+  <code>gs://my-bucket/my/object.ndjson</code> 格式，且該物件不得
+  存在。匯入工作完成後，Cloud Storage 物件的每一行都包含一個 JSON 物件，其中具有作業
+  ID、建立時間戳記、檔案名稱、狀態與檔案 ID。</p>
+</li>
+<li>
+<p>如果 <code>import_result_sink</code> 是 BigQuery 資料表，應
+  使用 <code>bq://my-project.my-dataset.my-table</code> 格式。資料表不
+  一定要存在。如果資料表不存在，系統會建立它。如果資料表
+  存在，系統會驗證其結構定義。第一次提供 BigQuery
+  匯入結果接收端時，您提供的應是尚不存在的資料表；
+  否則，您可以重複使用現有的資料表。</p>
+</li>
+</ul>
+<h2 id="cloud-storage-google-drive">從 Cloud Storage 或 Google Drive 匯入檔案</h2>
+<p>若要從 Cloud Storage 或 Google Drive 將檔案匯入您的語料庫，請
+執行下列操作：</p>
+<ol>
+<li>
+<p>建立 RAG 語料庫。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.ragCorpora/create">Method:
+   ragCorpora.create</a>。</p>
+</li>
+<li>
+<p>若要從 Cloud Storage 或 Google Drive 匯入檔案，請使用
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.ragCorpora.ragFiles/import.md.txt">ragFiles.import</a> 方法。</p>
+</li>
+</ol>
+<p>系統會自動檢查您檔案的路徑、檔案名稱與
+   <code>version_id</code>。<code>version_id</code> 是使用檔案內容計算出的檔案雜湊，
+   可防止檔案被重新建立索引。</p>
+<p>如果同名同路徑的檔案內容有
+   更新，該檔案會被重新建立索引。</p>
+<h2 id="slack">從 Slack 匯入檔案</h2>
+<p>若要從 <a href="https://slack.com/">Slack</a> 將檔案匯入您的語料庫，請
+執行下列操作：</p>
+<ol>
+<li>建立語料庫，這是一種將您的資料結構化並最佳化以便搜尋的索引。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.ragCorpora/create">Method:
+   ragCorpora.create</a>。</li>
+<li>從 Slack 頻道 ID 取得您的 <code>CHANNEL_ID</code>。</li>
+<li>建立並設定要與 RAG Engine 搭配使用的應用程式。</li>
+<li>在 Slack UI 中，於 <strong>Add features and functionality</strong> 區段，點按 <strong>Permissions</strong>。</li>
+<li>新增下列權限：<ul>
+<li><code>channels:history</code></li>
+<li><code>groups:history</code></li>
+<li><code>im:history</code></li>
+<li><code>mpim:history</code></li>
+</ul>
+</li>
+<li>點按 <strong>Install to Workspace</strong>，將應用程式安裝到您的 Slack 工作區。</li>
+<li>點按 <strong>Copy</strong> 取得您的 API token，該 token 可驗證您的身分並授予您 API 存取權。</li>
+<li>將您的 API token 新增至 Secret Manager。</li>
+<li>若要查看儲存的密鑰，請將 <strong>Secret Manager Secret
+   Accessor</strong> 角色授予您專案的 RAG Engine 服務帳戶。</li>
+</ol>
+<p>下列 curl 與 Python 程式碼範例示範如何從
+您的 Slack 資源匯入檔案。</p>
+<h3 id="curl">curl</h3>
+<p>如果您想取得特定頻道的訊息，請變更
+<code>CHANNEL_ID</code>。</p>
+<pre><code class="language-bash">curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://ENDPOINT/v1beta1/projects/PROJECT_ID/locations/REGION/ragCorpora/RAG_CORPUS_ID/ragFiles:import \
+-d '{
+  &quot;import_rag_files_config&quot;: {
+    &quot;slack_source&quot;: {
+      &quot;channels&quot;: [
+        {
+          &quot;apiKeyConfig&quot;: {
+            &quot;apiKeySecretVersion&quot;: &quot;API_KEY_SECRET_VERSION&quot;
+          },
+          &quot;channels&quot;: [
+            {
+              &quot;channel_id&quot;: &quot;CHANNEL_ID&quot;
+            }
+          ]
+        }
+      ]
+    }
+  }
+}'
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如果您想取得指定時間範圍內或來自特定
+頻道的訊息，請變更下列任一欄位：</p>
+<ul>
+<li><var translate="no">START_TIME</var></li>
+<li><var translate="no">END_TIME</var></li>
+<li><var translate="no">CHANNEL1</var> 或 <var translate="no">CHANNEL2</var></li>
+</ul>
+<pre><code class="language-python">    # Slack example
+    start_time = protobuf.timestamp_pb2.Timestamp()
+    start_time.GetCurrentTime()
+    end_time = protobuf.timestamp_pb2.Timestamp()
+    end_time.GetCurrentTime()
+    source = rag.SlackChannelsSource(
+        channels = [
+            SlackChannel(&quot;CHANNEL1&quot;, &quot;api_key1&quot;),
+            SlackChannel(&quot;CHANNEL2&quot;, &quot;api_key2&quot;, START_TIME, END_TIME)
+        ],
+    )
+
+    response = rag.import_files(
+        corpus_name=(
+            &quot;projects/PROJECT_ID/locations/&quot;
+            &quot;REGION/ragCorpora/RAG_CORPUS_ID&quot;
+        ),
+        source=source,
+        chunk_size=512,
+        chunk_overlap=100,
+    )
+</code></pre>
+<h2 id="jira">從 Jira 匯入檔案</h2>
+<p>若要從
+<a href="https://www.atlassian.com/software/jira?referer=jira.com">Jira</a> 將檔案匯入您的
+語料庫，請執行下列操作：</p>
+<ol>
+<li>
+<p>建立語料庫，這是一種將您的資料結構化並最佳化以便搜尋的索引。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.ragCorpora/create">Method:
+   ragCorpora.create</a>。</p>
+</li>
+<li>
+<p>若要建立 API token，請登入 <a href="https://id.atlassian.com/login?continue=https://id.atlassian.com/manage-profile/security/api-tokens">Atlassian
+   網站</a>。</p>
+</li>
+<li>
+<p>在請求中使用 <em>{YOUR_ORG_ID}.atlassian.net</em> 作為 <var translate="no">SERVER_URI</var>。</p>
+</li>
+<li>
+<p>在請求中使用您的 Atlassian 電子郵件作為 <var translate="no">EMAIL</var>。</p>
+</li>
+<li>
+<p>在請求中提供 <code>projects</code> 或 <code>customQueries</code>。如需進一步瞭解
+   自訂查詢，請參閱 <a href="https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/">使用 Jira Query Language
+   (JQL) 進行進階搜尋</a>。</p>
+</li>
+</ol>
+<p>匯入 <code>projects</code> 時，<code>projects</code> 會展開為對應的
+   查詢，以取得整個專案。例如，<code>MyProject</code> 會展開為
+   <code>project = MyProject</code>。
+6. 點按 <strong>Copy</strong> 取得您的 API token，該 token 可驗證您的身分並
+   授予您 API 存取權。</p>
+<ol start="7">
+<li>
+<p>將您的 API token 新增至 Secret Manager。</p>
+</li>
+<li>
+<p>將 <strong>Secret Manager Secret Accessor</strong> 角色授予您專案的
+   RAG Engine 服務帳戶。</p>
+</li>
+</ol>
+<h3 id="curl_1">curl</h3>
+<pre><code class="language-bash">curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://ENDPOINT/v1beta1/projects/PROJECT_ID/locations/REGION/ragCorpora/RAG_CORPUS_ID/ragFiles:import \
+-d '{
+  &quot;import_rag_files_config&quot;: {
+    &quot;jiraSource&quot;: {
+      &quot;jiraQueries&quot;: [{
+        &quot;projects&quot;: [&quot;JIRA_PROJECT&quot;],
+        &quot;customQueries&quot;: [&quot;CUSTOM_QUERY&quot;],
+        &quot;email&quot;: &quot;EMAIL&quot;,
+        &quot;serverUri&quot;: &quot;SERVER_URI&quot;,
+        &quot;apiKeyConfig&quot;: {
+          &quot;apiKeySecretVersion&quot;: &quot;API_KEY_SECRET_VERSION&quot;
+        }
+      }]
+    }
+  }
+}'
+</code></pre>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">    # Jira Example
+    jira_query = rag.JiraQuery(
+        email=&quot;EMAIL&quot;,
+        jira_projects=[&quot;JIRA_PROJECT&quot;],
+        custom_queries=[&quot;CUSTOM_QUERY&quot;],
+        api_key=&quot;API_KEY_SECRET_VERSION&quot;,
+        server_uri=&quot;SERVER_URI&quot;
+    )
+    source = rag.JiraSource(
+        queries=[jira_query],
+    )
+
+    response = rag.import_files(
+        corpus_name=(
+            &quot;projects/PROJECT_ID/locations/&quot;
+            &quot;REGION/ragCorpora/RAG_CORPUS_ID&quot;
+        ),
+        source=source,
+        chunk_size=512,
+        chunk_overlap=100,
+    )
+</code></pre>
+<h2 id="sharepoint">從 SharePoint 匯入檔案</h2>
+<p>若要從您的 SharePoint 網站將檔案匯入您的語料庫，請執行下列操作：</p>
+<ol>
+<li>
+<p>建立語料庫，這是一種將您的資料結構化並最佳化以便搜尋的索引。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.ragCorpora/create">Method:
+   ragCorpora.create</a>。</p>
+</li>
+<li>
+<p>建立 Azure 應用程式以存取您的 SharePoint 網站。</p>
+</li>
+<li>
+<p>若要建立註冊，請前往
+      <a href="https://portal.azure.com/#view/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade/%7E/RegisteredApps">App Registrations</a>。</p>
+<ol>
+<li>
+<p>為應用程式提供名稱。</p>
+</li>
+<li>
+<p>選擇 <strong>Accounts in this organizational directory
+     only</strong> 選項。</p>
+</li>
+<li>
+<p>確認重新導向 URI 為空。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>在 <strong>Overview</strong> 區段中，使用您的 <em>Application (client) ID</em> 作為
+      <var translate="no">CLIENT_ID</var>，並使用您的 "Directory (tenant) ID" 作為
+      <var translate="no">TENANT_ID</var>。</p>
+</li>
+<li>
+<p>在 <strong>Manage</strong> 區段中，執行下列操作來更新 API 權限：</p>
+<ol>
+<li>
+<p>新增 SharePoint <code>Sites.Read.All</code> 權限。</p>
+</li>
+<li>
+<p>新增 Microsoft Graph <code>Files.Read.All</code> 與 <code>Browser
+     SiteLists.Read.All</code> 權限。</p>
+</li>
+<li>
+<p>授予這些權限變更的管理員同意，使其生效。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>在 <strong>Manage</strong> 區段中，執行下列操作：</p>
+<ol>
+<li>
+<p>使用新的用戶端密鑰更新 <strong>Certificates and Secrets</strong>。</p>
+</li>
+<li>
+<p>使用 <var translate="no">API_KEY_SECRET_VERSION</var> 將密鑰
+     值新增至 Secret Manager。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>將 <strong>Secret Manager Secret Accessor</strong> 角色授予您專案的
+   RAG Engine 服務帳戶。</p>
+</li>
+<li>
+<p>使用 <em>{YOUR_ORG_ID}.sharepoint.com</em> 作為
+   <code>SHAREPOINT_SITE_NAME</code>。</p>
+</li>
+<li>
+<p>請求中必須指定 SharePoint 網站中的磁碟機名稱或磁碟機 ID。</p>
+</li>
+<li>
+<p>選用：可以指定磁碟機上的資料夾路徑或資料夾 ID。如果未
+   指定資料夾路徑或資料夾 ID，將匯入磁碟機上的所有資料夾與檔案。</p>
+</li>
+</ol>
+<h4 id="site-id">找到 Site ID</h4>
+<ol>
+<li>開啟瀏覽器並前往您的目標 SharePoint 網站 URL。</li>
+<li>在該 URL 末尾附加 <code>/_api/site/id/</code>。</li>
+</ol>
+<p><strong>範例：</strong>
+   <code>https://example-sp.sharepoint.com/sites/example-site/_api/site/id/</code></p>
+<p>頁面會傳回 XML 酬載。請記下 <code>Edm.Guid</code> 後面的字串。
+   這就是您的 <strong>Site ID</strong>。</p>
+<h4 id="drive-id">找到 Drive ID</h4>
+<p>使用您收集到的 Site ID，透過
+Microsoft Graph Explorer 或您的 API 用戶端發出已驗證的 GET 請求：</p>
+<pre><code class="language-console">GET https://graph.microsoft.com/v1.0/sites/SITE_ID/drive
+</code></pre>
+<p>取得 <strong>SHAREPOINT_DRIVE_ID</strong>。該值列於 JSON 回應的 <code>id</code> 欄位中。</p>
+<h4 id="id">找到特定資料夾 ID</h4>
+<p>使用您的 Drive ID 列出根目錄的子項目：</p>
+<pre><code class="language-console">GET https://graph.microsoft.com/v1.0/drives/SHAREPOINT_DRIVE_ID/root/children
+</code></pre>
+<ul>
+<li>在 JSON 回應中找到與您所選資料夾名稱相符的物件，並
+  複製其對應的 <code>id</code> 字串。這就是您的 <var translate="no">SHAREPOINT_FOLDER_ID</var>。</li>
+</ul>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-bash">curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://ENDPOINT/v1beta1/projects/PROJECT_ID/locations/REGION/ragCorpora/RAG_CORPUS_ID/ragFiles:import \
+-d '{
+  &quot;import_rag_files_config&quot;: {
+    &quot;sharePointSources&quot;: {
+      &quot;sharePointSource&quot;: [{
+        &quot;clientId&quot;: &quot;CLIENT_ID&quot;,
+        &quot;apiKeyConfig&quot;: {
+          &quot;apiKeySecretVersion&quot;: &quot;API_KEY_SECRET_VERSION&quot;
+        },
+        &quot;tenantId&quot;: &quot;SHAREPOINT_TENANT_ID&quot;,
+        &quot;sharepointSiteName&quot;: &quot;SHAREPOINT_SITE_NAME&quot;,
+        &quot;sharepointFolderId&quot;: &quot;SHAREPOINT_FOLDER_ID&quot;,
+        &quot;driveId&quot;: &quot;SHAREPOINT_DRIVE_ID&quot;
+      }]
+    }
+  }
+}'
+</code></pre>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">    from vertexai.preview import rag
+    from vertexai.preview.rag.utils import resources
+    import vertexai
+
+    vertexai.init(
+        project=&quot;PROJECT_ID&quot;,
+        location=&quot;REGION&quot;,
+    )
+
+    # SharePoint Example.
+    source = resources.SharePointSources(
+        share_point_sources=[
+            resources.SharePointSource(
+                client_id=&quot;CLIENT_ID&quot;,
+                client_secret=&quot;API_KEY_SECRET_VERSION&quot;,
+                tenant_id=&quot;SHAREPOINT_TENANT_ID&quot;,
+                sharepoint_site_name=&quot;SHAREPOINT_SITE_NAME&quot;,
+                sharepoint_folder_id=&quot;SHAREPOINT_FOLDER_ID&quot;,
+                drive_id=&quot;SHAREPOINT_DRIVE_ID&quot;,
+            )
+        ]
+    )
+
+    response = rag.import_files(
+        corpus_name=(
+            &quot;projects/PROJECT_ID/locations/&quot;
+            &quot;REGION/ragCorpora/RAG_CORPUS_ID&quot;
+        ),
+        source=source,
+        chunk_size=512,
+        chunk_overlap=100,
+    )
+</code></pre>
+<h2 id="_5">後續步驟</h2>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/vector-db-choices">Gemini Enterprise Agent Platform 上 RAG Engine 的向量資料庫選擇</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-data-ingestion" target="_blank" rel="noopener">Use Data Ingestion</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#rag">RAG 支援的資料來源</a></li><li class="l2"><a href="#_1">資料去重複</a></li><li class="l2"><a href="#_2">瞭解匯入失敗</a></li><li class="l3"><a href="#_3">回應中繼資料</a></li><li class="l3"><a href="#_4">匯入結果接收端</a></li><li class="l2"><a href="#cloud-storage-google-drive">從 Cloud Storage 或 Google Drive 匯入檔案</a></li><li class="l2"><a href="#slack">從 Slack 匯入檔案</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#jira">從 Jira 匯入檔案</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#sharepoint">從 SharePoint 匯入檔案</a></li><li class="l3"><a href="#site-id">找到 Site ID</a></li><li class="l3"><a href="#drive-id">找到 Drive ID</a></li><li class="l3"><a href="#id">找到特定資料夾 ID</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

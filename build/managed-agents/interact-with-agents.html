@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>與代理程式互動 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/managed-agents/interact-with-agents">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Managed Agents</a><span class="sep">›</span>與代理程式互動</div>
+<article><h1>與代理程式互動</h1>
+<blockquote>
+<p>[!WARNING]
+本產品為 Pre-GA 供應項目，須遵守《服務專屬條款》一般服務條款章節中的「Pre-GA 供應項目條款」（<a href="https://cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>）、《服務專屬條款》中的「Agentic AI Services」條款（<a href="https://cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>），以及<a href="https://cloud.google.com/trustedtester/aitos">生成式 AI 預覽產品附加條款</a>。Pre-GA 產品與功能的支援可能有限，且 Pre-GA 產品與功能的變更可能與其他 Pre-GA 版本不相容。詳情請參閱<a href="https://cloud.google.com/products/#product-launch-stages">產品發布階段說明</a>。</p>
+<p>這些 Pre-GA 產品正處於內部測試與審查的各個階段。因此，<strong>請勿將專有、敏感或其他機密資料用於這些產品</strong>。這些產品僅供客戶進行有限的測試與評估，您不得將其用於商業或正式環境用途。</p>
+<p>[!NOTE]
+如要查看與代理程式互動的範例，
+請在下列任一環境中執行「Introduction to Managed Agents in Python」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/managed-agents/intro_managed_agents_python.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fagents%2Fmanaged-agents%2Fintro_managed_agents_python.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/agents/managed-agents/intro_managed_agents_python.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/agents/managed-agents/intro_managed_agents_python.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>本指南說明如何使用 <strong>Interactions API</strong>，與 Agent Platform 上 Managed Agents API 中已部署的代理程式互動。您將瞭解如何與使用 <strong>Agents API</strong> 建構的自訂代理程式，以及預先建構的 <strong>Antigravity</strong> 基礎代理程式互動，包括動態設定基礎代理程式。本指南也會說明如何使用環境 ID (<code>env_id</code>) 管理與重複使用沙箱環境，以及在互動期間動態覆寫設定，例如 Model Context Protocol (MCP) 伺服器。</p>
+<p>如要瞭解這個 API 的詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt">Interaction API</a> 參考
+文件。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 預覽期間的模型使用量按標準費率計費。詳情請參閱<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">定價頁面</a>。</p>
+</blockquote>
+<h2 id="_1">開始之前</h2>
+<p>開始與代理程式互動之前，請先設定您的環境：</p>
+<ol>
+<li>如果您的代理程式使用 Google Cloud Model Context Protocol (MCP) 工具，請將 MCP Tool User (<code>roles/mcp.toolUser</code>) 角色授予您的使用者帳戶及相關服務帳戶。</li>
+</ol>
+<p><br /></p>
+<h2 id="antigravity">與 Antigravity 代理程式互動</h2>
+<p>使用 Agent Platform 上 Managed Agents API 最簡單的方式，就是直接與
+第一方 <strong>Antigravity</strong> 基礎代理程式互動。您不需要建立自訂
+代理程式資源，可以即時叫用代理程式。</p>
+<p>如要發起互動，請指定基礎代理程式目標，例如
+<code>antigravity-preview-05-2026</code>（或最新的預覽版變體），並請求一個
+即時建立的遠端環境：</p>
+<h3 id="rest">REST</h3>
+<h3 id="_2">請求變數</h3>
+<p>呼叫 API 之前，請替換下列變數：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">LOCATION</var>：您的互動所在的區域位置。僅支援 <code>global</code> 區域。</li>
+</ul>
+<h3 id="http-url">HTTP 方法與 URL</h3>
+<pre><code class="language-console">POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions
+</code></pre>
+<h3 id="json">請求 JSON 主體</h3>
+<pre><code class="language-json">{
+  &quot;stream&quot;: true,
+  &quot;background&quot;: true,
+  &quot;store&quot;: true,
+  &quot;agent&quot;: &quot;antigravity-preview-05-2026&quot;,
+  &quot;environment&quot;: {
+    &quot;type&quot;: &quot;remote&quot;
+  },
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Who are you, can you execute python code? Show me an example.&quot;
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="curl"><code>curl</code> 指令</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Api-Revision: 2026-05-20&quot; \
+  -d '{
+      &quot;stream&quot;: true,
+      &quot;background&quot;: true,
+      &quot;store&quot;: true,
+      &quot;agent&quot;: &quot;antigravity-preview-05-2026&quot;,
+      &quot;environment&quot;: {&quot;type&quot;: &quot;remote&quot;},
+      &quot;input&quot;: [
+          {
+              &quot;type&quot;: &quot;user_input&quot;,
+              &quot;content&quot;: [
+                  {
+                      &quot;type&quot;: &quot;text&quot;,
+                      &quot;text&quot;: &quot;Who are you, can you execute python code? Show me an example.&quot;
+                  }
+              ]
+          }
+      ]
+  }'
+</code></pre>
+<h3 id="_3">回應範例</h3>
+<p>初次互動後，服務會傳回串流回應。
+<code>interaction.complete</code> 資料中包含的 <code>interaction.id</code> 與 <code>environment_id</code>，可用於後續呼叫以維持工作階段狀態。
+<code>interaction.id</code> 用於延續對話記錄，而
+<code>environment_id</code> 則可重複使用同一個沙箱環境。詳情請參閱<a href="../../build/managed-agents/interact-with-agents.html#manage-session-state">管理工作階段狀態</a>。</p>
+<pre><code class="language-json">event: interaction.complete
+data: {
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;1234567890&quot;,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;usage&quot;: {
+      &quot;total_tokens&quot;: 51132,
+      &quot;total_input_tokens&quot;: 48984,
+      &quot;input_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 48984
+        }
+      ],
+      &quot;total_output_tokens&quot;: 769,
+      &quot;output_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 769
+        }
+      ],
+      &quot;total_thought_tokens&quot;: 1379
+    },
+    &quot;created&quot;: &quot;2026-05-15T22:26:05Z&quot;,
+    &quot;updated&quot;: &quot;2026-05-15T22:26:05Z&quot;,
+    &quot;environment_id&quot;: &quot;env_CAE1234567890&quot;,
+    &quot;object&quot;: &quot;interaction&quot;
+  },
+  &quot;event_type&quot;: &quot;interaction.complete&quot;
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+stream = client.interactions.create(
+    agent=&quot;antigravity-preview-05-2026&quot;,
+    input=&quot;Who are you, can you execute python code? Show me an example.&quot;,
+    environment={&quot;type&quot;: &quot;remote&quot;},
+    stream=True,
+    background=True,
+    store=True,
+)
+
+for event in stream:
+    print(event)
+</code></pre>
+<p>串流回應會產生 <code>InteractionSSEEvent</code> 物件。最終的
+<code>interaction.complete</code> 事件包含 <code>environment_id</code> 與互動
+<code>id</code>，您可以在後續呼叫中重複使用，以維持工作階段狀態
+與對話記錄。詳情請參閱
+<a href="../../build/managed-agents/interact-with-agents.html#manage-session-state">管理工作階段狀態</a>。</p>
+<h3 id="javascript">JavaScript</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const client = new GoogleGenAI({
+    vertexai: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const stream = await client.interactions.create({
+    agent: &quot;antigravity-preview-05-2026&quot;,
+    input: &quot;Who are you, can you execute python code? Show me an example.&quot;,
+    environment: { type: &quot;remote&quot; },
+    stream: true,
+    background: true,
+    store: true,
+});
+
+for await (const event of stream) {
+    console.log(event);
+}
+</code></pre>
+<p>串流回應會產生事件物件。最終的
+<code>interaction.complete</code> 事件包含 <code>environment_id</code> 與互動
+<code>id</code>，您可以在後續呼叫中重複使用，以維持工作階段狀態
+與對話記錄。詳情請參閱
+<a href="../../build/managed-agents/interact-with-agents.html#manage-session-state">管理工作階段狀態</a>。</p>
+<h2 id="agents-api">與使用 Agents API 建立的自訂代理程式互動</h2>
+<p>如要與依
+<a href="../../build/managed-agents/create-manage.html">建立與管理代理程式</a>所述方式建立的自訂代理程式互動，您必須使用其代理程式 ID 來指定它。</p>
+<p>如要瞭解如何擷取或列出自訂代理程式以找出其
+ID，請參閱<a href="../../build/managed-agents/create-manage.html#list-agents">列出代理程式</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 建立自訂代理程式設定時，服務不會預先佈建運算資源。設定本身是作為藍圖使用。服務會在您首次呼叫 Interactions API 時，視需求佈建實際的容器。</p>
+</blockquote>
+<h3 id="_4">環境設定與初始化</h3>
+<p>與自訂代理程式互動時：</p>
+<ul>
+<li>
+<p><strong>預設行為</strong>：如果您以預設環境
+  <a href="../../build/managed-agents/create-manage.html#create-an-agent">建立代理程式</a>，
+  請在請求中指定 <code>AGENT_ID</code>。</p>
+</li>
+<li>
+<p><strong>明確定義環境</strong>：如果您在建立代理程式時未定義環境
+  設定，就需要在初始互動
+  請求的 <code>environment</code> 區塊中明確定義
+  環境。</p>
+</li>
+</ul>
+<p>例如：</p>
+<pre><code>  "environment": {"type": "remote"}
+</code></pre>
+<p>您可以在初始互動 API 呼叫期間，動態設定沙箱環境中的功能，以符合特定任務需求。例如：</p>
+<ul>
+<li>
+<p><strong>使用 Cloud Storage 附加技能</strong>：附加 Cloud Storage 值區，將
+  大量資料或持久性檔案目錄載入容器
+  檔案系統。</p>
+</li>
+<li>
+<p><strong>使用 Skill Registry 附加技能</strong>：提供自訂工具、
+  指令碼或預先封裝的代理程式技能清單，以提供特定功能
+  或您的執行階段工作流程。請參閱
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/skill-registry.md.txt">Skill Registry</a>。</p>
+</li>
+</ul>
+<p>如需環境設定結構清單，以及如何
+維持多輪對話狀態的範例，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/interact-with-agents#manage-session-state">使用
+環境 ID 管理工作階段狀態</a>。</p>
+<h3 id="_5">將互動傳送至自訂代理程式</h3>
+<p>指定代理程式 ID，將互動傳送至您的自訂代理程式：</p>
+<h3 id="rest_1">REST</h3>
+<h3 id="_6">請求變數</h3>
+<p>呼叫 API 之前，請替換下列變數：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">LOCATION</var>：僅支援 <code>global</code> 區域。</li>
+<li><var translate="no">AGENT_ID</var>：您已註冊代理程式資源的自訂識別碼。如要瞭解如何擷取或列出自訂代理程式以找出其 ID，請參閱<a href="../../build/managed-agents/create-manage.html#list-agents">列出代理程式</a>。</li>
+</ul>
+<h3 id="http-url_1">HTTP 方法與 URL</h3>
+<pre><code class="language-console">POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions
+</code></pre>
+<h3 id="json_1">請求 JSON 主體</h3>
+<pre><code class="language-json">{
+  &quot;stream&quot;: true,
+  &quot;background&quot;: true,
+  &quot;store&quot;: true,
+  &quot;agent&quot;: &quot;AGENT_ID&quot;,
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Tell me the name of python packages used for data analysis.&quot;
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="curl_1"><code>curl</code> 指令</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Api-Revision: 2026-05-20&quot; \
+  -d '{
+      &quot;stream&quot;: true,
+      &quot;background&quot;: true,
+      &quot;store&quot;: true,
+      &quot;agent&quot;: &quot;AGENT_ID&quot;,
+      &quot;input&quot;: [
+          {
+              &quot;type&quot;: &quot;user_input&quot;,
+              &quot;content&quot;: [
+                  {
+                      &quot;type&quot;: &quot;text&quot;,
+                      &quot;text&quot;: &quot;Tell me the name of python packages used for data analysis.&quot;
+                  }
+              ]
+          }
+      ]
+  }'
+</code></pre>
+<h3 id="_7">回應範例</h3>
+<p>初次互動後，服務會傳回串流回應。
+<code>interaction.complete</code> 資料中包含的 <code>interaction.id</code> 與 <code>environment_id</code>，可用於後續呼叫以維持工作階段狀態。
+<code>interaction.id</code> 用於延續對話記錄，而
+<code>environment_id</code> 則可重複使用同一個沙箱環境。詳情請參閱<a href="../../build/managed-agents/interact-with-agents.html#manage-session-state">管理工作階段狀態</a>。</p>
+<pre><code class="language-json">data: {
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;1234567890&quot;,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;usage&quot;: {
+      &quot;total_tokens&quot;: 7558,
+      &quot;total_input_tokens&quot;: 6822,
+      &quot;input_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 6822
+        }
+      ],
+      &quot;total_output_tokens&quot;: 278,
+      &quot;output_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 278
+        }
+      ],
+      &quot;total_thought_tokens&quot;: 458
+    },
+    &quot;created&quot;: &quot;2026-05-15T22:38:56Z&quot;,
+    &quot;updated&quot;: &quot;2026-05-15T22:38:56Z&quot;,
+    &quot;environment_id&quot;: &quot;env_CAE1234567890&quot;,
+    &quot;object&quot;: &quot;interaction&quot;
+  },
+  &quot;event_type&quot;: &quot;interaction.complete&quot;
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+stream = client.interactions.create(
+    agent=&quot;AGENT_ID&quot;,
+    input=&quot;Tell me the name of python packages used for data analysis.&quot;,
+    stream=True,
+    background=True,
+    store=True,
+)
+
+for event in stream:
+    print(event)
+</code></pre>
+<h3 id="javascript_1">JavaScript</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const client = new GoogleGenAI({
+    vertexai: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const stream = await client.interactions.create({
+    agent: &quot;AGENT_ID&quot;,
+    input: &quot;Tell me the name of python packages used for data analysis.&quot;,
+    stream: true,
+    background: true,
+    store: true,
+});
+
+for await (const event of stream) {
+    console.log(event);
+}
+</code></pre>
+<h2 id="_8">管理工作階段狀態與多輪互動</h2>
+<p>依預設，互動是無狀態的，除非您指定特定的環境
+容器或對話記錄。在多輪助理流程中，您可以跨對話保留本機檔案、程式碼執行
+情境、系統修改、執行階段安裝的開源軟體
+程式庫，以及對話記錄：</p>
+<ul>
+<li><strong>如要延續對話</strong>：將前一次互動的 ID 傳入 <code>previous_interaction_id</code> 參數。</li>
+<li><strong>如要繼續使用已建立的環境</strong>：將前一次互動傳回的環境 ID 傳入 <code>environment</code> 參數。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 強烈建議使用環境 ID (<code>environment</code>) 重複使用環境，以降低佈建延遲。自訂環境的標準存留時間 (TTL) 為 7 天，任何參照該環境的新互動都會自動重設這個計時器，確保使用中的沙箱持續運作。如要瞭解沙箱設定與預先安裝程式庫的詳細資訊，請參閱<a href="../../build/managed-agents/sandbox-environment.html">沙箱環境參考資料</a>。</p>
+</blockquote>
+<p>您可以使用 <code>environment</code> 欄位中的下列參數，選取關鍵的環境設定：</p>
+<table>
+<thead>
+<tr>
+<th>JSON 結構</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"environment": {"type": "remote"}</code></td>
+<td>佈建一個全新的標準沙箱環境。在初次互動時使用這個選項。</td>
+</tr>
+<tr>
+<td><code>"environment": "env_CAEQ..."</code></td>
+<td>重複使用既有的持久性沙箱容器，保留與此環境 ID 相關的所有程式庫、指令碼、檔案與狀態。</td>
+</tr>
+<tr>
+<td><code>"environment": {"type": "remote", "sources": [{"type": "gcs", "source": "gs://YOUR_BUCKET/YOUR_FILE", "target": "YOUR_TARGET_PATH"}]}</code></td>
+<td>佈建新的遠端沙箱，並以指定 <code>sources</code> 中的自訂技能或檔案（例如存放在 Cloud Storage 中的檔案）預先載入。</td>
+</tr>
+</tbody>
+</table>
+<p>如要傳送重複使用同一個沙箱容器
+並延續對話的後續互動請求，請在 <code>environment</code> 欄位中傳入傳回的 <code>environment_id</code>，
+並指定 <code>previous_interaction_id</code>。下列範例
+示範如何與代理程式互動時，延續有狀態的工作階段。</p>
+<h3 id="rest_2">REST</h3>
+<h3 id="_9">請求變數</h3>
+<p>呼叫 API 之前，請替換下列變數：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">LOCATION</var>：僅支援 <code>global</code> 區域。</li>
+<li><var translate="no">AGENT_ID</var>：您已註冊代理程式資源的自訂識別碼（或 <code>antigravity-preview-05-2026</code>）。</li>
+<li><var translate="no">PREVIOUS_INTERACTION_ID</var>：前一次互動傳回的互動 ID。</li>
+<li><var translate="no">ENV_ID</var>：前一次互動傳回的環境 ID。</li>
+</ul>
+<h3 id="http-url_2">HTTP 方法與 URL</h3>
+<pre><code class="language-console">POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions
+</code></pre>
+<h3 id="json_2">請求 JSON 主體</h3>
+<pre><code class="language-json">{
+  &quot;stream&quot;: true,
+  &quot;background&quot;: true,
+  &quot;store&quot;: true,
+  &quot;agent&quot;: &quot;AGENT_ID&quot;,
+  &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
+  &quot;environment&quot;: &quot;ENV_ID&quot;,
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;What did I ask you before and what did you do?&quot;
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="curl_2"><code>curl</code> 指令</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Api-Revision: 2026-05-20&quot; \
+  -d '{
+      &quot;stream&quot;: true,
+      &quot;background&quot;: true,
+      &quot;store&quot;: true,
+      &quot;agent&quot;: &quot;AGENT_ID&quot;,
+      &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
+      &quot;environment&quot;: &quot;ENV_ID&quot;,
+      &quot;input&quot;: [
+          {
+              &quot;type&quot;: &quot;user_input&quot;,
+              &quot;content&quot;: [
+                  {
+                      &quot;type&quot;: &quot;text&quot;,
+                      &quot;text&quot;: &quot;What did I ask you before and what did you do?&quot;
+                  }
+              ]
+          }
+      ]
+  }'
+</code></pre>
+<h3 id="python_2">Python</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+stream = client.interactions.create(
+    agent=&quot;AGENT_ID&quot;,
+    input=&quot;What did I ask you before and what did you do?&quot;,
+    previous_interaction_id=&quot;PREVIOUS_INTERACTION_ID&quot;,
+    environment=&quot;ENV_ID&quot;,
+    stream=True,
+    background=True,
+    store=True,
+)
+
+for event in stream:
+    print(event)
+</code></pre>
+<p>在 Python SDK 中，將 <code>environment_id</code> 字串直接傳入
+<code>environment</code> 參數，即可重複使用既有的沙箱容器。使用
+<code>previous_interaction_id</code> 延續對話記錄。</p>
+<h3 id="javascript_2">JavaScript</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const client = new GoogleGenAI({
+    vertexai: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const stream = await client.interactions.create({
+    agent: &quot;AGENT_ID&quot;,
+    input: &quot;What did I ask you before and what did you do?&quot;,
+    previous_interaction_id: &quot;PREVIOUS_INTERACTION_ID&quot;,
+    environment: &quot;ENV_ID&quot;,
+    stream: true,
+    background: true,
+    store: true,
+});
+
+for await (const event of stream) {
+    console.log(event);
+}
+</code></pre>
+<p>在 JavaScript SDK 中，將 <code>environment_id</code> 字串直接傳入
+<code>environment</code> 參數，即可重複使用既有的沙箱容器。使用
+<code>previous_interaction_id</code> 延續對話記錄。</p>
+<h2 id="_10">在互動期間覆寫設定</h2>
+<p>自訂代理程式定義通常包含工具、技能與第三方連線的預設設定，但您可以依每次互動動態調整這些
+定義，無須修改底層的代理程式
+資源設定。</p>
+<p>常見的用途是在執行階段動態覆寫與
+<strong>Model Context Protocol (MCP)</strong> 伺服器的連線。在互動請求主體中指定的任何工具或 MCP 伺服器，
+都會在該互動回合期間完全覆寫代理程式
+預先設定的工具。</p>
+<p>如要在互動時覆寫或定義 MCP 伺服器，請在互動請求的 <code>tools</code> 清單中加入一個 <code>mcp_server</code>
+類型的工具：</p>
+<h3 id="rest_3">REST</h3>
+<h3 id="_11">請求變數</h3>
+<p>呼叫 API 之前，請替換下列變數：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">LOCATION</var>：您的互動所在位置。僅支援 <code>global</code> 區域。</li>
+<li><var translate="no">AGENT_ID</var>：您的代理程式資源自訂識別碼。</li>
+<li><var translate="no">MCP_SERVER_URL</var>：新 MCP 伺服器的遠端 HTTP 閘道 URL。</li>
+<li><var translate="no">MCP_SERVER_NAME</var>：目標 MCP 主機網域的描述性標籤。</li>
+<li><var translate="no">MCP_HEADER_KEY</var>：選用。標頭金鑰名稱（例如 <code>Authorization</code>）。</li>
+<li><var translate="no">MCP_HEADER_VALUE</var>：選用。憑證值（例如 <code>Bearer &lt;token&gt;</code>）。</li>
+</ul>
+<h3 id="http-url_3">HTTP 方法與 URL</h3>
+<pre><code class="language-console">POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions
+</code></pre>
+<h3 id="json_3">請求 JSON 主體</h3>
+<pre><code class="language-json">{
+  &quot;stream&quot;: true,
+  &quot;background&quot;: true,
+  &quot;store&quot;: true,
+  &quot;agent&quot;: &quot;agents/AGENT_ID&quot;,
+  &quot;input&quot;: [
+    {
+      &quot;type&quot;: &quot;user_input&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Analyze our database and summarize recent purchase events.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;tools&quot;: [
+    {
+      &quot;type&quot;: &quot;mcp_server&quot;,
+      &quot;url&quot;: &quot;MCP_SERVER_URL&quot;,
+      &quot;name&quot;: &quot;MCP_SERVER_NAME&quot;,
+      &quot;headers&quot;: {
+        &quot;MCP_HEADER_KEY&quot;: &quot;MCP_HEADER_VALUE&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<h3 id="curl_3"><code>curl</code> 指令</h3>
+<pre><code class="language-bash">curl -X POST &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/interactions&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Api-Revision: 2026-05-20&quot; \
+  -d '{
+     &quot;stream&quot;: true,
+     &quot;background&quot;: true,
+     &quot;store&quot;: true,
+     &quot;agent&quot;: &quot;agents/AGENT_ID&quot;,
+     &quot;input&quot;: [
+         {
+             &quot;type&quot;: &quot;user_input&quot;,
+             &quot;content&quot;: [
+                 {
+                     &quot;type&quot;: &quot;text&quot;,
+                     &quot;text&quot;: &quot;Analyze our database and summarize recent purchase events.&quot;
+                 }
+             ]
+         }
+     ],
+     &quot;tools&quot;: [
+         {
+             &quot;type&quot;: &quot;mcp_server&quot;,
+             &quot;url&quot;: &quot;MCP_SERVER_URL&quot;,
+             &quot;name&quot;: &quot;MCP_SERVER_NAME&quot;,
+             &quot;headers&quot;: {
+                 &quot;MCP_HEADER_KEY&quot;: &quot;MCP_HEADER_VALUE&quot;
+             }
+         }
+     ]
+  }'
+</code></pre>
+<h3 id="python_3">Python</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+stream = client.interactions.create(
+    agent=&quot;AGENT_ID&quot;,
+    input=&quot;Analyze our database and summarize recent purchase events.&quot;,
+    tools=[
+        {
+            &quot;type&quot;: &quot;mcp_server&quot;,
+            &quot;url&quot;: &quot;MCP_SERVER_URL&quot;,
+            &quot;name&quot;: &quot;MCP_SERVER_NAME&quot;,
+            &quot;headers&quot;: {
+                &quot;MCP_HEADER_KEY&quot;: &quot;MCP_HEADER_VALUE&quot;
+            },
+        }
+    ],
+    stream=True,
+    background=True,
+    store=True,
+)
+
+for event in stream:
+    print(event)
+</code></pre>
+<h3 id="javascript_3">JavaScript</h3>
+<p>執行這段程式碼之前，請先設定 REST 分頁中說明的變數。</p>
+<pre><code class="language-javascript">import { GoogleGenAI } from &quot;@google/genai&quot;;
+
+const client = new GoogleGenAI({
+    vertexai: true,
+    project: &quot;PROJECT_ID&quot;,
+    location: &quot;global&quot;,
+});
+
+const stream = await client.interactions.create({
+    agent: &quot;AGENT_ID&quot;,
+    input: &quot;Analyze our database and summarize recent purchase events.&quot;,
+    tools: [
+        {
+            type: &quot;mcp_server&quot;,
+            url: &quot;MCP_SERVER_URL&quot;,
+            name: &quot;MCP_SERVER_NAME&quot;,
+            headers: {
+                &quot;MCP_HEADER_KEY&quot;: &quot;MCP_HEADER_VALUE&quot;,
+            },
+        },
+    ],
+    stream: true,
+    background: true,
+    store: true,
+});
+
+for await (const event of stream) {
+    console.log(event);
+}
+</code></pre>
+<h2 id="_12">後續步驟</h2>
+<p>總覽</p>
+<h3 id="managed-agents-api-on-agent-platform"><a href="../../build/managed-agents.html">Managed Agents API on Agent Platform 總覽</a></h3>
+<p>瞭解 Agent Platform 上的 Managed Agents API，這是一個以設定為導向、REST 優先的環境，用於建構自主代理程式。</p>
+<p>參考資料</p>
+<h3 id="managed-agents-api-on-agent-platform_1"><a href="../../build/managed-agents/sandbox-environment.html">Managed Agents API on Agent Platform 沙箱環境</a></h3>
+<p>瞭解隔離的沙箱容器、權限，以及預先安裝的套件／工具。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/interact-with-agents" target="_blank" rel="noopener">Interact with Agents</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#antigravity">與 Antigravity 代理程式互動</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_2">請求變數</a></li><li class="l3"><a href="#http-url">HTTP 方法與 URL</a></li><li class="l3"><a href="#json">請求 JSON 主體</a></li><li class="l3"><a href="#curl">curl 指令</a></li><li class="l3"><a href="#_3">回應範例</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#javascript">JavaScript</a></li><li class="l2"><a href="#agents-api">與使用 Agents API 建立的自訂代理程式互動</a></li><li class="l3"><a href="#_4">環境設定與初始化</a></li><li class="l3"><a href="#_5">將互動傳送至自訂代理程式</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#_6">請求變數</a></li><li class="l3"><a href="#http-url_1">HTTP 方法與 URL</a></li><li class="l3"><a href="#json_1">請求 JSON 主體</a></li><li class="l3"><a href="#curl_1">curl 指令</a></li><li class="l3"><a href="#_7">回應範例</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#javascript_1">JavaScript</a></li><li class="l2"><a href="#_8">管理工作階段狀態與多輪互動</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#_9">請求變數</a></li><li class="l3"><a href="#http-url_2">HTTP 方法與 URL</a></li><li class="l3"><a href="#json_2">請求 JSON 主體</a></li><li class="l3"><a href="#curl_2">curl 指令</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#javascript_2">JavaScript</a></li><li class="l2"><a href="#_10">在互動期間覆寫設定</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#_11">請求變數</a></li><li class="l3"><a href="#http-url_3">HTTP 方法與 URL</a></li><li class="l3"><a href="#json_3">請求 JSON 主體</a></li><li class="l3"><a href="#curl_3">curl 指令</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#javascript_3">JavaScript</a></li><li class="l2"><a href="#_12">後續步驟</a></li><li class="l3"><a href="#managed-agents-api-on-agent-platform">Managed Agents API on Agent Platform 總覽</a></li><li class="l3"><a href="#managed-agents-api-on-agent-platform_1">Managed Agents API on Agent Platform 沙箱環境</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
