@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配額 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/quotas">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span>配額</div>
+<article><h1>配額</h1>
+<p>本文件列出適用於 Agent Platform 上 Generative AI
+模型的配額與系統限制。</p>
+<ul>
+<li><strong>配額</strong>有預設值，但你通常可以申請調整。</li>
+<li><strong>系統限制</strong>是固定值，無法變更。</li>
+</ul>
+<p>Google Cloud 使用配額來協助維持公平性，並減少
+資源用量與可用性出現尖峰的情況。配額會限制你的 Google Cloud 專案可以使用的
+Google Cloud 資源量。配額
+適用於多種資源類型，包括硬體、軟體與網路
+元件。舉例來說，配額可以限制對某項服務的 API 呼叫次數、你的專案同時使用的負載平衡器數量，或
+你可以建立的專案數量。配額能避免服務過載，保護 Google Cloud 使用者社群。配額也能
+協助你管理自己的 Google Cloud 資源。</p>
+<p>Cloud Quotas 系統會執行下列事項：</p>
+<ul>
+<li>監控你對 Google Cloud 產品與服務的消耗量</li>
+<li>限制你對這些資源的消耗量</li>
+<li>提供<a href="https://docs.cloud.google.com/docs/quotas/help/request_increase">申請變更配額值</a>與<a href="https://docs.cloud.google.com/docs/quotas/quota-adjuster.md.txt">自動調整配額</a>的方式</li>
+</ul>
+<p>在大多數情況下，當你嘗試消耗的資源量超過配額
+允許的範圍時，系統會封鎖對該資源的存取，而你嘗試
+執行的工作也會失敗。</p>
+<p>配額通常套用在 Google Cloud 專案
+層級。你在某個專案中使用資源，不會影響
+你在另一個專案中的可用配額。在同一個 Google Cloud 專案內，配額
+會由所有應用程式與 IP 位址共用。</p>
+<p>如需更多資訊，請參閱
+<a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Cloud Quotas 總覽</a>。</p>
+<p>Agent Platform 資源也有<em>系統限制</em>。
+系統限制無法變更。</p>
+<p>Gemini Enterprise Agent Platform 資源也有<em>限制</em>。系統限制
+無法變更。</p>
+<h2 id="_1">微調模型的配額</h2>
+<p>微調模型的推論與基礎模型共用相同配額。
+微調模型推論沒有個別的配額。</p>
+<h2 id="_2">嵌入限制</h2>
+<p>對 <code>gemini-embedding-001</code> 與 <code>gemini-embedding-2</code> 的請求受到全域配額限制。</p>
+<table>
+<thead>
+<tr>
+<th>基礎模型</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base_model: gemini-embedding</td>
+<td>100,000,000</td>
+<td><code>aiplatform.googleapis.com/global_embed_content_input_tokens_per_minute_per_base_model</code></td>
+</tr>
+<tr>
+<td>base_model: gemini-embedding</td>
+<td>100,000</td>
+<td><code>aiplatform.googleapis.com/global_embed_content_requests_per_minute_per_base_model</code></td>
+</tr>
+<tr>
+<td>base_model: gemini-embedding-2</td>
+<td>200,000,000</td>
+<td><code>aiplatform.googleapis.com/global_embed_content_input_tokens_per_minute_per_base_model</code></td>
+</tr>
+<tr>
+<td>base_model: gemini-embedding-2</td>
+<td>60,000</td>
+<td><code>aiplatform.googleapis.com/global_embed_content_requests_per_minute_per_base_model</code></td>
+</tr>
+</tbody>
+</table>
+<p>使用 <code>predict</code> API 對 <code>gemini-embedding-001</code> 發出的請求，也受到下列配額限制：</p>
+<table>
+<thead>
+<tr>
+<th>基礎模型</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base_model: N/A</td>
+<td>30,000</td>
+<td><code>aiplatform.googleapis.com/online_prediction_requests</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="agent-runtime">Agent Runtime 配額</h2>
+<p>下列配額適用於特定專案在各區域的 <a href="../build/runtime.html">Agent Runtime</a>：</p>
+<table>
+<thead>
+<tr>
+<th>說明</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每分鐘建立、刪除或更新 Agent Runtime 資源</td>
+<td>10</td>
+<td><code>aiplatform.googleapis.com/reasoning_engine_service_write_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘建立、刪除或更新 Agent Runtime 工作階段</td>
+<td>100</td>
+<td><code>aiplatform.googleapis.com/session_write_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘取得、列出或擷取 Agent Runtime 工作階段</td>
+<td>10000</td>
+<td><code>aiplatform.googleapis.com/session_read_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘 <code>Query</code> 或 <code>StreamQuery</code> Agent Runtime</td>
+<td>90</td>
+<td><code>aiplatform.googleapis.com/reasoning_engine_service_query_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘將事件附加到 Agent Runtime 工作階段</td>
+<td>300</td>
+<td><code>aiplatform.googleapis.com/session_event_append_requests</code></td>
+</tr>
+<tr>
+<td>Agent Runtime 資源數量上限</td>
+<td>100</td>
+<td><code>aiplatform.googleapis.com/reasoning_engine_service_entities</code></td>
+</tr>
+<tr>
+<td>每分鐘建立、刪除或更新 Agent Runtime 記憶體資源</td>
+<td>100</td>
+<td><code>aiplatform.googleapis.com/memory_bank_write_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘從 Agent Runtime Memory Bank 取得、列出或擷取</td>
+<td>300</td>
+<td><code>aiplatform.googleapis.com/memory_bank_read_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘沙箱環境（程式碼執行）執行請求</td>
+<td>1000</td>
+<td><code>aiplatform.googleapis.com/sandbox_environment_execute_requests</code></td>
+</tr>
+<tr>
+<td>每個區域的沙箱環境（程式碼執行）實體</td>
+<td>1000</td>
+<td><code>aiplatform.googleapis.com/sandbox_environment_entities</code></td>
+</tr>
+<tr>
+<td>每分鐘沙箱環境（程式碼執行）寫入請求</td>
+<td>500</td>
+<td><code>aiplatform.googleapis.com/sandbox_environment_write_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘 A2A Agent 發布請求，例如 <code>sendMessage</code> 與 <code>cancelTask</code></td>
+<td>60</td>
+<td><code>aiplatform.googleapis.com/a2a_agent_post_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘 A2A Agent 取得請求，例如 <code>getTask</code> 與 <code>getCard</code></td>
+<td>600</td>
+<td><code>aiplatform.googleapis.com/a2a_agent_get_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘使用 <code>BidiStreamQuery</code> API 的並行即時雙向連線</td>
+<td>10</td>
+<td><code>aiplatform.googleapis.com/reasoning_engine_service_concurrent_query_requests</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">多模態輸入配額</h2>
+<p>下列配額適用於特定專案在各區域對 <code>generateContent</code> 與 <code>streamGenerateContent</code> 請求的多模態輸入。每項配額依基礎模型與解析度分別強制執行。透過全域端點提供的請求也適用相同限制，並使用對應的 <code>..._global</code> 指標。</p>
+<table>
+<thead>
+<tr>
+<th>說明</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每分鐘每個基礎模型與解析度含圖片輸入的內容生成請求</td>
+<td>34,000,000</td>
+<td><code>aiplatform.googleapis.com/generate_content_image_input_per_base_model_id_and_resolution</code></td>
+</tr>
+<tr>
+<td>每分鐘每個基礎模型與解析度含影片輸入的內容生成請求</td>
+<td>192,000,000</td>
+<td><code>aiplatform.googleapis.com/generate_content_video_input_per_base_model_id_and_resolution</code></td>
+</tr>
+<tr>
+<td>每分鐘每個基礎模型與解析度含音訊輸入的內容生成請求</td>
+<td>11,000,000</td>
+<td><code>aiplatform.googleapis.com/generate_content_audio_input_per_base_model_id_and_resolution</code></td>
+</tr>
+<tr>
+<td>每分鐘每個基礎模型與解析度含文件輸入的內容生成請求</td>
+<td>1,200,000</td>
+<td><code>aiplatform.googleapis.com/generate_content_document_input_per_base_model_id_and_resolution</code></td>
+</tr>
+</tbody>
+</table>
+<p>如要申請提高這些配額的限制，請聯絡你的 Google Cloud 客戶
+團隊；這些配額無法從 Google Cloud 控制台調高。</p>
+<h2 id="_4">生成式媒體配額</h2>
+<p>如要在 Google Cloud 控制台中查看及編輯生成式媒體配額，請
+執行下列步驟：</p>
+<ol>
+<li>確認你已為專案<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/cloud-environment.md.txt">啟用 Agent Platform API</a>。如果尚未啟用該 API，Agent Platform 配額就不會顯示。</li>
+<li>前往「配額與系統限制」頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/quotas/list">前往配額與系統限制</a>
+3.
+   在「篩選器」文字框中，輸入下列查詢：</p>
+<p>`
+   Metric: METRIC_NAME</p>
+<p>Dimensions (e.g. location): MODEL_NAME
+   `</p>
+<p>請替換下列內容：
+   - <var translate="no">METRIC_NAME</var>：要搜尋的指標名稱，擇一如下：
+     - <strong>Gemini Omni</strong>：<code>global_generate_content_requests_per_minute_per_project_per_base_model</code>
+     - <strong>Veo</strong>：<code>long_running_online_prediction_requests_per_base_model</code>
+     - <strong>Lyria</strong>：<code>global_generate_content_requests_per_minute_per_project_per_base_model</code>
+   - <var translate="no">MODEL_NAME</var>：你正在使用的模型名稱。
+4. 如要調整配額，請按一下「更多」，然後選取「編輯配額」。
+5. 在窗格中輸入新的配額值，然後按一下「提交申請」。</p>
+<h2 id="_5">批次推論</h2>
+<p>批次推論工作的配額與限制在所有區域都相同。  </p>
+<h3 id="gemini">Gemini 模型的並行批次推論工作限制</h3>
+<p>Gemini 模型的批次推論沒有預先定義的配額限制。批次服務會提供一個大型共用資源池，依該模型在所有客戶間的即時可用性與需求動態分配。當有更多客戶處於活躍狀態並使模型容量飽和時，你的批次請求可能會排入佇列等待容量。  </p>
+<h3 id="gemini_1">非 Gemini 模型的並行批次推論工作配額</h3>
+<p>下表列出並行批次推論工作數量的配額，這些配額不適用於 Gemini 模型：</p>
+<table>
+<thead>
+<tr>
+<th><strong>配額</strong></th>
+<th><strong>值</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aiplatform.googleapis.com/textembedding_gecko_concurrent_batch_prediction_jobs</code></td>
+<td>4</td>
+</tr>
+</tbody>
+</table>
+<p>如果提交的工作數量超過分配到的配額，工作會排入佇列，並在配額容量可用時處理。</p>
+<h3 id="google-cloud">在 Google Cloud 控制台中查看及編輯配額</h3>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>開始之前，請確認你已為專案<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/cloud-environment">啟用
+Agent Platform API</a>。如果尚未啟用該 API，Agent Platform 配額就不會顯示。</p>
+</blockquote>
+<p>如要在 Google Cloud 控制台中查看及編輯配額，請執行下列步驟：</p>
+<ol>
+<li>前往「配額與系統限制」頁面。</li>
+<li><a href="https://console.cloud.google.com/iam-admin/quotas">前往配額與系統限制</a></li>
+<li>如要調整配額，請將屬性 <code>aiplatform.googleapis.com/textembedding_gecko_concurrent_batch_prediction_jobs</code> 複製並貼到「篩選器」中。按下 <strong>Enter</strong> 鍵。</li>
+<li>按一下該列末尾的三個點，然後選取「編輯配額」。</li>
+<li>在窗格中輸入新的配額值，然後按一下「提交申請」。</li>
+</ol>
+<h2 id="_6">語意治理政策配額</h2>
+<p>下列配額適用於特定專案在各區域的<a href="../govern/policies/semantic-governance-overview.html">語意治理政策</a>：</p>
+<table>
+<thead>
+<tr>
+<th>說明</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>每分鐘取得或列出語意治理政策資源</td>
+<td>600</td>
+<td><code>aiplatform.googleapis.com/semantic_governance/policy_read_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘建立、更新或刪除語意治理政策資源</td>
+<td>60</td>
+<td><code>aiplatform.googleapis.com/semantic_governance/policy_write_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘取得語意治理政策引擎資源</td>
+<td>600</td>
+<td><code>aiplatform.googleapis.com/semantic_governance/engine_read_requests</code></td>
+</tr>
+<tr>
+<td>每分鐘更新或取消佈建語意治理政策引擎資源</td>
+<td>60</td>
+<td><code>aiplatform.googleapis.com/semantic_governance/engine_write_requests</code></td>
+</tr>
+<tr>
+<td>每個專案每個位置的語意治理政策資源數量。</td>
+<td>1,000</td>
+<td><code>aiplatform.googleapis.com/semantic_governance/policy_count</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="google-cloud_1">在 Google Cloud 控制台中查看及編輯配額</h3>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>開始之前，請確認你已為專案<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/cloud-environment">啟用
+Agent Platform API</a>。如果尚未啟用該 API，Agent Platform 配額就不會顯示。</p>
+</blockquote>
+<p>如要在 Google Cloud 控制台中查看及編輯配額，請執行下列步驟：</p>
+<ol>
+<li>前往「配額與系統限制」頁面。</li>
+<li><a href="https://console.cloud.google.com/iam-admin/quotas">前往配額與系統限制</a></li>
+<li>如要調整配額，請將屬性 <code>aiplatform.googleapis.com/semantic_governance/policy_write_requests</code> 複製並貼到「篩選器」中。按下 <strong>Enter</strong> 鍵。</li>
+<li>按一下該列末尾的三個點，然後選取「編輯配額」。</li>
+<li>在窗格中輸入新的配額值，然後按一下「提交申請」。</li>
+</ol>
+<h2 id="gemini-enterprise-agent-platform-rag-engine">Gemini Enterprise Agent Platform 上的 RAG Engine</h2>
+<p>RAG Engine on Gemini Enterprise Agent Platform 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt">VPC-SC 安全控制</a> 與
+CMEK。不支援資料落地與 AXT 安全控制。
+對於各項使用 RAG Engine 執行檢索增強生成（RAG）的服務，適用下列配額，配額以每分鐘請求數（RPM）計量。</p>
+<table>
+<thead>
+<tr>
+<th>服務</th>
+<th>配額</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RAG Engine 資料管理 API</td>
+<td>60 RPM</td>
+<td><code>VertexRagDataService requests per minute per region</code></td>
+</tr>
+<tr>
+<td><code>RetrievalContexts</code> API</td>
+<td>600 RPM</td>
+<td><code>VertexRagService retrieve requests per minute per region</code></td>
+</tr>
+<tr>
+<td><code>base_model: textembedding-gecko</code></td>
+<td>1,500 RPM</td>
+<td><code>Online prediction requests per base model per minute per region per base_model</code> 你還可以指定一項額外篩選條件：<code>base_model: textembedding-gecko</code></td>
+</tr>
+</tbody>
+</table>
+<p>下列限制適用：</p>
+<table>
+<thead>
+<tr>
+<th>服務</th>
+<th>限制</th>
+<th>指標</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>並行 <code>ImportRagFiles</code> 請求</td>
+<td>3 RPM</td>
+<td><code>VertexRagService concurrent import requests per region</code></td>
+</tr>
+<tr>
+<td>每個 <code>ImportRagFiles</code> 請求的檔案數量上限</td>
+<td>10,000</td>
+<td><code>VertexRagService import rag files requests per region</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gen-ai">Gen AI 評估服務</h2>
+<p>Gen AI 評估服務使用 Gemini 2.5 Flash 作為模型式指標的預設評審模型。單一針對模型式指標的評估請求，可能會對 Gen AI 評估服務產生多個底層請求。每個模型的消耗量是在機構層級計算，也就是說，任何導向評審模型的模型推論與模型式評估請求，都會計入該模型的消耗量。Gen AI 評估服務與底層評審模型的配額如下表所示：</p>
+<table>
+<thead>
+<tr>
+<th><strong>請求配額</strong></th>
+<th><strong>預設配額</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gen AI 評估服務每分鐘請求數</td>
+<td>每個專案每個區域 1,000 個請求</td>
+</tr>
+<tr>
+<td>Gemini 輸送量</td>
+<td>取決於模型與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt">消耗選項</a></td>
+</tr>
+<tr>
+<td>並行評估執行</td>
+<td>每個專案每個區域 20 個並行評估執行</td>
+</tr>
+</tbody>
+</table>
+<p>如果你在使用 Gen AI 評估服務時收到與配額相關的錯誤，你可能
+需要提出調高配額的申請。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/docs/quotas/view-manage">查看及管理
+配額</a>。</p>
+<table>
+<thead>
+<tr>
+<th><strong>限制</strong></th>
+<th><strong>值</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gen AI 評估服務請求逾時</td>
+<td>60 秒</td>
+</tr>
+</tbody>
+</table>
+<p>當你在新專案中首次使用 Gen AI 評估服務時，你可能會
+遇到最長兩分鐘的初始設定延遲。如果第一個請求失敗，請等幾分鐘
+後再重試。後續的評估請求通常會在 60 秒內完成。</p>
+<p>模型式指標的輸入與輸出 token 上限，取決於用作評審模型的模型。請參閱 <a href="../models.html">Google 模型</a>，
+查看模型清單。</p>
+<h3 id="gemini-enterprise-agent-platform-pipelines">Gemini Enterprise Agent Platform Pipelines 配額</h3>
+<p>每個調校工作都會使用 Gemini Enterprise Agent Platform Pipelines。如需更多資訊，
+請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/quotas.md.txt#vertex-ai-pipelines">Agent Platform Pipelines 配額與限制</a>。</p>
+<h2 id="_7">後續步驟</h2>
+<p>Overview</p>
+<h3 id="standard-paygo"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt">Standard PayGo</a></h3>
+<p>瞭解 Standard PayGo，這是一種 Agent Platform 消耗選項，讓你只需為實際消耗的資源付費，無須預先做出財務承諾。</p>
+<p>Resource</p>
+<h3 id="agent-platform"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/quotas.md.txt">Agent Platform 配額與系統限制</a></h3>
+<p>與 Agent Platform 相關的配額與系統限制，不含產品專屬的配額與系統限制。</p>
+<p>Overview</p>
+<h3 id="google-cloud_2"><a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Google Cloud 配額</a></h3>
+<p>瞭解 Google Cloud 如何限制你的 Google Cloud 專案可以使用的資源量，以及配額如何適用於多種資源類型，包括硬體、軟體與網路元件。</p>
+<p><br /></p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas" target="_blank" rel="noopener">Quotas</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">微調模型的配額</a></li><li class="l2"><a href="#_2">嵌入限制</a></li><li class="l2"><a href="#agent-runtime">Agent Runtime 配額</a></li><li class="l2"><a href="#_3">多模態輸入配額</a></li><li class="l2"><a href="#_4">生成式媒體配額</a></li><li class="l2"><a href="#_5">批次推論</a></li><li class="l3"><a href="#gemini">Gemini 模型的並行批次推論工作限制</a></li><li class="l3"><a href="#gemini_1">非 Gemini 模型的並行批次推論工作配額</a></li><li class="l3"><a href="#google-cloud">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#_6">語意治理政策配額</a></li><li class="l3"><a href="#google-cloud_1">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-rag-engine">Gemini Enterprise Agent Platform 上的 RAG Engine</a></li><li class="l2"><a href="#gen-ai">Gen AI 評估服務</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-pipelines">Gemini Enterprise Agent Platform Pipelines 配額</a></li><li class="l2"><a href="#_7">後續步驟</a></li><li class="l3"><a href="#standard-paygo">Standard PayGo</a></li><li class="l3"><a href="#agent-platform">Agent Platform 配額與系統限制</a></li><li class="l3"><a href="#google-cloud_2">Google Cloud 配額</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

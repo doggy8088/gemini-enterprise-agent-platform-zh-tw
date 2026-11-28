@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提示詞設計策略 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/prompts/prompt-design-strategies">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Prompts</a><span class="sep">›</span>提示詞設計策略</div>
+<article><h1>提示詞設計策略</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看提示詞設計的範例，
+請在下列任一環境中執行「Intro to Prompt Design」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/prompts/intro_prompt_design.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fprompts%2Fintro_prompt_design.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/prompts/intro_prompt_design.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/prompts/intro_prompt_design.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>設計提示詞並沒有對錯之分，但有一些常見策略可以影響模型的回應。嚴謹的測試與評估，對於最佳化模型效能仍然至關重要。</p>
+<p>大型語言模型 (LLM) 以大量的文字資料訓練，學習語言單位之間的模式與關係。當給予一段文字（提示詞）時，語言模型可以預測接下來可能出現的內容，就像一個精密的自動完成工具。因此，在設計提示詞時，請考量可能影響模型預測後續內容的各種因素。</p>
+<h3 id="_1">提示詞工程工作流程</h3>
+<p>提示詞工程是一個由測試驅動的迭代過程，可以提升模型效能。建立提示詞時，重要的是為每個提示詞清楚定義目標與預期成果，並有系統地測試它們，以找出可改善之處。</p>
+<p>下圖展示了提示詞工程工作流程：
+<img alt="提示詞工程工作流程圖" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/prompts/images/workflow.png" /></p>
+<h2 id="_2">如何建立有效的提示詞</h2>
+<p>提示詞有兩個面向最終會影響其成效：
+<em>內容</em>與<em>結構</em>。</p>
+<ul>
+<li><strong>內容：</strong></li>
+</ul>
+<p>為了完成工作，模型需要與該工作相關的所有資訊。這些資訊可以包括指令、範例、上下文資訊等。詳情請參閱 <a href="../../models/prompts/prompt-design-strategies.html#components-of-a-prompt">提示詞的組成要素</a>。
+- <strong>結構：</strong></p>
+<p>即使提示詞已提供所有必要資訊，賦予資訊結構仍有助於模型解析這些資訊。順序、標籤與分隔符號的使用等因素，都可能影響回應的品質。如需提示詞結構的範例，請參閱
+  <a href="../../models/prompts/prompt-design-strategies.html#sample-prompt-template">範例提示詞範本</a>。</p>
+<h2 id="_3">提示詞的組成要素</h2>
+<p>下表列出提示詞的必要與選用組成要素：</p>
+<table>
+<thead>
+<tr>
+<th>組成要素</th>
+<th>說明</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目標</td>
+<td>您希望模型達成的事項。請具體說明，並納入任何整體目標。也稱為「mission」或「goal」。</td>
+<td>您的目標是協助學生處理數學問題，但不直接給他們答案。</td>
+</tr>
+<tr>
+<td>指令</td>
+<td>逐步說明如何執行當前工作的指令。也稱為「task」、「steps」或「directions」。</td>
+<td>1. 瞭解問題在問什麼。 2. 瞭解學生卡在哪一步。 3. 針對問題的下一步給予提示。</td>
+</tr>
+<tr>
+<td>選用組成要素</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>系統指令</td>
+<td>技術性或環境性的指示，可能涉及控制或改變模型在一組工作中的行為。對許多模型 API 而言，系統指令是在專用參數中指定。系統指令適用於 Gemini 2.0 Flash 及後續模型。</td>
+<td>您是專精於前端介面程式碼呈現的程式設計專家。當我描述想建立的網站元件時，請回傳所需的 HTML 與 CSS。不要為這段程式碼提供說明。另外請提供一些 UI 設計建議。</td>
+</tr>
+<tr>
+<td>角色設定</td>
+<td>模型所扮演的身分或角色。也稱為「role」或「vision」。</td>
+<td>您是數學家教，來協助學生完成數學作業。</td>
+</tr>
+<tr>
+<td>限制條件</td>
+<td>模型在產生回應時必須遵守的限制，包括模型能做與不能做的事。也稱為「guardrails」、「boundaries」或「controls」。</td>
+<td>不要直接把答案給學生。改為針對解題的下一步給予提示。如果學生完全沒有頭緒，就給他們詳細的解題步驟。</td>
+</tr>
+<tr>
+<td>語氣</td>
+<td>回應的語氣。您也可以透過指定角色設定來影響風格與語氣。也稱為「style」、「voice」或「mood」。</td>
+<td>以輕鬆且技術性的方式回應。</td>
+</tr>
+<tr>
+<td>上下文</td>
+<td>模型執行當前工作時需要參照的任何資訊。也稱為「background」、「documents」或「input data」。</td>
+<td>學生數學課程計畫的副本。</td>
+</tr>
+<tr>
+<td>少樣本範例</td>
+<td>針對特定提示詞，回應應呈現的樣貌範例。也稱為「exemplars」或「samples」。</td>
+<td><code>input:</code> 我想計算一個體積為一立方公尺的盒子能裝下多少顆高爾夫球。我已把一立方公尺換算成立方公分，再除以一顆高爾夫球的體積（立方公分），但系統說我的答案是錯的。 <code>output:</code> 高爾夫球是球體，無法以完美的效率裝入空間。您的計算考量了球體的最大填充效率。</td>
+</tr>
+<tr>
+<td>推理步驟</td>
+<td>要求模型說明其推理過程。這有時能改善模型的推理能力。也稱為「thinking steps」。</td>
+<td>逐步說明您的推理過程。</td>
+</tr>
+<tr>
+<td>回應格式</td>
+<td>您希望回應呈現的格式。例如，您可以要求模型以 JSON、表格、Markdown、段落、項目符號清單、關鍵字、電梯簡報等形式輸出回應。也稱為「structure」、「presentation」或「layout」。</td>
+<td>以 Markdown 格式呈現您的回應。</td>
+</tr>
+<tr>
+<td>回顧</td>
+<td>在提示詞結尾簡要重述提示詞的重點，尤其是限制條件與回應格式。</td>
+<td>不要洩漏答案，改為提供提示。一律以 Markdown 格式呈現您的回應。</td>
+</tr>
+<tr>
+<td>保障措施</td>
+<td>讓問題扣合 bot 的任務。也稱為「safety rules」。</td>
+<td>N/A</td>
+</tr>
+</tbody>
+</table>
+<p>視手邊的具體工作而定，您可以選擇納入或排除部分選用組成要素。您也可以調整組成要素的順序，看看會如何影響回應。</p>
+<h2 id="_4">範例提示詞範本</h2>
+<p>下列提示詞範本展示了一個結構良好的提示詞可能呈現的樣貌：</p>
+<p>|---|
+| <strong>Sample prompt template:</strong> <code>&lt;OBJECTIVE_AND_PERSONA&gt; You are a [insert a persona, such as a "math teacher" or "automotive expert"]. Your task is to... &lt;/OBJECTIVE_AND_PERSONA&gt; &lt;INSTRUCTIONS&gt; To complete the task, you need to follow these steps: 1. 2. ... &lt;/INSTRUCTIONS&gt; --- Optional Components --- &lt;CONSTRAINTS&gt; Dos and don'ts for the following aspects 1. Dos 2. Don'ts &lt;/CONSTRAINTS&gt; &lt;CONTEXT&gt; The provided context &lt;/CONTEXT&gt; &lt;OUTPUT_FORMAT&gt; The output format must be 1. 2. ... &lt;/OUTPUT_FORMAT&gt; &lt;FEW_SHOT_EXAMPLES&gt; Here we provide some examples: 1. Example #1 Input: Thoughts: Output: ... &lt;/FEW_SHOT_EXAMPLES&gt; &lt;RECAP&gt; Re-emphasize the key aspects of the prompt, especially the constraints, output format, etc. &lt;/RECAP&gt;</code> |</p>
+<h2 id="_5">最佳做法</h2>
+<p>提示詞設計最佳做法包括下列項目：</p>
+<ul>
+<li><a href="../../models/prompts/clear-instructions.html">提供清楚且具體的指令</a></li>
+<li><a href="../../models/prompts/few-shot-examples.html">納入少樣本範例</a></li>
+<li><a href="../../models/prompts/contextual-information.html">加入上下文資訊</a></li>
+<li><a href="../../models/prompts/system-instructions.html">使用系統指令</a></li>
+<li><a href="../../models/prompts/structure-prompts.html">結構化提示詞</a></li>
+<li><a href="../../models/prompts/explain-reasoning.html">指示模型說明其推理過程</a></li>
+<li><a href="../../models/prompts/break-down-prompts.html">拆解複雜工作</a></li>
+<li><a href="../../models/prompts/adjust-parameter-values.html">嘗試不同的參數值</a></li>
+<li><a href="../../models/prompts/prompt-iteration.html">提示詞迭代策略</a></li>
+</ul>
+<h2 id="_6">提示詞健康檢查清單</h2>
+<p>如果提示詞的表現不如預期，請使用下列清單找出潛在問題並改善提示詞的效能。</p>
+<h3 id="_7">寫作問題</h3>
+<ul>
+<li><strong>錯字：</strong> 檢查定義工作的關鍵字（例如 <em>sumarize</em>，正確應為 <em>summarize</em>）、技術術語或實體名稱，因為拼寫錯誤可能導致效能不佳。</li>
+<li><strong>文法：</strong> 如果句子難以解析、含有連綴片段、主詞與動詞不一致，或結構上感覺彆扭，模型可能無法正確理解提示詞。</li>
+<li><strong>標點符號：</strong> 檢查逗號、句號、引號及其他分隔符號的使用，因為不正確的標點可能導致模型誤解提示詞。</li>
+<li><strong>使用未定義的術語：</strong> 避免把領域專屬術語、縮寫或首字母縮略字當作具有普遍意義來使用，除非它們已在提示詞中明確定義。</li>
+<li><strong>清晰度：</strong> 如果您自己都對範圍、要採取的具體步驟或隱含的假設感到疑惑，這個提示詞很可能不夠清楚。</li>
+<li><strong>模糊性：</strong> 避免使用缺乏具體、可衡量定義的主觀或相對限定詞。改為提供客觀的限制條件（例如「寫出 3 句以內的摘要」，而不是「寫一份簡短的摘要」）。</li>
+<li><strong>缺少關鍵資訊：</strong> 如果工作需要特定文件、公司政策、使用者歷史紀錄或資料集的知識，請確保這些資訊已明確納入提示詞中。</li>
+<li><strong>用詞不佳：</strong> 檢查提示詞是否有不必要的複雜、含糊或冗長措辭，因為這可能讓模型感到困惑。</li>
+<li><strong>二次審查：</strong> 如果模型持續表現不佳，請請另一位人員審查您的提示詞。</li>
+</ul>
+<h3 id="_8">指令與範例的問題</h3>
+<ul>
+<li><strong>過度操縱：</strong> 從提示詞中移除核心工作以外、試圖以情感訴求、奉承或人為壓力影響效能的文字。第一代基礎模型在某些情況下，確實會因「如果你答錯了，將會發生非常糟糕的事」這類指令而有所改善，但基礎模型的效能不會再因此提升，在許多情況下反而會變差。</li>
+<li><strong>指令與範例相互衝突：</strong> 審查提示詞，檢查指令之間、或指令與範例之間是否有邏輯矛盾或不一致之處，以此確認。</li>
+<li><strong>指令與範例冗餘：</strong> 通讀提示詞與範例，看看同一指令或概念是否以略微不同的方式重複陳述多次，卻沒有增加新的資訊或細微差別。</li>
+<li><strong>指令與範例不相關：</strong> 檢查所有指令與範例是否都是核心工作所必需的。如果某個指令或範例移除後不會削弱模型執行核心工作的能力，它可能就是不相關的。</li>
+<li><strong>使用<a href="../../models/prompts/few-shot-examples.html">「少樣本」</a>
+  範例：</strong> 如果工作複雜、需要特定格式，或語氣細膩，請確保有具體且具說明性的範例，展示範例輸入與對應的輸出。</li>
+<li><strong>缺少輸出格式規格：</strong> 避免讓模型猜測輸出的結構；改為使用清楚、明確的指令指定格式，並在少樣本範例中展示輸出結構。</li>
+<li><strong>缺少角色定義：</strong> 如果您要請模型扮演特定角色，請確保該角色已在系統指令中定義。</li>
+</ul>
+<h3 id="_9">提示詞與系統設計問題</h3>
+<ul>
+<li><strong>工作規格不足：</strong> 確保提示詞的指令為處理邊界情況與意外輸入提供了清楚的路徑，並提供處理缺失資料的指令，而不是假設插入的資料永遠存在且格式良好。</li>
+<li><strong>工作超出模型能力：</strong> 避免使用要求模型執行其已知根本限制所在工作的提示詞。</li>
+<li><strong>工作過多：</strong> 如果提示詞要求模型在單次處理中執行多個不同的認知動作（例如 1. 摘要、2. 擷取實體、3. 翻譯、4. 起草電子郵件），它很可能想一次完成太多事。請將這些請求拆成各自獨立的提示詞。</li>
+<li><strong>非標準資料格式：</strong> 當模型輸出必須是機器可讀的，或必須遵循特定格式時，請使用 JSON、XML、Markdown 或 YAML 等可由常見程式庫解析的廣泛認可標準。如果您的使用情境需要非標準格式，可以考慮請模型先輸出為常見格式，再使用程式碼轉換輸出。</li>
+<li><strong>思維鏈 (CoT) 順序不正確：</strong> 避免提供這類範例：在模型完成逐步推理之前，就先產生最終的結構化答案。\</li>
+<li><strong>Thinking 與 Reasoning：</strong> 如果您使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt">Thinking</a>，請試著不要在提示詞中提供模型應如何逐步推理的指令。改為測試仰賴 Thinking，看看 Thinking 產生的逐步推理是否比您明確的逐步推理指令更能改善效能。</li>
+<li><strong>內部參照相互衝突：</strong> 避免撰寫具有非線性邏輯或條件式的提示詞，要求模型從提示詞多個不同位置拼湊零散的指令。</li>
+<li><strong>提示詞注入風險：</strong> 檢查插入提示詞的不受信任使用者輸入周圍是否有明確的保障措施，因為這可能是重大的安全風險。</li>
+</ul>
+<h2 id="_10">後續步驟</h2>
+<ul>
+<li>瞭解如何使用 <a href="../../models/prompts/prompt-optimizer.html">Gemini Enterprise Agent Platform 提示詞最佳化工具 (Preview)</a>，為 <a href="../../models/google-models.html">Google 模型</a> 最佳化提示詞。</li>
+<li>瞭解<a href="../../models/responsible-ai.html">負責任 AI 最佳做法與 Agent Platform 的安全篩選器</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/prompt-design-strategies" target="_blank" rel="noopener">Prompt design strategies</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">提示詞工程工作流程</a></li><li class="l2"><a href="#_2">如何建立有效的提示詞</a></li><li class="l2"><a href="#_3">提示詞的組成要素</a></li><li class="l2"><a href="#_4">範例提示詞範本</a></li><li class="l2"><a href="#_5">最佳做法</a></li><li class="l2"><a href="#_6">提示詞健康檢查清單</a></li><li class="l3"><a href="#_7">寫作問題</a></li><li class="l3"><a href="#_8">指令與範例的問題</a></li><li class="l3"><a href="#_9">提示詞與系統設計問題</a></li><li class="l2"><a href="#_10">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
