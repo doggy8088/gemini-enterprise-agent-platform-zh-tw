@@ -18,6 +18,6 @@
 
 ## 進度
 
-試跑階段：5 頁樣本抓取與翻譯驗證中，通過品質閘門後進行全量批次（Sitemap 去重後約 3,209 頁，以 manifest 實際統計為準）。
+試跑完成（2026-11-28）：Sitemap 去重後共 **3,209 頁**（reference 1,819、models 419、machine-learning 415、build 207、notebooks 175、scale 55、govern 44、其他 75），manifest.json 已定版。試跑 5 頁（首頁、build、build/adk、models/start、scale/memory-bank）已翻譯並通過品質閘門，全量批次待啟動。
 
 > 本專案為非官方翻譯，原文版權屬 Google Cloud 所有。

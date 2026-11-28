@@ -2,7 +2,7 @@
 title: "Agent Development Kit (ADK)"
 original_title: "Agent Development Kit (ADK)"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/adk"
-lastmod: ""
+lastmod: "2026-11-20T00:25:38+00:00"
 ---
 
 **Agent Development Kit (ADK)** 是一套開源的代理程式開發框架，讓您能以企業規模建構、除錯並部署可靠的 AI 代理程式。從代理程式與工具起步，逐步擴展為複雜的多代理程式系統，ADK 讓開發人員能建構從個人 AI 助理到關鍵任務業務工作流程的一切應用。

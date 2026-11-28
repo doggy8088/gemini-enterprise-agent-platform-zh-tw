@@ -2,7 +2,7 @@
 title: "使用 Gemini Enterprise Agent Platform 建構"
 original_title: "Build with Gemini Enterprise Agent Platform"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build"
-lastmod: ""
+lastmod: "2026-11-20T00:25:16+00:00"
 ---
 
 [影片](https://www.youtube.com/watch?v=eIBrvOUbufY)

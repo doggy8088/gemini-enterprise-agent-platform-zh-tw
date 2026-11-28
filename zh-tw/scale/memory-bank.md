@@ -2,7 +2,7 @@
 title: "Agent Platform Memory Bank"
 original_title: "Agent Platform Memory Bank"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank"
-lastmod: ""
+lastmod: "2026-11-20T00:25:09+00:00"
 ---
 
 > [!IMPORTANT]

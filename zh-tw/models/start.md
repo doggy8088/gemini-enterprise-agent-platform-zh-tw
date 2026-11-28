@@ -2,7 +2,7 @@
 title: "開始使用 Gemini Enterprise Agent Platform"
 original_title: "Get started with Gemini Enterprise Agent Platform"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start"
-lastmod: ""
+lastmod: "2026-11-20T00:24:58+00:00"
 ---
 
 本快速入門說明如何安裝您所選語言的 Google Gen AI SDK，然後發出您的第一個 API 請求。

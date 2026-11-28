@@ -2,7 +2,7 @@
 title: "使用 Gemini Enterprise Agent Platform 建構、擴展、治理與最佳化"
 original_title: "Build, scale, govern, and optimize with Gemini Enterprise Agent Platform"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform"
-lastmod: ""
+lastmod: "2026-11-11T17:44:37+00:00"
 ---
 
 # 使用 Gemini Enterprise Agent Platform 建構、擴展、治理與最佳化
