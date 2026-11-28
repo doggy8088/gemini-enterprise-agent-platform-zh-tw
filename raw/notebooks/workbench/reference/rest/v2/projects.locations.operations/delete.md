@@ -1,0 +1,29 @@
+Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result. It does not cancel the operation. If the server doesn't support this method, it returns `google.rpc.Code.UNIMPLEMENTED`.
+
+### HTTP request
+
+`DELETE https://notebooks.googleapis.com/v2/{name}`
+
+### Path parameters
+
+| Parameters ||
+|---|---|
+| `name` | `string` The name of the operation resource to be deleted. |
+
+### Request body
+
+The request body must be empty.
+
+### Response body
+
+If successful, the response body is an empty JSON object.
+
+### Authorization scopes
+
+Requires one of the following OAuth scopes:
+
+- `https://www.googleapis.com/auth/cloud-platform`
+- `
+  https://www.googleapis.com/auth/notebooks`
+
+For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication#authorization-gcp).
