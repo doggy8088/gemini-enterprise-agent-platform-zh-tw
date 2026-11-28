@@ -688,8 +688,8 @@ curl -s -X POST \
 <li>
 <p><strong>輪次對稱性</strong>：每個 <code>FunctionResponse</code> 都必須與前一個 <code>FunctionCall</code> 的 <code>id</code>、<code>name</code> 與順序相符。</p>
 </li>
-<li><strong>多型態 <code>FunctionResponse</code> 部分</strong>：將 Office 文件、試算表、簡報、PDF、圖片、音訊與影片放在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt#mm-fr">多型態 <code>FunctionResponse</code> 部分</a>之內（或 Interactions API 上的工具結果），不要將它們附加為獨立的使用者輪次部分。</li>
-<li><strong>平行函式呼叫的 <code>thought_signature</code> 位置</strong>：當模型在單一 <code>model</code> 輪次中發出多個平行的 <code>functionCall</code> 部分時，只有第一個 <code>functionCall</code> 部分含有 <code>thought_signature</code>。在目前使用者輪次中省略第一個 <code>functionCall</code> 部分的 <code>thought_signature</code>、將其複製到後續平行的 <code>functionCall</code> 部分上，或交錯 <code>functionCall</code> 與 <code>functionResponse</code> 輪次，都會傳回 HTTP <code>400</code> 錯誤；請將所有平行的 <code>functionCall</code> 部分放在單一 <code>model</code> 輪次中，其後接著單一 <code>user</code> 輪次中的所有對應 <code>functionResponse</code> 部分。詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures.md.txt">思考簽章</a>。</li>
+<li><strong>多型態 <code>FunctionResponse</code> 部分</strong>：將 Office 文件、試算表、簡報、PDF、圖片、音訊與影片放在 <a href="../../models/tools/function-calling.html#mm-fr">多型態 <code>FunctionResponse</code> 部分</a>之內（或 Interactions API 上的工具結果），不要將它們附加為獨立的使用者輪次部分。</li>
+<li><strong>平行函式呼叫的 <code>thought_signature</code> 位置</strong>：當模型在單一 <code>model</code> 輪次中發出多個平行的 <code>functionCall</code> 部分時，只有第一個 <code>functionCall</code> 部分含有 <code>thought_signature</code>。在目前使用者輪次中省略第一個 <code>functionCall</code> 部分的 <code>thought_signature</code>、將其複製到後續平行的 <code>functionCall</code> 部分上，或交錯 <code>functionCall</code> 與 <code>functionResponse</code> 輪次，都會傳回 HTTP <code>400</code> 錯誤；請將所有平行的 <code>functionCall</code> 部分放在單一 <code>model</code> 輪次中，其後接著單一 <code>user</code> 輪次中的所有對應 <code>functionResponse</code> 部分。詳情請參閱 <a href="../../models/thinking/thought-signatures.html">思考簽章</a>。</li>
 <li><strong>跨輪次 <code>thought_signature</code> 保留</strong>：在多輪聊天記錄的所有先前輪次中，將每個 <code>thought_signature</code> 放回其原始 <code>Part</code> 內傳回（包括 <code>functionCall</code> 與最終 <code>text</code> 部分），不只限於目前使用者輪次。雖然 HTTP <code>400</code> 簽章驗證僅適用於目前使用者輪次內的 <code>functionCall</code> 步驟，但從較早輪次中剝除 <code>thought_signature</code> 值，或代入 <code>skip_thought_signature_validator</code> 等繞過值，會移除推理上下文、降低輸出品質，並可能造成 <code>MALFORMED_FUNCTION_CALL</code> 完成原因。</li>
 <li>
 <p><strong>工具前格式</strong>：以 <code>\n\n</code> 分隔行內指令，並避免在工具呼叫之前出現非結構化文字。如要在工具呼叫之前記錄中間狀態，請使用專門的函式宣告：</p>
@@ -888,7 +888,7 @@ curl -s -X POST \
 <li>Hydrogen 在輸入與輸出之間採用統一的 1,048,576 個 token 上限（輸出包括思考、函式呼叫與最終回應），而非各自獨立的輸入與輸出上限。單一區段的前景輸出上限為 65,536 個 token（串流或非串流），並可在 <a href="../../models/capabilities/interactions.html">Interactions API</a> 或 <code>GenerateContent</code> 上使用 <a href="../../models/guides/gemini-4-hydrogen.html#long-decodes">長解碼</a> 延伸至最長 1,048,576 個 token（在 Google Gen AI SDK 中自動處理、在 Interactions API 上使用 <code>background=true</code>，或在自訂迴圈中使用 <code>continuation_token</code>）。</li>
 <li>預設的 <code>thinking_level</code> 為 <code>HIGH</code>（自 <code>gemini-3.8-flash</code> 的 <code>MEDIUM</code> 變更），並支援用於深度推理任務的 <code>XHIGH</code>（在多輪程式設計框架中，請為 <code>HIGH</code> 與 <code>XHIGH</code> 的推理軌跡預留上下文壓縮空間，或在對延遲敏感的輪次上設定 <code>MEDIUM</code>）。<code>thinking_budget</code> 與 <code>thinking_level="MINIMAL"</code> 會傳回 HTTP <code>400</code> 錯誤。</li>
 <li>不支援明確的上下文快取（<code>cached_content</code>）。隱含快取會自動套用，最低門檻為 4,096 個 token（自 <code>gemini-3.8-flash</code> 的 6,144 個 token 降低），並預設啟用持久性快取。</li>
-<li>Microsoft Office（<code>.docx</code>、<code>.dotx</code>、<code>.doc</code>、<code>.pptx</code>、<code>.ppt</code>、<code>.xlsx</code>、<code>.xls</code>）與 OpenDocument（<code>.odt</code>、<code>.odp</code>、<code>.ods</code>）檔案可行的內傳入或以 Cloud Storage URI（<code>gs://</code>）傳入，包括位於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt#mm-fr">多型態 <code>FunctionResponse</code> 部分</a>之內。</li>
+<li>Microsoft Office（<code>.docx</code>、<code>.dotx</code>、<code>.doc</code>、<code>.pptx</code>、<code>.ppt</code>、<code>.xlsx</code>、<code>.xls</code>）與 OpenDocument（<code>.odt</code>、<code>.odp</code>、<code>.ods</code>）檔案可行的內傳入或以 Cloud Storage URI（<code>gs://</code>）傳入，包括位於 <a href="../../models/tools/function-calling.html#mm-fr">多型態 <code>FunctionResponse</code> 部分</a>之內。</li>
 <li>平行函式呼叫輪次強制採用嚴格的 <code>thought_signature</code> 位置（平行輪次中只有第一個 <code>functionCall</code> 部分帶有 <code>thought_signature</code>；在目前輪次中省略它，或將其複製到後續同層的 <code>functionCall</code> 部分上，都會傳回 HTTP <code>400</code> 錯誤）。同時也要跨所有先前輪次保留 <code>thought_signature</code> 部分（包括 <code>functionCall</code> 與最終 <code>text</code> 部分），以維持推理品質並避免 <code>MALFORMED_FUNCTION_CALL</code> 完成原因。</li>
 <li>模型處理的每個 token 都會計費，包括使用接地時的內部工具系統指令與函式宣告。</li>
 </ul>
@@ -939,7 +939,7 @@ curl -s -X POST \
 <li><a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen 模型頁面</a></li>
 <li><a href="../../models/start/get-started-with-gemini-4.html">開始使用 Gemini 4</a></li>
 <li><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_4_hydrogen.ipynb">入門筆記本</a></li>
-<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures.md.txt">思考簽章</a></li>
+<li><a href="../../models/thinking/thought-signatures.html">思考簽章</a></li>
 </ul></article>
 <div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen" target="_blank" rel="noopener">Gemini 4 Hydrogen</a>｜最後更新：2026-11-20</div>
 </main>

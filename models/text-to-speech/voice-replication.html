@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>語音複製 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/text-to-speech/voice-replication">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Text To Speech</a><span class="sep">›</span>語音複製</div>
+<article><h1>語音複製</h1>
+<blockquote>
+<p>[!WARNING]
+<strong>Preview</strong></p>
+<p>This product or feature is a Generative AI Preview offering, subject to the
+"Pre-GA Offerings Terms" of the
+<a href="https://cloud.google.com/terms/service-terms">Google Cloud Service Specific Terms</a>. For this Generative AI Preview
+offering, Customers may elect to use it for production or commercial
+purposes, or disclose Generated Output to third-parties, and may process
+personal data as outlined in the
+<a href="https://cloud.google.com/terms/data-processing-addendum">Cloud Data Processing Addendum</a>, subject to the obligations and
+restrictions described in the agreement under which you access Google
+Cloud.</p>
+<p>[!NOTE]
+如需進一步瞭解，
+請在下列任一環境中執行「Gemini 3.8 Flash TTS」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/audio/speech/getting-started/gemini_3_8_flash_tts.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Faudio%2Fspeech%2Fgetting-started%2Fgemini_3_8_flash_tts.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/audio/speech/getting-started/gemini_3_8_flash_tts.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/audio/speech/getting-started/gemini_3_8_flash_tts.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>你可以使用<em>語音複製</em>功能，從一小段音訊範例重現說話者的聲音、語氣、
+節奏和音色。以下兩種模型都支援語音複製：
+<a href="../../models/gemini/3-8-flash-tts.html">Gemini 3.8 Flash TTS</a>
+(<code>gemini-3.8-flash-tts</code>) and
+<a href="../../models/gemini/3-8-flash-lite-tts.html">Gemini 3.8 Flash-Lite TTS</a>
+(<code>gemini-3.8-flash-lite-tts</code>) support voice replication.</p>
+<p>如要複製語音，你需要將說話者的參考錄音（<code>source_audio</code>），以及同一位
+說話者朗讀同意聲明的錄音（<code>consent_audio</code>）傳送給 Voices API。服務會驗證
+同意聲明，並傳回複製語音的識別碼。之後你只要在 <code>generateContent</code> 或
+<code>streamGenerateContent</code> 請求的 <code>speechConfig.voiceConfig.voice</code> 中傳入該
+識別碼即可，不必再次上傳音訊。</p>
+<h2 id="_1">儲存模式</h2>
+<p>建立複製語音時，<code>store</code> 欄位可選擇兩種儲存模式之一：</p>
+<ul>
+<li><strong>已儲存語音（<code>store: true</code>）</strong>：Google 會將複製語音儲存在你的專案中，並在 <code>id</code> 欄位傳回語音 ID（<code>voice_...</code>）。你可以使用 Voices API 列出、取得及刪除已儲存的語音。</li>
+<li><strong>語音複製金鑰（<code>store: false</code>）</strong>：Google 不會儲存複製語音。服務會在 <code>key</code> 欄位傳回加密的語音複製金鑰（<code>voicekey_...</code>），由你的應用程式負責保存金鑰。如果你的工作負載要求 Google 不保留語音設定檔，請使用這個模式。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>儲存模式</th>
+<th>識別碼</th>
+<th>管理方式</th>
+<th>到期時間</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已儲存語音（<code>store: true</code>）</td>
+<td><code>voice_...</code></td>
+<td>Voices API 的 <code>list</code>、<code>get</code> 和 <code>delete</code> 方法</td>
+<td>最後一次使用後 1 年</td>
+</tr>
+<tr>
+<td>語音複製金鑰（<code>store: false</code>）</td>
+<td><code>voicekey_...</code></td>
+<td>由你的應用程式儲存，Google 不保留金鑰</td>
+<td>建立後 7 天</td>
+</tr>
+</tbody>
+</table>
+<p>使用已儲存語音生成語音會重新起算其一年保留期間，因此經常使用的語音不會
+到期。使用已到期語音複製金鑰的請求會失敗並傳回 <code>INVALID_ARGUMENT</code> 錯誤；
+使用已刪除或已到期之已儲存語音的請求，則會失敗並傳回 <code>NOT_FOUND</code> 錯誤。
+如要持續使用某個複製語音，請在它到期前重新建立。</p>
+<h2 id="_2">事前準備</h2>
+<p>請先完成 Gemini TTS 頁面中
+<a href="../../models/text-to-speech/overview.html#before-you-begin">事前準備</a>
+的步驟。Voices API 可透過 <code>v1beta1</code> API 版本在 <code>global</code> 位置使用。</p>
+<h2 id="_3">音訊與同意聲明要求</h2>
+<p>每個建立複製語音的請求，都需要同一位成年說話者的兩段錄音：</p>
+<ul>
+<li><strong>參考音訊（<code>source_audio</code>）</strong>：60 秒乾淨、自然的說話錄音，來自你想複製其聲音的說話者。範例越長，效果通常越好。</li>
+<li><strong>同意音訊（<code>consent_audio</code>）</strong>：同一位說話者逐字朗讀其語言同意聲明的
+  錄音。各語言的聲明請參閱
+  <a href="../../models/text-to-speech/voice-replication.html#consent-statements">支援的語言與同意聲明</a>。
+  英語的聲明如下：</li>
+</ul>
+<blockquote>
+<p><em>"I am the owner of this voice and have consented to the creation of a
+synthetic model of my voice through the use of Google Cloud."</em></p>
+</blockquote>
+<p>兩段錄音都必須是 WAV 檔案，格式為 16 位元小端序線性 PCM、單聲道、24 kHz。</p>
+<p>如果同意錄音與同意聲明不符，或音訊不符合使用指南，<code>create</code> 請求會失敗，
+並傳回說明問題的 <code>INVALID_ARGUMENT</code> 錯誤。</p>
+<h2 id="_4">建立已儲存的複製語音</h2>
+<p>在請求中設定下列欄位：</p>
+<ul>
+<li><code>store</code>：<code>true</code>。</li>
+<li><code>voice.type</code>：<code>VOICE_TYPE_REPLICATED</code>。</li>
+<li><code>voice.display_name</code>：選用。語音的名稱。</li>
+<li><code>voice.replicated.source_audio</code> 和 <code>voice.replicated.consent_audio</code>：以 base64 編碼的參考錄音與同意錄音，兩者的 <code>mime_type</code> 皆設為 <code>audio/wav</code>。</li>
+</ul>
+<p>不要設定 <code>voice.model</code>。同時設定模型與 <code>store: true</code> 的請求會失敗，
+並傳回 <code>INVALID_ARGUMENT</code> 錯誤。</p>
+<p>回應會在 <code>id</code> 欄位傳回語音 ID。</p>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">import base64
+
+from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+with open(&quot;SOURCE_AUDIO_PATH&quot;, &quot;rb&quot;) as f:
+    source_b64 = base64.b64encode(f.read()).decode(&quot;utf-8&quot;)
+
+with open(&quot;CONSENT_AUDIO_PATH&quot;, &quot;rb&quot;) as f:
+    consent_b64 = base64.b64encode(f.read()).decode(&quot;utf-8&quot;)
+
+replicated_voice = client.voices.create(
+    store=True,
+    voice={
+        &quot;type&quot;: &quot;VOICE_TYPE_REPLICATED&quot;,
+        &quot;display_name&quot;: &quot;Custom replicated speaker&quot;,
+        &quot;replicated&quot;: {
+            &quot;source_audio&quot;: {&quot;mime_type&quot;: &quot;audio/wav&quot;, &quot;data&quot;: source_b64},
+            &quot;consent_audio&quot;: {&quot;mime_type&quot;: &quot;audio/wav&quot;, &quot;data&quot;: consent_b64},
+        },
+    },
+    timeout=60,
+)
+
+# The voice ID starts with &quot;voice_&quot;.
+print(f&quot;Created voice ID: {replicated_voice.id}&quot;)
+</code></pre>
+<h3 id="rest">REST</h3>
+<pre><code class="language-bash">SOURCE_B64=$(base64 -w 0 SOURCE_AUDIO_PATH)
+CONSENT_B64=$(base64 -w 0 CONSENT_AUDIO_PATH)
+
+cat &gt; request.json &lt;&lt;EOF
+{
+  &quot;store&quot;: true,
+  &quot;voice&quot;: {
+    &quot;type&quot;: &quot;VOICE_TYPE_REPLICATED&quot;,
+    &quot;displayName&quot;: &quot;Custom replicated speaker&quot;,
+    &quot;replicated&quot;: {
+      &quot;sourceAudio&quot;: {&quot;mimeType&quot;: &quot;audio/wav&quot;, &quot;data&quot;: &quot;${SOURCE_B64}&quot;},
+      &quot;consentAudio&quot;: {&quot;mimeType&quot;: &quot;audio/wav&quot;, &quot;data&quot;: &quot;${CONSENT_B64}&quot;}
+    }
+  }
+}
+EOF
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices \
+  -d @request.json | jq -r '.id'
+</code></pre>
+<p>請替換下列值：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：你的 Google Cloud 專案 ID。</li>
+<li><var translate="no">SOURCE_AUDIO_PATH</var>：參考 WAV 檔案的路徑。</li>
+<li><var translate="no">CONSENT_AUDIO_PATH</var>：同意 WAV 檔案的路徑。</li>
+</ul>
+<p>如要列出、取得或刪除已儲存的複製語音，方法與設計語音相同。詳情請參閱
+<a href="../../models/text-to-speech/voice-design.html#manage">管理已儲存的語音</a>。</p>
+<h2 id="_5">建立語音複製金鑰</h2>
+<p>在請求中設定下列欄位：</p>
+<ul>
+<li><code>store</code>：<code>false</code>。</li>
+<li><code>voice.type</code>：<code>VOICE_TYPE_REPLICATED</code>。</li>
+<li><code>voice.model</code>：必填。用來建立金鑰的 Gemini 3.8 TTS 模型，例如 <code>gemini-3.8-flash-tts</code>。這把金鑰可搭配兩種 Gemini 3.8 TTS 模型使用。</li>
+<li><code>voice.replicated.source_audio</code> 和 <code>voice.replicated.consent_audio</code>：以 base64 編碼的參考錄音與同意錄音，兩者的 <code>mime_type</code> 皆設為 <code>audio/wav</code>。</li>
+</ul>
+<p>回應會在 <code>key</code> 欄位傳回語音複製金鑰。</p>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">import base64
+
+from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+with open(&quot;SOURCE_AUDIO_PATH&quot;, &quot;rb&quot;) as f:
+    source_b64 = base64.b64encode(f.read()).decode(&quot;utf-8&quot;)
+
+with open(&quot;CONSENT_AUDIO_PATH&quot;, &quot;rb&quot;) as f:
+    consent_b64 = base64.b64encode(f.read()).decode(&quot;utf-8&quot;)
+
+replicated_voice = client.voices.create(
+    store=False,
+    voice={
+        &quot;model&quot;: &quot;gemini-3.8-flash-tts&quot;,
+        &quot;type&quot;: &quot;VOICE_TYPE_REPLICATED&quot;,
+        &quot;replicated&quot;: {
+            &quot;source_audio&quot;: {&quot;mime_type&quot;: &quot;audio/wav&quot;, &quot;data&quot;: source_b64},
+            &quot;consent_audio&quot;: {&quot;mime_type&quot;: &quot;audio/wav&quot;, &quot;data&quot;: consent_b64},
+        },
+    },
+    timeout=60,
+)
+
+# Store the key in your application. It starts with &quot;voicekey_&quot;.
+voice_key = replicated_voice.key
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-bash">SOURCE_B64=$(base64 -w 0 SOURCE_AUDIO_PATH)
+CONSENT_B64=$(base64 -w 0 CONSENT_AUDIO_PATH)
+
+cat &gt; request.json &lt;&lt;EOF
+{
+  &quot;store&quot;: false,
+  &quot;voice&quot;: {
+    &quot;model&quot;: &quot;gemini-3.8-flash-tts&quot;,
+    &quot;type&quot;: &quot;VOICE_TYPE_REPLICATED&quot;,
+    &quot;replicated&quot;: {
+      &quot;sourceAudio&quot;: {&quot;mimeType&quot;: &quot;audio/wav&quot;, &quot;data&quot;: &quot;${SOURCE_B64}&quot;},
+      &quot;consentAudio&quot;: {&quot;mimeType&quot;: &quot;audio/wav&quot;, &quot;data&quot;: &quot;${CONSENT_B64}&quot;}
+    }
+  }
+}
+EOF
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices \
+  -d @request.json | jq -r '.key'
+</code></pre>
+<h2 id="_6">使用複製語音生成語音</h2>
+<p>在 <code>speechConfig.voiceConfig.voice</code> 中傳入語音 ID 或語音複製金鑰：</p>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+response = client.models.generate_content(
+    model=&quot;gemini-3.8-flash-tts&quot;,
+    contents=[{
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;parts&quot;: [{
+            &quot;text&quot;: &quot;Hello! This audio was generated with a replicated voice.&quot;,
+            &quot;speech_metadata&quot;: {&quot;style&quot;: &quot;warm and conversational&quot;},
+        }],
+    }],
+    config={
+        &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
+        &quot;speech_config&quot;: {&quot;voice_config&quot;: {&quot;voice&quot;: &quot;VOICE&quot;}},
+    },
+)
+
+# The SDK has already decoded the base64 audio, so inline_data.data is a
+# complete WAV file by default.
+with open(&quot;replicated_voice.wav&quot;, &quot;wb&quot;) as f:
+    f.write(response.candidates[0].content.parts[0].inline_data.data)
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent \
+  -d '{
+    &quot;contents&quot;: [{
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [{
+        &quot;text&quot;: &quot;Hello! This audio was generated with a replicated voice.&quot;,
+        &quot;speechMetadata&quot;: {&quot;style&quot;: &quot;warm and conversational&quot;}
+      }]
+    }],
+    &quot;generationConfig&quot;: {
+      &quot;responseModalities&quot;: [&quot;AUDIO&quot;],
+      &quot;speechConfig&quot;: {
+        &quot;voiceConfig&quot;: {&quot;voice&quot;: &quot;VOICE&quot;}
+      }
+    }
+  }' | jq -r '.candidates[0].content.parts[0].inlineData.data' | base64 --decode &gt; replicated_voice.wav
+</code></pre>
+<p>將 <var translate="no">VOICE</var> 換成 <code>create</code> 方法傳回的語音 ID
+（<code>voice_...</code>）或語音複製金鑰（<code>voicekey_...</code>）。</p>
+<p>語音建立請求受每專案每分鐘配額限制。超過配額時，<code>create</code> 方法會傳回
+<code>RESOURCE_EXHAUSTED</code> 錯誤。詳情請參閱
+<a href="../../models/quotas.html">配額與系統限制</a>。</p>
+<h2 id="_7">支援的語言與同意聲明</h2>
+<p>Voices API 會將 <code>consent_audio</code> 的轉錄文字與同意聲明比對，以驗證同意。
+說話者必須逐字朗讀其語言的聲明：</p>
+<table>
+<thead>
+<tr>
+<th>語言</th>
+<th>BCP-47 代碼</th>
+<th>同意聲明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>南非語</td>
+<td><code>af</code></td>
+<td>Ek is die eienaar van hierdie stem en het ingestem tot die skep van 'n sintetiese model van my stem deur die gebruik van Google Cloud.</td>
+</tr>
+<tr>
+<td>阿爾巴尼亞語</td>
+<td><code>sq</code></td>
+<td>Unë jam pronari i këtij zëri dhe kam dhënë pëlqimin për krijimin e një modeli sintetik të zërit tim përmes përdorimit të Google Cloud.</td>
+</tr>
+<tr>
+<td>阿姆哈拉語</td>
+<td><code>am</code></td>
+<td>የዚህ ድምጽ ባለቤት እኔ ነኝ እና የጉግል ክላውድን በመጠቀም የድምፄ ሰው ሰራሽ ሞዴል እንዲፈጠር ተስማምቻለሁ።</td>
+</tr>
+<tr>
+<td>阿拉伯語</td>
+<td><code>ar</code></td>
+<td>أنا صاحب هذا الصوت وقد وافقت على إنشاء نموذج اصطناعي لصوتي باستخدام خدمة جوجل كلاود.</td>
+</tr>
+<tr>
+<td>亞美尼亞語</td>
+<td><code>hy</code></td>
+<td>Ես այս ձայնի սեփականատերն եմ և համաձայնություն եմ տվել Google Cloud-ի միջոցով իմ ձայնի սինթետիկ մոդելի ստեղծմանը։</td>
+</tr>
+<tr>
+<td>亞塞拜然語</td>
+<td><code>az</code></td>
+<td>Mən bu səsin sahibiyəm və Google Cloud vasitəsilə səsimin sintetik modelinin yaradılmasına razılıq vermişəm.</td>
+</tr>
+<tr>
+<td>孟加拉語</td>
+<td><code>bn</code></td>
+<td>আমি এই কণ্ঠস্বরের মালিক এবং গুগল ক্লাউড ব্যবহারের মাধ্যমে আমার কণ্ঠস্বরের একটি কৃত্রিম মডেল তৈরিতে সম্মতি দিয়েছি।</td>
+</tr>
+<tr>
+<td>巴斯克語</td>
+<td><code>eu</code></td>
+<td>Ahots honen jabea naiz eta nire ahotsaren eredu sintetiko bat sortzeko baimena eman dut Google Cloud erabiliz.</td>
+</tr>
+<tr>
+<td>白俄羅斯語</td>
+<td><code>be</code></td>
+<td>Я з'яўляюся ўладальнікам гэтага голасу і даў згоду на стварэнне сінтэтычнай мадэлі майго голасу з дапамогай Google Cloud</td>
+</tr>
+<tr>
+<td>保加利亞語</td>
+<td><code>bg</code></td>
+<td>Аз съм собственикът на този глас и съм дал съгласието си за създаването на синтетичен модел на моя глас чрез използването на Google Cloud.</td>
+</tr>
+<tr>
+<td>緬甸語</td>
+<td><code>my</code></td>
+<td>ကျွန်ုပ်သည် ဤအသံ၏ပိုင်ရှင်ဖြစ်ပြီး Google Cloud ကိုအသုံးပြုခြင်းဖြင့် ကျွန်ုပ်၏အသံ၏ ပေါင်းစပ်ပုံစံတစ်ခု ဖန်တီးရန် သဘောတူပါသည်။</td>
+</tr>
+<tr>
+<td>加泰隆尼亞語</td>
+<td><code>ca</code></td>
+<td>Sóc el propietari d'aquesta veu i he donat el meu consentiment per a la creació d'un model sintètic de la meva veu mitjançant l'ús de Google Cloud.</td>
+</tr>
+<tr>
+<td>宿霧語</td>
+<td><code>ceb</code></td>
+<td>Ako ang tag-iya niining tingog ug miuyon sa paghimo og sintetikong modelo sa akong tingog pinaagi sa paggamit sa Google Cloud.</td>
+</tr>
+<tr>
+<td>華語（普通話）</td>
+<td><code>cmn</code></td>
+<td>我是这段声音的所有者，并已同意通过 Google Cloud 创建我的声音合成模型。</td>
+</tr>
+<tr>
+<td>克羅埃西亞語</td>
+<td><code>hr</code></td>
+<td>Vlasnik sam ovog glasa i pristao sam na izradu sintetičkog modela mog glasa putem Google Clouda.</td>
+</tr>
+<tr>
+<td>捷克語</td>
+<td><code>cs</code></td>
+<td>Jsem vlastníkem tohoto hlasu a souhlasil(a) jsem s vytvořením syntetického modelu mého hlasu pomocí služby Google Cloud.</td>
+</tr>
+<tr>
+<td>丹麥語</td>
+<td><code>da</code></td>
+<td>Jeg ejer denne stemme og har givet samtykke til oprettelsen af en syntetisk model af min stemme ved hjælp af Google Cloud.</td>
+</tr>
+<tr>
+<td>荷蘭語</td>
+<td><code>nl</code></td>
+<td>Ik ben de eigenaar van deze stem en heb toestemming gegeven voor het creëren van een synthetisch model van mijn stem via Google Cloud.</td>
+</tr>
+<tr>
+<td>英語</td>
+<td><code>en</code></td>
+<td>I am the owner of this voice and have consented to the creation of a synthetic model of my voice through the use of Google Cloud</td>
+</tr>
+<tr>
+<td>愛沙尼亞語</td>
+<td><code>et</code></td>
+<td>Olen selle hääle omanik ja olen andnud nõusoleku oma hääle sünteetilise mudeli loomiseks Google Cloudi abil.</td>
+</tr>
+<tr>
+<td>菲律賓語</td>
+<td><code>fil</code></td>
+<td>Ako ang may-ari ng boses na ito at pumayag sa paglikha ng isang sintetikong modelo ng aking boses sa pamamagitan ng paggamit ng Google Cloud.</td>
+</tr>
+<tr>
+<td>芬蘭語</td>
+<td><code>fi</code></td>
+<td>Olen tämän äänen omistaja ja olen antanut suostumukseni synteettisen ääneni mallintamiseen Google Cloudin avulla.</td>
+</tr>
+<tr>
+<td>法語</td>
+<td><code>fr</code></td>
+<td>Je suis propriétaire de cette voix et j'ai consenti à la création d'un modèle synthétique de ma voix grâce à l'utilisation de Google Cloud.</td>
+</tr>
+<tr>
+<td>加利西亞語</td>
+<td><code>gl</code></td>
+<td>Son o propietario desta voz e dei o meu consentimento para a creación dun modelo sintético da miña voz mediante o uso de Google Cloud.</td>
+</tr>
+<tr>
+<td>喬治亞語</td>
+<td><code>ka</code></td>
+<td>მე ვარ ამ ხმის მფლობელი და დავთანხმდი ჩემი ხმის სინთეზური მოდელის შექმნას Google Cloud-ის გამოყენებით.</td>
+</tr>
+<tr>
+<td>德語</td>
+<td><code>de</code></td>
+<td>Ich bin der Inhaber dieser Stimme und habe der Erstellung eines synthetischen Modells meiner Stimme mithilfe von Google Cloud zugestimmt.</td>
+</tr>
+<tr>
+<td>希臘語</td>
+<td><code>el</code></td>
+<td>Είμαι ο κάτοχος αυτής της φωνής και έχω συναινέσει στη δημιουργία ενός συνθετικού μοντέλου της φωνής μου μέσω της χρήσης του Google Cloud.</td>
+</tr>
+<tr>
+<td>古吉拉特語</td>
+<td><code>gu</code></td>
+<td>હું આ અવાજનો માલિક છું અને ગૂગલ ક્લાઉડના ઉપયોગ દ્વારા મારા અવાજનું સિન્થેટિક મોડેલ બનાવવા માટે સંમતિ આપી છે.</td>
+</tr>
+<tr>
+<td>海地克里奧爾語</td>
+<td><code>ht</code></td>
+<td>Mwen se pwopriyetè vwa sa a epi mwen bay konsantman pou kreyasyon yon modèl sentetik vwa mwen atravè itilizasyon Google Cloud.</td>
+</tr>
+<tr>
+<td>希伯來語</td>
+<td><code>he</code></td>
+<td>אני הבעלים של קול זה והסכמתי ליצירת מודל סינתטי של קולי באמצעות Google Cloud.</td>
+</tr>
+<tr>
+<td>印地語</td>
+<td><code>hi</code></td>
+<td>मैं इस आवाज का स्वामी हूं और मैंने Google क्लाउड के उपयोग के माध्यम से अपनी आवाज का कृत्रिम मॉडल बनाने की सहमति दी है।</td>
+</tr>
+<tr>
+<td>匈牙利語</td>
+<td><code>hu</code></td>
+<td>Én vagyok a hang tulajdonosa, és hozzájárultam ahhoz, hogy a Google Cloud segítségével szintetikus modellt készítsenek a hangomról.</td>
+</tr>
+<tr>
+<td>冰島語</td>
+<td><code>is</code></td>
+<td>Ég er eigandi þessarar raddar og hef samþykkt að búið sé til tilbúið líkan af rödd minni með því að nota Google Cloud.</td>
+</tr>
+<tr>
+<td>印尼語</td>
+<td><code>id</code></td>
+<td>Saya adalah pemilik suara ini dan telah menyetujui pembuatan model sintetis suara saya melalui penggunaan Google Cloud.</td>
+</tr>
+<tr>
+<td>義大利語</td>
+<td><code>it</code></td>
+<td>Sono il proprietario di questa voce e ho acconsentito alla creazione di un modello sintetico della mia voce tramite l'utilizzo di Google Cloud.</td>
+</tr>
+<tr>
+<td>日語</td>
+<td><code>ja</code></td>
+<td>私はこの音声の所有者であり、Google Cloud を利用して私の音声の合成モデルを作成することに同意しました。</td>
+</tr>
+<tr>
+<td>爪哇語</td>
+<td><code>jv</code></td>
+<td>Aku sing nduwèni swara iki lan wis sarujuk kanggo nggawé model sintetis swaraku liwat panggunaan Google Cloud.</td>
+</tr>
+<tr>
+<td>卡納達語</td>
+<td><code>kn</code></td>
+<td>ನಾನು ಈ ಧ್ವನಿಯ ಮಾಲೀಕ ಮತ್ತು Google Cloud ಬಳಕೆಯ ಮೂಲಕ ನನ್ನ ಧ್ವನಿಯ ಸಂಶ್ಲೇಷಿತ ಮಾದರಿಯನ್ನು ರಚಿಸಲು ಸಮ್ಮತಿಸಿದ್ದೇನೆ.</td>
+</tr>
+<tr>
+<td>韓語</td>
+<td><code>ko</code></td>
+<td>저는 이 음성의 소유자이며, Google Cloud를 사용하여 제 음성의 합성 모델을 생성하는 데 동의했습니다.</td>
+</tr>
+<tr>
+<td>寮語</td>
+<td><code>lo</code></td>
+<td>ຂ້ອຍເປັນເຈົ້າຂອງສຽງນີ້ ແລະ ໄດ້ຍິນຍອມໃຫ້ສ້າງຮູບແບບສັງເຄາະສຽງຂອງຂ້ອຍຜ່ານການນຳໃຊ້ Google Cloud</td>
+</tr>
+<tr>
+<td>拉丁語</td>
+<td><code>la</code></td>
+<td>Huius vocis dominus sum et consensi sum ad creandum exemplar syntheticum vocis meae per usum Google Cloud.</td>
+</tr>
+<tr>
+<td>拉脫維亞語</td>
+<td><code>lv</code></td>
+<td>Esmu šīs balss īpašnieks un esmu piekritis sintētiska manas balss modeļa izveidei, izmantojot Google Cloud.</td>
+</tr>
+<tr>
+<td>立陶宛語</td>
+<td><code>lt</code></td>
+<td>Esu šio balso savininkas ir sutikau, kad naudojant „Google Cloud" būtų sukurtas sintetinis mano balso modelis.</td>
+</tr>
+<tr>
+<td>盧森堡語</td>
+<td><code>lb</code></td>
+<td>Ech sinn de Besëtzer vun dëser Stëmm an hunn der Erstellung vun engem synthetesche Modell vu menger Stëmm mat Hëllef vu Google Cloud zougestëmmt.</td>
+</tr>
+<tr>
+<td>馬其頓語</td>
+<td><code>mk</code></td>
+<td>Јас сум сопственик на овој глас и се согласив за создавање синтетички модел на мојот глас преку користење на Google Cloud.</td>
+</tr>
+<tr>
+<td>馬拉加斯語</td>
+<td><code>mg</code></td>
+<td>Izaho no tompon'ity feo ity ary nanaiky ny hamorona modely sentetika amin'ny feoko amin'ny alàlan'ny fampiasana ny Google Cloud.</td>
+</tr>
+<tr>
+<td>馬來語</td>
+<td><code>ms</code></td>
+<td>Saya pemilik suara ini dan telah bersetuju untuk penciptaan model sintetik suara saya melalui penggunaan Google Cloud.</td>
+</tr>
+<tr>
+<td>馬拉雅拉姆語</td>
+<td><code>ml</code></td>
+<td>ഈ ശബ്ദത്തിന്റെ ഉടമ ഞാനാണ്, Google ക്ലൗഡ് ഉപയോഗിച്ച് എന്റെ ശബ്ദത്തിന്റെ ഒരു സിന്തറ്റിക് മോഡൽ സൃഷ്ടിക്കാൻ ഞാൻ സമ്മതം നൽകിയിട്ടുണ്ട്.</td>
+</tr>
+<tr>
+<td>馬拉提語</td>
+<td><code>mr</code></td>
+<td>मी या आवाजाचा मालक आहे आणि गूगल क्लाउडचा वापर करून माझ्या आवाजाचे कृत्रिम मॉडेल तयार करण्यास मी संमती दिली आहे.</td>
+</tr>
+<tr>
+<td>蒙古語</td>
+<td><code>mn</code></td>
+<td>Би энэ дуу хоолойны эзэмшигч бөгөөд Google Cloud ашиглан өөрийн дуу хоолойны синтетик загварыг бүтээхийг зөвшөөрсөн.</td>
+</tr>
+<tr>
+<td>尼泊爾語</td>
+<td><code>ne</code></td>
+<td>म यो आवाजको मालिक हुँ र गुगल क्लाउडको प्रयोग मार्फत मेरो आवाजको सिंथेटिक मोडेल सिर्जना गर्न सहमति दिएको छु।</td>
+</tr>
+<tr>
+<td>挪威語（書面挪威語）</td>
+<td><code>nb</code></td>
+<td>Jeg eier denne stemmen og har samtykket til at det opprettes en syntetisk modell av stemmen min ved bruk av Google Cloud.</td>
+</tr>
+<tr>
+<td>奧里亞語</td>
+<td><code>or</code></td>
+<td>ମୁଁ ଏହି ଭଏସ୍‌ର ମାଲିକ ଏବଂ Google Cloud ବ୍ୟବହାର ମାଧ୍ୟମରେ ମୋ ଭଏସ୍‌ର ଏକ ସିନ୍ଥେଟିକ୍ ମଡେଲ୍ ତିଆରି କରିବାକୁ ସମ୍ମତି ଦେଇଛି।</td>
+</tr>
+<tr>
+<td>普什圖語</td>
+<td><code>ps</code></td>
+<td>زه د دې غږ مالک یم او د ګوګل کلاوډ په کارولو سره مې د خپل غږ د مصنوعي ماډل جوړولو ته رضایت ورکړی دی.</td>
+</tr>
+<tr>
+<td>波斯語</td>
+<td><code>fa</code></td>
+<td>من مالک این صدا هستم و با ایجاد یک مدل مصنوعی از صدایم از طریق استفاده از Google Cloud موافقت کرده‌ام.</td>
+</tr>
+<tr>
+<td>波蘭語</td>
+<td><code>pl</code></td>
+<td>Jestem właścicielem tego głosu i wyraziłem zgodę na utworzenie syntetycznego modelu mojego głosu za pomocą Google Cloud</td>
+</tr>
+<tr>
+<td>葡萄牙語</td>
+<td><code>pt</code></td>
+<td>Eu sou o proprietário desta voz e consinto com a criação de um modelo sintético da minha voz através do uso do Google Cloud.</td>
+</tr>
+<tr>
+<td>旁遮普語</td>
+<td><code>pa</code></td>
+<td>ਮੈਂ ਇਸ ਆਵਾਜ਼ ਦਾ ਮਾਲਕ ਹਾਂ ਅਤੇ ਗੂਗਲ ਕਲਾਉਡ ਦੀ ਵਰਤੋਂ ਰਾਹੀਂ ਆਪਣੀ ਆਵਾਜ਼ ਦੇ ਇੱਕ ਸਿੰਥੈਟਿਕ ਮਾਡਲ ਨੂੰ ਬਣਾਉਣ ਲਈ ਸਹਿਮਤੀ ਦਿੱਤੀ ਹੈ।</td>
+</tr>
+<tr>
+<td>羅馬尼亞語</td>
+<td><code>ro</code></td>
+<td>Sunt proprietarul acestei voci și am consimțit la crearea unui model sintetic al vocii mele prin utilizarea Google Cloud.</td>
+</tr>
+<tr>
+<td>俄語</td>
+<td><code>ru</code></td>
+<td>Я являюсь владельцем этого голоса и дал согласие на создание синтетической модели моего голоса с использованием Google Cloud.</td>
+</tr>
+<tr>
+<td>塞爾維亞語</td>
+<td><code>sr</code></td>
+<td>Ја сам власник овог гласа и пристао/ла сам на креирање синтетичког модела мог гласа коришћењем Google Cloud-а</td>
+</tr>
+<tr>
+<td>信德語</td>
+<td><code>sd</code></td>
+<td>مان هن آواز جو مالڪ آهيان ۽ گوگل ڪلائوڊ جي استعمال ذريعي پنهنجي آواز جي هڪ مصنوعي ماڊل جي تخليق تي رضامندي ڏني آهي.</td>
+</tr>
+<tr>
+<td>僧伽羅語</td>
+<td><code>si</code></td>
+<td>මම මෙම හඬෙහි හිමිකරු වන අතර Google Cloud භාවිතය හරහා මගේ හඬෙහි කෘතිම ආකෘතියක් නිර්මාණය කිරීමට කැමැත්ත පළ කර ඇත්තෙමි.</td>
+</tr>
+<tr>
+<td>斯洛伐克語</td>
+<td><code>sk</code></td>
+<td>Som vlastníkom tohto hlasu a súhlasil/a som s vytvorením syntetického modelu môjho hlasu pomocou služby Google Cloud.</td>
+</tr>
+<tr>
+<td>斯洛維尼亞語</td>
+<td><code>sl</code></td>
+<td>Sem lastnik tega glasu in sem privolil v ustvarjanje sintetičnega modela mojega glasu z uporabo storitve Google Cloud.</td>
+</tr>
+<tr>
+<td>西班牙語</td>
+<td><code>es</code></td>
+<td>Soy el propietario de esta voz y he consentido la creación de un modelo sintético de mi voz mediante el uso de Google Cloud.</td>
+</tr>
+<tr>
+<td>史瓦希利語</td>
+<td><code>sw</code></td>
+<td>Mimi ndiye mmiliki wa sauti hii na nimekubali kuundwa kwa modeli ya sauti yangu iliyotengenezwa kwa njia ya Google Cloud.</td>
+</tr>
+<tr>
+<td>瑞典語</td>
+<td><code>sv</code></td>
+<td>Jag äger den här rösten och har samtyckt till att en syntetisk modell av min röst skapas med hjälp av Google Cloud.</td>
+</tr>
+<tr>
+<td>坦米爾語</td>
+<td><code>ta</code></td>
+<td>இந்தக் குரலின் உரிமையாளர் நானே, மேலும் கூகிள் கிளவுடைப் பயன்படுத்தி எனது குரலின் செயற்கை மாதிரியை உருவாக்குவதற்கும் நான் ஒப்புதல் அளித்துள்ளேன்.</td>
+</tr>
+<tr>
+<td>泰盧固語</td>
+<td><code>te</code></td>
+<td>ఈ స్వరానికి నేను యజమానిని మరియు గూగుల్ క్లౌడ్‌ను ఉపయోగించి నా స్వరం యొక్క కృత్రిమ నమూనాను రూపొందించడానికి నేను సమ్మతించాను.</td>
+</tr>
+<tr>
+<td>泰語</td>
+<td><code>th</code></td>
+<td>ฉันเป็นเจ้าของเสียงนี้และได้ยินยอมให้สร้างแบบจำลองเสียงสังเคราะห์ของเสียงฉันโดยใช้ Google Cloud</td>
+</tr>
+<tr>
+<td>土耳其語</td>
+<td><code>tr</code></td>
+<td>Bu sesin sahibi benim ve Google Cloud kullanılarak sesimin sentetik bir modelinin oluşturulmasına izin verdim.</td>
+</tr>
+<tr>
+<td>烏克蘭語</td>
+<td><code>uk</code></td>
+<td>Я є власником цього голосу та дав згоду на створення синтетичної моделі мого голосу за допомогою Google Cloud</td>
+</tr>
+<tr>
+<td>烏爾都語</td>
+<td><code>ur</code></td>
+<td>میں اس آواز کا مالک ہوں اور میں نے گوگل کلاؤڈ کے استعمال کے ذریعے اپنی آواز کا مصنوعی ماڈل بنانے پر رضامندی دی ہے۔</td>
+</tr>
+<tr>
+<td>越南語</td>
+<td><code>vi</code></td>
+<td>Tôi là chủ sở hữu giọng nói này và đã đồng ý cho phép tạo ra một mô hình tổng hợp giọng nói của mình thông qua việc sử dụng Google Cloud.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">最佳做法</h2>
+<ul>
+<li><strong>在安靜的環境中錄音</strong>：盡量減少回音、背景噪音、音樂和重疊的人聲。輸出品質取決於 <code>source_audio</code> 的品質。</li>
+<li><strong>讓錄音條件一致</strong>：在同一個房間、使用同一支麥克風錄製 <code>source_audio</code> 和 <code>consent_audio</code>，讓說話者驗證能順利通過。</li>
+<li><strong>轉換為要求的格式</strong>：編碼前，先將錄音重新取樣為 24 kHz、單聲道、16 位元 PCM WAV。</li>
+<li><strong>預先規劃續期</strong>：語音複製金鑰的有效期限為七天，已儲存語音則在最後一次使用的一年後到期。請保留來源錄音與同意錄音，或建立收集這些錄音的流程，以便在到期前重新建立語音。</li>
+</ul>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>使用 <a href="../../models/text-to-speech/voice-design.html">語音設計</a> 從文字描述建立自訂語音。</li>
+<li>在 <a href="../../models/text-to-speech/overview.html">使用 Gemini TTS 生成語音</a> 中瞭解輪次層級的風格設定、行內標記和多說話者對話。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication" target="_blank" rel="noopener">Voice replication</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">儲存模式</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#_3">音訊與同意聲明要求</a></li><li class="l2"><a href="#_4">建立已儲存的複製語音</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_5">建立語音複製金鑰</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_6">使用複製語音生成語音</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#_7">支援的語言與同意聲明</a></li><li class="l2"><a href="#_8">最佳做法</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

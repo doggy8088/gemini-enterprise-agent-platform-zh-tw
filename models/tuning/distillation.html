@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型蒸餾 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/tuning/distillation">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Tuning</a><span class="sep">›</span>模型蒸餾</div>
+<article><h1>模型蒸餾</h1>
+<blockquote>
+<p>[!NOTE]</p>
+<p><strong>Early access</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p><strong>Gemini Distillation Service</strong>（Distillation）讓使用者能訓練出更小、更有效率的「學生」模型，運用較大型、能力較強的「教師」模型的輸出與推理模式。雖然前沿模型定義了 AI 的尖端水準，但對特定的企業使用案例而言可能配置過剩。模型蒸餾彌補了這道差距，讓較小的模型能達到更深層的推理水準，同時實現生產級的效率（更低的延遲與成本）。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Important:</strong> This service is in early access and is intended for experimentation and development only. Don't use models distilled during this phase in production environments.</p>
+</blockquote>
+<p>與僅使用最終文字輸出的標準監督式微調（SFT）不同，模型蒸餾會運用：</p>
+<ul>
+<li><strong>教師回應</strong>：最終的文字輸出。</li>
+<li><strong>原始思考過程</strong>：教師模型產生的內部推理路徑。</li>
+</ul>
+<h2 id="_1">支援的模型</h2>
+<p>在搶先體驗期間，Distillation 支援下列模型：</p>
+<ul>
+<li><strong>教師模型</strong>：<code>gemini-3.1-pro</code></li>
+<li><strong>學生模型</strong>：<code>gemini-2.5-flash</code></li>
+</ul>
+<p><img alt="A flowchart illustrating a 5-step AI model distillation process. Step 1: Input
+Dataset (GCS) takes a Prompt Dataset (JSONL) and an optional Validation Dataset.
+Step 2: Data Ingestion &amp; Preparation involves Format Validation and Sharding for
+Parallel Processing. Step 3: Teacher Model Inference uses the Teacher model
+(Gemini 3.1 Pro) to generate a high-quality labeled dataset consisting of
+Detailed Responses and Internal Reasoning Paths. Step 4: Distillation Training
+uses the Student model (Gemini 2.5 Flash), which learns to mimic the Teacher's
+thinking process using responses, reasoning patterns, and distributions. Step 5:
+Output: Distilled Model Creation produces three items: a Final Distilled Model
+registered to the Model Registry, 10 Intermediate Checkpoints registered for
+evaluation, and automatically created Agent Platform Prediction Endpoints for the
+checkpoints." src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/distillation-1.png" /></p>
+<p>圖 1. Gemini Distillation Service 運作方式的系統示意圖。</p>
+<h2 id="_2">適用的使用案例</h2>
+<p>在下列情境中，建議優先採用模型蒸餾，而非標準提示或監督式微調（SFT）：</p>
+<ul>
+<li><strong>高流量、對延遲敏感的應用程式</strong>：當您的應用程式需要 Pro 等級模型的推理能力，但必須符合嚴格的延遲 SLA 或預算限制，而必須使用 Flash 等級模型時。</li>
+<li><strong>缺乏真值資料（SFT 不可行）</strong>：當您擁有大量使用者提示詞或查詢資料集，卻缺乏人工標記或產生標準 SFT 所需高品質真值答案的資源時。</li>
+<li><strong>複雜的推理任務</strong>：涉及多步驟邏輯、高度技術性文件摘要，或基礎 Flash 模型難以勝任、但 Pro 模型能成功處理的複雜程式設計任務。</li>
+<li><strong>顯著的成效差距</strong>：當教師模型在您的特定任務上大幅優於基礎學生模型，能在蒸餾過程中提供明確的知識轉移空間時。</li>
+</ul>
+<h2 id="_3">前置需求與專案設定</h2>
+<p>開始模型蒸餾工作之前，請確保您的 Google Cloud 環境已正確設定：</p>
+<ol>
+<li><strong>申請加入許可清單</strong>：確保您的 Google Cloud 專案 ID 已加入 Gemini Distillation Service 搶先體驗的許可清單。請聯絡您的 Google 業務代表，將您的專案加入許可清單。</li>
+<li><strong>啟用 API</strong>：在您的 Google Cloud 專案中啟用 Agent Platform API。</li>
+<li><strong>設定 IAM 角色權限</strong>：您必須擁有 Agent Platform Administrator（<code>roles/aiplatform.admin</code>）IAM 角色。</li>
+<li><strong>設定區域</strong>：模型蒸餾工作必須在 <code>us-central1</code> 區域執行。</li>
+</ol>
+<h2 id="_4">資料集準備</h2>
+<p>這項服務的一大特色是使用<strong>僅含提示詞的資料集</strong>。由於教師模型會在蒸餾過程中產生目標輸出，您不需要提供預期答案。</p>
+<h3 id="_5">資料集需求</h3>
+<p>資料集必須採用 JSON Lines（JSONL）格式，並儲存在 Cloud Storage 值區中。每個項目除了必須符合 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini-supervised-tuning-prepare#dataset-example">Gemini 微調資料集格式</a>之外，還須符合下列要求：</p>
+<ul>
+<li><strong>系統指令</strong>：您可以加入選用的 <code>systemInstruction</code> 欄位（角色為 'system'），用來定義系統提示詞。</li>
+<li><strong>輸入</strong>：contents 欄位（角色為 'user'）是主要輸入，必填。</li>
+<li><strong>多輪提示詞</strong>：您可以在 'user' 與 'model' 角色之間交替，但序列中的最後一個項目必須是 'user'。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 多輪範例的品質驗證有限，使用時請謹慎。</p>
+</blockquote>
+<p>以下是兩個 <code>dataset.jsonl</code> 檔案範例：</p>
+<pre><code>{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "You're the artist here. Choose as many strands of thread as you like, as long as you're using three or more. Go for color combinations that you think would make a pretty pattern. Get creative! If you only use one color of thread, you won't be able to create a pattern.\n\nProvide a summary of the article in two or three sentences:\n\n"
+        }
+      ]
+    }
+  ]
+},
+
+{
+  "contents": [
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "You're the artist here. Choose as many strands of thread as you like, as long as you're using three or more. Go for color combinations that you think would make a pretty pattern. Get creative! If you only use one color of thread, you won't be able to create a pattern.\n\nProvide a summary of the article in two or three sentences:\n\n"
+        }
+      ]
+    },
+    {
+      "role": "model",
+      "parts": [
+        {
+          "text": "Choose several strands of embroidery thread in a variety of colors."
+        }
+      ]
+    },
+    {
+      "role": "user",
+      "parts": [
+        {
+          "text": "You will need one egg (raw or hard boiled but hard boiled is best) and one spoon for each person participating in the race. You might even like to use dyed Easter eggs as something special for Easter. It's best to have this race on grass or some other soft surface, to give dropped eggs a chance!"
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="_6">最佳做法</h3>
+<p>建立資料集時，請遵循下列準則：</p>
+<ul>
+<li><strong>規模</strong>：建議至少 1,000 個範例，才能獲得明顯的品質提升。</li>
+<li><strong>多樣性</strong>：確保您的提示詞涵蓋生產流量中預期出現的邊界案例與各種長度。</li>
+</ul>
+<h2 id="_7">設定模型蒸餾請求</h2>
+<p>模型蒸餾工作需要同時設定教師的生成行為，以及學生的訓練超參數。</p>
+<h3 id="_8">設定教師模型的生成行為</h3>
+<p>您必須定義教師模型如何回應您的資料集。學生模型的品質直接取決於教師輸出的品質。如要設定教師模型的生成行為，請設定 <code>candidateCount</code>：</p>
+<ul>
+<li><code>candidateCount</code>：要產生的回應變化數量。（範例：<code>4</code>。範圍 <code>[1, 5]</code>）。如果請求中未指定，將使用預設值 <code>4</code>。</li>
+</ul>
+<h3 id="_9">設定模型蒸餾超參數</h3>
+<p>模型蒸餾超參數控制學生模型的訓練過程。如要進一步瞭解 Gemini Enterprise Agent Platform 中的超參數，請參閱監督式微調指南的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini-use-supervised-tuning#create_a_text_model_supervised_tuning_job">「建立微調工作」一節</a>。</p>
+<p>建立模型蒸餾工作時，必須設定下列超參數：</p>
+<ul>
+<li><code>epochCount</code>：學生模型迭代整個資料集的次數。（範例：<code>20</code>。範圍 <code>[1, 100]</code>）。未指定時，將使用預設值 <code>4</code>。</li>
+<li><code>learningRateMultiplier</code>：調整學生模型的基礎學習率。（範例：<code>2.0</code>。範圍 <code>[0.25, 4]</code>）。未指定時，將使用預設值 <code>1</code>。</li>
+</ul>
+<h2 id="_10">開始模型蒸餾工作</h2>
+<p>在搶先體驗期間，您可以使用 REST 版 Agent Platform API 提交並監控模型蒸餾工作。您可以發起<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/distillation#create-a-new-distillation-job">新的模型蒸餾工作</a>，或對已蒸餾的模型檢查點<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/distillation#perform-continuous-tuning">執行持續微調</a>。</p>
+<h3 id="_11">建立新的模型蒸餾工作</h3>
+<p>建立一個名為 <code>request.json</code> 的 JSON 檔案，其中包含您的工作設定。在下列範例中，教師的生成設定巢狀置於 <code>hyperParameters</code> 欄位內：</p>
+<pre><code>{
+    "description": "Distillation testing job.",
+    "baseModel": "gemini-2.5-flash",
+    "tunedModelDisplayName": "flash-distillation-run-1",
+    "distillationSpec": {
+        "promptDatasetUri": "gs://your-bucket/path/to/prompt_dataset.jsonl",
+        "validationDatasetUri": "",
+        "base_teacher_model": "gemini-3.1-pro-preview",
+        "hyperParameters": {
+            "epochCount": "20",
+            "learningRateMultiplier": 2.0,
+            "generation_config": {
+              "candidateCount": 5
+            }
+        }
+    }
+}
+</code></pre>
+<p>使用 <code>curl</code> 提交工作：</p>
+<pre><code>curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/us-central1/tuningJobs \
+  -d @request.json
+</code></pre>
+<h3 id="_12">執行持續微調</h3>
+<p>如果您想從先前蒸餾的模型檢查點繼續微調，請在 <code>request.json</code> 檔案中加入 <code>preTunedModel</code> 區塊。持續微調僅支援先前蒸餾的模型檢查點，且須使用相同的基礎學生模型。先前經過監督式微調的模型檢查點（即使使用相同的基礎學生模型）不受支援。</p>
+<p>以下範例示範如何為先前蒸餾的模型檢查點設定持續微調：</p>
+<pre><code>{
+    "description": "Continuous distillation testing job.",
+    "preTunedModel": {
+      "tunedModelName": "projects/YOUR_PROJECT_ID/locations/us-central1/models/PRETUNED_MODEL_ID@1",
+      "checkpointId": "1",
+      "baseModel": "gemini-2.5-flash"
+    },
+    "tunedModelDisplayName": "flash-distillation-continuous",
+    "distillationSpec": {
+        "promptDatasetUri": "gs://your-bucket/path/to/prompt_dataset.jsonl",
+        "validationDatasetUri": "",
+        "base_teacher_model": "gemini-3.1-pro-preview",
+        "hyperParameters": {
+            "epochCount": "20",
+            "learningRateMultiplier": 2.0,
+            "generation_config": {
+              "candidateCount": 5,
+            }
+        }
+    }
+}
+</code></pre>
+<p>使用 <code>curl</code> 提交酬載：</p>
+<pre><code>curl -X POST \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/us-central1/tuningJobs \
+  -d @request.json
+</code></pre>
+<h2 id="_13">監控模型蒸餾工作</h2>
+<p>提交後的回應會傳回包含您的 <var label="job-id" translate="no">JOB_ID</var> 的工作名稱。您可以傳送 GET 請求，查看工作的狀態（<code>state</code>、錯誤與最終超參數）：</p>
+<pre><code>curl -X GET \
+  -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+  -H "Content-Type: application/json; charset=utf-8" \
+  https://us-central1-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/us-central1/tuningJobs/JOB_ID
+</code></pre>
+<p>您也可以在 Google Cloud 主控台中以視覺化方式監控進度：前往 <strong>Agent Platform &gt; Tuning</strong>，並選擇 <code>us-central1</code> 區域。</p>
+<p>在這個搶先體驗版本中，Agent Platform 主控台 UI 有下列已知限制：</p>
+<ul>
+<li><strong>教師取樣進度</strong>：教師模型取樣過程沒有進度小工具。即使狀態顯示「Running Prepare for tuning」，工作仍在背景正常進行。</li>
+<li><strong>學生微調圖表</strong>：在學生模型微調階段，UI 提供 Loss 曲線與訓練文字 token 總數的圖表。</li>
+<li><strong>檢查點表格</strong>：UI 顯示中繼檢查點表格，以及連往所產生之 Agent Platform 預測端點的連結，供評估使用。由於已知問題，此表格中的「Epoch」欄會顯示 '0'。</li>
+</ul>
+<h2 id="_14">取消模型蒸餾工作</h2>
+<p>如要取消進行中的模型蒸餾工作，請採用下列任一方式：</p>
+<ul>
+<li>使用 Google Cloud 主控台，並變更下列網址：</li>
+</ul>
+<p><code>https://console.cloud.google.com/agent-platform/tuning/managed?project=YOUR_PROJECT_ID&amp;vertex_ai_region=us-central1</code></p>
+<p>將 <var translate="no">YOUR_PROJECT_ID</var> 換成您的專案 ID。
+- 使用 <code>curl</code> 傳送 POST 請求以取消工作：</p>
+<pre><code>  curl -X POST \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "Content-Type: application/json; charset=utf-8" \
+    https://us-central1-aiplatform.googleapis.com/v1beta1/projects/YOUR_PROJECT_ID/locations/us-central1/tuningJobs/YOUR_JOB_ID:cancel
+</code></pre>
+<p>請取代下列內容：
+  - <code>YOUR_PROJECT_ID</code>：您的專案 ID。
+  - <code>YOUR_JOB_ID</code>：您的工作 ID。</p>
+<h2 id="_15">評估結果</h2>
+<p>模型蒸餾工作成功完成後，新的學生模型會自動註冊到 Gemini Enterprise Agent Platform Model Registry，並建立一或多個專用端點來提供預測服務。如要評估結果，您需要找出端點、傳送預測請求，最後進行評估。</p>
+<p>如要評估結果，請執行下列步驟：</p>
+<ol>
+<li>
+<p>傳送下列 GET 請求，查看微調工作的狀態。</p>
+<p>curl -X GET \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     -H "Content-Type: application/json; charset=utf-8" \
+     https://us-central1-aiplatform.googleapis.com/v1beta1/projects/YOUR_PROJECT_ID/locations/us-central1/tuningJobs/YOUR_JOB_ID</p>
+</li>
+</ol>
+<p>請取代下列內容：
+   - <code>YOUR_PROJECT_ID</code>：您的專案 ID。
+   - <code>YOUR_JOB_ID</code>：您的工作 ID。
+2. 已完成的工作會在 <code>tunedModel</code> 物件內巢狀顯示 <code>endpoint</code> 欄位。從傳回路徑字串的末端擷取 <code>ENDPOINT_ID</code>（例如 <code>projects/.../endpoints/YOUR_ENDPOINT_ID</code>）。請記下端點 ID。</p>
+<p>請確保微調工作已成功完成，因為在微調工作仍在執行或失敗時，端點無法使用。如果缺少 <code>endpoint</code> 欄位，請查看工作的 <code>state</code> 或 <code>error</code> 鍵，對微調工作進行偵錯。
+3. 建立一個名為 <code>generate_content_request.json</code> 的 JSON 酬載請求，其中包含您的提示詞：</p>
+<pre><code>   {
+     "contents": {
+       "role": "user",
+       "parts": [
+         {
+           "text": "hi, say something"
+         }
+       ]
+     }
+   }
+</code></pre>
+<ol start="4">
+<li>
+<p>使用下列 POST 範例傳送預測請求：</p>
+<p>curl -X POST \
+     -H "Content-Type: application/json" \
+     -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+     https://us-central1-aiplatform.googleapis.com/v1beta1/projects/YOUR_PROJECT_ID/locations/us-central1/endpoints/YOUR_ENDPOINT_ID:generateContent \
+     -d @generate_content_request.json</p>
+</li>
+</ol>
+<p>請取代下列內容：
+   - <code>YOUR_PROJECT_ID</code>：您的專案 ID。
+   - <code>YOUR_JOB_ID</code>：您的工作 ID。
+   - <code>ENDPOINT_ID</code>：您的端點 ID。
+5. 執行下列步驟以評估結果：</p>
+<ol>
+<li>
+<p>使用未包含在訓練資料中的提示詞，對您新蒸餾的模型執行保留測試集。</p>
+</li>
+<li>
+<p>將輸出與基礎 <code>gemini-2.5-flash</code> 模型比對，以衡量品質提升幅度。</p>
+</li>
+<li>
+<p>將輸出與 <code>gemini-3.1-pro</code> 模型比對，以判斷學生模型近似教師推理的程度。</p>
+</li>
+</ol>
+<h2 id="_16">限制</h2>
+<p>下表說明 Distillation 的限制：</p>
+<p>Distillation 有下列限制：</p>
+<ul>
+<li><strong>模型限制</strong>：</li>
+<li>請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/distillation#supported-models">支援的模型</a></li>
+<li><strong>資料集限制</strong>：</li>
+<li><strong>容量限制</strong>：<ul>
+<li>訓練集容量上限為 50,000 個範例。</li>
+<li>來源 JSONL 檔案大小不得超過 1 GB。</li>
+</ul>
+</li>
+<li><strong>上下文視窗規格</strong>：<ul>
+<li>本服務每個項目最多可容納 8,000 個輸入 tokens。如果提供的項目中有超過 10% 超出此既定門檻，模型蒸餾工作將被終止。</li>
+<li>教師模型取樣的輸出上限為 24,000 tokens。當教師模型產生的內容超過 24,000 tokens 時，內容會在此上限處截斷，這可能影響學生模型的成效。</li>
+</ul>
+</li>
+<li><strong>模態</strong>：僅限文字型資料。不支援多模態輸入，包括影片、圖片或函式呼叫。</li>
+<li><strong>設定與超參數限制</strong></li>
+<li>定義 distillationSpec 及其相關 hyperParameters 時，請遵守下列界限：<ul>
+<li>加密：涉及 Google 第一方模型的蒸餾任務無法使用 CMEK。</li>
+<li><code>epochCount</code>：限於 1 到 100 之間的整數值。</li>
+<li><code>learningRateMultiplier</code>：值必須介於浮點數範圍 <code>0.25</code>–<code>4.0</code> 之間。</li>
+</ul>
+</li>
+<li><strong>單步蒸餾</strong>：教師模型取樣與學生模型微調在單一 API 呼叫中執行。如果您有大量資料需要取樣，在後續的微調中必須再次對相同資料進行取樣。</li>
+</ul>
+<h2 id="_17">取得存取權</h2>
+<p>如果您有興趣試用 Gemini Distillation Service，請聯絡我們的 Tuning Service 團隊：<a href="mailto:cloud-ai-tuning-service-support@google.com">cloud-ai-tuning-service-support@google.com</a>，申請存取權與專案許可清單加入。</p>
+<p>為確保最佳成效與資源管理，我們建議為您的模型蒸餾任務建立專用的 Google Cloud 專案。聯絡我們的團隊時，請提供您的 Project ID 或專案編號，以加快許可清單處理流程。</p>
+<h3 id="_18">配額與存取政策</h3>
+<p>目前實施下列配額與存取政策：</p>
+<ul>
+<li>
+<p>容量：最近加入許可清單的專案，預設並行配額為 4。為避免資源爭用，我們建議使用獨立的專案，而非已在執行其他 Gemini 微調工作的專案。</p>
+</li>
+<li>
+<p>存取期間：存取權的初始授予期間為 30 天。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/distillation" target="_blank" rel="noopener">Distillation</a>｜最後更新：2026-09-16</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#_2">適用的使用案例</a></li><li class="l2"><a href="#_3">前置需求與專案設定</a></li><li class="l2"><a href="#_4">資料集準備</a></li><li class="l3"><a href="#_5">資料集需求</a></li><li class="l3"><a href="#_6">最佳做法</a></li><li class="l2"><a href="#_7">設定模型蒸餾請求</a></li><li class="l3"><a href="#_8">設定教師模型的生成行為</a></li><li class="l3"><a href="#_9">設定模型蒸餾超參數</a></li><li class="l2"><a href="#_10">開始模型蒸餾工作</a></li><li class="l3"><a href="#_11">建立新的模型蒸餾工作</a></li><li class="l3"><a href="#_12">執行持續微調</a></li><li class="l2"><a href="#_13">監控模型蒸餾工作</a></li><li class="l2"><a href="#_14">取消模型蒸餾工作</a></li><li class="l2"><a href="#_15">評估結果</a></li><li class="l2"><a href="#_16">限制</a></li><li class="l2"><a href="#_17">取得存取權</a></li><li class="l3"><a href="#_18">配額與存取政策</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

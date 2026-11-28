@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用語音混音建立自訂語音 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/text-to-speech/voice-remixing">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Text To Speech</a><span class="sep">›</span>使用語音混音建立自訂語音</div>
+<article><p>/* Styles inlined from /gemini-enterprise-agent-platform/css/site_style.css */
+cloudx-tabs-nav .devsite-overflow-cover {
+background-color: transparent;
+}
+.overview-row .devsite-landing-row-item-list-item-icon {
+font-family: 'Google Symbols';
+}
+.overview-row h4 {
+font-weight: 500;
+}
+.overview-row li:not(:last-child) {
+border-bottom: 1px solid #dde3ea;
+margin-bottom: 2rem;
+padding-bottom: 1rem;
+}
+.overview-row .devsite-landing-row-item-list-item-description {
+display: grid;
+grid-gap: 1rem;
+grid-template-columns: 35% 65%;
+}
+@media only screen and (max-width: 600px) {
+.overview-row picture {
+display: none;
+}
+}
+.get-started-card h3 {
+font-size: 1.2rem;
+}
+.devsite-landing-row-item-icon-container[background='light-blue'] {
+--devsite-background-color: var(--devsite-ref-palette--blue100);
+--devsite-foreground-color: var(--devsite-ref-palette--blue600);
+}
+.color-scheme--dark .devsite-landing-row-item-icon-container[background='light-blue'] {
+--devsite-background-color: var(--devsite-ref-palette--grey900);
+--devsite-foreground-color: #fff;
+}
+cloudx-tabs-nav .devsite-scroll-button.devsite-visible {
+background: inherit;
+}
+/* For migrate-to-v2.md */
+.vertex-ai-list span:not(:first-child) {
+text-transform: lowercase; /* This is needed to make sure the list shows up in sentence case so that we don't have to do that in the YAML file */
+}
+.vertex-ai-latency::before {
+color: var(--devsite-ref-palette--grey800);
+font-family: 'Google Symbols';
+font-size: 1.4rem;
+}
+.vertex-ai-latency-100::before {
+content: 'rocketrocketrocketrocket';
+}
+.vertex-ai-latency-75::before {
+content: 'rocketrocketrocket';
+}
+.vertex-ai-latency-50::before {
+content: 'rocketrocket';
+}
+.vertex-ai-latency-25::before {
+content: 'rocket';
+}
+/* Styles inlined from /gemini-enterprise-agent-platform/css/overview.css */
+:root {
+--vertex-ai-border-color: #c4c7c5;
+--vertex-ai-card-width: 17rem;
+--vertex-ai-elevation-1dp: 0 1px 1px 0 rgba(0, 0, 0, 0.14),
+0 2px 1px -1px rgba(0, 0, 0, 0.12),
+0 1px 3px 0 rgba(0, 0, 0, 0.2);
+--vertex-ai-elevation-3dp: 0 3px 4px 0 rgba(0, 0, 0, 0.14),
+0 3px 3px -2px rgba(0, 0, 0, 0.12),
+0 1px 8px 0 rgba(0, 0, 0, 0.2);
+--vertex-ai-model-font: 'Google Sans Text', Roboto, sans-serif;
+--vertex-ai-blue: #076eff;
+--vertex-ai-purple: #ac87eb;
+--vertex-ai-secondary-text: #001d35;
+--anthropic-orange: #d97757;
+--mistral-yellow: #f8d200;
+--mistral-yellow-orange: #f8ab00;
+--mistral-orange: #f87e07;
+--mistral-orange-red: #f34d0e;
+--mistral-red: #db0700;
+--xai-black: #000;
+}
+/* Cards */
+@media only screen and (min-width: 1000px) and (max-width: 1375px) {
+.vertex-ai-recommended {
+display: grid;
+grid-template-columns: repeat(2, 1fr); /* Two equal-width columns */
+grid-column-gap: 0rem; /* Keep the gap between columns */
+}
+}
+@media only screen and (min-width: 1375px) {
+.vertex-ai-recommended {
+display: grid;
+grid-template-columns: repeat(3, 1fr); /* Three equal-width columns */
+grid-column-gap: 0rem; /* Keep the gap between columns */
+}
+}
+.vertex-ai-recommended {
+width: 100%; /* Take full width of parent */
+margin: 0 auto;
+}
+.vertex-ai-card {
+background: var(--devsite-background-1);
+border: 1px solid var(--vertex-ai-border-color);
+border-radius: .5rem;
+box-shadow: var(--vertex-ai-elevation-1dp);
+height: 23rem;
+margin: 1rem .5rem;
+padding: 1rem;
+transition: box-shadow 0.3s ease-in-out;
+width: var(--vertex-ai-card-width);
+}
+.vertex-ai-card:hover {
+box-shadow: var(--vertex-ai-elevation-3dp);
+}
+.vertex-ai-card a:empty {
+display: block;
+position: relative;
+height: 23rem;
+width: var(--vertex-ai-card-width);
+top: -22.8rem;
+left: -1rem;
+}
+.vertex-ai-card a:empty:focus {
+border: 2px solid var(--vertex-ai-blue);
+border-radius: 9px;
+}
+.vertex-ai-card-title {
+font-family: "Google Sans", Roboto, sans-serif;
+font-size: 1.3rem !important;
+font-weight: 500 !important;
+height: 1.5rem;
+margin-bottom: 2.5rem;
+line-height: 1.3rem !important;
+}
+.vertex-ai-card-description {
+font-size: .9rem;
+height: 7.5rem;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: normal;
+}
+.vertex-ai-card-bulletpoints {
+color: #757575;
+font-size: .8rem;
+height: 8.2rem;
+margin-left: 1rem;
+padding: 0;
+}
+.vertex-ai-card-description,
+.vertex-ai-card-bulletpoints {
+font-family: var(--vertex-ai-model-font);
+}
+.vertex-ai-card-bulletpoints li {
+line-height: 1rem;
+margin: .3rem 0;
+}
+.model-icon.google-symbols {
+background: -webkit-linear-gradient(45deg, var(--vertex-ai-blue), var(--vertex-ai-purple));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+user-select: none;
+vertical-align: bottom;
+}
+.model-icon.retired {
+background: #5f6368;
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.model-icon.anthropic {
+background: var(--anthropic-orange);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.model-icon.mistral {
+background: -webkit-linear-gradient(270deg,
+var(--mistral-yellow),
+var(--mistral-yellow-orange),
+var(--mistral-orange),
+var(--mistral-orange-red),
+var(--mistral-red));
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+.model-icon.xai {
+background: var(--xai-black);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+}
+/* Model list */
+.model-list {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+grid-gap: 1rem .5rem;
+}
+.model-list section {
+display: grid;
+grid-gap: 0 .5rem;
+grid-template-areas: "model-icon model-name"
+"model-description model-description";
+grid-template-columns: 1.5rem;
+grid-template-rows: 0fr;
+}
+.model-list .model-icon {
+max-height: 1.5rem;
+max-width: 1.5rem;
+grid-area: model-icon;
+}
+.model-list .model-name {
+grid-area: model-name;
+}
+.model-list .model-description {
+color: #474747;
+font-size: .85rem;
+grid-area: model-description;
+margin-left: 2rem;
+}</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/">Home</a></li>
+<li><a href="https://docs.cloud.google.com/docs">Documentation</a></li>
+<li><a href="https://docs.cloud.google.com/docs/ai-ml">AI and ML</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform">Gemini Enterprise Agent Platform</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models">Models</a></li>
+</ul>
+<p>Send feedback</p>
+<h1 id="stay-organized-with-collections-save-and-categorize-content-based-on-your-preferences">使用語音混音建立自訂語音 Stay organized with collections Save and categorize content based on your preferences.</h1>
+<p><strong>Preview</strong></p>
+<p>This product or feature is a Generative AI Preview offering, subject to the
+"Pre-GA Offerings Terms" of the
+<a href="https://cloud.google.com/terms/service-terms">Google Cloud Service Specific Terms</a>. For this Generative AI Preview
+offering, Customers may elect to use it for production or commercial
+purposes, or disclose Generated Output to third-parties, and may process
+personal data as outlined in the
+<a href="https://cloud.google.com/terms/data-processing-addendum">Cloud Data Processing Addendum</a>, subject to the obligations and
+restrictions described in the agreement under which you access Google
+Cloud.</p>
+<p>如需進一步瞭解，
+請在下列任一環境中執行「Gemini 3.8 Flash TTS」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/audio/speech/getting-started/gemini_3_8_flash_tts.ipynb"><img alt="" src="/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a>
+|
+<a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Faudio%2Fspeech%2Fgetting-started%2Fgemini_3_8_flash_tts.ipynb"><img alt="" src="/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a>
+|
+<a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Faudio%2Fspeech%2Fgetting-started%2Fgemini_3_8_flash_tts.ipynb"><img alt="" src="/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a>
+|
+<a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/audio/speech/getting-started/gemini_3_8_flash_tts.ipynb"><img alt="" src="/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+<p>你可以使用<em>語音混音</em>功能，透過編輯現有語音來建立新的自訂語音。你不需要
+從頭描述一個語音，只要選擇一個<em>基礎語音</em>，再描述要做的變更，例如不同的
+年齡、音高、活力、音色或口音。Voices API 會將結果以新語音的形式儲存在
+你的專案中，並傳回可重複使用的 <code>voice_...</code> ID，供你在語音生成請求中傳入。</p>
+<p>你可以混音下列語音：</p>
+<ul>
+<li><a href="/gemini-enterprise-agent-platform/models/text-to-speech/overview#prebuilt-voices">預建語音</a>，
+  例如 <code>Puck</code> 或 <code>Kore</code>。</li>
+<li><a href="/gemini-enterprise-agent-platform/models/text-to-speech/overview#voice-library">Extended Voice Library</a>
+  中的語音。</li>
+<li><a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-design">設計語音</a>，或先前已混音並儲存在你專案中的語音。</li>
+</ul>
+<p>混音後的語音可搭配以下兩種模型使用：
+<a href="/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts">Gemini 3.8 Flash TTS</a>
+(<code>gemini-3.8-flash-tts</code>) and
+<a href="/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts">Gemini 3.8 Flash-Lite TTS</a>
+(<code>gemini-3.8-flash-lite-tts</code>).</p>
+<h2 id="_1">語音混音的運作方式</h2>
+<p>語音混音使用與
+<a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-design">語音設計</a> 相同的 Voices API <code>create</code> 方法，
+並額外加上 <code>voice.prompted.base_voice</code> 欄位：</p>
+<ol>
+<li><strong>選擇基礎語音並描述變更</strong>：呼叫 Voices API 的 <code>create</code> 方法，將
+   <code>voice.type</code> 設為 <code>VOICE_TYPE_PROMPTED</code>、<code>store</code> 設為 <code>true</code>、
+   <code>voice.prompted.base_voice</code> 設為現有語音的名稱或 ID，並將
+   <code>voice.prompted.input</code> 設為變更內容的描述。</li>
+<li><strong>取得新的語音 ID 和範例</strong>：Voices API 會將你的變更套用到基礎語音，
+   把結果以新語音的形式儲存在你的專案中，並在 <code>id</code> 欄位傳回其 ID
+   （例如 <code>voice_abc123...</code>），在 <code>sample_audio</code> 欄位傳回語音範例。
+   基礎語音本身不會改變。</li>
+<li><strong>生成語音或再次混音</strong>：呼叫 <code>generateContent</code> 或
+   <code>streamGenerateContent</code> 時，在 <code>speechConfig.voiceConfig.voice</code> 中傳入
+   新的語音 ID。如要進一步調整語音，可將新的語音 ID 作為另一個 <code>create</code>
+   請求的 <code>base_voice</code> 傳入。</li>
+</ol>
+<h2 id="_2">事前準備</h2>
+<ul>
+<li>登入你的 Google Cloud 帳戶。如果你是 Google Cloud 新使用者，請
+  <a href="https://console.cloud.google.com/freetrial">建立帳戶</a> 來評估我們的產品在實際情境中的表現。新客戶還可獲得
+  $300 美元的免費抵免額，可用來執行、測試及部署工作負載。</li>
+<li><a href="/sdk/docs/install">安裝</a> Google Cloud CLI。</li>
+<li>如果你使用外部識別資訊提供者（IdP），必須先
+  <a href="/iam/docs/workforce-log-in-gcloud">以聯合身分登入 gcloud CLI</a>。</li>
+<li>如要 <a href="/sdk/docs/initializing">初始化</a> gcloud CLI，請執行下列指令：</li>
+</ul>
+<p><code>gcloud init</code>
+- <a href="https://cloud.google.com/resource-manager/docs/creating-managing-projects">建立或選取 Google Cloud 專案</a>。</p>
+<p><strong>選取或建立專案所需的角色</strong></p>
+<ul>
+<li><strong>選取專案</strong>：選取專案不需要特定的 IAM 角色，你可以選取任何已授予
+    你角色的專案。</li>
+<li><strong>建立專案</strong>：如要建立專案，你需要 Project Creator 角色
+    （<code>roles/resourcemanager.projectCreator</code>），其中包含
+    <code>resourcemanager.projects.create</code> 權限。<a href="/iam/docs/granting-changing-revoking-access">瞭解如何授予角色</a>。
+  <strong>注意</strong>：如果你不打算保留在本程序中建立的資源，請新建專案，不要選取
+  現有專案。完成這些步驟後，你可以刪除該專案，一併移除與專案相關的所有
+  資源。</li>
+<li>
+<p>建立 Google Cloud 專案：</p>
+<p><code>gcloud projects create PROJECT_ID</code></p>
+<p>將 <code>PROJECT_ID</code> 換成你要建立的 Google Cloud 專案名稱。
+  * 選取你建立的 Google Cloud 專案：</p>
+<p><code>gcloud config set project PROJECT_ID</code></p>
+<p>將 <code>PROJECT_ID</code> 換成你的 Google Cloud 專案名稱。
+- 如果你在本指南中使用現有專案，請
+  <a href="#required-roles">確認你具備完成本指南所需的權限</a>。如果你建立的是新專案，
+  你已具備所需的權限。
+- <a href="/billing/docs/how-to/verify-billing-enabled#confirm_billing_is_enabled_on_a_project">確認你的 Google Cloud 專案已啟用計費功能</a>。
+- 啟用 Agent Platform API（若尚未啟用）：</p>
+</li>
+</ul>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>如要啟用 API，你需要 <code>serviceusage.services.enable</code> 權限。如果你是專案的
+  建立者，你很可能已透過 Owner 角色（<code>roles/owner</code>）擁有這項權限；否則，
+  你可以透過 Service Usage Admin 角色
+  （<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+  <a href="/iam/docs/granting-changing-revoking-access">瞭解如何授予角色</a>。</p>
+<p><code>gcloud services enable aiplatform.googleapis.com</code>
+.henhouse-text {
+font-size:85%;
+padding:2px 4px;
+line-height:1;
+}
+- 如果你使用本機殼層，請為你的使用者帳戶建立本機驗證憑證：</p>
+<p><code>gcloud auth application-default login</code></p>
+<p>如果你使用 Cloud Shell，就不需要執行這個步驟。</p>
+<p>如果傳回驗證錯誤，且你使用外部識別資訊提供者（IdP），請確認你已
+  <a href="/iam/docs/workforce-log-in-gcloud">以聯合身分登入 gcloud CLI</a>。</p>
+<ul>
+<li><a href="/sdk/docs/install">安裝</a> Google Cloud CLI。</li>
+<li>如果你使用外部識別資訊提供者（IdP），必須先
+  <a href="/iam/docs/workforce-log-in-gcloud">以聯合身分登入 gcloud CLI</a>。</li>
+<li>如要 <a href="/sdk/docs/initializing">初始化</a> gcloud CLI，請執行下列指令：</li>
+</ul>
+<p><code>gcloud init</code>
+- <a href="https://cloud.google.com/resource-manager/docs/creating-managing-projects">建立或選取 Google Cloud 專案</a>。</p>
+<p><strong>選取或建立專案所需的角色</strong></p>
+<ul>
+<li><strong>選取專案</strong>：選取專案不需要特定的 IAM 角色，你可以選取任何已授予
+    你角色的專案。</li>
+<li><strong>建立專案</strong>：如要建立專案，你需要 Project Creator 角色
+    （<code>roles/resourcemanager.projectCreator</code>），其中包含
+    <code>resourcemanager.projects.create</code> 權限。<a href="/iam/docs/granting-changing-revoking-access">瞭解如何授予角色</a>。
+  <strong>注意</strong>：如果你不打算保留在本程序中建立的資源，請新建專案，不要選取
+  現有專案。完成這些步驟後，你可以刪除該專案，一併移除與專案相關的所有
+  資源。</li>
+<li>
+<p>建立 Google Cloud 專案：</p>
+<p><code>gcloud projects create PROJECT_ID</code></p>
+<p>將 <code>PROJECT_ID</code> 換成你要建立的 Google Cloud 專案名稱。
+  * 選取你建立的 Google Cloud 專案：</p>
+<p><code>gcloud config set project PROJECT_ID</code></p>
+<p>將 <code>PROJECT_ID</code> 換成你的 Google Cloud 專案名稱。
+- 如果你在本指南中使用現有專案，請
+  <a href="#required-roles">確認你具備完成本指南所需的權限</a>。如果你建立的是新專案，
+  你已具備所需的權限。
+- <a href="/billing/docs/how-to/verify-billing-enabled#confirm_billing_is_enabled_on_a_project">確認你的 Google Cloud 專案已啟用計費功能</a>。
+- 啟用 Agent Platform API（若尚未啟用）：</p>
+</li>
+</ul>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>如要啟用 API，你需要 <code>serviceusage.services.enable</code> 權限。如果你是專案的
+  建立者，你很可能已透過 Owner 角色（<code>roles/owner</code>）擁有這項權限；否則，
+  你可以透過 Service Usage Admin 角色
+  （<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+  <a href="/iam/docs/granting-changing-revoking-access">瞭解如何授予角色</a>。</p>
+<p><code>gcloud services enable aiplatform.googleapis.com</code>
+.henhouse-text {
+font-size:85%;
+padding:2px 4px;
+line-height:1;
+}
+- 如果你使用本機殼層，請為你的使用者帳戶建立本機驗證憑證：</p>
+<p><code>gcloud auth application-default login</code></p>
+<p>如果你使用 Cloud Shell，就不需要執行這個步驟。</p>
+<p>如果傳回驗證錯誤，且你使用外部識別資訊提供者（IdP），請確認你已
+  <a href="/iam/docs/workforce-log-in-gcloud">以聯合身分登入 gcloud CLI</a>。</p>
+<p>如要使用 Python 範例，請安裝 2.33.0 以上版本的
+<a href="/gemini-enterprise-agent-platform/models/start/libraries">Google Gen AI SDK</a>：</p>
+<pre><code>pip install --upgrade &quot;google-genai&gt;=2.33.0&quot;
+</code></pre>
+<p>Voices API 可透過 <code>v1beta1</code> API 版本在 <code>global</code> 位置使用。</p>
+<h3 id="_3">所需角色</h3>
+<p>如要取得混音語音並以其生成語音所需的權限，請管理員在你的
+Google Cloud 專案上授予你下列 IAM 角色：</p>
+<ul>
+<li>建立、列出、取得及刪除語音，並生成語音：
+  <a href="/iam/docs/roles-permissions/aiplatform#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+</ul>
+<p>如需瞭解授予角色的詳細資訊，請參閱 <a href="/iam/docs/granting-changing-revoking-access">管理專案、資料夾和機構的存取權</a>。</p>
+<p>你也可能可以透過 <a href="/iam/docs/creating-custom-roles">自訂角色</a> 或其他
+<a href="/iam/docs/roles-overview#predefined">預先定義的角色</a> 取得所需權限。</p>
+<h2 id="_4">建立混音語音</h2>
+<p>在請求中設定下列欄位：</p>
+<ul>
+<li><code>store</code>：必須為 <code>true</code>。混音語音一律儲存在你的專案中。同時設定
+  <code>base_voice</code> 與 <code>store: false</code> 的請求會失敗，並傳回 <code>INVALID_ARGUMENT</code>
+  錯誤。</li>
+<li><code>voice.type</code>：<code>VOICE_TYPE_PROMPTED</code>。</li>
+<li><code>voice.prompted.base_voice</code>：要混音的語音。預建語音請使用語音名稱
+  （例如 <code>Puck</code>），Extended Voice Library 語音請使用語音 ID，設計語音或
+  混音語音請使用 <code>voice_...</code> ID。如果該語音不存在，請求會失敗，並傳回
+  <code>NOT_FOUND</code> 錯誤。</li>
+<li><code>voice.prompted.input</code>：以自然語言描述要對基礎語音做的變更。</li>
+<li><code>voice.display_name</code>、<code>voice.gender</code>、<code>voice.language_code</code>：新語音的選用中繼資料。</li>
+</ul>
+<p>不要設定 <code>voice.model</code>。同時設定模型與 <code>store: true</code> 的請求會失敗，
+並傳回 <code>INVALID_ARGUMENT</code> 錯誤。</p>
+<p>混音語音可能需要幾秒鐘。Python 範例將請求逾時設為 60 秒。</p>
+<p>回應包含下列欄位：</p>
+<ul>
+<li><code>id</code>：新語音的 ID。</li>
+<li><code>prompted.base_voice</code>：你混音的基礎語音。</li>
+<li><code>sample_audio</code>：新語音的範例。<code>data</code> 欄位存放以 base64 編碼的音訊，
+  <code>mime_type</code> 欄位則標示其編碼格式。範例預設為帶 RIFF 標頭的完整 WAV
+  檔案（<code>audio/wav</code>）：16 位元 PCM、24 kHz、單聲道。某些語音可能會改為
+  傳回無標頭的 16 位元 PCM（<code>audio/l16; rate=24000; channels=1</code>），
+  因此儲存音訊前請先檢查 <code>mime_type</code>。</li>
+<li><code>usage</code>：該請求使用的 token 數量。詳情請參閱 <a href="#pricing">定價</a>。</li>
+</ul>
+<p>下列範例混音預建語音 <code>Puck</code>：</p>
+<h3 id="python">Python</h3>
+<h4 id="_5">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>詳情請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便將 Google Gen AI SDK 搭配 Vertex AI 使用：</p>
+<pre><code># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code>import base64
+import wave
+
+from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+voice = client.voices.create(
+    store=True,
+    voice={
+        &quot;type&quot;: &quot;VOICE_TYPE_PROMPTED&quot;,
+        &quot;display_name&quot;: &quot;Older British Puck&quot;,
+        &quot;prompted&quot;: {
+            &quot;base_voice&quot;: &quot;Puck&quot;,
+            &quot;input&quot;: (
+                &quot;Make the voice sound slightly older and more grounded, with a&quot;
+                &quot; warm British accent and measured audiobook narration pacing.&quot;
+            ),
+        },
+    },
+    timeout=60,
+)
+
+print(f&quot;Created voice ID: {voice.id}&quot;)
+
+# Save the voice sample. The SDK returns sample_audio.data as a base64
+# string. By default, it's a complete WAV file (audio/wav). For
+# compatibility, add a WAV header if the sample is raw 16-bit PCM
+# (audio/l16).
+sample = base64.b64decode(voice.sample_audio.data)
+if voice.sample_audio.mime_type.lower().startswith(&quot;audio/l16&quot;):
+    with wave.open(&quot;remixed_voice_sample.wav&quot;, &quot;wb&quot;) as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(24000)
+        wf.writeframes(sample)
+else:
+    with open(&quot;remixed_voice_sample.wav&quot;, &quot;wb&quot;) as f:
+        f.write(sample)
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li>PROJECT_ID：你的 Google Cloud 專案 ID。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;store&quot;: true,
+  &quot;voice&quot;: {
+    &quot;type&quot;: &quot;VOICE_TYPE_PROMPTED&quot;,
+    &quot;displayName&quot;: &quot;Older British Puck&quot;,
+    &quot;prompted&quot;: {
+      &quot;baseVoice&quot;: &quot;Puck&quot;,
+      &quot;input&quot;: &quot;Make the voice sound slightly older and more grounded, with a warm British accent and measured audiobook narration pacing.&quot;
+    }
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI，
+或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="/shell/docs">Cloud Shell</a>。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \  
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \  
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \  
+     -d @request.json \  
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token  
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }  
+
+Invoke-WebRequest `  
+    -Method POST `  
+    -Headers $headers `  
+    -ContentType: &quot;application/json; charset=utf-8&quot; `  
+    -InFile request.json `  
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices&quot; | Select-Object -Expand Content
+</code></pre>
+<p>你應該會收到與下列內容相似的 JSON 回應。<code>sample_audio.data</code> 欄位經過截斷。</p>
+<pre><code>{
+  &quot;id&quot;: &quot;voice_7bd85ebf-761b-4969-8544-4ec60f06d124&quot;,
+  &quot;prompted&quot;: {
+    &quot;base_voice&quot;: &quot;Puck&quot;
+  },
+  &quot;usage&quot;: {
+    &quot;total_tokens&quot;: 578,
+    &quot;total_input_tokens&quot;: 297,
+    &quot;input_tokens_by_modality&quot;: [
+      {&quot;modality&quot;: &quot;text&quot;, &quot;tokens&quot;: 38},
+      {&quot;modality&quot;: &quot;audio&quot;, &quot;tokens&quot;: 259}
+    ],
+    &quot;total_output_tokens&quot;: 281,
+    &quot;output_tokens_by_modality&quot;: [
+      {&quot;modality&quot;: &quot;audio&quot;, &quot;tokens&quot;: 281}
+    ]
+  },
+  &quot;sample_audio&quot;: {
+    &quot;mime_type&quot;: &quot;audio/wav&quot;,
+    &quot;data&quot;: &quot;UklGRpTwAwBXQVZF...&quot;
+  }
+}
+</code></pre>
+<p><code>sample_audio.mime_type</code> 預設為 <code>audio/wav</code>，<code>sample_audio.data</code> 存放的
+是以 base64 編碼的完整 WAV 檔案。如果 <code>mime_type</code> 為 <code>audio/l16</code>，
+解碼後的資料就是無標頭的 16 位元 PCM 音訊（24 kHz、單聲道），需要加上
+WAV 標頭，大多數播放器才能開啟。</p>
+<h2 id="_6">使用混音語音生成語音</h2>
+<p>在 <code>speechConfig.voiceConfig.voice</code> 中傳入語音 ID，方式與傳入
+<a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-design#synthesize">設計語音</a> 相同：</p>
+<h3 id="python_1">Python</h3>
+<h4 id="_7">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>詳情請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便將 Google Gen AI SDK 搭配 Vertex AI 使用：</p>
+<pre><code># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code>from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+response = client.models.generate_content(
+    model=&quot;gemini-3.8-flash-tts&quot;,
+    contents=[{
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;parts&quot;: [{
+            &quot;text&quot;: &quot;Chapter One. The fog rolled quietly across the harbor at dawn.&quot;,
+            &quot;speech_metadata&quot;: {&quot;style&quot;: &quot;calm and reflective&quot;},
+        }],
+    }],
+    config={
+        &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
+        &quot;speech_config&quot;: {&quot;voice_config&quot;: {&quot;voice&quot;: &quot;VOICE_ID&quot;}},
+    },
+)
+
+# The SDK has already decoded the base64 audio, so inline_data.data is a
+# complete WAV file by default.
+with open(&quot;remixed_voice.wav&quot;, &quot;wb&quot;) as f:
+    f.write(response.candidates[0].content.parts[0].inline_data.data)
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li>PROJECT_ID：你的 Google Cloud 專案 ID。</li>
+<li>VOICE_ID：Voices API 的 <code>create</code> 方法傳回的語音 ID。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [{
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: [{
+      &quot;text&quot;: &quot;Chapter One. The fog rolled quietly across the harbor at dawn.&quot;,
+      &quot;speechMetadata&quot;: {&quot;style&quot;: &quot;calm and reflective&quot;}
+    }]
+  }],
+  &quot;generationConfig&quot;: {
+    &quot;responseModalities&quot;: [&quot;AUDIO&quot;],
+    &quot;speechConfig&quot;: {
+      &quot;voiceConfig&quot;: {&quot;voice&quot;: &quot;VOICE_ID&quot;}
+    }
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI，
+或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="/shell/docs">Cloud Shell</a>。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \  
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \  
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \  
+     -d @request.json \  
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token  
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }  
+
+Invoke-WebRequest `  
+    -Method POST `  
+    -Headers $headers `  
+    -ContentType: &quot;application/json; charset=utf-8&quot; `  
+    -InFile request.json `  
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.8-flash-tts:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應會在 <code>candidates[0].content.parts[0].inlineData.data</code> 中包含以 base64 編碼的完整 WAV 檔案音訊。<code>data</code> 欄位經過截斷。</p>
+<pre><code>{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;inlineData&quot;: {
+              &quot;mimeType&quot;: &quot;audio/wav&quot;,
+              &quot;data&quot;: &quot;UklGRhRlBABXQVZF...&quot;
+            }
+          }
+        ]
+      },
+      &quot;finishReason&quot;: &quot;STOP&quot;
+    }
+  ]
+}
+</code></pre>
+<p>在 Python 範例中，將 PROJECT_ID 換成你的 Google Cloud 專案 ID，
+並將 VOICE_ID 換成 <code>create</code> 方法傳回的語音 ID。</p>
+<h2 id="_8">逐步調整語音</h2>
+<p>每個混音語音都是一個已儲存的 <code>voice_...</code> 語音，因此可以作為另一次混音的
+基礎語音。這個逐步調整的工作流程，讓你一次變更一到兩個特徵，並在做下一個
+變更前先試聽每個結果。你也可以從設計語音開始。</p>
+<p>下列範例混音現有的設計語音或混音語音：</p>
+<h3 id="python_2">Python</h3>
+<h4 id="_9">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>詳情請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>。</p>
+<p>設定環境變數，以便將 Google Gen AI SDK 搭配 Vertex AI 使用：</p>
+<pre><code># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<pre><code>from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+voice = client.voices.create(
+    store=True,
+    voice={
+        &quot;type&quot;: &quot;VOICE_TYPE_PROMPTED&quot;,
+        &quot;prompted&quot;: {
+            &quot;base_voice&quot;: &quot;BASE_VOICE_ID&quot;,
+            &quot;input&quot;: (
+                &quot;Keep the same speaker identity and accent, but make the&quot;
+                &quot; delivery calmer, softer, and slightly lower in pitch.&quot;
+            ),
+        },
+    },
+    timeout=60,
+)
+
+print(f&quot;Created voice ID: {voice.id}&quot;)
+print(f&quot;Remixed from: {voice.prompted.base_voice}&quot;)
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li>PROJECT_ID：你的 Google Cloud 專案 ID。</li>
+<li>BASE_VOICE_ID：你專案中某個設計語音或混音語音的 <code>voice_...</code> ID。</li>
+</ul>
+<p>HTTP 方法和 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;store&quot;: true,
+  &quot;voice&quot;: {
+    &quot;type&quot;: &quot;VOICE_TYPE_PROMPTED&quot;,
+    &quot;prompted&quot;: {
+      &quot;baseVoice&quot;: &quot;BASE_VOICE_ID&quot;,
+      &quot;input&quot;: &quot;Keep the same speaker identity and accent, but make the delivery calmer, softer, and slightly lower in pitch.&quot;
+    }
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI，
+或使用會自動為你登入 <code>gcloud</code> CLI 的 <a href="/shell/docs">Cloud Shell</a>。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \  
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \  
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \  
+     -d @request.json \  
+     &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<p><strong>注意：</strong>
+下列指令假設你已執行
+<a href="/sdk/gcloud/reference/init"><code>gcloud init</code></a>
+或
+<a href="/sdk/gcloud/reference/auth/login"><code>gcloud auth login</code></a>
+，以你的使用者帳戶登入 <code>gcloud</code> CLI。
+你可以執行
+<a href="/sdk/gcloud/reference/auth/list"><code>gcloud auth list</code></a> 來查看目前使用中的帳戶。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token  
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }  
+
+Invoke-WebRequest `  
+    -Method POST `  
+    -Headers $headers `  
+    -ContentType: &quot;application/json; charset=utf-8&quot; `  
+    -InFile request.json `  
+    -Uri &quot;https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices&quot; | Select-Object -Expand Content
+</code></pre>
+<p>你應該會收到與下列內容相似的 JSON 回應。<code>sample_audio.data</code> 欄位經過截斷。</p>
+<pre><code>{
+  &quot;id&quot;: &quot;voice_f70c942e-7d78-427d-8466-cae3cb9b0371&quot;,
+  &quot;prompted&quot;: {
+    &quot;base_voice&quot;: &quot;voice_7bd85ebf-761b-4969-8544-4ec60f06d124&quot;
+  },
+  &quot;sample_audio&quot;: {
+    &quot;mime_type&quot;: &quot;audio/wav&quot;,
+    &quot;data&quot;: &quot;UklGRhT4AgBXQVZF...&quot;
+  }
+}
+</code></pre>
+<p>在 Python 範例中，將 BASE_VOICE_ID 換成你專案中某個設計語音或
+混音語音的 <code>voice_...</code> ID。</p>
+<h2 id="_10">管理混音語音</h2>
+<p>混音語音會以 <code>VOICE_TYPE_PROMPTED</code> 類型儲存在你的專案中，與設計語音的
+類型相同。如要列出、取得或刪除混音語音，方法與設計語音相同。詳情請參閱
+<a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-design#manage">管理已儲存的語音</a>。</p>
+<p>混音語音與其基礎語音彼此獨立：</p>
+<ul>
+<li>混音永遠不會改變基礎語音。</li>
+<li>刪除基礎語音不會影響由它混音而成的語音。</li>
+</ul>
+<h3 id="_11">限制</h3>
+<ul>
+<li>已儲存的語音會在最後一次使用的一年後到期。使用語音生成語音，或將它
+  作為混音的 <code>base_voice</code>，都會重新起算這段期間。請刪除不再需要的語音。</li>
+<li>混音請求與語音設計、語音複製共用同一個每專案每分鐘的語音建立配額。
+  超過配額時，<code>create</code> 方法會傳回 <code>RESOURCE_EXHAUSTED</code> 錯誤，請稍候再
+  重試。詳情請參閱 <a href="/gemini-enterprise-agent-platform/models/quotas">配額與系統限制</a>。</li>
+</ul>
+<h2 id="_12">定價</h2>
+<p>混音語音會依 Gemini 3.8 Flash TTS 的費率，就下列 token 計費：</p>
+<ul>
+<li><strong>文字輸入 token</strong>：<code>voice.prompted.input</code> 中的描述。</li>
+<li><strong>音訊輸入 token</strong>：基礎語音的音訊。</li>
+<li><strong>音訊輸出 token</strong>：Voices API 生成的語音範例。</li>
+</ul>
+<p><code>create</code> 回應中的 <code>usage</code> 欄位會列出每一項數量。例如，
+<a href="#create">建立範例</a> 中的混音約使用 40 個文字輸入 token、約 260 個音訊輸入
+token，以及約 280 個音訊輸出 token。</p>
+<p><code>get</code>、<code>list</code> 和 <code>delete</code> 方法不計費。使用混音語音生成的語音，
+會依你呼叫的模型費率計費。</p>
+<p>token 費率請參閱
+<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Gemini Enterprise 定價</a>。</p>
+<h2 id="_13">提示詞最佳做法</h2>
+<ul>
+<li><strong>只描述變更</strong>：模型會保留基礎語音的聲音，因此只需描述要變更的特徵，
+  例如年齡、音色、音高、節奏或活力，不要重複描述整個語音。</li>
+<li><strong>明確指出新的語言或口音</strong>：除非 <code>voice.prompted.input</code> 要求不同，
+  否則混音會保留基礎語音的語言和地區口音。</li>
+<li><strong>每一步只變更一到兩個特徵</strong>：透過多次混音調整語音時，每個請求只變更
+  少數特徵，並在做下一個變更前先試聽 <code>sample_audio</code>。</li>
+<li><strong>永久特徵用混音、每一輪用 <code>speech_metadata.style</code></strong>：使用語音混音變更
+  語音的基本特徵，例如年齡、口音、音高或人設；使用簡短的
+  <code>speech_metadata.style</code> 值（例如 <code>"whispered urgently"</code> 或 <code>"excited"</code>）
+  來引導個別輪次的表現方式。</li>
+</ul>
+<p>下表列出混音請求的範例：</p>
+<table>
+<thead>
+<tr>
+<th>目標</th>
+<th><code>base_voice</code></th>
+<th><code>prompted.input</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>變更年齡與音色</td>
+<td><code>Puck</code></td>
+<td><code>Make the voice sound 20 years older with a deeper, slightly gravelly baritone timbre while keeping the friendly warmth.</code></td>
+</tr>
+<tr>
+<td>變更地區口音</td>
+<td><code>Kore</code></td>
+<td><code>Change the accent to Australian English while preserving the clear, confident studio delivery.</code></td>
+</tr>
+<tr>
+<td>配合特定領域調整</td>
+<td>設計語音（<code>voice_...</code>）</td>
+<td><code>Adapt this voice for late-night meditation narration: lower the vocal projection, slow the pacing, and soften the tone.</code></td>
+</tr>
+<tr>
+<td>提高活力</td>
+<td>混音語音（<code>voice_...</code>）</td>
+<td><code>Increase vocal energy and projection so the speaker sounds like an upbeat live event announcer.</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_14">後續步驟</h2>
+<ul>
+<li>使用
+  <a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-design">語音設計</a> 從文字描述建立自訂語音。</li>
+<li>使用
+  <a href="/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication">語音複製</a> 複製現有說話者的聲音。</li>
+<li>在
+  <a href="/gemini-enterprise-agent-platform/models/text-to-speech/overview">使用 Gemini TTS 生成語音</a> 中瞭解輪次層級的風格設定、行內標記和多說話者對話。</li>
+</ul>
+<p>Send feedback</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing" target="_blank" rel="noopener">Create a custom voice with voice remixing</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#stay-organized-with-collections-save-and-categorize-content-based-on-your-preferences">使用語音混音建立自訂語音 Stay organized with collections Save and categorize content based on your preferences.</a></li><li class="l3"><a href="#_1">語音混音的運作方式</a></li><li class="l3"><a href="#_2">事前準備</a></li><li class="l3"><a href="#_4">建立混音語音</a></li><li class="l3"><a href="#_6">使用混音語音生成語音</a></li><li class="l3"><a href="#_8">逐步調整語音</a></li><li class="l3"><a href="#_10">管理混音語音</a></li><li class="l3"><a href="#_12">定價</a></li><li class="l3"><a href="#_13">提示詞最佳做法</a></li><li class="l3"><a href="#_14">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
