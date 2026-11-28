@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Platform Memory Bank | Gemini Enterprise Agent Platform 繁體中文文件</title>
+<style>body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans TC",sans-serif;max-width:880px;margin:2rem auto;padding:0 1rem;line-height:1.7;color:#202124}pre{background:#f6f8fa;padding:1rem;overflow:auto;border-radius:8px}code{background:#f1f3f4;padding:.1em .3em;border-radius:4px}pre code{background:none;padding:0}table{border-collapse:collapse}td,th{border:1px solid #dadce0;padding:.4rem .6rem}a{color:#1a73e8}blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:1rem 0;padding:.5rem 1rem}.meta{color:#5f6368;font-size:.9em;border-bottom:1px solid #dadce0;padding-bottom:.5rem;margin-bottom:1rem}</style>
+</head><body>
+<p><a href="/index.html">← 文件首頁</a></p>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank">Agent Platform Memory Bank</a>｜最後更新：2026-11-20</div>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> Agent Platform Memory Bank 是生成式 AI 功能，須遵守 <a href="https://cloud.google.com/terms/service-terms">Generative AI Service Specific Terms</a>。</p>
+</blockquote>
+<p>Agent Platform Memory Bank 可讓您根據使用者與代理程式之間的對話，動態產生長期記憶。這些記憶是能跨多個工作階段持續保存的個人化資訊，讓您的代理程式能因應脈絡與連續性進行調整，並提供個人化的回應。</p>
+<h2 id="_1">功能</h2>
+<p>Memory Bank 協助您管理記憶，讓您能個人化代理程式與使用者互動的方式，並管理脈絡視窗。Memory Bank 會為每個範圍維護一組隔離的記憶集合。每則記憶都是獨立且自成一體的資訊，可用來擴充代理程式可用的脈絡。舉例來說：</p>
+<pre><code class="language-python">{
+  &quot;name&quot;: &quot;projects/.../locations/.../reasoningEngines/.../memories/...&quot;,
+  &quot;scope&quot;: {
+    &quot;agent_name&quot;: &quot;My agent&quot;,
+    &quot;user&quot;: &quot;my user ID&quot;
+  },
+  &quot;fact&quot;: &quot;I use Memory Bank to manage my memories.&quot;
+}
+</code></pre>
+<p>Memory Bank 包含以下功能：</p>
+<ul>
+<li>
+<p><strong><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories.md.txt">記憶產生</a></strong>：使用大型語言模型 (LLM) 建立、精煉與管理記憶。</p>
+</li>
+<li>
+<p><strong>記憶擷取</strong>：只從來源資料中擷取最有意義的資訊，保存為記憶。</p>
+</li>
+<li>
+<p><strong>記憶整合</strong>：將新擷取的資訊與既有記憶整合，讓記憶能隨著新資訊的匯入而演進。您也可以將<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories#consolidate-pre-extracted-memories">預先擷取的記憶</a>（例如您的代理程式或人工參與流程認為有意義的資訊）與既有記憶整合。</p>
+</li>
+<li>
+<p><strong>非同步產生</strong>：在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories#background-memory-generation">背景</a>產生記憶，讓您的代理程式不必等待記憶產生完成。</p>
+</li>
+<li>
+<p><strong>持續事件匯入</strong>：透過<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/ingest-events.md.txt">事件匯入</a>串流與管理對話事件，此功能會依您設定的批次規則自動觸發記憶產生。</p>
+</li>
+<li>
+<p><strong>可自訂擷取</strong>：透過提供特定的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/generate-memories.md.txt#memory-topics">主題</a>與少樣本範例，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#customization-config">設定 Memory Bank 視為有意義的資訊</a>。</p>
+</li>
+<li>
+<p><strong>多模態理解</strong>：處理多模態資訊，以產生並保存文字洞察。</p>
+</li>
+<li>
+<p><strong>代管儲存與擷取</strong>：享有全代管、持久且可存取的記憶儲存空間。</p>
+</li>
+<li>
+<p><strong>跨身分的資料隔離</strong>：記憶整合與擷取會隔離至<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories#scope-based">特定身分</a>。</p>
+</li>
+<li>
+<p><strong>持久且可存取的儲存空間</strong>：儲存可從多種環境存取的記憶，包括 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup.md.txt#ae-runtime">Agent Runtime</a>、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup#other-runtime">您的本機環境或其他部署選項</a>。</p>
+</li>
+<li>
+<p><strong>相似度搜尋</strong>：使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories#similarity-search">限定於特定身分</a>的相似度搜尋來擷取記憶。</p>
+</li>
+<li>
+<p><strong>自動到期</strong>：為記憶設定存留時間 (TTL)，確保過時的資訊會自動刪除。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup.md.txt#ttl-config">設定</a>您的 Memory Bank 執行個體，讓 TTL 自動套用至插入或產生的記憶。</p>
+</li>
+<li>
+<p><strong>記憶修訂版本</strong>：自動建立並維護<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/revisions">記憶修訂版本</a>，讓您能檢視記憶如何隨著新資訊匯入而轉變。</p>
+</li>
+<li>
+<p><strong>限制性權限</strong>：使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/iam-conditions">IAM 條件</a>限制哪些主體可以讀取或寫入特定範圍的記憶。</p>
+</li>
+<li>
+<p><strong>代理程式整合</strong>：將 Memory Bank 連結至您的代理程式，讓它能協調編排產生與擷取記憶的呼叫。</p>
+</li>
+<li>
+<p><strong>Agent Development Kit (ADK) 整合</strong>：使用內建的 ADK 工具與 <code>VertexAiMemoryBankService</code>，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk">從您的 ADK 代理程式協調編排呼叫</a>，從 Memory Bank 讀取與寫入。</p>
+</li>
+<li>
+<p><strong>其他框架</strong>：將您的 Memory Bank 程式碼包裝在工具與回呼中，以協調編排記憶的產生與擷取。</p>
+</li>
+</ul>
+<h2 id="_2">使用案例</h2>
+<p>您可以使用 Memory Bank，將無狀態的代理程式互動轉變為有狀態且具脈絡的體驗，讓代理程式能隨時間記住、學習並調整。Memory Bank 非常適合需要以下能力的應用程式：</p>
+<ul>
+<li>
+<p><strong>長期個人化</strong>：建構依個別使用者量身打造的體驗。Memory Bank 將記憶限定於特定身分，讓代理程式能跨多個工作階段記住使用者的偏好、歷史記錄與關鍵細節。</p>
+</li>
+<li>
+<p>範例：一個客服代理程式，能記住使用者過去支援票證中的關鍵資訊與產品偏好，不必再次詢問。</p>
+</li>
+<li>
+<p><strong>由 LLM 驅動的知識擷取</strong>：當您需要自動辨識並保存對話或多模態內容中最重要的資訊，且不需人工介入時使用。</p>
+</li>
+<li>
+<p>範例：一個研究代理程式，閱讀一系列技術論文，並建立一份整合關鍵發現、方法論與結論的記憶。</p>
+</li>
+<li><strong>動態且演進的脈絡</strong>：當您需要非靜態的知識來源時使用 Memory Bank。Memory Bank 專為持續整合來自代理程式的新資訊而設計，隨著新資料可用，精煉並更新已儲存的記憶。這能確保代理程式所依據的脈絡永遠是最新且正確的。相較之下，RAG 擁有靜態的外部知識庫，而 Memory Bank 能根據代理程式提供的脈絡演進。</li>
+</ul>
+<h2 id="_3">使用範例</h2>
+<p><img alt="Agent Platform Memory Bank 概念總覽" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/images/memory-bank.png" /></p>
+<p>您可以將 Memory Bank 與 Agent Platform Sessions 搭配使用，透過以下流程從已儲存的工作階段產生記憶：</p>
+<ol>
+<li>
+<p><strong>(Sessions) <code>CreateSession</code></strong>：在每次對話開始時，建立新的工作階段。代理程式使用的對話歷史記錄會限定於此工作階段。工作階段包含使用者與代理程式互動的訊息與動作的時序序列 (<code>SessionEvents</code>)。所有工作階段都必須有使用者 ID；此工作階段擷取出的記憶（參見 <code>GenerateMemories</code>）會對應至此使用者。</p>
+</li>
+<li>
+<p><strong>(Sessions) <code>AppendEvent</code></strong>：當使用者與代理程式互動時，事件（例如使用者訊息、代理程式回應、工具動作）會上傳至 Sessions。這些事件會保存對話歷史記錄，並建立可用來產生記憶的對話記錄。</p>
+</li>
+<li>
+<p><strong>(Sessions) <code>ListEvents</code></strong>：當使用者與代理程式互動時，代理程式會擷取對話歷史記錄。</p>
+</li>
+<li>
+<p><strong>(Memory Bank)</strong> 產生或建立記憶：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong><code>GenerateMemories</code></strong>：在指定的間隔（例如每個工作階段結束時或每個回合結束時），代理程式可觸發使用對話歷史記錄來產生記憶。有關使用者的事實會自動從對話歷史記錄中擷取，以便在目前或未來的工��階段中使用。</p>
+</li>
+<li>
+<p><strong><code>CreateMemory</code></strong>：您的代理程式可以直接將記憶寫入 Memory Bank。舉例來說，代理程式可以決定何時應寫入記憶，以及應儲存哪些資訊（將記憶作為工具）。當您希望代理程式對擷取哪些事實有更多控制權時，請使用 <code>CreateMemory</code>。</p>
+</li>
+</ul>
+<ol start="5">
+<li><strong>(Memory Bank) <code>RetrieveMemories</code></strong>：當使用者與您的代理程式互動時，代理程式可以擷取已儲存的、關於該使用者的記憶。您可以擷取所有記憶（簡單擷取），或只擷取與目前對話最相關的記憶（相似度搜尋擷取）。接著您可以將擷取到的記憶插入提示詞中。</li>
+</ol>
+<h2 id="_4">快速入門</h2>
+<p>使用以下快速入門開始使用 Memory Bank：</p>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/api-quickstart"><strong>使用 REST API 的快速入門</strong></a>：依照 REST API 快速入門，直接對 Sessions 與 Memory Bank 發出 API 呼叫。</p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart.md.txt"><strong>使用 ADK 的快速入門</strong></a>：如果您希望 ADK 代理程式為您協調編排對 Sessions 與 Memory Bank 的呼叫，請依照 ADK 快速入門。</p>
+</li>
+</ul>
+<h2 id="memory-bank">Memory Bank 治理</h2>
+<p>本節說明使用 Memory Bank 時的資料治理考量，例如安全責任與資料落地。</p>
+<h3 id="_5">提示詞注入的安全風險</h3>
+<p>除了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/shared-responsibility">Agent Platform 共用責任</a>所列的安全責任外，使用長期記憶時，還須考量可能影響代理程式的提示詞注入與記憶汙染風險。記憶汙染是指錯誤資訊被儲存到 Memory Bank 中，代理程式之後可能在未來的工��階段中依據這些錯誤或惡意資訊運作。</p>
+<p>若要降低記憶汙染的風險，您可以採取以下做法：</p>
+<ul>
+<li>
+<p><strong>Model Armor</strong>：使用 <a href="https://docs.cloud.google.com/security-command-center/docs/model-armor-overview">Model Armor</a> 檢查傳送至 Memory Bank 或來自代理程式的提示詞。</p>
+</li>
+<li>
+<p><strong>對抗性測試</strong>：透過模擬攻擊，主動測試您的 LLM 應用程式是否存在提示詞注入弱點，這通常稱為「紅隊演練」。</p>
+</li>
+<li>
+<p><strong>沙箱執行</strong>：如果代理程式能執行外部或關鍵系統，或與其互動，這些動作應在具有嚴格存取控制與人工審查的沙箱環境中執行。</p>
+</li>
+</ul>
+<p>如需更多資訊，請參閱 <a href="https://research.google/pubs/an-introduction-to-googles-approach-for-secure-ai-agents/">Google's Approach for Secure AI Agents</a>。</p>
+<h3 id="_6">資料落地</h3>
+<p>為遵守歐盟《一般資料保護規則》(GDPR) 等法規架構與區域資料主權要求，您必須確保在 Memory Bank 中產生與儲存的記憶，遵守嚴格的資料落地與隔離邊界。</p>
+<p>雖然 Memory Bank 在一個執行個體內提供<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/fetch-memories.md.txt#scope-based">跨身分的範圍資料隔離</a>，您仍必須套用角色型存取控制 (RBAC) 與身分與存取管理政策，以強制執行區域邊界，並防止不同區域執行個體之間的跨境記憶汙染。</p>
+<h4 id="_7">區域執行個體部署與資料落地</h4>
+<p>建立 Memory Bank 執行個體時，請選擇區域或多區域位置（例如歐盟使用 <code>eu</code>，美國使用 <code>us</code>），確保靜態資料保留在該特定地理邊界內。</p>
+<p>機器學習 (ML) 處理位置取決於基礎模型的區域可用性。如果您選取的模型或位置無法使用區域端點（例如 Gemini 3 模型或亞洲單一區域），ML 處理將使用全球 Gemini 端點。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.md.txt">資料落地</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup.md.txt#multi-regional-global-endpoints">多區域與全球端點</a>。</p>
+<h4 id="_8">防止跨境記憶汙染</h4>
+<p>跨境汙染是指位於某個司法管轄區（例如美國）的代理程式執行階段、代理程式身分、服務帳戶或應用程式，寫入或擷取位於另一個司法管轄區（例如歐盟）的 Memory Bank 執行個體中的記憶。</p>
+<p>為防止跨境汙染並維持法規遵循，您可以設定以下 IAM 控制：</p>
+<ul>
+<li>
+<p><strong>專用的區域代理程式身分或服務帳戶</strong>：為每個司法管轄區建立獨立的、區域專屬的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt">代理程式身分</a>或服務帳戶（例如美國工作負載使用 <code>agent-us@PROJECT_ID.iam.gserviceaccount.com</code>，歐盟工作負載使用 <code>agent-eu@PROJECT_ID.iam.gserviceaccount.com</code>）。確保區域代理程式身分與服務帳戶只被授予位於相同地理司法管轄區的 Memory Bank 執行個體的 IAM 角色，防止區域執行階段存取跨境執行個體。</p>
+</li>
+<li>
+<p><strong>最小權限的專門角色</strong>：只授予主體其工作負載所需的特定 Memory Bank 角色（例如唯讀擷取使用 <code>roles/aiplatform.memoryViewer</code>，或寫入與產生存取使用 <code>roles/aiplatform.memoryEditor</code>），並綁定至適當的區域資源。如需可用角色的詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/iam-conditions.md.txt#memory-roles">專門的 Memory Bank IAM 角色</a>。</p>
+</li>
+<li><strong>組織政策</strong>：使用 <code>gcp.resourceLocations</code> <a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/defining-locations">組織政策限制</a>，在組織、資料夾或專案層級強制執行位置限制。這會限制 Memory Bank 資源的建立與使用只能在已核准的合規區域，並防止未經授權使用全球端點。</li>
+</ul>
+<p>如需實作條件式存取政策的更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/iam-conditions.md.txt">使用 IAM Conditions 控制 Agent Platform Memory Bank 的存取</a>。</p>
+<h3 id="cmek">客戶自行管理的加密金鑰 (CMEK)</h3>
+<p>根據預設，Google Cloud 使用 Google 擁有且代管的加密金鑰，加密靜態的記憶與記憶修訂版本。若要使用您在 Cloud Key Management Service (Cloud KMS) 中管理的加密金鑰來保護 Memory Bank 資料，請在建立父項 Agent Runtime 執行個體時指定 <code>encryption_spec</code>（<code>kms_key_name</code>）。如需專案與金鑰設定要求，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek.md.txt">CMEK for Gemini Enterprise Agent Platform</a>。</p>
+<p>使用 CMEK 搭配 Memory Bank 時，適用以下限制：</p>
+<ul>
+<li><strong>全球端點與已部署執行階段的限制</strong>：當 Memory Bank（或 Sessions）設定為使用 <code>global</code> 端點（<code>location="global"</code>）時，您無法使用 CMEK，因為 Cloud Key Management Service 要求加密金鑰必須位於地理資料落地邊界內。若要使用 CMEK，請在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-locations.md.txt">支援的區域或多區域位置</a>建立獨立的父項執行個體（不部署代理程式執行階段程式碼），並搭配相符的 Cloud KMS 金鑰（多區域執行個體，<code>us</code> 使用 <code>us</code> 金鑰，<code>eu</code> 使用 <code>europe</code> 金鑰）。如果父項執行個體也在 Agent Runtime 上部署代理程式，您必須使用單一區域位置，因為已部署的執行階段不支援在多區域端點（<code>us</code> 或 <code>eu</code>）上使用 CMEK。</li>
+<li><strong>加密金鑰無法更新</strong>：執行個體一旦以 Cloud KMS 金鑰建立，您就無法變更該執行個體的加密金鑰。若要使用不同的金鑰，請建立新的執行個體。</li>
+</ul>
+<h3 id="vpc-service-controls-vpc-service-controls">VPC Service Controls (VPC Service Controls)</h3>
+<p>Memory Bank 支援 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls.md.txt">VPC Service Controls</a>，以保護您儲存的記憶免於資料外洩。在建立 Memory Bank 執行個體之前，請將 Agent Platform API（<code>aiplatform.googleapis.com</code>）加入您的 VPC Service Controls 服務範圍，並將您的專案加入該範圍。如果您已部署的代理程式透過服務範圍內的 Agent Gateway 路由傳出流量，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-vpc-connectivity.md.txt#vpc-sc-compliance">Agent Gateway 的 VPC Service Controls 遵循</a>與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt#vpc-sc">Sessions 的 VPC Service Controls</a>。</p>
+<h2 id="_9">後續步驟</h2>
+<p>快速入門</p>
+<h3 id="memory-bank-api"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/api-quickstart.md.txt">Memory Bank API 快速入門</a></h3>
+<p>開始使用 Memory Bank API 來管理長期記憶。</p>
+<p>快速入門</p>
+<h3 id="agent-development-kit"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/adk-quickstart.md.txt">使用 Agent Development Kit 的快速入門</a></h3>
+<p>建構一個能回想使用者偏好的 ADK 代理程式。</p>
+<p>指南</p>
+<h3 id="memory-bank_1"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/setup.md.txt">設定 Memory Bank</a></h3>
+<p>瞭解如何設定 Memory Bank。</p>
+</body></html>
