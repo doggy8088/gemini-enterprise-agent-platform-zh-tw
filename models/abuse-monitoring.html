@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>濫用監控 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/abuse-monitoring">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span>濫用監控</div>
+<article><h1>濫用監控</h1>
+<p>Google 會監控 Gemini Enterprise Agent Platform 上的生成式 AI 流量，偵測是否可能違反可接受使用政策（AUP）與禁止使用政策。
+多租戶應用程式與 API 轉售商也可以傳入匿名化的
+<code>safety_identifier</code> 標籤，讓政策回饋能針對特定的最終使用者，而不是整個專案。</p>
+<h2 id="google-frontier-modelsadvanced-ai-google">未被指定為「Google Frontier Models」或「Advanced AI」的 Google 模型</h2>
+<p>如 <a href="https://cloud.google.com/terms/">Google Cloud
+Platform 服務條款</a>第 4.3 節「Generative AI Safety and Abuse」所述，Google 採用
+下列流程偵測潛在濫用行為，以及是否違反其<a href="https://cloud.google.com/terms/aup">可接受
+使用政策</a>與<a href="https://policies.google.com/terms/generative-ai/use-policy">禁止使用
+政策</a>，這是向客戶提供生成式 AI 服務的一環。</p>
+<ul>
+<li>
+<p><strong>自動偵測</strong>：Google 使用自動化安全分類器偵測潛在的濫用與違規行為。</p>
+</li>
+<li>
+<p><strong>提示詞記錄與人工審查</strong>：如果自動化安全分類器偵測到可疑活動，需要進一步調查客戶是否違反我們的政策，Google 可能會記錄客戶的提示詞，僅用於檢視是否違反 AUP 或禁止使用政策。這類資料不會用於訓練或微調任何 AI/ML 模型。這類資料會安全地儲存在客戶為其專案所選的同一區域或多區域中，最長 90 天，並遵循 Google Cloud 的各項保證，例如資料駐留、存取透明化與 VPC Service Controls。用於濫用監控的提示詞記錄，不會以客戶管理的加密金鑰（CMEK）加密。</p>
+</li>
+<li>
+<p><strong>處置</strong>：獲授權的 Google 員工可以評估被標記的提示詞，並可能聯絡客戶要求說明。如果客戶未處理該行為，或發生重複或嚴重的濫用行為，Google 可能會暫停或終止客戶存取 Gemini Enterprise Agent Platform 或 Google Cloud 服務的權限。</p>
+</li>
+<li>
+<p><strong>適用服務</strong>：Google 的生成式 AI 服務。</p>
+</li>
+<li>
+<p><strong>適用客戶</strong>：僅限 Google Cloud 使用受 <a href="https://cloud.google.com/terms/">Google Cloud Platform 服務
+    條款</a>規範的客戶。也就是說，簽有 Google Cloud 主協議的客戶，預設可豁免於此濫用監控的提示詞記錄。</p>
+</li>
+</ul>
+<h2 id="google-frontier-models">Google Frontier Models</h2>
+<p>如<a href="https://cloud.google.com/terms/service-terms">服務專屬條款</a>第 34 節「Google Frontier Models」所述，
+Google 採用下列流程偵測潛在濫用行為，以及是否違反其協議，包括<a href="https://cloud.google.com/terms/aup">可接受使用
+政策</a>與<a href="https://policies.google.com/terms/generative-ai/use-policy">禁止使用
+政策</a>，這是向客戶提供生成式 AI 服務的一環。</p>
+<ul>
+<li>
+<p><strong>用於濫用監控的提示詞與回應記錄</strong>：Google 可能會記錄客戶的提示詞與回應，僅用於確保 Google Frontier Models 的安全使用，以及客戶對其 Google 協議的遵循（即<a href="https://cloud.google.com/terms/service-terms">服務專屬
+  條款</a>中所述的「目的」）。這包括以自動化方式處理資料，產生匿名化的 shingle 並分析使用模式，僅用於上述目的。這類資料不會用於訓練或微調任何 AI/ML 模型。這些記錄會安全地儲存在客戶的環境內，最長 30 天。用於濫用監控的提示詞記錄不會以 CMEK 加密。客戶無需為此記錄付費。</p>
+</li>
+<li>
+<p><strong>符合 ZDR 的濫用記錄（適用於簽有 Cloud 主協議的客戶）</strong>：<a href="https://cloud.google.com/terms/service-terms">服務專屬
+  條款</a>第 34 節「Google Frontier Models」並未授予 Google 進行人工審查的權利。因此，對於簽有 Cloud 主協議的客戶，這些記錄遵循 ZDR 標準，因為它們儲存在客戶的環境內，且豁免於人工審查。</p>
+</li>
+<li>
+<p><strong>人工審查濫用記錄（適用於受 Google Cloud 線上條款規範的客戶）</strong>：如 <a href="https://cloud.google.com/terms/">Google Cloud Platform 服務條款</a>第 4.3 節「Generative AI Safety and Abuse」所述，Google 可能會對被濫用分類器標記的提示詞進行人工審查，僅用於判斷是否違反 AUP 或禁止使用政策。這類資料不會用於訓練或微調任何 AI/ML 模型。只有 Google Cloud 使用受 <a href="https://cloud.google.com/terms/">Google Cloud Platform 服務
+  條款</a>規範的客戶才在人工審查的範圍內。也就是說，簽有 Google Cloud 主協議的客戶，預設可豁免於此濫用監控的人工審查。</p>
+</li>
+<li>
+<p><strong>適用模型</strong>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt">Gemini 4 Carbon</a>
+  （Google Frontier Model）、
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber">Gemini 4 Carbon for cyber</a>
+  （Google Frontier Cyber Model）、
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber">Gemini 4 Argon Cyber Permissive</a>
+  （Google Frontier Cyber Model）</p>
+</li>
+<li>
+<p><strong>適用服務</strong>：Google 的生成式 AI 服務。</p>
+</li>
+</ul>
+<h2 id="google-advanced-ai">非 Google 的 Advanced AI 模型</h2>
+<p>如<a href="https://cloud.google.com/terms/advanced-ai-safety-addendum">Advanced AI 安全附錄</a>所述，
+Google Cloud 已為被指定為「Advanced AI」的模型實施更嚴格的濫用監控系統。</p>
+<ul>
+<li>
+<p><strong>提示詞與回應記錄</strong>：所有提示詞與回應都會被記錄並安全儲存最長 30 天，僅用於監控濫用行為。這類資料不會用於訓練或微調任何 AI/ML 模型。這類資料儲存在客戶為其專案所選的同一區域或多區域中，並遵循 Google Cloud 的各項保證，例如資料駐留、存取透明化與 VPC Service Controls。用於濫用監控的提示詞與回應記錄不會以 CMEK 加密。使用某些 Advanced AI 功能時，可能無法選擇退出提示詞與回應記錄。如需釐清，請聯絡您的客戶團隊。</p>
+</li>
+<li>
+<p><strong>自動化調查</strong>：Google 與模型供應商會部署自動化調查工具（包括安全分類器），分析記錄的資料並偵測潛在的濫用與違規行為。</p>
+</li>
+<li>
+<p><strong>處置</strong>：獲授權的 Google 員工可以評估被標記的提示詞，並可能聯絡客戶要求說明。如果客戶未處理該行為，或發生重複或嚴重的濫用行為，Google 可能會暫停或終止客戶存取 Gemini Enterprise Agent Platform 或 Google Cloud 服務的權限。</p>
+</li>
+<li>
+<p><strong>適用服務</strong>：被指定為「Advanced AI」的模型與功能，包括：</p>
+</li>
+<li>
+<p>Anthropic 模型：</p>
+<ul>
+<li>Claude Mythos（所有版本）</li>
+<li>Claude Fable（所有版本）</li>
+<li>Claude Opus &gt;=4.7 與 Sonnet &gt;=5，前提是在 Anthropic 的 <a href="https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude">Cyber Verification
+  Program</a>（CVP）中使用，且 <code>advanced_ai_enabled</code> 設為 <code>true</code>。這些模型的其他所有用途均不在 Advanced AI 安全附錄的範圍內。如要為 Claude 模型註冊並啟用 CVP，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/cyber-verification-program">Cyber Verification Program for
+  Claude</a>。</li>
+<li>
+<p>OpenAI 模型：</p>
+</li>
+<li>
+<p>GPT Astra（所有版本）</p>
+</li>
+<li>GPT Sol（所有版本）</li>
+<li>GPT Terra（所有版本）</li>
+<li>GPT Luna（所有版本）</li>
+<li>平台上提供的所有其他 OpenAI 模型均未被指定為「Advanced AI」，不受 Advanced AI 安全附錄規範。</li>
+<li><strong>客戶選擇退出</strong>：部分模型供應商針對特定模型提供零資料保留
+  （ZDR），讓獲核准的專案豁免於 Advanced AI 安全附錄，但存取並非保證，且需要供應商核准。詳情請依您的需求聯絡 Google Cloud 客戶團隊。</li>
+</ul>
+</li>
+</ul>
+<h3 id="advanced-ai">同意 Advanced AI 安全附錄</h3>
+<p>每個專案在啟用 Advanced AI 模型之前，都必須先同意 Advanced AI 安全附錄一次。同意程序是在 Google Cloud 控制台的 Model Garden 中，於啟用任何 Advanced AI 模型之前完成。</p>
+<p>同意的使用者必須確認自己是代表其組織行事，且具備使客戶受該附錄義務約束的必要權限。如要表示同意，使用者必須具備
+<code>aiplatform.consents.update</code> 權限，該權限包含在
+<code>aiplatform.admin</code> 角色中。</p>
+<h3 id="advanced-ai_1">管理 Advanced AI 安全附錄</h3>
+<p>如要防止使用者同意此附錄，管理員可以：</p>
+<ul>
+<li>在 <a href="https://docs.cloud.google.com/iam/docs/roles-overview.md.txt">IAM</a> 中對 <code>aiplatform.consents.update</code> 權限落實最小權限原則。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access.md.txt">停用對 Model Garden 模型的存取</a>，範圍包括 Advanced AI 安全附錄涵蓋的模型。</li>
+</ul>
+<h2 id="_1">合作夥伴專屬條款</h2>
+<p>在 Gemini Enterprise Agent Platform 上使用合作夥伴模型，須遵守合作夥伴專屬條款。</p>
+<h3 id="anthropic">Anthropic</h3>
+<p>在 Gemini Enterprise Agent Platform 上使用 Anthropic 模型，須受 Anthropic 的
+<a href="https://www.anthropic.com/legal/commercial-terms">商業服務條款</a>
+或與 Anthropic 簽訂的其他適用協議規範；Anthropic Advanced AI 的使用則受 Anthropic <a href="https://www.anthropic.com/legal/service-specific-terms">服務專屬
+條款</a>第 F 節規範。本頁所述的濫用監控系統即用於確保對這些條款的遵循。</p>
+<h4 id="_2">資料保留</h4>
+<p>對於 Google Cloud 上的 Anthropic Claude Fable 5 與 Mythos 5，提示詞與回應會保留最長 30 天。如要使用 Google Cloud 上的 Anthropic Claude Fable 5 與 Mythos 5，依 Anthropic 的要求，您必須啟用與 Anthropic 分享這類資料以進行濫用監控。</p>
+<h2 id="api">在 API 呼叫中傳入最終使用者安全識別碼</h2>
+<p>API 轉售商、模型彙整商，以及有外部使用者的應用程式，可以在請求的 <code>labels</code> 欄位中傳入唯一的 <code>safety_identifier</code> 金鑰。附加個別使用者的安全識別碼，有助於 Google 將政策違規歸因於特定的最終使用者，避免對整個專案採取強制處置。</p>
+<p>在 API 請求中傳入 <code>safety_identifier</code> 時，請遵守下列要求：</p>
+<ul>
+<li><strong>格式與長度</strong>：為每位最終使用者指派一個 1 至 63 個字元的唯一字串，只能包含小寫字母、數字、底線（<code>_</code>）或連字號（<code>-</code>）。長度超過 63 個字元，或包含大寫字母或 <code>@</code>、<code>.</code> 等符號的值，會以 HTTP <code>400
+  INVALID_ARGUMENT</code> 錯誤失敗。如果您以 SHA-256 對使用者 ID 進行雜湊，請將小寫十六進位摘要截斷為 63 個字元以內。</li>
+<li><strong>隱私</strong>：請勿在 <code>safety_identifier</code> 值中包含個人識別資訊（PII），例如電子郵件地址或全名。請改用匿名化的使用者名稱或截斷後的雜湊。</li>
+<li><strong>支援的模型與端點</strong>：支援 Gemini 的 <code>generateContent</code> 與 <code>streamGenerateContent</code> 請求（<code>global</code>、多區域與區域端點），以及 Veo 的 <code>predictLongRunning</code> 請求（區域端點，例如 <code>us-central1</code>）。</li>
+<li><strong>存取與計費</strong>：傳入 <code>labels</code> 不需要 <code>aiplatform.endpoints.predict</code> 預測權限以外的額外 IAM 權限，也不會產生額外的 API 費用。每個 Cloud Billing 帳戶若有超過 1,000 個不重複值的金鑰，可能會從成本報表中省略，但不影響濫用歸因。一般標籤限制請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/add-labels-to-api-calls#requirements">標籤的
+  要求</a>。</li>
+</ul>
+<p>下列範例在 <code>labels</code> 欄位中傳入最終使用者的 <code>safety_identifier</code>：</p>
+<h3 id="rest-gemini">REST (Gemini)</h3>
+<p>在使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。例如 <code>my-genai-project</code>。</li>
+<li>將 <code>labels.safety_identifier</code> 中的 <code>user_session_001</code> 換成您匿名化後的最終使用者識別碼（1 至 63 個小寫字母、數字、底線或連字號，且不含個人識別資訊）。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.5-flash:generateContent
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: [
+    {
+      &quot;role&quot;: &quot;user&quot;,
+      &quot;parts&quot;: [
+        {
+          &quot;text&quot;: &quot;Summarize the key responsibilities of an API gateway.&quot;
+        }
+      ]
+    }
+  ],
+  &quot;labels&quot;: {
+    &quot;safety_identifier&quot;: &quot;user_session_001&quot;
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<p>下列指令使用 <code>gcloud auth print-access-token</code> 搭配使用者憑證，供本機測試使用。在生產環境中，請使用附加服務帳戶的<a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt">應用程式預設憑證（ADC）</a>。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<p>下列指令使用 <code>gcloud auth print-access-token</code> 搭配使用者憑證，供本機測試使用。在生產環境中，請使用附加服務帳戶的<a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt">應用程式預設憑證（ADC）</a>。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的請求會回傳 HTTP <code>200 OK</code> JSON 回應，其中包含生成的 <code>candidates</code> 與 <code>usageMetadata</code>：</p>
+<h4 id="response">Response</h4>
+<pre><code>{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;An API gateway routes client requests, enforces authentication and rate limits, and centralizes observability across backend services.&quot;
+          }
+        ]
+      },
+      &quot;finishReason&quot;: &quot;STOP&quot;
+    }
+  ],
+  &quot;usageMetadata&quot;: {
+    &quot;promptTokenCount&quot;: 10,
+    &quot;candidatesTokenCount&quot;: 24,
+    &quot;totalTokenCount&quot;: 34
+  }
+}
+</code></pre>
+<h3 id="python-gemini">Python (Gemini)</h3>
+<p>使用適用於 Python 的 Google Gen AI SDK
+（<code>google-genai &gt;= 1.0.0</code>），將
+<code>PROJECT_ID</code> 換成您的 Google Cloud 專案 ID（例如
+<code>my-genai-project</code>）：</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+response = client.models.generate_content(
+    model=&quot;gemini-3.5-flash&quot;,
+    contents=&quot;Summarize the key responsibilities of an API gateway.&quot;,
+    config=types.GenerateContentConfig(
+        labels={&quot;safety_identifier&quot;: &quot;user_session_001&quot;},
+    ),
+)
+print(response.text)
+</code></pre>
+<h3 id="rest-veo">REST (Veo)</h3>
+<p>在使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。例如 <code>my-genai-project</code>。</li>
+<li>將 <code>labels.safety_identifier</code> 中的 <code>user_session_001</code> 換成您匿名化後的最終使用者識別碼（1 至 63 個小寫字母、數字、底線或連字號，且不含個人識別資訊）。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-3.1-generate-001:predictLongRunning
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;A slow aerial pan over a coastal lighthouse at sunrise.&quot;
+    }
+  ],
+  &quot;parameters&quot;: {
+    &quot;aspectRatio&quot;: &quot;16:9&quot;,
+    &quot;sampleCount&quot;: 1
+  },
+  &quot;labels&quot;: {
+    &quot;safety_identifier&quot;: &quot;user_session_001&quot;
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<p>下列指令使用 <code>gcloud auth print-access-token</code> 搭配使用者憑證，供本機測試使用。在生產環境中，請使用附加服務帳戶的<a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt">應用程式預設憑證（ADC）</a>。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-3.1-generate-001:predictLongRunning&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<p>下列指令使用 <code>gcloud auth print-access-token</code> 搭配使用者憑證，供本機測試使用。在生產環境中，請使用附加服務帳戶的<a href="https://docs.cloud.google.com/docs/authentication/application-default-credentials.md.txt">應用程式預設憑證（ADC）</a>。</p>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-3.1-generate-001:predictLongRunning&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的請求會回傳 HTTP <code>200 OK</code> JSON 回應，其中包含長時間執行作業的資源 <code>name</code>：</p>
+<h4 id="response_1">Response</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/my-genai-project/locations/us-central1/publishers/google/models/veo-3.1-generate-001/operations/7f8e9d0c-1234-5678-9abc-def012345678&quot;
+}
+</code></pre>
+<h3 id="python-veo">Python (Veo)</h3>
+<p>使用適用於 Python 的 Google Gen AI SDK
+（<code>google-genai &gt;= 1.69.0</code>），將
+<code>PROJECT_ID</code> 換成您的 Google Cloud 專案 ID（例如
+<code>my-genai-project</code>）：</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+client = genai.Client(
+    vertexai=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;us-central1&quot;,
+)
+
+operation = client.models.generate_videos(
+    model=&quot;veo-3.1-generate-001&quot;,
+    prompt=&quot;A slow aerial pan over a coastal lighthouse at sunrise.&quot;,
+    config=types.GenerateVideosConfig(
+        aspect_ratio=&quot;16:9&quot;,
+        labels={&quot;safety_identifier&quot;: &quot;user_session_001&quot;},
+    ),
+)
+print(operation.name)
+</code></pre>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt">Responsible AI</a>。</li>
+<li>為 API 呼叫加上<a href="../models/capabilities/add-labels-to-api-calls.html">自訂中繼資料標籤</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring" target="_blank" rel="noopener">Abuse monitoring</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#google-frontier-modelsadvanced-ai-google">未被指定為「Google Frontier Models」或「Advanced AI」的 Google 模型</a></li><li class="l2"><a href="#google-frontier-models">Google Frontier Models</a></li><li class="l2"><a href="#google-advanced-ai">非 Google 的 Advanced AI 模型</a></li><li class="l3"><a href="#advanced-ai">同意 Advanced AI 安全附錄</a></li><li class="l3"><a href="#advanced-ai_1">管理 Advanced AI 安全附錄</a></li><li class="l2"><a href="#_1">合作夥伴專屬條款</a></li><li class="l3"><a href="#anthropic">Anthropic</a></li><li class="l2"><a href="#api">在 API 呼叫中傳入最終使用者安全識別碼</a></li><li class="l3"><a href="#rest-gemini">REST (Gemini)</a></li><li class="l3"><a href="#python-gemini">Python (Gemini)</a></li><li class="l3"><a href="#rest-veo">REST (Veo)</a></li><li class="l3"><a href="#python-veo">Python (Veo)</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

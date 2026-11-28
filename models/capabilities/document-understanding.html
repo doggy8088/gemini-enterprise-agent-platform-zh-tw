@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件理解 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/capabilities/document-understanding">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Capabilities</a><span class="sep">›</span>文件理解</div>
+<article><h1>文件理解</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看文件理解的範例，
+請在下列其中一個環境中執行
+「Document Processing with Gemini」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/use-cases/document-processing/document_processing.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fuse-cases%2Fdocument-processing%2Fdocument_processing.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/use-cases/document-processing/document_processing.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/use-cases/document-processing/document_processing.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>您可以將文件 (PDF 與 TXT 檔案) 加入 Gemini 請求中，
+執行需要理解所含文件內容的工作。
+本頁說明如何使用 Google Cloud 主控台與 Agent Platform API，
+在 Gemini Enterprise Agent Platform 中將 PDF 加入您對 Gemini 的請求。</p>
+<h2 id="_1">支援的模型</h2>
+<p>下表列出支援文件理解的模型：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>媒體詳細資訊</th>
+<th>MIME 類型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview.md.txt">Gemini Omni Flash</a> preview - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt">Gemini Omni 1.2 Flash</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt">Gemini Omni 1.1 Flash</a> preview</td>
+<td>- 透過 API 或 Cloud Storage 匯入的每個檔案大小上限：50 MB - 透過主控台直接上傳的每個檔案大小上限：7 MB</td>
+<td>- <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt">Gemini Nano Banana 2.1</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-image.md.txt">Gemini 3.1 Flash Image</a></td>
+<td>- 每個提示詞的檔案數量上限：依 128k token 上下文窗口的支援上限 - 每個檔案的頁數上限：依 128k token 上下文窗口的支援上限 - 內嵌部分大小上限：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB)</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt">Gemini 4 Hydrogen</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber">Gemini 4 Carbon for cyber</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt">Gemini 4 Carbon</a></td>
+<td>- 每個提示詞的檔案數量上限：3,000 份文件 (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 - 內嵌部分大小上限 (GenerateContent API)：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) - 預設解析度 tokens：560 - 掃描 PDF 的 OCR：預設不使用</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code> - <code>application/msword</code> - <code>application/vnd.openxmlformats-officedocument.wordprocessingml.document</code> - <code>application/vnd.openxmlformats-officedocument.wordprocessingml.template</code> - <code>application/vnd.oasis.opendocument.text</code> - <code>application/vnd.ms-powerpoint</code> - <code>application/vnd.openxmlformats-officedocument.presentationml.presentation</code> - <code>application/vnd.oasis.opendocument.presentation</code> - <code>application/vnd.ms-excel</code> - <code>application/vnd.openxmlformats-officedocument.spreadsheetml.sheet</code> - <code>application/vnd.oasis.opendocument.spreadsheet</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber">Gemini 4 Argon Cyber Permissive</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt">Gemini 4 Argon</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt">Gemini 3.8 Flash Cyber</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt">Gemini 3.8 Flash</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt">Gemini 3.7 Flash</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt">Gemini 3.6 Flash</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt">Gemini 3.5 Flash-Lite</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt">Gemini 3.5 Flash</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt">Gemini 3.1 Pro</a> preview - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt">Gemini 3.1 Flash-Lite</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt">Gemini 3 Flash</a> preview</td>
+<td>- 每個提示詞的檔案數量上限：3,000 個 PDF (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 - 內嵌部分大小上限 (GenerateContent API)：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) - 預設解析度 tokens：560 - 掃描 PDF 的 OCR：預設不使用</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt">Gemini 3.8 Live</a></td>
+<td></td>
+<td>- <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image.md.txt">Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt">Gemini 3 Pro Image</a></td>
+<td>- 每個提示詞的檔案數量上限：依 65,536 token 上下文窗口的支援上限 - 每個檔案的頁數上限：依 65,536 token 上下文窗口的支援上限 - 內嵌部分大小上限：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB)</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt">Gemini 2.5 Pro</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt">Gemini 2.5 Flash</a></td>
+<td>- 每個提示詞的檔案數量上限：3,000 個 PDF (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 (未遷移端點為 1,000) - 內嵌部分大小上限：256 MB (未遷移端點的 PDF 為 50 MiB、純文字為 7 MiB) - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB (未遷移端點的 PDF 為 50 MiB、純文字為 7 MiB) - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB (未遷移端點的純文字為 7 MiB) - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB)</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite.md.txt">Gemini 2.5 Flash-Lite</a></td>
+<td>- 每個提示詞的檔案數量上限：3,000 個 PDF (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：1,000 - 內嵌部分大小上限：256 MB (未遷移端點的 PDF 為 50 MiB、純文字為 7 MiB) - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB (未遷移端點的 PDF 為 50 MiB、純文字為 7 MiB) - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB (未遷移端點的純文字為 7 MiB) - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB)</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+<tr>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-image.md.txt">Gemini 2.5 Flash Image</a></td>
+<td>- 每個提示詞的檔案數量上限：3 - 每個檔案的頁數上限：3 - 透過 API 或 Cloud Storage 匯入的每個檔案大小上限：50 MB(application/pdf) 或 7 MB(text/plain) - 透過主控台直接上傳的每個檔案大小上限：7 MB</td>
+<td>- <code>application/pdf</code> - <code>text/plain</code></td>
+</tr>
+</tbody>
+</table>
+<p>^1^這是專案所有請求中，來自文件輸入的 TPM 上限。
+其他模態也請使用 TPM 上限。</p>
+<p>配額指標為
+<code>generate_content_document_input_per_base_model_id_and_resolution</code>。</p>
+<p>如需 Gemini 模型支援的語言清單，請參閱模型資訊
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt">Google 模型</a>。如要
+瞭解如何設計多模態提示詞，請參閱
+<a href="../../models/capabilities/design-multimodal-prompts.html">設計多模態提示詞</a>。
+如果您想直接從行動與
+Web 應用程式使用 Gemini，請參閱適用於
+Swift、Android、Web、Flutter 與 Unity 應用程式的
+<a href="https://firebase.google.com/docs/ai-logic">Firebase AI Logic 用戶端 SDK</a>。</p>
+<h2 id="api">API 端點與上下文窗口限制</h2>
+<p>標準的 Gemini 3 及後續模型，在 <code>generateContent</code> 與 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt">Interactions API</a> 上，每個請求最多接受圖片與 PDF 合計 3,000 個、音訊檔案 1,000 個，或影片 10 個 (加入純文字檔案時，多模態檔案合計最多 6,500 個)。未遷移的 Gemini 2.5 端點與 <code>gemini-3.1-pro-preview-customtools</code> 則強制套用舊版的檔案大小、PDF 頁數 (1,000) 以及 HTTP 或 HTTPS URL 數量限制。實際的請求限制也取決於 API 端點、檔案來源與上下文窗口：</p>
+<ul>
+<li><strong>Interactions API 對 Cloud Storage 檔案的 URI 限制</strong>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt#access-storage-files">Interactions API 請求</a> 在每個模型互動請求中最多支援 100 個不同的 Cloud Storage (<code>gs://</code>) URI，包括透過 <code>previous_interaction_id</code> 從先前對話輪次延續而來的 URI。<code>generateContent</code> 請求支援的 <code>gs://</code> URI 數量以模型項目上限為準。</li>
+<li><strong>檔案來源、內嵌部分與請求酬載限制</strong>：從 Cloud Storage 參照的個別檔案不得超過 2 GiB 減 500 KiB，從公開 HTTP 或 HTTPS URL 參照的檔案不得超過 15 MiB。在 <code>generateContent</code> 與 <code>streamGenerateContent</code> 上，標準的 Gemini 3 及後續模型中，每個內嵌附件 (<code>inline_data</code>) 不得超過 256 MB，壓縮後的 HTTP 或 gRPC 請求酬載總計不得超過 500 MiB (base64 編碼會增加約 33% 的大小開銷)。在 Interactions API 上，同步或串流請求壓縮後的 HTTP 請求酬載不得超過 256 MiB；當 <code>service_tier</code> 設為 <code>deferred</code> 時 (這需要 <code>background</code> 與 <code>store</code> 皆為 <code>true</code>)，未壓縮的請求不得超過 9.75 MiB。</li>
+<li><strong>上下文窗口</strong>：請求中所有多模態輸入與文字的 token 總數不得超過模型的輸入 token 上限 (標準的 Gemini 3 及後續模型為 1,048,576 個 tokens)。</li>
+</ul>
+<h2 id="_2">在請求中加入文件</h2>
+<p>下列程式碼範例說明如何在提示詞請求中加入 PDF。
+這個 PDF 範例適用於所有 Gemini 多模態模型。</p>
+<h3 id="python">Python</h3>
+<h4 id="_3">安裝</h4>
+<pre><code>pip install --upgrade google-genai
+</code></pre>
+<p>如要瞭解詳情，請參閱
+<a href="https://googleapis.github.io/python-genai/">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便透過 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions, Part
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+model_id = "gemini-3.5-flash"
+
+prompt = """
+You are a highly skilled document summarization specialist.
+Your task is to provide a concise executive summary of no more than 300 words.
+Please summarize the given document for a general audience.
+"""
+
+pdf_file = Part.from_uri(
+    file_uri="gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf",
+    mime_type="application/pdf",
+)
+
+response = client.models.generate_content(
+    model=model_id,
+    contents=[pdf_file, prompt],
+)
+
+print(response.text)
+# Example response:
+# Here is a summary of the document in 300 words.
+#
+# The paper introduces the Transformer, a novel neural network architecture for
+# sequence transduction tasks like machine translation. Unlike existing models that rely on recurrent or
+# convolutional layers, the Transformer is based entirely on attention mechanisms.
+# ...
+</code></pre>
+<h3 id="go">Go</h3>
+<p>瞭解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">Go</a>。</p>
+<p>如要瞭解詳情，請參閱
+<a href="https://pkg.go.dev/google.golang.org/genai">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便透過 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>import (
+    "context"
+    "fmt"
+    "io"
+
+    "google.golang.org/genai"
+)
+
+// generateTextWithPDF shows how to generate text using a PDF file input.
+func generateTextWithPDF(w io.Writer) error {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
+    })
+    if err != nil {
+        return fmt.Errorf("failed to create genai client: %w", err)
+    }
+
+    modelName := "gemini-2.5-flash"
+    contents := []*genai.Content{
+        {Parts: []*genai.Part{
+            {Text: `You are a highly skilled document summarization specialist.
+    Your task is to provide a concise executive summary of no more than 300 words.
+    Please summarize the given document for a general audience.`},
+            {FileData: &amp;genai.FileData{
+                FileURI:  "gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf",
+                MIMEType: "application/pdf",
+            }},
+        },
+            Role: genai.RoleUser},
+    }
+
+    resp, err := client.Models.GenerateContent(ctx, modelName, contents, nil)
+    if err != nil {
+        return fmt.Errorf("failed to generate content: %w", err)
+    }
+
+    respText := resp.Text()
+
+    fmt.Fprintln(w, respText)
+
+    // Example response:
+    // "Attention Is All You Need" introduces the Transformer,
+    // a groundbreaking neural network architecture designed for...
+    // ...
+
+    return nil
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>瞭解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">Java</a>。</p>
+<p>如要瞭解詳情，請參閱
+<a href="https://central.sonatype.com/artifact/com.google.genai/google-genai">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便透過 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>import com.google.genai.Client;
+import com.google.genai.types.Content;
+import com.google.genai.types.GenerateContentResponse;
+import com.google.genai.types.HttpOptions;
+import com.google.genai.types.Part;
+
+public class TextGenerationWithPdf {
+
+  public static void main(String[] args) {
+    // TODO(developer): Replace these variables before running the sample.
+    String modelId = "gemini-2.5-flash";
+    generateContent(modelId);
+  }
+
+  // Generates text with PDF file input
+  public static String generateContent(String modelId) {
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (Client client =
+        Client.builder()
+            .location("global")
+            .vertexAI(true)
+            .httpOptions(HttpOptions.builder().apiVersion("v1").build())
+            .build()) {
+
+      String prompt =
+          "You are a highly skilled document summarization specialist.\n"
+              + " Your task is to provide a concise executive summary of no more than 300 words.\n"
+              + " Please summarize the given document for a general audience";
+
+      GenerateContentResponse response =
+          client.models.generateContent(
+              modelId,
+              Content.fromParts(
+                  Part.fromUri(
+                      "gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf",
+                      "application/pdf"),
+                  Part.fromText(prompt)),
+              null);
+
+      System.out.print(response.text());
+      // Example response:
+      // The document introduces the Transformer, a novel neural network architecture designed for
+      // sequence transduction tasks, such as machine translation. Unlike previous dominant models
+      // that rely on complex recurrent or convolutional neural networks, the Transformer proposes a
+      // simpler, more parallelizable design based *solely* on attention mechanisms, entirely
+      // dispensing with recurrence and convolutions...
+
+      return response.text();
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<h4 id="_4">安裝</h4>
+<pre><code>npm install @google/genai
+</code></pre>
+<p>如要瞭解詳情，請參閱
+<a href="https://googleapis.github.io/js-genai/">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便透過 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>const {GoogleGenAI} = require('@google/genai');
+
+const GOOGLE_CLOUD_PROJECT = process.env.GOOGLE_CLOUD_PROJECT;
+const GOOGLE_CLOUD_LOCATION = process.env.GOOGLE_CLOUD_LOCATION || 'global';
+
+async function generateText(
+  projectId = GOOGLE_CLOUD_PROJECT,
+  location = GOOGLE_CLOUD_LOCATION
+) {
+  const client = new GoogleGenAI({
+    vertexai: true,
+    project: projectId,
+    location: location,
+  });
+
+  const prompt = `You are a highly skilled document summarization specialist.
+    Your task is to provide a concise executive summary of no more than 300 words.
+    Please summarize the given document for a general audience.`;
+
+  const pdfFile = {
+    fileData: {
+      fileUri: 'gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf',
+      mimeType: 'application/pdf',
+    },
+  };
+
+  const response = await client.models.generateContent({
+    model: 'gemini-2.5-flash',
+    contents: [pdfFile, prompt],
+  });
+
+  console.log(response.text);
+
+  // Example response:
+  //  Here is a summary of the document in 300 words.
+  //  The paper introduces the Transformer, a novel neural network architecture for
+  //  sequence transduction tasks like machine translation. Unlike existing models that rely on recurrent or
+  //  convolutional layers, the Transformer is based entirely on attention mechanisms.
+  //  ...
+
+  return response.text;
+}
+</code></pre>
+<h3 id="c">C</h3>
+<p>瞭解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">C#</a>。</p>
+<p>如要瞭解詳情，請參閱
+<a href="https://github.com/googleapis/dotnet-genai">SDK 參考文件</a>.</p>
+<p>設定環境變數，以便透過 Vertex AI 使用 Google Gen AI SDK：</p>
+<pre><code class="language-bash"># Replace the `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` values
+# with appropriate values for your project.
+export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
+export GOOGLE_CLOUD_LOCATION=global
+export GOOGLE_GENAI_USE_ENTERPRISE=True
+</code></pre>
+<p><br /></p>
+<pre><code>using Google.GenAI;
+using Google.GenAI.Types;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+public class TextGenWithPdf
+{
+    public async Task&lt;string&gt; GenerateContent(
+        string projectId = "your-project-id",
+        string location = "global",
+        string model = "gemini-2.5-flash")
+    {
+        await using var client = new Client(
+            project: projectId,
+            location: location,
+            vertexAI: true,
+            httpOptions: new HttpOptions { ApiVersion = "v1" });
+
+        string prompt = @"
+            You are a highly skilled document summarization specialist.
+            Your task is to provide a concise executive summary of no more than 300 words.
+            Please summarize the given document for a general audience.";
+
+        var contents = new List&lt;Content&gt;
+        {
+            new Content
+            {
+                Role = "user",
+                Parts = new List&lt;Part&gt;
+                {
+                    new Part
+                    {
+                        FileData = new FileData
+                        {
+                            FileUri = "gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf",
+                            MimeType = "application/pdf",
+                        }
+                    },
+                    new Part { Text = prompt }
+                }
+            }
+        };
+
+        GenerateContentResponse response = await client.Models.GenerateContentAsync(model: model, contents: contents);
+
+        string responseText = response.Candidates[0].Content.Parts[0].Text;
+        Console.WriteLine(responseText);
+        // Example response:
+        // This paper introduces the Transformer, a novel neural network architecture designed
+        // for processing sequences, such as those found in language translation. Traditionally,
+        // such tasks have relied on complex recurrent or convolutional neural networks...
+        return responseText;
+    }
+}
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>設定好環境之後，您可以使用 REST 測試文字提示詞。
+下列範例會將請求傳送至發布者模型端點。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。.</li>
+<li><code>FILE_URI</code>：要加入提示詞的檔案 URI 或 URL。可接受的值包括下列各項：</li>
+<li><strong>Cloud Storage 值區 URI：</strong> 該物件必須可公開讀取，或位於傳送請求的同一個 Google Cloud 專案中。</li>
+<li><strong>HTTP URL：</strong> 檔案 URL 必須可公開讀取，且每個檔案不得超過 15 MiB。標準的 Gemini 3 及後續模型每個請求最多接受圖片與 PDF 合計 3,000 個、音訊檔案 1,000 個，或影片 10 個 (加入純文字檔案時，檔案總數最多 6,500 個)。未遷移的 Gemini 2.5 端點與 <code>gemini-3.1-pro-preview-customtools</code> 將 HTTP 或 HTTPS URL 限制為每個請求 10 張圖片、1 個音訊檔案或 1 個影片。</li>
+<li><strong>YouTube 影片 URL：</strong>該 YouTube 影片必須為您用來登入 Google Cloud 主控台的帳戶所擁有，或為公開影片。每個請求僅支援一個 YouTube 影片 URL。</li>
+</ul>
+<p>指定 <code>fileURI</code> 時，您也必須指定檔案的媒體類型
+  (<code>mimeType</code>)。如果已啟用 VPC Service Controls，則不支援為 <code>fileURI</code> 指定媒體檔案
+  URL。</p>
+<p>如果您在 Cloud Storage 中沒有 PDF 檔案，可以使用下列
+  公開可用的檔案：
+  <code>gs://cloud-samples-data/generative-ai/pdf/2403.05530.pdf</code>，其 mime 類型為
+  <code>application/pdf</code>。如要查看這個 PDF，請
+  <a href="https://storage.googleapis.com/cloud-samples-data/generative-ai/pdf/2403.05530.pdf">開啟範例 PDF</a>
+  檔案。
+- <code>MIME_TYPE</code>：在 <code>data</code> 或 <code>fileUri</code> 欄位中指定之檔案的媒體類型。可接受的值包括下列各項：<strong>點擊展開 MIME 類型</strong>
+  - <code>application/pdf</code>
+  - <code>audio/mpeg</code>
+  - <code>audio/mp3</code>
+  - <code>audio/wav</code>
+  - <code>image/png</code>
+  - <code>image/jpeg</code>
+  - <code>image/webp</code>
+  - <code>text/plain</code>
+  - <code>video/mov</code>
+  - <code>video/mpeg</code>
+  - <code>video/mp4</code>
+  - <code>video/mpg</code>
+  - <code>video/avi</code>
+  - <code>video/wmv</code>
+  - <code>video/mpegps</code>
+  - <code>video/flv</code>
+- <code>TEXT</code>：要加入提示詞的文字指令。例如 <code>You are a very professional document summarization specialist. Please summarize the given
+  document.</code></p>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動為您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+這個檔案：</p>
+<pre><code>cat &gt; request.json &lt;&lt; 'EOF'
+{
+  &quot;contents&quot;: {
+    &quot;role&quot;: &quot;USER&quot;,
+    &quot;parts&quot;: [
+      {
+        &quot;fileData&quot;: {
+          &quot;fileUri&quot;: &quot;FILE_URI&quot;,
+          &quot;mimeType&quot;: &quot;MIME_TYPE&quot;
+        }
+      },
+      {
+        &quot;text&quot;: &quot;TEXT&quot;
+      }
+    ]
+  }
+}
+EOF
+</code></pre>
+<p>然後執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+這個檔案：</p>
+<pre><code>@'
+{
+  &quot;contents&quot;: {
+    &quot;role&quot;: &quot;USER&quot;,
+    &quot;parts&quot;: [
+      {
+        &quot;fileData&quot;: {
+          &quot;fileUri&quot;: &quot;FILE_URI&quot;,
+          &quot;mimeType&quot;: &quot;MIME_TYPE&quot;
+        }
+      },
+      {
+        &quot;text&quot;: &quot;TEXT&quot;
+      }
+    ]
+  }
+}
+'@  | Out-File -FilePath request.json -Encoding utf8
+</code></pre>
+<p>然後執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publishers/google/models/gemini-3.5-flash:generateContent&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應。</p>
+<h4 id="_5">回應</h4>
+<pre><code>{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;role&quot;: &quot;model&quot;,
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: &quot;This report presents Gemini 2.0 Pro.\n&quot;
+          }
+        ]
+      },
+      &quot;finishReason&quot;: &quot;STOP&quot;,
+      &quot;safetyRatings&quot;: [
+        {
+          &quot;category&quot;: &quot;HARM_CATEGORY_HATE_SPEECH&quot;,
+          &quot;probability&quot;: &quot;NEGLIGIBLE&quot;,
+          &quot;probabilityScore&quot;: 0.13273923,
+          &quot;severity&quot;: &quot;HARM_SEVERITY_NEGLIGIBLE&quot;,
+          &quot;severityScore&quot;: 0.08819004
+        },
+        {
+          &quot;category&quot;: &quot;HARM_CATEGORY_DANGEROUS_CONTENT&quot;,
+          &quot;probability&quot;: &quot;NEGLIGIBLE&quot;,
+          &quot;probabilityScore&quot;: 0.1046602,
+          &quot;severity&quot;: &quot;HARM_SEVERITY_NEGLIGIBLE&quot;,
+          &quot;severityScore&quot;: 0.0996453
+        },
+        {
+          &quot;category&quot;: &quot;HARM_CATEGORY_HARASSMENT&quot;,
+          &quot;probability&quot;: &quot;NEGLIGIBLE&quot;,
+          &quot;probabilityScore&quot;: 0.15987214,
+          &quot;severity&quot;: &quot;HARM_SEVERITY_NEGLIGIBLE&quot;,
+          &quot;severityScore&quot;: 0.098946586
+        },
+        {
+          &quot;category&quot;: &quot;HARM_CATEGORY_SEXUALLY_EXPLICIT&quot;,
+          &quot;probability&quot;: &quot;NEGLIGIBLE&quot;,
+          &quot;probabilityScore&quot;: 0.056966383,
+          &quot;severity&quot;: &quot;HARM_SEVERITY_NEGLIGIBLE&quot;,
+          &quot;severityScore&quot;: 0.075721376
+        }
+      ]
+    }
+  ],
+  &quot;usageMetadata&quot;: {
+    &quot;promptTokenCount&quot;: 19882,
+    &quot;candidatesTokenCount&quot;: 336,
+    &quot;totalTokenCount&quot;: 20218
+  }
+}
+</code></pre>
+<p>請注意此範例 URL 的下列事項：</p>
+<ul>
+<li>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.publishers.models/generateContent.md.txt"><code>generateContent</code></a> 方法，要求在回應完整產生後才傳回。如要降低人類使用者感受到的延遲，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.publishers.models/streamGenerateContent.md.txt"><code>streamGenerateContent</code></a> 方法，在回應產生時即時串流傳送。</li>
+<li>多模態模型 ID 位於 URL 末尾、方法之前 (例如 <code>gemini-3.5-flash</code>)。這個範例可能也支援其他模型。</li>
+<li>當您使用區域 API 端點時 (例如 <code>us-central1</code>)，端點 URL 中的區域決定了請求的處理位置。資源路徑中任何衝突的位置都會被忽略。</li>
+</ul>
+<h3 id="console">Console</h3>
+<p>如要使用 Google Cloud 主控台傳送多模態提示詞，請按照下列步驟操作：</p>
+<p><br /></p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往
+   <strong>Agent Studio</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/generative/multimodal">前往 Agent Studio</a>
+2. 點擊 <strong>Create prompt</strong>。</p>
+<ol start="3">
+<li>選用：設定模型與參數：</li>
+</ol>
+<ul>
+<li><strong>Model</strong>：選取模型。
+4. 選用：如要設定進階參數，請點擊 <strong>Advanced</strong>，然後
+   按照下列方式設定：</li>
+</ul>
+<p>#### 點擊展開進階設定</p>
+<ul>
+<li>
+<p><strong>Top-K</strong>：使用滑桿或文字框輸入 top-K 的值。</p>
+<p>Top-K 會改變模型選取輸出 tokens 的方式。top-K 為 <code>1</code> 表示下一個選取的 token 是模型詞彙表中機率最高的 token (也稱為貪婪解碼)，而 top-K 為 <code>3</code> 表示下一個 token 會使用 temperature，從三個機率最高的 tokens 中選出。</p>
+<p>在每個 token 選取步驟中，會對機率最高的 top-K 個 tokens
+ 進行取樣。然後再根據 top-P 進一步篩選 tokens，
+ 最終的 token 則使用 temperature 取樣選出。</p>
+<p>指定較低的值可獲得隨機性較低的回應，指定較高的值則可獲得隨機性較高的
+ 回應。
+   - <strong>Top-P</strong>：使用滑桿或文字框輸入 top-P 的值。tokens 會依機率由最高到最低選取，直到其機率總和等於 top-P 的值為止。如要獲得變異最小的結果，請將 top-P 設為 <code>0</code>。
+   - <strong>Max responses</strong>：使用滑桿或文字框輸入要產生的回應數量。
+   - <strong>Streaming responses</strong>：啟用後可在回應產生時即時顯示。
+   - <strong>Safety filter threshold</strong>：選取您可能看到有害回應的可能性門檻。
+   - <strong>Enable Grounding</strong>：多模態提示詞不支援接地。
+   - <strong>Region</strong>：選取您想使用的區域。
+   - <strong>Temperature</strong>：使用滑桿或文字框輸入 temperature 的值。</p>
+<p><br /></p>
+<p>```console</p>
+<p>The temperature is used for sampling during response generation, which occurs when <code>topP</code>
+ and <code>topK</code> are applied. Temperature controls the degree of randomness in token selection.
+ Lower temperatures are good for prompts that require a less open-ended or creative response, while
+ higher temperatures can lead to more diverse or creative results. A temperature of <code>0</code>
+ means that the highest probability tokens are always selected. In this case, responses for a given
+ prompt are mostly deterministic, but a small amount of variation is still possible.</p>
+<p>If the model returns a response that's too generic, too short, or the model gives a fallback
+ response, try increasing the temperature. If the model enters infinite generation, increasing the
+ temperature to at least <code>0.1</code> may lead to improved results.
+  <code>1.0</code> is the
+ recommended starting value for temperature.
+ </li>
+   <li><strong>Output token limit</strong>: Use the slider or textbox to enter a value for
+     the max output limit.</p>
+<p>Maximum number of tokens that can be generated in the response. A token is
+ approximately four characters. 100 tokens correspond to roughly 60-80 words.</p>
+<p>Specify a lower value for shorter responses and a higher value for potentially longer
+ responses.</p>
+<p></li>
+   <li><strong>Add stop sequence</strong>: Optional. Enter a stop sequence, which is a
+     series of characters that includes spaces. If the model encounters a
+     stop sequence, the response generation stops. The stop sequence isn't
+     included in the response, and you can add up to five stop sequences.</li>
+ </ul>
+ ```</p>
+</li>
+</ul>
+<p><br /></p>
+<ol start="5">
+<li>點擊 <strong>Insert Media</strong>，然後為您的檔案選取來源。</li>
+</ol>
+<p>### 上傳</p>
+<p>選取您想上傳的檔案，然後點擊 <strong>Open</strong>。</p>
+<p>### 透過 URL</p>
+<p>輸入您想使用的檔案 URL，然後點擊 <strong>Insert</strong>。</p>
+<p>### Cloud Storage</p>
+<p>選取值區，然後從該值區中選取您想匯入的檔案，
+   再點擊 <strong>Select</strong>。</p>
+<p>### Google Drive</p>
+<ol>
+<li>第一次選取這個選項時，請選擇帳戶並同意 Agent Studio 存取您的帳戶。您可以上傳多個檔案，總大小最多 10 MB。單一檔案不得超過 7 MB。</li>
+<li>點擊您想加入的檔案。</li>
+<li>
+<p>點擊 <strong>Select</strong>。</p>
+<p>檔案縮圖會顯示在 <strong>Prompt</strong> 窗格中。tokens
+  總數也會顯示。如果您的提示詞資料超過
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt#gemini-models">token 上限</a>，
+  tokens 會被截斷，且不會納入資料處理。
+6. 在 <strong>Prompt</strong> 窗格中輸入您的文字提示詞。</p>
+</li>
+<li>
+<p>選用：如要查看 <strong>Token ID to text</strong> 與 <strong>Token IDs</strong>，請點擊
+   <strong>Prompt</strong> 窗格中的 <strong>tokens count</strong>。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 不支援媒體 tokens。</p>
+</blockquote>
+<ol start="8">
+<li>
+<p>點擊 <strong>Submit</strong>。</p>
+</li>
+<li>
+<p>選用：如要將提示詞儲存至 <strong>My prompts</strong>，請點擊 <strong>Save</strong>。</p>
+</li>
+<li>
+<p>選用：如要取得提示詞的 Python 程式碼或 curl 指令，請點擊
+    <strong>Build with code &gt; Get code</strong>。</p>
+</li>
+</ol>
+<p><br /></p>
+<h2 id="_6">設定選用的模型參數</h2>
+<p>每個模型都有一組可設定的選用參數。如需詳細資訊，請參閱
+<a href="../../models/capabilities/content-generation-parameters.html">內容產生參數</a>。</p>
+<h2 id="token">文件 token 化</h2>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>使用 Gemini 3 模型時，文件 token 化採用可變
+序列長度，取代先前模型使用的 Pan and Scan 方法，
+以獲得更好的品質與更低的延遲。</p>
+<p>您可以為 PDF 輸入指定媒體解析度，這會影響
+文件的 token 化方式，以及每份文件使用的 tokens 數量。
+您可以在 <code>generationConfig</code> 中設定 <code>media_resolution</code>，套用到請求中的所有媒體，
+也可以為個別媒體部分設定，這將覆寫
+頂層設定。</p>
+<p>Gemini 3 模型提供下列解析度：</p>
+<ul>
+<li><code>MEDIA_RESOLUTION_HIGH</code>：PDF 為 1120 個 tokens</li>
+<li><code>MEDIA_RESOLUTION_MEDIUM</code>：PDF 為 560 個 tokens</li>
+<li><code>MEDIA_RESOLUTION_LOW</code>：PDF 每頁 280 個 tokens</li>
+<li><code>MEDIA_RESOLUTION_UNSPECIFIED</code>：PDF 為 560 個 tokens (預設)</li>
+</ul>
+<p>下列程式碼範例示範如何調整 <code>media_resolution</code>：</p>
+<h4 id="generatecontent-api">GenerateContent API</h4>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+client = genai.Client()
+
+response = client.models.generate_content(
+  model=&quot;gemini-3.1-pro-preview&quot;,
+  contents=[
+      types.Part(
+          file_data=types.FileData(
+              file_uri=&quot;gs://cloud-samples-data/generative-ai/image/a-man-and-a-dog.png&quot;,
+              mime_type=&quot;image/jpeg&quot;,
+          ),
+          media_resolution=types.PartMediaResolution(
+              level=types.PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH
+          ),
+      ),
+      types.Part(
+          file_data=types.FileData(
+              file_uri=&quot;gs://cloud-samples-data/generative-ai/video/behind_the_scenes_pixel.mp4&quot;,
+              mime_type=&quot;video/mp4&quot;,
+          ),
+          media_resolution=types.PartMediaResolution(
+              level=types.PartMediaResolutionLevel.MEDIA_RESOLUTION_LOW
+          ),
+      ),
+      &quot;When does the image appear in the video? What is the context?&quot;,
+  ],
+)
+print(response.text)
+</code></pre>
+<h4 id="interactions-api">Interactions API</h4>
+<pre><code class="language-python">from google import genai
+
+client = genai.Client(
+    enterprise=True,
+    project=&quot;PROJECT_ID&quot;,
+    location=&quot;global&quot;,
+)
+
+interaction = client.interactions.create(
+    model=&quot;gemini-3.8-flash&quot;,
+    input=[
+        {
+            &quot;type&quot;: &quot;image&quot;,
+            &quot;uri&quot;: &quot;gs://cloud-samples-data/generative-ai/image/a-man-and-a-dog.png&quot;,
+            &quot;mime_type&quot;: &quot;image/png&quot;,
+            &quot;resolution&quot;: &quot;high&quot;,  # Options: &quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;ultra_high&quot;
+        },
+        {
+            &quot;type&quot;: &quot;video&quot;,
+            &quot;uri&quot;: &quot;gs://cloud-samples-data/generative-ai/video/behind_the_scenes_pixel.mp4&quot;,
+            &quot;mime_type&quot;: &quot;video/mp4&quot;,
+            &quot;resolution&quot;: &quot;low&quot;,  # Options: &quot;low&quot;, &quot;medium&quot;, &quot;high&quot;, &quot;ultra_high&quot;
+        },
+        {
+            &quot;type&quot;: &quot;text&quot;,
+            &quot;text&quot;: &quot;When does the image appear in the video? What is the context?&quot;,
+        },
+    ],
+)
+print(interaction.output_text)
+</code></pre>
+<h2 id="pdf">PDF 最佳做法</h2>
+<p>使用 PDF 時，請遵循下列最佳做法與資訊，以獲得
+最佳結果：</p>
+<ul>
+<li>如果您的提示詞包含單一 PDF，請在請求中將 PDF 放在文字提示詞之前。</li>
+<li>如果文件很長，請考慮將其拆分為多個 PDF 來處理。</li>
+<li>請使用以文字形式呈現文字所建立的 PDF，而不要使用掃描圖片中的文字。這種格式可確保文字是機器可讀的，讓模型相較於掃描圖片 PDF 更容易編輯、搜尋與操作。處理合約等文字密集的文件時，這種做法能提供最佳結果。</li>
+</ul>
+<p><br /></p>
+<h2 id="_7">限制</h2>
+<p>雖然 Gemini 多模態模型在許多多模態使用情境中
+功能強大，但瞭解模型的限制也很重要：</p>
+<ul>
+<li><strong>空間推理</strong>：模型在定位 PDF 中的文字或物件時並不精確。它們可能只會傳回物件的近似數量。</li>
+<li><strong>準確性</strong>：模型在解讀 PDF 文件中的手寫文字時，可能會產生幻覺。</li>
+</ul>
+<p><br /></p>
+<h2 id="_8">後續步驟</h2>
+<ul>
+<li>開始使用 Gemini 多模態模型進行建構 — 新客戶可 <a href="https://console.cloud.google.com/freetrial">獲得 $300 的免費 Google Cloud 抵免額</a>，探索 Gemini 的功能。</li>
+<li>瞭解如何 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/send-chat-prompts-gemini.md.txt">傳送聊天提示詞請求</a>。</li>
+<li>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt">負責任的 AI 最佳做法與 Agent Platform 的安全篩選器</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/document-understanding" target="_blank" rel="noopener">Document Understanding</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#api">API 端點與上下文窗口限制</a></li><li class="l2"><a href="#_2">在請求中加入文件</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#c">C</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#console">Console</a></li><li class="l2"><a href="#_6">設定選用的模型參數</a></li><li class="l2"><a href="#token">文件 token 化</a></li><li class="l3"><a href="#generatecontent-api">GenerateContent API</a></li><li class="l3"><a href="#interactions-api">Interactions API</a></li><li class="l2"><a href="#pdf">PDF 最佳做法</a></li><li class="l2"><a href="#_7">限制</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
