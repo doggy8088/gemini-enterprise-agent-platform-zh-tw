@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>網路搜尋 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/partner-models/claude/web-search">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Partner Models</a><span class="sep">›</span><a href="/catalog.html#models">Claude</a><span class="sep">›</span>網路搜尋</div>
+<article><h1>網路搜尋</h1>
+<p>網路搜尋是一項能讓 Claude 模型以網路即時資料擴充自身知識的功能。Claude 模型會使用第三方搜尋供應商來提供網路搜尋功能。網路搜尋功能特別適合需要精確引用來源的 RAG（Retrieval-Augmented Generation，檢索增強生成）應用。</p>
+<p>網路搜尋功能非常適合以下使用案例：</p>
+<ul>
+<li><strong>擷取最新技術文件</strong>：軟體開發人員可以向 Claude 詢問最新的 API 文件或技術規格，Claude 能直接從來源文件擷取並綜整資訊。</li>
+<li><strong>蒐集商業與市場資訊</strong>：商業分析師可以蒐集目前的市場資料、公司資訊或產業新聞，以支援決策流程</li>
+<li><strong>協助研究</strong>：知識工作者可以把 Claude 當作研究助理，從多個網路來源尋找、綜整並說明資訊，同時維持引用正確無誤</li>
+<li><strong>支援客戶</strong>：客戶服務應用程式可以從公司網站存取最新的產品資訊、價格或支援文件</li>
+</ul>
+<h2 id="_1">支援的模型</h2>
+<p>Gemini Enterprise Agent Platform 為以下 Anthropic Claude 模型支援網路搜尋：</p>
+<ul>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-5-5">Anthropic's Claude Sonnet 5.5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5-2">Anthropic's Claude Fable 5.2 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5-1">Anthropic's Claude Fable 5.1 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-5">Anthropic's Claude Sonnet 5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-5-5">Anthropic's Claude Opus 5.5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-5">Anthropic's Claude Opus 5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-fable-5">Anthropic's Claude Fable 5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-8">Anthropic's Claude Opus 4.8 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-7">Anthropic's Claude Opus 4.7 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-6">Anthropic's Claude Opus 4.6 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-4-6">Anthropic's Claude Sonnet 4.6 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-opus-4-5">Anthropic's Claude Opus 4.5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-sonnet-4-5">Anthropic's Claude Sonnet 4.5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-haiku-5-5">Anthropic's Claude Haiku 5.5 on Google Cloud</a></li>
+<li><a href="https://console.cloud.google.com/agent-platform/publishers/anthropic/model-garden/claude-haiku-4-5">Anthropic's Claude Haiku 4.5 on Google Cloud</a></li>
+</ul>
+<p><br /></p>
+<h2 id="_2">控制網路搜尋的存取權</h2>
+<p>網路搜尋功能需要公開網際網路存取權。對於隸屬某個機構的專案，機構政策限制 <code>constraints/vertexai.allowedPartnerModelFeatures</code> 預設會停用網路搜尋。網路搜尋遭到禁止時，包含 <code>web_search_20250305</code> 工具的請求會失敗並回傳 <code>HTTP 400 FAILED_PRECONDITION</code> 錯誤；不使用網路搜尋的請求則不受影響。</p>
+<p>如要啟用網路搜尋，具備機構政策管理員角色（<code>roles/orgpolicy.policyAdmin</code>）的管理員必須將 <code>publishers/anthropic:web_search</code> 或 <code>publishers/anthropic/models/MODEL_NAME:web_search</code> 加入該限制的 <code>allowedValues</code>。</p>
+<p>此外，您也可以設定機構政策限制 <code>constraints/vertexai.allowedModels</code>，以限制 Claude 模型的存取權。
+<strong>重要事項：</strong> 以下模型版本自 2026 年 12 月 2 日起，將強制執行網路搜尋的預設拒絕：</p>
+<ul>
+<li>Claude Opus 4.5 (<code>claude-opus-4-5</code>)</li>
+<li>Claude Sonnet 4.5 (<code>claude-sonnet-4-5</code>)</li>
+<li>Claude Haiku 4.5 (<code>claude-haiku-4-5</code>)</li>
+</ul>
+<p>為確保這些模型版本在 2026 年 12 月 2 日當天或之後仍能繼續存取網路搜尋，請在 2026 年 12 月 2 日之前設定機構政策 <code>constraints/vertexai.allowedPartnerModelFeatures</code>，允許網路搜尋。</p>
+<p>如需設定機構政策限制的詳細說明，請參閱
+<a href="../../../models/control-model-access.html#enable-web-search">控制 Model Garden 模型的存取權</a>。</p>
+<h2 id="_3">使用網路搜尋</h2>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong> 您是透過 <code>web_search_20250305</code> 工具來叫用網路搜尋功能。如果已設定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls.md.txt">VPC-SC</a>，任何使用 <code>web_search_20250305</code> 工具的請求都會遭到封鎖。</p>
+</blockquote>
+<p>在 API 請求中提供 Anthropic 網路搜尋工具定義（<code>web_search_20250305</code>），即可啟用網路搜尋。</p>
+<p>例如，以下程式碼片段使用網路搜尋來擷取即時天氣資訊：</p>
+<pre><code class="language-python">response = await client.messages.create(
+    model=&quot;claude-sonnet-5-5&quot;,
+    max_tokens=1024,
+    messages=[{
+        &quot;role&quot;: &quot;user&quot;,
+        &quot;content&quot;: &quot;What is the weather in San Francisco?&quot;
+    }],
+    tools=[{
+        &quot;type&quot;: &quot;web_search_20250305&quot;,
+        &quot;name&quot;: &quot;web_search&quot;,
+        &quot;max_uses&quot;: 5
+    }]
+)
+</code></pre>
+<p>您也可以使用選用欄位來指定允許與封鎖的網域。例如：</p>
+<pre><code class="language-python">tools=[{
+  ...
+  # Only one of allowed_domains and blocked_domains can be provided.
+  # allowed_domains excludes everything except the specified domains
+    &quot;allowed_domains&quot;: [&quot;example.com&quot;, &quot;example.org&quot;],
+
+  # blocked_domains includes everything except the specified domains
+  # Use the `NOT site:` search operator
+    &quot;blocked_domains&quot;: [&quot;example.net&quot;],
+}]
+</code></pre>
+<p>如需選用欄位的詳細資訊，請參閱 <a href="https://docs.claude.com/en/docs/agents-and-tools/tool-use/web-search-tool#tool-definition">Claude 網路搜尋工具文件</a></p>
+<p>當模型判定需要網路搜尋時，API 會持續叫用網路搜尋工具，直到不再需要任何工具呼叫為止。回應會包含中間搜尋的詳細資訊，且結果經過加密。</p>
+<p>以下程式碼片段是包含網路搜尋的回應範例：</p>
+<pre><code class="language-javascript">{
+  ...
+  &quot;role&quot;: &quot;assistant&quot;,
+  &quot;content&quot;: [
+    // Initial output from the model
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;I need to search the web to answer this question about the weather in San Francisco.&quot;
+    },
+    {
+      &quot;type&quot;: &quot;server_tool_use&quot;,
+      &quot;id&quot;: &quot;srvtoolu_9a90a390a&quot;,
+      &quot;name&quot;: &quot;web_search&quot;,
+      &quot;input&quot;: {
+        &quot;query&quot;: &quot;What is the weather in San Francisco?&quot;,
+      }
+    },
+    // API sees an `&lt;/antml:function_calls&gt;` stop sequence here, sees that
+    // the tool use is for a server-side tool, and then runs that
+    // tool. If there is a mix of client and server-side, the API would
+    // need to return to the client and let it pass back client tool results
+    // before continuing with server tools.
+    {
+      &quot;type&quot;: &quot;web_search_tool_result&quot;,
+      // &quot;name&quot;: &quot;web_search&quot;, use this to determine what types of blocks are inside `content`
+      &quot;tool_use_id&quot;: &quot;srvtoolu_9a90a390a&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;web_search_result&quot;,
+          &quot;uri&quot;: &quot;https://weather.com&quot;,
+          &quot;title&quot;: &quot;National and Local Weather&quot;,
+          &quot;encrypted_content&quot;: &quot;eyJlbmNyeXB0ZWRfa2V5Ijoic2VjcmV0LW...&quot;, // encrypted list of snippets from the web search provider
+        },
+        {
+          &quot;type&quot;: &quot;web_search_result&quot;,
+          &quot;uri&quot;: &quot;https://accuweather.com&quot;,
+          &quot;title&quot;: &quot;San Francisco, CA Hourly Weather&quot;,
+          &quot;encrypted_content&quot;: &quot;yaJlbmNyeXB0ZWRfa2V5Ijoic2VjcmV0LW...&quot;, // encrypted list of snippets from the web search provider
+        },
+      ],
+    },
+    // Server starts a new sampling run with the above content appended (unencrypted)
+    // to the original request. Everything below is completion content from the
+    // second sampling run.
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;The current weather in San Francisco, CA is 65 degrees Fahrenheit and partly cloudy.&quot;
+    }
+  ],
+  // Server output is no longer 1-to-1 with a single sampling run. From the
+  // user's perspective, there is just one &quot;Message&quot; with a single id
+  &quot;id&quot;: &quot;msg_a930390d3&quot;,
+  &quot;usage&quot;: {
+    &quot;input_tokens&quot;: 3029,
+    &quot;output_tokens&quot;: 6039,
+    &quot;server_tool_use&quot;: {
+      &quot;web_search_requests&quot;: 2
+    }
+  },
+  &quot;stop_reason&quot;: &quot;end_turn&quot;
+}
+</code></pre>
+<h2 id="_4">搭配網路搜尋進行串流</h2>
+<p>啟用串流時，模型會將搜尋事件作為串流的一部分回傳。例如：</p>
+<pre><code class="language-javascript">// Claude's decision to search
+
+event: content_block_start
+data: {&quot;type&quot;: &quot;content_block_start&quot;, &quot;index&quot;: 1, &quot;content_block&quot;: {&quot;type&quot;: &quot;server_tool_use&quot;, &quot;id&quot;: &quot;srvtoolu_xyz789&quot;, &quot;name&quot;: &quot;web_search&quot;}}
+
+// Search query streamed
+event: content_block_delta
+data: {&quot;type&quot;: &quot;content_block_delta&quot;, &quot;index&quot;: 1, &quot;delta&quot;: {&quot;type&quot;: &quot;input_json_delta&quot;, &quot;partial_json&quot;: &quot;{\&quot;query\&quot;:\&quot;latest quantum computing breakthroughs 2025\&quot;}&quot;}}
+
+// Pause while search executes
+
+// Search results streamed
+event: content_block_start
+data: {&quot;type&quot;: &quot;content_block_start&quot;, &quot;index&quot;: 2, &quot;content_block&quot;: {&quot;type&quot;: &quot;web_search_tool_result&quot;, &quot;tool_use_id&quot;: &quot;srvtoolu_xyz789&quot;, &quot;content&quot;: [{&quot;type&quot;: &quot;web_search_result&quot;, &quot;title&quot;: &quot;Quantum Computing Breakthroughs in 2025&quot;, &quot;url&quot;: &quot;https://example.com&quot;}]}}
+</code></pre>
+<p>用量會被計量並包含在 <code>message_delta</code> 訊息中，其中包含 <code>web_search</code> 項目的累計數量。例如：</p>
+<pre><code class="language-javascript">event: message_delta
+data: {&quot;type&quot;:&quot;message_delta&quot;,&quot;delta&quot;:{&quot;stop_reason&quot;:&quot;end_turn&quot;,&quot;stop_sequence&quot;:null},&quot;usage&quot;:{&quot;input_tokens&quot;:10682,&quot;cache_creation_input_tokens&quot;:0,&quot;cache_read_input_tokens&quot;:0,&quot;output_tokens&quot;:510,&quot;server_tool_use&quot;:{&quot;web_search_requests&quot;:1}}}
+</code></pre>
+<h2 id="_5">啟用網路搜尋之請求的資料治理</h2>
+<p>Claude 4.0 及更新版本模型的網路搜尋功能，是 Anthropic Claude 模型的一項選用功能。您可以在請求中提供<a href="https://docs.anthropic.com/en/docs/agents-and-tools/tool-use/web-search-tool#how-to-use-web-search">網路搜尋工具</a>來啟用它。啟用這項功能時，即表示您指示 Gemini Enterprise Agent Platform 讓 Claude 模型將由您的請求衍生的搜尋查詢，傳送給 Anthropic 選定的第三方搜尋服務供應商。Google 不對這家第三方供應商的資料處理方式負責。搜尋查詢一經傳送，該資料的處理即受第三方自身的服務條款與隱私權政策規範，而非 Google 的規範。</p>
+<p>啟用網路搜尋功能會直接影響您的資料治理與安全狀態。當資料由第三方搜尋供應商處理時，Gemini Enterprise Agent Platform 的額外承諾（例如 Customer-managed encryption keys (CMEK) 與 Data Residency）並不適用。如果您的取用專案位於 VPC-SC 邊界之內，VertexAI 會以下列錯誤訊息拒絕請求：</p>
+<pre><code>{
+  "error": {
+    "code": 400,
+    "message": "The requested model does not serve requests restricted by VPCSC",
+    "status": "FAILED_PRECONDITION"
+  }
+}
+</code></pre>
+<p>這項功能僅適用於 Claude 4.0 及後續模型；Gemini Enterprise Agent Platform 上的舊版 Claude 模型無法使用。使用網路搜尋功能時，Anthropic 網路搜尋功能可能呼叫的第三方搜尋服務清單如下：</p>
+<ul>
+<li><a href="https://search.brave.com/">Brave Search</a></li>
+</ul>
+<h2 id="_6">定價</h2>
+<p>網路搜尋的定價是標準 messages API 用量的附加項目，依網路請求量計費。由於會產生額外的取樣呼叫，使用者也會被收取額外輸入 token 的費用。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://cloud.google.com/model-garden/partner-models/pricing#anthropics-claude-models">定價</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/web-search" target="_blank" rel="noopener">Web Search</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#_2">控制網路搜尋的存取權</a></li><li class="l2"><a href="#_3">使用網路搜尋</a></li><li class="l2"><a href="#_4">搭配網路搜尋進行串流</a></li><li class="l2"><a href="#_5">啟用網路搜尋之請求的資料治理</a></li><li class="l2"><a href="#_6">定價</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

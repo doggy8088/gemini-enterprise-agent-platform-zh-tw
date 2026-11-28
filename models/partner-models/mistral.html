@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mistral | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/partner-models/mistral">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Partner Models</a><span class="sep">›</span>Mistral</div>
+<article><h1>Mistral</h1>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> Mistral AI 模型並非 Google 產品，其在 Gemini Enterprise Agent Platform 上的供應受<a href="https://cloud.google.com/terms/service-terms">服務專屬條款</a>中 AI/ML 服務章節「Separate Offerings」條款規範，以及相關模型資訊卡中的個別條款約束。</p>
+</blockquote>
+<p>Gemini Enterprise Agent Platform 上的 Mistral AI 模型以 API 形式提供全代管、無伺服器的模型。如要在 Agent Platform 上使用 Mistral AI 模型，請直接將請求傳送至 Agent Platform API 端點。由於 Mistral AI 模型使用代管 API，無須佈建或管理基礎架構。</p>
+<p>您可以串流回應，減少終端使用者感受到的延遲。串流回應會使用伺服器傳送事件（server-sent events，SSE）逐步串流回應內容。</p>
+<p>Mistral AI 模型採隨用隨付制。如需隨用隨付定價，請參閱 Gemini Enterprise Agent Platform <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#partner-models">定價頁面</a>上的 Mistral AI 模型定價。</p>
+<blockquote>
+<p>[!NOTE]
+如需在 Agent Platform 上開始使用 Mistral AI 模型的範例，請在下列任一環境中執行「Getting Started with Mistral AI Models」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/mistralai_intro.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fgenerative_ai%2Fmistralai_intro.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/generative_ai/mistralai_intro.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/mistralai_intro.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<h2 id="mistral-ai">可用的 Mistral AI 模型</h2>
+<p>以下模型由 Mistral AI 提供，可在 Gemini Enterprise Agent Platform 上使用。如要存取 Mistral AI 模型，請前往其 Model Garden 模型資訊卡。
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral/mistral-medium-3.md.txt">Mistral Medium 3</a> 為進階推理、程式設計、長上下文文件理解、單節點高輸送量與代理工作流程設計的多功能多模態模型。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral/mistral-ocr.md.txt">Mistral OCR (25.05)</a> 光學字元辨識 API，具備豐富的文件理解能力，可擷取交錯的圖像、表格、圖表與 LaTeX 格式，適用於多模態 RAG 管線。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral/mistral-small-3-1.md.txt">Mistral Small 3.1 (25.03)</a> 多功能、低延遲的多模態模型，具備 128,000 token 的上下文視窗，針對高效率聊天、程式設計與指令遵循最佳化。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral/codestral-2.md.txt">Codestral 2</a> 專門的程式碼生成模型，為高精確度的中間填補（fill-in-the-middle，FIM）補全、程式碼審查、重構與開發人員工具打造。</p>
+<h2 id="mistral-ai_1">使用 Mistral AI 模型</h2>
+<p>您可以使用 curl 指令，將請求傳送至 Gemini Enterprise Agent Platform 端點，並使用下列模型名稱：</p>
+<ul>
+<li>Mistral Medium 3 使用 <code>mistral-medium-3</code></li>
+<li>Mistral OCR (25.05) 使用 <code>mistral-ocr-2505</code></li>
+<li>Mistral Small 3.1 (25.03) 使用 <code>mistral-small-2503</code></li>
+<li>Codestral 2 使用 <code>codestral-2</code></li>
+</ul>
+<p>如需使用 Mistral AI SDK 的詳細資訊，請參閱 <a href="https://docs.mistral.ai/deployment/cloud/vertex/">Mistral AI Gemini Enterprise Agent Platform 文件</a>。</p>
+<h3 id="_1">事前準備</h3>
+<p>如要將 Mistral AI 模型與 Gemini Enterprise Agent Platform 搭配使用，必須執行下列步驟。使用 Gemini Enterprise Agent Platform 必須啟用 Agent Platform API（<code>aiplatform.googleapis.com</code>）。如果您已有啟用 Agent Platform API 的專案，可以直接使用該專案，不必新建專案。</p>
+<ol>
+<li>前往下列任一 Model Garden 模型資訊卡，然後按一下<strong>啟用</strong>：
+   - <a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-medium-3">前往 Mistral Medium 3 模型資訊卡</a>
+   - <a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-ocr-2505">前往 Mistral OCR (25.05) 模型資訊卡</a>
+   - <a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/mistral-small-2503">前往 Mistral Small 3.1 (25.03) 模型資訊卡</a>
+   - <a href="https://console.cloud.google.com/agent-platform/publishers/mistralai/model-garden/codestral-2">前往 Codestral 2 模型資訊卡</a></li>
+</ol>
+<h4 id="mistral-ai_2">對 Mistral AI 模型進行串流呼叫</h4>
+<p>以下範例會對 Mistral AI 模型進行串流呼叫。</p>
+<h3 id="rest">REST</h3>
+<p>設定好環境後，您可以使用 REST 測試文字提示詞。以下範例會將請求傳送至發布者模型端點。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：支援 Mistral AI 模型的區域。</li>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：您要使用的<a href="../../models/partner-models/mistral.html#model-list">模型名稱</a>。在請求主體中，請排除 <code>@</code> 模型版本編號。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。您可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型以 <code>user</code> 與 <code>assistant</code> 交替的回合運作。如果最後一則訊息使用 <code>assistant</code> 角色，則回應內容會直接接續該訊息的內容。您可以用這個方式限制模型回應的一部分。</li>
+<li><var class="edit" scope="STREAM" translate="no">STREAM</var>：布林值，指定是否串流回應。串流回應可減少終端使用者感受到的延遲。設為 <code>true</code> 串流回應，設為 <code>false</code> 則一次回傳完整回應。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可生成的 token 數量上限。一個 token 約為 3.5 個字元。100 個 token 約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若需要較短的回應，請指定較低的值；若可能需要較長的回應，請指定較高的值。</p>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:streamRawPredict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+&quot;model&quot;: MODEL,
+  &quot;messages&quot;: [
+   {
+    &quot;role&quot;: &quot;ROLE&quot;,
+    &quot;content&quot;: &quot;CONTENT&quot;
+   }],
+  &quot;max_tokens&quot;: MAX_TOKENS,
+  &quot;stream&quot;: true
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:streamRawPredict&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:streamRawPredict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_2">回應</h4>
+<pre><code>data: {
+    &quot;id&quot;: &quot;0e9c8e69e5924f729b39bc60bac9e0be&quot;,
+    &quot;object&quot;: &quot;chat.completion.chunk&quot;,
+    &quot;created&quot;: 1720807292,
+    &quot;model&quot;: &quot;MODEL&quot;,
+    &quot;choices&quot;: [
+        {
+            &quot;index&quot;: 0,
+            &quot;delta&quot;: {
+              &quot;content&quot;: &quot;OUTPUT&quot;
+            },
+            &quot;finish_reason&quot;: null,
+            &quot;logprobs&quot;: null
+        }
+    ]
+}
+
+data: {
+    &quot;id&quot;: &quot;0e9c8e69e5924f729b39bc60bac9e0be&quot;,
+    &quot;object&quot;: &quot;chat.completion.chunk&quot;,
+    &quot;created&quot;: 1720807292,
+    &quot;model&quot;: &quot;MODEL&quot;,
+    &quot;choices&quot;: [
+        {
+            &quot;index&quot;: 0,
+            &quot;delta&quot;: {
+              &quot;content&quot;: &quot;OUTPUT&quot;
+            },
+            &quot;finish_reason&quot;: null,
+            &quot;logprobs&quot;: null
+        }
+    ]
+}
+...
+</code></pre>
+<p><br /></p>
+<h4 id="mistral-ai_3">對 Mistral AI 模型進行單次呼叫</h4>
+<p>以下範例會對 Mistral AI 模型進行單次（unary）呼叫。</p>
+<h3 id="rest_1">REST</h3>
+<p>設定好環境後，您可以使用 REST 測試文字提示詞。以下範例會將請求傳送至發布者模型端點。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：支援 Mistral AI 模型的區域。</li>
+<li><var class="edit" scope="MODEL" translate="no">MODEL</var>：您要使用的<a href="../../models/partner-models/mistral.html#model-list">模型名稱</a>。在請求主體中，請排除 <code>@</code> 模型版本編號。</li>
+<li><var class="edit" scope="ROLE" translate="no">ROLE</var>：與訊息相關聯的角色。您可以指定 <code>user</code> 或 <code>assistant</code>。第一則訊息必須使用 <code>user</code> 角色。模型以 <code>user</code> 與 <code>assistant</code> 交替的回合運作。如果最後一則訊息使用 <code>assistant</code> 角色，則回應內容會直接接續該訊息的內容。您可以用這個方式限制模型回應的一部分。</li>
+<li><var class="edit" scope="STREAM" translate="no">STREAM</var>：布林值，指定是否串流回應。串流回應可減少終端使用者感受到的延遲。設為 <code>true</code> 串流回應，設為 <code>false</code> 則一次回傳完整回應。</li>
+<li><var class="edit" scope="CONTENT" translate="no">CONTENT</var>：<code>user</code> 或 <code>assistant</code> 訊息的內容，例如文字。</li>
+<li><var class="edit" scope="MAX_OUTPUT_TOKENS" translate="no">MAX_OUTPUT_TOKENS</var>：回應中可生成的 token 數量上限。一個 token 約為 3.5 個字元。100 個 token 約相當於 60 到 80 個單字。</li>
+</ul>
+<p>若需要較短的回應，請指定較低的值；若可能需要較長的回應，請指定較高的值。</p>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:rawPredict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+&quot;model&quot;: MODEL,
+  &quot;messages&quot;: [
+   {
+    &quot;role&quot;: &quot;ROLE&quot;,
+    &quot;content&quot;: &quot;CONTENT&quot;
+   }],
+  &quot;max_tokens&quot;: MAX_TOKENS,
+  &quot;stream&quot;: false
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:rawPredict&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/mistralai/models/MODEL:rawPredict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_3">回應</h4>
+<pre><code>{
+    &quot;id&quot;: &quot;e71d13ffb77344a08e34e0a22ea84458&quot;,
+    &quot;object&quot;: &quot;chat.completion&quot;,
+    &quot;created&quot;: 1720806624,
+    &quot;model&quot;: &quot;MODEL&quot;,
+    &quot;choices&quot;: [
+        {
+            &quot;index&quot;: 0,
+            &quot;message&quot;: {
+                &quot;role&quot;: &quot;assistant&quot;,
+                &quot;content&quot;: &quot;OUTPUT&quot;,
+                &quot;tool_calls&quot;: null
+            },
+            &quot;finish_reason&quot;: &quot;stop&quot;,
+            &quot;logprobs&quot;: null
+        }
+    ],
+    &quot;usage&quot;: {
+        &quot;prompt_tokens&quot;: 17,
+        &quot;total_tokens&quot;: 295,
+        &quot;completion_tokens&quot;: 278
+    }
+}
+</code></pre>
+<p><br /></p>
+<h2 id="mistral-ai_4">Mistral AI 模型的區域供應情形與配額</h2>
+<p>Mistral AI 模型在每個可用的區域都適用一項配額。配額以每分鐘查詢次數（QPM）與每分鐘 token 數（TPM）指定。TPM 包含輸入與輸出 token。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要事項：</strong> 所有可用的 Mistral AI 模型的機器學習（ML）處理，向美國的區域 API 發出請求時在美國境內進行；向歐洲的區域 API 發出請求時則在歐盟境內進行。</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>區域</th>
+<th>配額</th>
+<th>上下文長度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mistral Medium 3</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>us-central1</code></td>
+<td>- QPM：90 - TPM：315,000</td>
+<td>128,000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>europe-west4</code></td>
+<td>- QPM：90 - TPM：315,000</td>
+<td>128,000</td>
+<td></td>
+</tr>
+<tr>
+<td>Mistral OCR (25.05)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>us-central1</code></td>
+<td>- QPM：30 - 每個請求的頁數：30（1 頁 = 100 萬個輸入 token 與 100 萬個輸出 token）</td>
+<td>30 頁</td>
+<td></td>
+</tr>
+<tr>
+<td><code>europe-west4</code></td>
+<td>- QPM：30 - 每個請求的頁數：30（1 頁 = 100 萬個輸入 token 與 100 萬個輸出 token）</td>
+<td>30 頁</td>
+<td></td>
+</tr>
+<tr>
+<td>Mistral Small 3.1 (25.03)</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>us-central1</code></td>
+<td>- QPM：60 - TPM：200,000</td>
+<td>128,000</td>
+<td></td>
+</tr>
+<tr>
+<td><code>europe-west4</code></td>
+<td>- QPM：60 - TPM：200,000</td>
+<td>128,000</td>
+<td></td>
+</tr>
+<tr>
+<td>Codestral 2</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>us-central1</code></td>
+<td>- QPM：1,100 - 輸入 TPM：1,100,000 - 輸出 TPM：110,000</td>
+<td>128,000 tokens</td>
+<td></td>
+</tr>
+<tr>
+<td><code>europe-west4</code></td>
+<td>- QPM：1,100 - 輸入 TPM：1,100,000 - 輸出 TPM：110,000</td>
+<td>128,000 tokens</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>如果您想提高 Agent Platform 的任何配額，可以使用 Google Cloud 控制台申請提高配額。如需配額的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Cloud Quotas 總覽</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral" target="_blank" rel="noopener">Mistral</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#mistral-ai">可用的 Mistral AI 模型</a></li><li class="l2"><a href="#mistral-ai_1">使用 Mistral AI 模型</a></li><li class="l3"><a href="#_1">事前準備</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#mistral-ai_4">Mistral AI 模型的區域供應情形與配額</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
