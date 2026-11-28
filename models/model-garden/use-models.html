@@ -1,0 +1,1503 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在 Model Garden 中使用模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/model-garden/use-models">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Model Garden</a><span class="sep">›</span>在 Model Garden 中使用模型</div>
+<article><h1>在 Model Garden 中使用模型</h1>
+<p>在 Google Cloud 主控台中使用 Model Garden，探索、測試、調校及部署模型。您也可以使用 Google Cloud CLI 部署 Model Garden 模型。</p>
+<h2 id="_1">傳送測試提示詞</h2>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 找到您要測試的受支援模型，按一下 <strong>View details</strong>。</p>
+<ol start="3">
+<li>按一下 <strong>Open prompt design</strong>。</li>
+</ol>
+<p>系統會將您帶往 <strong>Prompt design</strong> 頁面。
+4. 在 <strong>Prompt</strong> 中，輸入您要測試的提示詞。</p>
+<ol start="5">
+<li>
+<p>選用：設定模型參數。</p>
+</li>
+<li>
+<p>按一下 <strong>Submit</strong>。</p>
+</li>
+</ol>
+<h2 id="_2">調校模型</h2>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 在 <strong>Search models</strong> 中輸入 <strong>Gemma 3</strong>，然後按一下
+   放大鏡圖示進行搜尋。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Gemma 3</strong> 模型資訊卡上按一下 <strong>View details</strong>。</p>
+</li>
+<li>
+<p>按一下 <strong>Open fine-tuning pipeline</strong>。</p>
+</li>
+</ol>
+<p>系統會將您帶往 Agent Platform Pipelines 頁面。
+5. 如要開始調校，請按一下 <strong>Create run</strong>。</p>
+<h3 id="_3">在筆記本中調校</h3>
+<p>大多數開放原始碼基礎模型與可微調模型的模型資訊卡，都支援在筆記本中調校。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 找到您要調校的受支援模型，前往其模型資訊卡。</p>
+<ol start="3">
+<li>按一下 <strong>Open notebook</strong>。</li>
+</ol>
+<h2 id="_4">部署開放模型</h2>
+<p>您可以使用模型在 Google Cloud 主控台中的模型資訊卡部署模型，也可以透過程式部署。</p>
+<p>如需設定 Google Gen AI SDK 或 Google Cloud CLI 的詳細資訊，
+請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview.md.txt">Google Gen AI SDK</a> 總覽或
+<a href="https://docs.cloud.google.com/sdk/docs/install">安裝 Google Cloud CLI</a>。</p>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 找到您要部署的受支援模型，按一下其模型資訊卡。</p>
+<ol start="3">
+<li>
+<p>按一下 <strong>Deploy</strong>，開啟 <strong>Deploy model</strong> 窗格。</p>
+</li>
+<li>
+<p>在 <strong>Deploy model</strong> 窗格中，指定部署的詳細資訊。</p>
+</li>
+<li>
+<p>使用或修改系統生成的模型與端點名稱。</p>
+</li>
+<li>選取建立模型端點的位置。</li>
+<li>選取部署中每個節點要使用的機器類型。</li>
+<li>如要使用 Compute Engine 預留資源，請在 <strong>Deployment
+      settings</strong> 部分下方選取 <strong>Advanced</strong>。</li>
+</ol>
+<p>在 <strong>Reservation type</strong> 欄位中，選取預留類型。預留資源必須符合您指定的機器規格。
+   - <strong>Automatically use created reservation</strong>：Gemini Enterprise Agent Platform 會自動選取屬性相符的允許預留資源。如果自動選取的預留資源沒有容量，Gemini Enterprise Agent Platform 會使用一般 Google Cloud 資源池。
+   - <strong>Select specific reservations</strong>：Gemini Enterprise Agent Platform 會使用特定預留資源。如果您選取的預留資源沒有容量，系統會擲回錯誤。
+   - <strong>Don't use</strong>（預設）：Gemini Enterprise Agent Platform 會使用一般 Google Cloud 資源池。此值的效果與不指定預留資源相同。
+5. 按一下 <strong>Deploy</strong>。</p>
+<h3 id="python">Python</h3>
+<p>如要了解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<ol>
+<li>列出您可以部署的模型，並記錄要部署的模型 ID。您可以選擇只列出
+   Model Garden 中受支援的 Hugging Face 模型，甚至依模型名稱篩選。輸出內容
+   不包含任何已調校的模型。</li>
+</ol>
+<p>```python</p>
+<p>import vertexai
+   from vertexai import model_garden</p>
+<p># TODO(developer): Update and un-comment below lines
+   # PROJECT_ID = "your-project-id"
+   vertexai.init(project=PROJECT_ID, location="us-central1")</p>
+<p># List deployable models, optionally list Hugging Face models only or filter by model name.
+   deployable_models = model_garden.list_deployable_models(list_hf_models=False, model_filter="gemma")
+   print(deployable_models)
+   # Example response:
+   # ['google/gemma2@gemma-2-27b','google/gemma2@gemma-2-27b-it', ...]
+   ```
+2. 使用上一個步驟的模型 ID，查看模型的部署規格。您可以查看
+   Model Garden 已為特定模型驗證過的機器類型、加速器類型與
+   容器映像檔 URI。</p>
+<p>```python</p>
+<p>import vertexai
+   from vertexai import model_garden</p>
+<p># TODO(developer): Update and un-comment below lines
+   # PROJECT_ID = "your-project-id"
+   # model = "google/gemma3@gemma-3-1b-it"
+   vertexai.init(project=PROJECT_ID, location="us-central1")</p>
+<p># For Hugging Face modelsm the format is the Hugging Face model name, as in
+   # "meta-llama/Llama-3.3-70B-Instruct".
+   # Go to https://console.cloud.google.com/vertex-ai/model-garden to find all deployable
+   # model names.</p>
+<p>model = model_garden.OpenModel(model)
+   deploy_options = model.list_deploy_options()
+   print(deploy_options)
+   # Example response:
+   # [
+   #   dedicated_resources {
+   #     machine_spec {
+   #       machine_type: "g2-standard-12"
+   #       accelerator_type: NVIDIA_L4
+   #       accelerator_count: 1
+   #     }
+   #   }
+   #   container_spec {
+   #     ...
+   #   }
+   #   ...
+   # ]
+   ```
+3. 將模型部署至端點。除非您指定額外的引數與值，否則 Model Garden 會使用預設
+   部署設定。</p>
+<p>```python</p>
+<p>import vertexai
+   from vertexai import model_garden</p>
+<p># TODO(developer): Update and un-comment below lines
+   # PROJECT_ID = "your-project-id"
+   vertexai.init(project=PROJECT_ID, location="us-central1")</p>
+<p>open_model = model_garden.OpenModel("google/gemma3@gemma-3-12b-it")
+   endpoint = open_model.deploy(
+       machine_type="g2-standard-48",
+       accelerator_type="NVIDIA_L4",
+       accelerator_count=4,
+       accept_eula=True,
+   )</p>
+<p># Optional. Run predictions on the deployed endoint.
+   # endpoint.predict(instances=[{"prompt": "What is Generative AI?"}])
+   ```</p>
+<h3 id="rest">REST</h3>
+<p>先列出所有可部署的模型，再取得要部署之模型的 ID。接著，您可以使用其預設設定與端點部署模型，或者自訂部署方式，例如設定特定的機器類型或使用專用端點。</p>
+<h3 id="1">1. 列出您可以部署的模型</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="PARAMS" translate="no">QUERY_PARAMETERS</var>：如要列出 Model Garden 模型，請加入下列查詢參數 <code>listAllVersions=True&amp;filter=can_deploy(true)</code>。如要列出 Hugging Face 模型，請將篩選器設為 <code>alt=json&amp;is_hf_wildcard(true)+AND+labels.VERIFIED_DEPLOYMENT_CONFIG%3DVERIFIED_DEPLOYMENT_SUCCEED&amp;listAllVersions=True</code>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://us-central1-aiplatform.googleapis.com/v1/publishers/*/models?QUERY_PARAMETERS
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;x-goog-user-project: PROJECT_ID&quot; \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1/publishers/*/models?QUERY_PARAMETERS&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot;; &quot;x-goog-user-project&quot; = &quot;PROJECT_ID&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1/publishers/*/models?QUERY_PARAMETERS&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到類似下列內容的 JSON 回應。</p>
+<pre><code>{
+  &quot;publisherModels&quot;: [
+    {
+      &quot;name&quot;: &quot;publishers/google/models/gemma3&quot;,
+      &quot;versionId&quot;: &quot;gemma-3-1b-it&quot;,
+      &quot;openSourceCategory&quot;: &quot;GOOGLE_OWNED_OSS_WITH_GOOGLE_CHECKPOINT&quot;,
+      &quot;supportedActions&quot;: {
+        &quot;openNotebook&quot;: {
+          &quot;references&quot;: {
+            &quot;us-central1&quot;: {
+              &quot;uri&quot;: &quot;https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_gradio_streaming_chat_completions.ipynb&quot;
+            }
+          },
+          &quot;resourceTitle&quot;: &quot;Notebook&quot;,
+          &quot;resourceUseCase&quot;: &quot;Chat Completion Playground&quot;,
+          &quot;resourceDescription&quot;: &quot;Chat with deployed Gemma 2 endpoints via Gradio UI.&quot;
+        },
+        &quot;deploy&quot;: {
+          &quot;modelDisplayName&quot;: &quot;gemma-3-1b-it&quot;,
+          &quot;containerSpec&quot;: {
+            &quot;imageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20250312_0916_RC01&quot;,
+            &quot;args&quot;: [
+              &quot;python&quot;,
+              &quot;-m&quot;,
+              &quot;vllm.entrypoints.api_server&quot;,
+              &quot;--host=0.0.0.0&quot;,
+              &quot;--port=8080&quot;,
+              &quot;--model=gs://vertex-model-garden-restricted-us/gemma3/gemma-3-1b-it&quot;,
+              &quot;--tensor-parallel-size=1&quot;,
+              &quot;--swap-space=16&quot;,
+              &quot;--gpu-memory-utilization=0.95&quot;,
+              &quot;--disable-log-stats&quot;
+            ],
+            &quot;env&quot;: [
+              {
+                &quot;name&quot;: &quot;MODEL_ID&quot;,
+                &quot;value&quot;: &quot;google/gemma-3-1b-it&quot;
+              },
+              {
+                &quot;name&quot;: &quot;DEPLOY_SOURCE&quot;,
+                &quot;value&quot;: &quot;UI_NATIVE_MODEL&quot;
+              }
+            ],
+            &quot;ports&quot;: [
+              {
+                &quot;containerPort&quot;: 8080
+              }
+            ],
+            &quot;predictRoute&quot;: &quot;/generate&quot;,
+            &quot;healthRoute&quot;: &quot;/ping&quot;
+          },
+          &quot;dedicatedResources&quot;: {
+            &quot;machineSpec&quot;: {
+              &quot;machineType&quot;: &quot;g2-standard-12&quot;,
+              &quot;acceleratorType&quot;: &quot;NVIDIA_L4&quot;,
+              &quot;acceleratorCount&quot;: 1
+            }
+          },
+          &quot;publicArtifactUri&quot;: &quot;gs://vertex-model-garden-restricted-us/gemma3/gemma3.tar.gz&quot;,
+          &quot;deployTaskName&quot;: &quot;vLLM 128K context&quot;,
+          &quot;deployMetadata&quot;: {
+            &quot;sampleRequest&quot;: &quot;{\n    \&quot;instances\&quot;: [\n        {\n          \&quot;@requestFormat\&quot;: \&quot;chatCompletions\&quot;,\n          \&quot;messages\&quot;: [\n              {\n                  \&quot;role\&quot;: \&quot;user\&quot;,\n                  \&quot;content\&quot;: \&quot;What is machine learning?\&quot;\n              }\n          ],\n          \&quot;max_tokens\&quot;: 100\n        }\n    ]\n}\n&quot;
+          }
+        },
+        ...
+</code></pre>
+<h3 id="2">2. 部署模型</h3>
+<p>從 Model Garden 部署模型，或部署來自 Hugging Face 的模型。您也可以指定額外的 JSON 欄位，自訂部署方式。</p>
+<h4 id="_5">使用預設設定部署模型。</h4>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：部署模型所在的區域。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：要部署之模型的 ID，可從列出所有可部署模型時取得。ID 使用下列格式：publishers/<var translate="no">PUBLISHER_NAME</var>/models/ <var translate="no">MODEL_NAME</var>@<var translate="no">MODEL_VERSION</var>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>cat &gt; request.json &lt;&lt; 'EOF'
+{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+EOF
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>@'
+{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+'@  | Out-File -FilePath request.json -Encoding utf8
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到類似下列內容的 JSON 回應。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeployOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;,
+      &quot;updateTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;
+    },
+    &quot;publisherModel&quot;: &quot;publishers/google/models/gemma3@gemma-3-1b-it&quot;,
+    &quot;destination&quot;: &quot;projects/PROJECT_ID/locations/LOCATION&quot;,
+    &quot;projectNumber&quot;: &quot;PROJECT_ID&quot;
+  }
+}
+</code></pre>
+<h4 id="hugging-face">部署 Hugging Face 模型</h4>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：部署模型所在的區域。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：要部署的 Hugging Face 模型 ID，可從列出所有可部署模型時取得。ID 使用下列格式：<var translate="no">PUBLISHER_NAME</var>/<var translate="no">MODEL_NAME</var>。</li>
+<li><var class="edit" scope="ACCESS_TOKEN" translate="no">ACCESS_TOKEN</var>：如果模型有存取限制，請提供<a href="https://huggingface.co/docs/hub/en/security-tokens">存取 token</a>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;hugging_face_model_id&quot;: &quot;MODEL_ID&quot;,
+  &quot;hugging_face_access_token&quot;: &quot;ACCESS_TOKEN&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>cat &gt; request.json &lt;&lt; 'EOF'
+{
+  &quot;hugging_face_model_id&quot;: &quot;MODEL_ID&quot;,
+  &quot;hugging_face_access_token&quot;: &quot;ACCESS_TOKEN&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+EOF
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>@'
+{
+  &quot;hugging_face_model_id&quot;: &quot;MODEL_ID&quot;,
+  &quot;hugging_face_access_token&quot;: &quot;ACCESS_TOKEN&quot;,
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;
+  }
+}
+'@  | Out-File -FilePath request.json -Encoding utf8
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到類似下列內容的 JSON 回應。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/us-central1LOCATION/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeployOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;,
+      &quot;updateTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;
+    },
+    &quot;publisherModel&quot;: &quot;publishers/PUBLISHER_NAME/model/MODEL_NAME&quot;,
+    &quot;destination&quot;: &quot;projects/PROJECT_ID/locations/LOCATION&quot;,
+    &quot;projectNumber&quot;: &quot;PROJECT_ID&quot;
+  }
+}
+</code></pre>
+<h4 id="_6">部署自訂設定的模型</h4>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：部署模型所在的區域。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：要部署之模型的 ID，可從列出所有可部署模型時取得。ID 使用下列格式：publishers/<var translate="no">PUBLISHER_NAME</var>/models/ <var translate="no">MODEL_NAME</var>@<var translate="no">MODEL_VERSION</var>，例如 <code>google/gemma@gemma-2b</code> 或 <code>stabilityai/stable-diffusion-xl-base-1.0</code>。</li>
+<li><var class="edit" scope="MACHINE_TYPE" translate="no">MACHINE_TYPE</var>：定義要為模型部署的資源組合，例如 <code>g2-standard-4</code>。</li>
+<li><var class="edit" scope="ACCELERATOR_TYPE" translate="no">ACCELERATOR_TYPE</var>：指定要加入部署的加速器，在處理密集工作負載時有助於提升效能，例如 <code>NVIDIA_L4</code></li>
+<li><var class="edit" scope="ACCELERATOR_COUNT" translate="no">ACCELERATOR_COUNT</var>：部署中要使用的加速器數量。</li>
+<li><code>reservation_affinity_type</code>：如要為部署使用既有的 Compute Engine 預留資源，請指定任一預留資源或特定預留資源。如果指定此值，請勿指定 <code>spot</code>。</li>
+<li><code>spot</code>：是否為部署使用 Spot VM。</li>
+<li><var class="edit" scope="IMAGE_URI" translate="no">IMAGE_URI</var>：要使用的容器映像檔位置，例如 <code>us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers/pytorch-vllm-serve:20241016_0916_RC00_maas</code></li>
+<li><var class="edit" scope="CONTAINER_ARGS" translate="no">CONTAINER_ARGS</var>：部署期間要傳遞給容器的引數。</li>
+<li><var class="edit" scope="CONTAINER_PORT" translate="no">CONTAINER_PORT</var>：容器的通訊埠號。</li>
+<li><code>fast_tryout_enabled</code>：測試模型時，您可以選擇使用更快速的部署方式。此選項僅適用於特定機器類型的熱門模型。啟用後，您無法指定模型或部署設定。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;deploy_config&quot;: {
+    &quot;dedicated_resources&quot;: {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservation_affinity_type&quot;: &quot;ANY_RESERVATION&quot;
+        }
+      },
+      &quot;spot&quot;: &quot;false&quot;
+    }
+  },
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;,
+    &quot;container_spec&quot;: {
+      &quot;image_uri&quot;: &quot;IMAGE_URI&quot;,
+      &quot;args&quot;: [CONTAINER_ARGS ],
+      &quot;ports&quot;: [
+        {
+          &quot;container_port&quot;: CONTAINER_PORT
+        }
+      ]
+    }
+  },
+  &quot;deploy_config&quot;: {
+    &quot;fast_tryout_enabled&quot;: false
+  },
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>cat &gt; request.json &lt;&lt; 'EOF'
+{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;deploy_config&quot;: {
+    &quot;dedicated_resources&quot;: {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservation_affinity_type&quot;: &quot;ANY_RESERVATION&quot;
+        }
+      },
+      &quot;spot&quot;: &quot;false&quot;
+    }
+  },
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;,
+    &quot;container_spec&quot;: {
+      &quot;image_uri&quot;: &quot;IMAGE_URI&quot;,
+      &quot;args&quot;: [CONTAINER_ARGS ],
+      &quot;ports&quot;: [
+        {
+          &quot;container_port&quot;: CONTAINER_PORT
+        }
+      ]
+    }
+  },
+  &quot;deploy_config&quot;: {
+    &quot;fast_tryout_enabled&quot;: false
+  },
+}
+EOF
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+在終端機中執行下列指令，在目前目錄中建立或覆寫
+此檔案：</p>
+<pre><code>@'
+{
+  &quot;publisher_model_name&quot;: &quot;MODEL_ID&quot;,
+  &quot;deploy_config&quot;: {
+    &quot;dedicated_resources&quot;: {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservation_affinity_type&quot;: &quot;ANY_RESERVATION&quot;
+        }
+      },
+      &quot;spot&quot;: &quot;false&quot;
+    }
+  },
+  &quot;model_config&quot;: {
+    &quot;accept_eula&quot;: &quot;true&quot;,
+    &quot;container_spec&quot;: {
+      &quot;image_uri&quot;: &quot;IMAGE_URI&quot;,
+      &quot;args&quot;: [CONTAINER_ARGS ],
+      &quot;ports&quot;: [
+        {
+          &quot;container_port&quot;: CONTAINER_PORT
+        }
+      ]
+    }
+  },
+  &quot;deploy_config&quot;: {
+    &quot;fast_tryout_enabled&quot;: false
+  },
+}
+'@  | Out-File -FilePath request.json -Encoding utf8
+</code></pre>
+<p>接著執行下列指令，傳送您的 REST 請求：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION:deploy&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您會收到類似下列內容的 JSON 回應。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeployOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;,
+      &quot;updateTime&quot;: &quot;2025-03-13T21:44:44.538780Z&quot;
+    },
+    &quot;publisherModel&quot;: &quot;publishers/google/models/gemma3@gemma-3-1b-it&quot;,
+    &quot;destination&quot;: &quot;projects/PROJECT_ID/locations/LOCATION&quot;,
+    &quot;projectNumber&quot;: &quot;PROJECT_ID&quot;
+  }
+}
+</code></pre>
+<h3 id="gcloud">gcloud</h3>
+<p>開始之前，請指定配額專案來執行下列指令。您執行的指令會計入該專案的配額。如需詳細資訊，請參閱<a href="https://docs.cloud.google.com/docs/quotas/set-quota-project.md.txt">設定配額專案</a>。</p>
+<ol>
+<li>執行 <code>gcloud ai model-garden
+   models list</code> 指令，列出您可以部署的模型。此指令會列出所有模型 ID，以及哪些模型可以自行部署。</li>
+</ol>
+<p><code>bash
+   gcloud ai model-garden models list</code></p>
+<p>在輸出內容中，找到要部署的模型 ID。下列範例顯示
+   精簡後的輸出內容。</p>
+<pre><code>   MODEL_ID                                      CAN_DEPLOY  CAN_PREDICT
+   google/gemma2@gemma-2-27b                     Yes         No
+   google/gemma2@gemma-2-27b-it                  Yes         No
+   google/gemma2@gemma-2-2b                      Yes         No
+   google/gemma2@gemma-2-2b-it                   Yes         No
+   google/gemma2@gemma-2-9b                      Yes         No
+   google/gemma2@gemma-2-9b-it                   Yes         No
+   google/gemma3@gemma-3-12b-it                  Yes         No
+   google/gemma3@gemma-3-12b-pt                  Yes         No
+   google/gemma3@gemma-3-1b-it                   Yes         No
+   google/gemma3@gemma-3-1b-pt                   Yes         No
+   google/gemma3@gemma-3-27b-it                  Yes         No
+   google/gemma3@gemma-3-27b-pt                  Yes         No
+   google/gemma3@gemma-3-4b-it                   Yes         No
+   google/gemma3@gemma-3-4b-pt                   Yes         No
+   google/gemma3n@gemma-3n-e2b                   Yes         No
+   google/gemma3n@gemma-3n-e2b-it                Yes         No
+   google/gemma3n@gemma-3n-e4b                   Yes         No
+   google/gemma3n@gemma-3n-e4b-it                Yes         No
+   google/gemma@gemma-1.1-2b-it                  Yes         No
+   google/gemma@gemma-1.1-2b-it-gg-hf            Yes         No
+   google/gemma@gemma-1.1-7b-it                  Yes         No
+   google/gemma@gemma-1.1-7b-it-gg-hf            Yes         No
+   google/gemma@gemma-2b                         Yes         No
+   google/gemma@gemma-2b-gg-hf                   Yes         No
+   google/gemma@gemma-2b-it                      Yes         No
+   google/gemma@gemma-2b-it-gg-hf                Yes         No
+   google/gemma@gemma-7b                         Yes         No
+   google/gemma@gemma-7b-gg-hf                   Yes         No
+   google/gemma@gemma-7b-it                      Yes         No
+   google/gemma@gemma-7b-it-gg-hf                Yes         No
+</code></pre>
+<p>輸出內容不包含任何已調校的模型或 Hugging Face 模型。如要查看
+   哪些 Hugging Face 模型受支援，請加入
+   <code>--can-deploy-hugging-face-models</code> 旗標。
+2. 如要查看模型的部署規格，請執行 <code>gcloud ai
+   model-garden models list-deployment-config</code> 指令。您可以查看
+   Model Garden 為特定模型支援的機器類型、加速器類型與容器映像檔 URI。</p>
+<p><code>bash
+   gcloud ai model-garden models list-deployment-config \
+       --model=MODEL_ID</code></p>
+<p>將 <var translate="no">MODEL_ID</var> 替換為上一個清單指令中的模型 ID，
+   例如 <code>google/gemma@gemma-2b</code> 或
+   <code>stabilityai/stable-diffusion-xl-base-1.0</code>。
+3. 執行 <code>gcloud ai model-garden models
+   deploy</code> 指令，將模型部署至端點。Model Garden 會為您的
+   端點生成顯示名稱，並使用預設部署設定，除非您指定
+   額外的引數與值。</p>
+<p>如要以非同步方式執行指令，請加入 <code>--asynchronous</code> 旗標。</p>
+<p><code>bash
+   gcloud ai model-garden models deploy \
+       --model=MODEL_ID \
+       [--machine-type=MACHINE_TYPE] \
+       [--accelerator-type=ACCELERATOR_TYPE] \
+       [--endpoint-display-name=ENDPOINT_NAME] \
+       [--hugging-face-access-token=HF_ACCESS_TOKEN] \
+       [--reservation-affinity reservation-affinity-type=any-reservation] \
+       [--reservation-affinity reservation-affinity-type=specific-reservation, key="compute.googleapis.com/reservation-name", values=RESERVATION_RESOURCE_NAME] \
+       [--asynchronous]</code></p>
+<p>請替換下列預留位置：
+   - <var translate="no">MODEL_ID</var>：上一個清單指令中的模型 ID。對於 Hugging Face 模型，請使用 Hugging Face 模型 URL 格式，例如 <code>stabilityai/stable-diffusion-xl-base-1.0</code>。
+   - <var translate="no">MACHINE_TYPE</var>：定義要為模型部署的資源組合，例如 <code>g2-standard-4</code>。
+   - <var translate="no">ACCELERATOR_TYPE</var>：指定要加入部署的加速器，在處理密集工作負載時有助於提升效能，例如 <code>NVIDIA_L4</code>。
+   - <var translate="no">ENDPOINT_NAME</var>：已部署之 Gemini Enterprise Agent Platform 端點的名稱。
+   - <var translate="no">HF_ACCESS_TOKEN</var>：對於 Hugging Face 模型，如果模型有存取限制，請提供<a href="https://huggingface.co/docs/hub/en/security-tokens">存取 token</a>。
+   - <var translate="no">RESERVATION_RESOURCE_NAME</var>：如要使用特定的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-reservations.md.txt">Compute Engine 預留資源</a>，請指定預留資源的名稱。如果您指定特定預留資源，就無法指定 <code>any-reservation</code>。</p>
+<p>輸出內容包括 Model Garden
+   使用的部署設定、端點 ID 與部署作業 ID，您可以用它來
+   查看部署狀態。</p>
+<pre><code>   Using the default deployment configuration:
+    Machine type: g2-standard-12
+    Accelerator type: NVIDIA_L4
+    Accelerator count: 1
+
+   The project has enough quota. The current usage of quota for accelerator type NVIDIA_L4 in region us-central1 is 0 out of 28.
+
+   Deploying the model to the endpoint. To check the deployment status, you can try one of the following methods:
+   1) Look for endpoint `ENDPOINT_DISPLAY_NAME` at the [Agent Platform] -&gt; [Online prediction] tab in Cloud Console
+   2) Use `gcloud ai operations describe OPERATION_ID --region=LOCATION` to find the status of the deployment long-running operation
+</code></pre>
+<ol start="4">
+<li>如要查看部署的詳細資訊，請執行 <code>gcloud ai endpoints list
+   --list-model-garden-endpoints-only</code> 指令：</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints list --list-model-garden-endpoints-only \
+       --region=LOCATION_ID</code></p>
+<p>將 <var translate="no">LOCATION_ID</var> 替換為您部署模型所在的區域。</p>
+<p>輸出內容包括所有從
+   Model Garden 建立的端點，並包含端點 ID、
+   端點名稱，以及端點是否與已部署模型相關聯等資訊。
+   如要找到您的部署，請尋找上一個指令傳回的端點名稱。</p>
+<h3 id="terraform">Terraform</h3>
+<p>如要了解如何套用或移除 Terraform 設定，請參閱
+<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">Terraform 基本指令</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs">Terraform 供應商參考文件</a>。</p>
+<h3 id="_7">部署模型</h3>
+<p>下列範例使用預設
+設定，將 <code>gemma-3-1b-it</code> 模型部署至 <code>us-central1</code> 中新的
+Agent Platform 端點。</p>
+<pre><code class="language-terraform">terraform {
+  required_providers {
+    google = {
+      source = &quot;hashicorp/google&quot;
+      version = &quot;6.45.0&quot;
+    }
+  }
+}
+
+provider &quot;google&quot; {
+  region  = &quot;us-central1&quot;
+}
+
+resource &quot;google_vertex_ai_endpoint_with_model_garden_deployment&quot; &quot;gemma_deployment&quot; {
+  publisher_model_name = &quot;publishers/google/models/gemma3@gemma-3-1b-it&quot;
+  location = &quot;us-central1&quot;
+  model_config {
+    accept_eula = True
+  }
+}
+</code></pre>
+<p>如要部署自訂設定的模型，請參閱 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_endpoint_with_model_garden_deployment">Agent Platform Endpoint
+with Model Garden
+Deployment</a>
+了解詳情。</p>
+<h3 id="_8">套用設定</h3>
+<pre><code class="language-bash">terraform init
+terraform plan
+terraform apply
+</code></pre>
+<p>套用設定後，Terraform 會佈建新的
+Agent Platform 端點，並部署指定的開放模型。</p>
+<h3 id="_9">清除</h3>
+<p>如要刪除端點與模型部署，請執行下列指令：</p>
+<pre><code class="language-bash">terraform destroy
+</code></pre>
+<p><br /></p>
+<h2 id="_10">部署合作夥伴模型並提出預測請求</h2>
+<p>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面，使用
+<strong>Model collections</strong> 篩選器查看 <strong>Self-deploy partner models</strong>。
+從可自行部署的合作夥伴模型清單中選擇，並按一下 <strong>Enable</strong> 購買模型。</p>
+<p>您必須部署在合作夥伴要求的機器類型上，如其 Model Garden
+模型資訊卡中「Recommended hardware configuration」部分所述。部署後，模型服務資源會位於安全的
+Google 代管專案中。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 對於自行部署的合作夥伴模型，如果您的配額充足，但在部署期間遇到服務配額問題，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/support/getting-support.md.txt">取得支援</a>。</p>
+</blockquote>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 如要找到特定模型，請在 Model Garden
+   搜尋框中輸入其名稱。</p>
+<ol start="3">
+<li>
+<p>如要查看所有您可以自行部署的模型，請在篩選窗格的 <strong>Model
+   collections</strong> 部分中，選取 <strong>Self-deploy partner
+   models</strong>。產生的清單包含所有可自行部署的合作夥伴
+   模型。</p>
+</li>
+<li>
+<p>按一下要部署之模型的名稱，開啟其模型資訊卡。</p>
+</li>
+<li>
+<p>按一下 <strong>Deploy options</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Deploy on Agent Platform</strong> 窗格中，設定您的部署，
+   例如位置與機器類型。</p>
+</li>
+<li>
+<p>按一下 <strong>Deploy</strong>。</p>
+</li>
+</ol>
+<p>部署完成後，您可以使用 SDK
+或 API 提出預測請求。模型資訊卡的「Documentation」部分提供額外說明。</p>
+<h3 id="python_1">Python</h3>
+<p>如要了解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<h3 id="_11">一鍵部署模型</h3>
+<p>您可以透過一鍵部署，自行部署合作夥伴模型。</p>
+<ol>
+<li>使用上一個步驟的模型 ID，查看模型的部署規格。您可以查看
+   Model Garden 已為特定模型驗證過的機器類型、加速器類型與
+   容器映像檔 URI。</li>
+</ol>
+<p>```python
+   import agentplatform</p>
+<p>client = agentplatform.Client(
+       project="PROJECT_ID",
+       location="us-central1",
+   )</p>
+<p>deploy_options = client.model_garden.list_publisher_model_deploy_options(
+       model="PUBLISHER/MODEL@VERSION",
+   )
+   print(deploy_options)
+   ```
+2. 透過一鍵部署部署模型。此呼叫會等待模型
+   開始提供服務，並傳回端點與已部署
+   模型的資源名稱。</p>
+<p>```python
+   import agentplatform
+   from agentplatform import types</p>
+<p>client = agentplatform.Client(
+       project="PROJECT_ID",
+       location="us-central1",
+   )</p>
+<p>response = client.model_garden.deploy_publisher_model(
+       model="PUBLISHER/MODEL@VERSION",
+       config=types.DeployPublisherModelConfig(
+           machine_type="MACHINE_TYPE",
+           accelerator_type="ACCELERATOR_TYPE",
+           accelerator_count=ACCELERATOR_COUNT,
+           min_replica_count=1,
+           max_replica_count=1,
+       ),
+   )
+   print(response.endpoint)
+   ```</p>
+<h3 id="_12">多步驟部署</h3>
+<p>您也可以上傳合作夥伴模型、建立端點，並手動部署
+模型。</p>
+<p>在程式碼中，請替換下列預留位置：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> <strong>machine type</strong>、<strong>accelerator type</strong> 與 <strong>accelerator count</strong> 的值，都必須符合合作夥伴的其中一組建議設定。請查看合作夥伴的 Model Garden 模型資訊卡，了解建議設定。</p>
+</blockquote>
+<ul>
+<li><var translate="no">LOCATION</var>：您打算部署模型與端點的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">DISPLAY_NAME</var>：相關資源的描述性名稱。</li>
+<li><var translate="no">PUBLISHER_NAME</var>：提供要上傳或部署之模型的合作夥伴名稱。</li>
+<li><var translate="no">PUBLISHER_MODEL_NAME</var>：要上傳的模型名稱。</li>
+<li><var translate="no">MACHINE_TYPE</var>：定義要為模型部署的資源組合，例如 <code>g2-standard-4</code>。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：指定要加入部署的加速器，在處理密集工作負載時有助於提升效能，例如 <code>NVIDIA_L4</code>。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：要使用的加速器數量。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">REQUEST_PAYLOAD</var>：要納入預測請求的欄位與值。請查看合作夥伴的 Model Garden 模型資訊卡，了解可用欄位。</li>
+</ul>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+aiplatform.init(project=PROJECT_ID, location=LOCATION)
+
+# Upload a model
+model = aiplatform.Model.upload(
+    display_name=&quot;DISPLAY_NAME_MODEL&quot;,
+    model_garden_source_model_name = f&quot;publishers/PUBLISHER_NAME/models/PUBLISHER_MODEL_NAME&quot;,
+)
+
+# Create endpoint
+my_endpoint = aiplatform.Endpoint.create(display_name=&quot;DISPLAY_NAME_ENDPOINT&quot;)
+
+# Deploy model
+MACHINE_TYPE = &quot;MACHINE_TYPE&quot;  # @param {type: &quot;string&quot;}
+ACCELERATOR_TYPE = &quot;ACCELERATOR_TYPE&quot; # @param {type: &quot;string&quot;}
+ACCELERATOR_COUNT = ACCELERATOR_COUNT # @param {type: &quot;number&quot;}
+
+model.deploy(
+    endpoint=my_endpoint,
+    deployed_model_display_name=&quot;DISPLAY_NAME_DEPLOYED_MODEL&quot;,
+    traffic_split={&quot;0&quot;: 100},
+    machine_type=MACHINE_TYPE,
+    accelerator_type=ACCELERATOR_TYPE,
+    accelerator_count=ACCELERATOR_COUNT,
+    min_replica_count=1,
+    max_replica_count=1,
+)
+
+# Unary call for predictions
+PAYLOAD = {
+    REQUEST_PAYLOAD
+}
+
+request = json.dumps(PAYLOAD)
+
+response = my_endpoint.raw_predict(
+    body = request,
+    headers = {'Content-Type':'application/json'}
+)
+
+print(response)
+
+# Streaming call for predictions
+PAYLOAD = {
+    REQUEST_PAYLOAD
+}
+
+request = json.dumps(PAYLOAD)
+
+for stream_response in my_endpoint.stream_raw_predict(
+    body = request,
+    headers = {'Content-Type':'application/json'}
+):
+    print(stream_response)
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<p>先列出所有可部署的模型，再取得要部署之模型的 ID。接著，您可以使用其預設設定與端點部署模型，或者自訂部署方式，例如設定特定的機器類型或使用專用端點。</p>
+<p>在範例 curl 指令中，請替換下列預留位置：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> <strong>machine type</strong>、<strong>accelerator type</strong> 與 <strong>accelerator count</strong> 的值，都必須符合合作夥伴的其中一組建議設定。請查看合作夥伴的 Model Garden 模型資訊卡，了解建議設定。</p>
+</blockquote>
+<ul>
+<li><var translate="no">LOCATION</var>：您打算部署模型與端點的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">DISPLAY_NAME</var>：相關資源的描述性名稱。</li>
+<li><var translate="no">PUBLISHER_NAME</var>：提供要上傳或部署之模型的合作夥伴名稱。</li>
+<li><var translate="no">PUBLISHER_MODEL_NAME</var>：要上傳的模型名稱。</li>
+<li><var translate="no">ENDPOINT_ID</var>：端點的 ID。</li>
+<li><var translate="no">MACHINE_TYPE</var>：定義要為模型部署的資源組合，例如 <code>g2-standard-4</code>。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：指定要加入部署的加速器，在處理密集工作負載時有助於提升效能，例如 <code>NVIDIA_L4</code>。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：要使用的加速器數量。您必須符合合作夥伴提供的其中一組設定。</li>
+<li><var translate="no">REQUEST_PAYLOAD</var>：要納入預測請求的欄位與值。請查看合作夥伴的 Model Garden 模型資訊卡，了解可用欄位。</li>
+</ul>
+<ol>
+<li>上傳模型，將其加入您的 Model Registry。</li>
+</ol>
+<p><code>bash
+   curl -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json" \
+   https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/models:upload \
+   -d '{
+   "model": {
+     "displayName": "DISPLAY_NAME_MODEL",
+     "baseModelSource": {
+       "modelGardenSource": {
+         "publicModelName": f"publishers/PUBLISHER_NAME/models/PUBLISHER_MODEL_NAME",
+       }
+     }
+   }
+   }'</code>
+2. 建立端點。</p>
+<p><code>bash
+   curl -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json" \
+   https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/endpoints \
+   -d '{
+   "displayName": "DISPLAY_NAME_ENDPOINT"
+   }'</code>
+3. 將上傳的模型部署至端點。</p>
+<p><code>bash
+   curl -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json" \
+   https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID:deployModel \
+   -d '{
+   "deployedModel": {
+     "model": f"projects/PROJECT_ID/locations/LOCATION/models/MODEL_ID",
+     "displayName": "DISPLAY_NAME_DEPLOYED_MODEL",
+     "dedicatedResources": {
+      "machineSpec": {
+         "machineType": "MACHINE_TYPE",
+         "acceleratorType": "ACCELERATOR_TYPE",
+         "acceleratorCount":"ACCELERATOR_COUNT",
+      },
+      "minReplicaCount": 1,
+      "maxReplicaCount": 1
+     },
+   },
+   "trafficSplit": {
+     "0": 100
+   }
+   }'</code>
+4. 模型部署後，您可以提出一元或串流呼叫來取得
+   預測結果。請查看合作夥伴的 Model Garden 模型資訊卡，了解
+   支援哪些 API 方法。</p>
+<ul>
+<li>一元呼叫範例：</li>
+</ul>
+<p><code>bash
+   curl -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json" \
+   https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID:rawPredict \
+   -d 'REQUEST_PAYLOAD'</code>
+   - 串流呼叫範例：</p>
+<p><code>bash
+   curl -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json" \
+   https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID:streamRawPredict \
+   -d 'REQUEST_PAYLOAD'</code></p>
+<h2 id="_13">將模型部署至私人端點</h2>
+<p>您可以將 Model Garden 的模型部署至 Private Service Connect (PSC) 端點，為模型建立安全且私密的連線。部署時搭配 PSC Network Endpoint Group，此設定也可以與內部及外部的區域 Application Load Balancer 整合。請按照下列步驟為您的模型設定 PSC 端點，確保私密連線。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 找到要部署的模型，按一下其模型資訊卡。</p>
+<ol start="3">
+<li>
+<p>按一下 <strong>Deploy model</strong>。
+   在 <strong>Deploy model</strong> 窗格中，預先定義的部署設定是以公開專用端點為基礎。</p>
+</li>
+<li>
+<p>選取 <strong>edit setting</strong>，啟用包括私人存取在內的更多部署選項。</p>
+</li>
+<li>
+<p>設定您的部署設定。</p>
+</li>
+</ol>
+<ul>
+<li>選取建立模型端點的位置。</li>
+<li>接受或修改系統生成的模型與端點名稱。</li>
+<li>為部署選取機器類型是選用項目，因為系統已為您預先選取建議設定。</li>
+<li>在 <strong>Reservation type</strong> 欄位中，選取預留類型。預留資源必須符合您指定的機器規格。<ul>
+<li><strong>Automatically use created reservation</strong>：Gemini Enterprise Agent Platform 會選取屬性相符的可用預留資源。如果選取的預留資源沒有可用容量，Gemini Enterprise Agent Platform 會使用一般 Google Cloud 資源池。</li>
+<li><strong>Select specific reservations</strong>：Gemini Enterprise Agent Platform 會使用特定預留資源。如果您選取的預留資源沒有可用容量，部署會失敗。</li>
+<li><strong>No reservation</strong>（預設）：Gemini Enterprise Agent Platform 會使用一般 Google Cloud 資源池。</li>
+</ul>
+</li>
+<li>
+<p>設定您的可用性政策。</p>
+<ul>
+<li><strong>Standard</strong>：適合大多數工作負載。</li>
+<li><strong>Spot</strong>：適合可容忍錯誤的工作負載。</li>
+<li><strong>Flex Start</strong>：使用 Dynamic Workload Scheduling (DWS) 管理資源分配請求並排定優先順序
+6. 設定端點的私人網路存取。</li>
+</ul>
+</li>
+<li>
+<p>選取 <strong>Private (Private Service Connect)</strong></p>
+</li>
+<li>選取 <strong>Project IDs</strong>。如要授予其他專案存取權，請在此輸入其專案 ID。如果留空，端點只能從目前專案內存取。
+7. 按一下 <strong>Deploy</strong></li>
+</ul>
+<ol start="8">
+<li>
+<p>如要查看您的部署，請前往 <strong>Model Garden</strong> 頁面並選取
+   <strong>View my endpoints and models</strong>，在 <strong>My Endpoints</strong>
+   部分中查看清單。請確認您已選取正確的區域，確保
+   端點可見。選取端點後，狀態會顯示為
+   <strong>Deploying</strong>，完成後會變更為 <strong>Ready</strong>。</p>
+</li>
+<li>
+<p>取得 Endpoint ID，然後開啟 Cloud Shell 執行下列操作，
+   取得 Private Service Attachment URI：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints describe ENDPOINT_ID --region=REGION  | grep -i serviceAttachment:</code></p>
+<p>以下為範例：</p>
+<pre><code>   user@cloudshell:$ gcloud ai endpoints describe 2124795225560842240 --region=europe-west4 | grep -i serviceAttachment:
+   Using endpoint [https://europe-west4-aiplatform.googleapis.com/]
+       serviceAttachment: projects/o9457b320a852208e-tp/regions/europe-west4/serviceAttachments/gkedpm-52065579567eaf39bfe24f25f7981d
+</code></pre>
+<p>取得服務連結後，您可以透過下列方式存取
+模型：</p>
+<ul>
+<li>在與獲授權專案相同的 VPC 中<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/private-service-connect.md.txt#create_a_forwarding_rule">部署 PSC 端點</a>。這種方式可在混合式網路以及同一個 VPC 內連通。請注意，PSC 端點無法透過 VPC 對等互連連通。</li>
+<li>部署 <a href="https://docs.cloud.google.com/vpc/docs/access-apis-managed-services-private-service-connect-backends.md.txt#create-neg">Private Service Connect (PSC) Network Endpoint Group (NEG)</a>，您可以與允許的專案在同一個 VPC 中進行此操作。這可讓您透過內部或外部負載平衡器公開模型，帶來多項好處：</li>
+<li>透過 VPC 對等互連存取：負載平衡器可跨對等互連的 VPC 網路存取。</li>
+<li>安全功能：支援 Cloud Armor 與 Model Armor，協助保護您的端點。</li>
+<li>流量管理：支援進階流量轉送，例如主機與路徑重寫。</li>
+<li>集中存取：可使用單一 Application Load Balancer，透過路徑規則將流量轉送至模型。</li>
+</ul>
+<h2 id="_14">查看或管理端點</h2>
+<p>如要查看及管理您的端點，請前往 Agent Platform
+<strong>Online prediction</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">前往 Online prediction</a></p>
+<p>Agent Platform 會列出您專案中特定
+區域的所有端點。按一下端點即可查看其詳細資訊，例如哪些模型已部署
+至該端點。</p>
+<h2 id="_15">取消部署模型並刪除資源</h2>
+<p>如要停止已部署模型使用專案中的資源，請從其端點取消部署
+模型。您必須先取消部署模型，才能刪除
+端點與模型。</p>
+<h3 id="_16">取消部署模型</h3>
+<p>從端點取消部署模型。</p>
+<h3 id="console_2">Console</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Online
+   prediction</strong> 頁面上的 <strong>Endpoints</strong> 分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints">前往 Endpoints</a>
+2. 在 <strong>Region</strong> 下拉式清單中，選擇端點所在的
+   區域。</p>
+<ol start="3">
+<li>
+<p>按一下端點名稱，開啟詳細資訊頁面。</p>
+</li>
+<li>
+<p>在模型的該列中，按一下 <strong>Actions</strong>，然後選取
+   <strong>Undeploy model from endpoint</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Undeploy model from endpoint</strong> 對話框中，按一下 <strong>Undeploy</strong>。</p>
+</li>
+</ol>
+<h3 id="python_2">Python</h3>
+<p>如要了解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>在程式碼中，請替換：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案 ID</li>
+<li><var translate="no">LOCATION</var> 替換為您的區域，例如「us-central1」</li>
+<li><var translate="no">ENDPOINT_ID</var> 替換為您的端點 ID</li>
+</ul>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+aiplatform.init(project=PROJECT_ID, location=LOCATION)
+
+# To find out which endpoints are available, un-comment the line below:
+# endpoints = aiplatform.Endpoint.list()
+
+endpoint = aiplatform.Endpoint(ENDPOINT_ID)
+endpoint.undeploy_all()
+</code></pre>
+<h3 id="gcloud_1">gcloud</h3>
+<p>在這些指令中，請替換：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案名稱</li>
+<li><var translate="no">LOCATION_ID</var> 替換為您部署模型與端點所在的區域</li>
+<li><var translate="no">ENDPOINT_ID</var> 替換為端點 ID</li>
+<li><var translate="no">MODEL_ID</var> 替換為清單模型指令中的模型 ID</li>
+<li><var translate="no">DEPLOYED_MODEL_ID</var> 替換為已部署模型的 ID</li>
+</ul>
+<ol>
+<li>執行
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/list.md.txt"><code>gcloud ai endpoints list</code></a> 指令，找到與您的部署相關聯的端點 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints list \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code>
+2. 執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/list.md.txt"><code>gcloud ai models list</code></a>
+   指令，找到模型 ID。</p>
+<p><code>bash
+   gcloud ai models list \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code>
+3. 使用上一個指令的模型 ID，執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/describe.md.txt"><code>gcloud ai models describe</code></a> 指令，取得已部署模型的 ID。</p>
+<p><code>bash
+   gcloud ai models describe MODEL_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p>精簡後的輸出內容類似下列範例。在輸出內容中，
+   此 ID 稱為 <code>deployedModelId</code>。</p>
+<pre><code>   Using endpoint [https://us-central1-aiplatform.googleapis.com/]
+   artifactUri: [URI removed]
+   baseModelSource:
+     modelGardenSource:
+       publicModelName: publishers/google/models/gemma2
+   ...
+   deployedModels:
+   -   deployedModelId: '1234567891234567891'
+     endpoint: projects/12345678912/locations/us-central1/endpoints/12345678912345
+   displayName: gemma2-2b-it-12345678912345
+   etag: [ETag removed]
+   modelSourceInfo:
+     sourceType: MODEL_GARDEN
+   name: projects/123456789123/locations/us-central1/models/gemma2-2b-it-12345678912345
+   ...
+</code></pre>
+<ol start="4">
+<li>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/undeploy-model.md.txt"><code>gcloud ai endpoints undeploy-model</code></a> 指令，使用前面指令取得的端點 ID 與已部署模型
+   ID，從端點取消部署
+   模型。</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints undeploy-model ENDPOINT_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID \
+       --deployed-model-id=DEPLOYED_MODEL_ID</code></p>
+<p>此指令不會產生任何輸出。</p>
+<p><br /></p>
+<h3 id="_17">刪除端點</h3>
+<p>刪除與您的模型
+部署相關聯的 Gemini Enterprise Agent Platform 端點。</p>
+<h3 id="console_3">Console</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Online
+   prediction</strong> 頁面上的 <strong>Endpoints</strong> 分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints">前往 Endpoints</a>
+2. 在 <strong>Region</strong> 下拉式清單中，選擇端點所在的
+   區域。</p>
+<ol start="3">
+<li>
+<p>在端點該列的結尾，按一下 <strong>Actions</strong>，然後選取
+   <strong>Delete endpoint</strong>。</p>
+</li>
+<li>
+<p>在確認提示中，按一下 <strong>Confirm</strong>。</p>
+</li>
+</ol>
+<h3 id="python_3">Python</h3>
+<p>如要了解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>在程式碼中，請替換：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案 ID</li>
+<li><var translate="no">LOCATION</var> 替換為您的區域，例如「us-central1」</li>
+<li><var translate="no">ENDPOINT_ID</var> 替換為您的端點 ID</li>
+</ul>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+aiplatform.init(project=PROJECT_ID, location=LOCATION)
+
+# To find out which endpoints are available, un-comment the line below:
+# endpoints = aiplatform.Endpoint.list()
+
+endpoint = aiplatform.Endpoint(ENDPOINT_ID)
+endpoint.delete()
+</code></pre>
+<h3 id="gcloud_2">gcloud</h3>
+<p>在這些指令中，請替換：</p>
+<p><br /></p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案名稱</li>
+<li><var translate="no">LOCATION_ID</var> 替換為您部署模型與端點所在的區域</li>
+<li><var translate="no">ENDPOINT_ID</var> 替換為端點 ID</li>
+</ul>
+<ol>
+<li>執行
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/list.md.txt"><code>gcloud ai endpoints list</code></a> 指令，取得要刪除的端點 ID。此指令會列出
+   您專案中所有端點的端點 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints list \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code>
+2. 執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/delete.md.txt"><code>gcloud ai endpoints delete</code></a> 指令，刪除
+   端點。</p>
+<p><code>bash
+   gcloud ai endpoints delete ENDPOINT_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p>系統提示時，請輸入 <code>y</code> 確認。此指令不會產生任何輸出。</p>
+<p><br /></p>
+<h3 id="_18">刪除模型</h3>
+<p>刪除與您的模型部署相關聯的模型資源。</p>
+<h3 id="console_4">Console</h3>
+<ol>
+<li>從 Google Cloud 主控台的 Agent Platform 部分，前往 <strong>Model Registry</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/models">前往 Model Registry 頁面</a>
+2. 在 <strong>Region</strong> 下拉式清單中，選擇您部署
+   模型的區域。</p>
+<ol start="3">
+<li>在模型的該列中，按一下 <strong>Actions</strong>，然後選取
+   <strong>Delete model</strong>。</li>
+</ol>
+<p>刪除模型時，所有相關聯的模型版本與評估結果都會
+   從您的 Google Cloud 專案中刪除。
+4. 在確認提示中，按一下 <strong>Delete</strong>。</p>
+<h3 id="python_4">Python</h3>
+<p>如要了解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>在程式碼中，請替換：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案 ID</li>
+<li><var translate="no">LOCATION</var> 替換為您的區域，例如「us-central1」</li>
+<li><var translate="no">MODEL_ID</var> 替換為您的模型 ID</li>
+</ul>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+aiplatform.init(project=PROJECT_ID, location=LOCATION)
+
+# To find out which models are available in Model Registry, un-comment the line below:
+# models = aiplatform.Model.list()
+
+model = aiplatform.Model(MODEL_ID)
+model.delete()
+</code></pre>
+<h3 id="gcloud_3">gcloud</h3>
+<p>在這些指令中，請替換：</p>
+<p><br /></p>
+<ul>
+<li><var translate="no">PROJECT_ID</var> 替換為您的專案名稱</li>
+<li><var translate="no">LOCATION_ID</var> 替換為您部署模型與端點所在的區域</li>
+<li><var translate="no">MODEL_ID</var> 替換為清單模型指令中的模型 ID</li>
+</ul>
+<ol>
+<li>執行
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/list.md.txt"><code>gcloud ai models list</code></a> 指令，找到要刪除的模型 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai models list \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code>
+2. 執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/delete.md.txt"><code>gcloud ai models delete</code></a> 指令，透過提供模型 ID 與模型的位置來刪除模型。</p>
+<p><code>bash
+   gcloud ai models delete MODEL_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p><br /></p>
+<h2 id="_19">查看程式碼範例</h2>
+<p>大多數特定任務解決方案模型的模型資訊卡都包含程式碼範例，
+您可以複製並測試。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 找到您要查看程式碼範例的受支援模型，按一下
+   <strong>Documentation</strong> 分頁。</p>
+<ol start="3">
+<li>頁面會捲動至文件部分，範例程式碼會嵌入其中。</li>
+</ol>
+<h2 id="_20">建立視覺應用程式</h2>
+<p>適用的電腦視覺模型的模型資訊卡支援建立視覺
+應用程式。</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 在 Task specific solutions 部分中找到您要
+   用來建立視覺應用程式的視覺模型，按一下 <strong>View details</strong>。</p>
+<ol start="3">
+<li>按一下 <strong>Build app</strong>。</li>
+</ol>
+<p>系統會將您帶往 Gemini Enterprise Agent Platform Vision。
+4. 在 <strong>Application name</strong> 中，輸入應用程式的名稱，然後按一下
+   <strong>Continue</strong>。</p>
+<ol start="5">
+<li>選取計費方案並按一下 <strong>Create</strong>。</li>
+</ol>
+<p>系統會將您帶往 Agent Platform Vision Studio，您可以在該處繼續
+   建立您的電腦視覺應用程式。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/use-models" target="_blank" rel="noopener">Use models</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">傳送測試提示詞</a></li><li class="l2"><a href="#_2">調校模型</a></li><li class="l3"><a href="#_3">在筆記本中調校</a></li><li class="l2"><a href="#_4">部署開放模型</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#1">1. 列出您可以部署的模型</a></li><li class="l3"><a href="#2">2. 部署模型</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#_7">部署模型</a></li><li class="l3"><a href="#_8">套用設定</a></li><li class="l3"><a href="#_9">清除</a></li><li class="l2"><a href="#_10">部署合作夥伴模型並提出預測請求</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_11">一鍵部署模型</a></li><li class="l3"><a href="#_12">多步驟部署</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_13">將模型部署至私人端點</a></li><li class="l2"><a href="#_14">查看或管理端點</a></li><li class="l2"><a href="#_15">取消部署模型並刪除資源</a></li><li class="l3"><a href="#_16">取消部署模型</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#_17">刪除端點</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#_18">刪除模型</a></li><li class="l3"><a href="#console_4">Console</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#gcloud_3">gcloud</a></li><li class="l2"><a href="#_19">查看程式碼範例</a></li><li class="l2"><a href="#_20">建立視覺應用程式</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

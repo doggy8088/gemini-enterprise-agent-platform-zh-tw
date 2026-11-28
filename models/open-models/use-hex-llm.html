@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Hex-LLM | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/open-models/use-hex-llm">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Open Models</a><span class="sep">›</span>使用 Hex-LLM</div>
+<article><h1>使用 Hex-LLM</h1>
+<blockquote>
+<p>[!WARNING]
+<strong>Deprecated:</strong> Hex-LLM 已淘汰。請改用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/vllm/use-vllm-tpu.md.txt">vLLM TPU</a>。</p>
+</blockquote>
+<p>Hex-LLM 是搭配 XLA 的高效率大型語言模型（LLM）供應服務，也是
+Gemini Enterprise Agent Platform 的 LLM 供應架構，專為
+<a href="https://docs.cloud.google.com/tpu">Cloud TPU</a> 硬體設計並最佳化。Hex-LLM 結合了連續批次處理與 <a href="https://arxiv.org/abs/2309.06180">PagedAttention</a> 等 LLM 供應技術，以及
+Gemini Enterprise Agent Platform 針對
+<a href="https://openxla.org/xla">XLA</a> 與 Cloud TPU 量身打造的最佳化。它是在 Cloud TPU 上針對開放原始碼模型的高效率、
+低成本 LLM 供應服務。</p>
+<p>Hex-LLM 可在
+<a href="../../models/model-garden/explore-models.html">Model Garden</a> 中透過模型
+playground、一鍵部署與筆記本取得。</p>
+<h2 id="_1">功能</h2>
+<p>Hex-LLM 以開放原始碼專案為基礎，並加入 Google 針對 XLA
+與 Cloud TPU 的自有最佳化。Hex-LLM 在提供
+常用 LLM 時可達到高輸送量與低延遲。</p>
+<p>Hex-LLM 包含下列最佳化：</p>
+<ul>
+<li>以 token 為基礎的連續批次處理演算法，協助確保模型在大量並行請求下充分利用硬體。</li>
+<li>針對 XLA 最佳化的注意力核心（attention kernel）完整重寫。</li>
+<li>彈性且可組合的資料平行與張量平行策略，搭配高度最佳化的權重分片方法，可在多個 Cloud TPU 晶片上有效率地執行 LLM。</li>
+</ul>
+<p>Hex-LLM 支援各式各樣的密集與稀疏 LLM：</p>
+<ul>
+<li>Gemma 2B and 7B</li>
+<li>Gemma-2 9B and 27B</li>
+<li>Llama-2 7B, 13B and 70B</li>
+<li>Llama-3 8B and 70B</li>
+<li>Llama-3.1 8B and 70B</li>
+<li>Llama-3.2 1B and 3B</li>
+<li>Llama-3.3 70B</li>
+<li>Llama-Guard-3 1B and 8B</li>
+<li>Llama-4 Scout-17B-16E</li>
+<li>Mistral 7B</li>
+<li>Mixtral 8x7B and 8x22B</li>
+<li>Phi-3 mini and medium</li>
+<li>Phi-4, Phi-4 reasoning and reasoning plus</li>
+<li>Qwen-2 0.5B, 1.5B and 7B</li>
+<li>Qwen-2.5 0.5B, 1.5B, 7B, 14B and 32B</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> Hex-LLM 可以全精確度或量化（int8、int4）精確度提供 70B 模型。</p>
+</blockquote>
+<p>Hex-LLM 也提供多種功能，例如下列各項：</p>
+<ul>
+<li>Hex-LLM 包含在單一容器中。Hex-LLM 將 API 伺服器、推論引擎與受支援的模型打包成單一 Docker 映像以供部署。</li>
+<li>與 <a href="https://huggingface.co/models">Hugging Face models</a> 格式相容。Hex-LLM 可以從本機磁碟、Hugging Face Hub 與 Cloud Storage 值區載入 Hugging Face 模型。</li>
+<li>使用 <a href="https://github.com/TimDettmers/bitsandbytes">bitsandbytes</a> 與 <a href="https://github.com/mit-han-lab/llm-awq">AWQ</a> 進行量化。</li>
+<li>動態 <a href="https://arxiv.org/abs/2106.09685">LoRA</a> 載入。Hex-LLM 能在供應期間透過讀取請求引數來載入 LoRA 權重。</li>
+</ul>
+<h3 id="_2">進階功能</h3>
+<p>Hex-LLM 支援下列進階功能：</p>
+<ul>
+<li>多主機供應</li>
+<li>分離式供應 [實驗性]</li>
+<li>前置詞快取</li>
+<li>4 位元量化支援</li>
+</ul>
+<h4 id="_3">多主機供應</h4>
+<p>Hex-LLM 現在支援以<a href="https://docs.cloud.google.com/tpu/docs/tpus-in-gke#multi-host">多主機 TPU 切片</a>提供模型。
+這項功能讓您可以提供無法載入
+單一主機 TPU VM 的大型模型；單一主機 TPU VM 最多包含八個 v5e 核心。</p>
+<p>如要啟用這項功能，請在 Hex-LLM 容器引數中設定 <code>--num_hosts</code>，並
+在 Vertex AI SDK 模型上傳請求中設定 <code>--tpu_topology</code>。下列
+範例示範如何以 TPU 4x4 v5e
+拓撲部署 Hex-LLM 容器，提供 Llama 3.1 70B bfloat16 模型：</p>
+<pre><code class="language-python">hexllm_args = [
+    &quot;--host=0.0.0.0&quot;,
+    &quot;--port=7080&quot;,
+    &quot;--model=meta-llama/Meta-Llama-3.1-70B&quot;,
+    &quot;--data_parallel_size=1&quot;,
+    &quot;--tensor_parallel_size=16&quot;,
+    &quot;--num_hosts=4&quot;,
+    &quot;--hbm_utilization_factor=0.9&quot;,
+]
+
+model = aiplatform.Model.upload(
+    display_name=model_name,
+    serving_container_image_uri=HEXLLM_DOCKER_URI,
+    serving_container_command=[&quot;python&quot;, &quot;-m&quot;, &quot;hex_llm.server.api_server&quot;],
+    serving_container_args=hexllm_args,
+    serving_container_ports=[7080],
+    serving_container_predict_route=&quot;/generate&quot;,
+    serving_container_health_route=&quot;/ping&quot;,
+    serving_container_environment_variables=env_vars,
+    serving_container_shared_memory_size_mb=(16 * 1024),  # 16 GB
+    serving_container_deployment_timeout=7200,
+    location=TPU_DEPLOYMENT_REGION,
+)
+
+model.deploy(
+    endpoint=endpoint,
+    machine_type=machine_type,
+    tpu_topology=&quot;4x4&quot;,
+    deploy_request_timeout=1800,
+    service_account=service_account,
+    min_replica_count=min_replica_count,
+    max_replica_count=max_replica_count,
+)
+</code></pre>
+<p>如需以多主機
+TPU 拓撲部署 Hex-LLM 容器的端對端教學課程，請參閱 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_pytorch_llama3_1_deployment.ipynb">Agent Platform Model Garden - Llama 3.1 (Deployment) notebook</a>。</p>
+<p>一般而言，啟用多主機供應所需的變更只有：</p>
+<ol>
+<li>將引數 <code>--tensor_parallel_size</code> 設為 TPU 拓撲內的核心總數。</li>
+<li>將引數 <code>--num_hosts</code> 設為 TPU 拓撲內的主機數量。</li>
+<li>以 Vertex AI SDK 模型上傳 API 設定 <code>--tpu_topology</code>。</li>
+</ol>
+<h4 id="_4">分離式供應 [實驗性]</h4>
+<p>Hex-LLM 現在支援分離式供應這項實驗性功能。它
+只能在單一主機設定上啟用，且效能仍在調整中。</p>
+<p>分離式供應是平衡每個請求的第一個 Token 時間
+(TTFT) 與每個輸出 Token 時間 (TPOT)，以及整體
+供應輸送量的有效方法。它將預填（prefill）階段與解碼（decode）階段分離為
+不同的工作負載，讓兩者不會互相干擾。這種方法
+特別適合設定了嚴格延遲需求的情境。</p>
+<p>如要啟用這項功能，請在 Hex-LLM 容器引數中設定 <code>--disagg_topo</code>。
+下列範例示範如何將 Hex-LLM 容器部署在
+TPU v5e-8 上，提供 Llama 3.1 8B bfloat16 模型：</p>
+<pre><code class="language-python">hexllm_args = [
+    &quot;--host=0.0.0.0&quot;,
+    &quot;--port=7080&quot;,
+    &quot;--model=meta-llama/Llama-3.1-8B&quot;,
+    &quot;--data_parallel_size=1&quot;,
+    &quot;--tensor_parallel_size=2&quot;,
+    &quot;--disagg_topo=3,1&quot;,
+    &quot;--hbm_utilization_factor=0.9&quot;,
+]
+
+model = aiplatform.Model.upload(
+    display_name=model_name,
+    serving_container_image_uri=HEXLLM_DOCKER_URI,
+    serving_container_command=[&quot;python&quot;, &quot;-m&quot;, &quot;hex_llm.server.api_server&quot;],
+    serving_container_args=hexllm_args,
+    serving_container_ports=[7080],
+    serving_container_predict_route=&quot;/generate&quot;,
+    serving_container_health_route=&quot;/ping&quot;,
+    serving_container_environment_variables=env_vars,
+    serving_container_shared_memory_size_mb=(16 * 1024),  # 16 GB
+    serving_container_deployment_timeout=7200,
+    location=TPU_DEPLOYMENT_REGION,
+)
+
+model.deploy(
+    endpoint=endpoint,
+    machine_type=machine_type,
+    deploy_request_timeout=1800,
+    service_account=service_account,
+    min_replica_count=min_replica_count,
+    max_replica_count=max_replica_count,
+)
+</code></pre>
+<p><code>--disagg_topo</code> 引數接受格式為 <code>"number_of_prefill_workers,number_of_decode_workers"</code> 的字串。
+在前面的範例中，它設為 <code>"3,1"</code>，以設定三個預填工作器
+與 1 個解碼工作器。每個工作器使用兩個 TPU v5e 核心。</p>
+<h4 id="_5">前置詞快取</h4>
+<p>前置詞快取可為提示詞開頭內容相同的提示詞降低第一個 Token 時間 (TTFT)，
+例如全公司通用的前言、
+常見的系統指令與多輪對話記錄。Hex-LLM 不必
+重複處理相同的輸入 token，而是可以保留已處理輸入 token 運算的暫時
+快取，以改善 TTFT。</p>
+<p>如要啟用這項功能，請在 Hex-LLM 容器引數中設定 <code>--enable_prefix_cache_hbm</code>。
+下列範例示範如何將 Hex-LLM
+容器部署在 TPU v5e-8 上，提供 Llama 3.1 8B bfloat16 模型：</p>
+<pre><code class="language-python">hexllm_args = [
+    &quot;--host=0.0.0.0&quot;,
+    &quot;--port=7080&quot;,
+    &quot;--model=meta-llama/Llama-3.1-8B&quot;,
+    &quot;--data_parallel_size=1&quot;,
+    &quot;--tensor_parallel_size=4&quot;,
+    &quot;--hbm_utilization_factor=0.9&quot;,
+    &quot;--enable_prefix_cache_hbm&quot;,
+]
+
+model = aiplatform.Model.upload(
+    display_name=model_name,
+    serving_container_image_uri=HEXLLM_DOCKER_URI,
+    serving_container_command=[&quot;python&quot;, &quot;-m&quot;, &quot;hex_llm.server.api_server&quot;],
+    serving_container_args=hexllm_args,
+    serving_container_ports=[7080],
+    serving_container_predict_route=&quot;/generate&quot;,
+    serving_container_health_route=&quot;/ping&quot;,
+    serving_container_environment_variables=env_vars,
+    serving_container_shared_memory_size_mb=(16 * 1024),  # 16 GB
+    serving_container_deployment_timeout=7200,
+    location=TPU_DEPLOYMENT_REGION,
+)
+
+model.deploy(
+    endpoint=endpoint,
+    machine_type=machine_type,
+    deploy_request_timeout=1800,
+    service_account=service_account,
+    min_replica_count=min_replica_count,
+    max_replica_count=max_replica_count,
+)
+</code></pre>
+<p>Hex-LLM 採用前置詞快取，為超過
+特定長度（預設為 512 個 token，可使用 <code>prefill_len_padding</code> 設定）的提示詞最佳化效能。
+快取命中以此值的增量發生，確保快取的 token 數量
+永遠是 <code>prefill_len_padding</code> 的倍數。聊天補全 API 回應中 <code>usage.prompt_tokens_details</code> 的 <code>cached_tokens</code> 欄位，表示
+提示詞 token 中有多少是快取命中。</p>
+<pre><code class="language-json">&quot;usage&quot;: {
+  &quot;prompt_tokens&quot;: 643,
+  &quot;total_tokens&quot;: 743,
+  &quot;completion_tokens&quot;: 100,
+  &quot;prompt_tokens_details&quot;: {
+    &quot;cached_tokens&quot;: 512
+  }
+}
+</code></pre>
+<h4 id="_6">分塊預填</h4>
+<p><a href="https://arxiv.org/pdf/2308.16369">Chunked prefill</a> 將請求的預填
+拆成較小的區塊，並將預填與解碼混合在一個批次步驟中。Hex-LLM
+實作了分塊預填，以平衡第一個 Token 時間 (TTFT) 與
+每個輸出 Token 時間 (TPOT)，並改善輸送量。</p>
+<p>如要啟用這項功能，請在 Hex-LLM 容器引數中設定 <code>--enable_chunked_prefill</code>。下列範例示範如何將 Hex-LLM
+容器部署在 TPU v5e-8 上，提供 Llama 3.1 8B 模型：</p>
+<pre><code class="language-python">hexllm_args = [
+    &quot;--host=0.0.0.0&quot;,
+    &quot;--port=7080&quot;,
+    &quot;--model=meta-llama/Llama-3.1-8B&quot;,
+    &quot;--data_parallel_size=1&quot;,
+    &quot;--tensor_parallel_size=4&quot;,
+    &quot;--hbm_utilization_factor=0.9&quot;,
+    &quot;--enable_chunked_prefill&quot;,
+]
+
+model = aiplatform.Model.upload(
+    display_name=model_name,
+    serving_container_image_uri=HEXLLM_DOCKER_URI,
+    serving_container_command=[&quot;python&quot;, &quot;-m&quot;, &quot;hex_llm.server.api_server&quot;],
+    serving_container_args=hexllm_args,
+    serving_container_ports=[7080],
+    serving_container_predict_route=&quot;/generate&quot;,
+    serving_container_health_route=&quot;/ping&quot;,
+    serving_container_environment_variables=env_vars,
+    serving_container_shared_memory_size_mb=(16 * 1024),  # 16 GB
+    serving_container_deployment_timeout=7200,
+    location=TPU_DEPLOYMENT_REGION,
+)
+
+model.deploy(
+    endpoint=endpoint,
+    machine_type=machine_type,
+    deploy_request_timeout=1800,
+    service_account=service_account,
+    min_replica_count=min_replica_count,
+    max_replica_count=max_replica_count,
+)
+</code></pre>
+<h4 id="4">4 位元量化支援</h4>
+<p>量化是一種降低執行推論的運算與記憶體成本的技術，方法是使用 INT8 或 INT4 等低精確度
+資料類型來表示權重或啟用值，而非通常的 BF16 或 FP32。</p>
+<p>Hex-LLM 支援 INT8 僅權重量化。擴充支援包括使用 AWQ 零點量化之 INT4 權重的模型。Hex-LLM 支援
+Mistral、Mixtral 與 Llama 模型系列的 INT4 變體。</p>
+<p>提供量化模型時不需要額外的旗標。</p>
+<h2 id="model-garden">在 Model Garden 中開始使用</h2>
+<p>Hex-LLM Cloud TPU 供應容器已整合至
+Model Garden。您可以透過
+playground、一鍵部署與 Colab Enterprise 筆記本
+範例，存取這項供應技術，適用於多種模型。</p>
+<h3 id="playground">使用 playground</h3>
+<p>Model Garden playground 是預先部署的 Agent Platform
+端點，可透過在模型資訊卡中傳送請求來連線。</p>
+<ol>
+<li>
+<p>輸入提示詞，並可視需要包含您請求的引數。</p>
+</li>
+<li>
+<p>按一下 <strong>SUBMIT</strong>，快速取得模型回應。</p>
+</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/335">以 Gemma 試用</a>！</p>
+<h3 id="_7">使用一鍵部署</h3>
+<p>您可以使用
+模型資訊卡，以 Hex-LLM 部署自訂的 Agent Platform 端點。</p>
+<ol>
+<li>
+<p>前往<a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/335">模型資訊卡頁面</a>，
+   然後按一下 <strong>Deploy</strong>。</p>
+</li>
+<li>
+<p>針對您要使用的模型變體，選取要部署的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-tpu#deploy_a_model">Cloud TPU
+   v5e 機器類型</a>。</p>
+</li>
+<li>
+<p>按一下底部的 <strong>Deploy</strong> 以開始部署程序。您會收到
+   兩封電子郵件通知；一封在模型上傳完成時寄出，另一封在
+   端點就緒時寄出。</p>
+</li>
+</ol>
+<h3 id="colab-enterprise">使用 Colab Enterprise 筆記本</h3>
+<p>為了彈性與自訂，您可以使用 Colab Enterprise
+筆記本範例，透過 Agent Platform SDK for Python 以 Hex-LLM 部署 Agent Platform 端點。</p>
+<ol>
+<li>
+<p>前往模型資訊卡頁面，然後按一下 <strong>Open notebook</strong>。</p>
+</li>
+<li>
+<p>選取 Vertex Serving 筆記本。該筆記本會在
+   Colab Enterprise 中開啟。</p>
+</li>
+<li>
+<p>逐步執行筆記本，使用 Hex-LLM 部署模型，並將
+   預測請求傳送至端點。部署的程式碼片段
+   如下：</p>
+</li>
+</ol>
+<pre><code class="language-python">hexllm_args = [
+    f&quot;--model=google/gemma-2-9b-it&quot;,
+    f&quot;--tensor_parallel_size=4&quot;,
+    f&quot;--hbm_utilization_factor=0.8&quot;,
+    f&quot;--max_running_seqs=512&quot;,
+]
+hexllm_envs = {
+    &quot;PJRT_DEVICE&quot;: &quot;TPU&quot;,
+    &quot;MODEL_ID&quot;: &quot;google/gemma-2-9b-it&quot;,
+    &quot;DEPLOY_SOURCE&quot;: &quot;notebook&quot;,
+}
+model = aiplatform.Model.upload(
+    display_name=&quot;gemma-2-9b-it&quot;,
+    serving_container_image_uri=HEXLLM_DOCKER_URI,
+    serving_container_command=[
+        &quot;python&quot;, &quot;-m&quot;, &quot;hex_llm.server.api_server&quot;
+    ],
+    serving_container_args=hexllm_args,
+    serving_container_ports=[7080],
+    serving_container_predict_route=&quot;/generate&quot;,
+    serving_container_health_route=&quot;/ping&quot;,
+    serving_container_environment_variables=hexllm_envs,
+    serving_container_shared_memory_size_mb=(16 * 1024),
+    serving_container_deployment_timeout=7200,
+)
+
+endpoint = aiplatform.Endpoint.create(display_name=&quot;gemma-2-9b-it-endpoint&quot;)
+model.deploy(
+    endpoint=endpoint,
+    machine_type=&quot;ct5lp-hightpu-4t&quot;,
+    deploy_request_timeout=1800,
+    service_account=&quot;&lt;your-service-account&gt;&quot;,
+    min_replica_count=1,
+    max_replica_count=1,
+)
+</code></pre>
+<p>Colab 筆記本範例包括：</p>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_gemma2_deployment_on_vertex.ipynb">Gemma 2 deployment</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_codegemma_deployment_on_vertex.ipynb">CodeGemma deployment</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_pytorch_llama3_2_deployment.ipynb">Llama 3.2 deployment</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_pytorch_llama3_1_deployment.ipynb">Llama 3.1 deployment</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_phi3_deployment.ipynb">Phi-3 deployment</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_pytorch_qwen2_deployment.ipynb">Qwen2 deployment</a></li>
+</ul>
+<h3 id="_8">設定伺服器引數與環境變數</h3>
+<p>您可以設定下列引數來啟動 Hex-LLM 伺服器。您可以調整
+這些引數，以最符合您的預期使用情境與需求。請注意，
+一鍵部署的引數是預先定義的，以提供最容易的
+部署體驗。如要自訂引數，您可以以
+筆記本範例為參考基礎，並據此設定引數。</p>
+<p><em>Model</em></p>
+<ul>
+<li><code>--model</code>：要載入的模型。您可以指定 Hugging Face 模型 ID、Cloud Storage 值區路徑（<code>gs://my-bucket/my-model</code>）或本機路徑。模型構件預期遵循 Hugging Face 格式，並使用 <a href="https://huggingface.co/docs/safetensors/en/index">safetensors</a> 檔案作為模型權重。Llama、Gemma 2 與 Mistral/Mixtral 支援 <a href="https://huggingface.co/docs/bitsandbytes/main/en/index">BitsAndBytes</a> int8 與 <a href="https://huggingface.co/docs/transformers/main/en/quantization/awq">AWQ</a> 量化模型構件。</li>
+<li><code>--tokenizer</code>：要載入的 <a href="https://huggingface.co/docs/transformers/en/main_classes/tokenizer">tokenizer</a>。這可以是 Hugging Face 模型 ID、<a href="https://cloud.google.com/storage">Cloud Storage</a> 值區路徑（<code>gs://my-bucket/my-model</code>）或本機路徑。如果未設定此引數，預設為 <code>--model</code> 的值。</li>
+<li><code>--tokenizer_mode</code>：tokenizer 模式。可能的選項為 <code>["auto", "slow"]</code>。預設值為 <code>"auto"</code>。如果設為 <code>"auto"</code>，可用時會使用快速 tokenizer。慢速 tokenizer 以 Python 撰寫，由 Transformers 程式庫提供；提供效能改善的快速 tokenizer 以 Rust 撰寫，由 Tokenizers 程式庫提供。如要進一步瞭解，請參閱 <a href="https://huggingface.co/learn/nlp-course/chapter6/3">Hugging Face documentation</a>。</li>
+<li><code>--trust_remote_code</code>：是否允許 Hugging Face 模型存放庫中定義的遠端程式碼檔案。預設值為 <code>False</code>。</li>
+<li><code>--load_format</code>：要載入的模型檢查點格式。可能的選項為 <code>["auto", "dummy"]</code>。預設值為 <code>"auto"</code>。如果設為 <code>"auto"</code>，模型權重會以 safetensors 格式載入。如果設為 <code>"dummy"</code>，模型權重會隨機初始化。將其設為 <code>"dummy"</code> 對實驗很有用。</li>
+<li><code>--max_model_len</code>：要為模型提供的最大脈絡長度（輸入長度加上輸出長度）。預設值讀取自 Hugging Face 格式的模型設定檔：<code>config.json</code>。較大的最大脈絡長度需要更多 TPU 記憶體。</li>
+<li><code>--sliding_window</code>：如果設定，此引數會覆寫模型用於<a href="https://arxiv.org/abs/2004.05150">滑動視窗注意力</a>的視窗大小。將此引數設為較大的值，會讓注意力機制包含更多 token，並接近標準自我注意力的效果。此引數僅供實驗使用。一般使用情境下，建議使用模型原始的視窗大小。</li>
+<li><code>--seed</code>：用於初始化所有隨機數產生器的種子。變更此引數可能會透過改變取樣為下一個 token 的 token，影響相同提示詞的生成輸出。預設值為 <code>0</code>。</li>
+</ul>
+<p><em>Inference engine</em></p>
+<ul>
+<li><code>--num_hosts</code>：要執行的主機數量。預設值為 <code>1</code>。如需詳細資訊，請參閱 <a href="https://docs.cloud.google.com/tpu/docs/v5e.md.txt#tpu-v5e-config">TPU v5e configuration</a> 的文件。</li>
+<li><code>--disagg_topo</code>：以實驗性功能分離式供應定義預填工作器與解碼工作器的數量。預設值為 <code>None</code>。此引數遵循格式：<code>"number_of_prefill_workers,number_of_decode_workers"</code>。</li>
+<li><code>--data_parallel_size</code>：資料平行複本的數量。預設值為 <code>1</code>。將其從 <code>1</code> 設為 <code>N</code>，大約可將輸送量提升 <code>N</code> 倍，同時維持相同延遲。</li>
+<li><code>--tensor_parallel_size</code>：張量平行複本的數量。預設值為 <code>1</code>。增加張量平行複本的數量通常可改善延遲，因為它透過縮小矩陣大小來加速矩陣乘法。</li>
+<li><code>--worker_distributed_method</code>：啟動工作器的分散式方法。使用 <code>mp</code> 代表 <a href="https://docs.python.org/3/library/multiprocessing.html">multiprocessing</a> 模組，或使用 <code>ray</code> 代表 <a href="https://docs.ray.io/">Ray</a> 程式庫。預設值為 <code>mp</code>。</li>
+<li><code>--enable_jit</code>：是否啟用 <a href="https://jax.readthedocs.io/en/latest/jit-compilation.html">JIT (Just-in-Time Compilation)</a> 模式。預設值為 <code>True</code>。設定 <code>--no-enable_jit</code> 可停用它。啟用 JIT 模式可改善推論效能，代價是需要在初始編譯上花費額外時間。一般而言，推論效能的好處超過其額外負擔。</li>
+<li><code>--warmup</code>：是否在初始化期間以範例請求暖機伺服器。預設值為 <code>True</code>。設定 <code>--no-warmup</code> 可停用它。建議進行暖機，因為初始請求會觸發較重的編譯，因此速度較慢。</li>
+<li><code>--max_prefill_seqs</code>：每次疊代可排程進行預填的序列數量上限。預設值為 <code>1</code>。此值越大，伺服器能達到的輸送量越高，但可能對延遲造成不利影響。</li>
+<li><code>--prefill_seqs_padding</code>：伺服器將預填批次大小填補為此值的倍數。預設值為 <code>8</code>。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求流量。</li>
+<li><code>--prefill_len_padding</code>：伺服器將序列長度填補為此值的倍數。預設值為 <code>512</code>。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求的資料分布。</li>
+<li><code>--max_decode_seqs</code>/<code>--max_running_seqs</code>：每次疊代可排程進行解碼的序列數量上限。預設值為 <code>256</code>。此值越大，伺服器能達到的輸送量越高，但可能對延遲造成不利影響。</li>
+<li><code>--decode_seqs_padding</code>：伺服器將解碼批次大小填補為此值的倍數。預設值為 <code>8</code>。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求流量。</li>
+<li><code>--decode_blocks_padding</code>：伺服器在解碼期間，將序列的 Key-Value 快取（KV cache）所使用的記憶體區塊數量填補為此值的倍數。預設值為 <code>128</code>。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求的資料分布。</li>
+<li><code>--enable_prefix_cache_hbm</code>：是否在 HBM 中啟用<a href="../../models/open-models/use-hex-llm.html#prefix-caching">前置詞快取</a>。預設值為 <code>False</code>。設定此引數可透過重複使用先前請求共用前置詞的運算來改善效能。</li>
+<li><code>--enable_chunked_prefill</code>：是否啟用<a href="../../models/open-models/use-hex-llm.html#chunked-prefill">分塊預填</a>。預設值為 <code>False</code>。設定此引數可支援更長的脈絡長度並改善效能。</li>
+</ul>
+<p><em>Memory management</em></p>
+<ul>
+<li><code>--hbm_utilization_factor</code>：在模型權重載入後，可分配給 KV 快取的可用 <a href="https://docs.cloud.google.com/tpu/docs/intro-to-tpu.md.txt">Cloud TPU High Bandwidth Memory (HBM)</a> 百分比。預設值為 <code>0.9</code>。將此引數設為較高的值可增加 KV 快取大小並改善輸送量，但會增加在初始化期間與執行期間耗盡 Cloud TPU HBM 的風險。</li>
+<li><code>--num_blocks</code>：要為 KV 快取分配的裝置區塊數量。如果設定此引數，伺服器會忽略 <code>--hbm_utilization_factor</code>。如果未設定此引數，伺服器會分析 HBM 使用量，並根據 <code>--hbm_utilization_factor</code> 計算要分配的裝置區塊數量。將此引數設為較高的值可增加 KV 快取大小並改善輸送量，但會增加在初始化期間與執行期間耗盡 Cloud TPU HBM 的風險。</li>
+<li><code>--block_size</code>：區塊中儲存的 token 數量。可能的選項為 <code>[8, 16, 32, 2048, 8192]</code>。預設值為 <code>32</code>。將此引數設為較大的值可減少區塊管理的額外負擔，代價是更多記憶體浪費。確切的效能影響需要以實測決定。</li>
+</ul>
+<p><em>Dynamic LoRA</em></p>
+<ul>
+<li><code>--enable_lora</code>：是否啟用從 Cloud Storage 動態載入 <a href="https://arxiv.org/abs/2106.09685">LoRA adapters</a>。預設值為 <code>False</code>。Llama 模型系列支援此功能。</li>
+<li><code>--max_lora_rank</code>：請求中定義的 LoRA 適配器所支援的最大 LoRA 秩。預設值為 <code>16</code>。將此引數設為較高的值，可讓伺服器能使用的 LoRA 適配器更具彈性，但會增加為 LoRA 權重分配的 Cloud TPU HBM 數量，並降低輸送量。</li>
+<li><code>--enable_lora_cache</code>：是否啟用動態 LoRA 適配器的快取。預設值為 <code>True</code>。設定 <code>--no-enable_lora_cache</code> 可停用它。快取可改善效能，因為它免去了重新下載先前使用過的 LoRA 適配器檔案的需要。</li>
+<li><code>--max_num_mem_cached_lora</code>：儲存在 TPU 記憶體快取中的 LoRA 適配器數量上限。預設值為 <code>16</code>。將此引數設為較大的值可提高快取命中的機會，但會增加 Cloud TPU HBM 的使用量。</li>
+</ul>
+<p>您也可以使用下列環境變數設定伺服器：</p>
+<ul>
+<li><code>HEX_LLM_LOG_LEVEL</code>：控制產生的記錄資訊量。預設值為 <code>INFO</code>。請將其設為 <a href="https://docs.python.org/3/library/logging.html#logging-levels">logging module</a> 中定義的標準 Python 記錄層級之一。</li>
+<li><code>HEX_LLM_VERBOSE_LOG</code>：是否啟用詳細記錄輸出。允許的值為 <code>true</code> 或 <code>false</code>。預設值為 <code>false</code>。</li>
+</ul>
+<h4 id="_9">調整伺服器引數</h4>
+<p>伺服器引數彼此相關，對
+供應效能有整體性的影響。例如，<code>--max_model_len=4096</code> 的設定越大，
+TPU 記憶體使用量越高，因此需要更大的記憶體
+分配與較少的批次處理。此外，有些引數由
+使用情境決定，其他引數則可以調整。以下是在 Hex-LLM 伺服器上設定引數的工作流程。</p>
+<ol>
+<li>決定感興趣的模型系列與模型變體。例如，Llama 3.1 8B Instruct。</li>
+<li>根據模型大小與精確度估計所需 TPU 記憶體的下限：<code>model_size * (num_bits / 8)</code>。對於 8B 模型與 bfloat16 精確度，所需 TPU 記憶體的下限為 <code>8 * (16 / 8) = 16 GB</code>。</li>
+<li>估計所需的 TPU v5e 晶片數量，其中每個 v5e 晶片提供 16GB：<code>tpu_memory / 16</code>。對於 8B 模型與 bfloat16 精確度，您需要超過 1 個晶片。在 <a href="https://docs.cloud.google.com/vertex-ai/docs/predictions/use-tpu#deploy_a_model">1 晶片、4 晶片與 8 晶片設定</a>中，提供超過 1 個晶片的最小設定是 4 晶片設定：<code>ct5lp-hightpu-4t</code>。您接著可以設定 <code>--tensor_parallel_size=4</code>。</li>
+<li>決定預期使用情境的最大脈絡長度（輸入長度 + 輸出長度）。例如，4096。您接著可以設定 <code>--max_model_len=4096</code>。</li>
+<li>將分配給 KV 快取的可用 TPU 記憶體量調整為在給定模型、硬體與伺服器設定下可達到的最大值（<code>--hbm_utilization_factor</code>）。從 <code>0.95</code> 開始。部署 Hex-LLM 伺服器，並以長提示詞與高並行度測試伺服器。如果伺服器發生記憶體不足，請相應降低利用率係數。</li>
+</ol>
+<p>部署 Llama 3.1 8B Instruct 的範例引數組如下：</p>
+<pre><code class="language-bash">python -m hex_llm.server.api_server \
+    --model=meta-llama/Llama-3.1-8B-Instruct \
+    --tensor_parallel_size=4 \
+    --max_model_len=4096
+    --hbm_utilization_factor=0.95
+</code></pre>
+<p>在
+<code>ct5lp-hightpu-4t</code> 上部署 Llama 3.1 70B Instruct AWQ 的範例引數組如下：</p>
+<pre><code class="language-bash">python -m hex_llm.server.api_server \
+    --model=hugging-quants/Meta-Llama-3.1-70B-Instruct-AWQ-INT4 \
+    --tensor_parallel_size=4 \
+    --max_model_len=4096
+    --hbm_utilization_factor=0.45
+</code></pre>
+<h3 id="cloud-tpu">申請 Cloud TPU 配額</h3>
+<p>在 Model Garden 中，您的預設配額為 <code>us-west1</code> 區域的 32 個 Cloud TPU v5e
+晶片。此配額適用於一鍵部署與
+Colab Enterprise 筆記本部署。如要申請更高的配額值，
+請參閱<a href="https://docs.cloud.google.com/docs/quotas/help/request_increase">申請調整配額</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/use-hex-llm" target="_blank" rel="noopener">Use Hex-LLM</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">功能</a></li><li class="l3"><a href="#_2">進階功能</a></li><li class="l2"><a href="#model-garden">在 Model Garden 中開始使用</a></li><li class="l3"><a href="#playground">使用 playground</a></li><li class="l3"><a href="#_7">使用一鍵部署</a></li><li class="l3"><a href="#colab-enterprise">使用 Colab Enterprise 筆記本</a></li><li class="l3"><a href="#_8">設定伺服器引數與環境變數</a></li><li class="l3"><a href="#cloud-tpu">申請 Cloud TPU 配額</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

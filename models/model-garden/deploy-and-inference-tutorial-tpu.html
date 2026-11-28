@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署與推論教學課程（TPU） | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/model-garden/deploy-and-inference-tutorial-tpu">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Model Garden</a><span class="sep">›</span>部署與推論教學課程（TPU）</div>
+<article><h1>部署與推論教學課程（TPU）</h1>
+<p>在本教學課程中，您將使用 Model Garden，將 <a href="../../models/open-models/use-gemma.html">Gemma 2 2B</a> 開放模型部署到具備 TPU 的 Gemini Enterprise Agent Platform 端點。模型必須先<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/deployment.md.txt">部署到端點</a>，才能用於提供線上預測。部署模型會將實體資源與模型建立關聯，使模型能以低延遲提供線上預測。</p>
+<p>部署 Gemma 2 2B 模型之後，您將使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/1.18.2/google.cloud.aiplatform_v1beta1.services.prediction_service.PredictionServiceClient"><code>PredictionServiceClient</code></a> 對訓練好的模型進行推論，以取得<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-online-predictions">線上預測</a>。線上預測是向部署在端點上的模型發出的同步請求。</p>
+<h2 id="_1">目標</h2>
+<p>本教學課程將引導您完成下列工作：</p>
+<ul>
+<li>使用 Model Garden 將 Gemma 2 2B 開放模型部署到具備 TPU 的端點</li>
+<li>使用 <code>PredictionServiceClient</code> 取得線上預測</li>
+</ul>
+<h2 id="_2">費用</h2>
+<p>在本文中，您將使用下列 Google Cloud 的計費元件：</p>
+<ul>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#custom-trained_models">一部配備一個 TPU_V5 加速器的 <code>ct5lp-hightpu-1t</code> 機器類型</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#prediction-prices">Gemini Enterprise Agent Platform 預測與解釋</a></li>
+</ul>
+<p>若要根據您的預估用量產生費用估算，請使用<a href="https://docs.cloud.google.com/products/calculator">定價計算工具</a>。新的 Google Cloud 使用者可能符合<a href="https://docs.cloud.google.com/free">免費試用</a>的資格。</p>
+<p><br /></p>
+<p>完成本文所述的工作後，您可以刪除所建立的資源，以避免持續計費。如需更多資訊，請參閱<a href="../../models/model-garden/deploy-and-inference-tutorial-tpu.html#clean-up">清理</a>。</p>
+<h2 id="_3">事前準備</h2>
+<p>本教學課程需要您：</p>
+<ul>
+<li>設定 Google Cloud 專案並啟用 Agent Platform API</li>
+<li>在您的本機上：</li>
+<li>安裝 Google Cloud CLI、進行初始化並完成驗證</li>
+<li>安裝您所用語言的 SDK</li>
+</ul>
+<h3 id="google-cloud">設定 Google Cloud 專案</h3>
+<p>設定您的 Google Cloud 專案並啟用 Agent Platform API。</p>
+<p><br /></p>
+<h3 id="google-cloud-cli">設定 Google Cloud CLI</h3>
+<p>在您的本機上設定 Google Cloud CLI。</p>
+<ol>
+<li>
+<p><a href="https://docs.cloud.google.com/sdk/docs/install">安裝並初始化</a> Google Cloud CLI。</p>
+</li>
+<li>
+<p>如果您先前已安裝 gcloud CLI，請執行下列指令，確保您的 <code>gcloud</code> 元件已更新至最新版本。</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud components update</code>
+3. 如要向 gcloud CLI 進行驗證，請執行下列指令，產生本機的 Application Default Credentials (ADC) 檔案。此指令啟動的網頁流程用於提供您的使用者憑證。</p>
+<p><code>bash
+   gcloud auth application-default login</code></p>
+<p>如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/docs/authentication/provide-credentials-adc.md.txt#gcloud-credentials">gcloud CLI 驗證設定與 ADC 設定</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 如要避免向 Google Cloud CLI 提供專案 ID 與區域，您可以使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt"><code>gcloud config set</code></a> 指令設定預設專案與區域。</p>
+</blockquote>
+<h3 id="sdk">為您的程式語言設定 SDK</h3>
+<p>如要設定本教學課程使用的環境，請安裝您所用語言的 Gemini Enterprise Agent Platform SDK 與 Protocol Buffers 程式庫。程式碼範例使用 Protocol Buffers 程式庫中的函式，將輸入字典轉換為 API 預期的 JSON 格式。</p>
+<p>在您的本機上，按一下下列其中一個分頁，安裝您所用語言的 SDK。</p>
+<h3 id="python">Python</h3>
+<p>在您的本機上，按一下下列其中一個分頁，安裝您所用語言的 SDK。</p>
+<ul>
+<li>執行下列指令，安裝並更新 Agent Platform SDK for Python。</li>
+</ul>
+<p><code>bash
+  pip3 install --upgrade "google-cloud-aiplatform&gt;=1.64"</code>
+- 執行下列指令，安裝 Protocol Buffers 程式庫 for Python。</p>
+<p><code>bash
+  pip3 install --upgrade "protobuf&gt;=5.28"</code></p>
+<h3 id="nodejs">Node.js</h3>
+<p>執行下列指令，安裝或更新 Node.js 的 <code>aiplatform</code> SDK。</p>
+<pre><code class="language-bash">npm install @google-cloud/aiplatform
+</code></pre>
+<h3 id="java">Java</h3>
+<p>如要將 <code>google-cloud-aiplatform</code> 加入為相依性，請為您的環境加入適當的程式碼。</p>
+<h3 id="maven-with-bom">Maven with BOM</h3>
+<p>將下列 HTML 加入您的 <a href="https://github.com/GoogleCloudPlatform/java-docs-samples/blob/main/aiplatform/pom.xml"><code>pom.xml</code></a>：</p>
+<pre><code class="language-xml">&lt;dependencyManagement&gt;
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;artifactId&gt;libraries-bom&lt;/artifactId&gt;
+    &lt;groupId&gt;com.google.cloud&lt;/groupId&gt;
+    &lt;scope&gt;import&lt;/scope&gt;
+    &lt;type&gt;pom&lt;/type&gt;
+    &lt;version&gt;26.34.0&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+&lt;dependencies&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.google.cloud&lt;/groupId&gt;
+  &lt;artifactId&gt;google-cloud-aiplatform&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.google.protobuf&lt;/groupId&gt;
+  &lt;artifactId&gt;protobuf-java-util&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.google.code.gson&lt;/groupId&gt;
+  &lt;artifactId&gt;gson&lt;/artifactId&gt;
+&lt;/dependency&gt;
+&lt;/dependencies&gt;
+</code></pre>
+<h3 id="maven-without-bom">Maven without BOM</h3>
+<p>將下列內容加入您的 <a href="https://github.com/GoogleCloudPlatform/java-docs-samples/blob/main/aiplatform/pom.xml"><code>pom.xml</code></a>：</p>
+<pre><code class="language-xml">&lt;dependency&gt;
+  &lt;groupId&gt;com.google.cloud&lt;/groupId&gt;
+  &lt;artifactId&gt;google-cloud-aiplatform&lt;/artifactId&gt;
+  &lt;version&gt;1.1.0&lt;/version&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.google.protobuf&lt;/groupId&gt;
+  &lt;artifactId&gt;protobuf-java-util&lt;/artifactId&gt;
+  &lt;version&gt;5.28&lt;/version&gt;
+&lt;/dependency&gt;
+&lt;dependency&gt;
+  &lt;groupId&gt;com.google.code.gson&lt;/groupId&gt;
+  &lt;artifactId&gt;gson&lt;/artifactId&gt;
+  &lt;version&gt;2.11.0&lt;/version&gt;
+&lt;/dependency&gt;
+</code></pre>
+<h3 id="gradle-without-bom">Gradle without BOM</h3>
+<p>將下列內容加入您的 <code>build.gradle</code>：</p>
+<pre><code class="language-xml">implementation 'com.google.cloud:google-cloud-aiplatform:1.1.0'
+</code></pre>
+<h3 id="go">Go</h3>
+<p>執行下列指令，安裝這些 Go 套件。</p>
+<ul>
+<li><a href="https://pkg.go.dev/cloud.google.com/go/aiplatform"><code>aiplatform</code> Go 用戶端程式庫</a></li>
+<li><a href="https://pkg.go.dev/google.golang.org/protobuf#section-readme">Go 對 Protocol Buffers 的支援</a></li>
+<li><a href="https://github.com/googleapis/gax-go">Google API Extensions for Go (gax-go)</a></li>
+</ul>
+<pre><code class="language-bash">go get cloud.google.com/go/aiplatform
+go get google.golang.org/protobuf
+go get github.com/googleapis/gax-go/v2
+</code></pre>
+<h2 id="model-garden-gemma">使用 Model Garden 部署 Gemma</h2>
+<p>您將 Gemma 2 2B 模型部署到 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute.md.txt#tpu_v5e"><code>ct5lp-hightpu-1t</code></a> Compute Engine 機器類型，該類型已針對中小規模訓練最佳化。此機器配備一個 <a href="https://docs.cloud.google.com/tpu/docs/v5e.md.txt">TPU v5e</a> 加速器。如需使用 TPU 訓練模型的更多資訊，請參閱 <a href="https://docs.cloud.google.com/tpu/docs/v5e-training.md.txt">Cloud TPU v5e 訓練</a>。</p>
+<p>在本教學課程中，您將使用 Model Garden 中的模型卡，部署經過指令調校的 Gemma 2 2B 開放模型。具體的模型版本為 <code>gemma2-2b-it</code>——<code>-it</code> 代表<a href="../../models/open-models/use-gemma.html#gem-model-sizes">經過指令調校</a>。</p>
+<p>Gemma 2 2B 模型的參數規模較小，意味著資源需求較低、部署彈性更高。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Model Garden</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a>
+2. 按一下 <strong>Gemma 2</strong> 模型卡。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma2">前往 Gemma 2</a>
+3. 按一下 <strong>Deploy</strong>，開啟 <strong>Deploy model</strong> 窗格。</p>
+<ol start="4">
+<li>
+<p>在 <strong>Deploy model</strong> 窗格中，指定下列詳細資訊。</p>
+</li>
+<li>
+<p>在 <strong>Deployment environment</strong> 中按一下 <strong>Agent Platform</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Deploy model</strong> 區段中：</p>
+<ol>
+<li>
+<p>在 <strong>Resource ID</strong> 中，選擇 <code>gemma-2b-it</code>。</p>
+</li>
+<li>
+<p>在 <strong>Model name</strong> 與 <strong>Endpoint name</strong> 中，接受預設值。例如：</p>
+<ul>
+<li>Model name: <code>gemma2-2b-it-1234567891234</code></li>
+<li>Endpoint name: <code>gemma2-2b-it-mg-one-click-deploy</code></li>
+</ul>
+<p>請記下端點名稱。您需要用它來找到程式碼範例中使用的端點 ID。
+   3. 在 <strong>Deployment settings</strong> 區段中：</p>
+</li>
+<li>
+<p>在 <strong>Basic</strong> 設定中接受預設選項。</p>
+</li>
+<li>
+<p>在 <strong>Region</strong> 中，接受預設值或從清單中選擇區域。請記下該區域。程式碼範例中會需要它。</p>
+</li>
+<li>
+<p>在 <strong>Machine spec</strong> 中，選擇具備 TPU 的執行個體：<code>ct5lp-hightpu-1t (1 TPU_V5_LITEPOD; ct5lp-hightpu-1t)</code>。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>按一下 <strong>Deploy</strong>。部署完成後，您會收到一封包含新端點詳細資訊的電子郵件。您也可以按一下 <strong>Online prediction &gt; Endpoints</strong> 並選取您的區域，查看端點詳細資訊。</p>
+</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">前往 Endpoints</a></p>
+<h2 id="predictionserviceclient-gemma-2-2b">使用 PredictionServiceClient 推論 Gemma 2 2B</h2>
+<p>部署 Gemma 2 2B 之後，您將使用 <code>PredictionServiceClient</code>，針對提示詞「Why is the sky blue?」取得線上<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions.md.txt">預測</a>。</p>
+<h3 id="_4">程式碼參數</h3>
+<p><code>PredictionServiceClient</code> 程式碼範例需要您更新下列項目。</p>
+<ul>
+<li><code>PROJECT_ID</code>：如要<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">找到您的專案 ID</a>，請按照下列步驟操作。</li>
+</ul>
+<ol>
+<li>
+<p>前往 Google Cloud 控制台的 <strong>Welcome</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/welcome">前往 Welcome</a></p>
+<p><br /></p>
+</li>
+<li>
+<p>在頁面頂端的專案選取器中，選取您的專案。</p>
+<p>專案名稱、專案編號與專案 ID 會出現在 <strong>Welcome</strong> 標題之後。
+- <code>ENDPOINT_REGION</code>：這是您<a href="../../models/model-garden/deploy-and-inference-tutorial-tpu.html#deploy-gemma">部署端點</a>的區域。</p>
+</li>
+</ol>
+<ul>
+<li><code>ENDPOINT_ID</code>：如要找到您的端點 ID，請在控制台中查看，或執行 <code>gcloud ai endpoints list</code> 指令。您需要 <a href="../../models/model-garden/deploy-and-inference-tutorial-tpu.html#deploy-gemma"><strong>Deploy model</strong></a> 窗格中的端點名稱與區域。</li>
+</ul>
+<p>### Console</p>
+<p>您可以按一下 <strong>Online prediction &gt; Endpoints</strong> 並選取您的區域，查看端點詳細資訊。請記下 <code>ID</code> 欄中出現的編號。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">前往 Endpoints</a></p>
+<p>### gcloud</p>
+<p>您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/list"><code>gcloud ai endpoints list</code></a> 指令，查看端點詳細資訊。</p>
+<p><code>bash
+  gcloud ai endpoints list \
+    --region=ENDPOINT_REGION \
+    --filter=display_name=ENDPOINT_NAME</code></p>
+<p>輸出如下所示。</p>
+<pre><code>  Using endpoint [https://us-central1-aiplatform.googleapis.com/]
+  ENDPOINT_ID: 1234567891234567891
+  DISPLAY_NAME: gemma2-2b-it-mg-one-click-deploy
+</code></pre>
+<h3 id="_5">範例程式碼</h3>
+<p>在您所用語言的範例程式碼中，更新 <code>PROJECT_ID</code>、<code>ENDPOINT_REGION</code> 與 <code>ENDPOINT_ID</code>。然後執行您的程式碼。</p>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<pre><code>"""
+Sample to run inference on a Gemma2 model deployed to a Vertex AI endpoint with TPU accellerators.
+"""
+
+from google.cloud import aiplatform
+from google.protobuf import json_format
+from google.protobuf.struct_pb2 import Value
+
+# TODO(developer): Update &amp; uncomment lines below
+# PROJECT_ID = "your-project-id"
+# ENDPOINT_REGION = "your-vertex-endpoint-region"
+# ENDPOINT_ID = "your-vertex-endpoint-id"
+
+# Default configuration
+config = {"max_tokens": 1024, "temperature": 0.9, "top_p": 1.0, "top_k": 1}
+
+# Prompt used in the prediction
+prompt = "Why is the sky blue?"
+
+# Encapsulate the prompt in a correct format for TPUs
+# Example format: [{'prompt': 'Why is the sky blue?', 'temperature': 0.9}]
+input = {"prompt": prompt}
+input.update(config)
+
+# Convert input message to a list of GAPIC instances for model input
+instances = [json_format.ParseDict(input, Value())]
+
+# Create a client
+api_endpoint = f"{ENDPOINT_REGION}-aiplatform.googleapis.com"
+client = aiplatform.gapic.PredictionServiceClient(
+    client_options={"api_endpoint": api_endpoint}
+)
+
+# Call the Gemma2 endpoint
+gemma2_end_point = (
+    f"projects/{PROJECT_ID}/locations/{ENDPOINT_REGION}/endpoints/{ENDPOINT_ID}"
+)
+response = client.predict(
+    endpoint=gemma2_end_point,
+    instances=instances,
+)
+text_responses = response.predictions
+print(text_responses[0])
+</code></pre>
+<h3 id="nodejs_1">Node.js</h3>
+<p>試用此範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Node.js 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。如需更多資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-javascript">// Imports the Google Cloud Prediction Service Client library
+const {
+  // TODO(developer): Uncomment PredictionServiceClient before running the sample.
+  // PredictionServiceClient,
+  helpers,
+} = require('@google-cloud/aiplatform');
+/**
+ * TODO(developer): Update these variables before running the sample.
+ */
+const projectId = 'your-project-id';
+const endpointRegion = 'your-vertex-endpoint-region';
+const endpointId = 'your-vertex-endpoint-id';
+
+// Prompt used in the prediction
+const prompt = 'Why is the sky blue?';
+
+// Encapsulate the prompt in a correct format for TPUs
+// Example format: [{prompt: 'Why is the sky blue?', temperature: 0.9}]
+const input = {
+  prompt,
+  // Parameters for default configuration
+  maxOutputTokens: 1024,
+  temperature: 0.9,
+  topP: 1.0,
+  topK: 1,
+};
+
+// Convert input message to a list of GAPIC instances for model input
+const instances = [helpers.toValue(input)];
+
+// TODO(developer): Uncomment apiEndpoint and predictionServiceClient before running the sample.
+// const apiEndpoint = `${endpointRegion}-aiplatform.googleapis.com`;
+
+// Create a client
+// predictionServiceClient = new PredictionServiceClient({apiEndpoint});
+
+// Call the Gemma2 endpoint
+const gemma2Endpoint = `projects/${projectId}/locations/${endpointRegion}/endpoints/${endpointId}`;
+
+const [response] = await predictionServiceClient.predict({
+  endpoint: gemma2Endpoint,
+  instances,
+});
+
+const predictions = response.predictions;
+const text = predictions[0].stringValue;
+
+console.log('Predictions:', text);
+</code></pre>
+<h3 id="java_1">Java</h3>
+<p>試用此範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。如需更多資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.EndpointName;
+import com.google.cloud.aiplatform.v1.PredictResponse;
+import com.google.cloud.aiplatform.v1.PredictionServiceClient;
+import com.google.cloud.aiplatform.v1.PredictionServiceSettings;
+import com.google.gson.Gson;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.Value;
+import com.google.protobuf.util.JsonFormat;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Gemma2PredictTpu {
+  private final PredictionServiceClient predictionServiceClient;
+
+  // Constructor to inject the PredictionServiceClient
+  public Gemma2PredictTpu(PredictionServiceClient predictionServiceClient) {
+    this.predictionServiceClient = predictionServiceClient;
+  }
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    String projectId = &quot;YOUR_PROJECT_ID&quot;;
+    String endpointRegion = &quot;us-west1&quot;;
+    String endpointId = &quot;YOUR_ENDPOINT_ID&quot;;
+
+    PredictionServiceSettings predictionServiceSettings =
+        PredictionServiceSettings.newBuilder()
+            .setEndpoint(String.format(&quot;%s-aiplatform.googleapis.com:443&quot;, endpointRegion))
+            .build();
+    PredictionServiceClient predictionServiceClient =
+        PredictionServiceClient.create(predictionServiceSettings);
+    Gemma2PredictTpu creator = new Gemma2PredictTpu(predictionServiceClient);
+
+    creator.gemma2PredictTpu(projectId, endpointRegion, endpointId);
+  }
+
+  // Demonstrates how to run inference on a Gemma2 model
+  // deployed to a Vertex AI endpoint with TPU accelerators.
+  public String gemma2PredictTpu(String projectId, String region,
+           String endpointId) throws IOException {
+    Map&lt;String, Object&gt; paramsMap = new HashMap&lt;&gt;();
+    paramsMap.put(&quot;temperature&quot;, 0.9);
+    paramsMap.put(&quot;maxOutputTokens&quot;, 1024);
+    paramsMap.put(&quot;topP&quot;, 1.0);
+    paramsMap.put(&quot;topK&quot;, 1);
+    Value parameters = mapToValue(paramsMap);
+    // Prompt used in the prediction
+    String instance = &quot;{ \&quot;prompt\&quot;: \&quot;Why is the sky blue?\&quot;}&quot;;
+    Value.Builder instanceValue = Value.newBuilder();
+    JsonFormat.parser().merge(instance, instanceValue);
+    // Encapsulate the prompt in a correct format for TPUs
+    // Example format: [{'prompt': 'Why is the sky blue?', 'temperature': 0.9}]
+    List&lt;Value&gt; instances = new ArrayList&lt;&gt;();
+    instances.add(instanceValue.build());
+
+    EndpointName endpointName = EndpointName.of(projectId, region, endpointId);
+
+    PredictResponse predictResponse = this.predictionServiceClient
+        .predict(endpointName, instances, parameters);
+    String textResponse = predictResponse.getPredictions(0).getStringValue();
+    System.out.println(textResponse);
+    return textResponse;
+  }
+
+  private static Value mapToValue(Map&lt;String, Object&gt; map) throws InvalidProtocolBufferException {
+    Gson gson = new Gson();
+    String json = gson.toJson(map);
+    Value.Builder builder = Value.newBuilder();
+    JsonFormat.parser().merge(json, builder);
+    return builder.build();
+  }
+}
+</code></pre>
+<h3 id="go_1">Go</h3>
+<p>試用此範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Go 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。如需更多資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-go">import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+
+    &quot;cloud.google.com/go/aiplatform/apiv1/aiplatformpb&quot;
+
+    &quot;google.golang.org/protobuf/types/known/structpb&quot;
+)
+
+// predictTPU demonstrates how to run interference on a Gemma2 model deployed to a Vertex AI endpoint with TPU accelerators.
+func predictTPU(w io.Writer, client PredictionsClient, projectID, location, endpointID string) error {
+    ctx := context.Background()
+
+    // Note: client can be initialized in the following way:
+    // apiEndpoint := fmt.Sprintf(&quot;%s-aiplatform.googleapis.com:443&quot;, location)
+    // client, err := aiplatform.NewPredictionClient(ctx, option.WithEndpoint(apiEndpoint))
+    // if err != nil {
+    //  return fmt.Errorf(&quot;unable to create prediction client: %v&quot;, err)
+    // }
+    // defer client.Close()
+
+    gemma2Endpoint := fmt.Sprintf(&quot;projects/%s/locations/%s/endpoints/%s&quot;, projectID, location, endpointID)
+    prompt := &quot;Why is the sky blue?&quot;
+    parameters := map[string]interface{}{
+        &quot;temperature&quot;:     0.9,
+        &quot;maxOutputTokens&quot;: 1024,
+        &quot;topP&quot;:            1.0,
+        &quot;topK&quot;:            1,
+    }
+
+    // Encapsulate the prompt in a correct format for TPUs.
+    // Example format: [{'prompt': 'Why is the sky blue?', 'temperature': 0.9}]
+    promptValue, err := structpb.NewValue(map[string]interface{}{
+        &quot;prompt&quot;:     prompt,
+        &quot;parameters&quot;: parameters,
+    })
+    if err != nil {
+        fmt.Fprintf(w, &quot;unable to convert prompt to Value: %v&quot;, err)
+        return err
+    }
+
+    req := &amp;aiplatformpb.PredictRequest{
+        Endpoint:  gemma2Endpoint,
+        Instances: []*structpb.Value{promptValue},
+    }
+
+    resp, err := client.Predict(ctx, req)
+    if err != nil {
+        return err
+    }
+
+    prediction := resp.GetPredictions()
+    value := prediction[0].GetStringValue()
+    fmt.Fprintf(w, &quot;%v&quot;, value)
+
+    return nil
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_6">清理</h2>
+<p>如要避免本教學課程所用資源對您的 Google Cloud 帳戶產生費用，請刪除包含這些資源的專案，或保留專案並刪除個別資源。</p>
+<h3 id="_7">刪除專案</h3>
+<blockquote>
+<p>[!CAUTION]
+<strong>Caution</strong>：刪除專案會產生下列影響：</p>
+<ul>
+<li><strong>專案中的所有內容都會被刪除。</strong> 如果您將現有專案用於本文中的工作，刪除專案時也會刪除您在該專案中完成的其他任何工作。</li>
+<li><strong>自訂專案 ID 會遺失。</strong> 建立此專案時，您可能建立了日後想使用的自訂專案 ID。如要保留使用該專案 ID 的 URL（例如 <code>appspot.com</code> URL），請刪除專案內的選定資源，而不要刪除整個專案。</li>
+</ul>
+<p>如果您打算探索多種架構、教學課程或快速入門，重複使用專案可協助您避免超出專案配額上限。</p>
+</blockquote>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Manage resources</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/projects">前往 Manage resources</a>
+2. 在專案清單中，選取要刪除的專案，然後按一下 <strong>Delete</strong>。
+3. 在對話框中輸入專案 ID，然後按一下 <strong>Shut down</strong> 以刪除專案。</p>
+<p><br /></p>
+<h3 id="_8">刪除個別資源</h3>
+<p>如果您要保留專案，請刪除本教學課程使用的資源：</p>
+<ul>
+<li>取消部署模型並刪除端點</li>
+<li>從 Model Registry 刪除模型</li>
+</ul>
+<h4 id="_9">取消部署模型並刪除端點</h4>
+<p>使用下列其中一種方法取消部署模型並刪除端點。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 只有在所有模型都已從端點取消部署後，您才能刪除該端點。</p>
+</blockquote>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Google Cloud 控制台中，按一下 <strong>Online prediction</strong>，然後按一下 <strong>Endpoints</strong>。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints">前往 Endpoints 頁面</a>
+2. 在 <strong>Region</strong> 下拉式清單中，選擇您部署端點的區域。</p>
+<ol start="3">
+<li>
+<p>按一下端點名稱以開啟詳細資訊頁面。例如：<code>gemma2-2b-it-mg-one-click-deploy</code>。</p>
+</li>
+<li>
+<p>在 <code>Gemma 2 (Version 1)</code> 模型所在的那一列，按一下 <strong>Actions</strong>，然後按一下 <strong>Undeploy model from endpoint</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Undeploy model from endpoint</strong> 對話框中，按一下 <strong>Undeploy</strong>。</p>
+</li>
+<li>
+<p>按一下 <strong>Back</strong> 按鈕，返回 <strong>Endpoints</strong> 頁面。</p>
+</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/online-prediction/endpoints">前往 Endpoints 頁面</a>
+7. 在 <code>gemma2-2b-it-mg-one-click-deploy</code> 列的末尾，按一下 <strong>Actions</strong>，然後選取 <strong>Delete endpoint</strong>。</p>
+<ol start="8">
+<li>在確認提示中，按一下 <strong>Confirm</strong>。</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>如要使用 Google Cloud CLI 取消部署模型並刪除端點，請按照下列步驟操作。</p>
+<p>在這些指令中，請將下列項目取代為您的值：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的專案名稱</li>
+<li><var translate="no">LOCATION_ID</var>：您部署模型與端點的區域</li>
+<li><var translate="no">ENDPOINT_ID</var>：端點 ID</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：模型的顯示名稱</li>
+<li><var translate="no">DEPLOYED_MODEL_ID</var>：模型 ID</li>
+</ul>
+<ol>
+<li>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/list.md.txt"><code>gcloud ai endpoints list</code></a> 指令，取得端點 ID。此指令會列出您專案中所有端點的端點 ID。請記下本教學課程所用端點的 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints list \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p>輸出如下所示。在輸出中，該 ID 稱為 <code>ENDPOINT_ID</code>。</p>
+<pre><code>   Using endpoint [https://us-central1-aiplatform.googleapis.com/]
+   ENDPOINT_ID: 1234567891234567891
+   DISPLAY_NAME: gemma2-2b-it-mg-one-click-deploy
+</code></pre>
+<ol start="2">
+<li>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/describe.md.txt"><code>gcloud ai models describe</code></a> 指令，取得模型 ID。請記下您在本教學課程中部署之模型的 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai models describe DEPLOYED_MODEL_NAME \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p>簡略輸出如下所示。在輸出中，該 ID 稱為 <code>deployedModelId</code>。</p>
+<pre><code>   Using endpoint [https://us-central1-aiplatform.googleapis.com/]
+   artifactUri: [URI removed]
+   baseModelSource:
+     modelGardenSource:
+       publicModelName: publishers/google/models/gemma2
+   ...
+   deployedModels:
+   - deployedModelId: '1234567891234567891'
+     endpoint: projects/12345678912/locations/us-central1/endpoints/12345678912345
+   displayName: gemma2-2b-it-12345678912345
+   etag: [ETag removed]
+   modelSourceInfo:
+     sourceType: MODEL_GARDEN
+   name: projects/123456789123/locations/us-central1/models/gemma2-2b-it-12345678912345
+   ...
+</code></pre>
+<ol start="3">
+<li>將模型從端點取消部署。您需要前述指令取得的端點 ID 與模型 ID。</li>
+</ol>
+<p><code>bash
+   gcloud ai endpoints undeploy-model ENDPOINT_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID \
+       --deployed-model-id=DEPLOYED_MODEL_ID</code></p>
+<p>此指令不會產生輸出。
+4. 執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/delete.md.txt"><code>gcloud ai endpoints delete</code></a> 指令，刪除端點。</p>
+<p><code>bash
+   gcloud ai endpoints delete ENDPOINT_ID \
+       --project=PROJECT_ID \
+       --region=LOCATION_ID</code></p>
+<p>系統提示時，輸入 <code>y</code> 確認。此指令不會產生輸出。</p>
+<h4 id="_10">刪除模型</h4>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>在 Google Cloud 控制台中，從 Agent Platform 區段前往 <strong>Model Registry</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/models">前往 Model Registry 頁面</a>
+2. 在 <strong>Region</strong> 下拉式清單中，選擇您部署模型的區域。</p>
+<ol start="3">
+<li>
+<p>在 <code>gemma2-2b-it-1234567891234</code> 列的末尾，按一下 <strong>Actions</strong>。</p>
+</li>
+<li>
+<p>選取 <strong>Delete model</strong>。</p>
+</li>
+</ol>
+<p>刪除模型時，所有相關聯的模型版本與評估都會從您的 Google Cloud 專案中刪除。
+5. 在確認提示中，按一下 <strong>Delete</strong>。</p>
+<h3 id="gcloud_1">gcloud</h3>
+<p>如要使用 Google Cloud CLI 刪除模型，請將模型的顯示名稱與區域提供給 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/delete.md.txt"><code>gcloud ai models delete</code></a> 指令。</p>
+<pre><code class="language-bash">gcloud ai models delete DEPLOYED_MODEL_NAME \
+    --project=PROJECT_ID \
+    --region=LOCATION_ID
+</code></pre>
+<p>將 <var translate="no">DEPLOYED_MODEL_NAME</var> 取代為模型的顯示名稱。將 <var translate="no">PROJECT_ID</var> 取代為您的專案名稱。將 <var translate="no">LOCATION_ID</var> 取代為您部署模型的區域。</p>
+<h2 id="_11">後續步驟</h2>
+<ul>
+<li>進一步瞭解 <a href="https://gemma.ai/">Gemma 開放模型</a>。</li>
+<li>閱讀 <a href="https://gemma.ai/resources/terms/">Gemma 使用條款</a>。</li>
+<li>進一步瞭解<a href="../../models/maas/use-open-models.html">開放模型</a>。</li>
+<li>瞭解如何<a href="../../models/deploy/overview.html#deploy-a-tuned-model">部署經過調校的模型</a>。</li>
+<li>進一步瞭解您偏好語言的 <code>PredictionServiceClient</code>：<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/1.18.2/google.cloud.aiplatform_v1beta1.services.prediction_service.PredictionServiceClient">Python</a>、<a href="https://docs.cloud.google.com/nodejs/docs/reference/aiplatform/3.13.0/aiplatform/v1.predictionserviceclient">Node.js</a>、<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1.PredictionServiceClient.md.txt">Java</a> 或 <a href="https://docs.cloud.google.com/go/docs/reference/cloud.google.com/go/aiplatform/1.0.0/apiv1.md.txt#cloud_google_com_go_aiplatform_apiv1_PredictionClient_Predict">Go</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/deploy-and-inference-tutorial-tpu" target="_blank" rel="noopener">Deploy and Inference Tutorial TPU</a>｜最後更新：2026-11-27</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">目標</a></li><li class="l2"><a href="#_2">費用</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l3"><a href="#google-cloud">設定 Google Cloud 專案</a></li><li class="l3"><a href="#google-cloud-cli">設定 Google Cloud CLI</a></li><li class="l3"><a href="#sdk">為您的程式語言設定 SDK</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#maven-with-bom">Maven with BOM</a></li><li class="l3"><a href="#maven-without-bom">Maven without BOM</a></li><li class="l3"><a href="#gradle-without-bom">Gradle without BOM</a></li><li class="l3"><a href="#go">Go</a></li><li class="l2"><a href="#model-garden-gemma">使用 Model Garden 部署 Gemma</a></li><li class="l2"><a href="#predictionserviceclient-gemma-2-2b">使用 PredictionServiceClient 推論 Gemma 2 2B</a></li><li class="l3"><a href="#_4">程式碼參數</a></li><li class="l3"><a href="#_5">範例程式碼</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#nodejs_1">Node.js</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#go_1">Go</a></li><li class="l2"><a href="#_6">清理</a></li><li class="l3"><a href="#_7">刪除專案</a></li><li class="l3"><a href="#_8">刪除個別資源</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
