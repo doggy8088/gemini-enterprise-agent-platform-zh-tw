@@ -1,31 +1,44 @@
 #!/usr/bin/env python3
 """Parse docs.cloud.google.com sitemap index + 80 sub-sitemaps,
 filter gemini-enterprise-agent-platform, strip query/trailing slash, dedupe,
-write manifest.json with fetch/translate status fields. Resumable: preserves
-existing status when lastmod unchanged."""
-import json, re, sys, urllib.parse, urllib.request, concurrent.futures, pathlib, datetime
+write manifest.json. Resumable: preserves status when lastmod unchanged.
+
+IMPORTANT: sub-sitemaps are ~64MB uncompressed; fetching without
+Accept-Encoding gzip makes the egress proxy return HTTP 500. Always
+download with `curl --compressed` (verified 2026-11-28)."""
+import json, re, subprocess, sys, urllib.parse, concurrent.futures, pathlib, datetime
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://docs.cloud.google.com/gemini-enterprise-agent-platform"
 INDEX = "https://docs.cloud.google.com/sitemap.xml"
+TMP = pathlib.Path("/tmp/geap-sitemaps"); TMP.mkdir(exist_ok=True)
 
-def get(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (geap-zhtw-sync)"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read().decode("utf-8", errors="ignore")
+def curl(url, dest=None, tries=3):
+    for i in range(tries):
+        cmd = ["curl", "-s", "--compressed", "--fail", "--max-time", "300", url]
+        if dest: cmd += ["-o", str(dest)]
+        r = subprocess.run(cmd, capture_output=True, text=(dest is None))
+        if r.returncode == 0:
+            return pathlib.Path(dest).read_text(errors="ignore") if dest else r.stdout
+    raise RuntimeError(f"curl failed: {url}")
+
+def work(i, u):
+    dest = TMP / f"sub_{i}.xml"
+    txt = curl(u, dest)
+    out = []
+    for m in re.finditer(r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", txt):
+        out.append((m.group(1).strip(), (m.group(2) or "").strip()))
+    dest.unlink(missing_ok=True)
+    print(f"sub {i}: {len(out)} urls", flush=True)
+    return out
 
 def main():
-    subs = re.findall(r"<loc>(https://[^<]+)</loc>", get(INDEX))
+    subs = re.findall(r"<loc>(https://[^<]+)</loc>", curl(INDEX))
     print(f"sub-sitemaps: {len(subs)}", flush=True)
     urls = {}
-    def work(u):
-        txt = get(u)
-        out = []
-        for m in re.finditer(r"<url>\s*<loc>([^<]+)</loc>(?:\s*<lastmod>([^<]+)</lastmod>)?", txt):
-            out.append((m.group(1).strip(), (m.group(2) or "").strip()))
-        return out
-    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-        for out in ex.map(work, subs):
-            for loc, lastmod in out:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
+        futs = {ex.submit(work, i, u): u for i, u in enumerate(subs)}
+        for fut in concurrent.futures.as_completed(futs):
+            for loc, lastmod in fut.result():
                 if not loc.startswith(BASE):
                     continue
                 p = urllib.parse.urlparse(loc)
@@ -50,7 +63,7 @@ def main():
             "error": keep.get("error", ""), "updated_at": keep.get("updated_at", now),
         })
     mf.write_text(json.dumps(entries, ensure_ascii=False, indent=2))
-    print(f"deduped: {len(entries)} -> {mf}")
+    print(f"deduped: {len(entries)} -> {mf}", flush=True)
 
 if __name__ == "__main__":
     main()
