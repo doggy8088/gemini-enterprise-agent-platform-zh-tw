@@ -1,0 +1,131 @@
+This page documents image releases for the `workbench-container-slim` image family (slim and Python 3.10) of Agent Platform Workbench. Each entry lists the image version that was released and the changes it contains.
+
+<br />
+
+For the versioning scheme and lifecycle dates, see
+[Image versioning and lifecycle](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning.md.txt).
+For product-level updates that aren't specific to an image, see
+[Agent Platform Workbench release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/release-notes.md.txt).
+
+
+You can see the latest product updates for all of Google Cloud on the
+[Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) page, browse and filter all release notes in the
+[Google Cloud console](https://console.cloud.google.com/release-notes),
+or programmatically access release notes in
+[BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
+
+## November 01, 2026
+
+Change
+
+### 20261101-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Security Updated the CA certificate configuration.
+Security Upgraded the container host to the latest Container-Optimized OS LTS release, rebasing onto the newest operating system, Go, and containerd security fixes.
+
+## October 25, 2026
+
+Change
+
+### 20261025-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Security Updated certifi, pip, and conda ca-certificates to the latest versions.
+Fixed Fixed an issue where Jupyter Server terminal configuration could overwrite the Dataproc plugin server extension setting or fail to apply the terminal disable setting on container startup.
+Security Addressed multiple reported security vulnerabilities in bundled packages.
+
+## October 13, 2026
+
+Change
+
+### 20261013-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## October 11, 2026
+
+Change
+
+### 20261011-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Fixed Fixed an issue where gcloud and gsutil failed to load with an AttributeError in OpenSSL.crypto due to a version mismatch between pyOpenSSL and cryptography.
+
+## October 04, 2026
+
+Change
+
+### 20261004-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Security Bulk security patch remediating Critical and High-severity CVEs in the Agent Platform Workbench custom container images.
+
+## September 27, 2026
+
+Change
+
+### 20260927-1408-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## September 18, 2026
+
+Change
+
+### 20260918-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Feature JupyterLab now forwards client-side logs (console errors, uncaught exceptions, unhandled promise rejections, and failed network requests) to the instance backend, where they surface in Cloud Logging for easier debugging.
+
+## September 13, 2026
+
+Change
+
+### 20260913-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Fixed Fixed an issue where the `notebook-disable-nbconvert` metadata flag was ignored in custom containers.
+Fixed Fixed the %%bigquery notebook cell magic, which returned an error instead of query results in JupyterLab 4.
+
+## August 30, 2026
+
+Change
+
+### 20260830-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## August 23, 2026
+
+Change
+
+### 20260823-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## August 16, 2026
+
+Change
+
+### 20260816-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## August 09, 2026
+
+Change
+
+### 20260809-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+
+## August 02, 2026
+
+Change
+
+### 20260802-2230-rc0 Release
+
+Fixed Fixed issue with JupyterLab UI silently reverting file changes and interrupting kernels due to Gemini CLI's auto reload extension.
+Change The JupyterLab last-active and auto-reload extensions are now enabled only when Gemini CLI is configured, preventing them from affecting the native JupyterLab UI otherwise.
+Change Installed latest packages from upstream dependencies.
