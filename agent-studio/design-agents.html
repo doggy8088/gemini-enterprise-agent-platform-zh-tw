@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設計代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="agent-studio/design-agents">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#agent-studio">Agent Studio</a><span class="sep">›</span>設計代理程式</div>
+<article><h1>設計代理程式</h1>
+<p><br /></p>
+<blockquote>
+<p>[!WARNING]
+<strong>Preview</strong></p>
+<p>The design agents feature in Agent Studio is subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://cloud.google.com/terms/service-terms#1">Service Specific Terms</a>.
+Pre-GA features are available "as is" and might have limited support. For more information, see the
+<a href="https://cloud.google.com/products#product-launch-stages">launch stage descriptions</a>.</p>
+<p>Relationship to Other Terms. The design agents feature in Agent Studio helps Customers design "AI Agents" as defined in the Service Specific Terms and thus the "Agentic AI Services" Service Specific Terms apply. When using Google Search as a tool in Agent Studio, the section entitled "Grounding with Google Search" in the Service Specific Terms also applies, except that the first reference to 'Gemini Enterprise or Agentspace' in subsection (iv) of the "Agentic AI Services" section is replaced with 'Gemini Enterprise Agent Platform'. Please ensure you review the terms of any other tools used in Agent Studio and verify that your agent is appropriate for deployment in Agent Runtime before utilizing that feature.</p>
+</blockquote>
+<p><br /></p>
+<p>本頁面概述如何在 Google Cloud 控制台中使用
+<a href="https://console.cloud.google.com/agent-platform/studio/agent-designer/">Agent Studio</a>。</p>
+<p>Agent Studio 是 Google Cloud 控制台中的低程式碼視覺化設計工具，
+可簡化代理程式的開發。您可以視覺化地規劃代理程式工作流程、即時測試
+回應，並在部署或轉換為程式碼之前，嘗試不同的設定。</p>
+<p>本文件概述 Agent Studio，並說明如何設定
+您的環境、建立與測試代理程式，以及將它們直接部署到
+生產環境執行階段。</p>
+<h2 id="_1">設定您的環境</h2>
+<p>使用 Agent Studio 之前，請先完成 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#project">Google Cloud
+設定</a>。</p>
+<h3 id="_2">取得必要角色</h3>
+<p>如要取得
+使用 Agent Studio 所需的權限，</p>
+<p>請管理員在您的專案上授予您
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）IAM 角色。</p>
+<p>如需進一步了解如何授予角色，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和機構的存取權</a>。</p>
+<p>您或許也可以透過 <a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂
+角色</a> 或其他 <a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的
+角色</a> 取得
+必要權限。</p>
+<h2 id="_3">建立代理程式</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>所有已建立代理程式的設定檔都儲存在 <code>us-west1</code> 區域。如果貴機構的政策禁止您使用這個區域，您可能無法建立代理程式。如需進一步資訊，請參閱 <a href="https://docs.cloud.google.com/organization-policy/restrict-locations.md.txt">限制資源位置</a>。</p>
+</blockquote>
+<p>您可以在 Agent Studio 中使用提示詞或流程建構工具來建立代理程式。</p>
+<h3 id="_4">使用提示詞建立代理程式</h3>
+<p>使用下列步驟，透過提示詞建立代理程式：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Agents</strong> 頁面。  </li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/agent-designer">前往 Agents</a></p>
+<p><br /></p>
+<ol start="2">
+<li>
+<p>按一下 <strong>Create agent</strong>，為新代理程式開啟 Agent Studio 畫布。</p>
+</li>
+<li>
+<p>在聊天框中，輸入一個提示詞，說明代理程式的用途與預期
+   行為。</p>
+</li>
+<li>
+<p>按一下 。</p>
+</li>
+<li>
+<p>視您的提示詞而定，會發生下列其中一種情況：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p><strong>成功</strong>：流程建構工具會立即更新，顯示
+     代理程式的即時預覽，聊天中也會提供所做修改的
+     摘要。所有變更都會自動儲存。</p>
+</li>
+<li>
+<p><strong>需要釐清</strong>：如果您的提示詞含義不明確，助理會在
+     聊天中提出釐清問題，以便更了解您想
+     建構的內容。</p>
+</li>
+<li>
+<p><strong>錯誤：</strong>如果助理無法套用您的提示詞，錯誤訊息
+     會請您重新表述您的請求。</p>
+</li>
+</ul>
+<ol start="6">
+<li>
+<p>您可以繼續使用提示詞或
+   <a href="../agent-studio/design-agents.html#create-agent-flow-builder">流程建構工具</a> 更新代理程式。</p>
+</li>
+<li>
+<p>如要儲存代理程式，請按一下畫布標頭中的 <strong>Save</strong>，並
+   依照提示操作。如需詳細資訊，請參閱 <a href="../agent-studio/design-agents.html#save-agent">儲存代理程式</a>。</p>
+</li>
+<li>
+<p>如要在建構代理程式的過程中測試其功能與回應，請按一下
+   <strong>Preview</strong> 分頁，與您的代理程式聊天。</p>
+</li>
+</ol>
+<h4 id="_5">限制</h4>
+<p>使用提示詞建立代理程式時，適用下列限制：</p>
+<p>| 功能 | 限制 |
+| Knowledge | 無法為代理程式新增知識。您可以使用流程建構工具介面為代理程式新增知識。 |
+|---|---|</p>
+<h3 id="_6">使用流程建構工具建立代理程式</h3>
+<p>使用下列步驟，透過流程建構工具設計與測試代理程式：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Agents</strong> 頁面。  </li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/agent-designer">前往 Agents</a></p>
+<p><br /></p>
+<ol start="2">
+<li>
+<p>按一下 <strong>Create agent</strong>，開啟 Agent Studio 畫布。 for a new agent.</p>
+</li>
+<li>
+<p>在 Agent Studio 畫布中設計並儲存您的代理程式。您可以建立一個
+   主代理程式並新增子代理程式。主代理程式一律是<em>本機代理程式</em>。
+   子代理程式可以是<em>本機代理程式</em>或 <em>Agent Registry 代理程式</em>：</p>
+</li>
+</ol>
+<ul>
+<li><strong>本機代理程式：</strong>其指示、模型與工具直接在 Agent Studio 畫布中撰寫與設定的代理程式。</li>
+<li><strong>Agent Registry 代理程式：</strong>在 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 中註冊並發布的代理程式。您可以將這些代理程式用作主代理程式流程中的遠端子代理程式。</li>
+</ul>
+<p>設計時，您可以在下列 <strong>Flow</strong> 與
+   <strong>Preview</strong> 分頁之間切換：</p>
+<p>### Flow</p>
+<p>使用代理程式工作流程與控制邏輯的視覺化呈現，建立主代理程式與子代理程式。
+   1. 按一下代理程式，開啟該代理程式的 <strong>Details</strong> 面板。您也可以按一下 <strong>Add a subagent</strong>（+）來新增子代理程式。
+   2. 在 <strong>Details</strong> 面板中設定您的主代理程式與子代理程式：</p>
+<pre><code>  **主代理程式與本機子代理程式：**
+  1. **Name：**新增名稱以協助識別代理程式。
+  2. **Description：**代理程式用途的摘要。
+  3. **Instructions：**新增指示以引導您的代理程式。
+  4. **Model：**選取為代理程式提供動力的模型。
+  5. **Tools：**按一下 **Add tools**（+），新增讓代理程式完成任務的工具。如需進一步資訊，請參閱 [設定並
+     新增工具](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio/design-agents#set-up-tools)。
+
+  **子代理程式（本機或來自 Agent Registry）：**
+  1. **Subagent source：**選取子代理程式的來源：
+
+     - **Local：**直接在畫布上撰寫子代理程式的指示、模型與工具。
+     - **Agent Registry：**從 [Agent Registry](https://docs.cloud.google.com/agent-registry/overview.md.txt) 選取已註冊的代理程式作為遠端子代理程式。這個選項只有在您儲存代理程式後才能使用。如需詳細資訊，請參閱 [儲存代理程式](../agent-studio/design-agents.html#save-agent)。
+
+     當您選取已註冊的代理程式時，其名稱與說明
+     會從註冊表匯入，並在畫布上變成唯讀
+     。父代理程式會根據
+     其 Agent Card，將任務路由至這個子代理程式。
+
+     如要執行或部署父代理程式，父代理程式的身分
+     必須具備探索與呼叫 A2A 子代理程式的權限。
+     權限對話框會自動處理這個動作。如果您需要手動管理權限，請參閱
+     [授予 Agent-to-Agent（A2A）委派的存取權](../scale/runtime/agent-identity.html#a2a-delegation)。
+</code></pre>
+<ol start="3">
+<li>如要儲存代理程式，請按一下畫布標頭中的 <strong>Save</strong>，並
+      依照提示操作。如需詳細資訊，請參閱 <a href="../agent-studio/design-agents.html#save-agent">儲存代理程式</a>。</li>
+</ol>
+<p>### Preview</p>
+<p>在預覽窗格中與您的代理程式聊天，測試其功能與
+   回應。
+   - 如要預覽已儲存的代理程式，Agent Studio 會驗證代理程式的身分權限。如果缺少必要角色，畫面會出現通知。按一下 <strong>Manage</strong>，開啟<a href="../agent-studio/design-agents.html#permissions-dialog-behavior">權限對話框</a>，並<a href="../agent-studio/design-agents.html#grant-permissions">管理代理程式身分權限</a>。
+   - 您可以檢查每次代理程式執行的事件，藉此偵錯代理程式的行為。如需進一步資訊，請參閱 <a href="../agent-studio/design-agents.html#inspect-agent-events">檢查代理程式事件</a>。
+4. 按一下 <strong>Get code</strong> 查看您的代理程式程式碼。如果您想在
+   其他地方繼續開發您的代理程式，可以複製程式碼並貼到
+   您選擇的程式碼編輯器中。</p>
+<p>如果您的代理程式使用來自
+   <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 的遠端子代理程式，生成的
+   Python 程式碼會包含對 <code>AgentRegistry.get_remote_a2a_agent</code> 的呼叫，以便
+   在執行階段動態解析子代理程式。</p>
+<p>當您的代理程式完成後，您可以直接從 Agent Studio 部署它。
+如需進一步資訊，請參閱 <a href="../agent-studio/design-agents.html#deploy-agent">從 Agent Studio 部署代理程式</a>。</p>
+<h3 id="studio-agents">使用 Studio 提示詞中的 Agents 模式切換建立代理程式</h3>
+<p>您可以從 Agent Studio 歡迎提示詞直接開始建構代理程式，只要
+切換至 <strong>Agents</strong> 模式即可。啟用後，提交您的提示詞便會直接
+在代理程式設計工具畫布中啟動代理程式建構工具。</p>
+<p>使用下列步驟，從 Studio 提示詞建構代理程式：</p>
+<ol>
+<li>
+<p>在 Google Cloud 控制台中，前往 <strong>Agent Studio</strong>。</p>
+</li>
+<li>
+<p>在歡迎工作區的主要提示詞輸入區域中，找到模式
+   切換開關。</p>
+</li>
+<li>
+<p>將切換開關切換至 <strong>Agents</strong> 模式。</p>
+</li>
+<li>
+<p>輸入一個提示詞，說明您想設計的代理程式的用途、工作流程與行為
+   。</p>
+</li>
+<li>
+<p>按一下 。</p>
+</li>
+</ol>
+<p>Agent Studio 會直接在代理程式設計工具畫布中啟動代理程式建構工作，
+並根據您的提示詞預先填入代理程式流程與設定。
+接著您可以繼續編輯指示、選取模型，以及新增工具
+或子代理程式。</p>
+<h2 id="_7">檢查代理程式事件</h2>
+<p>檢查事件有助於您偵錯代理程式的行為，並排解問題與
+追蹤代理程式的推理過程與模型請求。</p>
+<p>您可以透過檢查 Agent Studio <strong>Preview</strong> 分頁中的代理程式事件，來偵錯代理程式的執行
+。這個動作讓您能診斷代理程式在執行期間產生的個別
+事件中的問題。</p>
+<p>如要檢查代理程式事件，請依照下列步驟操作：</p>
+<ol>
+<li>在 Agent Studio 畫布中開啟您的代理程式，並開啟 <strong>Preview</strong> 分頁。</li>
+<li>在預覽窗格中與您的代理程式開始聊天，以啟動一次執行。</li>
+<li>在對話中選取一個事件，開啟其詳細資料。可用的
+   詳細資料取決於事件，可能包括下列項目：</li>
+</ol>
+<ul>
+<li><strong>Author：</strong>產生該事件的代理程式或子代理程式。使用 author 來識別在多代理程式工作流程中，哪個子代理程式執行了某個步驟。</li>
+<li><strong>Request and response：</strong>傳送至模型的酬載與傳回的回應。</li>
+<li><strong>Tool calls：</strong>在代理程式執行期間傳遞給工具的引數。</li>
+<li><strong>Metadata：</strong>其他診斷資訊，例如模型名稱、token 使用量與時間戳記。</li>
+</ul>
+<p>如果代理程式在預覽期間傳回錯誤，該錯誤會出現在
+<strong>Preview</strong> 分頁中，讓您診斷問題。</p>
+<h2 id="_8">儲存代理程式</h2>
+<p>您必須先儲存代理程式，才能預覽它、部署它，或上傳
+知識檔案，因為未儲存的代理程式還沒有身分。
+這項要求同樣適用於
+<a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 子代理程式。</p>
+<p>此外，您也必須先儲存代理程式，才能新增在 Agent Registry 中發布的 MCP 伺服器
+作為節點層級工具。</p>
+<p>如要首次儲存代理程式：</p>
+<ol>
+<li>
+<p>在 Agent Studio 畫布中，按一下 <strong>Save</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Save Agent</strong> 對話框中，輸入 <strong>Agent name</strong>。</p>
+</li>
+<li>
+<p>按一下 <strong>Save</strong>。</p>
+</li>
+</ol>
+<p>首次儲存之後，Agent Studio 會自動儲存您所做的任何進一步變更
+。如果您在儲存新代理程式之前嘗試離開畫布，
+Agent Studio 會提示您先儲存它。</p>
+<h2 id="_9">更新代理程式</h2>
+<p>使用下列步驟更新代理程式：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Agents</strong> 頁面。  </li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/agent-designer">前往 Agents</a></p>
+<p><br /></p>
+<ol start="2">
+<li>
+<p>在您想更新的代理程式上，按一下
+   ，然後按一下 <strong>Edit</strong>。</p>
+</li>
+<li>
+<p>使用提示詞或流程建構工具更新代理程式。</p>
+</li>
+</ol>
+<p>Agent Studio 會自動儲存您的變更。</p>
+<h2 id="agent-studio">在 Agent Studio 中設定並新增工具</h2>
+<p>您可以為代理程式設定下列工具：</p>
+<ul>
+<li>
+<p><strong>Google Search：</strong>讓代理程式使用 Google Search 執行網路搜尋。
+  預設為開啟。</p>
+</li>
+<li>
+<p><strong>URL context：</strong>讓模型分析傳送至代理程式的提示詞中的 URL。
+  預設為開啟。</p>
+</li>
+<li>
+<p><strong>MCP Server from Agent Registry：</strong>將在
+  <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 中發布的 MCP 伺服器附加為節點層級工具。
+  這個選項只有在您儲存代理程式後才能使用。如需詳細資訊，請參閱
+  <a href="../agent-studio/design-agents.html#save-agent">儲存代理程式</a>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>直接連線至 MCP 伺服器的做法已淘汰，改以 Agent Registry MCP 伺服器取代。如需進一步資訊，請參閱 <a href="../agent-studio/design-agents.html#migrate-legacy-tools">遷移舊版工具</a>。</p>
+</blockquote>
+<ol>
+<li>按一下 <strong>MCP Server from Agent Registry</strong> 旁的 <strong>Add</strong>（+）。</li>
+<li><strong>Location：</strong>選取區域，以篩選已註冊的工具。</li>
+<li><strong>MCP Server：</strong>從清單中選取已註冊的 Google MCP 伺服器。</li>
+<li><strong>Auth Config：</strong>選取 <strong>None</strong>，以使用透過 IAM 繫結解析的標準服務存取方式。</li>
+<li>按一下 <strong>Add</strong>。</li>
+<li>如果您是首次儲存代理程式，請按一下畫布標頭中的 <strong>Save</strong>。後續變更會自動儲存。</li>
+</ol>
+<p>您的代理程式可以使用已連線 MCP 伺服器中的所有工具。</p>
+<h2 id="_10">遷移舊版工具</h2>
+<p>為了協助強化安全性，並透過
+Agent Registry 標準化工具管理，Agent Studio 淘汰了與
+Vertex AI Search 資料存放區及直接 Model Context Protocol（MCP）伺服器的直接整合。</p>
+<p>對於現有代理程式，這些已淘汰的工具為唯讀。如要維持完整
+功能，請遷移至來自
+Agent Registry 的 MCP 伺服器。</p>
+<h3 id="vertex-ai-search">從舊版 Vertex AI Search 資料存放區遷移</h3>
+<p>如果您的代理程式使用已淘汰的 Agent Platform Search Data Store 工具，
+請遷移至 Agent Registry 中提供的
+Agent Search MCP 伺服器。這個工具在 Agent Registry 中顯示為
+<code>discoveryengine.googleapis.com</code>。</p>
+<p>當您連線 Agent Search MCP 伺服器時，必須在代理程式的指示中定義
+目標服務設定。此外，代理程式
+身分需要存取權限。</p>
+<p>如要遷移，請依照下列步驟操作：</p>
+<ol>
+<li>在 Agent Studio 畫布中開啟您的代理程式。</li>
+<li>在 <strong>Tools</strong> 面板中找到 Vertex AI Search Data Store 工具。</li>
+<li>記下該工具的設定，例如專案 ID、位置與資料存放區 ID。</li>
+<li><a href="../agent-studio/design-agents.html#use-agent-studio">建立新的代理程式</a>，並<a href="../agent-studio/design-agents.html#save-agent">儲存它</a>。</li>
+<li>將 Discovery Engine Viewer（<code>roles/discoveryengine.viewer</code>）角色授予代理程式身分。我們建議直接在目標資料存放區或搜尋應用程式上授予這個角色。不過，為了排解問題，您也可以在專案上授予它。如要找到代理程式的身分主體並授予角色，請參閱 <a href="../agent-studio/design-agents.html#manual-permissions">手動管理角色</a>。代理程式還需要 MCP Tool User 角色（<code>roles/mcp.toolUser</code>），<a href="../agent-studio/design-agents.html#permissions-dialog-behavior">權限對話框</a> 會自動授予這個角色。</li>
+<li>在 <strong>Tools</strong> 面板中，按一下 <strong>MCP Server from Agent Registry</strong> 旁的 <strong>Add</strong>（+）。</li>
+<li>指定下列項目：</li>
+<li><strong>Location：</strong>選取您的工具註冊所在的區域。</li>
+<li><strong>MCP Server：</strong>從已註冊的 MCP 伺服器清單中，選取 <strong>Agent Search</strong> 或 <code>discoveryengine.googleapis.com</code>。</li>
+<li><strong>Auth Config：</strong>選取 <strong>None</strong>。存取權會透過標準 IAM 繫結解析。</li>
+<li>按一下 <strong>Add</strong>。</li>
+<li>
+<p>在新代理程式的指示中，使用您在步驟 3 記下的值，指定目標服務
+   設定。例如：</p>
+<p>Use the search tool to answer questions about YOUR_TOPIC.
+   When using the search tool, use this servingConfig:
+   projects/PROJECT_ID/locations/LOCATION/collections/default_collection/dataStores/DATA_STORE_ID/servingConfigs/default_search</p>
+</li>
+</ol>
+<p>若是搜尋應用程式，請將 <code>dataStores/DATA_STORE_ID</code>
+   換成 <code>engines/APP_ID</code>。如需支援的格式與
+   引數，請參閱
+   <a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/reference/mcp/search.md.txt">MCP Tools Reference: discoveryengine.googleapis.com</a>。</p>
+<h3 id="mcp">從舊版直接 MCP 伺服器遷移</h3>
+<p>如果您的代理程式使用端點 URL 直接連線至 MCP 伺服器，您
+必須先在 Agent Registry 中註冊您的 MCP 伺服器目錄。</p>
+<p>如要遷移您的工具，請依照下列步驟操作：</p>
+<ol>
+<li>確認您的 MCP 伺服器已在 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 中註冊。</li>
+<li>在 Agent Studio 中更新您的代理程式：</li>
+<li>在 Agent Studio 畫布中開啟您的代理程式。</li>
+<li>找到並移除舊版直接 MCP 伺服器連線。</li>
+<li>按一下 <strong>MCP Server from Agent Registry</strong> 旁的 <strong>Add</strong>（+）。</li>
+<li>從清單中選取您已註冊的 MCP 伺服器。</li>
+<li>按一下 <strong>Add</strong>。</li>
+<li>如果您是首次儲存代理程式，請按一下畫布標頭中的 <strong>Save</strong>。後續變更會自動儲存。</li>
+</ol>
+<h2 id="_11">使用知識檔案為代理程式接地</h2>
+<p>在 Agent Studio 中上傳靜態參考文件，讓代理程式的回應有所依據（接地）：</p>
+<ol>
+<li>在畫布上選取您想附加參考檔案的父代理程式節點。請注意，您無法將知識檔案附加至子代理程式。</li>
+<li>在該節點的 <strong>Details</strong> 面板中，找到 <strong>Knowledge</strong> 區段。<strong>Knowledge</strong> 區段只有在您首次儲存代理程式後才會出現。如需詳細資訊，請參閱 <a href="../agent-studio/design-agents.html#save-agent">儲存代理程式</a>。</li>
+<li>按一下檔案上傳元件，瀏覽並選取您的參考檔案。每個代理程式最多可附加 10 個檔案。檔案大小不得超過 2 MB（2 MB）。上傳畫布支援下列檔案類型：
+   - PDF
+   - 純文字</li>
+<li>如果您是首次儲存代理程式，請按一下畫布
+   標頭中的 <strong>Save</strong>，將檔案儲存在專屬的 Cloud Storage 值區中，路徑
+   前置字元與父代理程式的 <code>AGENT_ID</code> 相符。後續變更
+   會自動儲存。</li>
+</ol>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>上傳的知識檔案儲存在您 Google Cloud 專案中的 Cloud Storage 值區裡。任何能存取該專案或該值區的人都能查看這些檔案。請勿上傳含有您不希望與所有能存取該專案的主體共用的資訊的檔案。</p>
+</blockquote>
+<p>權限對話框會將 Storage Object Viewer 角色
+   （<code>roles/storage.objectViewer</code>）授予代理程式在該值區上的身分。
+5. 前往 <strong>Preview</strong> 分頁，提交測試查詢，驗證
+   代理程式是否使用檔案內容為其回應接地，且不產生
+   幻覺。</p>
+<ol start="6">
+<li>選用：您可以按一下 <strong>Get code</strong>，複製生成的 Python 程式碼
+   （<code>agent.py</code>），並檢查接地檔案設定。
+   您可以略過這個步驟。</li>
+</ol>
+<h2 id="_12">管理代理程式身分權限</h2>
+<p>Agent Studio 中的每個代理程式都有獨一無二的身分，可作為
+IAM 主體來存取其他 Google Cloud 資源。</p>
+<p>主體格式如下：</p>
+<pre><code>principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/REASONING_ENGINE_ID
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>ORGANIZATION_ID</code>：貴機構的數字 ID。</li>
+<li><code>PROJECT_NUMBER</code>：您 Google Cloud 專案的專案編號。</li>
+<li><code>LOCATION</code>：部署代理程式的區域。</li>
+<li><code>REASONING_ENGINE_ID</code>：您的推理引擎的資源 ID。</li>
+</ul>
+<p>如需進一步了解代理程式身分的背景資訊，請參閱
+<a href="../scale/runtime/agent-identity.html">使用代理程式身分建立代理程式</a>
+與 <a href="../govern/agent-identity-overview.html">代理程式身分總覽</a>。</p>
+<h3 id="_13">權限對話框行為</h3>
+<p>當您按一下 <strong>Deploy</strong>，或為已儲存的代理程式開啟 <strong>Preview</strong> 分頁時，
+Agent Studio 會自動檢查代理程式的身分是否具備
+成功執行所需的 IAM 角色集。某些缺少的權限
+若未正確設定，可能導致您的代理程式失敗。將這些
+權限授予代理程式的身分，有助於它如預期般運作。</p>
+<p>如果系統偵測到任何權限問題，權限對話框會顯示
+錯誤訊息。</p>
+<ul>
+<li><strong>缺少角色：</strong>如果缺少必要角色，畫面會出現對話框，列出詳細的角色。在對話框中按一下 <strong>Grant All</strong>，即可透過單一動作自動將所有必要角色授予代理程式的身分。如要在不授予角色的情況下預覽或部署代理程式，請按一下 <strong>Proceed anyway</strong>。</li>
+<li><strong>所有角色皆已授予：</strong>如果所有必要角色都已授予，權限對話框不會出現。</li>
+<li><strong>未儲存的代理程式：</strong>未儲存的代理程式還沒有身分。權限對話框不會出現，<strong>Preview</strong> 分頁與 <strong>Deploy</strong> 選項在您儲存代理程式之前都會停用。</li>
+</ul>
+<h4 id="_14">必要角色</h4>
+<p>權限對話框會自動授予下列角色清單：</p>
+<ul>
+<li><code>roles/storage.objectViewer</code>：若代理程式使用上傳的檔案，則為必要角色。這個角色必須授予在代理程式檔案專用的 Cloud Storage 值區上（例如 <code>{projectNumber}_{location}_agent_studio_files</code>）。</li>
+<li><code>roles/mcp.toolUser</code>：若代理程式使用 Agent Registry MCP 工具，則為必要角色。</li>
+<li><code>roles/agentregistry.viewer</code>：若代理程式使用 Agent Registry MCP 工具或子代理程式，則為必要角色。</li>
+<li><code>roles/iamconnectors.user</code>：若 Agent Registry MCP 工具指定了 <code>authProviderName</code>，則為必要角色。</li>
+<li><code>roles/aiplatform.viewer</code>：若代理程式透過 Agent-to-Agent（A2A）委派呼叫遠端子代理程式，則為必要角色。</li>
+</ul>
+<h3 id="google-cloud">在 Google Cloud 控制台中手動管理角色</h3>
+<p>權限對話框會自動授予必要角色。不過，如果您
+偏好手動管理角色，或需要排解權限問題，
+請依照下列步驟操作：</p>
+<ol>
+<li>複製代理程式的獨一無二身分主體。在 Agent Studio 畫布
+   標頭中，按一下代理程式名稱旁的下拉式選單，並複製
+   主體字串。</li>
+</ol>
+<p>主體格式看起來如下列範例：</p>
+<p><code>principal://agents.global.org-ORG_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/REASONING_ENGINE_ID</code>
+2. 在 Google Cloud 控制台中，前往 <strong>IAM</strong>：</p>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a></p>
+<p><br /></p>
+<ol start="3">
+<li>在主體清單中搜尋代理程式身分主體。您可以
+   使用主體字串末尾的特定
+   <code>REASONING_ENGINE_ID</code> 來搜尋
+   。如要取得代理程式身分主體，您有下列其中一種選項：</li>
+</ol>
+<ul>
+<li>如果代理程式身分主體已列出，請按一下該代理程式身分旁的 <strong>Edit principal</strong>。</li>
+<li>如果代理程式身分主體未列出，請按一下 <strong>Grant access</strong>，將它新增為新主體。
+4. 為您的設定新增或修改必要角色，例如
+   <code>roles/storage.objectViewer</code> 或 <code>roles/mcp.toolUser</code>。</li>
+</ul>
+<ol start="5">
+<li>按一下 <strong>Save</strong>。</li>
+</ol>
+<p>視您的設定而定，您可能需要手動授予權限對話框不會自動處理的其他
+角色。例如，如果
+您已註冊的 MCP 工具會存取其他 Google Cloud 資源，例如從 BigQuery 查詢
+資料，您就必須手動將必要角色，
+例如 BigQuery Data Viewer（<code>roles/bigquery.dataViewer</code>）角色，授予代理程式的
+身分。</p>
+<h2 id="agent-studio_1">從 Agent Studio 部署代理程式</h2>
+<p>建立並預覽代理程式後，您可以將它部署至生產環境。使用
+下列步驟，從 Agent Studio 部署代理程式：</p>
+<ol>
+<li>在 <strong>Agents</strong> 清單頁面中，按一下您想部署的代理程式。所選代理程式的 Agent 詳細資料頁面隨即出現。</li>
+<li>按一下 <strong>Deploy</strong>，開啟 <strong>Deploy to an Agent Runtime instance</strong>
+   對話框。</li>
+</ol>
+<p>如果代理程式的身分缺少必要權限，
+   <a href="../agent-studio/design-agents.html#permissions-dialog-behavior">權限對話框</a> 會出現並
+   自動處理這個動作。如果您需要手動管理權限，請參閱
+   <a href="../agent-studio/design-agents.html#grant-permissions">管理代理程式身分權限</a> 與
+   <a href="../scale/runtime/agent-identity.html#a2a-delegation">授予 Agent-to-Agent（A2A）委派的存取權</a>。
+3. 在部署設定視窗中，設定下列選項：</p>
+<ul>
+<li><strong>Display name</strong> 與 <strong>Description</strong>：編輯顯示名稱，並視需要為您的代理程式新增說明。</li>
+<li><strong>Deploy as A2A</strong>：勾選這個核取方塊，即可將代理程式部署為 Agent-to-Agent（A2A）資產，供其他代理程式重複使用。若是獨立應用程式，請勿勾選這個核取方塊，將代理程式封裝為標準 ADK 應用程式。
+4. 從可用區域清單中選取部署區域，然後按一下
+   <strong>OK</strong>。</li>
+</ul>
+<ol start="5">
+<li>按一下 <strong>Deploy</strong>。</li>
+</ol>
+<p>部署會建立新的執行階段執行個體，最多可能需要五分鐘才能
+完成。成功後，Agent Studio 畫布的 <strong>Flow</strong> 分頁上會出現一則訊息。您的代理程式現在已可在生產環境中使用，並能
+安全地與您的外部應用程式整合。</p>
+<h2 id="_15">查看已部署的代理程式</h2>
+<p>如要查看您已部署的代理程式：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Agent Platform <strong>Deployments</strong>
+   頁面。  </li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/runtimes">前往 Deployments</a></p>
+<p><br /></p>
+<ol start="2">
+<li>
+<p>使用 <strong>Region</strong> 清單，依部署區域篩選。</p>
+</li>
+<li>
+<p>屬於所選專案的已部署代理程式會出現在清單中。</p>
+</li>
+<li>
+<p>按一下指定代理程式的名稱。該代理程式的 <strong>Metrics</strong> 頁面隨即開啟。</p>
+</li>
+<li>
+<p>選取 <strong>Playground</strong> 分頁，測試您的代理程式。</p>
+</li>
+<li>
+<p>在聊天窗格中輸入測試查詢，驗證代理程式是否成功執行。</p>
+</li>
+</ol>
+<p>如需進一步了解代理程式可用的指標，請參閱 <a href="../scale/runtime/monitoring.html#view-metrics">查看已部署代理程式的指標</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio/design-agents" target="_blank" rel="noopener">Design agents</a>｜最後更新：2026-11-23</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">設定您的環境</a></li><li class="l3"><a href="#_2">取得必要角色</a></li><li class="l2"><a href="#_3">建立代理程式</a></li><li class="l3"><a href="#_4">使用提示詞建立代理程式</a></li><li class="l3"><a href="#_6">使用流程建構工具建立代理程式</a></li><li class="l3"><a href="#studio-agents">使用 Studio 提示詞中的 Agents 模式切換建立代理程式</a></li><li class="l2"><a href="#_7">檢查代理程式事件</a></li><li class="l2"><a href="#_8">儲存代理程式</a></li><li class="l2"><a href="#_9">更新代理程式</a></li><li class="l2"><a href="#agent-studio">在 Agent Studio 中設定並新增工具</a></li><li class="l2"><a href="#_10">遷移舊版工具</a></li><li class="l3"><a href="#vertex-ai-search">從舊版 Vertex AI Search 資料存放區遷移</a></li><li class="l3"><a href="#mcp">從舊版直接 MCP 伺服器遷移</a></li><li class="l2"><a href="#_11">使用知識檔案為代理程式接地</a></li><li class="l2"><a href="#_12">管理代理程式身分權限</a></li><li class="l3"><a href="#_13">權限對話框行為</a></li><li class="l3"><a href="#google-cloud">在 Google Cloud 控制台中手動管理角色</a></li><li class="l2"><a href="#agent-studio_1">從 Agent Studio 部署代理程式</a></li><li class="l2"><a href="#_15">查看已部署的代理程式</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

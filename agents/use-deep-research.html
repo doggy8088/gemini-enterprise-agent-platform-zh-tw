@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Gemini Deep Research 代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="agents/use-deep-research">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#agents">代理程式</a><span class="sep">›</span>使用 Gemini Deep Research 代理程式</div>
+<article><h1>使用 Gemini Deep Research 代理程式</h1>
+<blockquote>
+<p>[!WARNING]
+<strong>Preview</strong></p>
+<p>This product is in Preview. This product is a Pre-GA offering,
+subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://cloud.google.com/terms/service-terms#1">Service
+Specific Terms</a>, and the <a href="https://cloud.google.com/trustedtester/aitos">Additional
+Terms for Generative AI Preview Products</a>. Pre-GA products and features
+may have limited support, and changes to pre-GA products and features may
+not be compatible with other pre-GA versions. For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch
+stage descriptions</a>.</p>
+<p>Pre-GA offerings are in various stages of internal testing and review. As
+such, do not use proprietary, sensitive, or other confidential data with
+these models. These models are made available to Customers solely for
+limited testing and evaluation, and may not be used for commercial or
+production purposes.</p>
+</blockquote>
+<p><br /></p>
+<p>Gemini Deep Research 代理程式是一個受管理的 AI 代理程式，旨在規劃、
+執行並綜合複雜的多步驟研究工作流程。此代理程式由
+Gemini 驅動，能在多元的資訊版圖中導覽，包括
+公開網路與私人企業資料，以產生全面且
+附有出處的報告，加速明智的決策。</p>
+<blockquote>
+<p>[!NOTE]
+若要查看如何使用 Gemini Deep Research 代理程式的範例，
+請在下列其中一個環境中執行「Introduction to Gemini Deep Research Agent」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/deep-research/intro_deep_research.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fgenerative-ai%2Fmain%2Fgemini%2Fdeep-research%2Fintro_deep_research.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/generative-ai/main/gemini/deep-research/intro_deep_research.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在
+Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/deep-research/intro_deep_research.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>本頁說明如何使用 Gemini Deep Research 代理程式，包括其主要
+功能與限制、如何開始研究工作，以及如何處理
+逾時與錯誤處理。</p>
+<h2 id="deep-research">何時使用 Deep Research</h2>
+<p>Deep Research 是一個代理程式，不只是一個模型。它最適合
+採用非同步分析方式的工作負載，而非
+低延遲聊天。</p>
+<p>在規劃專案時，請考量 Deep Research 的下列優勢：</p>
+<ul>
+<li>
+<p><strong>迭代流程</strong>：Deep Research 不像
+  標準聊天模型那樣產生即時回應，而是遵循有條理的
+  多步驟工作流程：規劃 &gt; 多來源搜尋 &gt;
+  迭代 &gt; 輸出。</p>
+</li>
+<li>
+<p><strong>進階工作負載</strong>：Deep Research 專為
+  處理複雜工作而設計，例如盡職調查、市場分析
+  與競爭版圖分析。</p>
+</li>
+<li>
+<p><strong>廣泛的資料接地</strong>：Gemini Deep Research 代理程式可以同時查詢並綜合
+  各種資料來源的資訊。這包括遠端 MCP 伺服器、
+  機構內部知識，以及從上傳檔案或
+  資料夾直接取得的上下文。</p>
+</li>
+<li>
+<p><strong>精美的報告</strong>：它能產生全面且附有出處的報告，並可
+  包含可直接用於簡報的視覺內容。這些內容包括財務圖表、
+  內嵌資訊圖表與市場定位矩陣，皆使用 HTML 與圖片模型產生。</p>
+</li>
+<li>
+<p><strong>高度可引導性</strong>：您可以直接在提示詞中大幅自訂最終輸出。
+  這包括設定特定語氣（例如
+  技術性或高階主管風格）、定義嚴格的格式，或請求
+  結構化資料表。</p>
+</li>
+</ul>
+<p>下表從延遲、輸出，以及各自最適合的用途等
+多個指標，比較 Gemini Deep Research 代理程式與標準
+Gemini 模型：</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>標準 Gemini 模型</th>
+<th>Gemini Deep Research 代理程式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>延遲</td>
+<td>秒</td>
+<td>分鐘</td>
+</tr>
+<tr>
+<td>流程</td>
+<td>產生 → 輸出</td>
+<td>規劃 → 多來源搜尋 → 迭代 → 輸出</td>
+</tr>
+<tr>
+<td>輸出</td>
+<td>對話風格的文字與程式碼</td>
+<td>附有內嵌圖表與圖片的詳細出處報告</td>
+</tr>
+<tr>
+<td>最適合</td>
+<td>聊天機器人、資訊擷取、摘要</td>
+<td>市場分析、深入研究、競爭版圖分析</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">主要功能</h2>
+<p>Deep Research 提供下列功能與
+能力：</p>
+<ul>
+<li><strong>以多個來源接地</strong>，包括：</li>
+<li>遠端 MCP 伺服器</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-vertex-ai-search.md.txt">使用 Agent Search 接地</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt">使用 Google Search 接地</a> 或 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/web-grounding-enterprise.md.txt">Web Grounding for Enterprise</a>，兩者皆以適合企業工作負載的嚴格隱私與篩選標準為後盾</li>
+<li>內嵌檔案與資料夾上傳（例如 PDF 與試算表），讓您可以將上下文直接放入研究工作流程並取得出處</li>
+<li><strong>圖片與圖表輸出</strong>：產生包含可直接用於簡報之素材的詳細報告，例如內嵌資訊圖表、市場定位矩陣圖表與財務績效圖表</li>
+<li><strong>內嵌出處標示</strong></li>
+</ul>
+<h2 id="deep-research_1">如何使用 Deep Research</h2>
+<p>您可以使用 Google Gen AI SDK 或直接 REST API
+請求，透過全域端點
+（<strong>v1beta1</strong>）存取 Gemini Deep Research 代理程式。使用範例請參閱 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/deep-research/intro_deep_research.ipynb">Introduction to
+Gemini Deep Research Agent 筆記本（位於
+GitHub）</a>。</p>
+<h2 id="_2">事前準備</h2>
+<p><br /></p>
+<h2 id="deep-research_2">開始 Deep Research 工作</h2>
+<p>研究工作涉及迭代搜尋、擷取與分析，可能需要數
+分鐘才能完成。您必須將 <code>background</code> 設為 <code>True</code>，以非同步方式執行 Gemini Deep Research 代理程式。</p>
+<p>您可以搭配或不搭配串流使用 Gemini Deep Research 代理程式：</p>
+<ul>
+<li><strong>輪詢（非串流）</strong>：將 <code>background=True</code>（並可選擇性地設定 <code>stream=False</code>）。API 會立即傳回 <code>Interaction</code> 物件。您可以使用 <code>id</code> 屬性輪詢互動，直到狀態從 <code>in_progress</code> 轉換為 <code>completed</code> 或 <code>failed</code>。</li>
+<li><strong>串流</strong>：將 <code>background=True</code> 與 <code>stream=True</code>，即可在研究進行時接收即時更新。詳情請參閱<a href="../agents/use-deep-research.html#streaming">串流</a>。</li>
+</ul>
+<p>您也可以將代理程式設定為使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling">延遲層級</a>，
+該層級會自動將背景工作排程至離峰時段，並提供 50%
+折扣費率。若要使用延遲層級，在建立工作時 <code>stream</code> 必須設為 <code>False</code>。</p>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">
+import time
+from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+interaction = client.interactions.create(
+  input=&quot;Analyze competitive positioning for solar energy providers.&quot;,
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  background=True,
+  stream=False,
+  service_tier=&quot;deferred&quot;
+)
+
+print(f&quot;Research started: {interaction.id}&quot;)
+
+while True:
+  interaction = client.interactions.get(interaction.id)
+  if interaction.status == &quot;completed&quot;:
+    print(interaction.steps[-1].content[0].text)
+    break
+  elif interaction.status == &quot;failed&quot;:
+    print(f&quot;Research failed: {interaction.error}&quot;)
+    break
+  time.sleep(10)
+
+</code></pre>
+<h3 id="rest">REST</h3>
+<pre><code class="language-sh">PROJECT_ID=PROJECT_ID;
+curl --max-time 3600 --keepalive-time 10 -X POST \
+    -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    &quot;https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions&quot; \
+    -d '{
+      &quot;input&quot;: &quot;Research the history of Google TPUs.&quot;,
+      &quot;agent&quot;: &quot;deep-research-preview-04-2026&quot;,
+      &quot;background&quot;: true,
+      &quot;stream&quot;: false,
+      &quot;service_tier&quot;: &quot;deferred&quot;
+    }'
+</code></pre>
+<p>API 會立即傳回 <code>interaction_id</code>。您可以使用此 ID 輪詢
+狀態，或重新連線至串流。</p>
+<h2 id="_3">串流</h2>
+<p>Deep Research 支援串流，可即時接收
+研究進度的更新，包括思考摘要、文字輸出與
+產生的圖片。使用串流時，請將 <code>background=True</code> 與 <code>stream=True</code>。</p>
+<p>下列範例會開始一項研究工作，並以自動重新連線方式處理串流。它會追蹤 <code>interaction_id</code> 與
+<code>last_event_id</code>，以便連線中斷時能從
+中斷處恢復。</p>
+<pre><code class="language-python">
+from google import genai
+
+client = genai.Client(enterprise=True, project=&quot;PROJECT_ID&quot;, location=&quot;global&quot;)
+
+interaction_id = None
+last_event_id = None
+is_complete = False
+
+def process_stream(stream):
+  global interaction_id, last_event_id, is_complete
+  for event in stream:
+    if event.event_type == &quot;interaction.created&quot;:
+      interaction_id = event.interaction.id
+    if event.event_id:
+      last_event_id = event.event_id
+    if event.event_type == &quot;step.delta&quot;:
+      if event.delta.type == &quot;text&quot;:
+        print(event.delta.text, end=&quot;&quot;, flush=True)
+      elif event.delta.type == &quot;thought&quot;:
+        print(f&quot;Thought: {event.delta.text}&quot;, flush=True)
+    elif event.event_type in (&quot;interaction.completed&quot;, &quot;error&quot;):
+      is_complete = True
+
+stream = client.interactions.create(
+  input=&quot;Research the history of Google TPUs.&quot;,
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  background=True,
+  stream=True,
+  agent_config={&quot;type&quot;: &quot;deep-research&quot;, &quot;thinking_summaries&quot;: &quot;auto&quot;},
+)
+
+process_stream(stream)
+
+while not is_complete and interaction_id:
+  status = client.interactions.get(interaction_id)
+  if status.status != &quot;in_progress&quot;:
+    break
+  stream = client.interactions.get(
+    id=interaction_id, stream=True, last_event_id=last_event_id,
+  )
+  process_stream(stream)
+</code></pre>
+<h2 id="_4">重新連線至互動串流</h2>
+<p>若要恢復中斷的串流，請使用原始的
+<code>interaction_id</code> 送出 GET 請求。API 會先重播工作階段開始以來的所有過去事件，再繼續提供即時更新。</p>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">
+response = client.interactions.get(
+  id = 'INTERACTION_ID',
+  stream=True
+)
+for chunk in response:
+  print(chunk)
+
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<pre><code class="language-sh">PROJECT_ID=PROJECT_ID;
+INTERACTION_ID=INTERACTION_ID
+
+curl -X GET \
+    -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    &quot;https://aiplatform.googleapis.com/v1beta1/projects/${PROJECT_ID}/locations/global/interactions/${INTERACTION_ID}&quot;
+</code></pre>
+<h2 id="_5">工具</h2>
+<p>Deep Research 支援多種內建與外部工具。
+依預設（未提供 tools 參數時），代理程式可存取
+Google Search 與 URL Context。您可以明確指定工具，以限制
+或擴充代理程式的功能。支援的工具包括下列各項：</p>
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>Key</th>
+<th>備註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Google Search</td>
+<td><code>google_search</code></td>
+<td>搜尋公開網路。預設啟用。</td>
+</tr>
+<tr>
+<td>MCP servers</td>
+<td><code>mcp_server</code></td>
+<td>連線至遠端 MCP 伺服器以存取外部工具。</td>
+</tr>
+<tr>
+<td>Web Grounding for Enterprise</td>
+<td><code>enterprise_web_search</code></td>
+<td>具備額外法規遵循控制的網路搜尋。</td>
+</tr>
+<tr>
+<td>Gemini Enterprise Agent Platform 上的 Agent Search</td>
+<td><code>vertex_ai_search</code></td>
+<td>搜尋您的網站資料或文件集。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="google-search">Google Search</h3>
+<p>下列設定將 Google Search 啟用為唯一的工具：</p>
+<pre><code class="language-python">
+interaction = client.interactions.create(
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  input=&quot;What are the latest developments in quantum computing?&quot;,
+  tools=[{&quot;type&quot;: &quot;google_search&quot;}],
+  background=True,
+  stream=True
+)
+</code></pre>
+<h3 id="mcp-servers">MCP servers</h3>
+<p>在工具設定中提供伺服器名稱與 URL。您也可以傳入
+驗證憑證，並限制代理程式可呼叫的工具。</p>
+<p>請參閱下列參考資料：</p>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>類型</th>
+<th>必填</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>string</td>
+<td>是</td>
+<td>必須為 <code>"mcp_server"</code>。</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>否</td>
+<td>MCP 伺服器的顯示名稱。</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>string</td>
+<td>否</td>
+<td>MCP 伺服器端點的完整 URL。</td>
+</tr>
+<tr>
+<td><code>headers</code></td>
+<td>object</td>
+<td>否</td>
+<td>隨每個傳送至伺服器的請求一併送出的鍵值對 HTTP 標頭（例如驗證 token）。</td>
+</tr>
+<tr>
+<td><code>allowed_tools</code></td>
+<td>array</td>
+<td>否</td>
+<td>限制代理程式可呼叫該伺服器的哪些工具。</td>
+</tr>
+</tbody>
+</table>
+<p>請參閱下列範例：</p>
+<pre><code class="language-python">
+interaction = client.interactions.create(
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  input=&quot;How to deploy an app to Cloud Run on Google Cloud?&quot;,
+  tools=[
+    {
+      &quot;type&quot;: &quot;mcp_server&quot;,
+      &quot;name&quot;: &quot;Google Cloud Developer Knowledge&quot;,
+      &quot;url&quot;: &quot;https://developerknowledge.googleapis.com/mcp&quot;,
+      &quot;headers&quot;: {&quot;Authorization&quot;: &quot;Bearer token&quot;},
+    }
+  ],
+  background=True,
+  stream=True
+)
+</code></pre>
+<h3 id="web-grounding-for-enterprise">Web Grounding for Enterprise</h3>
+<p>Web Grounding for Enterprise 讓機構能以
+安全、合規且最新的網路資料為生成式 AI 回應接地。它讓開發人員與企業
+能將 AI 模型連線至網際網路，同時不損害資料隱私或
+法規遵循。</p>
+<p>請參閱下列範例：</p>
+<pre><code class="language-python">
+interaction = client.interactions.create(
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  input=&quot;Research on the latest trend on AI&quot;,
+  tools=[
+    {
+      &quot;type&quot;: &quot;google_search&quot;,
+      &quot;search_type&quot;: [&quot;enterprise_web_search&quot;],
+    }
+  ],
+  background=True,
+  stream=True
+)
+</code></pre>
+<h2 id="_6">多模態輸入</h2>
+<p>Deep Research 支援多模態輸入，包括圖片
+與文件（PDF），讓代理程式能分析視覺內容，
+並在所提供輸入的上下文中進行網路研究。</p>
+<p>請參閱下列範例：</p>
+<pre><code class="language-python">
+prompt = &quot;&quot;&quot;
+Analyze the interspecies dynamics and behavioral risks present
+in the provided image of the African watering hole. Specifically, investigate
+the symbiotic relationship between the avian species and the pachyderms
+shown, and conduct a risk assessment for the reticulated giraffes based on
+their drinking posture relative to the specific predator visible in the
+foreground.
+&quot;&quot;&quot;
+
+interaction = client.interactions.create(
+  input=[
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: prompt},
+    {
+      &quot;type&quot;: &quot;image&quot;,
+      &quot;uri&quot;: &quot;https://storage.googleapis.com/generativeai-downloads/images/generated_elephants_giraffes_zebras_sunset.jpg&quot;
+    }
+  ],
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  background=True,
+  stream=True
+)
+
+print(f&quot;Research started: {interaction.id}&quot;)
+
+while True:
+  interaction = client.interactions.get(interaction.id)
+  if interaction.status == &quot;completed&quot;:
+    print(interaction.steps[-1].content[0].text)
+    break
+  elif interaction.status == &quot;failed&quot;:
+    print(f&quot;Research failed: {interaction.error}&quot;)
+    break
+  time.sleep(10)
+</code></pre>
+<h2 id="_7">文件處理</h2>
+<p>您可以直接將文件作為多模態輸入傳入。代理程式會分析
+所提供的文件，並以其內容為依據進行接地研究。</p>
+<p>請參閱下列範例：</p>
+<pre><code class="language-python">
+interaction = client.interactions.create(
+  agent=&quot;deep-research-preview-04-2026&quot;,
+  input=[
+    {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;What is this document about?&quot;},
+    {
+      &quot;type&quot;: &quot;document&quot;,
+      &quot;uri&quot;: &quot;https://arxiv.org/pdf/1706.03762&quot;,
+      &quot;mime_type&quot;: &quot;application/pdf&quot;,
+    },
+  ],
+  background=True,
+  stream=True
+)
+</code></pre>
+<h2 id="_8">可引導性與格式</h2>
+<p>您可以透過在提示詞中提供特定的格式
+指示，引導代理程式的輸出。這讓您可以將報告組織成特定的
+章節與小節、納入資料表，或針對
+不同受眾調整語氣，例如「technical」、「executive」或「casual」。</p>
+<p>在輸入文字中明確定義輸出。請參閱下列範例：</p>
+<pre><code class="language-python">
+prompt = &quot;&quot;&quot;
+Research the competitive landscape of EV batteries.
+
+Format the output as a technical report with the following structure:
+1. Executive Summary
+2. Key Players (Must include a data table comparing capacity and chemistry)
+3. Supply Chain Risks
+&quot;&quot;&quot;
+
+interaction = client.interactions.create(
+    input=prompt,
+    agent=&quot;deep-research-preview-04-2026&quot;,
+    background=True,
+    stream=True
+)
+</code></pre>
+<h2 id="api">API 參考資料</h2>
+<p>本節提供使用
+Gemini Deep Research 代理程式的 API 參考資訊。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt">Interactions API</a>。</p>
+<h3 id="interactionscreate">方法：interactions.create</h3>
+<p><strong>完整名稱：</strong> <code>projects.locations.interactions.create</code></p>
+<p>啟動新的 Deep Research 工作階段。</p>
+<h4 id="_9">端點</h4>
+<p>post <code>https://aiplatform.googleapis.com/v1beta1/{parent}/interactions</code></p>
+<h4 id="_10">請求主體參數</h4>
+<p>請求主體參數可包括下列各項：</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>類型</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>agent</code></td>
+<td><code>string</code></td>
+<td>必填。指定代理程式 ID 代碼（例如 <code>deep-research-preview-04-2026</code>）。</td>
+</tr>
+<tr>
+<td><code>background</code></td>
+<td><code>boolean</code></td>
+<td>必填。以非同步方式執行互動。必須設為 <code>true</code>。</td>
+</tr>
+<tr>
+<td><code>stream</code></td>
+<td><code>boolean</code></td>
+<td>選填。啟用串流。預設為 <code>false</code>。</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td><code>array</code> 或 <code>string</code></td>
+<td>必填。包含使用者輸入的清單。僅支援單一物件。</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td><code>array</code></td>
+<td>覆寫預設工具。支援 <code>google_search</code>、<code>external_data_mcp</code>、<code>vertex_search</code> 等。</td>
+</tr>
+<tr>
+<td><code>service_tier</code></td>
+<td><code>string</code></td>
+<td>設為 <code>deferred</code> 以使用<a href="../scale/efficiency/autonomous-scheduling.html">延遲層級</a>，該層級會自動將背景工作排程至離峰時段。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_11">逾時與錯誤處理</h2>
+<p>當您與代理程式互動時，可能會遇到連線逾時或
+系統錯誤。本節說明如何辨識並解決軟性逾時
+與硬性失敗。</p>
+<h3 id="_12">軟性逾時</h3>
+<p>軟性逾時是指 Interactions API 連線中斷，而代理程式
+仍在處理請求的情況。代理程式會繼續在
+背景執行該請求。</p>
+<p>若要恢復工作階段並查看重播的事件，請使用
+您的 <code>interaction_id</code> 重新連線至串流。請參閱<a href="../agents/use-deep-research.html#reconnect">重新連線至互動串流</a>。</p>
+<h3 id="_13">硬性失敗</h3>
+<p>硬性失敗是指代理程式或內部系統錯誤完全終止
+代理程式上下文的情況。這些錯誤通常會傳回 <code>HTTP 500</code> 狀態
+碼。常見原因包括超過 120 分鐘的執行時間上限，或
+遭遇系統故障。</p>
+<p>若要解決此失敗，請停止目前的工作階段，並在開始新工作階段之前
+先完善您的查詢。</p>
+<h2 id="_14">最佳做法</h2>
+<p>讓自主代理程式存取網路與您的檔案，會帶來
+獨特的動態特性。在實作專案時，請考量下列最佳做法：</p>
+<ul>
+<li>
+<p><strong>針對未知情況給予提示</strong>：明確指示代理程式如何處理
+  缺少的資料。例如，告訴它在某個數字無法取得時要加以說明，
+  而不是自行估算。</p>
+</li>
+<li>
+<p><strong>避免提示詞注入風險</strong>：確保上傳的檔案來自
+  信任的來源，因為惡意檔案可能包含旨在
+  操縱代理程式輸出的隱藏文字。</p>
+</li>
+<li>
+<p><strong>避免資料外洩</strong>：在要求代理程式
+  摘要敏感的內部資料，同時又讓它能存取
+  瀏覽公開網路時，務必格外謹慎。</p>
+</li>
+<li>
+<p><strong>驗證出處</strong>：雖然已套用企業級篩選，仍請務必
+  驗證回應中提供的出處，確保網路來源
+  值得信賴。</p>
+</li>
+</ul>
+<h2 id="_15">限制</h2>
+<p>在規劃專案時，請考量下列限制：</p>
+<ul>
+<li>
+<p><strong>僅限單輪</strong>：僅支援單輪查詢。不支援使用
+  API 的 <code>previous_interaction_id</code> 欄位。</p>
+</li>
+<li>
+<p><strong>企業安全性</strong>：在 Preview 期間，不支援客戶管理的加密金鑰
+  （CMEK）與 VPC Service Controls。多區域資料落地
+  限制正在評估中。</p>
+</li>
+<li>
+<p><strong>快取</strong>：此服務預設啟用隱含快取。
+  無法將其關閉。</p>
+</li>
+<li>
+<p><strong>資料保留</strong>：提示詞與產生的輸出會保留七天
+  以供標準處理。使用「使用 Google Search 接地」時，
+  Google 會將提示詞、上下文資訊與產生的輸出保留
+  三天，以供偵錯與測試。若您使用
+  「使用 Google Search 接地」，便無法關閉此資訊的
+  儲存。若您需要零資料保留，建議使用
+  Web Grounding for Enterprise。</p>
+</li>
+</ul>
+<h2 id="_16">定價</h2>
+<p>Deep Research 使用 Gemini 的進階推理
+功能來執行多步驟的代理程式研究工作。帳單包括模型
+使用量（tokens）與工具執行（搜尋與接地）。</p>
+<p>對於背景工作，您可以使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling">延遲
+層級</a>
+以取得折扣。</p>
+<p>詳情請參閱
+<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">定價</a>。</p>
+<h3 id="_17">成本追蹤</h3>
+<p>依預設，Gemini Deep Research 代理程式會自動將
+<code>is_deep_research</code> 使用者標籤套用到其操作。在 Google Cloud 中，標籤是
+用於組織資源並追蹤整個基礎架構成本的
+輕量鍵值對。</p>
+<ul>
+<li>
+<p><strong>自動標籤</strong>：您不需要在 API 請求中手動設定此標籤；
+  代理程式預設會為所有已執行的工作納入 <code>is_deep_research</code> 標籤。</p>
+</li>
+<li>
+<p><strong>帳單篩選</strong>：Deep Research 帳單報表可
+  使用 <code>is_deep_research</code> 帳單標籤進行篩選。</p>
+</li>
+<li>
+<p><strong>全面追蹤</strong>：<code>is_deep_research</code> 帳單標籤同時適用於
+  您的模型使用量（輸入與輸出 tokens）與工具執行
+  （搜尋與接地使用量）。這有助於您彙總並計算
+  非同步研究工作流程的總成本。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如需瞭解在整個 Google Cloud 環境中使用標籤進行資源組織與成本分攤的更廣泛策略，請參閱 <a href="https://docs.cloud.google.com/resource-manager/docs/labels-overview">Resource Manager 的標籤文件</a>。</p>
+</blockquote>
+<h2 id="_18">配額</h2>
+<p>為了因應更高的流量、並行背景工作或更繁重
+的研究負載，您可以直接在 Google Cloud 專案中，請求提高 Agent Platform API
+的配額。</p>
+<p>若要提高配額，請執行下列步驟：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Quotas \&amp; system limits</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/quotas">前往 Quotas and system limits</a>
+2. 確認您已選取正在執行 Deep Research
+   工作負載的正確專案。</p>
+<ol start="3">
+<li>
+<p>在篩選搜尋框中，搜尋 <strong>Agent Platform API</strong>
+   （<code>aiplatform.googleapis.com</code>），以找到相關的代理程式與
+   互動配額。</p>
+</li>
+<li>
+<p>選取您需要調整的特定配額限制。</p>
+</li>
+<li>
+<p>按一下 <strong>Edit quotas</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Quota changes</strong> 對話框的 <strong>New value</strong> 欄位中，輸入您
+   請求的限制。請在請求說明中提供清楚的理由。
+   提及您具體的 Deep Research 使用案例、
+   背景執行需求與預期流量模式，有助於
+   加速核准流程。</p>
+</li>
+<li>
+<p>按一下 <strong>Submit request</strong>。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 配額提高請求通常需要幾個工作天才能處理。強烈建議您監控使用量，並在正式環境上線或預期使用量激增之前，提前主動提出提高請求。</p>
+</blockquote>
+<h2 id="_19">法規遵循與安全性</h2>
+<p>本節說明您的資料如何保留與快取，並列出
+Preview 期間不支援的安全控制。</p>
+<h3 id="_20">資料保留</h3>
+<p>提示詞與產生的輸出會保留七（7）天，以供標準
+處理。</p>
+<p>如 <a href="https://cloud.google.com/terms/service-terms">Service Specific Terms</a> 第 19 節「Generative AI Services: Grounding with Google Search」
+所述，
+Google 會儲存客戶可能提供的提示詞與上下文資訊，以及
+產生的輸出三（3）天，目的在於建立接地的
+結果與搜尋建議，而這些儲存的資訊可能會用於
+支援「使用 Google Search 接地」之系統的偵錯與測試。
+若您使用「使用 Google Search 接地」，便無法停用此資訊的儲存。
+若您需要零資料保留，我們建議使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/web-grounding-enterprise.md.txt">Web Grounding for Enterprise</a>。</p>
+<h3 id="_21">快取</h3>
+<p>Deep Research 預設啟用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt">隱含快取</a>，
+且無法關閉。</p>
+<h3 id="_22">安全控制</h3>
+<p>下列安全控制在 Preview 期間不支援：</p>
+<ul>
+<li>客戶管理的加密金鑰（CMEK）</li>
+<li>VPC Service Controls (VPC-SC)</li>
+<li>Access Transparency (AXT)</li>
+<li>資料落地</li>
+<li>多區域資料落地</li>
+</ul>
+<h2 id="_23">後續步驟</h2>
+<p>參考資料</p>
+<h3 id="interactions-api"><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt">Interactions API 參考資料</a></h3>
+<p>瞭解可讓您與代理程式互動的 Interactions API。</p>
+<p>教學課程</p>
+<h3 id="introduction-to-gemini-deep-research-agent"><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/deep-research/intro_deep_research.ipynb">筆記本：Introduction to Gemini Deep Research Agent</a></h3>
+<p>透過 GitHub 上的這個 Deep Research Python 筆記本開始使用。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research" target="_blank" rel="noopener">Use Deep Research</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#deep-research">何時使用 Deep Research</a></li><li class="l2"><a href="#_1">主要功能</a></li><li class="l2"><a href="#deep-research_1">如何使用 Deep Research</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#deep-research_2">開始 Deep Research 工作</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_3">串流</a></li><li class="l2"><a href="#_4">重新連線至互動串流</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_5">工具</a></li><li class="l3"><a href="#google-search">Google Search</a></li><li class="l3"><a href="#mcp-servers">MCP servers</a></li><li class="l3"><a href="#web-grounding-for-enterprise">Web Grounding for Enterprise</a></li><li class="l2"><a href="#_6">多模態輸入</a></li><li class="l2"><a href="#_7">文件處理</a></li><li class="l2"><a href="#_8">可引導性與格式</a></li><li class="l2"><a href="#api">API 參考資料</a></li><li class="l3"><a href="#interactionscreate">方法：interactions.create</a></li><li class="l2"><a href="#_11">逾時與錯誤處理</a></li><li class="l3"><a href="#_12">軟性逾時</a></li><li class="l3"><a href="#_13">硬性失敗</a></li><li class="l2"><a href="#_14">最佳做法</a></li><li class="l2"><a href="#_15">限制</a></li><li class="l2"><a href="#_16">定價</a></li><li class="l3"><a href="#_17">成本追蹤</a></li><li class="l2"><a href="#_18">配額</a></li><li class="l2"><a href="#_19">法規遵循與安全性</a></li><li class="l3"><a href="#_20">資料保留</a></li><li class="l3"><a href="#_21">快取</a></li><li class="l3"><a href="#_22">安全控制</a></li><li class="l2"><a href="#_23">後續步驟</a></li><li class="l3"><a href="#interactions-api">Interactions API 參考資料</a></li><li class="l3"><a href="#introduction-to-gemini-deep-research-agent">筆記本：Introduction to Gemini Deep Research Agent</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

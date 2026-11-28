@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>與 CI/CD 整合 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="agents/codemender/integrate-with-cicd">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#agents">代理程式</a><span class="sep">›</span><a href="/catalog.html#agents">Codemender</a><span class="sep">›</span>與 CI/CD 整合</div>
+<article><h1>與 CI/CD 整合</h1>
+<blockquote>
+<p>[!WARNING]
+<strong>Preview</strong></p>
+<p>This product or feature is subject to the "Pre-GA Offerings Terms" in the
+General Service Terms section of the
+<a href="https://cloud.google.com/terms/service-terms#1">Service Specific Terms</a>,
+and the
+<a href="https://cloud.google.com/trustedtester/aitos">Additional Terms for Generative AI Preview Products</a>.
+Pre-GA products and features are available "as is" and might have limited
+support. For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+<p>Pre-GA products are in various stages of internal testing and review. As such,
+customers should closely supervise the use of CodeMender, and not use CodeMender
+in situations where serious errors cannot be corrected. This product is made
+available to Customers solely for limited testing and evaluation, and may not be
+used for commercial or production purposes.</p>
+<p>You may only use CodeMender to analyze (i) source code that you own or are authorized to use or (ii) open source code distributed under an OSI-approved license. You must use this offering solely for legitimate security defense purposes (and not for unauthorized testing, exploitation, or cyberattacks) in compliance with the
+<a href="https://cloud.google.com/terms/aup?e=48754805">Google Cloud Acceptable Use Policy</a>
+and the <a href="https://policies.google.com/terms/generative-ai/use-policy">Generative AI Prohibited Use Policy</a>. When using CodeMender built with a
+Google Cyber Model or Google Frontier Cyber Model, or a Google Frontier Model,
+your access to and use of those models is also governed by Sections 31 and 34 of
+the
+<a href="https://cloud.google.com/terms/service-terms#1">Service Specific Terms</a>,
+respectively.</p>
+<p>When disabling human confirmation of write and tool execution actions (as
+described in the
+<a href="../../agents/codemender/set-up-environment.html#configuration-file">configuration file parameters</a>), Customer is responsible for such
+modification under Section 20(j) ("Modifying, Disregarding, or Disabling Safety
+Filters") of the Service Specific Terms. The customer agrees not to
+automatically bypass or circumvent other responses requiring human
+confirmation.</p>
+</blockquote>
+<p><br /></p>
+<p>CodeMender 可以在您的持續整合與持續交付（CI/CD）管道中掃描每一個提取要求。當 CodeMender 在提取要求變更的程式碼中發現嚴重程度為 <code>CRITICAL</code> 或 <code>HIGH</code> 的弱點時，檢查會失敗。提取要求未變更的程式碼中的發現結果會出現在報告中，但不會讓檢查失敗。</p>
+<p>本文件說明如何進行下列事項：</p>
+<ul>
+<li>使用 <a href="https://docs.github.com/en/actions">GitHub
+  Actions</a> 掃描提取要求，並讓 CodeMender 開啟包含修復程式的提取要求。</li>
+<li>使用 Cloud Build 掃描提取要求。</li>
+<li>使用 Git pre-commit 鉤子，在每次提交前掃描您的變更。</li>
+<li>從 Cloud Run 工作與 Cloud Build 步驟，將結構化的 token 與工作階段遙測資料匯出至 Cloud Logging。</li>
+</ul>
+<h2 id="_1">提取要求掃描的運作方式</h2>
+<p>如要掃描提取要求，請以 <code>--diff</code> 旗標與提取要求的基礎分支執行 <code>cm find</code>：</p>
+<pre><code class="language-bash">cm find . --diff=origin/main
+</code></pre>
+<p>針對此指令，CodeMender 會執行下列事項：</p>
+<ol>
+<li>將提取要求分支與基礎分支比較，掃描已修改的原始檔案，以及直接相依於它們的檔案，例如呼叫者與匯入者。</li>
+<li>區分提取要求引入或暴露的新弱點與既有的發現結果，後者會標示為 <code>[LEGACY /
+   UNTOUCHED]</code>。您的 CI 檢查只會因提取要求造成的弱點而封鎖。</li>
+<li>當提取要求造成的發現結果符合 <code>--fail-on</code> 中的嚴重程度時，以狀態 1 結束。預設值為 <code>CRITICAL,HIGH</code>。</li>
+</ol>
+<p>如需 <code>--diff</code> 與其他掃描模式比較的詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/find-modes">CodeMender 尋找模式</a>。</p>
+<h2 id="_2">事前準備</h2>
+<p>CodeMender 在公開預覽階段僅開放給有限的客戶群。
+請聯絡您的業務團隊取得存取權。</p>
+<p><br /></p>
+<p>請確認您的 CodeMender CLI 版本支援提取要求掃描。本文件中的管道每次執行時都會下載最新的穩定版本。如要檢查本機安裝，請執行 <code>cm find --help</code> 並尋找
+<code>--diff</code> 旗標。如要更新 CLI，請執行 <code>cm update</code>。詳情請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment">安裝並設定 CLI</a>。</p>
+<h3 id="_3">所需角色</h3>
+<p>如要取得為 CodeMender 設定 CI/CD 整合所需的權限，</p>
+<p>請要求您的管理員在您的專案上授予您
+下列 IAM 角色：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.serviceAccountAdmin">Service Account Admin</a>（<code>roles/iam.serviceAccountAdmin</code>）</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin">Project IAM Admin</a>（<code>roles/resourcemanager.projectIamAdmin</code>）</li>
+<li>為 GitHub Actions 設定 Workload Identity Federation：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.workloadIdentityPoolAdmin">Workload Identity Pool Admin</a>（<code>roles/iam.workloadIdentityPoolAdmin</code>）</li>
+<li>建立 Cloud Build 觸發條件：</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/cloudbuild.md.txt#cloudbuild.builds.editor">Cloud Build Editor</a>（<code>roles/cloudbuild.builds.editor</code>）</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.serviceAccountUser">Service Account User</a>（<code>roles/iam.serviceAccountUser</code>）</li>
+<li>在本機執行 Git pre-commit 鉤子：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+</ul>
+<p>如需授予角色的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與組織的存取權</a>。</p>
+<p>您可能也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得所需權限。</p>
+<p>如要確保 CI/CD 服務帳號具備在 CI/CD 管道中執行 CodeMender 所需的權限，</p>
+<p>請要求您的管理員將下列 IAM 角色授予 CI/CD 服務帳號：</p>
+<p><strong>Important:</strong> You must grant these roles to the CI/CD service account, <em>not</em> to your user account. Failure to grant the roles to the correct principal might result in permission errors.</p>
+<ul>
+<li>在您的專案上授予 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User</a>（<code>roles/aiplatform.user</code>）</li>
+<li>寫入 Cloud Build 建置記錄：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/logging.md.txt#logging.logWriter">Logs Writer</a>（<code>roles/logging.logWriter</code>），在您的專案上授予</li>
+<li>在 Cloud Storage 值區中儲存 SARIF 報告：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/storage.md.txt#storage.objectUser">Storage Object User</a>（<code>roles/storage.objectUser</code>），在該值區上授予</li>
+</ul>
+<p>如需授予角色的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與組織的存取權</a>。</p>
+<p>您的管理員可能也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>，將所需權限授予 CI/CD 服務帳號。</p>
+<h2 id="_4">安全性考量</h2>
+<p>當您在 <a href="../../agents/codemender/integrate-with-cicd.html#github-actions">GitHub Actions 工作流程</a>、
+<a href="../../agents/codemender/integrate-with-cicd.html#cloud-build">Cloud Build 觸發條件</a> 或 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/integrate-with-cicd#pre-commit-hook">Git pre-commit
+鉤子</a> 中執行 CodeMender 時，CodeMender 會在不要求確認的情況下執行。設定這些整合之前，請考量下列事項：</p>
+<ul>
+<li><strong>Confirmation prompts</strong>：<code>--yes</code> 旗標會關閉要求您確認代理程式指令與檔案寫入的提示。當設定 <code>--sandbox=false</code> 時（或以 <code>--yes</code> 執行 <code>cm fix</code> 或 <code>cm verify</code> 時），<code>--bypass-warning</code> 旗標會略過代理程式可以在您的系統上修改檔案並執行指令的警告。當 <code>cm find</code> 以預設啟用的 OS 層級沙箱與預設網路隔離（<code>permissive-closed</code>）執行時，工作區會以唯讀方式掛載，<code>cm find</code> 會自動略過指令確認提示與警告。使用這些旗標之前，請先閱讀本文件開頭的 Preview 條款，包括停用人為確認的相關條款。</li>
+<li><strong>Sandbox and policy boundaries</strong>：CI 管道會以 <code>--sandbox=false</code> 關閉 CodeMender 沙箱。代理程式執行的指令（例如修復發現結果時的建置與測試）擁有與該工作相同的存取權，包括其 Google Cloud 憑證與網路存取權。Linux 沙箱使用使用者命名空間，某些 CI 環境（例如無特殊權限的容器）並不支援。即使設定了 <code>--sandbox=false</code>，CodeMender 仍會強制執行工作區路徑邊界與 <code>command_policy.yaml</code> 封鎖清單，除非您明確傳入 <code>--allow-all-paths</code> 或 <code>--allow-all-commands</code>。只在隔離、可拋棄的環境中關閉沙箱。如果您的 CI 環境支援沙箱，請移除 <code>--sandbox=false</code>。</li>
+<li><strong>Runners</strong>：在 GitHub 託管的執行器上執行 GitHub Actions 工作流程，例如 <code>ubuntu-24.04</code>，這類執行器會在新的虛擬機器中執行每個工作。不要使用會在多個工作之間重複使用的自我託管執行器。</li>
+<li><strong>Untrusted code</strong>：提取要求中的程式碼可能包含試圖引導代理程式的文字。GitHub Actions 工作流程只掃描來自同一個存放庫內分支的提取要求，而這類分支只有具備寫入權限的使用者能建立。對於 Cloud Build，請使用留言控制，讓存放庫擁有者或協作者必須先核准來自其他貢獻者的提取要求建置。</li>
+<li><strong>Access</strong>：只為每個服務帳號授予其管道所需的
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/integrate-with-cicd#required-roles">Identity and Access Management (IAM) 角色</a>。</li>
+<li><strong>Worst case</strong>：關於代理程式在未經確認即執行時可能發生的情況，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#confirmation-prompts">Confirmation
+  prompts</a>。</li>
+</ul>
+<h2 id="github-actions">使用 GitHub Actions 掃描提取要求</h2>
+<p>本節的工作流程會掃描 GitHub.com 上存放庫中的每個提取要求。當 CodeMender 在提取要求的變更中發現嚴重程度為 <code>CRITICAL</code> 或 <code>HIGH</code>
+的弱點時，工作流程會執行下列事項：</p>
+<ul>
+<li>讓 <strong>CodeMender scan</strong> 檢查失敗。</li>
+<li>針對每個發現結果執行 <code>cm fix</code>，並將修復程式以提取要求的形式開啟到該提取要求的分支。</li>
+</ul>
+<p>工作流程也會將發現結果上傳至 GitHub 程式碼掃描。</p>
+<h3 id="workload-identity-federation">設定 Workload Identity Federation</h3>
+<p>工作流程使用 <a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation.md.txt">Workload Identity Federation</a> 向 Google Cloud 驗證身分，因此您不需要在 GitHub 中儲存
+服務帳號金鑰。請使用
+Google Cloud CLI 執行下列指令：</p>
+<ol>
+<li>為您的專案與存放庫設定 Shell 變數：</li>
+</ol>
+<p><code>bash
+   PROJECT_ID="PROJECT_ID"
+   GITHUB_ORG="GITHUB_ORG"
+   REPO="GITHUB_ORG/REPOSITORY"</code></p>
+<p>替換下列項目：
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
+   - <code>GITHUB_ORG</code>：您的 GitHub 組織名稱，或個人帳號中存放庫的 GitHub 使用者名稱。
+   - <code>REPOSITORY</code>：您的 GitHub 存放庫名稱。
+2. 啟用 Workload Identity Federation 使用的 API：</p>
+<p><code>bash
+   gcloud services enable iam.googleapis.com \
+       cloudresourcemanager.googleapis.com iamcredentials.googleapis.com \
+       sts.googleapis.com --project="${PROJECT_ID}"</code>
+3. 為工作流程建立服務帳號，並授予它 Agent Platform User
+   IAM 角色（<code>roles/aiplatform.user</code>）：</p>
+<p>```bash
+   gcloud iam service-accounts create codemender-ci \
+       --project="${PROJECT_ID}" \
+       --display-name="CodeMender CI"</p>
+<p>gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+       --member="serviceAccount:codemender-ci@${PROJECT_ID}.iam.gserviceaccount.com" \
+       --role="roles/aiplatform.user"
+   <code>``
+4. 建立 Workload Identity 集區。如果您已有供 GitHub
+   Actions 使用的集區，請略過此步驟，並在下列步驟中使用您集區的 ID 代替</code>github`。</p>
+<p><code>bash
+   gcloud iam workload-identity-pools create github \
+       --project="${PROJECT_ID}" \
+       --location="global" \
+       --display-name="GitHub Actions"</code>
+5. 在集區中為 GitHub 建立提供者。屬性條件只接受
+   <code>GITHUB_ORG</code> 所擁有存放庫的 tokens。</p>
+<p><code>bash
+   gcloud iam workload-identity-pools providers create-oidc codemender \
+       --project="${PROJECT_ID}" \
+       --location="global" \
+       --workload-identity-pool="github" \
+       --display-name="CodeMender" \
+       --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_owner=assertion.repository_owner" \
+       --attribute-condition="assertion.repository_owner == '${GITHUB_ORG}'" \
+       --issuer-uri="https://token.actions.githubusercontent.com"</code>
+6. 讓存放庫中的工作流程使用該服務帳號：</p>
+<p>```bash
+   POOL_ID=$(gcloud iam workload-identity-pools describe github \
+       --project="${PROJECT_ID}" \
+       --location="global" \
+       --format="value(name)")</p>
+<p>gcloud iam service-accounts add-iam-policy-binding \
+       "codemender-ci@${PROJECT_ID}.iam.gserviceaccount.com" \
+       --project="${PROJECT_ID}" \
+       --role="roles/iam.workloadIdentityUser" \
+       --member="principalSet://iam.googleapis.com/${POOL_ID}/attribute.repository/${REPO}"
+   ```
+7. 取得提供者的完整名稱。您在下一節會需要它。</p>
+<p><code>bash
+   gcloud iam workload-identity-pools providers describe codemender \
+       --project="${PROJECT_ID}" \
+       --location="global" \
+       --workload-identity-pool="github" \
+       --format="value(name)"</code></p>
+<p>輸出看起來像這樣：</p>
+<p><code>text
+   projects/123456789/locations/global/workloadIdentityPools/github/providers/codemender</code></p>
+<p>Workload Identity Federation 與 IAM 的變更最多可能需要 5
+分鐘才會生效。詳情請參閱 <a href="https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines">使用部署管道設定 Workload Identity Federation</a>。</p>
+<h3 id="_5">新增存放庫密鑰</h3>
+<p>在您的存放庫中，前往 <strong>Settings</strong> &gt; <strong>Secrets and variables</strong>
+&gt; <strong>Actions</strong>，並新增下列存放庫密鑰：</p>
+<table>
+<thead>
+<tr>
+<th>密鑰</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GCP_PROJECT_ID</code></td>
+<td>您的專案 ID。</td>
+</tr>
+<tr>
+<td><code>GCP_WIF_PROVIDER</code></td>
+<td>上一節中提供者的完整名稱。</td>
+</tr>
+<tr>
+<td><code>GCP_WIF_SERVICE_ACCOUNT</code></td>
+<td><code>codemender-ci@PROJECT_ID.iam.gserviceaccount.com</code>，其中 <code>PROJECT_ID</code> 是您的專案 ID。</td>
+</tr>
+</tbody>
+</table>
+<p>詳情請參閱 <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets">在 GitHub
+Actions 中使用密鑰</a>。</p>
+<h3 id="_6">設定存放庫設定</h3>
+<ol>
+<li>如要讓自動修復工作開啟提取要求，請前往 <strong>Settings</strong> &gt; <strong>Actions</strong> &gt; <strong>General</strong>。在 <strong>Workflow permissions</strong> 底下，選取 <strong>Allow GitHub Actions to create and approve pull requests</strong>，然後按一下 <strong>Save</strong>。組織中的存放庫會從組織繼承此設定。如果您無法變更，請詢問組織擁有者。如果您不使用自動修復，請略過此步驟。詳情請參閱 <a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#preventing-github-actions-from-creating-or-approving-pull-requests">管理存放庫的
+   GitHub Actions 設定</a>。</li>
+<li>請確認存放庫可使用 GitHub 程式碼掃描。對於私人和內部存放庫，程式碼掃描需要 GitHub Code Security。如果無法使用程式碼掃描，請刪除掃描工作中的 <strong>Upload results to
+   code scanning</strong> 步驟，以及 <code>security-events</code> 與 <code>actions</code> 權限。否則，上傳會失敗，掃描工作也會跟著失敗。詳情請參閱 <a href="https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/upload-sarif-file">將 SARIF 檔案上傳至
+   GitHub</a>。</li>
+</ol>
+<h3 id="_7">新增工作流程</h3>
+<p>將下列工作流程提交至您的存放庫，路徑為
+<code>.github/workflows/codemender.yml</code>：</p>
+<pre><code class="language-yaml">name: CodeMender
+
+on:
+  pull_request:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CM_DOWNLOAD_URL: https://artifactregistry.googleapis.com/download/v1/projects/cmoc-prod/locations/us/repositories/codemender-cli-production/files/cm%3Astable%3Acm-linux-amd64.zip:download?alt=media
+
+jobs:
+  scan:
+    name: CodeMender scan
+    # Workflows for fork and Dependabot pull requests can't read this
+    # repository's secrets, so they can't authenticate to Google Cloud.
+    if: &gt;-
+      github.event.pull_request.head.repo.full_name == github.repository &amp;&amp;
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write         # Workload Identity Federation
+      security-events: write  # Upload SARIF to code scanning
+      actions: read           # Upload SARIF from a private repository
+    outputs:
+      findings: ${{ steps.scan.outputs.findings }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # cm needs the base branch history
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_WIF_SERVICE_ACCOUNT }}
+
+      - name: Install the CodeMender CLI
+        run: |
+          curl -fsSL -o &quot;$RUNNER_TEMP/cm.zip&quot; &quot;$CM_DOWNLOAD_URL&quot;
+          unzip -q -o &quot;$RUNNER_TEMP/cm.zip&quot; -d &quot;$RUNNER_TEMP/cm&quot;
+          echo &quot;$RUNNER_TEMP/cm&quot; &gt;&gt; &quot;$GITHUB_PATH&quot;
+
+      - name: Scan the pull request
+        id: scan
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          FAIL_ON: CRITICAL,HIGH
+        run: |
+          cm init
+          status=0
+          cm find . \
+            --diff=&quot;origin/$BASE_REF&quot; \
+            --diff-workers=16 \
+            --fail-on=&quot;$FAIL_ON&quot; \
+            --format=sarif \
+            --output=codemender.sarif \
+            --sandbox=false \
+            --yes \
+            --bypass-warning || status=$?
+
+          # Save the findings that failed the scan for the autofix job. Like the
+          # CI gate, skip findings labeled [LEGACY / UNTOUCHED]: they're in code
+          # that the pull request didn't change.
+          echo '[]' &gt; &quot;$RUNNER_TEMP/codemender-findings.json&quot;
+          if [ &quot;$status&quot; -ne 0 ]; then
+            cm report --format=json --status=OPEN \
+              | jq --arg fail_on &quot;$FAIL_ON&quot; '
+                  ($fail_on | ascii_upcase | split(&quot;,&quot;)) as $severities
+                  | [.[]
+                     | select(.title | startswith(&quot;[LEGACY / UNTOUCHED]&quot;) | not)
+                     | select(.severity | ascii_upcase | IN($severities[]))]' \
+              &gt; &quot;$RUNNER_TEMP/codemender-findings.json&quot;
+          fi
+          echo &quot;findings=$(jq length &quot;$RUNNER_TEMP/codemender-findings.json&quot;)&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          exit &quot;$status&quot;
+
+      - name: Upload results to code scanning
+        if: ${{ !cancelled() &amp;&amp; hashFiles('codemender.sarif') != '' }}
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: codemender.sarif
+          category: codemender
+
+      - name: Save findings for autofix
+        if: ${{ !cancelled() &amp;&amp; steps.scan.outputs.findings &gt; 0 }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: codemender-findings
+          path: ${{ runner.temp }}/codemender-findings.json
+          retention-days: 1
+
+  autofix:
+    name: CodeMender autofix
+    needs: scan
+    if: ${{ !cancelled() &amp;&amp; needs.scan.outputs.findings &gt; 0 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write        # Push the fix branch
+      pull-requests: write   # Open the fix pull request
+      id-token: write        # Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+          persist-credentials: false
+
+      - uses: google-github-actions/auth@v3
+        with:
+          project_id: ${{ secrets.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_WIF_SERVICE_ACCOUNT }}
+
+      - name: Install the CodeMender CLI
+        run: |
+          curl -fsSL -o &quot;$RUNNER_TEMP/cm.zip&quot; &quot;$CM_DOWNLOAD_URL&quot;
+          unzip -q -o &quot;$RUNNER_TEMP/cm.zip&quot; -d &quot;$RUNNER_TEMP/cm&quot;
+          echo &quot;$RUNNER_TEMP/cm&quot; &gt;&gt; &quot;$GITHUB_PATH&quot;
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: codemender-findings
+          path: ${{ runner.temp }}/codemender
+
+      - name: Fix findings
+        run: |
+          # Keep CodeMender state and the auth action's credentials file out of
+          # the commits, and out of the `git clean` that cm fix runs.
+          printf '%s\n' .cm_project 'gha-creds-*.json' &gt;&gt; .git/info/exclude
+
+          cm init
+          # Fix in the repository root instead of each file's directory.
+          printf 'project_paths:\n  - &quot;%s&quot;\n' &quot;$GITHUB_WORKSPACE&quot; \
+            &gt;&gt; ~/.codemender/config.yaml
+          cm report import -f &quot;$RUNNER_TEMP/codemender/codemender-findings.json&quot;
+
+          git config user.name &quot;github-actions[bot]&quot;
+          git config user.email \
+            &quot;41898282+github-actions[bot]@users.noreply.github.com&quot;
+
+          cm report --format=json --status=OPEN \
+            | jq -r '.[] | [.finding_id, .title] | @tsv' \
+            &gt; &quot;$RUNNER_TEMP/findings.tsv&quot;
+          while IFS=$'\t' read -r id title; do
+            # cm fix exits 0 when it makes no edits, so also check for changes.
+            if cm fix &quot;$id&quot; \
+                 --sandbox=false --yes --bypass-warning &lt; /dev/null &amp;&amp;
+               ! git diff --quiet; then
+              git commit -q -a -m &quot;Fix $title&quot; -m &quot;CodeMender finding $id&quot;
+            else
+              echo &quot;::warning::CodeMender didn't fix \&quot;$title\&quot; ($id).&quot;
+            fi
+            # Discard files the fix agent created, such as test output.
+            git reset -q --hard
+            git clean -q -fd
+          done &lt; &quot;$RUNNER_TEMP/findings.tsv&quot;
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: codemender/fix-pr-${{ github.event.pull_request.number }}
+          base: ${{ github.head_ref }}
+          title: &quot;CodeMender fixes for #${{ github.event.pull_request.number }}&quot;
+          body: |
+            CodeMender generated these fixes for findings in #${{ github.event.pull_request.number }}.
+            Review each commit before you merge this pull request into `${{ github.head_ref }}`.
+</code></pre>
+<h3 id="_8">工作流程詳細資訊</h3>
+<p>下圖顯示提取要求掃描與自動修復工作如何互動：</p>
+<p><img alt="提取要求會先經過掃描。如果沒有封鎖性的發現結果，檢查就會通過。否則，檢查會失敗，CodeMender 會開啟修復提取要求，而合併修復程式後會再次掃描該提取要求。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/agents/codemender/images/codemender_pr_workflow.svg" /></p>
+<p><em>CodeMender scan</em> 工作會執行下列事項：</p>
+<ol>
+<li>將提取要求連同其完整歷史記錄一併簽出。對於提取要求，GitHub 會簽出提取要求分支合併至基礎分支的合併提交。</li>
+<li>向 Google Cloud 驗證身分，並下載 CodeMender CLI 的最新穩定版本。</li>
+<li>針對基礎分支執行 <code>cm find --diff</code>。如果 CodeMender 在提取要求的變更中發現嚴重程度列於 <code>FAIL_ON</code> 的弱點，此工作會失敗。</li>
+<li>將報告上傳至 GitHub 程式碼掃描，即使掃描讓工作失敗也會上傳。報告包含標示為 <code>[LEGACY / UNTOUCHED]</code> 的發現結果。當發現結果的所有行都位於提取要求的差異中時，程式碼掃描也會在提取要求的檢查中顯示該發現結果。</li>
+<li>儲存讓工作失敗的發現結果，供自動修復工作使用。</li>
+</ol>
+<p>掃描工作不會針對來自分支（fork）或 Dependabot 的提取要求執行，
+因為這類提取要求的工作流程無法讀取存放庫的密鑰。
+GitHub 會將略過的工作回報為成功，因此即使您將此檢查設為必要檢查，它也不會封鎖這些
+提取要求。請自行審查這些提取要求，或在本機以 <code>cm find --diff</code> 掃描它們。</p>
+<p><em>CodeMender autofix</em> 工作會在掃描工作儲存發現結果時執行。它會
+執行下列事項：</p>
+<ol>
+<li>簽出提取要求分支。</li>
+<li>針對每個發現結果執行 <code>cm fix</code>，並將每個修復分別提交。如果 CodeMender 未修復某個發現結果，此工作會記錄警告。此工作只會提交對存放庫中既有檔案的變更，並捨棄修復代理程式建立的任何檔案，例如測試輸出。</li>
+<li>從 <code>codemender/fix-pr-NUMBER</code> 分支開啟提取要求，進入該提取要求分支，其中 <code>NUMBER</code> 是提取要求編號。如果修復提取要求已存在，此工作會更新它。如果 CodeMender 未修復任何發現結果，或此工作達到 60 分鐘逾時，就不會開啟提取要求。</li>
+</ol>
+<h3 id="_9">審查並合併修復程式</h3>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Important:</strong> CodeMender fixes are AI-generated. Always review each commit and verify that your tests pass before you merge the fix pull request.</p>
+</blockquote>
+<p>GitHub 不會自動為工作流程以 <code>GITHUB_TOKEN</code> 建立的提取要求執行工作流程。如要掃描修復提取要求，具備存放庫寫入權限的使用者可在修復提取要求中按一下 <strong>Approve workflows to run</strong>。</p>
+<p>當您合併修復提取要求時，提取要求分支會變更，工作流程會再次掃描原始提取要求。</p>
+<h3 id="_10">自訂工作流程</h3>
+<p>您可以透過下列方式自訂工作流程：</p>
+<ul>
+<li>如要變更會讓檢查失敗的嚴重程度，請在 <strong>Scan the pull
+  request</strong> 步驟中，將 <code>FAIL_ON</code> 設為以逗號分隔且不含空格的嚴重程度清單，例如 <code>CRITICAL,HIGH,MEDIUM</code>。有效值為 <code>CRITICAL</code>、<code>HIGH</code>、<code>MEDIUM</code> 與 <code>LOW</code>。</li>
+<li>如要回報發現結果但不讓檢查失敗，請設定 <code>FAIL_ON: ""</code>。工作流程仍會將發現結果上傳至程式碼掃描，但不會執行自動修復工作。</li>
+<li>如只要掃描進入某些分支的提取要求，請在
+  <code>pull_request</code> 觸發條件中加入 <code>branches</code> 篩選器。如此一來，工作流程就不會掃描修復
+  提取要求，因為它們的基礎是提取要求分支：</li>
+</ul>
+<p><code>yaml
+  on:
+    pull_request:
+      branches: [main]</code>
+- 如要關閉自動修復，請刪除 <code>autofix</code> 工作與 <strong>Save findings for
+  autofix</strong> 步驟。</p>
+<ul>
+<li>
+<p>如要在執行掃描之前（或在排程的
+  監控工作流程中）驗證憑證、設定、網路可連通性與
+  IAM 權限，請執行 <code>cm health --strict</code>（加上 <code>--json</code> 可取得
+  機器可讀的輸出）。結束代碼與旗標詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#check-health">檢查服務連線與權限</a>。</p>
+</li>
+<li>
+<p>如要輸出僅含 ASCII 且不含表情符號、Unicode 符號或終端機
+  色彩的記錄，請在工作流程的 <code>env</code> 區塊中加入 <code>CM_PLAIN: "true"</code>，或將
+  <code>--plain</code> 傳入每個 <code>cm</code> 指令。優先順序規則與報告格式
+  詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#plain-text-output">設定純文字輸出</a>。</p>
+</li>
+</ul>
+<h2 id="cloud-build">使用 Cloud Build 掃描提取要求</h2>
+<p>本節的建置會掃描已連接至 Cloud Build 的 GitHub 存放庫中的每個提取要求。當
+CodeMender 在提取要求的變更中發現嚴重程度為 <code>CRITICAL</code> 或 <code>HIGH</code> 的弱點時，建置與其 GitHub 檢查都會失敗。此建置不會修復發現結果。</p>
+<p>開始之前，請先執行下列事項：</p>
+<ol>
+<li>將您的存放庫以第二代存放庫的形式連接至 Cloud Build。詳情請參閱<a href="https://docs.cloud.google.com/build/docs/automating-builds/github/connect-repo-github">連接至 GitHub
+   存放庫</a>。</li>
+<li>在可存取 CodeMender 的
+   專案中，啟用 Cloud Build API 與 IAM API。此建置會在執行建置的
+   專案中使用 CodeMender。</li>
+</ol>
+<p><code>bash
+   PROJECT_ID="PROJECT_ID"
+   gcloud services enable cloudbuild.googleapis.com iam.googleapis.com \
+       --project="${PROJECT_ID}"</code></p>
+<p>將 <code>PROJECT_ID</code> 換成您的 Google Cloud
+   專案 ID。</p>
+<h3 id="_11">建立服務帳號</h3>
+<p>為建置建立服務帳號。授予它 Agent Platform User
+IAM 角色（<code>roles/aiplatform.user</code>）以使用 CodeMender，並授予
+Logs Writer 角色（<code>roles/logging.logWriter</code>）以寫入建置記錄：</p>
+<pre><code class="language-bash">SA=&quot;codemender-build@${PROJECT_ID}.iam.gserviceaccount.com&quot;
+
+gcloud iam service-accounts create codemender-build \
+    --project=&quot;${PROJECT_ID}&quot; \
+    --display-name=&quot;CodeMender Cloud Build&quot;
+
+gcloud projects add-iam-policy-binding &quot;${PROJECT_ID}&quot; \
+    --member=&quot;serviceAccount:${SA}&quot; \
+    --role=&quot;roles/aiplatform.user&quot;
+
+gcloud projects add-iam-policy-binding &quot;${PROJECT_ID}&quot; \
+    --member=&quot;serviceAccount:${SA}&quot; \
+    --role=&quot;roles/logging.logWriter&quot;
+</code></pre>
+<p>如要在 Cloud Storage 值區中儲存 SARIF 報告，也請授予服務帳號
+該值區的存取權：</p>
+<pre><code class="language-bash">BUCKET=&quot;BUCKET&quot;
+
+gcloud storage buckets add-iam-policy-binding &quot;gs://${BUCKET}&quot; \
+    --member=&quot;serviceAccount:${SA}&quot; \
+    --role=&quot;roles/storage.objectUser&quot;
+</code></pre>
+<p>將 <code>BUCKET</code> 換成您的 Cloud Storage
+值區名稱。</p>
+<h3 id="_12">新增建置設定</h3>
+<p>將下列建置設定提交至存放庫根目錄，檔名為
+<code>cloudbuild.yaml</code>：</p>
+<pre><code class="language-yaml"># Scans a pull request with CodeMender. The build fails when CodeMender finds
+# a CRITICAL or HIGH vulnerability in the pull request's changes.
+steps:
+  - id: install-codemender
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    script: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      curl -fsSL -o /tmp/cm.zip &quot;$_CM_DOWNLOAD_URL&quot;
+      python3 -m zipfile -e /tmp/cm.zip /workspace/.codemender-cli
+      chmod +x /workspace/.codemender-cli/cm
+
+  - id: fetch-history
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    script: |
+      #!/usr/bin/env bash
+      set -euo pipefail
+      : &quot;${_BASE_BRANCH:?Run this build from a pull request trigger.}&quot;
+      # Triggers check out only the pull request's commit. CodeMender needs the
+      # history back to where the pull request branched from the base branch.
+      # Fetch from origin, or from GitHub if origin isn't configured.
+      refspec=&quot;+refs/heads/$_BASE_BRANCH:refs/remotes/origin/$_BASE_BRANCH&quot;
+      git fetch --quiet --unshallow origin &quot;$refspec&quot; ||
+        git fetch --quiet --unshallow \
+          &quot;https://github.com/$REPO_FULL_NAME.git&quot; &quot;$refspec&quot;
+      merge_base=$(git merge-base HEAD &quot;origin/$_BASE_BRANCH&quot;)
+      echo &quot;Merge base with $_BASE_BRANCH: $merge_base&quot;
+
+  - id: scan
+    name: gcr.io/google.com/cloudsdktool/google-cloud-cli:slim
+    script: |
+      #!/usr/bin/env bash
+      set -uo pipefail
+      export PATH=&quot;/workspace/.codemender-cli:$PATH&quot;
+      # The project that has access to CodeMender.
+      export GOOGLE_CLOUD_PROJECT=&quot;$PROJECT_ID&quot;
+      cm init || exit 1
+      status=0
+      cm find . \
+        --diff=&quot;origin/$_BASE_BRANCH&quot; \
+        --diff-workers=16 \
+        --fail-on=CRITICAL,HIGH \
+        --format=sarif \
+        --output=codemender.sarif \
+        --sandbox=false \
+        --yes \
+        --bypass-warning || status=$?
+
+      # cm find writes the SARIF report when the scan completes.
+      if [ -f codemender.sarif ]; then
+        # cm find doesn't print finding details, so print them here.
+        cm report --status=OPEN --format=md
+        if [ -n &quot;${_REPORT_BUCKET:-}&quot; ]; then
+          gcloud storage cp codemender.sarif \
+            &quot;gs://$_REPORT_BUCKET/codemender/$BUILD_ID.sarif&quot; || status=1
+        fi
+      fi
+      exit &quot;$status&quot;
+
+substitutions:
+  _CM_DOWNLOAD_URL: https://artifactregistry.googleapis.com/download/v1/projects/cmoc-prod/locations/us/repositories/codemender-cli-production/files/cm%3Astable%3Acm-linux-amd64.zip:download?alt=media
+  _REPORT_BUCKET: ''  # Optional: a bucket to save the SARIF report in.
+
+timeout: 1200s
+options:
+  automapSubstitutions: true
+  logging: CLOUD_LOGGING_ONLY
+</code></pre>
+<h3 id="_13">建立觸發條件</h3>
+<p>建立觸發條件，為每個進入 <code>main</code> 的提取要求執行建置：</p>
+<pre><code class="language-bash">REGION=&quot;REGION&quot;
+CONNECTION=&quot;CONNECTION&quot;
+REPOSITORY=&quot;REPOSITORY&quot;
+
+gcloud builds triggers create github \
+    --project=&quot;${PROJECT_ID}&quot; \
+    --region=&quot;${REGION}&quot; \
+    --name=&quot;codemender-scan&quot; \
+    --repository=&quot;projects/${PROJECT_ID}/locations/${REGION}/connections/${CONNECTION}/repositories/${REPOSITORY}&quot; \
+    --pull-request-pattern='^main$' \
+    --comment-control=COMMENTS_ENABLED_FOR_EXTERNAL_CONTRIBUTORS_ONLY \
+    --build-config=cloudbuild.yaml \
+    --service-account=&quot;projects/${PROJECT_ID}/serviceAccounts/${SA}&quot;
+</code></pre>
+<p>替換下列項目：</p>
+<ul>
+<li><code>REGION</code>：您的 Cloud Build 存放庫連線所在區域。</li>
+<li><code>CONNECTION</code>：您的 Cloud Build 存放庫連線名稱。</li>
+<li><code>REPOSITORY</code>：Cloud Build 中已連接存放庫的名稱。</li>
+</ul>
+<p>請注意下列選項：</p>
+<ul>
+<li><code>--pull-request-pattern</code> 是針對提取要求基礎分支的規則運算式。使用 <code>^</code> 與 <code>$</code> 比對完整的分支名稱。</li>
+<li>使用 <code>--comment-control=COMMENTS_ENABLED_FOR_EXTERNAL_CONTRIBUTORS_ONLY</code> 時，建置會為存放庫擁有者與協作者的提取要求自動執行。對於其他貢獻者的提取要求，建置會在擁有者或協作者於提取要求上留言 <code>/gcbrun</code> 後執行。</li>
+<li>如要在值區中儲存 SARIF 報告，請加上 <code>--substitutions=_REPORT_BUCKET="${BUCKET}"</code>。</li>
+</ul>
+<p>您也可以在 Google Cloud 主控台中建立觸發條件。詳情請參閱
+<a href="https://docs.cloud.google.com/build/docs/automating-builds/github/build-repos-from-github">從 GitHub 建置存放庫</a>。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>Caution:</strong> The build runs the pull request's version of <code>cloudbuild.yaml</code> with the trigger's service account. Before you comment <code>/gcbrun</code> on a pull request, review its changes, including any changes to <code>cloudbuild.yaml</code>.</p>
+</blockquote>
+<p>如要在 GitHub 中顯示建置記錄，請在建立觸發條件時加上 <code>--include-logs-with-status</code>，並授予服務帳號 Logs Viewer 角色
+（<code>roles/logging.viewer</code>）。如此一來，任何能在 GitHub 中查看該檢查的人都能讀取
+建置記錄，包括發現結果。</p>
+<h3 id="_14">建置的運作方式</h3>
+<p>此建置包含三個步驟：</p>
+<ol>
+<li><code>install-codemender</code> 會下載 CodeMender CLI 的最新穩定版本。</li>
+<li><code>fetch-history</code> 會擷取基礎分支與 CodeMender 需要的歷史記錄。Cloud Build 只會簽出啟動建置的提交。此步驟會從 <code>origin</code> 遠端擷取。如果未設定 <code>origin</code>，此步驟會在沒有憑證的情況下從 GitHub 擷取，這只適用於公開存放庫。在這種情況下，私人存放庫需要憑證，例如 SSH 金鑰。詳情請參閱<a href="https://docs.cloud.google.com/build/docs/access-github-from-build">在建置中使用
+   SSH 金鑰存取 GitHub</a>。</li>
+<li><code>scan</code> 會針對基礎分支執行 <code>cm find --diff</code>。掃描完成時，此步驟會將所有發現結果印在建置記錄中。如果您設定了 <code>_REPORT_BUCKET</code>，此步驟也會將 SARIF 報告複製到 <code>gs://BUCKET/codemender/BUILD_ID.sarif</code>。</li>
+</ol>
+<p>如要變更會讓建置失敗的嚴重程度，請編輯 <code>scan</code>
+步驟中的 <code>--fail-on</code>。如果您在沒有提取要求觸發條件的情況下執行建置，它會以
+訊息 <code>Run this build from a pull request trigger.</code> 失敗。</p>
+<p>如要輸出僅含 ASCII 且不含表情符號或 Unicode
+符號的建置記錄與 Markdown 報告，請在 <code>scan</code> 步驟中加上 <code>export CM_PLAIN=true</code>，或將 <code>--plain</code> 傳入
+<code>cm</code> 指令。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#plain-text-output">設定純文字
+輸出</a>。</p>
+<h2 id="_15">在每次提交前掃描</h2>
+<p>Git pre-commit 鉤子可以掃描您已加入暫存區的變更，並在
+CodeMender 發現嚴重程度為 <code>CRITICAL</code> 或 <code>HIGH</code> 的弱點時封鎖提交。開發人員可以略過此鉤子，因此請將它作為 CI 掃描的補充，而非取代 CI 掃描。</p>
+<p>每位使用此鉤子的開發人員都需要下列項目：</p>
+<ul>
+<li>CodeMender CLI，已依<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment">安裝並設定
+  CLI</a> 所述安裝與設定，包括 <code>gcloud auth application-default login</code> 與 <code>cm init</code>。此鉤子需要在 <code>PATH</code> 上有 <code>cm</code>。</li>
+<li>在可存取 CodeMender 的專案中具備 Agent Platform User 角色（<code>roles/aiplatform.user</code>）。CodeMender 會使用 <code>GOOGLE_CLOUD_PROJECT</code> 環境變數中的專案。如果未設定該變數，CodeMender 會使用您應用程式預設憑證中的專案，或您的 gcloud CLI 預設專案。</li>
+</ul>
+<p>如要新增此鉤子，請將下列指令碼儲存為存放庫中的 <code>.git/hooks/pre-commit</code>：</p>
+<pre><code class="language-bash">#!/bin/sh
+# Scans staged changes with CodeMender before each commit.
+if ! cm find . --diff --staged --fail-on=CRITICAL,HIGH \
+    --yes --bypass-warning; then
+  echo &quot;CodeMender blocked this commit. To see the findings, run:&quot; &gt;&amp;2
+  echo &quot;  cm report --status=OPEN&quot; &gt;&amp;2
+  echo &quot;To commit anyway, run git commit --no-verify.&quot; &gt;&amp;2
+  exit 1
+fi
+</code></pre>
+<p>讓指令碼可執行，然後將 <code>.cm_project</code> 加入您的 <code>.gitignore</code>
+檔案，以免提交 CodeMender 為追蹤存放庫而建立的檔案：</p>
+<pre><code class="language-bash">chmod +x .git/hooks/pre-commit
+echo .cm_project &gt;&gt; .gitignore
+</code></pre>
+<p>當您執行 <code>git commit</code> 時，此鉤子會掃描已加入暫存區變更的檔案。此
+掃描可能需要幾分鐘。此鉤子不會關閉 CodeMender 沙箱。</p>
+<p>如要在不掃描的情況下提交，請執行 <code>git commit --no-verify</code>。</p>
+<h2 id="_16">掃描旗標</h2>
+<p>下列 <code>cm find</code> 旗標可控制提取要求掃描。所有旗標請執行 <code>cm
+find --help</code> 查看：</p>
+<table>
+<thead>
+<tr>
+<th>旗標</th>
+<th>預設值</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--diff[=REF]</code></td>
+<td>關閉</td>
+<td>掃描與 <code>REF</code>（例如 <code>origin/main</code>）比較的變更。未提供 <code>REF</code> 時，掃描已追蹤檔案中未提交的變更（與 <code>HEAD</code> 比較）。不能與 <code>--deep</code> 或 <code>--quick</code> 併用。</td>
+</tr>
+<tr>
+<td><code>--staged</code></td>
+<td>關閉</td>
+<td>與 <code>--diff</code> 併用時，只掃描已加入暫存區的變更。</td>
+</tr>
+<tr>
+<td><code>--diff-workers COUNT</code></td>
+<td><code>4</code></td>
+<td>同時掃描的檔案數量，介於 1 至 16。</td>
+</tr>
+<tr>
+<td><code>--diff-max-neighbors COUNT</code></td>
+<td><code>10</code></td>
+<td>要掃描的相依檔案數量上限。</td>
+</tr>
+<tr>
+<td><code>--fail-on SEVERITIES</code></td>
+<td><code>CRITICAL,HIGH</code></td>
+<td>與 <code>--diff</code> 併用時，會讓 <code>cm find</code> 以狀態 1 結束的嚴重程度。值為空時，發現結果不會影響結束狀態。</td>
+</tr>
+<tr>
+<td><code>--fail-on-truncation</code></td>
+<td>關閉</td>
+<td>與 <code>--diff</code> 併用時，如果 CodeMender 發現的相依檔案數量超過 <code>--diff-max-neighbors</code> 的允許值，則以狀態 1 結束。</td>
+</tr>
+<tr>
+<td><code>--format FORMAT</code></td>
+<td><code>table</code></td>
+<td>報告格式：<code>table</code>、<code>json</code> 或 <code>sarif</code>。</td>
+</tr>
+<tr>
+<td><code>--output FILE</code></td>
+<td>標準輸出</td>
+<td>要寫入報告的檔案。</td>
+</tr>
+<tr>
+<td><code>--plain</code></td>
+<td>關閉</td>
+<td>輸出僅含 ASCII 且不含表情符號、Unicode 符號或終端機色彩的記錄與 <code>table</code> 報告。您也可以在所有 <code>cm</code> 指令中設定 <code>CM_PLAIN=true</code>。</td>
+</tr>
+<tr>
+<td><code>--duration DURATION</code>（或 <code>--timeout DURATION</code>）</td>
+<td><code>0s</code>（無限制）</td>
+<td>設定掃描的最長實際執行時間（例如 <code>15m</code> 或 <code>1h</code>），或設定 <code>CM_DURATION</code> 環境變數。如果掃描在完成前達到此上限，<code>cm find</code> 會儲存目前為止發現的所有發現結果；若有任何發現結果符合 <code>--fail-on</code>，則以狀態 <code>1</code> 結束，否則以狀態 <code>50</code> 結束。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="token-logging">將 token 遙測資料匯出至 Logging</h2>
+<p>在 Cloud Run 工作與
+Cloud Build 步驟等短暫存在的容器中，<code>~/.codemender/logs/sessions/</code> 底下的本機檔案在
+容器結束後不會保留。Cloud Run 工作與
+Logging 代理程式會自動將寫入標準輸出（<code>stdout</code>）或標準錯誤（<code>stderr</code>）的每個單行 JSON 物件
+解析為結構化的 <code>jsonPayload</code> 記錄項目。在 Cloud Build 中，步驟輸出根據預設會寫入
+為 <code>textPayload</code>；請在您的
+<code>cloudbuild.yaml</code> 檔案中設定 <code>options.enableStructuredLogging: true</code>，讓 Cloud Build 將 JSON 行解析為 <code>jsonPayload</code>。</p>
+<p>如要將共用同一個中央 Google Cloud
+專案的多個團隊的 token 使用量分別歸屬，請使用 <code>--team-id</code>、<code>CM_TEAM_ID</code> 環境變數，或 <code>~/.codemender/config.yaml</code> 中的 <code>team_id</code>，設定團隊識別碼（1 至 63 個字元，符合 <code>[A-Za-z0-9._-]</code>）。</p>
+<h3 id="_17">輸出預先彙總的執行摘要</h3>
+<p>在每次執行都有全新 <code>~/.codemender</code> 目錄的可拋棄容器中
+（例如 Cloud Run 工作工作），請在 <code>EXIT</code>
+trap 中執行 <code>cm stats --jsonl</code>，讓容器在所有回合與
+多工作者 <code>cm find --deep</code> 或 <code>cm find --diff</code> 工作階段中寫入一行單行 JSON 摘要，即使 <code>cm find</code>
+因發現結果以狀態 1 結束也一樣：</p>
+<pre><code class="language-bash">export CM_TEAM_ID=&quot;TEAM_ID&quot;
+trap 'cm stats --jsonl' EXIT
+
+cm init
+cm find . \
+  --diff=&quot;origin/$BASE_REF&quot; \
+  --format=sarif \
+  --output=codemender.sarif \
+  --sandbox=false \
+  --yes \
+  --bypass-warning
+</code></pre>
+<p>將 <code>TEAM_ID</code> 換成您的團隊識別碼，例如
+<code>payments-security</code>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> Without <code>--since</code>, <code>cm stats --jsonl</code> summarizes the default 7-day (<code>168h</code>) window. On self-hosted runners or environments that reuse <code>$HOME</code> across runs, isolate each run with a temporary <code>CM_HOME</code> directory (for example, <code>export CM_HOME="$(mktemp -d)"</code>) or pass a run-scoped <code>--since</code> duration so previous runs aren't counted again.</p>
+</blockquote>
+<p><code>cm stats --jsonl</code> 行包含 <code>team_id</code>（或 <code>team_ids</code>）、<code>model</code>（或
+<code>models</code>）、token 總量（<code>input_tokens</code>、<code>output_tokens</code>、<code>cached_tokens</code>、
+<code>thought_tokens</code>、<code>total_tokens</code>）、<code>cache_hit_percent</code> 與 <code>duration_seconds</code>，
+無須透過 <code>jq -c</code> 管道處理。在 Logs Explorer 中，使用 <code>jsonPayload.team_id</code>、<code>jsonPayload.model</code> 與
+<code>jsonPayload.total_tokens</code> 等欄位篩選結構化項目。</p>
+<h3 id="_18">輸出細緻的逐輪工作階段事件</h3>
+<p>如果您也想在 Logging 中取得個別的 <code>session_metadata</code>、<code>interaction</code> 與
+<code>session_summary</code> 事件，請在容器結束前，先以 <code>jq -c</code> 篩選本機 JSONL
+工作階段檔案：</p>
+<pre><code class="language-bash">shopt -s nullglob
+session_logs=(~/.codemender/logs/sessions/*/*.jsonl)
+if (( ${#session_logs[@]} &gt; 0 )); then
+  jq -c 'select(.type == &quot;session_metadata&quot; or .type == &quot;interaction&quot; or .type == &quot;session_summary&quot;)' &quot;${session_logs[@]}&quot;
+fi
+</code></pre>
+<blockquote>
+<p>[!CAUTION]
+<strong>Caution:</strong> Avoid printing raw session log files with <code>cat</code>. Unfiltered session logs also include <code>finding</code> records (unpatched vulnerability titles and severities), <code>command_start</code> arguments and working directories, and <code>tool_call</code> or <code>session_error</code> text, which might expose vulnerability details to anyone with log-read access in a shared project. Note that <code>session_metadata</code> also includes the scan <code>target</code> path; omit <code>"session_metadata"</code> from the <code>jq</code> filter if you want only token and poll counters.</p>
+</blockquote>
+<p>如需 <code>cm stats</code> 旗標的詳細資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/manage-sessions#track-token-usage">追蹤 token
+使用量</a>。</p>
+<h2 id="_19">疑難排解</h2>
+<p>本節說明在 CI/CD 管道中執行 CodeMender 時，如何解決常見問題。</p>
+<h3 id="_20">權限遭拒</h3>
+<p>記錄中出現類似下列的一行：</p>
+<pre><code class="language-text">[1/1] ❌ src/app.py: start session failed: StartSession failed with HTTP 403 Forbidden.
+</code></pre>
+<p>此訊息也可能包含 <code>Permission 'aiplatform.interactions.create'
+denied</code>。請檢查下列事項：</p>
+<ul>
+<li>專案可存取 CodeMender。</li>
+<li>服務帳號或使用者在專案中具備 Agent Platform User 角色（<code>roles/aiplatform.user</code>）。</li>
+<li>專案已啟用 Agent Platform API。</li>
+<li>CodeMender 使用正確的專案。在 GitHub Actions 中，請檢查 <code>GCP_PROJECT_ID</code> 密鑰。Cloud Build 使用執行建置的專案。在本機，請檢查 <code>GOOGLE_CLOUD_PROJECT</code> 環境變數；如果未設定該變數，則檢查您的預設專案。</li>
+</ul>
+<p>如要區分失敗是由憑證（結束代碼 <code>10</code>）、
+設定（結束代碼 <code>20</code>）、網路可連通性（結束代碼 <code>30</code>）或
+專案 IAM 權限（結束代碼 <code>40</code>）造成，請在管道步驟中執行 <code>cm health
+--strict</code>。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#check-health">檢查服務連線與權限</a>。</p>
+<h3 id="_21">資源設定進行中</h3>
+<p>如果記錄顯示 <code>Resource setup has just started. Please try again shortly.</code> 或
+<code>Resource setup is in progress. Please try again shortly.</code>，表示 CodeMender 正在
+為您的專案設定資源，通常需要幾分鐘。請稍後再次執行此工作。</p>
+<h3 id="-diff">未知旗標：--diff</h3>
+<p>如果 <code>cm find</code> 以 <code>Error: unknown flag: --diff</code> 失敗，表示您的 CLI 版本不
+支援提取要求掃描。請執行 <code>cm update</code>，或下載最新版本。</p>
+<h3 id="_22">找不到基礎分支</h3>
+<p>如果 <code>cm find</code> 以類似下列的錯誤失敗，表示簽出內容中沒有
+基礎分支：</p>
+<pre><code class="language-text">Error: retrieving VCS diff: git diff failed: exit status 128: fatal: ambiguous argument 'origin/main': unknown revision or path not in the working tree.
+</code></pre>
+<p>在執行 <code>cm find</code> 之前，請先擷取基礎分支及其歷史記錄。在 GitHub
+Actions 中，請在 <code>actions/checkout</code> 中設定 <code>fetch-depth: 0</code>。</p>
+<h3 id="_23">檔案未掃描</h3>
+<p>出現 ❌ 的行，例如 <code>[1/1] ❌ src/app.py: start session failed</code>，表示
+CodeMender 無法掃描該檔案。請檢查該行中的錯誤，然後再次執行此工作。</p>
+<h3 id="_24">沒有修復提取要求</h3>
+<p>如果工作流程沒有開啟修復提取要求，請檢查下列事項：</p>
+<ul>
+<li>如果自動修復工作在建立提取要求時失敗，請開啟 <strong>Allow
+  GitHub Actions to create and approve pull requests</strong>。詳情請參閱<a href="../../agents/codemender/integrate-with-cicd.html#github-repository-settings">設定存放庫設定</a>。</li>
+<li>如果自動修復工作成功但沒有開啟提取要求，表示 CodeMender 未修復任何發現結果。工作記錄會針對 CodeMender 未修復的每個發現結果顯示警告。</li>
+</ul>
+<h3 id="_25">程式碼掃描上傳失敗</h3>
+<p>如果上傳步驟以 <code>GitHub Code Security or GitHub Advanced Security
+must be enabled for this repository to use code scanning</code> 失敗，請為存放庫啟用 GitHub Code
+Security，或刪除上傳步驟。詳情請參閱
+<a href="../../agents/codemender/integrate-with-cicd.html#github-repository-settings">設定存放庫設定</a>。</p>
+<h3 id="_26">警告未確認</h3>
+<p>如果 <code>cm</code> 以 <code>warning not acknowledged. Please run interactively once to
+acknowledge or pass --bypass-warning</code> 失敗，表示 CodeMender 需要它在非互動式環境中無法要求的確認。請在指令中加上 <code>--bypass-warning</code>。這麼做之前，請先閱讀本頁頂端的 Preview 條款。</p>
+<p>如需更多協助，請聯絡您的業務團隊。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/integrate-with-cicd" target="_blank" rel="noopener">Integrate with CI/CD</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">提取要求掃描的運作方式</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l3"><a href="#_3">所需角色</a></li><li class="l2"><a href="#_4">安全性考量</a></li><li class="l2"><a href="#github-actions">使用 GitHub Actions 掃描提取要求</a></li><li class="l3"><a href="#workload-identity-federation">設定 Workload Identity Federation</a></li><li class="l3"><a href="#_5">新增存放庫密鑰</a></li><li class="l3"><a href="#_6">設定存放庫設定</a></li><li class="l3"><a href="#_7">新增工作流程</a></li><li class="l3"><a href="#_8">工作流程詳細資訊</a></li><li class="l3"><a href="#_9">審查並合併修復程式</a></li><li class="l3"><a href="#_10">自訂工作流程</a></li><li class="l2"><a href="#cloud-build">使用 Cloud Build 掃描提取要求</a></li><li class="l3"><a href="#_11">建立服務帳號</a></li><li class="l3"><a href="#_12">新增建置設定</a></li><li class="l3"><a href="#_13">建立觸發條件</a></li><li class="l3"><a href="#_14">建置的運作方式</a></li><li class="l2"><a href="#_15">在每次提交前掃描</a></li><li class="l2"><a href="#_16">掃描旗標</a></li><li class="l2"><a href="#token-logging">將 token 遙測資料匯出至 Logging</a></li><li class="l3"><a href="#_17">輸出預先彙總的執行摘要</a></li><li class="l3"><a href="#_18">輸出細緻的逐輪工作階段事件</a></li><li class="l2"><a href="#_19">疑難排解</a></li><li class="l3"><a href="#_20">權限遭拒</a></li><li class="l3"><a href="#_21">資源設定進行中</a></li><li class="l3"><a href="#-diff">未知旗標：--diff</a></li><li class="l3"><a href="#_22">找不到基礎分支</a></li><li class="l3"><a href="#_23">檔案未掃描</a></li><li class="l3"><a href="#_24">沒有修復提取要求</a></li><li class="l3"><a href="#_25">程式碼掃描上傳失敗</a></li><li class="l3"><a href="#_26">警告未確認</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

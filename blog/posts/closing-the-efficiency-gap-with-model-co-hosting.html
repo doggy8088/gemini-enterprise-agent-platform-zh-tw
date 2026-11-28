@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>運用模型共同託管縮小效率落差 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="blog/posts/closing-the-efficiency-gap-with-model-co-hosting">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#blog">Blog</a><span class="sep">›</span><a href="/catalog.html#blog">Posts</a><span class="sep">›</span>運用模型共同託管縮小效率落差</div>
+<article><h1>運用模型共同託管縮小效率落差</h1>
+<p>2026 年 3 月 19 日 <strong>作者：</strong>Ivan Nardini、Kathy Yu 與 Jiuqiang Tang <strong>編輯：</strong>Elisa Bandy <strong>TL;DR：</strong>在大型語言模型（LLM）不斷演進的版圖中，「一台機器一個模型」的部署模式正逐漸成為企業 LLM 服務成本效率的一大瓶頸。<strong>模型共同託管</strong>透過讓多個模型執行個體共用同一台虛擬機器與 GPU 資源，解決了這個效率落差問題。這篇技術部落格文章詳細介紹 Vertex AI 工程團隊如何將模型共同託管打造成可投入生產環境的雲端服務。<img alt="" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig2.svg" /> 閱讀時間：11 分鐘</p>
+<p>在<a href="https://cloud.google.com/ai/llms?e=48754805">大型語言模型
+（LLM）</a>不斷演進的版圖中，「一台機器
+一個模型」的部署模式正逐漸成為企業 <strong>LLM
+服務</strong>成本效率的一大瓶頸。LLM 往往需要龐大的
+硬體保留量，例如完整的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute">8x H100 GPU
+節點</a>，以因應尖峰負載。
+然而，在標準運作期間，這些昂貴的資源往往
+利用率不足，導致總持有成本（TCO）居高不下。</p>
+<p><img alt="代表一台機器一個模型模式的圖表。八個矩形被包覆在一個代表機器的較大方框中。最後六個矩形以灰色呈現並帶有虛線外框，代表利用率不足的資源。前兩個矩形帶有實線外框。第二個矩形同樣以灰色呈現，第一個矩形則有藍色背景並標示為「Model A」。這兩個矩形代表 Model A 正在使用的資源。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig1.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig1.svg">點按以放大圖片</a></p>
+<p><strong>模型共同託管</strong>透過讓多個模型
+執行個體共用同一台虛擬機器與 GPU 資源，解決了這個效率落差問題。這包括
+完全不同的模型，例如 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/llama">Llama
+3.3</a> 與 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/open-models/use-gemma">Gemma 3</a>。透過運用次 GPU
+記憶體切分與智慧型資源分割，<a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-garden/explore-models">Vertex AI Model
+Garden</a> 將
+靜態的硬體保留轉變為彈性、高密度的運算池。</p>
+<p><img alt="代表模型共同託管模式的圖表。三個藍色矩形被包覆在一個代表高密度運算池的較大方框中。這些方框標示為「Llama 3.3」、「Gemma 3」與「Mistral 7B」。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig2.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig2.svg">點按以放大圖片</a></p>
+<p>這篇技術部落格文章詳細介紹 Vertex AI 工程團隊如何將模型
+共同託管打造成可投入生產環境的雲端服務。我們將分享我們在
+容器層級實作策略上的方法、如何找出最佳服務
+設定，以及我們大規模多模型基準研究的主要發現，
+協助您將 LLM 服務的成本效率發揮到極致。</p>
+<h2 id="_1">了解模型共同託管：概念與架構</h2>
+<p>模型共同託管是一種高密度服務策略，讓多個大型
+語言模型（LLM）執行個體或不同的模型架構，能在單一虛擬機器（VM）中共用
+相同的實體硬體資源。不同於
+將整台 VM 或 GPU 專供單一模型使用的傳統部署模式，
+共同託管運用細粒度的資源分割，將硬體投資報酬率發揮到極致，並
+提升記憶體與運算資源的利用率。</p>
+<p>我們的實作著重於容器層級的解決方案，讓多個模型能以各自獨立的設定同時
+提供服務。這套架構透過數個整合的技術機制運作，首先是
+在單一容器內部署多個獨立的模型伺服器執行個體
+。每個執行個體都是模型伺服器的一份完整、獨立的副本
+，讓整台虛擬機器能同時處理請求。為了管理這些流量，我們在容器內實作了一個執行個體路由
+層，能有效率地將傳入的請求分發
+給作用中的執行個體。</p>
+<p>這個設計提供細粒度的平行處理能力，讓每個共同託管的模型
+都能運用專屬的服務設定，具備獨特的
+<em>Tensor Parallelism（TP）</em>、<em>Pipeline Parallelism（PP）</em>設定，以及特定的
+模型執行個體數量。與之相輔相成的是資源切分：為每個模型指派特定的 GPU
+記憶體分割區——例如每個模型 0.4 的 GPU 記憶體分割區——確保多樣化的工作負載能在同一個加速器上共存
+，而不會彼此搶奪關鍵的記憶體資源。這種架構
+方法將靜態的硬體保留（例如完整的 8x H100
+GPU 節點）轉變為彈性的運算池，能服務多樣化的
+組合——從大型推理模型到小型、低延遲的聊天模型皆然。</p>
+<p><img alt="描繪執行個體路由實作的流程圖。傳入的請求被導向一個容器，由「Instance Routing」元件處理請求。這個元件接著將請求路由至三個「VLLM Server (Model)」元件之一：Model A、Model B 或 Model C。在 VLLM 伺服器下方，圖表顯示 GPU 記憶體如何分割。共有三個 GPU 記憶體部分：「Partition A (40%)」、「Partition B (30%)」與「Partition C (30%)」。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig3.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig3.svg">點按以放大圖片</a></p>
+<h2 id="_2">原型開發與基準研究</h2>
+<p>在開發可投入生產環境的協調器之前，我們進行了一項
+全面的基準研究，以驗證模型共同託管在理論上的效率。這個階段旨在徹底測試
+<a href="https://github.com/vllm-project/vllm">vLLM</a> 原生的平行處理能力，並精確
+量化模型共用同一晶片時的「干擾」程度。</p>
+<h3 id="_3">平行處理研究：找出「交叉點」</h3>
+<p>我們的初步分析著重於 vLLM 原生的 <a href="https://docs.nvidia.com/nemo-framework/user-guide/latest/nemotoolkit/features/parallelisms.html#tensor-parallelism">Tensor Parallelism
+（TP）</a>，
+以及 Vertex 將模型執行個體實作為多個 vLLM 伺服器
+執行個體的做法，以判斷這些策略如何與不同的使用者負載互動。
+我們發現，最佳設定高度取決於並行數量；
+在較低的並行量下，較高的 Tensor Parallelism（例如 TP=8）能將層分散到所有
+可用的加速器上，為個別請求提供最低的延遲。然而，隨著並行流量增加，瓶頸
+便會轉移。為了在高負載條件下將輸送量發揮到極致，最佳
+設定會從 TP=8 轉換為 TP=4、TP=2，最終轉為 TP=1，同時
+增加獨立模型執行個體的數量。這個
+轉換定義了一個「交叉點」：在低 TP 設定中，GPU 間
+通訊延遲降低所帶來的好處，勝過高 TP
+執行的原始速度。以下是一張使用 Gemma 2 9B IT 模型的交叉點圖表。</p>
+<p><img alt="標題為「Gemma 2 9B IT Request Throughput, Light to Heavy Traffic」的折線圖。y 軸標示為「Request throughput (requests/sec)」，範圍從 0.000 到 100.000，間隔為 25.000。x 軸標示為「Concurrency」，範圍從 1 到 1024。圖表顯示五條資料數列，各代表不同的平行化設定：一條為「TP=1, DP=8」；一條為「TP=1, DP=1, 8 server instances」；一條為「TP=4, DP 1, 2 server instances」；一條為「TP=2, DP=1, 4 server instances」；一條為「TP=8, DP=1」。所有資料數列都呈現相似的對數成長趨勢，程度各有不同。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig7.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig7.svg">點按以放大圖片</a></p>
+<h3 id="_4">最佳擴展：單一模型、多個複本</h3>
+<p>為了為可擴展性建立嚴謹的基準，我們對在單一節點上服務
+同一模型的多個執行個體進行了基準測試。在流量飽和的
+條件下（每個 GPU 2048 個並行請求），在 8xH100 節點上啟動八個獨立的
+vLLM 伺服器執行個體，相較於
+單一 GPU 基準，輸送量提升了約 <strong>7.8 倍</strong>，
+而延遲幾乎沒有退化。</p>
+<h3 id="pod">基礎架構比較：容器與 Pod 共同排程</h3>
+<p>我們進一步將容器層級的協調與原生的
+基礎架構層級解決方案進行評估比較，特別是 <a href="https://docs.cloud.google.com/vertex-ai/docs/predictions/configure-compute"><em>Pod
+共同排程</em></a>。雖然兩種
+解決方案在多複本服務上都提供了相當的效能，我們
+最終為我們的最小可行產品
+（MVP）選擇了容器層級的方法。這個決定源於容器層級
+解決方案為<em>異質共同託管</em>提供的卓越彈性，讓開發人員能
+並排服務不同的模型架構，並使用細粒度、由軟體定義的
+記憶體分割區，不受底層 Kubernetes 排程
+限制的束縛。除此之外，容器層級的協調
+迭代速度快得多，也更容易自訂與創新。</p>
+<h3 id="_5">干擾測試：共同託管不同的模型</h3>
+<p>原型開發的最後一個里程碑是「干擾測試」，我們在同一台 VM 上共同託管了
+Gemma-3n-E2B-it 與 Llama-3.1-8B-Instruct。為每個
+模型指派 0.4 的 GPU 記憶體分割區後，服務效能幾乎
+與單一模型的基準相同。例如，Gemma-3n 在共同託管環境中達到 30.21 reqs，
+而在獨立環境中為 30.96 reqs。這些結果
+證實，共同託管的模型之間幾乎沒有運算干擾，
+即使在高流量下也是如此，前提是記憶體資源有
+適當分割，以避免 <a href="https://huggingface.co/blog/not-lain/kv-caching">KV
+快取</a> 匱乏。</p>
+<h2 id="mvp">MVP 容器實作</h2>
+<p>從經過驗證的基準邁向可投入生產環境的系統，
+需要打造一個穩健的容器化協調器。這個
+開發階段的核心，是建構一個高層級的軟體層，能
+管理多個模型生命週期的複雜性，同時確保
+確定性的資源隔離。</p>
+<h3 id="_6">模型共同託管伺服器設計</h3>
+<p>我們實作的核心是 <code>model_cohost_server</code>，這是一個自訂進入
+點，設計為容器內的主協調器。不同於
+標準的單一處理程序模型，這個伺服器實作了子處理程序
+管理，讓多個獨立的
+模型伺服器執行個體——例如 vLLM——能以隔離的子處理程序形式同時執行。為了管理
+傳入的流量，協調器採用高層級的請求路由，
+透過 <code>--served-model-name</code> 等引數，以模型獨一無二的識別碼來識別請求，並將它們導向對應的內部伺服器
+執行個體。除了路由之外，伺服器還提供全面的<strong>生命週期
+協調</strong>，管理所有共同託管執行個體的初始化、健康狀態監控與終止
+。這個集中式管理為外部流量提供單一、
+統一的端點，同時維持每個子處理程序各自獨立的運作
+界限。</p>
+<p><img alt="流程圖，說明傳入請求通過模型共同託管伺服器的過程。過程從「Incoming request」開始，被導向「Model Co-hosting Server」。請求從那裡前往「Lifecycle Orchestration」元件，接著到「Model Co-hosting Router」。路由器執行「Model identifier check」，然後將請求導向三個獨立的模型伺服器執行個體之一：「Independent Model Server Instance (Llama 3.3)」、「Independent Model Server Instance (Gemma 3.0)」或「Independent Model Server Instance (Mistral 7.0)」。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig4.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig4.svg">點按以放大圖片</a></p>
+<h3 id="gpu">GPU 資源分割：確定性切分</h3>
+<p>為了消除單一模型的工作負載在共同託管環境中觸發記憶體不足
+（OOM）錯誤的風險，我們實作了嚴格的資源
+切分機制。這是透過 <code>gpu-memory-partition</code>
+引數來運作的，它讓開發人員能定義明確的記憶體比例（例如 0.4、
+0.4），為每個個別模型執行個體保留節點總 GPU 記憶體的固定百分比
+。</p>
+<p>為了引導這項配置，我們採用了<em>「預先配置與暫時性」記憶體
+模型</em>，用來區分靜態與動態的資源需求。
+「預先配置」記憶體由模型權重與 KV
+快取所使用的記憶體組成。模型權重所使用的記憶體量取決於模型的
+參數數量與精確度。例如，一個採 BF16 的 8B 參數模型
+大約需要 16GB 的靜態儲存空間。KV 快取所使用的記憶體量取決於模型維度、精確度、上下文長度與序列
+數量。<strong>「暫時性」記憶體</strong>由中間運算與
+推論工作記憶體組成。<code>gpu-memory-partition</code> 引數涵蓋
+「預先配置」記憶體。我們建議為「暫時性」記憶體預留緩衝空間，
+方法是將 <code>gpu-memory-partition</code> 的總和設為小於 1.0。</p>
+<p><img alt="說明 GPU 記憶體分割區的圖表，分為三個區段。第一個區段標示為「Partition A (0.40)」，包含兩種記憶體的子區段：「Pre-allocated Memory (Model parameters, KV cache)」與「Transient Memory (Working memory)」。第二個區段標示為「Partition B (0.4)」，包含與第一個分割區相似的兩個子區段。最後一個區段標示為「System/Overhead (0.2)」。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig5.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig5.svg">點按以放大圖片</a></p>
+<h2 id="_7">產品化</h2>
+<p>Vertex AI 模型共同託管的產品化階段，致力於
+為單一模型多複本與多模型服務設定建立順暢、可投入生產環境的環境。這個轉換
+有效地將實證的基準研究發現，轉化為簡化的部署
+工作流程與深度整合的基礎架構支援結構。</p>
+<h3 id="_8">簡化的部署工作流程</h3>
+<p>為了降低高密度服務的進入門檻，我們使用自訂容器引數標準化了
+共同託管設定，這些引數能與現有的 <a href="https://docs.cloud.google.com/vertex-ai/docs/reference/rest">Vertex AI API</a> 原生整合。對於
+完整形態的虛擬機器，例如 8x H100 節點，我們開發了一個
+<a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_model_cohost.ipynb">基準工具</a>，
+為您的特定使用案例量身打造最佳配方。這些基準
+工具能協助您找出自動平衡
+Tensor Parallelism（TP）、<a href="https://docs.nvidia.com/nemo-framework/user-guide/latest/nemotoolkit/features/parallelisms.html#pipeline-parallelism">Pipeline Parallelism
+（PP）</a>
+與模型執行個體數量的設定，依據是模型的特定參數數量與
+精確度。與之相輔相成的是穩健的 Deployment API
+支援，讓開發人員能直接在標準的
+<a href="https://docs.cloud.google.com/vertex-ai/docs/general/deployment">deployModel</a> 請求中指定這些細粒度參數——包括
+確切的 GPU 記憶體分割區——並部署模型。</p>
+<h2 id="_9">動態多模型服務</h2>
+<p>我們技術旅程中的一項重大進展，是從
+靜態設定轉向動態服務架構。這項能力
+對以流量模式快速變化為特徵的生產環境至關重要，因為在不完整重新啟動容器的情況下載入或卸載模型
+，對於維持基礎架構的敏捷性與高
+可用性不可或缺。</p>
+<h3 id="dynamic-update-apiupdate_models">Dynamic Update API（<code>update_models</code>）</h3>
+<p>為了解決不可變部署固有的限制，我們在
+Model Garden vLLM 模型共同託管容器中實作了一個
+專門的模型更新 API。
+這個 API 支援<em>熱重新載入</em>，讓
+伺服器能根據儲存在 <a href="https://docs.cloud.google.com/storage/docs">Cloud Storage
+值區</a> 中的集中式設定檔，即時調整其託管模型的組合
+。</p>
+<p>更新程序透過對 <code>update_models</code>
+端點發出 POST 請求來啟動，其中包含指向 Cloud Storage YAML 檔案的 <code>model_config_path</code>
+。收到這個請求後，伺服器會執行一個為將停機時間降到最低而最佳化的多階段協調
+序列：</p>
+<ul>
+<li><strong>平順卸載</strong>：系統會識別新設定中不存在的模型，並先終止它們的子處理程序，立即回收 GPU 記憶體與運算資源。</li>
+<li><strong>智慧型載入與重複使用</strong>：接著伺服器會初始化新的模型執行個體。關鍵在於，如果某個模型的平行處理設定——例如 Tensor Parallelism（TP）或 Pipeline Parallelism（PP）——及其配置的記憶體分割區保持不變，協調器會重複使用現有的執行中執行個體。這項最佳化能繞過成本高昂的重新初始化階段，確保作用中的服務在設定轉換期間不中斷。</li>
+</ul>
+<p><img alt="描繪動態多模型服務的流程圖。最上方的節點標示為「Post /update_models API Request (with 'model_config_path')」，流入標示為「Read Cloud Storage YAML Config」的節點。「Read Cloud Storage YAML Config」節點流入「Server Orchestration」節點，該節點再流入左右兩個節點。左側節點標示為「Graceful unloading (removed models)」，右側節點標示為「Intelligent loading (new/changed models, reuse unchanged instances)」。兩個節點都流入標示為「Updated models active」的節點。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig6.svg" /></p>
+<p><a href="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting/images/fig6.svg">點按以放大圖片</a></p>
+<h3 id="_10">延遲與效能分析</h3>
+<p>對這些更新策略的實證分析顯示，動態熱
+重新載入大幅減輕了大規模 LLM 服務常見的「冷啟動」懲罰
+。</p>
+<h2 id="_11">結論</h2>
+<p>Vertex AI 模型共同託管代表著根本性的典範轉移，
+從僵化、重硬體的單體部署，轉向流暢且
+有效率的服務架構。透過從「一台 VM 一個模型」
+標準演進為高密度運算池模型，機構能大幅
+降低其總持有成本（TCO），同時維持——而且往往
+提升——效能基準。</p>
+<p>我們的工程旅程與大規模多模型基準研究，
+為這套架構建立了一套明確的生產準則：</p>
+<ol>
+<li>沒有放諸四海皆準的設定。我們主張為特定使用案例（模型、硬體、流量）找出最佳的服務配方，並為此打造工具。</li>
+<li>以複本擴展輸送量。</li>
+<li>透過打破硬體界限、以更細的粒度切分記憶體，提升資源利用率。</li>
+</ol>
+<p>如要成功實作共同託管架構，我們建議下列
+技術工作流程：</p>
+<ol>
+<li><strong>明確分割</strong>：運用 <code>--gpu-memory-partitions</code> 引數，為個別模型配置記憶體資源。</li>
+<li><strong>迭代式基準測試</strong>：利用提供的 Benchmark Utility，找出您工作負載特定的「並行交叉」點——即執行個體數量、TP 與 PP 的「甜蜜點」設定。</li>
+</ol>
+<p>在 Google Cloud Model Garden 上實作共同託管，為建構高密度 AI 應用程式提供了一個可擴展的
+藍圖。我們鼓勵開發人員探索這些功能，並使用提供的
+<a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_model_cohost.ipynb">教學
+筆記本</a>
+重現我們的基準，以最佳化符合其特定企業需求的服務設定。</p>
+<h2 id="_12">感謝閱讀</h2>
+<p>歡迎您提供對 Vertex AI 的意見回饋與問題。</p>
+<ul>
+<li>Ivan Nardini：<a href="https://www.linkedin.com/in/ivan-nardini/">LinkedIn</a> 與 <a href="https://twitter.com/IlNardo92">X</a></li>
+<li>Kathy Yu：<a href="https://www.linkedin.com/in/feiyang-kathy-yu-9818b7169">LinkedIn</a></li>
+<li>Jiuqiang Tang：<a href="https://www.linkedin.com/in/jiuqiang-tang-51bb1665">LinkedIn</a></li>
+</ul>
+<h2 id="_13">致謝</h2>
+<p>我們要向 Google Cloud Vertex AI
+團隊表達誠摯的感謝。特別感謝 Bo Wu 與 Ting Yu 的領導與
+指導，以及 Deborah He、Shawn Ma、Desmond Liu、Yang Pan、Surya K G
+Tangatur 與 Luis Rizo 在整個專案期間的寶貴貢獻。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/blog/posts/closing-the-efficiency-gap-with-model-co-hosting" target="_blank" rel="noopener">Closing the Efficiency Gap with Model Co-Hosting</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">了解模型共同託管：概念與架構</a></li><li class="l2"><a href="#_2">原型開發與基準研究</a></li><li class="l3"><a href="#_3">平行處理研究：找出「交叉點」</a></li><li class="l3"><a href="#_4">最佳擴展：單一模型、多個複本</a></li><li class="l3"><a href="#pod">基礎架構比較：容器與 Pod 共同排程</a></li><li class="l3"><a href="#_5">干擾測試：共同託管不同的模型</a></li><li class="l2"><a href="#mvp">MVP 容器實作</a></li><li class="l3"><a href="#_6">模型共同託管伺服器設計</a></li><li class="l3"><a href="#gpu">GPU 資源分割：確定性切分</a></li><li class="l2"><a href="#_7">產品化</a></li><li class="l3"><a href="#_8">簡化的部署工作流程</a></li><li class="l2"><a href="#_9">動態多模型服務</a></li><li class="l3"><a href="#dynamic-update-apiupdate_models">Dynamic Update API（update_models）</a></li><li class="l3"><a href="#_10">延遲與效能分析</a></li><li class="l2"><a href="#_11">結論</a></li><li class="l2"><a href="#_12">感謝閱讀</a></li><li class="l2"><a href="#_13">致謝</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

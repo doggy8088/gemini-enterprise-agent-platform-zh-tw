@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署代理程式 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="agents/governance/agent-gateway-cross-cloud/deploy-agents">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#agents">代理程式</a><span class="sep">›</span><a href="/catalog.html#agents">Governance</a><span class="sep">›</span><a href="/catalog.html#agents">Agent Gateway Cross Cloud</a><span class="sep">›</span>部署代理程式</div>
+<article><h1>部署代理程式</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+<p>[!NOTE]
+<strong>申請存取權：</strong> Agent Gateway for cross-cloud 目前為有限預覽版。如要使用這項功能，請填寫<a href="https://docs.google.com/forms/d/e/1FAIpQLSeUpnNRtYQjLRblii-KoUbJJ7DjEV6fvQAfO21IAXgVSqFjpw/viewform">存取權申請表單</a>。</p>
+</blockquote>
+<p>本指南說明如何將您的代理程式工作負載與 Model Context Protocol (MCP) 工具部署至受治理的命名空間，並在 Gemini Enterprise Agent Platform 中向 <a href="../../../govern/agent-registry.html">Agent Registry</a> 註冊。部署代理程式之前，請先確認您已在叢集上<a href="../../../agents/governance/agent-gateway-cross-cloud/setup.html">設定 Agent Gateway for cross-cloud</a>。</p>
+<h2 id="_1">為工作負載加上標籤以自動註冊</h2>
+<p><code>agent-governance-cross-cloud-controller</code> 控制器會自動在 Agent Registry 中註冊代理程式與 MCP 伺服器。如要註冊工作負載，請將 <code>apphub.cloud.google.com/functional-type</code> 標籤加入其 <code>Deployment</code> 資訊清單的 <code>metadata.labels</code> 欄位：</p>
+<ul>
+<li>對於代理程式，將標籤設為 <code>AGENT</code>。</li>
+<li>對於 MCP 伺服器，將標籤設為 <code>MCP_SERVER</code>。</li>
+</ul>
+<p>例如：</p>
+<pre><code class="language-yaml">metadata:
+  labels:
+    apphub.cloud.google.com/functional-type: &quot;AGENT&quot;
+</code></pre>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> Agent Registry 要求每個代理程式與 MCP 伺服器的 URL（例如 Agent Card 中的 URL）在註冊至同一個 Google Cloud 專案的所有叢集之間必須唯一。<code>SERVICE.NAMESPACE.svc.cluster.local</code> 這類叢集內 URL 在不同叢集之間並不唯一，因此若同一個專案中的兩個叢集執行了名稱與命名空間相同的服務，第二個服務的註冊會失敗，並出現 <code>Interface URL ... is already in use by another service</code> 錯誤。若已刪除叢集的註冊項目未被移除，也會發生相同錯誤。請在各叢集之間使用唯一的服務名稱或命名空間，並在叢集除役時刪除該叢集的 Agent Registry 項目。</p>
+</blockquote>
+<h3 id="agent-card">指定 Agent Card 位置</h3>
+<p>控制器註冊代理程式時，會擷取該代理程式的 Agent Card，以填入代理程式的註冊項目。如要指定控制器擷取 Agent Card 的位置，請將 <code>a2a-protocol.org/agent-card</code> 註解加入部署。若缺少此註解，控制器會使用下列預設值：</p>
+<ul>
+<li>通訊協定：<code>HTTP</code></li>
+<li>通訊埠：<code>8080</code></li>
+<li>端點：<code>/.well-known/agent-card.json</code></li>
+</ul>
+<p>例如：</p>
+<pre><code class="language-yaml">metadata:
+  labels:
+    apphub.cloud.google.com/functional-type: &quot;AGENT&quot;
+  annotations:
+    a2a-protocol.org/agent-card: |
+      card:
+        endpoint: /.well-known/agent-card.json
+        protocol: HTTP
+        port: 8080
+</code></pre>
+<blockquote>
+<p>[!NOTE]
+<strong>附註：</strong> 若您的代理程式工作負載要求對其 Agent Card 的請求進行驗證，Agent Card 的擷取將會失敗。代理程式仍會在 Agent Registry 中註冊，但其註冊項目不會包含 Agent Card 中的詳細資訊。</p>
+</blockquote>
+<h3 id="mcp">說明 MCP 伺服器功能</h3>
+<p>對於 MCP 伺服器，控制器會從部署上的 <code>modelcontextprotocol.info/urls</code> 與 <code>modelcontextprotocol.info/capabilities</code> 註解擷取伺服器的功能。</p>
+<p>例如：</p>
+<pre><code class="language-yaml">metadata:
+  labels:
+    apphub.cloud.google.com/functional-type: &quot;MCP_SERVER&quot;
+  annotations:
+    modelcontextprotocol.info/urls: |
+      - http://my-mcp-server.default.svc.cluster.local:8080/mcp
+    modelcontextprotocol.info/capabilities: |
+      card:
+        endpoint: &quot;/mcp&quot;
+        protocol: &quot;HTTP&quot;
+        port: 8080
+</code></pre>
+<p>在 <code>modelcontextprotocol.info/urls</code> 註解中，列出控制器可以連線至您的 MCP 伺服器的端點 URL。</p>
+<p>若您只指定 <code>modelcontextprotocol.info/urls</code> 註解，控制器會為 MCP 伺服器功能使用下列預設值：</p>
+<ul>
+<li>通訊協定：<code>HTTP</code></li>
+<li>通訊埠：<code>8080</code></li>
+<li>端點：<code>/mcp</code></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>附註：</strong> 若缺少 <code>modelcontextprotocol.info/urls</code> 註解，或您的 MCP 伺服器要求對請求進行驗證，MCP 伺服器功能的擷取將會失敗。MCP 伺服器仍會在 Agent Registry 中註冊，但其註冊項目不會包含 MCP 伺服器功能中的詳細資訊。</p>
+</blockquote>
+<h3 id="_2">尋找已註冊的服務資源</h3>
+<p>控制器註冊工作負載時，會將 <code>agentregistry.cloud.google.com/service-uri</code> 註解加入工作負載的部署。此註解包含在 Agent Registry 中註冊的服務資源 URI。如要取得 URI，請執行下列指令：</p>
+<pre><code>SERVICE_URI=$(kubectl get deployment DEPLOYMENT_NAME \
+    --namespace=NAMESPACE \
+    -o jsonpath='{.metadata.annotations.agentregistry\.cloud\.google\.com/service-uri}')
+echo $SERVICE_URI
+</code></pre>
+<p>請替換下列值：</p>
+<ul>
+<li><code>DEPLOYMENT_NAME</code>：您的代理程式或 MCP 伺服器部署的名稱。</li>
+<li><code>NAMESPACE</code>：部署所在的命名空間。</li>
+</ul>
+<p>若指令未傳回任何輸出，表示控制器尚未註冊該工作負載。</p>
+<h2 id="ksa-oidc-token">附加投射的 KSA OIDC token</h2>
+<p>您的代理程式工作負載必須使用投射的 Kubernetes 服務帳戶 (KSA) OpenID Connect (OIDC) token 向 Agent Gateway for cross-cloud 進行驗證，該 token 會透過 Workload Identity Federation 交換。token 的對象必須是您的工作負載身分集區供應商。</p>
+<p>如要附加 token，請執行下列操作：</p>
+<ol>
+<li>在您的代理程式容器中掛接投射的 KSA token：</li>
+</ol>
+<p><code>spec:
+     template:
+       spec:
+         containers:
+         - name: AGENT_CONTAINER_NAME
+           volumeMounts:
+           - name: ksa-token-vol
+             mountPath: /var/run/secrets/tokens
+             readOnly: true
+         volumes:
+         - name: ksa-token-vol
+           projected:
+             sources:
+             - serviceAccountToken:
+                 path: ksa-token
+                 expirationSeconds: 3600
+                 audience: "//iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/providers/PROVIDER_ID"</code></p>
+<p>請替換下列值：
+   - <code>AGENT_CONTAINER_NAME</code>：您的代理程式容器的名稱。
+   - <code>PROJECT_NUMBER</code>：您的 Google Cloud 專案編號。
+   - <code>POOL_ID</code>：您在<a href="../../../agents/governance/agent-gateway-cross-cloud/setup.html#create-pool-provider">設定期間建立</a>的工作負載身分集區 ID。
+   - <code>PROVIDER_ID</code>：您在<a href="../../../agents/governance/agent-gateway-cross-cloud/setup.html#create-pool-provider">設定期間建立</a>的工作負載身分集區供應商 ID。
+2. 在工作負載傳送至 Agent Gateway for cross-cloud Proxy 的每個請求中加入 token，涵蓋通訊埠 <code>80</code>、<code>443</code> 與 <code>8443</code> 上的 HTTP 與 HTTPS 流量。從 <code>/var/run/secrets/tokens/ksa-token</code> 讀取 token，並以 Bearer token 的形式在 <code>Proxy-Authorization</code> 標頭中傳遞：</p>
+<p><code>Proxy-Authorization: Bearer KSA_TOKEN</code></p>
+<p>將 <code>KSA_TOKEN</code> 替換為 <code>/var/run/secrets/tokens/ksa-token</code> 的內容。kubelet 會在 token 到期前將其重新整理，因此請針對每個請求從檔案讀取 token，不要將其快取。</p>
+<h2 id="agent-gateway-for-cross-cloud">透過 Agent Gateway for cross-cloud 路由代理程式流量</h2>
+<p>Agent Gateway for cross-cloud Proxy 負責治理向外的代理程式流量，例如大型語言模型 (LLM)、Model Context Protocol (MCP) 與 Agent-to-Agent (A2A) 請求。閘道支援下列模式：</p>
+<ul>
+<li><strong>正向 Proxy</strong>：您設定代理程式工作負載，透過 HTTP 或 HTTPS <code>CONNECT</code> 將流量傳送至閘道，再由閘道將流量轉送至目的地。對於 HTTPS 請求，閘道會執行 <a href="../../../agents/governance/agent-gateway-cross-cloud/setup.html#configure-tls-inspection">TLS 檢查</a>，以便檢查並治理請求。</li>
+<li><strong>透明 Proxy</strong>：向外流量會在不使用 HTTP <code>CONNECT</code> 通道的情況下重新導向至閘道，例如使用 <code>iptables</code> 重新導向規則或 <code>curl --connect-to</code> 選項。</li>
+</ul>
+<p>閘道僅在通訊埠 <code>8443</code> 上接受正向 Proxy (HTTP <code>CONNECT</code>) 流量，透明 Proxy 流量則僅在 HTTPS 的通訊埠 <code>443</code> 與 HTTP 的通訊埠 <code>80</code> 上接受。其他通訊埠無法使用，即使您變更閘道 Kubernetes 資源（例如其 <code>Service</code> 或 <code>Deployment</code>）的規格也一樣。</p>
+<p>本節說明如何設定正向 Proxy 模式。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>附註：</strong> 流量攔截並非 Agent Gateway for cross-cloud 的一部分。如要使用透明 Proxy 模式，請設定您現有的服務網格或網路堆疊，將向外的代理程式流量重新導向至閘道。</p>
+</blockquote>
+<p>如要透過閘道路由流量，請將代理程式工作負載中的 HTTP 用戶端設定為使用 Agent Gateway for cross-cloud Kubernetes 服務作為其正向 Proxy。許多 HTTP 用戶端程式庫會讀取標準 Proxy 環境變數。例如，您可以在部署資訊清單中設定這些變數：</p>
+<pre><code>spec:
+  template:
+    spec:
+      containers:
+      - name: AGENT_CONTAINER_NAME
+        env:
+        - name: HTTPS_PROXY
+          value: &quot;https://GATEWAY_NAME.GATEWAY_NAMESPACE.svc:8443&quot;
+        - name: HTTP_PROXY
+          value: &quot;http://GATEWAY_NAME.GATEWAY_NAMESPACE.svc:8443&quot;
+        - name: NO_PROXY
+          value: &quot;NO_PROXY_HOSTS&quot;
+</code></pre>
+<p>請替換下列值：</p>
+<ul>
+<li><code>AGENT_CONTAINER_NAME</code>：您的代理程式容器的名稱。</li>
+<li><code>GATEWAY_NAME</code>：您在<a href="../../../agents/governance/agent-gateway-cross-cloud/setup.html#create-gateway">設定期間建立</a>的 <code>GCPAgentGateway</code> 資源名稱。閘道的 Kubernetes Service 與 <code>GCPAgentGateway</code> 資源同名。</li>
+<li><code>GATEWAY_NAMESPACE</code>：<code>GCPAgentGateway</code> 資源所在的命名空間。</li>
+<li><code>NO_PROXY_HOSTS</code>：應繞過閘道的主機的逗號分隔清單，例如 Kubernetes API 伺服器與叢集內服務，例如 <code>.cluster.local,.svc,10.0.0.0/8</code>。</li>
+</ul>
+<p>Agent Gateway for cross-cloud 服務在通訊埠 <code>8443</code> 上接受 Proxy 流量。<code>HTTP_PROXY</code> 使用 <code>http://</code> 架構，<code>HTTPS_PROXY</code> 使用 <code>https://</code> 架構。若您的 HTTP 用戶端程式庫不讀取這些環境變數，請直接在用戶端中設定 Proxy 位址。</p>
+<p>在正向 Proxy 模式下，<code>Proxy-Authorization</code> 標頭負責向閘道驗證您的工作負載。閘道會在轉送請求之前移除 <code>Proxy-Authorization</code> 標頭，因此目的地永遠不會收到您的 KSA token。如要向目的地進行驗證，請在標準 <code>Authorization</code> 標頭中傳遞目的地的憑證，閘道會原封不動地轉送該標頭：</p>
+<pre><code>Authorization: Bearer DESTINATION_TOKEN
+</code></pre>
+<p>將 <code>DESTINATION_TOKEN</code> 替換為目的地接受的 token。</p>
+<h3 id="tls-ca">信任 TLS 檢查根 CA</h3>
+<p>由於閘道會檢查 TLS 流量，您的代理程式工作負載必須信任 Agent Gateway for cross-cloud 用於核發憑證的根 CA 憑證。當 <code>agent-governance-cross-cloud-controller</code> 控制器啟動時，會建立此 CA，並將公開的根 CA 憑證發布在 <code>geap-system</code> 命名空間中名為 <code>air-root-ca</code> 的 <code>ConfigMap</code> 中。</p>
+<p>如要設定代理程式工作負載信任根 CA，請執行下列操作：</p>
+<ol>
+<li>將公開的根 CA 憑證複製到代理程式執行所在的每個命名空間中的 <code>ConfigMap</code>：</li>
+</ol>
+<p><code>CA_DATA="$(kubectl get configmap air-root-ca --namespace=geap-system \
+       -o jsonpath='{.data.ca\.crt}')"
+   kubectl create configmap air-root-ca \
+       --namespace=AGENT_NAMESPACE \
+       --from-literal=ca.crt="${CA_DATA}" \
+       --dry-run=client -o yaml | kubectl apply -f -</code></p>
+<p>將 <code>AGENT_NAMESPACE</code> 替換為您的代理程式工作負載所在的命名空間。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 僅複製公開憑證。切勿將包含私密金鑰的 CA <code>Secret</code> 複製到代理程式命名空間。</p>
+</blockquote>
+<ol start="2">
+<li>在您的代理程式容器中掛接 <code>ConfigMap</code>：</li>
+</ol>
+<p><code>spec:
+     template:
+       spec:
+         containers:
+         - name: AGENT_CONTAINER_NAME
+           volumeMounts:
+           - name: agent-gateway-ca
+             mountPath: /etc/agent-gateway-ca
+             readOnly: true
+         volumes:
+         - name: agent-gateway-ca
+           configMap:
+             name: air-root-ca</code>
+3. 設定您的工作負載信任 <code>/etc/agent-gateway-ca/ca.crt</code>。具體做法取決於您的語言執行階段與 HTTP 用戶端程式庫。許多執行階段與程式庫會讀取下列環境變數：</p>
+<p><code>spec:
+     template:
+       spec:
+         containers:
+         - name: AGENT_CONTAINER_NAME
+           env:
+           - name: SSL_CERT_FILE
+             value: "/etc/agent-gateway-ca/ca.crt"
+           - name: REQUESTS_CA_BUNDLE
+             value: "/etc/agent-gateway-ca/ca.crt"
+           - name: CURL_CA_BUNDLE
+             value: "/etc/agent-gateway-ca/ca.crt"
+           - name: NODE_EXTRA_CA_CERTS
+             value: "/etc/agent-gateway-ca/ca.crt"</code></p>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong> <code>SSL_CERT_FILE</code>、<code>REQUESTS_CA_BUNDLE</code> 與 <code>CURL_CA_BUNDLE</code> 變數會取代預設信任存放區，而非新增至其中。只有 <code>NODE_EXTRA_CA_CERTS</code> 會將憑證新增至預設信任存放區。<code>NO_PROXY_HOSTS</code> 中的主機會繞過閘道並出示自己的憑證，因此若您的工作負載會連線至這些主機，請將這些變數指向同時包含根 CA 與您預設 CA 憑證的套件組合。</p>
+</blockquote>
+<h3 id="ca">信任目的地的私有 CA</h3>
+<p>當閘道透過 TLS 將請求轉送至目的地時，會驗證目的地的憑證。閘道預設僅信任公開 CA。若目的地使用的憑證是由私有或自我簽署 CA 核發，請修改閘道的 <code>Deployment</code>，將該 CA 加入閘道的信任套件組合。<code>Deployment</code> 與 <code>GCPAgentGateway</code> 資源同名。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>附註：</strong> <code>agent-governance-cross-cloud-controller</code> 控制器不會還原您對閘道 <code>Deployment</code> 所做的變更。套用變更會重新啟動閘道。</p>
+</blockquote>
+<p>如要將私有 CA 加入閘道的信任套件組合，請執行下列操作：</p>
+<ol>
+<li>在閘道的命名空間中建立包含 CA 憑證的 <code>ConfigMap</code>：</li>
+</ol>
+<p><code>kubectl create configmap DESTINATION_CA_CONFIGMAP \
+       --namespace=GATEWAY_NAMESPACE \
+       --from-file=ca.crt=CA_CERT_FILE</code></p>
+<p>請替換下列值：
+   - <code>DESTINATION_CA_CONFIGMAP</code>：<code>ConfigMap</code> 的名稱。
+   - <code>GATEWAY_NAMESPACE</code>：<code>GCPAgentGateway</code> 資源所在的命名空間。
+   - <code>CA_CERT_FILE</code>：PEM 編碼 CA 憑證的路徑。</p>
+<p>若目的地使用的憑證是由您 Kubernetes 叢集的 CA 核發，請略過此步驟，改用 Kubernetes 在每個命名空間中建立的 <code>kube-root-ca.crt</code> <code>ConfigMap</code>。
+2. 取得閘道容器的映像：</p>
+<p><code>kubectl get deployment GATEWAY_NAME \
+       --namespace=GATEWAY_NAMESPACE \
+       -o jsonpath='{.spec.template.spec.containers[?(@.name=="agent-gateway")].image}'</code></p>
+<p>將 <code>GATEWAY_NAME</code> 替換為 <code>GCPAgentGateway</code> 資源的名稱。
+3. 編輯閘道的 <code>Deployment</code>，加入一個 init 容器，將預設 CA 套件組合與您的 CA 合併，並將合併後的套件組合掛接到閘道容器中。init 容器使用閘道映像，確保合併後的套件組合只包含閘道的預設 CA 與您的 CA：</p>
+<p><code>spec:
+     template:
+       spec:
+         initContainers:
+         - name: init-ca-bundle
+           image: GATEWAY_IMAGE
+           command: ["/bin/sh", "-c"]
+           args:
+           - cat /etc/ssl/certs/ca-certificates.crt /etc/custom-ca/ca.crt &gt; /var/run/envoy-certs/ca-certificates.crt
+           volumeMounts:
+           - name: custom-private-ca-vol
+             mountPath: /etc/custom-ca
+             readOnly: true
+           - name: envoy-ca-bundle-vol
+             mountPath: /var/run/envoy-certs
+         containers:
+         - name: agent-gateway
+           volumeMounts:
+           - name: envoy-ca-bundle-vol
+             mountPath: /etc/ssl/certs/ca-certificates.crt
+             subPath: ca-certificates.crt
+             readOnly: true
+         volumes:
+         - name: custom-private-ca-vol
+           configMap:
+             name: DESTINATION_CA_CONFIGMAP
+         - name: envoy-ca-bundle-vol
+           emptyDir: {}</code></p>
+<p>請替換下列值：
+   - <code>GATEWAY_IMAGE</code>：前一個步驟取得的映像。
+   - <code>DESTINATION_CA_CONFIGMAP</code>：第一個步驟的 <code>ConfigMap</code>，或 <code>kube-root-ca.crt</code>。</p>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li><a href="../../../agents/governance/agent-gateway-cross-cloud/enforce-policies.html">強制執行跨雲端治理政策</a></li>
+<li><a href="../../../agents/governance/agent-gateway-cross-cloud/observability.html">設定跨雲端代理程式可觀測性</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-registry">進一步瞭解 Agent Registry</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/governance/agent-gateway-cross-cloud/deploy-agents" target="_blank" rel="noopener">Deploy Agents</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">為工作負載加上標籤以自動註冊</a></li><li class="l3"><a href="#agent-card">指定 Agent Card 位置</a></li><li class="l3"><a href="#mcp">說明 MCP 伺服器功能</a></li><li class="l3"><a href="#_2">尋找已註冊的服務資源</a></li><li class="l2"><a href="#ksa-oidc-token">附加投射的 KSA OIDC token</a></li><li class="l2"><a href="#agent-gateway-for-cross-cloud">透過 Agent Gateway for cross-cloud 路由代理程式流量</a></li><li class="l3"><a href="#tls-ca">信任 TLS 檢查根 CA</a></li><li class="l3"><a href="#ca">信任目的地的私有 CA</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
