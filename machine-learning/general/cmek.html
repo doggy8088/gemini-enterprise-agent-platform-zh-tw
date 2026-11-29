@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>客戶管理的加密金鑰 (CMEK) | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/cmek">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>客戶管理的加密金鑰 (CMEK)</div>
+<article><h1>客戶管理的加密金鑰 (CMEK)</h1>
+<p>Gemini Enterprise Agent Platform 預設會加密靜止狀態的客戶內容。Agent Platform 會為您處理加密，您無需採取任何額外動作。這個選項稱為 <em>Google 預設加密</em>。</p>
+<p>如果您想控制自己的加密金鑰，可以在 <a href="https://docs.cloud.google.com/kms/docs.md.txt">Cloud KMS</a> 中使用客戶管理的加密金鑰 (CMEK)，搭配包括 Agent Platform 在內的 CMEK 整合服務。使用 Cloud KMS 金鑰可讓您控制其保護層級、位置、輪替排程、使用與存取權限，以及密碼學邊界。</p>
+<p>使用 Cloud KMS 也可讓您<a href="https://docs.cloud.google.com/kms/docs/view-key-usage.md.txt">追蹤金鑰使用情況</a>、查看稽核記錄，並控制金鑰生命週期。</p>
+<p>您不再由 Google 擁有並管理保護您資料的對稱<a href="https://docs.cloud.google.com/kms/docs/envelope-encryption.md.txt#key_encryption_keys">金鑰加密金鑰 (KEK)</a>，而是由您在 Cloud KMS 中控制並管理這些金鑰。</p>
+<p>使用 CMEK 設定資源後，存取 Agent Platform 資源的體驗與使用 Google 預設加密相似。如需加密選項的詳細資訊，請參閱<a href="https://docs.cloud.google.com/kms/docs/cmek.md.txt">客戶管理的加密金鑰 (CMEK)</a>。</p>
+<p>本指南說明為 Gemini Enterprise Agent Platform 資源使用 CMEK 的部分好處，並逐步說明如何設定訓練工作使用 CMEK。</p>
+<p>如需如何為 Colab Enterprise 使用 CMEK 的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/colab/docs/cmek.md.txt">Colab Enterprise CMEK 頁面</a>。如需如何為 Gemini Enterprise Agent Platform Workbench 執行個體使用 CMEK 的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/cmek">Agent Platform Workbench 執行個體 CMEK 頁面</a>。</p>
+<h2 id="gemini-enterprise-agent-platform-cmek">Gemini Enterprise Agent Platform 資源的 CMEK</h2>
+<p>下列各節說明 Gemini Enterprise Agent Platform 資源 CMEK 的基本資訊，您在為工作設定 CMEK 之前必須先瞭解這些資訊。</p>
+<h3 id="cmek">CMEK 的好處</h3>
+<p>一般而言，如果您需要完全控制用於加密資料的金鑰，CMEK 最為有用。透過 CMEK，您可以在 Cloud Key Management Service 中管理金鑰。例如，您可以輪替或停用金鑰，或使用 Cloud KMS API 設定輪替排程。如需 CMEK 的一般資訊，包括何時以及為何啟用 CMEK，請參閱 <a href="https://docs.cloud.google.com/kms/docs/cmek.md.txt">Cloud KMS 文件</a>。</p>
+<p>當您執行 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training-overview.md.txt#automl">AutoML</a> 或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview.md.txt">自訂</a> <strong>訓練</strong>工作時，您的程式碼會在 Gemini Enterprise Agent Platform 管理的一或多個虛擬機器 (VM) 執行個體上執行。當您為 Gemini Enterprise Agent Platform 資源啟用 CMEK 時，會使用您指定的金鑰（而非 Google 管理的金鑰）來加密這些 VM 開機磁碟上的資料。CMEK 金鑰會加密下列種類的資料：</p>
+<ul>
+<li>VM 上您的程式碼副本。</li>
+<li>您的程式碼載入的任何資料。</li>
+<li>您的程式碼儲存到本機磁碟的任何暫存資料。</li>
+<li>Automl 訓練的模型。</li>
+<li>上傳到媒體資料集的媒體檔案（資料）。</li>
+</ul>
+<p>一般而言，CMEK 金鑰<em>不會</em>加密與您的操作相關聯的中繼資料，例如工作的名稱與區域，或資料集的顯示名稱。與操作相關聯的中繼資料一律使用 Google 的預設加密機制加密。</p>
+<p>對於<strong>資料集</strong>，當使用者將資料匯入資料集時，資料項目與註解會以 CMEK 加密。資料集顯示名稱不會以 CMEK 加密。</p>
+<p>對於<strong>模型</strong>，儲存在儲存系統（例如磁碟）中的模型會以 CMEK 加密。所有模型評估結果都會以 CMEK 加密。</p>
+<p>對於<strong>端點</strong>，端點下用於模型部署的所有模型檔案都會以 CMEK 加密。這不包括任何記憶體中的資料。</p>
+<p>對於<strong>批次預測</strong>，用於執行批次預測工作的任何暫存檔案（例如模型檔案、記錄、VM 磁碟）都會以 CMEK 加密。批次預測結果會儲存在使用者提供的目的地。因此，Agent Platform 會遵循目的地加密設定的預設值。否則，結果也會以 CMEK 加密。</p>
+<p>對於<strong>資料標記</strong>，任何輸入檔案（圖片、文字、表格）、暫存討論（例如問題、意見回饋）與輸出（標記結果）都會以 CMEK 加密。註解規格顯示名稱不會以 CMEK 加密。</p>
+<p>對於<strong>代理程式</strong>，CMEK 會加密用於代理程式開發的所有原始檔案。此外，代理程式的容器映像與已部署執行個體也會以 CMEK 加密。</p>
+<h3 id="_1">外部金鑰</h3>
+<p>您可以使用 <a href="https://docs.cloud.google.com/kms/docs/ekm.md.txt">Cloud External Key Manager (Cloud EKM)</a> 建立由您管理的外部金鑰，以加密 Google Cloud 中的資料。</p>
+<p>當您使用 Cloud EKM 金鑰時，Google 無法控制您外部管理金鑰的可用性。如果您請求存取以外部管理金鑰加密的資源，而該金鑰無法使用，Gemini Enterprise Agent Platform 會拒絕該請求。金鑰變為可用後，最多可能延遲 10 分鐘您才能存取該資源。</p>
+<p>如需使用外部金鑰時的更多考量，請參閱 <a href="https://docs.cloud.google.com/kms/docs/ekm.md.txt#considerations">Cloud EKM</a>。</p>
+<h3 id="cmek-google-cloud">將 CMEK 與其他 Google Cloud 產品搭配使用</h3>
+<p>為 Gemini Enterprise Agent Platform 資源設定 CMEK，<em>不會</em>自動為您與 Gemini Enterprise Agent Platform 搭配使用的其他 Google Cloud 產品設定 CMEK。如要使用 CMEK 加密其他 Google Cloud 產品中的資料，需要額外的設定。例如：</p>
+<ul>
+<li><strong>Cloud Storage</strong>：執行自訂訓練時，Agent Platform 通常會從 Cloud Storage 載入您的資料。當您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container">使用 Python 訓練應用程式與預先建構的容器進行訓練</a>時，Gemini Enterprise Agent Platform 也會從 Cloud Storage 值區載入您的程式碼。此外，部分訓練工作會將已訓練的模型構件（例如 TensorFlow SaveModel 目錄）匯出到 Cloud Storage 值區，作為其輸出的一部分。</li>
+</ul>
+<p>如要確保 Cloud Storage 中的資料以 CMEK 加密，請參閱 <a href="https://docs.cloud.google.com/storage/docs/encryption/using-customer-managed-keys.md.txt">Cloud Storage 使用客戶管理的加密金鑰指南</a>。您可以將加密金鑰設定為您與 Gemini Enterprise Agent Platform 搭配使用的 Cloud Storage 值區的預設金鑰，或用它來加密特定物件。</p>
+<p><a href="https://docs.cloud.google.com/storage/docs/encryption/customer-managed-keys">進一步瞭解 Cloud Storage 如何使用 CMEK。</a>
+- <strong>Artifact Registry</strong>：當您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/containers-overview">使用自訂容器進行訓練</a>時，您可以設定 Agent Platform 從 Artifact Registry 載入您的容器映像。</p>
+<p>如要確保您的容器映像以 CMEK 加密，請參閱 <a href="https://docs.cloud.google.com/artifact-registry/docs/cmek.md.txt">Artifact Registry 的 CMEK 指南</a>。
+- <strong>Cloud Logging</strong>：執行訓練工作時，Gemini Enterprise Agent Platform 訓練會將記錄儲存到 <a href="https://docs.cloud.google.com/logging/docs.md.txt">Logging</a>。如要使用 CMEK 加密這些記錄，請參閱<a href="https://docs.cloud.google.com/logging/docs/routing/managed-encryption.md.txt">為 Cloud Logging 設定 CMEK</a>。</p>
+<h3 id="cmek_1">目前支援 CMEK 的資源</h3>
+<p>目前受 CMEK 涵蓋的 Gemini Enterprise Agent Platform 資源如下。Preview 功能的 CMEK 支援也處於 Preview 狀態。</p>
+<table>
+<thead>
+<tr>
+<th>資源</th>
+<th>加密的資料</th>
+<th>文件連結</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.datasets.md.txt">Dataset</a></td>
+<td>- <code>DataItems</code> 與 <code>Annotations</code> 的所有使用者匯入資料（例如文字內容）。- 使用者建立的內容，例如 <code>AnnotationSpecs</code>、<code>ColumnSpecs</code>。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/create-dataset.md.txt">建立用於訓練分類與迴歸模型的資料集</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/create-dataset.md.txt">建立用於訓練預測模型的資料集</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models.md.txt">Model</a></td>
+<td>- 上傳的模型檔案。- 已訓練模型的評估結果。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/train-model.md.txt">訓練分類或迴歸模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/train-model.md.txt">訓練預測模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/automl-edge-console.md.txt">使用 Google Cloud 控制台訓練 AutoML Edge 模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/automl-edge-api.md.txt">使用 Agent Platform API 訓練 AutoML Edge 模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline.md.txt">建立訓練管道</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/import-model.md.txt">將模型匯入 Agent Platform</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints.md.txt">Endpoint</a></td>
+<td>- 端點下用於模型部署的所有模型檔案。這<em>不</em>包括任何記憶體中的資料，但如果金鑰遭停用，模型會自動取消部署。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-console.md.txt">使用 Google Cloud 控制台部署模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api.md.txt">使用 Agent Platform API 部署模型</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.customJobs.md.txt">CustomJob</a></td>
+<td>- 用於執行操作的 VM 上您的程式碼副本。- 您的程式碼載入的任何資料。- 您的程式碼儲存到本機磁碟的任何暫存資料。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-job.md.txt">建立自訂訓練工作</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline.md.txt">建立訓練管道</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt">HyperparameterTuningJob</a></td>
+<td>- 用於執行操作的 VM 上您的程式碼副本。- 您的程式碼載入的任何資料。- 您的程式碼儲存到本機磁碟的任何暫存資料。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning.md.txt">使用超參數調整</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt">TrainingPipeline</a></td>
+<td>- 用於執行操作的 VM 上您的程式碼副本。- 您的程式碼載入的任何資料。- 您的程式碼儲存到本機磁碟的任何暫存資料。- AutoML 訓練的模型。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/train-model.md.txt">訓練分類或迴歸模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/train-model.md.txt">訓練預測模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/automl-edge-console.md.txt">使用 Google Cloud 控制台訓練 AutoML Edge 模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/automl-edge-api.md.txt">使用 Agent Platform API 訓練 AutoML Edge 模型</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline.md.txt">建立訓練管道</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt">BatchPredictionJob</a> （不包括 AutoML 圖片 batchPrediction）</td>
+<td>- 工作中用於執行批次預測工作的任何暫存檔案（例如模型檔案、記錄、VM 磁碟）。- 如果 BatchPrediction 的寫入結果儲存在使用者提供的目的地，它會遵循其預設值的加密設定。否則，它也會以 CMEK 加密。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-batch-predictions.md.txt">取得分類或迴歸模型的批次預測與說明</a> - <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/get-predictions.md.txt">取得預測模型的預測結果</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt">ModelDeploymentMonitoringJob</a></td>
+<td>- 工作中用於處理模型部署監控工作的任何暫存檔案（例如訓練資料集檔案、記錄、VM 磁碟）。- 用於偵測監控異常的任何資料。- 如果金鑰遭停用，模型部署監控工作會暫停。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview.md.txt">設定模型監控</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.pipelineJobs.md.txt">PipelineJob</a></td>
+<td>- 管道工作及其所有子資源。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/run-pipeline.md.txt">執行管道</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.md.txt">MetadataStore</a></td>
+<td>- 中繼資料儲存庫中的所有內容。</td>
+<td>- <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/ml-metadata/configure.md.txt">設定專案的中繼資料儲存庫</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tensorboards.md.txt">TensorBoard</a></td>
+<td>- 上傳的 TensorBoard 記錄中的所有資料，包括純量、直方圖、圖形定義、圖片與文字。</td>
+<td>- <a href="../../machine-learning/experiments/tensorboard-introduction.html">使用 Vertex AI TensorBoard</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featurestores.md.txt">Featurestore</a></td>
+<td>- featurestore 與 featurestore 中的所有內容。</td>
+<td>- <a href="../../machine-learning/featurestore/latest/create-onlinestore.html#create_fos_bigtable_cmek">建立使用 CMEK 的線上商店</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexes.md.txt">Index</a></td>
+<td>- 用於 Vector Search 索引、儲存在 Cloud Storage、Pub/Sub 與內部儲存空間的所有資料檔案。Index 與 IndexEndpoint 必須以相同金鑰建立。</td>
+<td>- <a href="../../build/vector-search/create-manage-index.html">管理索引</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexes.md.txt">IndexEndpoint</a></td>
+<td>- 用於 Vector Search 索引、儲存在 Cloud Storage、Pub/Sub 與內部儲存空間的所有資料檔案。Index 與 IndexEndpoint 必須以相同金鑰建立。</td>
+<td>- <a href="../../build/vector-search/deploy-index-public.html">部署與管理公開端點</a> - <a href="../../build/vector-search/deploy-index-vpc.html">在 VPC 網路中部署與管理索引端點</a> - <a href="../../build/vector-search/private-service-connect.html">Vector Search Private Service Connect</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.notebookRuntimes.md.txt">Colab Enterprise runtime</a></td>
+<td>- 執行階段 VM 的開機磁碟與資料磁碟</td>
+<td>- <a href="https://docs.cloud.google.com/colab/docs/cmek.md.txt">在 Colab Enterprise 中使用客戶管理的加密金鑰 (CMEK)</a></td>
+</tr>
+<tr>
+<td>Colab Enterprise notebook</td>
+<td>- 筆記本檔案及其留言</td>
+<td>- <a href="https://docs.cloud.google.com/colab/docs/cmek.md.txt">在 Colab Enterprise 中使用客戶管理的加密金鑰 (CMEK)</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt">Agent Runtime</a></td>
+<td>- 您的代理程式原始檔案副本，包括程式碼、指令碼與任何相依性檔案 - 由您的代理程式原始檔案建構的容器映像 - 由您的代理程式容器映像部署的執行中執行個體</td>
+<td>- <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview">Agent Runtime 總覽</a></td>
+</tr>
+<tr>
+<td><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.sandboxEnvironments.md.txt">Agent Platform sandboxes</a></td>
+<td>- 執行中沙箱執行個體的記憶體檢查點狀態與磁碟儲存空間 - 自訂容器覆蓋層與環境設定 - 已儲存的沙箱快照與範本</td>
+<td>- <a href="../../scale/sandbox/configure-cmek.html">為沙箱設定客戶管理的加密金鑰 (CMEK)</a> - <a href="../../scale/sandbox.html">沙箱總覽</a></td>
+</tr>
+<tr>
+<td><code>ServingProfile</code></td>
+<td>- 無資源（以請求為基礎）API 以靜止狀態儲存的資料——例如 Gemini Live API 工作階段恢復資料與 Interactions API 已儲存的互動。</td>
+<td>- <a href="../../machine-learning/general/cmek.html#serving-profiles">將 CMEK 與無資源 API 搭配使用</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-cmek">生成式 AI 調整管道的 CMEK 支援</h3>
+<p>下列模型的調整管道提供 CMEK 支援：</p>
+<ul>
+<li><code>BERT</code></li>
+<li><code>T5</code></li>
+<li><code>image-generation (GPU)</code></li>
+</ul>
+<h3 id="_2">限制</h3>
+<p>下列項目不提供 CMEK 支援：</p>
+<ul>
+<li>AutoML 圖片模型批次預測 (<code>BatchPredictionJob</code>)</li>
+<li>TPU 調整</li>
+<li>設定為使用全域端點的 Agent Platform Memory Bank 或 Agent Platform Sessions。Cloud KMS 要求加密金鑰必須位於固定的地理資料落地邊界內。由於全域區域缺乏實體地理邊界，因此不得用它來加密本地化的區域或多區域資源。</li>
+<li>無資源 API 的服務設定檔 CMEK 僅限 Gemini Live API 與 Interactions API，且僅限 <code>us</code> 與 <code>eu</code> 多區域。不支援全域區域。</li>
+</ul>
+<h2 id="cmek_2">為您的資源設定 CMEK</h2>
+<p>下列各節說明如何在 Cloud KMS 中建立金鑰環與金鑰、授予 Agent Platform 使用您的金鑰進行加密與解密的權限，以及建立使用 CMEK 的資源。</p>
+<h3 id="_3">開始之前</h3>
+<p>本指南假設您使用兩個獨立的 Google Cloud 專案，為 Agent Platform 資料設定 CMEK：</p>
+<ul>
+<li>用於管理加密金鑰的專案（稱為「Cloud KMS 專案」）。</li>
+<li>用於存取 Cloud Storage 中的 Agent Platform 資料或輸出，並與您使用案例所需的任何其他 Google Cloud 產品互動的專案（稱為「AI Platform 專案」）。</li>
+</ul>
+<p>這套建議的設定支援<a href="https://docs.cloud.google.com/kms/docs/separation-of-duties"><em>職責分離</em></a>。</p>
+<p>或者，您也可以在整個指南中使用單一 Google Cloud 專案。如要這樣做，請在下列所有提及 Cloud KMS 專案的工作與提及 AI Platform 專案的工作中，使用同一個專案。</p>
+<h4 id="cloud-kms">設定 Cloud KMS 專案</h4>
+<p><br /></p>
+<h4 id="ai-platform">設定 AI Platform 專案</h4>
+<p><br /></p>
+<h4 id="google-cloud-cli">設定 Google Cloud CLI</h4>
+<p>部分步驟需要 gcloud CLI，其他步驟則可選用。</p>
+<p><a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</p>
+<p>安裝後，執行下列指令<a href="https://docs.cloud.google.com/sdk/docs/initializing">初始化</a> Google Cloud CLI：</p>
+<pre><code class="language-bash">gcloud init
+</code></pre>
+<p>如果您使用外部身分提供者 (IdP)，您必須先<a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用聯合身分登入 gcloud CLI</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 您可以在 Google Cloud 控制台中執行 gcloud CLI，無需安裝 Google Cloud CLI。如要在 Google Cloud 控制台中執行 gcloud CLI，請<a href="https://console.cloud.google.com/?cloudshell=true">使用 Cloud Shell</a>。</p>
+</blockquote>
+<p><br /></p>
+<h3 id="_4">建立金鑰環與金鑰</h3>
+<p>請依照 <a href="https://docs.cloud.google.com/kms/docs/creating-keys">Cloud KMS 建立對稱金鑰指南</a>建立金鑰環與金鑰。建立金鑰環時，請將<a href="https://docs.cloud.google.com/kms/docs/locations.md.txt">金鑰環的位置</a>指定為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations">支援 Agent Platform 操作的區域</a>。Agent Platform 訓練僅在您的資源與金鑰使用相同區域時才支援 CMEK。您不得為金鑰環指定雙區域、多區域或全域位置。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 這項要求不適用於無資源 API 的服務設定檔 CMEK，該功能改為要求金鑰位於 <code>us</code> 或 <code>eu</code> 多區域。詳情請參閱<a href="../../machine-learning/general/cmek.html#serving-profiles">將 CMEK 與無資源 API 搭配使用</a>。</p>
+</blockquote>
+<p>請務必在您的 Cloud KMS 專案中建立金鑰環與金鑰。</p>
+<h3 id="agent-platform">授予 Agent Platform 權限</h3>
+<p>如要為您的資源使用 CMEK，您必須授予 Agent Platform 使用您的金鑰加密與解密資料的權限。Agent Platform 使用 <a href="../../machine-learning/general/access-control.html#service-agents">Google 管理的服務代理程式</a>來使用您的資源執行操作。這個服務帳戶以具有下列格式的電子郵件地址識別：</p>
+<pre><code>`service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com`
+</code></pre>
+<p>如要尋找您 AI Platform 專案適用的服務帳戶，請前往 Google Cloud 控制台的 <strong>IAM</strong> 頁面，尋找符合此電子郵件地址格式的成員，其中以您 AI Platform 專案的<a href="https://docs.cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy#projects">專案編號</a>取代 <var translate="no">AI_PLATFORM_PROJECT_NUMBER</var> 變數。該服務帳戶的名稱也為 <code>Agent Platform Service Agent</code>。</p>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM 頁面</a></p>
+<p>請記下這個服務帳戶的電子郵件地址，並在下列步驟中使用它，授予其使用您的金鑰加密與解密資料的權限。您可以使用 Google Cloud 控制台或 Google Cloud CLI 授予權限：</p>
+<h3 id="google-cloud-console">Google Cloud console</h3>
+<ol>
+<li>在 Google Cloud 控制台中，按一下 <strong>Security</strong> 並選取 <strong>Key Management</strong>。這會帶您前往 <strong>Cryptographic Keys</strong> 頁面，並選取您的 Cloud KMS 專案。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security/kms?project=_">前往 Cryptographic Keys 頁面</a>
+2. 按一下您在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek#creating-key-ring-and-key">本指南前面章節</a>中建立的金鑰環名稱，前往 <strong>Key ring details</strong> 頁面。</p>
+<ol start="3">
+<li>
+<p>選取您在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek#creating-key-ring-and-key">本指南前面章節</a>中建立的金鑰的核取方塊。如果標示著您金鑰名稱的資訊面板尚未開啟，請按一下 <strong>Show info panel</strong>。</p>
+</li>
+<li>
+<p>在資訊面板中，按一下 <strong>Add member</strong> 開啟 <strong>Add members to "<var translate="no">KEY_NAME</var>"</strong> 對話框。在這個對話框中，執行下列步驟：</p>
+</li>
+<li>
+<p>在 <strong>New members</strong> 方塊中，輸入您在上一節記下的服務帳戶電子郵件地址：<code>service-AI_PLATFORM_PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code></p>
+</li>
+<li>
+<p>在 <strong>Select a role</strong> 下拉式清單中，按一下 <strong>Cloud KMS</strong>，然後選取 <strong>Cloud KMS CryptoKey Encrypter/Decrypter</strong> 角色。</p>
+</li>
+<li>
+<p>按一下 <strong>Save</strong>。</p>
+</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>執行下列指令：</p>
+<pre><code class="language-bash">gcloud kms keys add-iam-policy-binding KEY_NAME \
+  --keyring=KEY_RING_NAME \
+  --location=REGION \
+  --project=KMS_PROJECT_ID \
+  --member=serviceAccount:service-AI_PLATFORM_PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com \
+  --role=roles/cloudkms.cryptoKeyEncrypterDecrypter
+</code></pre>
+<p>在這個指令中，請替換下列預留位置：</p>
+<ul>
+<li><var translate="no">KEY_NAME</var>：您在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek#creating-key-ring-and-key">本指南前面章節</a>中建立的金鑰名稱。</li>
+<li><var translate="no">KEY_RING_NAME</var>：您在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek#creating-key-ring-and-key">本指南前面章節</a>中建立的金鑰環。</li>
+<li><var translate="no">REGION</var>：您建立金鑰環的區域。</li>
+<li><var translate="no">KMS_PROJECT_ID</var>：您的 Cloud KMS 專案 ID。</li>
+<li><var translate="no">AI_PLATFORM_PROJECT_NUMBER</var>：您 AI Platform 專案的專案編號，您在上一節已將其記下，作為服務帳戶電子郵件地址的一部分。</li>
+</ul>
+<h3 id="cloud-kms_1">使用 Cloud KMS 金鑰建立資源</h3>
+<p>當您建立新的<a href="../../machine-learning/general/cmek.html#resource-list">支援 CMEK 的資源</a>時，您可以將金鑰指定為建立參數之一。</p>
+<h3 id="console">Console</h3>
+<p>當您在 <a href="https://console.cloud.google.com/agent-platform/">Google Cloud 控制台的 Agent Platform 區段</a>中建立新的<a href="../../machine-learning/general/cmek.html#resource-list">支援 CMEK 的資源</a>時，您可以在一般或進階選項區段中選取您的金鑰：</p>
+<p><img alt="Select encryption key for resource section" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/general/images/select-encryption-key.png" /></p>
+<h3 id="rest-cmd-line">REST \&amp; CMD Line</h3>
+<p>當您建立<a href="../../machine-learning/general/cmek.html#resource-list">支援的資源</a>時，請在請求中加入 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec.md.txt"><code>encryptionSpec</code></a> 物件，並將 <code>encryptionSpec.kmsKeyName</code> 欄位設定為指向您的金鑰資源。</p>
+<p>例如，當<a href="../../machine-learning/datasets/overview.html">建立 <code>dataset</code></a> 資源時，您會在請求主體中指定您的金鑰：</p>
+<pre><code> {
+   "displayName": DATASET_NAME,
+   "metadataSchemaUri": METADATA_URI,"encryptionSpec": {
+"kmsKeyName": "projects/PROJECT_ID/locations/LOCATION_ID/keyRings/KEY_RING_NAME/cryptoKeys/KEY_NAME"
+}
+ }
+</code></pre>
+<h3 id="java">Java</h3>
+<p>建立支援的資源時，請將 <code>EncryptionSpec</code> 設定為指向您的金鑰資源。詳情請參閱 <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/overview.md.txt">Agent Platform Java 用戶端程式庫</a>文件。</p>
+<h3 id="nodejs">Node.js</h3>
+<p>建立支援的資源時，請將 <code>encryptionSpec</code> 參數設定為指向您的金鑰資源。詳情請參閱 <a href="https://docs.cloud.google.com/nodejs/docs/reference/aiplatform/latest.md.txt">Agent Platform Node.js 用戶端程式庫</a>文件。</p>
+<h3 id="python">Python</h3>
+<p>建立支援的資源時，請將 <code>encryption_spec</code> 參數設定為指向您的金鑰資源。詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Agent Platform Python 用戶端程式庫</a>文件。</p>
+<h2 id="cmek-api">將 CMEK 與無資源 API 搭配使用</h2>
+<p>部分 Gemini Enterprise Agent Platform API 是<em>無資源</em>（以請求為基礎）的：它們提供推論請求，無需建立長期存在的頂層資源。為了支援工作階段連續性與有狀態對話等功能，這些 API 可以將使用者資料以靜止狀態儲存一段有限時間——例如，Gemini Live API 會將工作階段恢復資料儲存最多 24 小時，Interactions API 會將有狀態互動資料儲存最多 7 天。由於資料建立時沒有可附加金鑰的持久性資源，您可以使用<em>服務設定檔</em>將 CMEK 套用到這類靜止資料。</p>
+<p>服務設定檔是一種 Gemini Enterprise Agent Platform 資源，可將 Cloud KMS 金鑰連結到專案、位置與 API 範圍。當某個請求的專案、位置與範圍存在服務設定檔時，Agent Platform 會自動以您的金鑰加密該範圍的持久性資料。您的推論請求格式不會改變。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 服務設定檔適用於整個專案、位置與 API 範圍——而非個別使用者或請求。Agent Platform 使用者可以建立、更新或刪除服務設定檔，或停用或撤銷其 Cloud KMS 金鑰，任何這類變更都會影響在該專案中使用該 API 的所有使用者與工作負載。</p>
+<p>[!NOTE]
+<strong>注意：</strong> 服務設定檔 CMEK 支援適用於 Gemini Live API 與 Interactions API，且僅限 <code>us</code> 與 <code>eu</code> 多區域。</p>
+</blockquote>
+<h3 id="_5">服務設定檔的好處</h3>
+<ul>
+<li><strong>符合法規遵循要求</strong>：滿足要求客戶控制加密金鑰與資料生命週期的稽核標準。</li>
+<li><strong>完全控制您的資料</strong>：隨時停用或撤銷金鑰存取權，即可切斷對加密資料的存取。</li>
+<li><strong>透明且無需變更程式碼</strong>：您現有的推論請求格式保持不變——只要服務設定檔存在，加密就會自動套用。</li>
+<li><strong>細緻控制</strong>：為每個 API 範圍套用不同的金鑰，以限制金鑰遭入侵時的影響，並遵循最小權限原則。</li>
+</ul>
+<h3 id="_6">透明加密的運作方式</h3>
+<ol>
+<li>您將請求傳送到區域 Agent Platform 端點上受支援的無資源 API。</li>
+<li>Agent Platform 會解析您專案、位置與範圍的服務設定檔。</li>
+<li>該範圍的持久性資料會自動以您的金鑰加密，請求不會有任何改變。</li>
+<li>如果該專案、位置與範圍不存在服務設定檔，Agent Platform 預設會使用 Google 管理的加密。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 在服務設定檔建立之前儲存的資料，仍維持在 Google 管理的加密之下；它不會追溯以您的金鑰重新加密。</p>
+</blockquote>
+<h3 id="_7">服務設定檔的限制</h3>
+<ul>
+<li>支援的 API：<a href="../../models/live-api/start-manage-session.html#cmek">Gemini Live API</a>（範圍 <code>GEMINI_LIVE</code>）與 <a href="../../models/capabilities/interactions/developer-guide.html#cmek">Interactions API</a>（範圍 <code>INTERACTIONS_API</code>）。</li>
+<li>支援的區域：<code>us</code> 與 <code>eu</code> 多區域。由於全域區域存在 Cloud KMS 與儲存 CMEK 限制，因此不支援全域區域。</li>
+<li>加密金鑰與範圍在建立後不可變更。只有顯示名稱與說明可以更新。如要變更金鑰或範圍，請刪除服務設定檔，並以不同的 <code>servingProfileId</code> 建立新的服務設定檔（請參閱<a href="../../machine-learning/general/cmek.html#serving-profile-delete">停用 CMEK 並還原為預設加密</a>）。</li>
+</ul>
+<h3 id="_8">開始之前</h3>
+<ol>
+<li>在您的專案上啟用 Cloud KMS API 與 Agent Platform API。</li>
+<li>在受支援的多區域（<code>us</code> 或 <code>eu</code>）中建立或識別 Cloud KMS 金鑰；不要使用全域區域。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek#creating-key-ring-and-key">建立金鑰環與金鑰</a>。</li>
+<li>將 <code>roles/cloudkms.cryptoKeyEncrypterDecrypter</code> 角色授予 Gemini Enterprise Agent Platform 服務代理程式，使其能存取該金鑰。請參閱<a href="../../machine-learning/general/cmek.html#grant-permissions">授予 Agent Platform 權限</a>。</li>
+<li>確認您擁有管理服務設定檔的 IAM 權限（<code>aiplatform.servingProfiles.create</code>、<code>get</code>、<code>list</code>、<code>update</code> 與 <code>delete</code>）。</li>
+</ol>
+<p>下列各節的範例使用這些值：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：多區域，<code>us</code> 或 <code>eu</code>。</li>
+<li><var translate="no">PROJECT</var>：您的專案 ID 或編號。</li>
+<li><var translate="no">API_VERSION</var>：<code>v1</code> 或 <code>v1beta1</code>。</li>
+<li><var translate="no">SERVING_PROFILE_ID</var>：1-63 個字元——小寫字母、數字與連字號；必須以字母開頭，並以字母或數字結尾。這個值會成為資源名稱的最後一個組成部分。</li>
+<li><code>scope</code>：服務設定檔適用的無資源 API。支援的值為 <code>GEMINI_LIVE</code> 與 <code>INTERACTIONS_API</code>。</li>
+<li>Cloud KMS 金鑰設定於 <code>cmekConfig.encryptionSpec.kmsKeyName</code>，且必須符合 <code>projects/*/locations/*/keyRings/*/cryptoKeys/*</code>。</li>
+</ul>
+<p>REST 請求會傳送到區域端點 <code>https://aiplatform.LOCATION.rep.googleapis.com</code>，並使用 OAuth 2.0 bearer token 進行驗證：</p>
+<pre><code class="language-bash">-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;
+-H &quot;Content-Type: application/json&quot;
+</code></pre>
+<h3 id="_9">建立服務設定檔</h3>
+<p>建立服務設定檔可為該範圍的持久性資料啟用 CMEK 保護。<code>displayName</code>、<code>scope</code>（<code>GEMINI_LIVE</code> 或 <code>INTERACTIONS_API</code>）與 <code>cmekConfig.encryptionSpec.kmsKeyName</code> 欄位為必填。</p>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/projects/PROJECT/locations/LOCATION/servingProfiles?servingProfileId=SERVING_PROFILE_ID&quot; \
+  -d '{
+    &quot;displayName&quot;: &quot;My CMEK serving profile&quot;,
+    &quot;description&quot;: &quot;CMEK for Gemini Live&quot;,
+    &quot;scope&quot;: &quot;GEMINI_LIVE&quot;,
+    &quot;cmekConfig&quot;: {
+      &quot;encryptionSpec&quot;: {
+        &quot;kmsKeyName&quot;: &quot;projects/PROJECT/locations/LOCATION/keyRings/RING/cryptoKeys/KEY&quot;
+      }
+    }
+  }'
+</code></pre>
+<p>建立會傳回長時間執行的操作。請在 <code>GET https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/OPERATION_NAME</code> 輪詢它，直到回應包含 <code>"done": true</code>。請等待操作完成後，再取得、更新或刪除服務設定檔。</p>
+<h3 id="_10">確認服務設定檔</h3>
+<p>建立操作完成後，請使用 <code>get</code> 或 <code>list</code> 確認服務設定檔：</p>
+<pre><code class="language-bash"># Get one serving profile.
+curl -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/projects/PROJECT/locations/LOCATION/servingProfiles/SERVING_PROFILE_ID&quot;
+
+# List serving profiles in a location.
+curl -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/projects/PROJECT/locations/LOCATION/servingProfiles?pageSize=50&quot;
+</code></pre>
+<h3 id="_11">更新服務設定檔中繼資料</h3>
+<p>您只能更新 <code>displayName</code> 與 <code>description</code> 欄位；金鑰與範圍不可變更。<code>updateMask</code> 參數為選用——如果省略，所有已填入的可變更欄位都會更新。這個呼叫會傳回更新後的服務設定檔。</p>
+<pre><code class="language-bash">curl -X PATCH \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  &quot;https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/projects/PROJECT/locations/LOCATION/servingProfiles/SERVING_PROFILE_ID?updateMask=displayName,description&quot; \
+  -d '{&quot;displayName&quot;: &quot;Renamed profile&quot;, &quot;description&quot;: &quot;Updated description&quot;}'
+</code></pre>
+<h3 id="cmek_3">停用 CMEK 並還原為預設加密</h3>
+<p>刪除服務設定檔。此後該範圍的新資料會以 Google 管理的加密方式加密。已以您的金鑰加密的資料，仍會受到保護，直到其達到 TTL 或依該 API 的保留政策遭到清除為止。</p>
+<pre><code class="language-bash">curl -X DELETE \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.LOCATION.rep.googleapis.com/API_VERSION/projects/PROJECT/locations/LOCATION/servingProfiles/SERVING_PROFILE_ID&quot;
+</code></pre>
+<p>刪除服務設定檔後，其 <code>servingProfileId</code> 會保留 30 天，以便您可以<a href="../../machine-learning/general/cmek.html#serving-profile-restore">還原</a>原始金鑰與範圍。在這段期間內，如要以不同的金鑰或範圍建立服務設定檔，請使用不同的 <code>servingProfileId</code>。</p>
+<h3 id="_12">還原已刪除的服務設定檔</h3>
+<p>在刪除服務設定檔後的 30 天內，您可以還原它。請確認原始 Cloud KMS 金鑰仍處於啟用狀態，且 Gemini Enterprise Agent Platform 服務代理程式仍可存取它。然後以相同的 <code>servingProfileId</code>、<code>scope</code> 與金鑰建立服務設定檔。Agent Platform 會恢復以您的金鑰保護該範圍的持久性資料，包括在設定檔刪除前已加密的資料。</p>
+<h3 id="_13">金鑰撤銷</h3>
+<p>如果您停用 Cloud KMS 金鑰，或移除 Gemini Enterprise Agent Platform 服務代理程式的存取權，將會發生下列情況：</p>
+<ul>
+<li>Agent Platform 無法再加密或解密該範圍的持久性資料。</li>
+<li>需要存取受保護資料的請求會失敗，並傳回 <code>FAILED_PRECONDITION</code> 錯誤，指出金鑰無法使用。</li>
+</ul>
+<p>重新啟用金鑰或還原 IAM 授予以恢復存取。</p>
+<h3 id="_14">服務設定檔定價</h3>
+<p>服務設定檔不收取額外費用。您只需支付加密與解密的標準 Cloud KMS 金鑰操作費率。</p>
+<h3 id="_15">疑難排解</h3>
+<ul>
+<li><strong>服務設定檔建立失敗或卡住</strong>：確認 Gemini Enterprise Agent Platform 服務代理程式對該金鑰擁有 <code>roles/cloudkms.cryptoKeyEncrypterDecrypter</code> 角色，且該金鑰已啟用並位於受支援的多區域（<code>us</code> 或 <code>eu</code>，而非全域）。</li>
+<li><strong>推論未使用 CMEK</strong>：確認相符的專案、位置與範圍（<code>GEMINI_LIVE</code> 或 <code>INTERACTIONS_API</code>）存在服務設定檔。</li>
+<li><strong><code>FAILED_PRECONDITION</code> 錯誤</strong>：這些錯誤通常表示金鑰已停用或存取權已遭撤銷。請重新啟用金鑰或還原 IAM 授權。</li>
+</ul>
+<h2 id="_16">後續步驟</h2>
+<ul>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/kms/docs/cmek.md.txt">Google Cloud 上的 CMEK</a>。</li>
+<li>瞭解<a href="https://docs.cloud.google.com/kms/docs/use-keys-google-cloud">如何將 CMEK 與其他 Google Cloud 產品搭配使用</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/cmek" target="_blank" rel="noopener">CMEK</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gemini-enterprise-agent-platform-cmek">Gemini Enterprise Agent Platform 資源的 CMEK</a></li><li class="l3"><a href="#cmek">CMEK 的好處</a></li><li class="l3"><a href="#_1">外部金鑰</a></li><li class="l3"><a href="#cmek-google-cloud">將 CMEK 與其他 Google Cloud 產品搭配使用</a></li><li class="l3"><a href="#cmek_1">目前支援 CMEK 的資源</a></li><li class="l3"><a href="#ai-cmek">生成式 AI 調整管道的 CMEK 支援</a></li><li class="l3"><a href="#_2">限制</a></li><li class="l2"><a href="#cmek_2">為您的資源設定 CMEK</a></li><li class="l3"><a href="#_3">開始之前</a></li><li class="l3"><a href="#_4">建立金鑰環與金鑰</a></li><li class="l3"><a href="#agent-platform">授予 Agent Platform 權限</a></li><li class="l3"><a href="#google-cloud-console">Google Cloud console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#cloud-kms_1">使用 Cloud KMS 金鑰建立資源</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#rest-cmd-line">REST \&amp;amp; CMD Line</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#cmek-api">將 CMEK 與無資源 API 搭配使用</a></li><li class="l3"><a href="#_5">服務設定檔的好處</a></li><li class="l3"><a href="#_6">透明加密的運作方式</a></li><li class="l3"><a href="#_7">服務設定檔的限制</a></li><li class="l3"><a href="#_8">開始之前</a></li><li class="l3"><a href="#_9">建立服務設定檔</a></li><li class="l3"><a href="#_10">確認服務設定檔</a></li><li class="l3"><a href="#_11">更新服務設定檔中繼資料</a></li><li class="l3"><a href="#cmek_3">停用 CMEK 並還原為預設加密</a></li><li class="l3"><a href="#_12">還原已刪除的服務設定檔</a></li><li class="l3"><a href="#_13">金鑰撤銷</a></li><li class="l3"><a href="#_14">服務設定檔定價</a></li><li class="l3"><a href="#_15">疑難排解</a></li><li class="l2"><a href="#_16">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

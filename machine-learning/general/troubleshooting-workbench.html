@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workbench 疑難排解 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/troubleshooting-workbench">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>Workbench 疑難排解</div>
+<article><h1>Workbench 疑難排解</h1>
+<p>本頁說明使用 Gemini Enterprise Agent Platform Workbench 時，若遇到問題可能對您有幫助的疑難排解步驟。</p>
+<p>另請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/troubleshooting.md.txt">Agent Platform 疑難排解</a>，
+瞭解使用 Gemini Enterprise Agent Platform 其他元件的協助。</p>
+<p>如要篩選本頁內容，請點按主題：
+<button value="any" default="">Any</button> <button value="instance">Agent Platform Workbench instances</button></p>
+<h2 id="agent-platform-workbench">Agent Platform Workbench 執行個體</h2>
+<p>本節說明 Agent Platform Workbench
+執行個體的疑難排解步驟。</p>
+<h3 id="ai">使用 AI 工具進行疑難排解</h3>
+<p>本節討論如何使用 AI 工具進行疑難排解；</p>
+<h4 id="cloud-assistance">使用 Cloud Assistance 調查進行疑難排解</h4>
+<p>將 Agent Platform 與其他 Google Cloud 產品連線時，您可能會發現
+<a href="https://docs.cloud.google.com/cloud-assist/investigations.md.txt">Gemini Cloud Assist 調查</a>
+有助於排解整合問題。它也可能加速
+執行個體本身的疑難排解。Gemini Cloud Assist 讓您能從執行個體產生的指標與記錄中汲取洞察。</p>
+<ul>
+<li>停止執行個體，並點按 <code>View in Compute Engine</code> 連結。</li>
+<li>安裝 <a href="https://docs.cloud.google.com/stackdriver/docs/solutions/agents/ops-agent/installation.md.txt">Ops Agent</a>（建議）。這需要幾分鐘時間</li>
+<li>新增一個<a href="https://docs.cloud.google.com/compute/docs/metadata/setting-custom-metadata.md.txt">自訂中繼資料</a>欄位 <code>notebook-enable-debug</code>，並將其設為 <code>true</code></li>
+<li>重新啟動執行個體並重現問題。</li>
+<li>啟用並設定 Cloud Assist Investigations API。</li>
+<li>建立一項新調查，並使用自然語言提示詞詳細描述問題。</li>
+<li>在您輸入時，會出現一個對話框，建議要加入調查的資源。請檢視這份清單，並務必將執行個體加入為資源，以及這份<a href="https://docs.cloud.google.com/cloud-assist/investigations.md.txt#products">支援產品</a>清單中的任何其他資源</li>
+<li>開始調查並檢視結果。</li>
+</ul>
+<h4 id="gemini-cli">使用 Gemini CLI 對診斷檔案進行疑難排解</h4>
+<p>您可以利用 Cloud Assistance 調查的結果，進一步以 AI 驅動的方式調查執行個體的診斷檔案。</p>
+<ul>
+<li>執行診斷工具，並指定一個 Cloud Storage 值區來上傳結果。</li>
+</ul>
+<pre><code class="language-bash">sudo /opt/deeplearning/bin/diagnostic_tool.sh [--repair] [--bucket=$BUCKET]
+</code></pre>
+<ul>
+<li>將診斷檔案下載至您的工作站，然後安裝並設定 <a href="https://docs.cloud.google.com/gemini/docs/codeassist/gemini-cli.md.txt">Gemini CLI</a>。</li>
+<li>啟動應用程式，然後描述您的問題。將 Cloud Assistance 調查得出的假設納入上下文。請模型使用自然語言提示詞讀取診斷檔案的內容，延伸這項調查。</li>
+</ul>
+<h3 id="jupyterlab">連線並開啟 JupyterLab</h3>
+<p>本節說明連線並開啟
+JupyterLab 的疑難排解步驟。</p>
+<h4 id="open-jupyterlab">點按 Open JupyterLab 後沒有反應</h4>
+<p><strong>問題</strong></p>
+<p>點按 <strong>Open JupyterLab</strong> 後，沒有任何反應。</p>
+<p><strong>解決方法</strong></p>
+<p>請確認您的瀏覽器沒有封鎖自動開啟新分頁。
+JupyterLab 會在新的瀏覽器分頁中開啟。</p>
+<h4 id="agent-platform-workbench_1">無法存取 Agent Platform Workbench 執行個體的終端機</h4>
+<p><strong>問題</strong></p>
+<p>如果您無法存取終端機，或在啟動器中找不到終端機視窗，
+可能是因為您的 Agent Platform Workbench 執行個體沒有
+啟用終端機存取功能。</p>
+<p><strong>解決方法</strong></p>
+<p>您必須建立一個新的 Agent Platform Workbench 執行個體，並啟用
+<strong>Terminal access</strong> 選項。這個選項在執行個體建立後無法變更。</p>
+<h4 id="jupyterlab-502">開啟 JupyterLab 時出現 502 錯誤</h4>
+<p><strong>問題</strong></p>
+<p>502 錯誤可能表示您的 Agent Platform Workbench 執行個體尚未就緒。</p>
+<p><strong>解決方法</strong></p>
+<p>等待幾分鐘，重新整理 Google Cloud 控制台的瀏覽器分頁，然後再試一次。</p>
+<h4 id="_1">筆記本沒有回應</h4>
+<p><strong>問題</strong></p>
+<p>您的 Agent Platform Workbench 執行個體沒有執行儲存格，或看起來像是凍結了。</p>
+<p><strong>解決方法</strong></p>
+<p>先試著重新啟動核心：從頂部選單點按 <strong>Kernel</strong>，
+再點按 <strong>Restart Kernel</strong>。如果沒有效果，您可以嘗試下列方法：</p>
+<ul>
+<li>重新整理 JupyterLab 瀏覽器頁面。未儲存的儲存格輸出不會保留，因此您必須再次執行那些儲存格來重新產生輸出。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-console-quickstart.md.txt#reset_your_instance">重設您的執行個體</a>。</li>
+</ul>
+<h3 id="ssh-agent-platform-workbench">無法使用 SSH 連線至 Agent Platform Workbench 執行個體</h3>
+<p><strong>問題</strong></p>
+<p>您無法透過終端機視窗使用 SSH 連線至您的執行個體。</p>
+<p>Agent Platform Workbench 執行個體使用 <a href="https://docs.cloud.google.com/compute/docs/oslogin.md.txt">OS Login</a>
+來啟用 SSH 存取。建立執行個體時，Agent Platform Workbench 會將中繼資料鍵 <code>enable-oslogin</code> 設為 <code>TRUE</code>，依預設啟用
+OS Login。如果
+您無法使用 SSH 連線至執行個體，這個中繼資料鍵可能
+需要設為 <code>TRUE</code>。</p>
+<p><strong>解決方法</strong></p>
+<p>不支援透過 Google Cloud 控制台連線至 Agent Platform Workbench 執行個體。如果您無法透過終端機視窗使用 SSH
+連線至執行個體，請參閱以下內容：</p>
+<p>如要將中繼資料鍵 <code>enable-oslogin</code> 設為 <code>TRUE</code>，請使用 Notebooks API 中的
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/patch.md.txt"><code>projects.locations.instances.patch</code></a>
+方法，或 Agent Platform SDK 中的
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/update.md.txt"><code>gcloud workbench instances update</code></a>
+指令。</p>
+<h3 id="gpu">GPU 配額已超出</h3>
+<p><strong>問題</strong></p>
+<p>您無法建立附帶 GPU 的 Agent Platform Workbench 執行個體。</p>
+<p><strong>解決方法</strong></p>
+<p>前往<a href="https://console.cloud.google.com/quotas">查看配額頁面</a>，確認您專案中可用的 GPU 數量。
+如果配額頁面上沒有列出 GPU，或您需要額外的 GPU 配額，
+您可以申請提高 Compute Engine GPU 的配額。請參閱<a href="https://docs.cloud.google.com/docs/quota_detail/view_manage#requesting_higher_quota">申請
+提高配額上限</a>。</p>
+<h3 id="agent-platform-workbench_2">建立 Agent Platform Workbench 執行個體</h3>
+<p>本節說明如何排解與建立 Agent Platform Workbench
+執行個體相關的問題。</p>
+<h4 id="_2">執行個體無限期停留在待處理狀態，或卡在佈建狀態</h4>
+<p><strong>問題</strong></p>
+<p>建立 Agent Platform Workbench 執行個體後，它無限期停留在
+待處理狀態。序列記錄中可能會出現類似以下的錯誤：</p>
+<pre><code>Could not resolve host: notebooks.googleapis.com
+</code></pre>
+<p>如果您的執行個體卡在佈建狀態，可能是因為您的執行個體的私人網路設定無效。</p>
+<p><strong>解決方法</strong></p>
+<blockquote>
+<p>[!TIP]
+<strong>Tip:</strong> 您可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#provisioning-stuck-gcpdiag">使用 <code>gcpdiag</code> 調查卡在佈建狀態的執行個體</a>。</p>
+</blockquote>
+<p>請依照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#connection-errors-instances">執行個體記錄顯示連線或逾時錯誤
+一節</a>中的步驟操作。</p>
+<h4 id="vpc">無法在共用 VPC 網路內建立執行個體</h4>
+<p><strong>問題</strong></p>
+<p>嘗試在共用 VPC 網路內建立執行個體時，出現
+類似以下的錯誤訊息：</p>
+<pre><code>Required 'compute.subnetworks.use' permission for
+'projects/network-administration/regions/us-central1/subnetworks/v'
+</code></pre>
+<p><strong>解決方法</strong></p>
+<p>問題在於
+<a href="https://docs.cloud.google.com/iam/docs/service-agents.md.txt#cloud-ai-platform-notebooks-service-account">Notebooks 服務帳戶</a>
+嘗試在沒有正確權限的情況下建立執行個體。</p>
+<p>為了確保 Notebooks 服務帳戶擁有必要的
+權限，確保 Notebooks 服務帳戶能在共用 VPC 網路內建立 Agent Platform Workbench 執行個體，</p>
+<p>請您的管理員在主專案上，將
+Compute Network User 角色（<code>roles/compute.networkUser</code>）
+IAM 角色授予 Notebooks 服務帳戶。</p>
+<p><strong>Important:</strong> 您必須將這個角色授予 Notebooks 服務帳戶，<em>而不是</em>您的使用者帳戶。未能將角色授予正確的主體，可能導致權限錯誤。詳情請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權限</a>。</p>
+<p><br /></p>
+<p>這個預先定義的角色包含</p>
+<p>確保 Notebooks 服務帳戶能在共用 VPC 網路內建立 Agent Platform Workbench 執行個體所需的權限。如要查看確切的
+必要權限，請展開 <strong>Required permissions</strong> 區段：</p>
+<h4 id="_3">必要權限</h4>
+<p>以下是確保 Notebooks 服務帳戶能在共用 VPC 網路內建立 Agent Platform Workbench 執行個體所需的權限：</p>
+<ul>
+<li>使用子網路：<code>compute.subnetworks.use</code></li>
+</ul>
+<p>您的管理員也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles.md.txt">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview.md.txt#predefined">預先定義的角色</a>，將這些權限授予 Notebooks 服務帳戶。</p>
+<h4 id="agent-platform-workbench_3">無法使用自訂容器建立 Agent Platform Workbench 執行個體</h4>
+<p><strong>問題</strong></p>
+<p>在 Google Cloud 控制台中建立
+Agent Platform Workbench 執行個體時，沒有使用自訂容器的選項。</p>
+<p><strong>解決方法</strong></p>
+<p>不支援為 Agent Platform Workbench 執行個體新增自訂容器，您也無法透過
+Google Cloud 控制台新增自訂容器。</p>
+<p>建議改為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/add-environment.md.txt">新增 conda 環境</a>，
+而不是使用自訂容器。</p>
+<p>您可以透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/create">Notebooks
+API</a> 為 Agent Platform Workbench 執行個體新增自訂容器，
+但這項功能不受支援。</p>
+<h3 id="gemini-cli_1">無法使用 Gemini CLI</h3>
+<p><strong>問題</strong></p>
+<p>Gemini CLI 磚塊出現在 JupyterLab 啟動器中且能
+成功開啟，但 Gemini 對提示詞沒有回應。</p>
+<p><strong>解決方法</strong></p>
+<p>管理員可能封鎖了 Gemini CLI 的存取權限。請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/gemini-cli#control-access">控制 Gemini CLI 的存取權限</a>。</p>
+<h3 id="mount-shared-storage">找不到 Mount shared storage 按鈕</h3>
+<p><strong>問題</strong></p>
+<p><strong>Mount shared storage</strong> 按鈕沒有出現在
+JupyterLab 介面的 <strong>File Browser</strong> 分頁中。</p>
+<p><strong>解決方法</strong></p>
+<p><strong>Mount shared storage</strong> 按鈕要在您的 Agent Platform Workbench 執行個體的 JupyterLab 介面中出現，需要 <code>storage.buckets.list</code> 權限。請您的管理員在專案上，將
+<code>storage.buckets.list</code> 權限授予您
+Agent Platform Workbench 執行個體的服務帳戶。</p>
+<h3 id="managed-service-for-apache-spark-599">使用 Managed Service for Apache Spark 時出現 599 錯誤</h3>
+<p><strong>問題</strong></p>
+<p>嘗試建立啟用 Managed Service for Apache Spark 的執行個體時，
+出現類似以下的錯誤訊息：</p>
+<pre><code>HTTP 599: Unknown (Error from Gateway: [Timeout while connecting]
+Exception while attempting to connect to Gateway server url.
+Ensure gateway url is valid and the Gateway instance is running.)
+</code></pre>
+<p><strong>解決方法</strong></p>
+<p>在您的 Cloud DNS 設定中，為
+<code>*.googleusercontent.com</code> 網域新增一筆 Cloud DNS 記錄。</p>
+<h3 id="jupyterlab_1">無法安裝第三方 JupyterLab 擴充功能</h3>
+<p><strong>問題</strong></p>
+<p>嘗試安裝第三方 JupyterLab 擴充功能時，出現
+<code>Error: 500</code> 訊息。</p>
+<p><strong>解決方法</strong></p>
+<p>Agent Platform Workbench
+執行個體不支援第三方 JupyterLab 擴充功能。</p>
+<h3 id="_4">無法編輯底層虛擬機器</h3>
+<p><strong>問題</strong></p>
+<p>當您嘗試編輯 Agent Platform Workbench
+執行個體的底層虛擬機器（VM）時，可能會收到類似以下的錯誤訊息：</p>
+<pre><code>Current principal doesn't have permission to mutate this resource.
+</code></pre>
+<p><strong>解決方法</strong></p>
+<p>發生這個錯誤是因為您無法透過 Google Cloud 控制台或 Compute Engine API 編輯執行個體的底層 VM。</p>
+<p>如要編輯 Agent Platform Workbench 執行個體的底層 VM，請使用 Notebooks API 中的
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/patch.md.txt"><code>projects.locations.instances.patch</code></a>
+方法，或 Agent Platform SDK 中的
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/update.md.txt"><code>gcloud workbench instances update</code></a>
+指令</p>
+<h3 id="conda-pip">新增 conda 環境後 <code>pip</code> 套件無法使用</h3>
+<p><strong>問題</strong></p>
+<p>新增以 conda 為基礎的核心後，您的 <code>pip</code> 套件無法使用。</p>
+<p><strong>解決方法</strong></p>
+<p>如要解決這個問題，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/add-environment.md.txt">新增 conda 環境</a>，並嘗試
+下列方法：</p>
+<ul>
+<li>
+<p>檢查您是否使用了 <code>DL_ANACONDA_ENV_HOME</code> 變數，且其中包含
+  您的環境名稱。</p>
+</li>
+<li>
+<p>檢查 <code>pip</code> 是否位於類似
+  <code>opt/conda/envs/ENVIRONMENT/bin/pip</code> 的路徑。您可以執行
+  <code>which pip</code> 指令取得路徑。</p>
+</li>
+</ul>
+<h3 id="_5">無法存取或複製單一使用者存取執行個體的資料</h3>
+<p><strong>問題</strong></p>
+<p>具有單一使用者存取權限的執行個體上的資料無法存取。</p>
+<p>對於設定為單一使用者存取的 Agent Platform Workbench 執行個體，
+只有指定的單一使用者（擁有者）能存取執行個體上的資料。</p>
+<p><strong>解決方法</strong></p>
+<p>當您不是執行個體的擁有者，卻需要存取或複製資料時，請開立
+支援案件。</p>
+<h3 id="_6">意外關機</h3>
+<p><strong>問題</strong></p>
+<p>您的 Agent Platform Workbench 執行個體意外關機。</p>
+<p><strong>解決方法</strong></p>
+<p>如果您的執行個體意外關機，可能是因為
+啟動了<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/idle-shutdown.md.txt">閒置關機</a>。</p>
+<p>如果您啟用了閒置關機，執行個體會在指定的時間內沒有核心
+活動時關機。例如，執行儲存格或將新
+輸出列印至筆記本，都是會重設閒置逾時計時器的活動。
+CPU 使用率不會重設閒置逾時計時器。</p>
+<h3 id="_7">執行個體記錄顯示連線或逾時錯誤</h3>
+<p><strong>問題</strong></p>
+<p>您的 Agent Platform Workbench 執行個體的記錄顯示連線或逾時錯誤。</p>
+<p><strong>解決方法</strong></p>
+<p>如果您在執行個體的記錄中發現連線或逾時錯誤，請確認
+Jupyter 伺服器正在通訊埠 8080 上執行。請依照
+<a href="../../machine-learning/general/troubleshooting-workbench.html#verify-jupyter-internal-api">確認 Jupyter 內部 API 已啟用一節</a>中的步驟操作。</p>
+<p>如果您已關閉 <code>External IP</code> 且使用私人 VPC
+網路，請確認您也已依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create.md.txt#network-options">網路設定選項文件</a>操作。
+請考量以下事項：</p>
+<ul>
+<li>
+<p>您必須在 VPC 主專案中，於執行個體所在區域的所選子網路上啟用 Private Google Access。
+  詳情請參閱
+  <a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt">Private Google Access 文件</a>。</p>
+</li>
+<li>
+<p>如果您使用 Cloud DNS，執行個體必須能解析
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create.md.txt#network-options">網路設定選項文件</a>中指定的必要 Cloud DNS 網域。
+  如要驗證這一點，請依照
+  <a href="../../machine-learning/general/troubleshooting-workbench.html#resolve-dns-domains">確認執行個體可解析必要 DNS 網域一節</a>中的步驟操作。</p>
+</li>
+</ul>
+<h3 id="unable-to-contact-jupyter-api-readtimeouterror">執行個體記錄顯示 'Unable to contact Jupyter API' 'ReadTimeoutError'</h3>
+<p><strong>問題</strong></p>
+<p>您的 Agent Platform Workbench 執行個體記錄顯示類似以下的錯誤：</p>
+<pre><code>notebooks_collection_agent. Unable to contact Jupyter API:
+HTTPConnectionPool(host=\'127.0.0.1\', port=8080):
+Max retries exceeded ReadTimeoutError(\"HTTPConnectionPool(host=\'127.0.0.1\', port=8080
+</code></pre>
+<p><strong>解決方法</strong></p>
+<p>請依照
+<a href="../../machine-learning/general/troubleshooting-workbench.html#connection-errors-instances">執行個體記錄顯示連線或逾時錯誤一節</a>中的步驟操作。
+您也可以嘗試
+<a href="../../machine-learning/general/troubleshooting-workbench.html#modify-notebooks-collection-agent">修改 Notebooks Collection Agent 指令碼</a>，
+將 <code>HTTP_TIMEOUT_SESSION</code> 改為較大的值，
+例如：<code>60</code>，以協助確認請求是因呼叫回應時間過長而失敗，還是所請求的 URL 無法連線。</p>
+<h3 id="docker0-vpc"><code>docker0</code> 位址與 VPC 位址衝突</h3>
+<p><strong>問題</strong></p>
+<p>根據預設，<code>docker0</code> 介面是以 <code>172.17.0.1/16</code> 的 IP 位址建立的。這可能與您 VPC 網路的 IP 位址衝突，導致執行個體無法連線至具有 <code>172.17.0.1/16</code> 位址的其他端點。</p>
+<p><strong>解決方法</strong></p>
+<p>您可以使用下列
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-metadata.md.txt">啟動後指令碼</a>，並將啟動後指令碼行為設為 <code>run_once</code>，強制以不與您 VPC 網路衝突的 IP 位址建立 <code>docker0</code> 介面。</p>
+<pre><code class="language-bash">#!/bin/bash
+# Wait for Docker to be fully started
+while ! systemctl is-active docker; do
+sleep 1
+done
+# Stop the Docker service
+systemctl stop docker
+# Modify /etc/docker/daemon.json
+cat &lt; /etc/docker/daemon.json
+{
+&quot;bip&quot;: &quot;CUSTOM_DOCKER_IP/16&quot;
+}
+EOF
+# Restart the Docker service
+systemctl start docker
+</code></pre>
+<h3 id="_8">指定的保留不存在</h3>
+<p><strong>問題</strong></p>
+<p>建立執行個體的操作出現 <code>Specified reservations do
+not exist</code> 錯誤訊息。操作的輸出可能類似以下內容：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;projects/PROJECT/locations/LOCATION/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.notebooks.v2.OperationMetadata&quot;,
+    &quot;createTime&quot;: &quot;2025-01-01T01:00:01.000000000Z&quot;,
+    &quot;endTime&quot;: &quot;2025-01-01T01:00:01.000000000Z&quot;,
+    &quot;target&quot;: &quot;projects/PROJECT/locations/LOCATION/instances/INSTANCE_NAME&quot;,
+    &quot;verb&quot;: &quot;create&quot;,
+    &quot;requestedCancellation&quot;: false,
+    &quot;apiVersion&quot;: &quot;v2&quot;,
+    &quot;endpoint&quot;: &quot;CreateInstance&quot;
+  },
+  &quot;done&quot;: true,
+  &quot;error&quot;: {
+    &quot;code&quot;: 3,
+    &quot;message&quot;: &quot;Invalid value for field 'resource.reservationAffinity': '{  \&quot;consumeReservationType\&quot;: \&quot;SPECIFIC_ALLOCATION\&quot;,  \&quot;key\&quot;: \&quot;compute.googleapis.com/reservation-name...'. Specified reservations [projects/PROJECT/zones/ZONE/futureReservations/RESERVATION_NAME] do not exist.&quot;,
+    &quot;details&quot;: [
+      {
+        &quot;@type&quot;: &quot;type.googleapis.com/google.rpc.RequestInfo&quot;,
+        &quot;requestId&quot;: &quot;REQUEST_ID&quot;
+      }
+    ]
+  }
+}
+</code></pre>
+<p><strong>解決方法</strong></p>
+<p>部分 Compute Engine 機器類型在建立時需要額外參數，
+例如本機 SSD 或最低 CPU 平台。執行個體規格必須
+包含這些額外欄位。</p>
+<ul>
+<li>Agent Platform Workbench 執行個體根據預設使用自動最低 CPU 平台。如果您的保留設定了特定平台，建立 Agent Platform Workbench 執行個體時需要相應設定 <code>min_cpu_platform</code>。</li>
+<li>Agent Platform Workbench 執行個體一律將本機 SSD 數量設為<a href="https://docs.cloud.google.com/compute/docs/disks/local-ssd.md.txt#choose_number_local_ssds">依機器類型而定的預設值</a>。例如，<code>a2-ultragpu-1g</code> 一律有 1 個本機 SSD，而 <code>a2-highgpu-1g</code> 一律有 0 個本機 SSD。建立要供 Agent Platform Workbench 執行個體使用的保留時，您需要將本機 SSD 保留為其預設值。</li>
+</ul>
+<h2 id="_9">實用程序</h2>
+<p>本節說明您可能會覺得實用的程序。</p>
+<h3 id="ssh-agent-platform-workbench_1">使用 SSH 連線至您的 Agent Platform Workbench 執行個體</h3>
+<p>在
+<a href="https://console.cloud.google.com/?cloudshell=true">Cloud Shell</a>
+或任何已安裝 <a href="https://docs.cloud.google.com/sdk/gcloud.md.txt">Google Cloud CLI</a> 的環境中，輸入下列
+指令，即可使用 ssh 連線至您的執行個體。</p>
+<pre><code class="language-bash">gcloud compute ssh --project PROJECT_ID \
+  --zone ZONE \
+  INSTANCE_NAME -- -L 8080:localhost:8080
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>ZONE</code>：您的執行個體所在的 Google Cloud 區域</li>
+<li><code>INSTANCE_NAME</code>：您的執行個體名稱</li>
+</ul>
+<p>您也可以開啟執行個體的
+Compute Engine 詳細資料頁面，然後點按 <strong>SSH</strong> 按鈕，來連線至您的執行個體。</p>
+<blockquote>
+<p>[!TIP]
+<strong>Tip:</strong> 如果您無法使用 ssh 連線至執行個體，您可以<a href="https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-ssh-errors#debug_ssh_issues_with_gcpdiag">使用 <code>gcpdiag</code> 排解這個
+問題</a></p>
+</blockquote>
+<h3 id="inverting-proxy">向 Inverting Proxy 伺服器重新註冊</h3>
+<p>如要將 Agent Platform Workbench 執行個體向
+內部 Inverting Proxy 伺服器重新註冊，您可以從
+<a href="https://console.cloud.google.com/agent-platform/workbench/instances">執行個體頁面</a>停止並啟動 VM，
+也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>cd /opt/deeplearning/bin
+sudo ./attempt-register-vm-on-proxy.sh
+</code></pre>
+<h3 id="docker">確認 Docker 服務狀態</h3>
+<p>如要確認 Docker 服務狀態，您可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至您的
+Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo service docker status
+</code></pre>
+<h3 id="inverting-proxy_1">確認 Inverting Proxy 代理程式正在執行</h3>
+<p>如要確認筆記本 Inverting Proxy 代理程式是否正在執行，
+請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>
+，然後輸入：</p>
+<pre><code># Confirm Inverting Proxy agent Docker container is running (proxy-agent)
+sudo docker ps
+
+# Verify State.Status is running and State.Running is true.
+sudo docker inspect proxy-agent
+
+# Grab logs
+sudo docker logs proxy-agent
+</code></pre>
+<h3 id="jupyter">確認 Jupyter 服務狀態並收集記錄</h3>
+<p>如要確認 Jupyter 服務狀態，您可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh
+連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo service jupyter status
+</code></pre>
+<p>如要收集 Jupyter 服務記錄：</p>
+<pre><code>sudo journalctl -u jupyter.service --no-pager
+</code></pre>
+<h3 id="jupyter-api">確認 Jupyter 內部 API 已啟用</h3>
+<p>Jupyter API 應一律在通訊埠 8080 上執行。您可以檢查執行個體的系統記錄中是否有類似以下的記錄來驗證：</p>
+<pre><code>Jupyter Server ... running at:
+http://localhost:8080
+</code></pre>
+<p>如要確認 Jupyter 內部 API 已啟用，您也可以
+<a href="../../machine-learning/general/troubleshooting-workbench.html#ssh-connect">使用 ssh 連線至您的 Agent Platform Workbench 執行個體</a>
+，然後輸入：</p>
+<pre><code>curl http://127.0.0.1:8080/api/kernelspecs
+</code></pre>
+<p>您也可以測量 API 回應所需的時間，以防
+請求花費過久：</p>
+<pre><code>time curl -V http://127.0.0.1:8080/api/status
+time curl -V http://127.0.0.1:8080/api/kernels
+time curl -V http://127.0.0.1:8080/api/connections
+</code></pre>
+<p>如要在您的 Agent Platform Workbench 執行個體中執行這些指令，請開啟 JupyterLab，
+並建立一個新終端機。</p>
+<h3 id="docker_1">重新啟動 Docker 服務</h3>
+<p>如要重新啟動 Docker 服務，您可以從
+<a href="https://console.cloud.google.com/agent-platform/workbench/instances">執行個體頁面</a>停止並啟動 VM，
+也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo service docker restart
+</code></pre>
+<h3 id="inverting-proxy_2">重新啟動 Inverting Proxy 代理程式</h3>
+<p>如要重新啟動 Inverting Proxy 代理程式，您可以從
+<a href="https://console.cloud.google.com/agent-platform/workbench/instances">執行個體頁面</a>停止並啟動 VM，
+也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo docker restart proxy-agent
+</code></pre>
+<h3 id="jupyter_1">重新啟動 Jupyter 服務</h3>
+<p>如要重新啟動 Jupyter 服務，您可以從
+<a href="https://console.cloud.google.com/agent-platform/workbench/instances">執行個體頁面</a>停止並啟動 VM，
+也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo service jupyter restart
+</code></pre>
+<h3 id="notebooks-collection-agent">重新啟動 Notebooks Collection Agent</h3>
+<p>Notebooks Collection Agent 服務會在背景執行一個 Python 程序，
+用來確認 Agent Platform Workbench 執行個體核心服務的狀態。</p>
+<p>如要重新啟動 Notebooks Collection Agent 服務，您可以從
+<a href="https://console.cloud.google.com/agent-platform/workbench/instances">Google Cloud 控制台</a>停止並啟動 VM，
+也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh 連線至
+您的 Agent Platform Workbench 執行個體</a>，然後輸入：</p>
+<pre><code>sudo systemctl stop notebooks-collection-agent.service
+</code></pre>
+<p>接著輸入：</p>
+<pre><code>sudo systemctl start notebooks-collection-agent.service
+</code></pre>
+<p>如要在您的 Agent Platform Workbench 執行個體中執行這些指令，請開啟 JupyterLab，
+並建立一個新終端機。</p>
+<h3 id="notebooks-collection-agent_1">修改 Notebooks Collection Agent 指令碼</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 除非有必要排解或解決執行個體的問題，否則請勿修改 Notebooks Collection Agent 指令碼。</p>
+</blockquote>
+<p>如要存取並編輯指令碼，請在您的執行個體中開啟終端機，或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect">使用 ssh
+連線至您的 Agent Platform Workbench 執行個體</a>，
+然後輸入：</p>
+<pre><code>nano /opt/deeplearning/bin/notebooks_collection_agent.py
+</code></pre>
+<p>編輯檔案後，請記得儲存。</p>
+<p>接著，您必須
+<a href="../../machine-learning/general/troubleshooting-workbench.html#restart-notebooks-collection-agent">重新啟動 Notebooks Collection Agent 服務</a>。</p>
+<h3 id="dns">確認執行個體可解析必要的 DNS 網域</h3>
+<p>如要確認執行個體可解析必要的 DNS 網域，您可以
+<a href="../../machine-learning/general/troubleshooting-workbench.html#ssh-connect">使用 ssh 連線至您的 Agent Platform Workbench 執行個體</a>
+，然後輸入：</p>
+<pre><code>host notebooks.googleapis.com
+host *.notebooks.cloud.google.com
+host *.notebooks.googleusercontent.com
+host *.kernels.googleusercontent.com
+</code></pre>
+<p>或：</p>
+<pre><code>curl --silent --output /dev/null "https://notebooks.cloud.google.com"; echo $?
+</code></pre>
+<p>如果執行個體已啟用 Managed Service for Apache Spark，您可以執行下列指令，確認執行個體
+可解析 <code>*.kernels.googleusercontent.com</code>：</p>
+<pre><code>curl --verbose -H "Authorization: Bearer $(gcloud auth print-access-token)" https://${PROJECT_NUMBER}-dot-${REGION}.kernels.googleusercontent.com/api/kernelspecs | jq .
+</code></pre>
+<p>如要在您的 Agent Platform Workbench 執行個體中執行這些指令，請開啟 JupyterLab，
+並建立一個新終端機。</p>
+<h3 id="_10">複製執行個體上的使用者資料</h3>
+<p>如要將執行個體使用者資料的副本
+儲存在 Cloud Storage 中，請完成下列步驟。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 您必須擁有執行個體的終端機存取權限。終端機存取權限是在建立執行個體時手動設定的。終端機存取設定在執行個體建立後無法變更。</p>
+</blockquote>
+<h4 id="cloud-storage">建立 Cloud Storage 值區（選用）</h4>
+<p>在您的執行個體所在的同一個專案中，建立一個
+Cloud Storage 值區來儲存您的使用者資料。
+如果您已有 Cloud Storage 值區，請略過這個步驟。</p>
+<ul>
+<li>建立 Cloud Storage 值區：</li>
+</ul>
+<p><code>bash
+  gcloud storage buckets create gs://BUCKET_NAME</code>
+  將 <code>BUCKET_NAME</code> 替換為符合<a href="https://docs.cloud.google.com/storage/docs/buckets.md.txt#naming">值區命名規定</a>的值區名稱。</p>
+<p><br /></p>
+<h4 id="_11">複製您的使用者資料</h4>
+<ol>
+<li>
+<p>在您執行個體的
+   JupyterLab 介面中，選取 <strong>File &gt;
+   New &gt; Terminal</strong> 開啟終端機視窗。
+   對於 Agent Platform Workbench 執行個體，您也可以改為
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/ssh-access.md.txt">使用 SSH</a> 連線至執行個體的終端機。</p>
+</li>
+<li>
+<p>使用 <a href="https://docs.cloud.google.com/sdk/gcloud.md.txt">gcloud CLI</a>，將您的使用者資料複製
+   至 Cloud Storage 值區。下列範例指令
+   會將執行個體 <code>/home/jupyter/</code> 目錄中的所有檔案，
+   複製至 Cloud Storage 值區中的一個目錄。</p>
+</li>
+</ol>
+<p><code>sh
+   gcloud storage cp /home/jupyter/* gs://BUCKET_NAMEPATH --recursive</code></p>
+<p>請替換下列內容：
+   - <code>BUCKET_NAME</code>：您的 Cloud Storage 值區名稱
+   - <code>PATH</code>：您要將檔案複製到的目錄路徑，例如：<code>/copy/jupyter/</code></p>
+<h3 id="gcpdiag">使用 gcpdiag 調查卡在佈建狀態的執行個體</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 搭配 Private Google Access 使用 Agent Platform 來存取 Google Cloud API，以及使用 Web Proxy 進行向外存取時，執行個體必須設定為針對 <a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt">Private Google Access</a> 文件所列網域中的任何主機名稱，繞過任何 Web Proxy 或其他網路流量檢查或篩選裝置（例如次世代防火牆）。</p>
+</blockquote>
+<p><a href="https://gcpdiag.dev"><code>gcpdiag</code></a>
+是一套開放原始碼工具。它不是官方支援的 Google Cloud 產品。
+您可以使用 <code>gcpdiag</code> 工具協助您找出並修正 Google Cloud
+專案的問題。詳情請參閱
+<a href="https://github.com/GoogleCloudPlatform/gcpdiag/#gcpdiag---diagnostics-for-google-cloud-platform">GitHub 上的 gcpdiag 專案</a>。
+這個 <code>gcpdiag</code> 運作手冊會調查 Agent Platform Workbench 執行個體卡在佈建狀態的潛在原因，包括下列領域：</p>
+<ul>
+<li><strong>Status</strong>：檢查執行個體的目前狀態，確保它卡在佈建狀態，而不是已停止或啟用中。</li>
+<li><strong>Instance's Compute Engine VM boot disk image</strong>：檢查執行個體是以自訂容器、官方 <code>workbench-instances</code> 映像檔、Deep Learning VM Images，還是可能導致執行個體卡在佈建狀態的不受支援映像檔建立的。</li>
+<li><strong>Custom scripts</strong>：檢查執行個體是否使用了會變更預設 Jupyter 通訊埠或破壞相依性的自訂啟動或啟動後指令碼，這些都可能導致執行個體卡在佈建狀態。</li>
+<li><strong>Environment version</strong>：透過檢查可升級性，確認執行個體是否使用最新環境版本。較早的版本可能導致執行個體卡在佈建狀態。</li>
+<li><strong>Instance's Compute Engine VM performance</strong>：檢查 VM 的目前效能，確保它沒有因 CPU 使用率高、記憶體不足或磁碟空間問題而受損，這些問題都可能干擾正常運作。</li>
+<li><strong>Instance's Compute Engine serial port or
+  system logging</strong>：檢查執行個體是否有序列埠記錄，並分析這些記錄以確保 Jupyter 正在通訊埠 <code>127.0.0.1:8080</code> 上執行。</li>
+<li><strong>Instance's Compute Engine SSH and
+  terminal access</strong>：檢查執行個體的 Compute Engine VM 是否正在執行，讓使用者能以 SSH 連線並開啟終端機，確認 'home/jupyter' 的空間使用率低於 85%。如果沒有剩餘空間，這可能導致執行個體卡在佈建狀態。</li>
+<li><strong>External IP turned off</strong>：檢查外部 IP 存取是否已關閉。不正確的網路設定可能導致執行個體卡在佈建狀態。</li>
+</ul>
+<h2 id="docker_2">Docker</h2>
+<p>您可以使用<a href="https://github.com/GoogleCloudPlatform/gcpdiag?tab=readme-ov-file#installation">執行 <code>gcpdiag</code> 的包裝函式</a>，在
+<a href="https://www.docker.com/">Docker</a> 容器中啟動 <code>gcpdiag</code>。必須安裝 Docker 或
+<a href="https://podman.io/">Podman</a>。</p>
+<ol>
+<li>在您的本機工作站上複製並執行下列指令。</li>
+</ol>
+<p><code>console
+   curl https://gcpdiag.dev/gcpdiag.sh &gt;gcpdiag &amp;&amp; chmod +x gcpdiag</code>
+2. 執行 <code>gcpdiag</code> 指令。</p>
+<p><code>console
+   ./gcpdiag runbook vertex/workbench-instance-stuck-in-provisioning \
+       --parameter project_id=PROJECT_ID \
+       --parameter instance_name=INSTANCE_NAME \
+       --parameter zone=ZONE</code>
+查看這個運作手冊的<a href="https://gcpdiag.dev/runbook/diagnostic-trees/vertex/workbench-instance-stuck-in-provisioning/#parameters">可用參數</a>。</p>
+<p>請替換下列內容：</p>
+<ul>
+<li><var class="readonly" translate="no">PROJECT_ID</var>：包含該資源的專案 ID。</li>
+<li><var class="readonly" translate="no">INSTANCE_NAME</var>：您專案中目標 Agent Platform Workbench 執行個體的名稱。</li>
+<li><var class="readonly" translate="no">ZONE</var>：您的目標 Agent Platform Workbench 執行個體所在的區域。</li>
+</ul>
+<p>實用旗標：</p>
+<ul>
+<li><code>--universe-domain</code>：若適用，為代管該資源的 <a href="https://cloud.google.com/blog/products/identity-security/new-sovereign-controls-for-gcp-via-assured-workloads">Trusted Partner Sovereign Cloud</a> 網域</li>
+<li><code>--parameter</code> 或 <code>-p</code>：運作手冊參數</li>
+</ul>
+<p>如需 <code>gcpdiag</code> 工具所有旗標的清單與說明，請參閱
+<a href="https://github.com/GoogleCloudPlatform/gcpdiag?tab=readme-ov-file#usage"><code>gcpdiag</code> 使用說明</a>。</p>
+<h3 id="agent-platform">使用服務帳戶角色搭配 Agent Platform 時的權限錯誤</h3>
+<p><strong>問題</strong></p>
+<p>使用服務帳戶角色搭配 Agent Platform 時，您會收到一般權限錯誤。</p>
+<p>這些錯誤可能出現在 Cloud Logging 的產品元件
+記錄或稽核記錄中。它們也可能以任何組合形式出現在
+受影響的專案中。</p>
+<p>這些問題可能由下列一項或兩項原因造成：</p>
+<ul>
+<li>
+<p>在應該使用
+  <code>Service Account User</code> 角色時，使用了 <code>Service Account Token Creator</code> 角色，或反之亦然。
+  這些角色對服務帳戶授予的權限不同，且
+  不可互換。如要瞭解
+  <code>Service Account Token Creator</code> 與 <code>Service Account User</code> 角色之間的差異，請參閱
+  <a href="https://docs.cloud.google.com/iam/docs/service-account-permissions.md.txt#roles">服務帳戶角色</a>。</p>
+</li>
+<li>
+<p>您已跨多個專案授予服務帳戶權限，
+  而這在預設情況下是不允許的。</p>
+</li>
+</ul>
+<p><strong>解決方法</strong></p>
+<p>如要解決這個問題，請嘗試下列一項或多項方法：</p>
+<ul>
+<li>
+<p>判斷需要的是 <code>Service Account Token Creator</code> 還是
+  <code>Service Account User</code> 角色。如要進一步瞭解，請閱讀
+  您正在使用的 Agent Platform
+  服務的 IAM 文件，以及您正在使用的任何其他產品整合的文件。</p>
+</li>
+<li>
+<p>如果您已跨多個專案授予服務帳戶權限，
+  請確認未強制執行
+  <a href="https://docs.cloud.google.com/iam/docs/attach-service-accounts.md.txt#enabling-cross-project"><code>iam.disableCrossProjectServiceAccountUsage</code></a>，
+  以啟用服務帳戶跨專案附加。如要確保
+  <code>iam.disableCrossProjectServiceAccountUsage</code>
+  未被強制執行，請執行下列指令：</p>
+</li>
+</ul>
+<p><code>gcloud resource-manager org-policies disable-enforce \
+    iam.disableCrossProjectServiceAccountUsage \
+    --project=PROJECT_ID</code></p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench" target="_blank" rel="noopener">Troubleshooting Workbench</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-platform-workbench">Agent Platform Workbench 執行個體</a></li><li class="l3"><a href="#ai">使用 AI 工具進行疑難排解</a></li><li class="l3"><a href="#jupyterlab">連線並開啟 JupyterLab</a></li><li class="l3"><a href="#ssh-agent-platform-workbench">無法使用 SSH 連線至 Agent Platform Workbench 執行個體</a></li><li class="l3"><a href="#gpu">GPU 配額已超出</a></li><li class="l3"><a href="#agent-platform-workbench_2">建立 Agent Platform Workbench 執行個體</a></li><li class="l3"><a href="#gemini-cli_1">無法使用 Gemini CLI</a></li><li class="l3"><a href="#mount-shared-storage">找不到 Mount shared storage 按鈕</a></li><li class="l3"><a href="#managed-service-for-apache-spark-599">使用 Managed Service for Apache Spark 時出現 599 錯誤</a></li><li class="l3"><a href="#jupyterlab_1">無法安裝第三方 JupyterLab 擴充功能</a></li><li class="l3"><a href="#_4">無法編輯底層虛擬機器</a></li><li class="l3"><a href="#conda-pip">新增 conda 環境後 pip 套件無法使用</a></li><li class="l3"><a href="#_5">無法存取或複製單一使用者存取執行個體的資料</a></li><li class="l3"><a href="#_6">意外關機</a></li><li class="l3"><a href="#_7">執行個體記錄顯示連線或逾時錯誤</a></li><li class="l3"><a href="#unable-to-contact-jupyter-api-readtimeouterror">執行個體記錄顯示 &#x27;Unable to contact Jupyter API&#x27; &#x27;ReadTimeoutError&#x27;</a></li><li class="l3"><a href="#docker0-vpc">docker0 位址與 VPC 位址衝突</a></li><li class="l3"><a href="#_8">指定的保留不存在</a></li><li class="l2"><a href="#_9">實用程序</a></li><li class="l3"><a href="#ssh-agent-platform-workbench_1">使用 SSH 連線至您的 Agent Platform Workbench 執行個體</a></li><li class="l3"><a href="#inverting-proxy">向 Inverting Proxy 伺服器重新註冊</a></li><li class="l3"><a href="#docker">確認 Docker 服務狀態</a></li><li class="l3"><a href="#inverting-proxy_1">確認 Inverting Proxy 代理程式正在執行</a></li><li class="l3"><a href="#jupyter">確認 Jupyter 服務狀態並收集記錄</a></li><li class="l3"><a href="#jupyter-api">確認 Jupyter 內部 API 已啟用</a></li><li class="l3"><a href="#docker_1">重新啟動 Docker 服務</a></li><li class="l3"><a href="#inverting-proxy_2">重新啟動 Inverting Proxy 代理程式</a></li><li class="l3"><a href="#jupyter_1">重新啟動 Jupyter 服務</a></li><li class="l3"><a href="#notebooks-collection-agent">重新啟動 Notebooks Collection Agent</a></li><li class="l3"><a href="#notebooks-collection-agent_1">修改 Notebooks Collection Agent 指令碼</a></li><li class="l3"><a href="#dns">確認執行個體可解析必要的 DNS 網域</a></li><li class="l3"><a href="#_10">複製執行個體上的使用者資料</a></li><li class="l3"><a href="#gcpdiag">使用 gcpdiag 調查卡在佈建狀態的執行個體</a></li><li class="l2"><a href="#docker_2">Docker</a></li><li class="l3"><a href="#agent-platform">使用服務帳戶角色搭配 Agent Platform 時的權限錯誤</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
