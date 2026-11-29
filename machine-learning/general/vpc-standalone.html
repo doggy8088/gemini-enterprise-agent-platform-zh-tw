@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>獨立 VPC | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vpc-standalone">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>獨立 VPC</div>
+<article><h1>獨立 VPC</h1>
+<p>本教學適用於企業資料科學家、研究人員與
+網路管理員，說明如何透過在虛擬私人雲端（VPC）網路中建立
+Agent Platform Workbench 執行個體來保護該執行個體。</p>
+<p><a href="https://docs.cloud.google.com/vpc/docs/overview.md.txt"><em>VPC 網路</em></a>是實體網路的虛擬版本，
+實作於 Google 的正式網路內部。它是私人網路，
+擁有自己的私人 IP 位址、子網路與網路閘道。
+在企業中，VPC 網路用於透過控制其他網路與網際網路的存取來保護
+資料與執行個體。</p>
+<p>本教學中的 VPC 網路是獨立網路。
+不過，您可以將一個專案（稱為主機專案）的 VPC 網路共用給
+Google Cloud 機構中的其他專案。
+如要進一步瞭解應使用哪種 VPC 網路，請參閱
+<a href="https://cloud.google.com/architecture/best-practices-vpc-design#single_vpc_network_and">單一 VPC 網路與共用 VPC</a>。</p>
+<p>遵循網路安全性最佳做法，
+本教學中的 VPC
+網路結合使用
+<a href="https://docs.cloud.google.com/network-connectivity/docs/router/concepts/overview.md.txt">Cloud Router</a>、
+<a href="https://docs.cloud.google.com/nat/docs/overview.md.txt">Cloud NAT</a> 與
+<a href="https://docs.cloud.google.com/vpc/docs/private-google-access.md.txt">Private Google Access</a>，
+以下列方式保護執行個體：</p>
+<ul>
+<li>Agent Platform Workbench 執行個體沒有外部 IP 位址。</li>
+<li>執行個體可透過區域性 Cloud Router 與 Cloud NAT 閘道對外存取網際網路，以便安裝軟體套件或其他相依性。Cloud NAT 允許對外連線以及這些連線的傳入回應，但<em>不</em>允許來自網際網路未經請求的傳入請求。</li>
+<li>執行個體使用 Private Google Access 來連線至 Google API 與服務的外部 IP 位址。</li>
+</ul>
+<p>本教學還會說明如何執行下列操作：</p>
+<ul>
+<li>建立啟動後指令碼，以便在新建的 Agent Platform Workbench 執行個體中自動複製 GitHub 存放區。</li>
+<li>使用 <a href="../../machine-learning/general/monitoring-metrics.html">Cloud Monitoring</a> 監控 Agent Platform Workbench 執行個體。</li>
+<li>使用 <a href="https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop.md.txt">Compute Engine</a> API 自動啟動與停止執行個體，以最佳化成本。</li>
+</ul>
+<p><img alt="位於 VPC 網路中的 Agent Platform Workbench 執行個體架構圖。" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/images/vertex-netsec-codelab1.png" /></p>
+<h2 id="_1">目標</h2>
+<ul>
+<li>建立 VPC 網路，並新增已啟用 Private Google Access 的子網路。</li>
+<li>為 VPC 網路建立 Cloud Router 與 Cloud NAT。</li>
+<li>在子網路中建立 Agent Platform Workbench 執行個體，並使用啟動後指令碼複製 <a href="https://github.com/GoogleCloudPlatform/generative-ai/">Google Cloud Generative AI</a> GitHub 存放區。</li>
+<li>為執行個體啟用 Cloud Monitoring。</li>
+<li>建立 VM 執行個體排程並將其附加至執行個體。</li>
+</ul>
+<h2 id="_2">費用</h2>
+<p>在本文件中，您會使用下列 Google Cloud 計費元件：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/nat/pricing">Cloud NAT</a></li>
+<li><a href="https://cloud.google.com/compute/all-pricing">Compute Engine</a></li>
+<li><a href="https://docs.cloud.google.com/storage/pricing">Cloud Storage</a></li>
+<li><a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Gemini Enterprise Agent Platform</a></li>
+<li><a href="https://docs.cloud.google.com/vpc/pricing">Virtual Private Cloud</a></li>
+</ul>
+<p>如要根據預計用量產生費用估算，
+請使用<a href="https://docs.cloud.google.com/products/calculator">定價計算機</a>。
+新的 Google Cloud 使用者可能符合<a href="https://docs.cloud.google.com/free">免費試用</a>資格。</p>
+<p><br /></p>
+<p>完成本文件中所述的工作後，您可以刪除建立的資源，以避免
+繼續計費。如需更多資訊，請參閱
+<a href="../../machine-learning/general/vpc-standalone.html#clean-up">清理</a>。</p>
+<h2 id="_3">開始之前</h2>
+<ol>
+<li>在 Google Cloud 控制台中，前往專案選取器頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/projectselector2/home/dashboard">前往專案選取器</a>
+2. 選取或建立 Google Cloud 專案。</p>
+<p><strong>選取或建立專案所需的角色</strong>
+   - <strong>選取專案</strong>：選取專案不需要特定的 IAM 角色，您可以選取已授予您角色的任何專案。
+   - <strong>建立專案</strong>：如要建立專案，您需要具備 Project Creator 角色（<code>roles/resourcemanager.projectCreator</code>），其中包含 <code>resourcemanager.projects.create</code> 權限。<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access">瞭解如何授予
+     角色</a>。
+3.
+   <a href="https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled.md.txt#confirm_billing_is_enabled_on_a_project">確認已為您的 Google Cloud 專案啟用計費功能</a>。</p>
+<ol start="4">
+<li>開啟 <a href="https://docs.cloud.google.com/shell/docs/launching-cloud-shell-editor.md.txt">Cloud Shell</a> 以執行本教學中列出的指令。Cloud Shell 是 Google Cloud 的互動式 Shell 環境，可讓您透過網頁瀏覽器管理專案與資源。
+<a href="https://ssh.cloud.google.com/cloudshell/editor">前往 Cloud Shell</a></li>
+<li>在 Cloud Shell 中，將目前的專案設為您的 Google Cloud 專案 ID，並將相同的專案 ID 存入 <code>projectid</code> Shell 變數：</li>
+</ol>
+<p><code>projectid="PROJECT_ID"
+     gcloud config set project ${projectid}</code>
+   將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID。如有需要，您可以在 Google Cloud 控制台中找到專案 ID。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/prerequisites.md.txt#find-project-id">尋找您的專案 ID</a>。
+6.</p>
+<p>啟用 IAM、Compute Engine、Notebooks、Cloud Storage 與 Agent Platform API（如果尚未啟用）：</p>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>如要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您
+   建立了專案，那麼您可能已透過
+   Owner 角色（<code>roles/owner</code>）擁有這項權限。否則，您可以透過
+   Service Usage Admin 角色（<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+   <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">瞭解如何授予角色</a>。</p>
+<p><code>bash
+   gcloud services enable iam.googleapis.com  compute.googleapis.com notebooks.googleapis.com storage.googleapis.com aiplatform.googleapis.com</code>
+7. 如果您不是專案擁有者，請要求專案擁有者授予您 <a href="https://docs.cloud.google.com/resource-manager/docs/access-control-proj.md.txt#resourcemanager.projectIamAdmin">Project IAM Admin (roles/resourcemanager.projectIamAdmin)</a> 角色。您必須具備此角色，才能在下一步授予 IAM 角色。
+8.
+   將角色授予您的使用者帳戶。針對下列每個
+   IAM 角色，各執行一次下列指令：
+   <code>roles/aiplatform.user,
+   roles/compute.networkAdmin, roles/compute.securityAdmin,
+   roles/compute.instanceAdmin, roles/monitoring.viewer, roles/notebooks.admin,
+   roles/resourcemanager.projectIamAdmin,
+   roles/iam.serviceAccountAdmin, roles/iam.serviceAccountUser,
+   roles/storage.Admin</code></p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding PROJECT_ID --member="user:USER_IDENTIFIER" --role=ROLE</code></p>
+<p>替換下列項目：
+   - <code>PROJECT_ID</code>：您的專案 ID。
+   - <code>USER_IDENTIFIER</code>：您使用者帳戶的識別碼。例如 <code>myemail@example.com</code>。
+   - <code>ROLE</code>：您授予使用者帳戶的 IAM 角色。</p>
+<h2 id="vpc">建立並設定獨立 VPC</h2>
+<ol>
+<li>建立名為 <code>securevertex-vpc</code> 的 VPC 網路：</li>
+</ol>
+<p><code>bash
+   gcloud compute networks create securevertex-vpc --subnet-mode=custom</code>
+2. 建立名為 <code>securevertex-subnet-a</code> 的子網路，其主要 IPv4 範圍為
+   <code>10.10.10.0/29</code>：</p>
+<p><code>bash
+   gcloud compute networks subnets create securevertex-subnet-a --range=10.10.10.0/29 --network=securevertex-vpc --region=us-central1 --enable-private-ip-google-access</code></p>
+<p>您可以為 <code>--range</code> 參數提供不同的值。
+   不過，單一筆記本的最小前置長度為 29。
+   如需更多資訊，
+   請參閱 <a href="https://docs.cloud.google.com/vpc/docs/subnets.md.txt#ipv4-ranges">IPv4 子網路範圍</a>。
+3. 建立名為 <code>cloud-router-us-central1</code> 的區域性 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers create cloud-router-us-central1 --network securevertex-vpc --region us-central1</code>
+4. 建立名為 <code>cloud-nat-us-central1</code> 的區域性 Cloud NAT 閘道：</p>
+<p><code>bash
+   gcloud compute routers nats create cloud-nat-us-central1 --router=cloud-router-us-central1 --auto-allocate-nat-external-ips --nat-all-subnet-ip-ranges --region us-central1</code></p>
+<h2 id="cloud-storage">建立 Cloud Storage 儲存桶</h2>
+<p>在本節中，您會建立 Cloud Storage 儲存桶，以存放啟動後指令碼，
+供您在建立新的 Agent Platform Workbench 執行個體時執行。</p>
+<ol>
+<li>建立 Cloud Storage 儲存桶：</li>
+</ol>
+<p><code>bash
+   gcloud storage buckets create --location=us-central1 --uniform-bucket-level-access gs://BUCKET_NAME</code></p>
+<p>將 <var translate="no">BUCKET_NAME</var> 替換為唯一的儲存桶名稱。
+2. 設定 <code>BUCKET_NAME</code> Shell 變數，並確認其輸入正確：</p>
+<p><code>bash
+   BUCKET_NAME=BUCKET_NAME
+   echo $BUCKET_NAME</code></p>
+<h2 id="_4">建立並上傳啟動後指令碼</h2>
+<p>在本節中，您會建立啟動後指令碼，將 GitHub
+存放區複製到新的 Agent Platform Workbench 執行個體中。</p>
+<ol>
+<li>如要建立指令碼，請使用
+   <a href="https://www.cs.cmu.edu/%7E15131/f17/topics/vim/vim-cheatsheet.pdf"><code>vim</code></a>
+   或 <a href="https://www.nano-editor.org/dist/latest/cheatsheet.html"><code>nano</code></a>
+   等文字編輯器建立 <code>poststartup.sh</code> 檔案。您需要在
+   指令前方加上 <code>sudo</code>，
+   才能取得寫入檔案的權限，例如：</li>
+</ol>
+<p><code>bash
+   sudo vim poststartup.sh</code>
+2. 將下列 Shell 指令碼貼入檔案：</p>
+<p><code>bash
+   #! /bin/bash
+   echo "Current user: id" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1
+   echo "Changing dir to /home/jupyter" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1
+   cd /home/jupyter
+   echo "Cloning generative-ai from github" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1
+   su - jupyter -c "git clone https://github.com/GoogleCloudPlatform/generative-ai.git" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1
+   echo "Current user: id" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1
+   echo "Installing python packages" &gt;&gt; /tmp/notebook_config.log 2&amp;1
+   su - jupyter -c "pip install --upgrade --no-warn-conflicts --no-warn-script-location --user \
+        google-cloud-bigquery \
+        google-cloud-pipeline-components \
+        google-cloud-aiplatform \
+        seaborn \
+        kfp" &gt;&gt; /tmp/notebook_config.log 2&gt;&amp;1</code>
+3. 儲存檔案的方式如下：</p>
+<ul>
+<li>如果使用 <code>vim</code>，請按下 <code>Esc</code> 鍵，然後輸入 <code>:wq</code> 以儲存檔案並結束。</li>
+<li>如果使用 <code>nano</code>，請輸入 <code>Control+O</code> 並按下 <code>Enter</code> 以儲存檔案，然後輸入 <code>Control+X</code> 以結束。
+4. 將檔案上傳至您的 Cloud Storage 儲存桶：</li>
+</ul>
+<p><code>bash
+   gcloud storage cp poststartup.sh gs://BUCKET_NAME</code></p>
+<h2 id="_5">建立自訂服務帳戶</h2>
+<p>建立 Agent Platform Workbench 執行個體時，我們強烈
+建議您清除<strong>使用 Compute Engine 預設服務帳戶</strong>
+核取方塊，並指定自訂服務帳戶。如果貴機構未強制執行 <code>iam.automaticIamGrantsForDefaultServiceAccounts</code>
+機構政策限制，Compute Engine 預設服務帳戶
+（因此也包括您指定為執行個體使用者的任何人）會被授予專案的 Editor 角色
+（<code>roles/editor</code>）。如要關閉此行為，
+請參閱<a href="https://docs.cloud.google.com/resource-manager/docs/organization-policy/restricting-service-accounts#disable_service_account_default_grants">停用對預設服務帳戶的自動角色授予</a>。</p>
+<ol>
+<li>建立名為 <code>workbench-sa</code> 的自訂服務帳戶：</li>
+</ol>
+<p><code>bash
+   gcloud iam service-accounts create workbench-sa \
+       --display-name="workbench-sa"</code>
+2. 將 Storage Object Viewer IAM 角色指派給服務
+   帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/storage.objectViewer"</code>
+3. 將 Monitoring Metric Writer IAM 角色指派給服務
+   帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/monitoring.metricWriter"</code>
+4. 將 Agent Platform User IAM 角色指派給服務
+   帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/aiplatform.user"</code></p>
+<h2 id="agent-platform-workbench">建立 Agent Platform Workbench 執行個體</h2>
+<p>在本節中，您會建立 Agent Platform Workbench 執行個體。建立執行個體時，您建立的啟動後指令碼會自動執行。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Agent Platform Workbench</strong> 頁面中的<strong>執行個體</strong>
+   分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Agent Platform Workbench</a>
+2. 按一下<strong>建立</strong>，然後
+   按一下<strong>進階選項</strong>。</p>
+<p><strong>新增執行個體</strong>頁面隨即開啟。
+3. 在<strong>新增執行個體</strong>頁面上，
+   於<strong>詳細資料</strong>區段中，提供新執行個體的下列資訊，然後按一下<strong>繼續</strong>：</p>
+<ul>
+<li><strong>名稱</strong>：為新執行個體提供名稱，或接受預設值。</li>
+<li><strong>區域</strong>：選取 <strong>us-central1</strong>。</li>
+<li>
+<p><strong>可用區</strong>：選取 <strong>us-central1-a</strong>。
+4. 在<strong>環境</strong>區段中，提供下列資訊，然後按一下<strong>繼續</strong>：</p>
+</li>
+<li>
+<p><strong>啟動後指令碼</strong>：按一下<strong>瀏覽</strong>，按一下儲存桶名稱旁的<strong>檢視子資源</strong>，按一下 <code>poststartup.sh</code>，然後按一下<strong>選取</strong>。
+5. 在<strong>機器類型</strong>區段中，提供下列資訊，然後按一下<strong>繼續</strong>：</p>
+</li>
+<li>
+<p><strong>Shielded VM</strong>：選取下列核取方塊：</p>
+<ul>
+<li><strong>Secure Boot</strong></li>
+<li><strong>Virtual Trusted Platform Module (vTPM)</strong></li>
+<li><strong>完整性監控</strong>
+6. 在<strong>磁碟</strong>區段中，確認已選取<strong>Google 代管加密金鑰</strong>，
+   然後按一下<strong>繼續</strong>：</li>
+</ul>
+</li>
+</ul>
+<ol start="7">
+<li>在<strong>網路</strong>區段中，提供下列資訊，然後按一下<strong>繼續</strong>：</li>
+</ol>
+<ul>
+<li>
+<p><strong>網路</strong>：選取<strong>此專案中的網路</strong>，並完成
+     下列步驟：</p>
+<ol>
+<li>
+<p>在<strong>網路</strong>欄位中，選取 <strong>securevertex-vpc</strong>。</p>
+</li>
+<li>
+<p>在<strong>子網路</strong>欄位中，選取 <strong>securevertex-subnet-a</strong>。</p>
+</li>
+<li>
+<p>清除<strong>指派外部 IP 位址</strong>核取方塊。不指派
+    外部 IP 位址可防止
+    執行個體接收來自網際網路或其他 VPC 網路未經請求的通訊。</p>
+</li>
+<li>
+<p>選取<strong>允許 Proxy 存取</strong>核取方塊。</p>
+</li>
+</ol>
+</li>
+</ul>
+<ol start="8">
+<li>在 <strong>IAM 與安全性</strong>區段中，提供下列資訊，然後按一下
+   <strong>繼續</strong>：</li>
+</ol>
+<ul>
+<li>
+<p><strong>IAM 與安全性</strong>：如要授予單一使用者存取執行個體
+     JupyterLab 介面的權限，請完成下列步驟：</p>
+<ol>
+<li>選取<strong>單一使用者</strong>。</li>
+<li>在<strong>使用者電子郵件</strong>欄位中，輸入單一使用者帳戶的電子郵件地址。如果您是為他人建立執行個體，適用下列條件：<ul>
+<li>您（執行個體建立者）無法存取執行個體的 JupyterLab 介面。但您仍可控制執行個體，可以啟動、停止或刪除它。</li>
+<li>建立執行個體後，您需要將 Service Account User 角色（<code>roles/iam.serviceAccountUser</code>）授予執行個體服務帳戶上的使用者。請參閱<a href="../../machine-learning/general/vpc-standalone.html#grant-sa-user-role">選用：將 Service Account User 角色授予執行個體使用者</a>。</li>
+</ul>
+</li>
+<li>清除<strong>使用 Compute Engine 預設服務帳戶</strong>核取方塊。此步驟很重要，因為 Compute Engine 預設服務帳戶（因此也包括您剛才指定的單一使用者）可能擁有專案的 Editor 角色（<code>roles/editor</code>）。</li>
+<li>
+<p>在<strong>服務帳戶電子郵件</strong>欄位中，輸入下列內容，
+    將 <var translate="no">PROJECT_ID</var> 替換為專案 ID：</p>
+<p><code>text
+workbench-sa@PROJECT_ID.iam.gserviceaccount.com</code></p>
+<p>（這是您稍早建立的自訂服務
+帳戶電子郵件地址。）此服務帳戶的權限有限。</p>
+<p>如要進一步瞭解授予存取權，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-access-jupyterlab.md.txt">管理 Agent Platform Workbench 執行個體 JupyterLab 介面的存取權</a>。
+   - <strong>安全性選項</strong>：清除下列核取方塊：</p>
+</li>
+</ol>
+<ul>
+<li><strong>執行個體的根存取權</strong></li>
+</ul>
+<p>選取下列核取方塊：
+ - <strong>nbconvert</strong>：<a href="https://nbconvert.readthedocs.io/en/latest/"><code>nbconvert</code></a> 可讓使用者將筆記本檔案匯出並下載為其他檔案類型，例如 HTML、PDF 或 LaTeX。<a href="https://github.com/GoogleCloudPlatform/generative-ai/">Google Cloud Generative AI</a> GitHub 存放區中的某些筆記本需要這項設定。</p>
+<p>清除下列核取方塊：
+ - <strong>檔案下載</strong></p>
+<p>選取下列核取方塊，除非您處於正式環境：
+ - <strong>終端機存取</strong>：此設定可讓您從 JupyterLab 使用者介面內存取執行個體的終端機。
+9. 在<strong>系統健康狀態</strong>區段中，選取<strong>環境自動升級</strong>並
+   提供下列資訊：</p>
+</li>
+<li>
+<p>在<strong>回報</strong>中，選取下列核取方塊：</p>
+<ul>
+<li><strong>回報系統健康狀態</strong></li>
+<li><strong>將自訂指標回報至 Cloud Monitoring</strong></li>
+<li><strong>安裝 Cloud Monitoring</strong></li>
+<li><strong>回報必要 Google 網域的 DNS 狀態</strong>
+10. 按一下<strong>建立</strong>，並等待幾分鐘，讓 Agent Platform Workbench
+執行個體建立完成。</li>
+</ul>
+</li>
+</ul>
+<h2 id="service-account-user">選用：將 Service Account User 角色授予執行個體使用者</h2>
+<p>如果您是為其他使用者建立 Agent Platform Workbench
+執行個體，
+您必須將
+<a href="https://docs.cloud.google.com/iam/docs/service-accounts#user-role">Service Account User 角色</a>
+（<code>roles/iam.serviceAccountUser</code>）授予 <code>workbench-sa</code>
+自訂服務帳戶上的他們，方式如下：</p>
+<pre><code class="language-bash">gcloud iam service-accounts add-iam-policy-binding \
+    workbench-sa@PROJECT_ID.iam.gserviceaccount.com \
+    --member=&quot;user:USER_EMAIL&quot; \
+    --role=&quot;roles/iam.serviceAccountUser&quot;
+</code></pre>
+<p>替換下列值：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：專案 ID</li>
+<li><var translate="no">USER_EMAIL</var>：使用者的電子郵件地址</li>
+</ul>
+<h2 id="agent-platform-workbench_1">確認已建立 Agent Platform Workbench 執行個體</h2>
+<p>Agent Platform Workbench 會根據您指定的屬性建立 Agent Platform Workbench
+執行個體，並自動啟動
+執行個體。</p>
+<p>當執行個體可供使用時，Agent Platform Workbench
+會啟用<strong>開啟 JupyterLab</strong>連結。此連結僅供
+您在建立執行個體時指定的單一使用者使用。</p>
+<p>在 JupyterLab 中開啟執行個體，並確認已複製的
+<a href="https://github.com/GoogleCloudPlatform/generative-ai/">Google Cloud Generative AI</a>
+GitHub 存放區存在。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Vertex AI Workbench</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Vertex AI Workbench</a>
+2. 在 Agent Platform Workbench 執行個體清單中，
+   按一下您建立的執行個體的<strong>開啟 JupyterLab</strong>
+   連結。</p>
+<p>在資料夾清單中，您會看到 <code>generative-ai</code> 資料夾。這個
+   資料夾包含複製的 GitHub 存放區。</p>
+<h2 id="monitoring">透過 Monitoring 監控健康狀態</h2>
+<p>您可以使用
+Google Cloud 控制台監控 Agent Platform Workbench 執行個體的系統與應用程式指標。
+如要進一步瞭解執行個體監控與
+建立自訂指標，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/monitor-health.md.txt">監控健康狀態</a>。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Vertex AI Workbench</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Vertex AI Workbench</a>
+2. 按一下您要查看指標的 Agent Platform Workbench 執行個體
+   名稱。</p>
+<ol start="3">
+<li>在<strong>執行個體詳細資料</strong>頁面上，按一下<strong>監控</strong>分頁。檢視
+   筆記本執行個體的 <strong>CPU 使用率</strong>與<strong>網路位元組</strong>。如要瞭解如何解讀這些指標，請參閱
+   <a href="https://docs.cloud.google.com/compute/docs/instances/observe-monitor-vms.md.txt#review_resource_metrics">檢視資源指標</a>。</li>
+</ol>
+<p>如果您剛建立執行個體，不會立即看到任何資料。請等待
+   幾分鐘並重新整理控制台分頁。</p>
+<h2 id="agent-platform-workbench-vm">為 Agent Platform Workbench 執行個體建立 VM 執行個體排程</h2>
+<p>由於 Agent Platform Workbench 執行個體
+是 Compute Engine VM 執行個體，您可以使用 Compute Engine API
+為其建立 VM 執行個體排程。</p>
+<p>使用 VM 執行個體排程來啟動與停止
+Agent Platform Workbench 執行個體。在執行個體停止的時段內，
+您只需支付 Cloud Storage 費用。</p>
+<p>您可以將執行個體排程附加至同一區域內的任何 VM 執行個體，因此您可以使用相同的執行個體
+排程來控制該區域內的所有 Agent Platform Workbench 執行個體。</p>
+<p>如要進一步瞭解 VM 執行個體排程，請參閱
+<a href="https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop.md.txt">排定 VM 執行個體啟動與停止的時間</a>。</p>
+<h3 id="iam">建立自訂 IAM 角色</h3>
+<p>作為安全性最佳做法，我們建議建立自訂 IAM
+角色，該角色僅具備下列權限，
+並將其指派給 Compute Engine 預設服務帳戶：</p>
+<ul>
+<li><code>compute.instances.start</code></li>
+<li><code>compute.instances.stop</code></li>
+</ul>
+<ol>
+<li>在 Cloud Shell 內，建立名為 <code>Vm_Scheduler</code> 的自訂角色，並納入
+   必要的權限：</li>
+</ol>
+<p><code>bash
+   gcloud iam roles create Vm_Scheduler \
+       --project=$projectid \
+       --title=vm-scheduler-notebooks \
+       --permissions="compute.instances.start,compute.instances.stop" --stage=ga</code>
+2. 描述自訂角色：</p>
+<p><code>bash
+   gcloud iam roles describe Vm_Scheduler \
+   --project=$projectid</code></p>
+<h3 id="compute-engine">將角色指派給 Compute Engine 預設服務帳戶</h3>
+<p>如要授予 Compute Engine 預設服務
+帳戶啟動與停止
+Agent Platform Workbench 執行個體的權限，
+您需要將 <code>Vm_Scheduler</code> 自訂角色指派給它。</p>
+<p>專案的 Compute Engine 預設服務帳戶
+具有下列
+電子郵件地址：<code>PROJECT_NUMBER-compute@developer.gserviceaccount.com</code>，
+其中 <code>PROJECT_NUMBER</code> 是您的專案編號。</p>
+<ol>
+<li>找出您的專案編號，並將其存入 <code>project_number</code> Shell
+   變數：</li>
+</ol>
+<p><code>bash
+   project_number=$(gcloud projects describe $projectid --format 'get(projectNumber)')
+   echo $project_number</code>
+2. 將自訂角色指派給預設服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:service-$project_number@compute-system.iam.gserviceaccount.com" \
+       --role="projects/$projectid/roles/Vm_Scheduler"</code></p>
+<h3 id="_6">建立並附加排程</h3>
+<p>如要建立在上午 7 點啟動
+Agent Platform Workbench 執行個體、下午 6 點停止的執行個體排程：</p>
+<ol>
+<li>建立名為 <code>optimize-notebooks</code> 的啟動與停止排程：</li>
+</ol>
+<p><code>bash
+   gcloud compute resource-policies create instance-schedule optimize-notebooks \
+       --region=us-central1 \
+       --vm-start-schedule='0 7 * * *' \
+       --vm-stop-schedule='0 18 * * *' \
+       --timezone=TIME_ZONE</code></p>
+<p>將 <var translate="no">TIME_ZONE</var> 替換為此執行個體排程的
+   位置型 IANA 時區，例如
+   <code>America/Chicago</code>。如果省略，預設值為
+   <code>UTC</code>。如需更多資訊，請參閱
+   <a href="https://docs.cloud.google.com/compute/docs/instances/schedule-instance-start-stop.md.txt#time_zone">時區</a>。
+2. 執行下列指令，找出 Agent Platform Workbench 執行個體的名稱，
+   並記下其傳回的 <code>NAME</code> 值：</p>
+<p><code>bash
+   gcloud compute instances list</code>
+3. 將名稱存入 <code>notebook_vm</code> Shell 變數：</p>
+<p><code>bash
+   notebook_vm=NOTEBOOK_VM_NAME
+   echo $notebook_vm</code></p>
+<p>將 <var translate="no">NOTEBOOK_VM_NAME</var> 替換為您的
+   Agent Platform Workbench 執行個體名稱。
+4. 將執行個體排程附加至
+   Agent Platform Workbench 執行個體：</p>
+<p><code>bash
+   gcloud compute instances add-resource-policies $notebook_vm \
+       --resource-policies=optimize-notebooks \
+       --zone=us-central1-a</code>
+5. 描述執行個體排程：</p>
+<p><code>bash
+   gcloud compute resource-policies describe optimize-notebooks \
+       --region=us-central1</code></p>
+<p>您可以透過檢查
+<a href="https://docs.cloud.google.com/compute/docs/logging/audit-logging.md.txt">Compute Engine 稽核記錄</a>，確認執行個體排程是否成功執行，
+查看執行個體排程資源政策與附加的 VM 執行個體。
+在每個排定的時間之後，您可能需要等待最多 15 分鐘。</p>
+<h2 id="_7">清理</h2>
+<p>為避免因本教學使用的資源而向您的 Google Cloud 帳戶收取費用，請<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#shutting_down_projects">刪除專案</a>（其中包含這些資源），或保留專案並刪除個別資源。</p>
+<p><br /></p>
+<p>您可以依照下列方式，在 Cloud Shell 中執行
+下列指令，刪除專案中的個別資源：</p>
+<ol>
+<li>從執行個體移除排程：</li>
+</ol>
+<p><code>bash
+   gcloud compute instances remove-resource-policies $notebook_vm \
+       --resource-policies=optimize-notebooks \
+       --zone=us-central1-a --quiet</code>
+2. 刪除執行個體排程：</p>
+<p><code>bash
+   gcloud compute resource-policies delete optimize-notebooks --region=us-central1 --quiet</code>
+3. 刪除 <code>Vm_Scheduler</code> 角色：</p>
+<p><code>bash
+   gcloud iam roles delete Vm_Scheduler --project=$projectid</code>
+4. 刪除 Agent Platform Workbench 執行個體：</p>
+<p><code>bash
+   gcloud workbench instances delete $notebook_vm \
+       --location=us-central1-a \
+       --quiet</code>
+5. 刪除服務帳戶：</p>
+<p><code>bash
+   gcloud iam service-accounts delete workbench-sa@$projectid.iam.gserviceaccount.com --quiet</code>
+6. 刪除 Cloud Storage 儲存桶：</p>
+<p><code>bash
+   gcloud storage rm -r gs://BUCKET_NAME</code>
+7. 刪除區域性 Cloud NAT 閘道：</p>
+<p><code>bash
+   gcloud compute routers nats delete cloud-nat-us-central1 \
+       --region=us-central1 \
+       --router=cloud-router-us-central1 \
+       --quiet</code>
+8. 刪除區域性 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers delete cloud-router-us-central1 \
+       --region=us-central1 \
+       --quiet</code>
+9. 刪除 VPC 子網路：</p>
+<p><code>bash
+   gcloud compute networks subnets delete securevertex-subnet-a \
+       --region=us-central1 \
+       --quiet</code>
+10. 刪除 VPC 網路：</p>
+<pre><code>```bash
+gcloud compute networks delete securevertex-vpc --quiet
+```
+</code></pre>
+<h2 id="_8">後續步驟</h2>
+<ul>
+<li>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/introduction.md.txt">Gemini Enterprise Agent Platform Workbench</a>。 - 瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-access.md.txt">管理執行個體的存取權</a>。 - 瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/service-perimeter.md.txt">在服務邊界內使用執行個體</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-standalone" target="_blank" rel="noopener">VPC Standalone</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">目標</a></li><li class="l2"><a href="#_2">費用</a></li><li class="l2"><a href="#_3">開始之前</a></li><li class="l2"><a href="#vpc">建立並設定獨立 VPC</a></li><li class="l2"><a href="#cloud-storage">建立 Cloud Storage 儲存桶</a></li><li class="l2"><a href="#_4">建立並上傳啟動後指令碼</a></li><li class="l2"><a href="#_5">建立自訂服務帳戶</a></li><li class="l2"><a href="#agent-platform-workbench">建立 Agent Platform Workbench 執行個體</a></li><li class="l2"><a href="#service-account-user">選用：將 Service Account User 角色授予執行個體使用者</a></li><li class="l2"><a href="#agent-platform-workbench_1">確認已建立 Agent Platform Workbench 執行個體</a></li><li class="l2"><a href="#monitoring">透過 Monitoring 監控健康狀態</a></li><li class="l2"><a href="#agent-platform-workbench-vm">為 Agent Platform Workbench 執行個體建立 VM 執行個體排程</a></li><li class="l3"><a href="#iam">建立自訂 IAM 角色</a></li><li class="l3"><a href="#compute-engine">將角色指派給 Compute Engine 預設服務帳戶</a></li><li class="l3"><a href="#_6">建立並附加排程</a></li><li class="l2"><a href="#_7">清理</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

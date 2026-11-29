@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Private Service Connect 存取 Vertex 生成式 AI | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vertex-psc-gen-ai">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>使用 Private Service Connect 存取 Vertex 生成式 AI</div>
+<article><h1>使用 Private Service Connect 存取 Vertex 生成式 AI</h1>
+<p>地端主機可以透過公開網際網路，或透過使用 Private Service Connect
+(PSC) 搭配 Cloud VPN 或 Cloud Interconnect 的混合式網路架構，
+以私人方式連接 Agent Platform。兩種選項都提供 SSL/TLS
+加密。但私人選項的效能好得多，
+因此建議用於關鍵應用程式。</p>
+<p>在本教學課程中，您將使用
+<a href="https://docs.cloud.google.com/network-connectivity/docs/vpn/concepts/overview.md.txt#ha-vpn">高可用性 VPN (HA VPN)</a>
+透過 Cloud NAT 公開存取 Agent Platform；
+並透過兩個 Virtual Private Cloud (VPC) 網路
+以私人方式存取，這兩個網路可作為多雲和地端私人連線的基礎。</p>
+<p>本教學課程的對象是熟悉 Gemini Enterprise Agent Platform、
+VPC、Google Cloud 控制台和
+<a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works.md.txt">Cloud Shell</a> 的企業網路管理員、資料
+科學家和研究人員。熟悉
+<a href="../../models.html">Agent Platform</a>
+會有幫助，但不是必要條件。</p>
+<p><img alt="使用 Private Service Connect 存取 Agent Platform 的架構圖。" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/images/vertex-psc-gen-ai1.png" /></p>
+<h2 id="_1">目標</h2>
+<ul>
+<li>建立兩個 VPC 網路，如上圖所示：</li>
+<li>其中一個（<code>onprem-vpc</code>）代表地端網路。</li>
+<li>另一個（<code>vertex-networking-vpc</code>）用於存取 Agent Platform 的 REST API。</li>
+<li>部署 HA VPN 閘道、Cloud VPN 通道和 Cloud Router，以連接 <code>vertex-networking-vpc</code> 和 <code>onprem-vpc</code>。</li>
+<li>建立 Private Service Connect (PSC) 端點，將請求轉送至 GenAI REST API。</li>
+<li>在 <code>vertex-networking-vpc</code> 中設定 Cloud Router 自訂通告路由，向 <code>onprem-vpc</code> 宣告 Private Service Connect 端點的路由。</li>
+<li>在 <code>onprem-vpc</code> 中建立 Compute Engine VM 執行個體，代表透過 HA VPN 向 GenAI REST API 傳送請求的用戶端應用程式。</li>
+</ul>
+<h2 id="_2">費用</h2>
+<p>在本文件中，您會使用下列 Google Cloud 的計費元件：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/artifact-registry/pricing">Artifact Registry</a></li>
+<li><a href="https://docs.cloud.google.com/nat/pricing">Cloud NAT</a></li>
+<li><a href="https://docs.cloud.google.com/storage/pricing">Cloud Storage</a></li>
+<li><a href="https://docs.cloud.google.com/network-connectivity/pricing#vpn-pricing">Cloud VPN</a></li>
+<li><a href="https://cloud.google.com/compute/all-pricing">Compute Engine</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">Gemini Enterprise Agent Platform</a></li>
+<li><a href="https://docs.cloud.google.com/vpc/pricing">Virtual Private Cloud</a></li>
+</ul>
+<p>若要根據預計用量產生費用估算，
+請使用<a href="https://docs.cloud.google.com/products/calculator">定價計算機</a>。
+新的 Google Cloud 使用者可能符合<a href="https://docs.cloud.google.com/free">免費試用</a>資格。</p>
+<p><br /></p>
+<p>完成本文件所述的工作後，您可以刪除所建立的資源，
+以避免持續計費。如需更多資訊，請參閱
+<a href="../../machine-learning/general/vertex-psc-gen-ai.html#clean-up">清理</a>。</p>
+<h2 id="_3">開始之前</h2>
+<ol>
+<li>在 Google Cloud 控制台中，前往專案選取器頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/projectselector2/home/dashboard">前往專案選取器</a>
+2. 選取或建立 Google Cloud 專案。</p>
+<p><strong>選取或建立專案所需的角色</strong>
+   - <strong>選取專案</strong>：選取專案不需要特定的 IAM 角色——您可以選取任何已獲授角色的專案。
+   - <strong>建立專案</strong>：若要建立專案，您需要 Project Creator 角色（<code>roles/resourcemanager.projectCreator</code>），其中包含 <code>resourcemanager.projects.create</code> 權限。<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access">瞭解如何授予
+     角色</a>。
+3.
+   <a href="https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled.md.txt#confirm_billing_is_enabled_on_a_project">確認已為您的 Google Cloud 專案啟用計費功能</a>。</p>
+<ol start="4">
+<li>如果您不是專案擁有者，專案擁有者必須授予您 <code>roles/resourcemanager.projectIamAdmin</code> IAM 角色。您需要擁有此角色，才能為自己和服務帳戶授予 IAM 角色和權限。</li>
+<li>開啟 <a href="https://docs.cloud.google.com/shell/docs/launching-cloud-shell-editor.md.txt">Cloud Shell</a> 以執行本教學課程中列出的指令。Cloud Shell 是 Google Cloud 的互動式殼層環境，可讓您從網頁瀏覽器管理專案和資源。</li>
+<li>在 Cloud Shell 中，將目前的專案設為您的 Google Cloud 專案 ID，並將相同的專案 ID 儲存到 <code>projectid</code> 殼層變數中：</li>
+</ol>
+<p><code>projectid="PROJECT_ID"
+     gcloud config set project ${projectid}</code>
+   將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID。如有需要，您可以在 Google Cloud 控制台中找到專案 ID。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/prerequisites.md.txt#find-project-id">尋找您的專案 ID</a>。
+7.
+   將角色授予您的使用者帳戶。請針對下列每一個
+   IAM 角色各執行一次下列指令：
+   <code>roles/compute.instanceAdmin.v1,
+   roles/compute.networkAdmin,
+   roles/compute.securityAdmin,
+   roles/dns.admin,
+   roles/iap.tunnelResourceAccessor,
+   roles/iam.serviceAccountCreator,
+   roles/iam.serviceAccountUser,
+   roles/iam.serviceAccountDeleter,
+   roles/resourcemanager.projectIamAdmin,
+   roles/servicedirectory.editor,
+   roles/servicemanagement.quotaAdmin,
+   roles/aiplatform.user</code></p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding PROJECT_ID --member="user:USER_IDENTIFIER" --role=ROLE</code></p>
+<p>替換下列項目：
+   - <code>PROJECT_ID</code>：您的專案 ID。
+   - <code>USER_IDENTIFIER</code>：您的使用者帳戶的識別碼。例如，<code>myemail@example.com</code>。
+   - <code>ROLE</code>：您授予使用者帳戶的 IAM 角色。
+8. 
+9.</p>
+<p>啟用 DNS、
+   IAM、
+   Compute Engine、
+   Service Usage、
+   和 Agent Platform API（若尚未啟用）：</p>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>若要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您
+   建立了該專案，透過 Owner 角色（<code>roles/owner</code>）您可能已經擁有這項權限。否則，您可以透過
+   Service Usage Admin 角色（<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+   <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">瞭解如何授予角色</a>。</p>
+<p><code>bash
+   gcloud services enable dns.googleapis.com iam.googleapis.com compute.googleapis.com serviceusage.googleapis.com aiplatform.googleapis.com</code></p>
+<p><br /></p>
+<h2 id="vpc-vertex-networking-vpc-onprem-vpc">建立兩個 VPC 網路：<code>vertex-networking-vpc</code> 和 <code>onprem-vpc</code></h2>
+<p>在本節中，您將建立兩個 VPC 網路：一個是存取 Gemini Enterprise Agent Platform 生成式 AI
+（又稱為 GenAI）API 的主要網路，
+另一個則是模擬地端網路。</p>
+<h3 id="vpc">建立 VPC 網路</h3>
+<ol>
+<li>建立用於存取 GenAI API 的 VPC 網路（<code>vertex-networking-vpc</code>）：</li>
+</ol>
+<p><code>bash
+   gcloud compute networks create vertex-networking-vpc --subnet-mode custom</code>
+2. 建立用於模擬地端網路的 VPC 網路（<code>onprem-vpc</code>）：</p>
+<p><code>bash
+   gcloud compute networks create onprem-vpc --subnet-mode custom</code>
+3. 在 <code>onprem-vpc</code> 網路中，建立名為 <code>onprem-vpc-subnet1</code> 的子網路，主要 IPv4 範圍為
+   <code>172.16.10.0/24</code>：</p>
+<p><code>bash
+   gcloud compute networks subnets create onprem-vpc-subnet1 \
+      --range 172.16.10.0/24 \
+      --network onprem-vpc \
+      --region us-central1</code>
+4. 在 Google Cloud 控制台中，前往
+   <strong>VPC 網路</strong>頁面中的<strong>目前專案中的網路</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/networking/networks/list?pageTab=CURRENT_PROJECT_NETWORKS">前往 VPC 網路</a>
+5. 在 VPC 網路清單中，確認兩個
+   網路已建立：<code>vertex-networking-vpc</code> 和 <code>onprem-vpc</code>。</p>
+<ol start="6">
+<li>
+<p>在 <strong>VPC 網路</strong>頁面中，按一下<strong>目前專案中的子網路</strong>分頁。</p>
+</li>
+<li>
+<p>在 VPC 子網路清單中，確認
+   <code>onprem-vpc-subnet1</code> 子網路已在 <code>onprem-vpc</code> 網路中建立。</p>
+</li>
+</ol>
+<h2 id="_4">設定混合式連線</h2>
+<p>在本節中，您將建立兩個互相連接的 HA VPN
+閘道。其中一個位於
+<code>vertex-networking-vpc</code> VPC 網路。另一個位於
+<code>onprem-vpc</code> VPC 網路。
+每個閘道都包含一個
+Cloud Router 和一對 VPN 通道。</p>
+<h3 id="ha-vpn">建立 HA VPN 閘道</h3>
+<ol>
+<li>在 Cloud Shell 中，建立
+   <code>vertex-networking-vpc</code> VPC 網路的 HA VPN 閘道：</li>
+</ol>
+<p><code>bash
+   gcloud compute vpn-gateways create vertex-networking-vpn-gw1 \
+      --network vertex-networking-vpc \
+      --region us-central1</code>
+2. 建立 <code>onprem-vpc</code>
+   VPC 網路的 HA VPN 閘道：</p>
+<p><code>bash
+   gcloud compute vpn-gateways create onprem-vpn-gw1 \
+      --network onprem-vpc \
+      --region us-central1</code>
+3. 在 Google Cloud 控制台中，前往
+   <strong>VPN</strong> 頁面中的 <strong>Cloud VPN 閘道</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/hybrid/vpn?tab=gateways">前往 VPN</a>
+4. 在 VPN 閘道清單中，確認兩個閘道（
+   <code>vertex-networking-vpn-gw1</code> 和 <code>onprem-vpn-gw1</code>）已建立，
+   且每個閘道都有兩個 IP 位址。</p>
+<h3 id="cloud-router">建立 Cloud Router</h3>
+<ol>
+<li>在 Cloud Shell 中，為
+   <code>vertex-networking-vpc</code> VPC 網路建立 Cloud Router：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers create vertex-networking-vpc-router1 \
+      --region us-central1\
+      --network vertex-networking-vpc \
+      --asn 65001</code>
+2. 為 <code>onprem-vpc</code> VPC 網路建立 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers create onprem-vpc-router1 \
+      --region us-central1\
+      --network onprem-vpc\
+      --asn 65002</code></p>
+<h3 id="cloud-nat-onprem-vpc-vpc">將 Cloud NAT 閘道新增至 <code>onprem-vpc</code> VPC 網路</h3>
+<p>在本步驟中，您將 Cloud NAT 閘道新增至
+<code>onprem-vpc</code> VPC 網路的 Cloud Router。
+Cloud NAT 閘道可為沒有外部 IP 位址的 Compute Engine
+虛擬機器 (VM) 執行個體提供對外連線。</p>
+<ol>
+<li>在 Cloud Shell 中，將 Cloud NAT 閘道新增至 <code>onprem-vpc-router1</code>
+   Cloud Router：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers nats create us-central-cloudnat-onprem \
+      --router=onprem-vpc-router1 \
+      --auto-allocate-nat-external-ips \
+      --nat-all-subnet-ip-ranges \
+      --region us-central1</code>
+2. 在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+3. 在 Cloud Router 清單中，確認 <code>vertex-networking-vpc-router1</code> 和
+   <code>onprem-vpc-router1</code> 已建立。您可能需要重新整理
+   Google Cloud 控制台瀏覽器分頁，才能看到新的值。</p>
+<ol start="4">
+<li>
+<p>在 Cloud Router 清單中，按一下 <code>onprem-vpc-router1</code>。</p>
+</li>
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，確認 <code>us-central-cloudnat-onprem</code>
+   Cloud NAT 閘道已建立。</p>
+</li>
+</ol>
+<h3 id="vpn">建立 VPN 通道</h3>
+<ol>
+<li>在 <code>vertex-networking-vpc</code> 網路中，建立名為
+   <code>vertex-networking-vpc-tunnel0</code> 的 VPN 通道：</li>
+</ol>
+<p><code>bash
+   gcloud compute vpn-tunnels create vertex-networking-vpc-tunnel0 \
+      --peer-gcp-gateway onprem-vpn-gw1 \
+      --region us-central1 \
+      --ike-version 2 \
+      --shared-secret [ZzTLxKL8fmRykwNDfCvEFIjmlYLhMucH] \
+      --router vertex-networking-vpc-router1 \
+      --vpn-gateway vertex-networking-vpn-gw1 \
+      --interface 0</code>
+2. 在 <code>vertex-networking-vpc</code> 網路中，建立名為
+   <code>vertex-networking-vpc-tunnel1</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create vertex-networking-vpc-tunnel1 \
+      --peer-gcp-gateway onprem-vpn-gw1 \
+      --region us-central1 \
+      --ike-version 2 \
+      --shared-secret [bcyPaboPl8fSkXRmvONGJzWTrc6tRqY5] \
+      --router vertex-networking-vpc-router1 \
+      --vpn-gateway vertex-networking-vpn-gw1 \
+      --interface 1</code>
+3. 在 <code>onprem-vpc</code> 網路中，建立名為
+   <code>onprem-vpc-tunnel0</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create onprem-vpc-tunnel0 \
+      --peer-gcp-gateway vertex-networking-vpn-gw1 \
+      --region us-central1\
+      --ike-version 2 \
+      --shared-secret [ZzTLxKL8fmRykwNDfCvEFIjmlYLhMucH] \
+      --router onprem-vpc-router1 \
+      --vpn-gateway onprem-vpn-gw1 \
+      --interface 0</code>
+4. 在 <code>onprem-vpc</code> 網路中，建立名為
+   <code>onprem-vpc-tunnel1</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create onprem-vpc-tunnel1 \
+      --peer-gcp-gateway vertex-networking-vpn-gw1 \
+      --region us-central1\
+      --ike-version 2 \
+      --shared-secret [bcyPaboPl8fSkXRmvONGJzWTrc6tRqY5] \
+      --router onprem-vpc-router1 \
+      --vpn-gateway onprem-vpn-gw1 \
+      --interface 1</code>
+5. 在 Google Cloud 控制台中，前往 <strong>VPN</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/hybrid/vpn">前往 VPN</a>
+6. 在 VPN 通道清單中，確認四個 VPN 通道已
+   建立。</p>
+<h2 id="bgp">建立 BGP 工作階段</h2>
+<p>Cloud Router 使用邊界閘道通訊協定 (BGP) 在您的
+VPC 網路（在本例中為 <code>vertex-networking-vpc</code>）
+與地端網路（以 <code>onprem-vpc</code> 代表）之間交換路由。在 Cloud Router 上，
+您需要為地端路由器設定介面和 BGP 對等項目。
+介面和 BGP 對等項目設定合起來構成 BGP 工作階段。
+在本節中，您將為 <code>vertex-networking-vpc</code> 建立兩個 BGP 工作階段，
+並為 <code>onprem-vpc</code> 建立兩個 BGP 工作階段。</p>
+<p>設定好路由器之間的介面和 BGP 對等項目後，
+路由器會自動開始交換路由。</p>
+<h3 id="vertex-networking-vpc-bgp">為 <code>vertex-networking-vpc</code> 建立 BGP 工作階段</h3>
+<ol>
+<li>在 Cloud Shell 中，於 <code>vertex-networking-vpc</code> 網路中，為
+   <code>vertex-networking-vpc-tunnel0</code> 建立 BGP 介面：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers add-interface vertex-networking-vpc-router1 \
+      --interface-name if-tunnel0-to-onprem \
+      --ip-address 169.254.0.1 \
+      --mask-length 30 \
+      --vpn-tunnel vertex-networking-vpc-tunnel0 \
+      --region us-central1</code>
+2. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>bgp-onprem-tunnel0</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer vertex-networking-vpc-router1 \
+      --peer-name bgp-onprem-tunnel0 \
+      --interface if-tunnel0-to-onprem \
+      --peer-ip-address 169.254.0.2 \
+      --peer-asn 65002 \
+      --region us-central1</code>
+3. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>vertex-networking-vpc-tunnel1</code> 建立 BGP 介面：</p>
+<p><code>bash
+   gcloud compute routers add-interface vertex-networking-vpc-router1 \
+      --interface-name if-tunnel1-to-onprem \
+      --ip-address 169.254.1.1 \
+      --mask-length 30 \
+      --vpn-tunnel vertex-networking-vpc-tunnel1 \
+      --region us-central1</code>
+4. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>bgp-onprem-tunnel1</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer vertex-networking-vpc-router1 \
+      --peer-name bgp-onprem-tunnel1 \
+      --interface if-tunnel1-to-onprem \
+      --peer-ip-address 169.254.1.2 \
+      --peer-asn 65002 \
+      --region us-central1</code></p>
+<h3 id="onprem-vpc-bgp">為 <code>onprem-vpc</code> 建立 BGP 工作階段</h3>
+<ol>
+<li>在 <code>onprem-vpc</code> 網路中，為
+   <code>onprem-vpc-tunnel0</code> 建立 BGP 介面：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers add-interface onprem-vpc-router1 \
+      --interface-name if-tunnel0-to-vertex-networking-vpc \
+      --ip-address 169.254.0.2 \
+      --mask-length 30 \
+      --vpn-tunnel onprem-vpc-tunnel0 \
+      --region us-central1</code>
+2. 在 <code>onprem-vpc</code> 網路中，為
+   <code>bgp-vertex-networking-vpc-tunnel0</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer onprem-vpc-router1 \
+      --peer-name bgp-vertex-networking-vpc-tunnel0 \
+      --interface if-tunnel0-to-vertex-networking-vpc \
+      --peer-ip-address 169.254.0.1 \
+      --peer-asn 65001 \
+      --region us-central1</code>
+3. 在 <code>onprem-vpc</code> 網路中，為
+   <code>onprem-vpc-tunnel1</code> 建立 BGP 介面：</p>
+<p><code>bash
+   gcloud compute routers add-interface onprem-vpc-router1  \
+      --interface-name if-tunnel1-to-vertex-networking-vpc \
+      --ip-address 169.254.1.2 \
+      --mask-length 30 \
+      --vpn-tunnel onprem-vpc-tunnel1 \
+      --region us-central1</code>
+4. 在 <code>onprem-vpc</code> 網路中，為
+   <code>bgp-vertex-networking-vpc-tunnel1</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer onprem-vpc-router1 \
+      --peer-name bgp-vertex-networking-vpc-tunnel1 \
+      --interface if-tunnel1-to-vertex-networking-vpc \
+      --peer-ip-address 169.254.1.1 \
+      --peer-asn 65001 \
+      --region us-central1</code></p>
+<h3 id="bgp_1">驗證 BGP 工作階段的建立</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>VPN</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/vpn/list">前往 VPN</a>
+2. 在 VPN 通道清單中，確認每個通道的
+   <strong>BGP 工作階段狀態</strong>欄位中的值已從
+   <strong>設定 BGP 工作階段</strong>變更為 <strong>BGP 已建立</strong>。您可能需要重新整理
+   Google Cloud 控制台瀏覽器分頁，才能看到新的值。</p>
+<h2 id="private-service-connect-psc">建立 Private Service Connect (PSC) 端點</h2>
+<p>在本節中，您將為 Google API 建立 Private Service Connect (PSC) 端點，
+<code>onprem-vpc</code> 網路中的 VM 執行個體將使用該端點，從您的 <code>onprem-vpc</code> 網路存取 GenAI API。</p>
+<p><em>Private Service Connect (PSC) 端點</em>是 <code>onprem-vpc</code> 網路中的內部 IP
+位址，該網路中的用戶端可以直接存取。這個端點是透過部署轉送規則來建立，
+該規則會將符合 PSC 端點 IP 位址的網路流量
+導向一組 Google API，具體來說是
+<a href="https://docs.cloud.google.com/vpc/docs/about-accessing-google-apis-endpoints.md.txt#supported-apis">all-apis</a>
+組合。</p>
+<p>PSC 端點的 IP 位址（<code>192.168.0.1</code>）將在後續步驟中，由
+<code>vertex-networking-vpc-router</code> Cloud Router 以自訂通告路由的方式
+通告至 <code>onprem-vpc</code> 網路。</p>
+<ol>
+<li>保留全域內部 IP 位址以指派給端點：</li>
+</ol>
+<p><code>bash
+   gcloud compute addresses create psc-googleapi-ip \
+      --global \
+      --purpose=PRIVATE_SERVICE_CONNECT \
+      --addresses=192.168.0.1 \
+      --network=vertex-networking-vpc</code>
+2. 建立端點，以及將端點連接至 Google API 和服務的轉送規則：</p>
+<p><code>bash
+   gcloud compute forwarding-rules create pscvertex \
+      --global \
+      --network=vertex-networking-vpc\
+      --address=psc-googleapi-ip \
+      --target-google-apis-bundle=all-apis</code>
+3. 列出已設定的 PSC 端點，並確認 <code>pscvertex</code> 端點
+   已建立：</p>
+<p><code>bash
+   gcloud compute forwarding-rules list  \
+      --filter target="(all-apis OR vpc-sc)" --global</code>
+4. 取得已設定 PSC 端點的詳細資料，並確認 IP
+   位址為 <code>192.168.0.1</code>：</p>
+<p><code>bash
+   gcloud compute forwarding-rules describe \
+      pscvertex --global</code></p>
+<h2 id="vertex-networking-vpc">為 <code>vertex-networking-vpc</code> 建立自訂路由通告</h2>
+<p>在本節中，您將為 <code>vertex-networking-vpc-router1</code>（<code>vertex-networking-vpc</code> 的 Cloud Router）
+建立<a href="https://docs.cloud.google.com/network-connectivity/docs/router/how-to/advertising-custom-ip.md.txt">自訂通告路由</a>，
+向 <code>onprem-vpc</code> 網路通告 PSC 端點的 IP 位址。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+2. 在 Cloud Router 清單中，按一下 <code>vertex-networking-vpc-router1</code>。</p>
+<ol start="3">
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，按一下
+   <strong>編輯</strong>。</p>
+</li>
+<li>
+<p>在<strong>通告路由</strong>區段中，針對<strong>路由</strong>，選取
+   <strong>建立自訂路由</strong>。</p>
+</li>
+<li>
+<p>勾選<strong>通告 Cloud Router 可見的所有子網路</strong>核取方塊，
+   繼續通告 Cloud Router 可用的子網路。
+   啟用此選項可模擬預設通告模式下 Cloud Router 的行為。</p>
+</li>
+<li>
+<p>按一下<strong>新增自訂路由</strong>。</p>
+</li>
+<li>
+<p>針對<strong>來源</strong>，選取<strong>自訂 IP 範圍</strong>。</p>
+</li>
+<li>
+<p>針對 <strong>IP 位址範圍</strong>，輸入下列 IP 位址：</p>
+<p>192.168.0.1</p>
+</li>
+<li>
+<p>針對<strong>說明</strong>，輸入下列文字：</p>
+<p>Custom route to advertise Private Service Connect endpoint IP address</p>
+</li>
+<li>
+<p>按一下<strong>完成</strong>，然後按一下<strong>儲存</strong>。</p>
+</li>
+</ol>
+<h3 id="onprem-vpc">驗證 <code>onprem-vpc</code> 已得知通告的路由</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往<strong>路由</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/routes/list">前往路由</a>
+2. 在<strong>有效路由</strong>分頁中，執行下列操作：</p>
+<ol>
+<li>針對<strong>網路</strong>，選擇 <code>onprem-vpc</code>。</li>
+<li>針對<strong>區域</strong>，選擇 <code>us-central1 (Iowa)</code>。</li>
+<li>按一下<strong>檢視</strong>。</li>
+<li>
+<p>在路由清單中，確認有名稱開頭為
+      <code>onprem-vpc-router1-bgp-vertex-networking-vpc-tunnel0</code> 和
+      <code>onprem-vpc-router1-bgp-vfertex-networking-vpc-tunnel1</code> 的項目，且兩者的
+      <strong>目的地 IP 範圍</strong>皆為 <code>192.168.0.1/32</code>。
+      （<code>192.168.0.1</code> 是 PSC 端點的 IP 位址。）</p>
+<p>如果這些項目沒有立即出現，請等候幾分鐘，
+  然後重新整理 Google Cloud 控制台瀏覽器分頁。</p>
+</li>
+</ol>
+<h2 id="vm">在地端網路中設定 VM 執行個體</h2>
+<p>在本節中，您將在
+<code>onprem-vpc</code> VPC 網路中建立 Compute Engine VM 執行個體。這個 VM 執行個體
+模擬連接至 PSC 端點並
+存取 GenAI API 的地端用戶端。</p>
+<h3 id="_5">建立使用者代管服務帳戶</h3>
+<p>在本教學課程中，您將遵循
+Compute Engine 和 IAM
+<a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">最佳做法</a>，建立使用者代管服務帳戶。</p>
+<ol>
+<li>
+<p>在 Cloud Shell 中，執行
+   下列指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的
+   專案 ID：</p>
+<p>projectid=PROJECT_ID
+   gcloud config set project ${projectid}</p>
+</li>
+<li>
+<p>建立服務帳戶：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud iam service-accounts create user-managed-sa</code>
+3. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User (<code>roles/aiplatform.user</code>)</a>
+   IAM 角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+      --member="serviceAccount:user-managed-sa@$projectid.iam.gserviceaccount.com" \
+      --role="roles/aiplatform.user"</code></p>
+<h3 id="on-prem-client-vm">建立 <code>on-prem-client</code> VM 執行個體</h3>
+<p>在本步驟中，您將建立 VM 執行個體，該執行個體使用
+Private Service Connect IP 位址（<code>192.168.0.1</code>）透過 HA VPN 存取 Google
+API。</p>
+<p>若要讓 Identity-Aware Proxy (IAP) 連接至您的
+VM 執行個體，請建立防火牆規則，該規則：</p>
+<ul>
+<li>適用於您想透過 IAP 存取的所有 VM 執行個體。（在本例中，只有 <code>on-prem-client</code>。）</li>
+<li>允許來自 IP 範圍 <code>35.235.240.0/20</code> 的 TCP 流量通過通訊埠 22。此範圍包含 IAP 用於 <a href="https://docs.cloud.google.com/iap/docs/using-tcp-forwarding.md.txt#gcloud">TCP 轉送</a>的所有 IP 位址。</li>
+</ul>
+<ol>
+<li>建立 <code>on-prem-client</code> VM 執行個體。下列指令也會安裝
+   <code>tcpdump</code> 和 <code>dnsutils</code> 套件，其中包含您稍後用來驗證 API 請求的 <code>tcpdump</code> 和
+   <code>dig</code> 公用程式：</li>
+</ol>
+<p><code>bash
+   gcloud compute instances create on-prem-client \
+      --zone=us-central1-a \
+      --image-family=debian-11 \
+      --image-project=debian-cloud \
+      --subnet=onprem-vpc-subnet1 \
+      --scopes=https://www.googleapis.com/auth/cloud-platform \
+      --no-address \
+      --shielded-secure-boot \
+      --service-account=user-managed-sa@$projectid.iam.gserviceaccount.com \
+      --metadata startup-script="#! /bin/bash
+         sudo apt-get update
+         sudo apt-get install tcpdump dnsutils -y"</code>
+2. 建立名為 <code>ssh-iap-on-prem-vpc</code> 的 IAP 防火牆規則：</p>
+<p><code>bash
+   gcloud compute firewall-rules create ssh-iap-on-prem-vpc \
+      --network onprem-vpc \
+      --allow tcp:22 \
+      --source-ranges=35.235.240.0/20</code></p>
+<h2 id="agent-platform">驗證對 Agent Platform 的公開網際網路存取</h2>
+<p>在本節中，您將使用
+Identity-Aware Proxy 登入 <code>on-prem-client</code> VM 執行個體，然後透過對公開的
+Gemini Enterprise Agent Platform 網域（<code>us-central1-aiplatform.googleapis.com</code>）執行 <code>dig</code>
+指令，驗證對 Agent Platform API（包括 GenAI）的公開
+連線。</p>
+<ol>
+<li>
+<p>在 Cloud Shell（分頁一）中，執行
+   下列指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的
+   專案 ID：</p>
+<p>projectid=PROJECT_ID
+   gcloud config set project ${projectid}</p>
+</li>
+<li>
+<p>使用 IAP 登入 <code>on-prem-client</code> VM 執行個體
+   ：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud compute ssh on-prem-client --project=$projectid --zone=us-central1-a --tunnel-through-iap</code>
+3. 執行 <code>dig</code> 指令：</p>
+<p><code>bash
+   dig us-central1-aiplatform.googleapis.com</code></p>
+<p>您應該會看到類似下列的 <code>dig</code> 輸出，
+   其中回應區段中的 IP 位址是公開 IP 位址：</p>
+<p>```bash
+   ; &lt;&lt;&gt;&gt; DiG 9.16.44-Debian &lt;&lt;&gt;&gt; us-central1.aiplatfom.googleapis.com
+   ;; global options: +cmd
+   ;; Got answer:
+   ;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 42506
+   ;; flags: qr rd ra; QUERY: 1, ANSWER: 16, AUTHORITY: 0, ADDITIONAL: 1</p>
+<p>;; OPT PSEUDOSECTION:
+   ; EDNS: version: 0, flags:; udp: 512
+   ;; QUESTION SECTION:
+   ;us-central1.aiplatfom.googleapis.com. IN A</p>
+<p>;; ANSWER SECTION:
+   us-central1.aiplatfom.googleapis.com. 300 IN A  173.194.192.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.250.152.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  172.217.219.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  209.85.146.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  209.85.147.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.250.125.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.250.136.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.250.148.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  209.85.200.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  209.85.234.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.251.171.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  108.177.112.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.250.128.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  142.251.6.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  172.217.212.95
+   us-central1.aiplatfom.googleapis.com. 300 IN A  74.125.124.95</p>
+<p>;; Query time: 8 msec
+   ;; SERVER: 169.254.169.254#53(169.254.169.254)
+   ;; WHEN: Wed Sep 27 04:10:16 UTC 2023
+   ;; MSG SIZE  rcvd: 321
+   ```</p>
+<h2 id="agent-platform_1">設定並驗證對 Agent Platform 的私人存取</h2>
+<p>在本節中，您將設定對 Agent Platform 的私人存取，
+讓傳送至公開服務端點
+（<code>us-central1-aiplatform.googleapis.com</code>）的請求改為重新導向至您的
+PSC 端點。PSC 端點接著會將請求轉送至</p>
+<h3 id="etchosts-psc">將 <code>/etc/hosts</code> 檔案更新為指向 PSC 端點</h3>
+<p>在本步驟中，您會在 <code>/etc/hosts</code> 檔案中新增一行，讓傳送至
+公開服務端點（<code>us-central1-aiplatform.googleapis.com</code>）的請求
+重新導向至 PSC 端點（<code>192.168.0.1</code>）。</p>
+<ol>
+<li>在 <code>on-prem-client</code> VM 執行個體（分頁一）中，使用文字編輯器，例如
+   <a href="https://www.cs.cmu.edu/%7E15131/f17/topics/vim/vim-cheatsheet.pdf"><code>vim</code></a>
+   或
+   <a href="https://www.nano-editor.org/dist/latest/cheatsheet.html"><code>nano</code></a>
+   開啟 <code>/etc/hosts</code> 檔案：</li>
+</ol>
+<p><code>bash
+   sudo vim /etc/hosts</code>
+2. 在檔案中新增下列行：</p>
+<pre><code>   192.168.0.1 us-central1-aiplatform.googleapis.com
+</code></pre>
+<p>這一行會將 PSC 端點的 IP 位址（<code>192.168.0.1</code>）
+   指派給 Gemini Enterprise Agent Platform Google API 的
+   完整網域名稱（<code>us-central1-aiplatform.googleapis.com</code>）。</p>
+<p>編輯後的檔案應如下所示：</p>
+<pre><code>   127.0.0.1       localhost
+   ::1             localhost ip6-localhost ip6-loopback
+   ff02::1         ip6-allnodes
+   ff02::2         ip6-allrouters
+
+   192.168.0.1 us-central1-aiplatform.googleapis.com  # Added by you
+   172.16.10.6 on-prem-client.us-central1-a.c.vertex-genai-400103.internal on-prem-client  # Added by Google
+   169.254.169.254 metadata.google.internal  # Added by Google
+</code></pre>
+<ol start="3">
+<li>儲存檔案的方式如下：</li>
+</ol>
+<ul>
+<li>如果您使用 <code>vim</code>，請按 <code>Esc</code> 鍵，然後輸入 <code>:wq</code> 以儲存檔案並結束。</li>
+<li>如果您使用 <code>nano</code>，請輸入 <code>Control+O</code> 並按 <code>Enter</code> 以儲存檔案，然後輸入 <code>Control+X</code> 以結束。
+4. 如下所示 Ping Gemini Enterprise Agent Platform
+   端點：</li>
+</ul>
+<p><code>bash
+   ping us-central1-aiplatform.googleapis.com</code></p>
+<p><code>ping</code> 指令應傳回下列輸出。<code>192.168.0.1</code> 是
+   PSC 端點 IP 位址：</p>
+<p><code>bash
+   PING us-central1-aiplatform.googleapis.com (192.168.0.1) 56(84) bytes of data.</code>
+5. 輸入<code>Control+C</code> 以結束 <code>ping</code>。</p>
+<ol start="6">
+<li>執行下列 <code>tcpdump</code> 指令，
+   以驗證傳送線上預測請求至端點時的 DNS 解析和 IP 資料路徑：</li>
+</ol>
+<p><code>bash
+    sudo tcpdump -i any port 53 -n or host 192.168.0.1</code></p>
+<h3 id="_6">建立私人請求</h3>
+<p>在本步驟中，您將建立名為 <code>request.json</code> 的文字檔案，其中包含
+傳送至 GenAI REST API 的範例 <code>curl</code> 請求的承載。
+如需範例請求的詳細資訊，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api.md.txt#sample_request">範例請求</a>。</p>
+<ol>
+<li>
+<p>讓 <code>tcpdump</code> 指令繼續在分頁一中執行，在 Cloud Shell 中按一下
+   <strong>開啟新分頁</strong>，
+   開啟新的 Cloud Shell 工作階段（分頁二）。</p>
+</li>
+<li>
+<p>在新的 Cloud Shell 工作階段（分頁二）中，執行下列指令，
+   並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</p>
+</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+3. 使用 IAP 登入 <code>on-prem-client</code> VM 執行個體
+   ：</p>
+<p><code>bash
+   gcloud compute ssh on-prem-client --project=$projectid --zone=us-central1-a --tunnel-through-iap</code>
+4. 執行下列指令，
+   並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</p>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+5. 使用 <code>vim</code> 或 <code>nano</code> 等文字編輯器建立名為 <code>request.json</code> 的新
+   檔案，其中包含下列文字：</p>
+<p><code>json
+   {
+      "contents": [{
+         "role": "user",
+         "parts": [{
+            "text": "Give me ten interview questions for the role of program manager."
+         }]
+      }]
+   }</code>
+6. 執行下列指令，將請求傳送至 PSC 端點，端點會將請求
+   轉送至 GenAI API。當端點收到
+   回應時，會將回應轉送回 <code>on-prem-client</code> VM：</p>
+<p><code>bash
+   curl -X POST \
+      -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+      -H "Content-Type: application/json; charset=utf-8" \
+      -d @request.json \
+      "https://us-central1-aiplatform.googleapis.com/v1/projects/$projectid/locations/us-central1/publishers/google/models/gemini-2.0-flash-lite:generateContent"</code></p>
+<p>您應該會看到類似下列範例的回應：</p>
+<p><code>json
+   {
+      "predictions": [
+         {
+         "content": " 1. **What is your experience in managing programs?**\n2. **What are your strengths and weaknesses as a program manager?**\n3. **What is your approach to managing a program?**\n4. **How do you handle risks and challenges in a program?**\n5. **How do you communicate with stakeholders in a program?**\n6. **How do you measure the success of a program?**\n7. **What is your experience in working with cross-functional teams?**\n8. **What is your experience in managing budgets and resources?**\n9. **What is your experience in managing change in a program?**\n10. **What are your career goals as a program manager?**",
+         "citationMetadata": {
+            "citations": []
+         },
+         "safetyAttributes": {
+            "categories": [
+            "Finance",
+            "Health"
+            ],
+            "blocked": false,
+            "scores": [
+               0.6,
+               0.1
+            ]
+         }
+         }
+      ],
+      "metadata": {
+         "tokenMetadata": {
+            "outputTokenCount": {
+               "totalBillableCharacters": 505,
+               "totalTokens": 153
+            },
+            "inputTokenCount": {
+               "totalBillableCharacters": 54,
+               "totalTokens": 12
+            }
+         }
+      }
+   }</code>
+7. 在分頁一中，確認 PSC
+   端點 IP 位址（<code>192.168.0.1</code>）已用於從 <code>on-prem-client</code> VM 執行個體
+   （子網路 <code>172.16.10.0/28</code>）存取
+   Agent Platform API。</p>
+<p>從分頁一 Cloud Shell 中的 <code>tcpdump</code> 終端機，
+   您可以看到不需要對 <code>us-central1-aiplatform.googleapis.com</code>
+   進行 DNS 查詢，因為您新增至 <code>/etc/hosts</code> 檔案的那一行優先適用，且 PSC 端點的 IP 位址（<code>192.168.0.1</code>）
+   已用於資料路徑。</p>
+<p>您應該會看到類似下列的 <code>tcpdump</code> 輸出：</p>
+<p><code>bash
+   23:48:49.938797 ens4  Out IP 172.16.10.9.38578 &gt; 192.168.0.1.443: Flags [P.], seq 2054:2093, ack 6264, win 501, options [nop,nop,TS val 2943864305 ecr 2340789954], length 39
+   23:48:49.938947 ens4  Out IP 172.16.10.9.38578 &gt; 192.168.0.1.443: Flags [P.], seq 2093:2117, ack 6264, win 501, options [nop,nop,TS val 2943864305 ecr 2340789954], length 24
+   23:48:49.939839 ens4  Out IP 172.16.10.9.38578 &gt; 192.168.0.1.443: Flags [F.], seq 2117, ack 6264, win 501, options [nop,nop,TS val 2943864306 ecr 2340789954], length 0
+   23:48:49.940292 ens4  In  IP 192.168.0.1.443 &gt; 172.16.10.9.38578: Flags [.], ack 2117, win 272, options [nop,nop,TS val 2340789958 ecr 2943864305], length 0
+   23:48:49.940437 ens4  In  IP 192.168.0.1.443 &gt; 172.16.10.9.38578: Flags [F.], seq 6264, ack 2117, win 272, options [nop,nop,TS val 2340789958 ecr 2943864305], length 0
+   23:48:49.940442 ens4  Out IP 172.16.10.9.38578 &gt; 192.168.0.1.443: Flags [.], ack 6265, win 501, options [nop,nop,TS val 2943864307 ecr 2340789958], length 0
+   23:48:49.941193 ens4  In  IP 192.168.0.1.443 &gt; 172.16.10.9.38578: Flags [.], ack 2118, win 272, options [nop,nop,TS val 2340789959 ecr 2943864306], length 0</code></p>
+<h2 id="_7">清理</h2>
+<p>為避免因本教學課程使用的資源而向您的 Google Cloud 帳戶收費，請<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#shutting_down_projects">刪除專案</a>
+（其中包含這些資源），或保留專案並刪除個別
+資源。</p>
+<p>您可以執行下列指令，在 Cloud Shell 中刪除專案中的個別資源：</p>
+<pre><code class="language-bash">   projectid=PROJECT_ID
+   gcloud config set project ${projectid}
+</code></pre>
+<pre><code class="language-bash">   gcloud compute firewall-rules delete ssh-iap-on-prem-vpc --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute instances delete on-prem-client --zone=us-central1-a --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud iam service-accounts delete user-managed-sa@$projectid.iam.gserviceaccount.com --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute forwarding-rules delete pscvertex --global --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute addresses delete psc-googleapi-ip --global --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute vpn-tunnels delete vertex-networking-vpc-tunnel0 vertex-networking-vpc-tunnel1 onprem-vpc-tunnel0 onprem-vpc-tunnel1 --region=us-central1 --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute routers nats delete us-central-cloudnat-onprem --router=onprem-vpc-router1 --region=us-central1 --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute routers delete vertex-networking-vpc-router1 onprem-vpc-router1 --region=us-central1 --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute vpn-gateways delete vertex-networking-vpn-gw1 onprem-vpn-gw1 --region=us-central1 --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute networks subnets delete onprem-vpc-subnet1 --region=us-central1 --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute networks delete onprem-vpc --quiet
+</code></pre>
+<pre><code class="language-bash">   gcloud compute networks delete vertex-networking-vpc --quiet
+</code></pre>
+<h2 id="_8">後續步驟</h2>
+<ul>
+<li>瞭解<a href="../../machine-learning/general/netsec-overview.html">用於存取 Agent Platform 端點和服務的企業網路選項</a></li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-services.md.txt">透過端點存取已發佈的服務</a>。</li>
+<li>瞭解 <a href="https://docs.cloud.google.com/vpc/docs/private-service-connect-architecture.md.txt">Private Service Connect 的運作方式</a>以及它為何能提供顯著的效能優勢。</li>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/vpc/docs/about-accessing-google-apis-endpoints.md.txt">透過端點存取 Google API</a>。</li>
+<li>瞭解如何以及為何在大規模和<a href="https://codelabs.developers.google.com/codelabs/vertex-psc-googleapis#17">正式環境</a>中使用 <a href="https://docs.cloud.google.com/dns/docs/zones/zones-overview.md.txt#forwarding_zones">DNS 轉送區域</a>，而非更新 <code>/etc/hosts</code> 檔案。</li>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/network-connectivity/docs/router/concepts/advertised-routes.md.txt#overview-am">自訂通告路由</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vertex-psc-gen-ai" target="_blank" rel="noopener">Vertex PSC Gen AI</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">目標</a></li><li class="l2"><a href="#_2">費用</a></li><li class="l2"><a href="#_3">開始之前</a></li><li class="l2"><a href="#vpc-vertex-networking-vpc-onprem-vpc">建立兩個 VPC 網路：vertex-networking-vpc 和 onprem-vpc</a></li><li class="l3"><a href="#vpc">建立 VPC 網路</a></li><li class="l2"><a href="#_4">設定混合式連線</a></li><li class="l3"><a href="#ha-vpn">建立 HA VPN 閘道</a></li><li class="l3"><a href="#cloud-router">建立 Cloud Router</a></li><li class="l3"><a href="#cloud-nat-onprem-vpc-vpc">將 Cloud NAT 閘道新增至 onprem-vpc VPC 網路</a></li><li class="l3"><a href="#vpn">建立 VPN 通道</a></li><li class="l2"><a href="#bgp">建立 BGP 工作階段</a></li><li class="l3"><a href="#vertex-networking-vpc-bgp">為 vertex-networking-vpc 建立 BGP 工作階段</a></li><li class="l3"><a href="#onprem-vpc-bgp">為 onprem-vpc 建立 BGP 工作階段</a></li><li class="l3"><a href="#bgp_1">驗證 BGP 工作階段的建立</a></li><li class="l2"><a href="#private-service-connect-psc">建立 Private Service Connect (PSC) 端點</a></li><li class="l2"><a href="#vertex-networking-vpc">為 vertex-networking-vpc 建立自訂路由通告</a></li><li class="l3"><a href="#onprem-vpc">驗證 onprem-vpc 已得知通告的路由</a></li><li class="l2"><a href="#vm">在地端網路中設定 VM 執行個體</a></li><li class="l3"><a href="#_5">建立使用者代管服務帳戶</a></li><li class="l3"><a href="#on-prem-client-vm">建立 on-prem-client VM 執行個體</a></li><li class="l2"><a href="#agent-platform">驗證對 Agent Platform 的公開網際網路存取</a></li><li class="l2"><a href="#agent-platform_1">設定並驗證對 Agent Platform 的私人存取</a></li><li class="l3"><a href="#etchosts-psc">將 /etc/hosts 檔案更新為指向 PSC 端點</a></li><li class="l3"><a href="#_6">建立私人請求</a></li><li class="l2"><a href="#_7">清理</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

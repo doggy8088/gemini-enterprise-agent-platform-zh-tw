@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPC 對等連線 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vpc-peering">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>VPC 對等連線</div>
+<article><h1>VPC 對等連線</h1>
+<p>您可以設定 Gemini Enterprise Agent Platform 與
+<a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt">Virtual Private Cloud (VPC)</a> 對等連線，以直接連接
+Agent Platform 中的特定資源，包括：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-private-ip.md.txt">自訂訓練</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/train-nfs-share.md.txt">自訂訓練的 NFS 共用</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-private-endpoints.md.txt">私人推論端點</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray/create-cluster.md.txt#use-psc-i-egress">Agent Platform 上的 Ray</a></li>
+<li><a href="../../build/vector-search/vpc.html">向量比對線上查詢</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/use-components.md.txt#set_up">管道</a></li>
+</ul>
+<p>本指南說明如何設定 <a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt">VPC 網路對等連線</a>，讓
+您的網路與 Agent Platform 資源對等連線。本指南建議由已熟悉 Google Cloud
+網路概念的網路管理員閱讀。</p>
+<h2 id="_1">總覽</h2>
+<p>本指南涵蓋下列工作：</p>
+<ul>
+<li>為 VPC 設定<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt">私人服務存取</a>。這會在您的 VPC 與 Google 的共用 VPC 網路之間建立對等連線。</li>
+<li>考量您需要為 Agent Platform 保留的 IP 範圍。</li>
+<li>如適用，匯出自訂路由，讓 Agent Platform 可以匯入這些路由。</li>
+</ul>
+<h2 id="_2">開始之前</h2>
+<ul>
+<li>選取要與 Agent Platform 資源對等連線的 VPC。Agent Platform 在每個區域一次只能與一個網路對等連線。</li>
+<li>
+<h2 id="agent-platform-google-cloud">選取或建立要用於 Agent Platform 的 Google Cloud 專案。</h2>
+<a href="https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled.md.txt#confirm_billing_is_enabled_on_a_project">確認已為您的 Google Cloud 專案啟用計費功能</a>。</li>
+</ul>
+<p>-</p>
+<p>啟用 Compute Engine API、Agent Platform API 和 Service Networking API（若尚未啟用）。</p>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>若要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您
+  建立了該專案，透過 Owner 角色（<code>roles/owner</code>）您可能已經擁有這項權限。否則，您可以透過
+  Service Usage Admin 角色（<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+  <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">瞭解如何授予角色</a>。</p>
+<p><a href="https://console.cloud.google.com/apis/enableflow?apiid=compute.googleapis.com,aiplatform.googleapis.com,servicenetworking.googleapis.com">啟用 API</a>
+- 您也可以選擇使用<a href="https://docs.cloud.google.com/vpc/docs/shared-vpc.md.txt">共用 VPC</a>。如果使用共用 VPC，您通常會在與 VPC 宿主專案不同的 Google Cloud 專案中使用 Agent Platform。請在兩個專案中啟用 Compute Engine API 和 Service Networking API。瞭解如何<a href="https://docs.cloud.google.com/vpc/docs/provisioning-shared-vpc.md.txt">佈建共用 VPC</a>。
+- 如果您想執行本指南中的 <code>gcloud</code> 範例，請安裝 <a href="https://docs.cloud.google.com/sdk/docs.md.txt">gcloud CLI</a>。</p>
+<h3 id="_3">所需角色</h3>
+<p>如果您不是專案擁有者或編輯者，請確認您擁有
+<a href="https://docs.cloud.google.com/compute/docs/access/iam.md.txt#compute.networkAdmin">Compute Network Admin 角色</a>
+（<code>roles/compute.networkAdmin</code>），其中
+包含管理網路資源所需的角色。</p>
+<h3 id="_4">與地端網路對等連線</h3>
+<p>若要與地端網路進行 VPC 網路對等連線，還有其他步驟：</p>
+<ol>
+<li>將您的地端網路連接到 VPC。您可以使用 <a href="https://docs.cloud.google.com/network-connectivity/docs/vpn/how-to/adding-a-tunnel.md.txt">VPN 通道</a>或 <a href="https://docs.cloud.google.com/network-connectivity/docs/interconnect/concepts/overview.md.txt">Interconnect</a>。</li>
+<li>設定從 VPC 到地端網路的<a href="https://docs.cloud.google.com/vpc/docs/routes.md.txt#custom-routes">自訂路由</a>。</li>
+<li>匯出自訂路由，讓 Agent Platform 可以匯入這些路由。</li>
+</ol>
+<h2 id="vpc">為您的 VPC 設定私人服務存取</h2>
+<p>設定私人服務存取時，您會在您的網路與 Google 或第三方服務（<em>服務提供者</em>）擁有的網路之間建立私人連線。
+在本例中，Agent Platform 就是服務提供者。若要設定
+<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt">私人服務存取</a>，請
+為服務提供者<a href="../../machine-learning/general/vpc-peering.html#reserving-ip-ranges">保留 IP 範圍</a>，
+然後建立與 Agent Platform 的對等連線。</p>
+<p>如果您的 VPC 已設定<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt">私人服務存取</a>，
+請直接前往<a href="../../machine-learning/general/vpc-peering.html#export-custom-routes">匯出自訂路由</a>。</p>
+<ol>
+<li>為您的專案 ID、保留範圍的名稱和網路名稱設定環境變數。如果使用共用 VPC，請使用 VPC 宿主專案的專案 ID。否則，請使用要用於 Agent Platform 的 Google Cloud 專案的專案 ID。</li>
+<li><a href="../../machine-learning/general/vpc-peering.html#before_you_begin">啟用所需的 API</a>。如果使用共用 VPC，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-peering#shared-vpc">搭配 Agent Platform 使用共用 VPC</a>。</li>
+<li>使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/compute/addresses/create.md.txt"><code>gcloud compute addresses create</code></a> 設定保留範圍。</li>
+<li>使用
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/connect"><code>gcloud services vpc-peerings connect</code></a>，在您的
+   VPC 宿主專案與 Google 的 Service Networking 之間建立對等連線。</li>
+</ol>
+<p>對於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-private-endpoints.md.txt">私人推論端點</a>，建議
+   為模型代管的子網路至少保留 <code>/21</code> 區塊。保留較小的區塊可能因
+   IP 位址不足而導致部署錯誤。</p>
+<p><code>172.16.0.0/16</code> 子網路已保留給 Vertex AI Training。您
+   必須指定不與此 CIDR 範圍重疊的子網路。</p>
+<p>```bash
+   PROJECT_ID=YOUR_PROJECT_ID
+   gcloud config set project $PROJECT_ID</p>
+<p># This is for display only; you can name the range anything.
+   PEERING_RANGE_NAME=google-reserved-range</p>
+<p>NETWORK=YOUR_NETWORK_NAME</p>
+<p># NOTE: <code>prefix-length=16</code> means a CIDR block with mask /16 will be
+   # reserved for use by Google services, such as Agent Platform.
+   gcloud compute addresses create $PEERING_RANGE_NAME \
+     --global \
+     --prefix-length=16 \
+     --description="peering range for Google service" \
+     --network=$NETWORK \
+     --purpose=VPC_PEERING</p>
+<p># Create the VPC connection.
+   gcloud services vpc-peerings connect \
+     --service=servicenetworking.googleapis.com \
+     --network=$NETWORK \
+     --ranges=$PEERING_RANGE_NAME \
+     --project=$PROJECT_ID
+   ```</p>
+<p>進一步瞭解
+<a href="https://docs.cloud.google.com/vpc/docs/private-services-access.md.txt">私人服務存取</a>。</p>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>重要：</strong>預設不會匯入私人使用的公開 IPv4 子網路路由。如果您想使用私人 IP 範圍，請<a href="https://docs.cloud.google.com/vpc/docs/using-vpc-peering.md.txt#creating_a_peering_configuration">建立對等連線設定</a>並匯入私人使用的公開 IPv4 子網路路由。</p>
+</blockquote>
+<p>Agent Platform 使用與 <a href="https://docs.cloud.google.com/sql/docs/sqlserver/configure-private-services-access.md.txt">Cloud SQL</a> 相同的私人服務存取。如果您
+在同一個 VPC 網路中同時設定這兩項服務，請確認已為這兩項服務配置足夠的 IP
+位址。或者，您可以傳遞
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/request-gcp-machine-resources.md.txt"><code>reserved_ip_ranges</code></a> 參數，指定訓練工作要使用的
+保留範圍子集。</p>
+<h3 id="agent-platform-vpc">搭配 Agent Platform 使用共用 VPC</h3>
+<p>如果您的專案使用共用 VPC，請參閱如何
+<a href="https://docs.cloud.google.com/vpc/docs/provisioning-shared-vpc.md.txt">佈建共用 VPC</a>
+並確認完成下列步驟：</p>
+<ol>
+<li>
+<p>在宿主專案和服務專案中啟用 Compute Engine API 和 Service Networking API。服務專案必須啟用
+   Agent Platform API。</p>
+</li>
+<li>
+<p>在宿主專案內建立您的
+   VPC 與 Google 服務之間的 VPC 網路對等連線。</p>
+</li>
+<li>
+<p>建立 Agent Platform 時，您必須指定要讓
+   Agent Platform 存取共用 VPC 的網路名稱。</p>
+</li>
+<li>
+<p>確認所使用的服務帳戶或使用者帳戶具有
+   <a href="https://docs.cloud.google.com/compute/docs/access/iam.md.txt#compute.networkUser">Compute Network User 角色</a>
+   （<code>roles/compute.networkUser</code>）。</p>
+</li>
+</ol>
+<h3 id="agent-platform-ip">為 Agent Platform 保留 IP 範圍</h3>
+<p>為服務提供者保留 IP 範圍時，該範圍可由
+Agent Platform 和其他服務使用。如果您使用同一個範圍連接多個服務
+提供者，請配置較大的範圍以容納這些服務，
+以免 IP 位址耗盡。</p>
+<p>請參閱<a href="../../machine-learning/general/private-services-access.html#subnet-recommendations">子網路建議</a>表格，確認私人服務存取的 IP 保留範圍夠寬，足以容納您的工作負載。</p>
+<p>如果工作是以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec.md.txt"><code>--network</code></a> 參數啟動，該工作會在與您的 VPC 對等連線的 Google 代管
+網路中啟動：</p>
+<p><code>--network = "projects/${host_project}/global/networks/${network}"</code></p>
+<p>任何不需要存取您的網路的工作都可以在不使用此
+宣告的情況下啟動，藉此保留您的 IP 配置。</p>
+<p>如果您無法保留夠寬的 IP 範圍，請考慮從<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt#troubleshooting">搭配私人服務存取的 Gemini Enterprise Agent Platform</a>遷移至<a href="../../machine-learning/general/vpc-psc-i-setup.html">搭配 Private Service Connect 的 Gemini Enterprise Agent Platform</a></p>
+<h2 id="_5">匯出自訂路由</h2>
+<p>如果您使用自訂路由，必須匯出這些路由，讓 Agent Platform
+可以匯入。如果您不使用自訂路由，請略過本節。</p>
+<p>若要匯出自訂路由，請
+<a href="https://docs.cloud.google.com/vpc/docs/using-vpc-peering.md.txt#update-peer-connection">更新對等連線</a>。
+匯出自訂路由會傳送 VPC 網路中所有
+<a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt#considerations">符合資格的靜態和動態路由</a>，
+例如通往地端網路的路由，到服務提供者的網路（在本例中為 Agent Platform）。
+這會建立必要的連線，讓訓練
+工作可以將流量傳回您的地端網路。</p>
+<p>請確認您的地端網路有路由<em>返回</em>配置給 Agent Platform 的 IP 位址範圍，
+讓回應能正確地路由回
+Agent Platform。例如，使用包含 Agent Platform IP 位址範圍的 Cloud Router 自訂路由
+通告。</p>
+<p>進一步瞭解
+<a href="https://docs.cloud.google.com/vpc/docs/private-services-access.md.txt#on-premises-connectivity">與地端網路的私人連線</a>。</p>
+<h3 id="_6">控制台</h3>
+<ol>
+<li>前往 Google Cloud 控制台中的「VPC 網路對等連線」頁面。
+   <a href="https://console.cloud.google.com/networking/vpc-connectivity/peering">前往「VPC 網路對等連線」</a></li>
+<li>選取要更新的對等連線。</li>
+<li>按一下<strong>編輯</strong>。</li>
+<li>選取<strong>匯出自訂路由</strong>。</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<ol>
+<li>找出要更新的對等連線名稱。如果您有多個
+   對等連線，請省略 <code>--format</code> 旗標。</li>
+</ol>
+<p><code>gcloud services vpc-peerings list \
+     --network=$NETWORK \
+     --service=servicenetworking.googleapis.com \
+     --project=$PROJECT_ID \
+     --format "value(peering)"</code>
+2. 更新對等連線以匯出自訂路由。</p>
+<p><code>gcloud compute networks peerings update PEERING-NAME \
+       --network=$NETWORK \
+       --export-custom-routes \
+       --project=$PROJECT_ID</code></p>
+<h2 id="_7">查看對等連線的狀態</h2>
+<p>若要確認對等連線處於啟用狀態，您可以使用
+下列指令列出對等連線：</p>
+<pre><code class="language-bash">gcloud compute networks peerings list --network $NETWORK
+</code></pre>
+<p>您應該會看到剛建立的對等連線狀態為 <code>ACTIVE</code>。
+進一步瞭解<a href="https://docs.cloud.google.com/vpc/docs/peer-two-networks.md.txt#peering-becomes-active">啟用狀態的對等連線</a>。</p>
+<h2 id="_8">疑難排解</h2>
+<p>本節列出設定 Agent Platform 的 VPC 網路對等連線時的一些常見問題。</p>
+<ul>
+<li>將 Agent Platform 設定為使用共用 VPC 網路時，請以下列方式指定
+  網路 URI。</li>
+</ul>
+<p>"projects/<var translate="no">YOUR_SHARED_VPC_HOST_PROJECT</var>/global/networks/<var translate="no">YOUR_SHARED_VPC_NETWORK</var>"
+- 如果您指定<a href="https://docs.cloud.google.com/vpc/docs/provisioning-shared-vpc.md.txt#setting_up">共用 VPC 網路</a>
+  供 Agent Platform 使用，請確認服務專案中 Agent Platform 的任何使用者或服務帳戶參與者
+  已在宿主專案中獲授 <code>compute.networkUser</code> 角色。</p>
+<ul>
+<li>
+<p>請確認已為您的網路連接的所有服務
+  提供者（包括 Agent Platform）配置足夠的 IP 範圍。</p>
+</li>
+<li>
+<p>如果您遇到錯誤訊息 <code>IP_SPACE_EXHAUSTED</code>、
+  <code>RANGES_EXHAUSTED</code> 或 <code>PEERING_RANGE_EXHAUSTED</code>，您必須
+  增加網路中 <code>servicenetworking</code> 保留範圍的可用 IP
+  位址數量。您可以<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access#modifying-connection">新增
+  範圍</a>
+  到現有的 VPC 網路對等連線設定
+  ，或刪除部分 Agent Platform
+  資源以釋放已配置的 IP 位址。</p>
+</li>
+<li>
+<p>連線逾時：匯出自訂路由後，來自 Agent Platform 的連線會
+  經由您的網路路由，以連接其他網路中的端點。但這些
+  端點可能不會經由您的網路路由，將回應傳<em>回</em> Agent Platform。
+  請確認您也在這些網路中新增靜態或動態路由，作為
+  通往 Agent Platform 已配置 IP 範圍的返回路徑。</p>
+</li>
+<li>
+<p>連線逾時／無法連接主機錯誤：由於<a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt#transit-network">不支援遞移對等連線</a>，來自 Agent Platform 的連線
+  無法連接與您的網路直接對等連線的其他網路中的端點，即使已啟用「匯出自訂路由」也一樣。請與網路管理員合作，
+  確認不會嘗試直接從一個直接對等連線的網路經由您的網路路由到另一個網路。
+  如有需要，您可以將其中一個對等連線躍點替換為支援靜態或動態路由的解決方案。</p>
+</li>
+<li>
+<p>無法連接主機 DNS 錯誤：如果您的 Gemini Enterprise Agent Platform 工作需要在
+  您的 VPC 中解析主機名稱，請確認您已完成
+  <a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt#dns-peering">與服務提供者共用私人 DNS 區域</a>的設定。</p>
+</li>
+<li>
+<p>如果您的管道工作建立失敗，且 Logs Explorer 中顯示「internal error」，
+  請確認除了私人服務存取子網路之外，您還部署了 VPC 網路。</p>
+</li>
+<li>
+<p>您可以查看哪些服務正在使用哪些 IP 位址，例如，
+  查看哪些服務正在使用大型 IP 位址區塊，
+  以避免 IP 位址耗盡。</p>
+</li>
+<li>
+<p>如果您遇到錯誤 <code>Unable to create an instance within a Shared VPC network</code>，請參閱
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench.md.txt?component=any#create-shared-vpc-instances">疑難排解 Agent Platform Workbench</a>。</p>
+</li>
+<li>
+<p>如果您遇到錯誤訊息
+  <code>For the peered network $network_name, couldn't find a free blocks in allocated IP ranges. This is needed to create the cluster.</code>，
+  您必須增加服務的可用已配置範圍數量。您可以透過下列方式達成：</p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access.md.txt#procedure">為您的網路新增已配置範圍</a>，並<a href="https://docs.cloud.google.com/vpc/docs/configure-private-services-access#modifying-connection">將其新增至您的
+    <code>servicenetworking-googleapis-com</code> 私人連線</a>。請注意，所需的最小已配置範圍大小為 <code>/18</code>。</p>
+</li>
+<li>刪除現有未使用的 Agent Platform 資源以釋放已配置的 IP 位址。</li>
+<li>使用 <a href="https://docs.cloud.google.com/network-intelligence-center/docs/network-analyzer/overview.md.txt">Network Analyzer</a> 識別子網路使用率和潛在問題。</li>
+</ul>
+<p>如需其他疑難排解資訊，請參閱 <a href="https://docs.cloud.google.com/vpc/docs/using-vpc-peering.md.txt#troubleshooting">VPC 網路對等連線疑難排解指南</a>。</p>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-private-ip.md.txt">如何為自訂訓練使用私人 IP</a>。</li>
+<li>瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-private-endpoints.md.txt">如何為推論使用私人端點</a>。</li>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt">VPC 網路對等連線</a>。</li>
+<li>查看 VPC 設計的<a href="https://docs.cloud.google.com/solutions/best-practices-vpc-design#shared-service">參考架構和最佳做法</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-peering" target="_blank" rel="noopener">VPC Peering</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#_2">開始之前</a></li><li class="l2"><a href="#agent-platform-google-cloud">選取或建立要用於 Agent Platform 的 Google Cloud 專案。</a></li><li class="l3"><a href="#_3">所需角色</a></li><li class="l3"><a href="#_4">與地端網路對等連線</a></li><li class="l2"><a href="#vpc">為您的 VPC 設定私人服務存取</a></li><li class="l3"><a href="#agent-platform-vpc">搭配 Agent Platform 使用共用 VPC</a></li><li class="l3"><a href="#agent-platform-ip">為 Agent Platform 保留 IP 範圍</a></li><li class="l2"><a href="#_5">匯出自訂路由</a></li><li class="l3"><a href="#_6">控制台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l2"><a href="#_7">查看對等連線的狀態</a></li><li class="l2"><a href="#_8">疑難排解</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

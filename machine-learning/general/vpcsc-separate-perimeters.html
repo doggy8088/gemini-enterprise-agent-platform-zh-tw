@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPC Service Controls 個別服務邊界 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vpcsc-separate-perimeters">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>VPC Service Controls 個別服務邊界</div>
+<article><h1>VPC Service Controls 個別服務邊界</h1>
+<p>在 Shared VPC 架構中，主專案的網路會與服務專案共用。直到最近，這種架構還無法將這些專案分隔到不同的邊界。隨著以私人 IP 位址為基礎的輸入與輸出規則推出，主專案與服務專案現在可以位於不同的邊界，同時透過這些規則維持受控的存取。</p>
+<h2 id="_1">參考架構</h2>
+<p>服務政策中使用了下列屬性：</p>
+<ul>
+<li>VPC Service Controls 邊界</li>
+<li>Access Context Manager 私人 IP 位址</li>
+<li>輸入與輸出規則</li>
+</ul>
+<p>在網路元件中，這個架構使用
+<a href="../../machine-learning/general/googleapi-access-methods.html#psc">Private Service Connect 端點</a>
+來存取 Google API。</p>
+<p><img alt="使用 VPC Service Controls 建立服務邊界的架構圖。" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/images/vertex-vpcsc-cuj3.png" /></p>
+<p>在此參考架構中，輸入與輸出規則及私人 IP 位址用於控制 Compute Engine 執行個體與 Agent Platform API 之間的存取，適用的服務邊界與專案如下：</p>
+<table>
+<thead>
+<tr>
+<th>邊界</th>
+<th>邊界內的專案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aiml-host-perimeter</code></td>
+<td><code>aiml-host-project</code></td>
+</tr>
+<tr>
+<td><code>high-trust-svc-perimeter</code></td>
+<td><code>ph-fm-svc-project-1</code></td>
+</tr>
+<tr>
+<td><code>low-trust-svc-perimeter</code></td>
+<td><code>ph-fm-svc-project-2</code>、<code>ph-fm-svc-project-3</code></td>
+</tr>
+</tbody>
+</table>
+<p>各服務專案自身的 Compute Engine 執行個體對 Agent Platform API 的存取，由 VPC Service Controls 輸入與輸出規則控制。這些規則使用以私人 IP 位址設定的 Access Context Manager 存取層級，允許與各服務專案共用的子網路存取各自所屬的邊界。</p>
+<h2 id="_2">選用：為機構公開流量建立存取層級</h2>
+<p>如果您的終端使用者需要透過 Google Cloud 控制台存取 Gemini Enterprise Agent Platform，請依照本節的指示建立一個供 VPC Service Controls 使用的存取層級。不過，如果對 API 的存取完全是透過程式化方式從私人來源進行（例如透過地端環境的
+<a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access-hybrid.md.txt">Private Google Access for on-premises</a>
+或 Cloud Workstations），則不需要存取層級。</p>
+<p>在此參考架構中，我們使用 CIDR 範圍 <code>corp-public-block</code>，允許機構員工流量存取 Google Cloud 控制台。</p>
+<p>Access Context Manager 可讓 Google Cloud 機構管理員為 Google Cloud 中的資源定義精細的屬性式存取控制。</p>
+<p>存取層級說明了請求獲得核准所需符合的條件。範例包括：</p>
+<ul>
+<li>裝置類型與作業系統（需要 Chrome Enterprise Premium 授權）</li>
+<li>IP 位址</li>
+<li>地理位置</li>
+<li>使用者身分</li>
+</ul>
+<p>如果這是貴機構第一次使用 Access Context Manager，管理員必須定義<a href="https://docs.cloud.google.com/access-context-manager/docs/overview.md.txt#access-policies">存取政策</a>，也就是<a href="https://docs.cloud.google.com/access-context-manager/docs/overview.md.txt#access-levels">存取層級</a>與服務邊界的容器。步驟如下：</p>
+<ol>
+<li>在 Google Cloud 控制台頂端的專案選取器中，按一下<strong>全部</strong>分頁，然後選取您的機構。</li>
+<li>依照<a href="https://docs.cloud.google.com/access-context-manager/docs/create-basic-access-level.md.txt">建立基本存取層級</a>頁面的指示建立基本存取層級。請指定下列選項：</li>
+<li>在<strong>建立條件於</strong>下方，選擇<strong>基本模式</strong>。</li>
+<li>在<strong>存取層級標題</strong>欄位中，輸入 <code>corp-public-block</code>。</li>
+<li>在<strong>條件</strong>區段中，針對<strong>符合條件時，傳回</strong>選項，選擇 <strong>TRUE</strong>。</li>
+<li>在 <strong>IP 子網路</strong>下方，選擇<strong>公開 IP</strong>。</li>
+<li>在 IP 位址範圍處，指定需要存取 VPC Service Controls 邊界的外部 CIDR 範圍。</li>
+</ol>
+<h2 id="vpc-service-controls">建立 VPC Service Controls 服務邊界</h2>
+<p>當您<a href="https://docs.cloud.google.com/vpc-service-controls/docs/create-service-perimeters.md.txt">建立服務邊界</a>時，其中一種允許從邊界外部存取受保護服務的方式，就是建立存取層級（在我們的範例中使用 IP 位址）。在此參考架構中，會建立多個服務邊界，使用輸入與輸出規則來控制對 Agent Platform API 與 Compute Engine API 通訊的存取，方式如下：</p>
+<ul>
+<li>屬於服務專案 <code>ph-fm-svc-project-1</code> 的運算資源所在子網路，可從 <code>aiml-host-project</code> 存取 <code>ph-fm-svc-project-1</code> 中的 Agent Platform API 與 Compute Engine API。</li>
+<li>屬於服務專案 <code>ph-fm-svc-project-2</code> 與 <code>ph-fm-svc-project-3</code> 的運算資源所在子網路，可從 <code>aiml-host-project</code> 存取專案 <code>ph-fm-svc-project-2</code> 與專案 <code>ph-fm-svc-project-3</code> 中的 Agent Platform API 與 Compute Engine API。</li>
+</ul>
+<p>每個服務專案都可存取主專案中的 Compute Engine API（因為在特定服務專案中建立運算資源時，主專案與服務專案之間會發生雙向流量）。</p>
+<p>在此參考架構中，會為每個子網路建立一個存取層級，以使用輸入與輸出規則，允許主專案邊界與各服務專案邊界之間所需的流量。</p>
+<h3 id="gce-subnet-1">建立存取層級 <code>gce-subnet-1</code></h3>
+<ol>
+<li>在 Google Cloud 控制台頂端的專案選取器中，按一下<strong>全部</strong>分頁，然後選取您的機構。</li>
+<li>依照<a href="https://docs.cloud.google.com/access-context-manager/docs/create-basic-access-level.md.txt">建立基本存取層級</a>頁面的指示建立基本存取層級。請指定下列選項：</li>
+<li>在<strong>建立條件於</strong>下方，選擇<strong>基本模式</strong>。</li>
+<li>在<strong>存取層級標題</strong>欄位中，輸入 <code>gce-subnet-1</code>。</li>
+<li>在<strong>條件</strong>區段中，針對<strong>符合條件時，傳回</strong>選項，選擇 <strong>TRUE</strong>。</li>
+<li>在 <strong>IP 子網路</strong>下方，選擇<strong>私人 IP</strong>。</li>
+<li>選取 <strong>VPC 網路</strong>，找出您的<strong>專案</strong>，然後選取您的 <strong>VPC 名稱</strong>。</li>
+<li>在** IP 子網路**處，選取代表主專案與 <code>ph-fm-svc-project-1</code> 共用之子網路的 CIDR 範圍。</li>
+</ol>
+<h3 id="gce-subnet-2">建立存取層級 <code>gce-subnet-2</code></h3>
+<ol>
+<li>在 Google Cloud 控制台頂端的專案選取器中，按一下<strong>全部</strong>分頁，然後選取您的機構。</li>
+<li>依照<a href="https://docs.cloud.google.com/access-context-manager/docs/create-basic-access-level.md.txt">建立基本存取層級</a>頁面的指示建立基本存取層級。請指定下列選項：</li>
+<li>在<strong>建立條件於</strong>下方，選擇<strong>基本模式</strong>。</li>
+<li>在<strong>存取層級標題</strong>欄位中，輸入 <code>gce-subnet-2</code>。</li>
+<li>在<strong>條件</strong>區段中，針對<strong>符合條件時，傳回</strong>選項，選擇 <strong>TRUE</strong>。</li>
+<li>在 <strong>IP 子網路</strong>下方，選擇<strong>私人 IP</strong>。</li>
+<li>選取 <strong>VPC 網路</strong>，找出您的<strong>專案</strong>，然後選取您的 <strong>VPC 名稱</strong>。</li>
+<li>在** IP 子網路**處，選取代表主專案與 <code>ph-fm-svc-project-2</code> 共用之子網路的 CIDR 範圍。</li>
+</ol>
+<h3 id="gce-subnet-3">建立存取層級 <code>gce-subnet-3</code></h3>
+<ol>
+<li>在 Google Cloud 控制台頂端的專案選取器中，按一下<strong>全部</strong>分頁，然後選取您的機構。</li>
+<li>依照<a href="https://docs.cloud.google.com/access-context-manager/docs/create-basic-access-level.md.txt">建立基本存取層級</a>頁面的指示建立基本存取層級。請指定下列選項：</li>
+<li>在<strong>建立條件於</strong>下方，選擇<strong>基本模式</strong>。</li>
+<li>在<strong>存取層級標題</strong>欄位中，輸入 <code>gce-subnet-3</code>。</li>
+<li>在<strong>條件</strong>區段中，針對<strong>符合條件時，傳回</strong>選項，選擇 <strong>TRUE</strong>。</li>
+<li>在 <strong>IP 子網路</strong>下方，選擇<strong>私人 IP</strong>。</li>
+<li>選取 <strong>VPC 網路</strong>，找出您的<strong>專案</strong>，然後選取您的 <strong>VPC 名稱</strong>。</li>
+<li>在** IP 子網路**處，選取代表主專案與 <code>ph-fm-svc-project-3</code> 共用之子網路的 CIDR 範圍。</li>
+</ol>
+<h2 id="aiml-host-perimeter"><code>aiml-host-perimeter</code> 的設定步驟</h2>
+<h3 id="_3">選取新邊界的設定類型</h3>
+<p>在本節中，您會在<a href="https://docs.cloud.google.com/vpc-service-controls/docs/service-perimeters.md.txt#dry-run-mode">試行模式</a>下建立 VPC Service Controls（<code>aiml-host-perimeter</code>）服務邊界。在試行模式下，邊界會像已強制執行一樣記錄違規情形，但不會阻止對受限制服務的存取。建議您在切換至強制執行模式之前先使用試行模式，這是最佳做法。</p>
+<ol>
+<li>在 Google Cloud 控制台導覽選單中，依序按一下<strong>安全性</strong>與
+   <strong>VPC Service Controls</strong>。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security">前往安全性頁面</a>
+2. 如果系統提示，請選取您的機構、資料夾或專案。</p>
+<ol start="3">
+<li>
+<p>在 <strong>VPC Service Controls</strong> 頁面上，按一下<strong>試行模式</strong>。</p>
+</li>
+<li>
+<p>按一下<strong>新增邊界</strong>。</p>
+</li>
+<li>
+<p>在<strong>新增 VPC Service Perimeter</strong> 分頁中，於<strong>邊界名稱</strong>方塊內
+   為邊界輸入名稱，例如 <code>aiml-host-perimeter</code>。</p>
+</li>
+</ol>
+<p>邊界名稱長度上限為 50 個字元，必須以字母開頭，且只能包含 ASCII 拉丁字母（<code>a-z</code>、<code>A-Z</code>）、數字
+   （<code>0-9</code>）或底線（<code>_</code>）。邊界名稱區分大小寫，且在存取政策中必須是唯一的。
+6. 接受邊界的預設設定。</p>
+<h3 id="_4">選取要保護的資源</h3>
+<ol>
+<li>按一下<strong>要保護的資源</strong>。</li>
+<li>如要新增要保護的專案或 VPC 網路，請執行下列操作：</li>
+<li>按一下<strong>新增資源</strong>。</li>
+<li>如要將專案新增至邊界，請在<strong>新增資源</strong>窗格中，按一下<strong>新增專案</strong>。<ol>
+<li>選取您要新增的專案，在此案例中為 <code>aiml-host-project</code>。</li>
+<li>按一下<strong>新增選取的資源</strong>。新增的專案會顯示在<strong>專案</strong>區段中。</li>
+</ol>
+</li>
+</ol>
+<h3 id="_5">選取受限制的服務</h3>
+<p>在此參考架構中，受限制 API 的範圍有限，僅啟用 Gemini Enterprise Agent Platform 所需的 API。不過，最佳做法是建議您在建立邊界時限制所有服務，以降低 Google Cloud 服務資料外洩的風險。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>此範例展示基本 Gemini Enterprise Agent Platform 實作的模式。如果您使用其他 Gemini Enterprise Agent Platform 或 Gemini 服務，請將這些服務新增至受限制服務清單。</p>
+</blockquote>
+<p>如要選取要在邊界內保護的服務，請執行下列操作：</p>
+<ol>
+<li>按一下<strong>受限制的服務</strong>。</li>
+<li>在<strong>受限制的服務</strong>窗格中，按一下<strong>新增服務</strong>。</li>
+<li>在<strong>指定要限制的服務</strong>對話框中，選取 Compute Engine API。</li>
+<li>按一下<strong>新增 Compute Engine API</strong>。</li>
+</ol>
+<h3 id="vpc">選用：選取 VPC 可存取的服務</h3>
+<p><strong>VPC 可存取的服務</strong>設定會限制可從服務邊界內的網路端點存取的服務集合。在此參考架構中，我們保留<strong>所有服務</strong>的預設設定。</p>
+<h3 id="_6">選用：選取存取層級</h3>
+<p>如果您在前面的章節中建立了企業 CIDR 存取層級，請執行下列操作，以允許從邊界外部存取受保護的資源：</p>
+<ol>
+<li>按一下<strong>存取層級</strong>。</li>
+<li>按一下<strong>選擇存取層級</strong>方塊。</li>
+</ol>
+<p>您也可以在邊界建立後
+   <a href="https://docs.cloud.google.com/vpc-service-controls/docs/manage-service-perimeters.md.txt#add-access-level">新增存取層級</a>。
+3. 選取與該存取層級對應的核取方塊。
+   （在此參考架構中，這個存取層級是 <code>corp-public-block</code>。）</p>
+<h3 id="_7">設定輸入政策</h3>
+<p>在特定服務專案中建立運算資源時，主專案與服務專案之間會發生雙向通訊，因為主專案擁有包含與服務專案共用之子網路的 VPC 網路。在本節中，您要設定一條輸入規則，允許所有三個服務專案存取主專案中的運算資源，以處理這些流量。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸入政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸入規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+<li><strong>來源</strong>：專案（<code>ph-fm-svc-project-1</code>、<code>ph-fm-svc-project-2</code>、<code>ph-fm-svc-project-3</code>）</li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：所有專案</li>
+<li><strong>服務</strong>：選取的服務</li>
+<li><strong>選取的服務</strong>：Compute Engine API</li>
+<li><strong>方法</strong>：所有方法</li>
+</ol>
+</li>
+</ol>
+<h3 id="_8">設定輸出政策</h3>
+<p>在本節中，您要設定兩條輸出規則。</p>
+<h4 id="_9">第一條輸出規則</h4>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-1</code> 共用的子網路，因此需要一條輸出規則，允許該子網路從主專案的邊界存取 <code>ph-fm-svc-project-1</code> 的邊界。當終端使用者使用設定的存取層級，在服務專案中建立運算資源時，企業存取層級可啟用建立運算執行個體所需的雙向通訊。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸出政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸出規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+<li>選取<strong>啟用存取層級輸出來源</strong>。</li>
+<li><strong>存取層級</strong> <code>corp-public-block</code> 與 <code>gce-subnet-1</code>。</li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：選取的專案</li>
+<li><strong>新增專案</strong>：<code>ph-fm-svc-project-1</code></li>
+<li><strong>服務</strong>：所有服務</li>
+</ol>
+</li>
+</ol>
+<h4 id="_10">第二條輸出規則</h4>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-2</code> 與 <code>ph-fm-svc-project-3</code> 共用的子網路，因此需要一條輸出規則，允許這些子網路從主專案的邊界存取服務專案的邊界。當終端使用者使用設定的存取層級，在服務專案中建立運算資源時，企業存取層級可啟用建立運算執行個體所需的雙向通訊。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸出政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸出規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+<li>選取<strong>啟用存取層級輸出來源</strong>。</li>
+<li><strong>存取層級</strong> <code>corp-public-block</code>、<code>gce-subnet-2</code> 與 <code>gce-subnet-3</code>。</li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：選取的專案</li>
+<li><strong>新增專案</strong>：<code>ph-fm-svc-project-2</code>、<code>ph-fm-svc-project-3</code></li>
+<li><strong>服務</strong>：所有服務</li>
+</ol>
+</li>
+</ol>
+<h3 id="_11">建立邊界</h3>
+<p>完成上述設定步驟後，請按一下<strong>建立邊界</strong>以建立邊界。</p>
+<h2 id="high-trust-svc-perimeter"><code>high-trust-svc-perimeter</code> 的設定步驟</h2>
+<h3 id="_12">選取新邊界的設定類型</h3>
+<ol>
+<li>在 Google Cloud 控制台導覽選單中，依序按一下<strong>安全性</strong>與
+   <strong>VPC Service Controls</strong>。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security">前往安全性頁面</a>
+2. 如果系統提示，請選取您的機構、資料夾或專案。</p>
+<ol start="3">
+<li>
+<p>在 <strong>VPC Service Controls</strong> 頁面上，按一下<strong>試行模式</strong>。</p>
+</li>
+<li>
+<p>按一下<strong>新增邊界</strong>。</p>
+</li>
+<li>
+<p>在<strong>新增 VPC Service Perimeter</strong> 分頁中，於<strong>邊界名稱</strong>方塊內
+   為邊界輸入名稱，例如 <code>high-trust-svc-perimeter</code>。</p>
+</li>
+</ol>
+<p>邊界名稱長度上限為 50 個字元，必須以字母開頭，且只能包含 ASCII 拉丁字母（<code>a-z</code>、<code>A-Z</code>）、數字
+   （<code>0-9</code>）或底線（<code>_</code>）。邊界名稱區分大小寫，且在存取政策中必須是唯一的。
+6. 接受邊界的預設設定。</p>
+<h3 id="_13">選取要保護的資源</h3>
+<ol>
+<li>按一下<strong>要保護的資源</strong>。</li>
+<li>如要新增要保護的專案或 VPC 網路，請執行下列操作：</li>
+<li>按一下<strong>新增資源</strong>。</li>
+<li>如要將專案新增至邊界，請在<strong>新增資源</strong>窗格中，按一下<strong>新增專案</strong>。<ol>
+<li>選取您要新增的專案，在此案例中為 <code>ph-fm-svc-project-1</code>。</li>
+<li>按一下<strong>新增選取的資源</strong>。新增的專案會顯示在<strong>專案</strong>區段中。</li>
+</ol>
+</li>
+</ol>
+<h3 id="_14">選取受限制的服務</h3>
+<p>在此參考架構中，受限制 API 的範圍有限，僅啟用 Gemini 所需的 API。不過，最佳做法是建議您在建立邊界時限制所有服務，以降低 Google Cloud 服務資料外洩的風險。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>此範例展示基本 Gemini Enterprise Agent Platform 實作的模式。如果您使用其他 Gemini Enterprise Agent Platform 或 Gemini 服務，請將這些服務新增至受限制服務清單。</p>
+</blockquote>
+<p>如要選取要在邊界內保護的服務，請執行下列操作：</p>
+<ol>
+<li>按一下<strong>受限制的服務</strong>。</li>
+<li>在<strong>受限制的服務</strong>窗格中，按一下<strong>新增服務</strong>。</li>
+<li>在<strong>指定要限制的服務</strong>對話框中，選取 Compute Engine API。</li>
+<li>按一下<strong>新增 Compute Engine API</strong>。</li>
+<li>在<strong>受限制的服務</strong>窗格中，按一下<strong>新增服務</strong>。</li>
+<li>在<strong>指定要限制的服務</strong>對話框中，選取 Agent Platform API。</li>
+<li>按一下<strong>新增 Agent Platform API</strong>。</li>
+</ol>
+<h3 id="vpc_1">選用：選取 VPC 可存取的服務</h3>
+<p><strong>VPC 可存取的服務</strong>設定會限制可從服務邊界內的網路端點存取的服務集合。在此參考架構中，我們保留<strong>所有服務</strong>的預設設定。</p>
+<h3 id="_15">選用：選取存取層級</h3>
+<p>如果您在前面的章節中建立了企業 CIDR 存取層級，請執行下列操作，以允許從邊界外部存取受保護的資源：</p>
+<ol>
+<li>按一下<strong>存取層級</strong>。</li>
+<li>按一下<strong>選擇存取層級</strong>方塊。</li>
+</ol>
+<p>您也可以在邊界建立後
+   <a href="https://docs.cloud.google.com/vpc-service-controls/docs/manage-service-perimeters.md.txt#add-access-level">新增存取層級</a>。
+3. 選取與該存取層級對應的核取方塊。
+   （在此參考架構中，這個存取層級是 <code>corp-public-block</code>。）</p>
+<h3 id="_16">設定輸入政策</h3>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-1</code> 共用的子網路，因此需要一條輸入規則，允許該子網路從主專案存取 <code>ph-fm-svc-project-1</code> 的邊界。這可讓 <code>ph-fm-svc-project-1</code> 的運算執行個體存取 <code>ph-fm-svc-project-1</code> 內的代管服務。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸入政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸入規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+<li><strong>來源</strong>：存取層級</li>
+<li><strong>存取層級</strong>：<code>gce-subnet-1</code></li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：所有專案</li>
+<li><strong>服務</strong>：所有服務</li>
+</ol>
+</li>
+</ol>
+<h3 id="_17">設定輸出政策</h3>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-1</code> 共用的子網路，因此需要一條輸出規則，允許在服務專案中建立運算資源時，服務專案與其主專案之間發生的雙向通訊。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸出政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸出規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：選取的專案</li>
+<li><strong>新增專案</strong>：<code>aiml-host-project</code></li>
+<li><strong>服務</strong>：選取的服務</li>
+<li><strong>選取的服務</strong>：Compute Engine API</li>
+<li><strong>方法</strong>：所有方法</li>
+</ol>
+</li>
+</ol>
+<h3 id="_18">建立邊界</h3>
+<p>完成上述設定步驟後，請按一下<strong>建立邊界</strong>以建立邊界。</p>
+<h2 id="low-trust-svc-perimeter"><code>low-trust-svc-perimeter</code> 的設定步驟</h2>
+<h3 id="_19">選取新邊界的設定類型</h3>
+<ol>
+<li>在 Google Cloud 控制台導覽選單中，依序按一下<strong>安全性</strong>與
+   <strong>VPC Service Controls</strong>。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/security">前往安全性頁面</a>
+2. 如果系統提示，請選取您的機構、資料夾或專案。</p>
+<ol start="3">
+<li>
+<p>在 <strong>VPC Service Controls</strong> 頁面上，按一下<strong>試行模式</strong>。</p>
+</li>
+<li>
+<p>按一下<strong>新增邊界</strong>。</p>
+</li>
+<li>
+<p>在<strong>新增 VPC Service Perimeter</strong> 分頁中，於<strong>邊界名稱</strong>方塊內
+   為邊界輸入名稱，例如 <code>low-trust-svc-perimeter</code>。</p>
+</li>
+</ol>
+<p>邊界名稱長度上限為 50 個字元，必須以字母開頭，且只能包含 ASCII 拉丁字母（<code>a-z</code>、<code>A-Z</code>）、數字
+   （<code>0-9</code>）或底線（<code>_</code>）。邊界名稱區分大小寫，且在存取政策中必須是唯一的。
+6. 接受邊界的預設設定。</p>
+<h3 id="_20">選取要保護的資源</h3>
+<ol>
+<li>按一下<strong>要保護的資源</strong>。</li>
+<li>如要新增要保護的專案或 VPC 網路，請執行下列操作：</li>
+<li>按一下<strong>新增資源</strong>。</li>
+<li>如要將專案新增至邊界，請在<strong>新增資源</strong>窗格中，按一下<strong>新增專案</strong>。<ol>
+<li>選取您要新增的專案。在此參考架構中，請選擇下列專案：<ul>
+<li><code>ph-fm-svc-project-2</code></li>
+<li><code>ph-fm-svc-project-3</code></li>
+</ul>
+</li>
+<li>按一下<strong>新增選取的資源</strong>。新增的專案會顯示在<strong>專案</strong>區段中。</li>
+</ol>
+</li>
+</ol>
+<h3 id="_21">選取受限制的服務</h3>
+<p>在此參考架構中，受限制 API 的範圍有限，僅啟用 Gemini 所需的 API。不過，最佳做法是建議您在建立邊界時限制所有服務，以降低 Google Cloud 服務資料外洩的風險。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>此範例展示基本 Gemini Enterprise Agent Platform 實作的模式。如果您使用其他 Gemini Enterprise Agent Platform 或 Gemini 服務，請將這些服務新增至受限制服務清單。</p>
+</blockquote>
+<p>如要選取要在邊界內保護的服務，請執行下列操作：</p>
+<ol>
+<li>按一下<strong>受限制的服務</strong>。</li>
+<li>在<strong>受限制的服務</strong>窗格中，按一下<strong>新增服務</strong>。</li>
+<li>在<strong>指定要限制的服務</strong>對話框中，選取 Compute Engine API。</li>
+<li>按一下<strong>新增 Compute Engine API</strong>。</li>
+<li>在<strong>受限制的服務</strong>窗格中，按一下<strong>新增服務</strong>。</li>
+<li>在<strong>指定要限制的服務</strong>對話框中，選取 Agent Platform API。</li>
+<li>按一下<strong>新增 Agent Platform API</strong>。</li>
+</ol>
+<h3 id="vpc_2">選用：選取 VPC 可存取的服務</h3>
+<p><strong>VPC 可存取的服務</strong>設定會限制可從服務邊界內的網路端點存取的服務集合。在此參考架構中，我們保留<strong>所有服務</strong>的預設設定。</p>
+<h3 id="_22">選用：選取存取層級</h3>
+<p>如果您在前面的章節中建立了企業 CIDR 存取層級，請執行下列操作，以允許從邊界外部存取受保護的資源：</p>
+<ol>
+<li>按一下<strong>存取層級</strong>。</li>
+<li>按一下<strong>選擇存取層級</strong>方塊。</li>
+</ol>
+<p>您也可以在邊界建立後
+   <a href="https://docs.cloud.google.com/vpc-service-controls/docs/manage-service-perimeters.md.txt#add-access-level">新增存取層級</a>。
+3. 選取與該存取層級對應的核取方塊。
+   （在此參考架構中，這個存取層級是 <code>corp-public-block</code>。）</p>
+<h3 id="_23">設定輸入政策</h3>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-2</code> 與 <code>ph-fm-svc-project-3</code> 共用的子網路，因此需要一條輸入規則，授予這些子網路從主專案存取服務專案邊界的權限。這可讓這些服務專案的運算執行個體存取 <code>ph-fm-svc-project-2</code> 與 <code>ph-fm-svc-project-3</code> 內的代管服務。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸入政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸入規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+<li><strong>來源</strong>：存取層級</li>
+<li><strong>存取層級</strong>：<code>gce-subnet-2</code>、<code>gce-subnet-3</code></li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：所有專案</li>
+<li><strong>服務</strong>：所有服務</li>
+</ol>
+</li>
+</ol>
+<h3 id="_24">設定輸出政策</h3>
+<p>由於主專案擁有與 <code>ph-fm-svc-project-２</code> 與 <code>ph-fm-svc-project-3</code> 共用的子網路，因此需要一條輸出規則，允許在服務專案中建立運算資源時，服務專案與其主專案之間發生的雙向通訊。</p>
+<ol>
+<li>在左側選單中，按一下<strong>輸出政策</strong>。</li>
+<li>按一下<strong>新增規則</strong>。</li>
+<li>在<strong>輸出規則</strong>窗格中，執行下列操作：</li>
+<li>在 <strong>FROM 屬性</strong>中，選取 API 用戶端的下列 FROM 屬性：<ol>
+<li><strong>身分</strong>：任何身分</li>
+</ol>
+</li>
+<li>在 <strong>TO 屬性</strong>中，選取 Google Cloud 服務與資源的下列 TO 屬性：<ol>
+<li><strong>專案</strong>：選取的專案</li>
+<li><strong>新增專案</strong>：<code>aiml-host-project</code></li>
+<li><strong>服務</strong>：選取的服務</li>
+<li><strong>選取的服務</strong>：Compute Engine API</li>
+<li><strong>方法</strong>：所有方法</li>
+</ol>
+</li>
+</ol>
+<h3 id="_25">建立邊界</h3>
+<p>完成上述設定步驟後，請按一下<strong>建立邊界</strong>以建立邊界。</p>
+<h2 id="_26">設定網路</h2>
+<h3 id="private-service-connect-google-api">使用 Private Service Connect 端點存取 Google API</h3>
+<p>用於存取 Google API 的 Private Service Connect 是使用 Private Google Access 或 Google API 公開網域名稱以外的替代方案。在這個案例中，生產者是 Google。</p>
+<p>使用 Private Service Connect 可讓您執行下列操作：</p>
+<ul>
+<li>建立一或多個內部 IP 位址，以便針對不同使用案例存取 Google API。</li>
+<li>在存取 Google API 時，將地端流量導向特定的 IP 位址與區域。</li>
+<li>建立用於解析 Google API 的自訂端點 DNS 名稱。</li>
+</ul>
+<p>在參考架構中，會部署一個名為 <code>restricted</code>、IP 位址為 <code>192.168.10.2</code> 的 Private Service Connect Google API 端點，並以目標 VPC Service Controls 作為虛擬 IP（VIP），用來存取 VPC Service Controls 邊界中設定的受限制服務。Private Service Connect 端點會部署在主專案 <code>aiml-host-project</code> 中。</p>
+<h3 id="compute-engine-gemini-pro">從 Compute Engine 執行個體存取 Gemini Pro</h3>
+<p>建立 Private Service Connect 端點時，Service Directory 會在
+<a href="https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-apis.md.txt#configure-p-dns"><code>p.googleapis.com</code> 私人區域</a>中建立 DNS 記錄。這些記錄會指向端點 IP 位址，並使用 <code>SERVICE-ENDPOINT.p.googleapis.com</code> 格式，也就是用來存取 Agent Platform API 的完整網域名稱：<code>LOCATION-aiplatform-restricted.p.googleapis.com</code>。</p>
+<h3 id="_27">驗證網路設定</h3>
+<p>從部署在服務專案中的 Compute Engine 執行個體，依照下列程序更新 Agent Platform API 以使用自訂完整網域名稱，並執行驗證。</p>
+<ol>
+<li>初始化您的 Python 環境變數，如下所示：</li>
+</ol>
+<p><code>python
+   PROJECT_ID="ph-fm-svc-project-1"
+   LOCATION_ID="us-central1"
+   API_ENDPOINT="us-central1-aiplatform-restricted.p.googleapis.com"
+   MODEL_ID="gemini-2.0-flash-exp"
+   GENERATE_CONTENT_API="streamGenerateContent"</code>
+2. 使用文字編輯器建立一個 <code>request.json</code> 檔案，其中包含下列 JSON：</p>
+<p><code>json
+   {
+     "contents": [
+       {
+         "role": "user",
+         "parts": [
+           {
+             "text": "what weight more 1kg feathers vs 1kg stones"
+           }
+         ]
+       }
+     ],
+     "generationConfig": {
+       "temperature": 1,
+       "maxOutputTokens": 8192,
+       "topP": 0.95,
+       "seed": 0
+     },
+     "safetySettings": [
+       {
+         "category": "HARM_CATEGORY_HATE_SPEECH",
+         "threshold": "OFF"
+       },
+       {
+         "category": "HARM_CATEGORY_DANGEROUS_CONTENT",
+         "threshold": "OFF"
+       },
+       {
+         "category": "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+         "threshold": "OFF"
+       },
+       {
+         "category": "HARM_CATEGORY_HARASSMENT",
+         "threshold": "OFF"
+       }
+     ]
+   }</code>
+3. 向 Gemini Enterprise Agent Platform Gemini API 提出下列 cURL 請求：</p>
+<p><code>bash
+   curl \
+   -X POST \
+   -H "Content-Type: application/json" \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   "https://${API_ENDPOINT}/v1/projects/${PROJECT_ID}/locations/${LOCATION_ID}/publishers/google/models/${MODEL_ID}:${GENERATE_CONTENT_API}" -d '@request.json'</code></p>
+<h3 id="_28">在試行模式下驗證您的邊界</h3>
+<p>在此參考架構中，服務邊界是在試行模式下設定的，讓您可以在不強制執行的情況下測試存取政策的影響。這表示您可以看到政策在啟用後對環境造成的影響，但不會有中斷合法流量的風險。</p>
+<p>如要瞭解如何在試行模式下驗證邊界，請觀看
+<a href="https://www.google.com/url?sa=D&amp;q=https://www.youtube.com/watch?v%3D_l-ei3ZlgWc">VPC Service Controls 試行模式記錄</a>
+YouTube 影片。</p>
+<p>在試行模式下驗證邊界後，
+<a href="https://docs.cloud.google.com/vpc-service-controls/docs/manage-dry-run-configurations.md.txt#enforce-configuration">將其切換至強制執行模式</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpcsc-separate-perimeters" target="_blank" rel="noopener">VPCSC Separate Perimeters</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">參考架構</a></li><li class="l2"><a href="#_2">選用：為機構公開流量建立存取層級</a></li><li class="l2"><a href="#vpc-service-controls">建立 VPC Service Controls 服務邊界</a></li><li class="l3"><a href="#gce-subnet-1">建立存取層級 gce-subnet-1</a></li><li class="l3"><a href="#gce-subnet-2">建立存取層級 gce-subnet-2</a></li><li class="l3"><a href="#gce-subnet-3">建立存取層級 gce-subnet-3</a></li><li class="l2"><a href="#aiml-host-perimeter">aiml-host-perimeter 的設定步驟</a></li><li class="l3"><a href="#_3">選取新邊界的設定類型</a></li><li class="l3"><a href="#_4">選取要保護的資源</a></li><li class="l3"><a href="#_5">選取受限制的服務</a></li><li class="l3"><a href="#vpc">選用：選取 VPC 可存取的服務</a></li><li class="l3"><a href="#_6">選用：選取存取層級</a></li><li class="l3"><a href="#_7">設定輸入政策</a></li><li class="l3"><a href="#_8">設定輸出政策</a></li><li class="l3"><a href="#_11">建立邊界</a></li><li class="l2"><a href="#high-trust-svc-perimeter">high-trust-svc-perimeter 的設定步驟</a></li><li class="l3"><a href="#_12">選取新邊界的設定類型</a></li><li class="l3"><a href="#_13">選取要保護的資源</a></li><li class="l3"><a href="#_14">選取受限制的服務</a></li><li class="l3"><a href="#vpc_1">選用：選取 VPC 可存取的服務</a></li><li class="l3"><a href="#_15">選用：選取存取層級</a></li><li class="l3"><a href="#_16">設定輸入政策</a></li><li class="l3"><a href="#_17">設定輸出政策</a></li><li class="l3"><a href="#_18">建立邊界</a></li><li class="l2"><a href="#low-trust-svc-perimeter">low-trust-svc-perimeter 的設定步驟</a></li><li class="l3"><a href="#_19">選取新邊界的設定類型</a></li><li class="l3"><a href="#_20">選取要保護的資源</a></li><li class="l3"><a href="#_21">選取受限制的服務</a></li><li class="l3"><a href="#vpc_2">選用：選取 VPC 可存取的服務</a></li><li class="l3"><a href="#_22">選用：選取存取層級</a></li><li class="l3"><a href="#_23">設定輸入政策</a></li><li class="l3"><a href="#_24">設定輸出政策</a></li><li class="l3"><a href="#_25">建立邊界</a></li><li class="l2"><a href="#_26">設定網路</a></li><li class="l3"><a href="#private-service-connect-google-api">使用 Private Service Connect 端點存取 Google API</a></li><li class="l3"><a href="#compute-engine-gemini-pro">從 Compute Engine 執行個體存取 Gemini Pro</a></li><li class="l3"><a href="#_27">驗證網路設定</a></li><li class="l3"><a href="#_28">在試行模式下驗證您的邊界</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

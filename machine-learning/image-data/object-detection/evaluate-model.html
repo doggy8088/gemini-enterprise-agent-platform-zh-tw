@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>評估模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/image-data/object-detection/evaluate-model">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Image Data</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Object Detection</a><span class="sep">›</span>評估模型</div>
+<article><h1>評估模型</h1>
+<p>本頁說明如何評估您的 AutoML 影像物件偵測模型，以便反覆改進模型。</p>
+<p><br /></p>
+<p>Gemini Enterprise Agent Platform 提供模型評估指標，協助您判斷模型的效能，例如精確率與召回率指標。Agent Platform 會使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/ml-use">測試集</a>計算評估指標。</p>
+<h2 id="_1">如何使用模型評估指標</h2>
+<p>模型評估指標會以量化的方式衡量模型在測試集上的表現。如何解讀與運用這些指標，取決於您的業務需求以及模型要解決的問題。舉例來說，您對偽陽性的容忍度可能低於偽陰性，反之亦然。這類問題會影響您要關注哪些指標。</p>
+<p>如需進一步瞭解如何反覆改進模型以提升效能，請參閱 <a href="../../../machine-learning/image-data/object-detection/evaluate-model.html#iterate">反覆改進模型</a>。</p>
+<h2 id="agent-platform">Agent Platform 回傳的評估指標</h2>
+<p>Agent Platform 會回傳數種不同的評估指標，例如精確率、召回率與信賴度閾值。Agent Platform 回傳的指標取決於模型的目標。舉例來說，相較於影像物件分類模型，Agent Platform 會為影像物件偵測模型提供不同的評估指標。</p>
+<p>結構描述檔案（可從 Cloud Storage 位置下載）決定了 Agent Platform 針對每個目標提供哪些評估指標。以下分頁提供結構描述檔案的連結，並說明每個模型目標的評估指標。</p>
+<p>您可以從以下 Cloud Storage 位置查看並下載結構描述檔案：  </p>
+<p><a href="https://console.cloud.google.com/storage/browser/google-cloud-aiplatform/schema/modelevaluation">gs://google-cloud-aiplatform/schema/modelevaluation/</a></p>
+<ul>
+<li><strong>IoU 閾值</strong>：<a href="https://www.pyimagesearch.com/2016/11/07/intersection-over-union-iou-for-object-detection/">交集比聯集</a>閾值，用來決定要回傳哪些推論結果。模型會回傳達到或高於此值的推論結果。閾值越高，預測的邊界框值就必須越接近實際的邊界框值。</li>
+<li><strong>平均精確率</strong>：亦稱為<a href="https://developers.google.com/machine-learning/glossary#average-precision">平均精確率</a>。此值介於 0 到 1 之間，值越高表示模型品質越高。</li>
+<li><strong>信賴度閾值</strong>：用來決定要回傳哪些推論結果的信賴度分數。模型會回傳達到或高於此值的推論結果。信賴度閾值越高，精確率越高，但召回率越低。Agent Platform 會在不同的閾值下回傳信賴度指標，以呈現閾值對<a href="https://developers.google.com/machine-learning/glossary#precision">精確率</a>與<a href="https://developers.google.com/machine-learning/glossary#recall">召回率</a>的影響。</li>
+<li><strong>召回率</strong>：模型正確預測的此類別推論結果所占比例，亦稱為<em>真陽性率</em>。</li>
+<li><strong>精確率</strong>：模型產生的分類推論結果中正確的比例。</li>
+<li><strong>F1 分數</strong>：精確率與召回率的調和平均數。如果您想在精確率與召回率之間取得平衡，且類別分布不均，F1 是實用的指標。</li>
+<li><strong>邊界框平均精確率</strong>：邊界框評估的單一指標：所有 <code>boundingBoxMetrics</code> 的 <code>meanAveragePrecision</code> 平均值。</li>
+</ul>
+<p><br /></p>
+<h2 id="_2">取得評估指標</h2>
+<p>您可以取得模型的整體評估指標集，對於某些目標，還可以取得特定類別或標籤的評估指標。特定類別或標籤的評估指標亦稱為<em>評估切片</em>。以下內容說明如何使用 Google Cloud 控制台或 API 取得整體評估指標與評估切片。</p>
+<h3 id="google-cloud">Google Cloud 控制台</h3>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 部分中，前往
+   <strong>Models</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/models">前往 Models 頁面</a>
+2. 在 <strong>Region</strong> 下拉式選單中，選取模型所在的地區。</p>
+<ol start="3">
+<li>在模型清單中按一下您的模型，開啟模型的
+   <strong>Evaluate</strong> 分頁。</li>
+</ol>
+<p>在 <strong>Evaluate</strong> 分頁中，您可以查看模型的整體評估指標，
+   例如 <strong>Average precision</strong> 與 <strong>Recall</strong>。</p>
+<p>如果模型目標有評估切片，控制台會顯示標籤清單。您可以按一下標籤，查看該標籤的評估指標，
+   如下列範例所示：</p>
+<p><img alt="控制台中的標籤選取" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/training/images/evaluate-label.png" /></p>
+<h3 id="api">API</h3>
+<p>取得評估指標的 API 請求對每種資料類型與目標都相同，但輸出不同。以下範例顯示相同的請求，但回應不同。</p>
+<h4 id="_3">取得整體模型評估指標</h4>
+<p>整體模型評估指標提供關於模型整體的資訊。如要查看特定切片的資訊，請列出<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/evaluate-model#list-slices">模型評估切片</a>。</p>
+<p>如要查看整體模型評估指標，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models.evaluations.md.txt"><code>projects.locations.models.evaluations.get</code></a>
+方法。</p>
+<p>對於邊界框指標，Agent Platform 會在不同的 IoU 閾值（介於 0 到 1 之間）與信賴度閾值（介於 0 到 1 之間）下，回傳一組指標值。舉例來說，您可以聚焦於 IoU 閾值為 0.85、信賴度閾值為 0.8228 時的評估指標。查看這些不同的閾值，您就能瞭解它們如何影響精確率與召回率等其他指標。</p>
+<p>請選取與您的語言或環境對應的分頁：</p>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，
+請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：模型儲存的地區。</li>
+<li><var translate="no">PROJECT</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var translate="no">MODEL_ID</var>：The ID of the 。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您的專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+<li><var translate="no">EVALUATION_ID</var>：模型評估的 ID（會出現在回應中）。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations
+</code></pre>
+<p>如要傳送請求，請選擇以下其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI），以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<h4 id="response">Response</h4>
+<pre><code>{
+  &quot;modelEvaluations&quot;: [
+    {
+      &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID&quot;,
+      &quot;metricsSchemaUri&quot;: &quot;gs://google-cloud-aiplatform/schema/modelevaluation/image_object_detection_metrics_1.0.0.yaml&quot;,
+      &quot;metrics&quot;: {
+        &quot;evaluatedBoundingBoxCount&quot;: 190,
+        &quot;boundingBoxMetrics&quot;: [
+          {
+            &quot;iouThreshold&quot;: 0.85,
+            &quot;meanAveragePrecision&quot;: 0.0818413,
+            &quot;confidenceMetrics&quot;: [
+              {
+                &quot;confidenceThreshold&quot;: 7.7341465e-06,
+                &quot;recall&quot;: 0.22105263,
+                &quot;precision&quot;: 0.045652173,
+                &quot;f1Score&quot;: 0.075675674
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.017749911,
+                &quot;recall&quot;: 0.21578947,
+                &quot;precision&quot;: 0.078998074,
+                &quot;f1Score&quot;: 0.11565586
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.022688486,
+                &quot;recall&quot;: 0.21052632,
+                &quot;precision&quot;: 0.08583691,
+                &quot;f1Score&quot;: 0.121951215
+              },
+              ...
+        ],
+        &quot;boundingBoxMeanAveragePrecision&quot;: 0.3128878
+      },
+      &quot;createTime&quot;: &quot;2020-10-09T23:35:43.325822Z&quot;,
+      &quot;sliceDimensions&quot;: [
+        &quot;annotationSpec&quot;
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Java 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.ModelEvaluation;
+import com.google.cloud.aiplatform.v1.ModelEvaluationName;
+import com.google.cloud.aiplatform.v1.ModelServiceClient;
+import com.google.cloud.aiplatform.v1.ModelServiceSettings;
+import java.io.IOException;
+
+public class GetModelEvaluationImageObjectDetectionSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    // To obtain evaluationId run the code block below after setting modelServiceSettings.
+    //
+    // try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings))
+    // {
+    //   String location = &quot;us-central1&quot;;
+    //   ModelName modelFullId = ModelName.of(project, location, modelId);
+    //   ListModelEvaluationsRequest modelEvaluationsrequest =
+    //   ListModelEvaluationsRequest.newBuilder().setParent(modelFullId.toString()).build();
+    //   for (ModelEvaluation modelEvaluation :
+    //     modelServiceClient.listModelEvaluations(modelEvaluationsrequest).iterateAll()) {
+    //       System.out.format(&quot;Model Evaluation Name: %s%n&quot;, modelEvaluation.getName());
+    //   }
+    // }
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String modelId = &quot;YOUR_MODEL_ID&quot;;
+    String evaluationId = &quot;YOUR_EVALUATION_ID&quot;;
+    getModelEvaluationImageObjectDetectionSample(project, modelId, evaluationId);
+  }
+
+  static void getModelEvaluationImageObjectDetectionSample(
+      String project, String modelId, String evaluationId) throws IOException {
+    ModelServiceSettings modelServiceSettings =
+        ModelServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings)) {
+      String location = &quot;us-central1&quot;;
+      ModelEvaluationName modelEvaluationName =
+          ModelEvaluationName.of(project, location, modelId, evaluationId);
+
+      ModelEvaluation modelEvaluation = modelServiceClient.getModelEvaluation(modelEvaluationName);
+
+      System.out.println(&quot;Get Model Evaluation Image Object Detection Response&quot;);
+      System.out.format(&quot;\tName: %s\n&quot;, modelEvaluation.getName());
+      System.out.format(&quot;\tMetrics Schema Uri: %s\n&quot;, modelEvaluation.getMetricsSchemaUri());
+      System.out.format(&quot;\tMetrics: %s\n&quot;, modelEvaluation.getMetrics());
+      System.out.format(&quot;\tCreate Time: %s\n&quot;, modelEvaluation.getCreateTime());
+      System.out.format(&quot;\tSlice Dimensions: %s\n&quot;, modelEvaluation.getSliceDimensionsList());
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Node.js 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/nodejs/docs/reference/aiplatform/latest">Agent Platform Node.js API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample
+ * (not necessary if passing values as arguments). To obtain evaluationId,
+ * instantiate the client and run the following the commands.
+ */
+// const parentName = `projects/${project}/locations/${location}/models/${modelId}`;
+// const evalRequest = {
+//   parent: parentName
+// };
+// const [evalResponse] = await modelServiceClient.listModelEvaluations(evalRequest);
+// console.log(evalResponse);
+
+// const modelId = 'YOUR_MODEL_ID';
+// const evaluationId = 'YOUR_EVALUATION_ID';
+// const project = 'YOUR_PROJECT_ID';
+// const location = 'YOUR_PROJECT_LOCATION';
+
+// Imports the Google Cloud Model Service Client library
+const {ModelServiceClient} = require('@google-cloud/aiplatform');
+
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+
+// Instantiates a client
+const modelServiceClient = new ModelServiceClient(clientOptions);
+
+async function getModelEvaluationImageObjectDetection() {
+  // Configure the name resources
+  const name = `projects/${project}/locations/${location}/models/${modelId}/evaluations/${evaluationId}`;
+  const request = {
+    name,
+  };
+
+  // Create get model evaluation request
+  const [response] = await modelServiceClient.getModelEvaluation(request);
+
+  console.log('Get model evaluation image object detection response');
+  console.log(`\tName : ${response.name}`);
+  console.log(`\tMetrics schema uri : ${response.metricsSchemaUri}`);
+  console.log(`\tCreate time : ${JSON.stringify(response.createTime)}`);
+  console.log(`\tSlice dimensions : ${response.sliceDimensions}`);
+
+  const modelExplanation = response.modelExplanation;
+  console.log('\tModel explanation');
+  if (modelExplanation === null) {
+    console.log('\t\t{}');
+  } else {
+    const meanAttributions = modelExplanation.meanAttributions;
+    if (meanAttributions === null) {
+      console.log('\t\t\t []');
+    } else {
+      for (const meanAttribution of meanAttributions) {
+        console.log('\t\tMean attribution');
+        console.log(
+          `\t\t\tBaseline output value : \
+            ${meanAttribution.baselineOutputValue}`
+        );
+        console.log(
+          `\t\t\tInstance output value : \
+            ${meanAttribution.instanceOutputValue}`
+        );
+        console.log(
+          `\t\t\tFeature attributions : \
+            ${meanAttribution.featureAttributions}`
+        );
+        console.log(`\t\t\tOutput index : ${meanAttribution.outputIndex}`);
+        console.log(
+          `\t\t\tOutput display name : \
+            ${meanAttribution.outputDisplayName}`
+        );
+        console.log(
+          `\t\t\tApproximation error : \
+            ${meanAttribution.approximationError}`
+        );
+      }
+    }
+  }
+}
+getModelEvaluationImageObjectDetection();
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+
+def get_model_evaluation_image_object_detection_sample(
+    project: str,
+    model_id: str,
+    evaluation_id: str,
+    location: str = "us-central1",
+    api_endpoint: str = "us-central1-aiplatform.googleapis.com",
+):
+    """
+    To obtain evaluation_id run the following commands where LOCATION
+    is the region where the model is stored, PROJECT is the project ID,
+    and MODEL_ID is the ID of your model.
+
+    model_client = aiplatform.gapic.ModelServiceClient(
+        client_options={
+            'api_endpoint':'LOCATION-aiplatform.googleapis.com'
+            }
+        )
+    evaluations = model_client.list_model_evaluations(parent='projects/PROJECT/locations/LOCATION/models/MODEL_ID')
+    print("evaluations:", evaluations)
+    """
+    # The AI Platform services require regional API endpoints.
+    client_options = {"api_endpoint": api_endpoint}
+    # Initialize client that will be used to create and send requests.
+    # This client only needs to be created once, and can be reused for multiple requests.
+    client = aiplatform.gapic.ModelServiceClient(client_options=client_options)
+    name = client.model_evaluation_path(
+        project=project, location=location, model=model_id, evaluation=evaluation_id
+    )
+    response = client.get_model_evaluation(name=name)
+    print("response:", response)
+</code></pre>
+<h4 id="_4">列出所有評估切片</h4>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models.evaluations.slices/list.md.txt"><code>projects.locations.models.evaluations.slices.list</code></a>
+方法會列出模型的所有評估切片。您必須取得模型的評估 ID，可以在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/evaluate-model#aggregate">查看整體評估指標</a>時取得。</p>
+<p>您可以使用模型評估切片來判斷模型在特定標籤上的表現。<code>value</code> 欄位會告訴您這些指標是針對哪個標籤。</p>
+<p>對於邊界框指標，Agent Platform 會在不同的 IoU 閾值（介於 0 到 1 之間）與信賴度閾值（介於 0 到 1 之間）下，回傳一組指標值。舉例來說，您可以聚焦於 IoU 閾值為 0.85、信賴度閾值為 0.8228 時的評估指標。查看這些不同的閾值，您就能瞭解它們如何影響精確率與召回率等其他指標。</p>
+<h3 id="rest_1">REST</h3>
+<p>使用任何請求資料之前，
+請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：模型所在的地區。例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT</var>：。</li>
+<li><var translate="no">MODEL_ID</var>：模型的 ID。</li>
+<li><var translate="no">EVALUATION_ID</var>：包含要列出的評估切片的模型評估 ID。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices
+</code></pre>
+<p>如要傳送請求，請選擇以下其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI），以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<h4 id="response_1">Response</h4>
+<pre><code>{
+  &quot;modelEvaluationSlices&quot;: [
+    {
+      &quot;name&quot;: &quot;projects/693884908213/locations/us-central1/models/9199094820113481728/evaluations/3223746102406676480/slices/466270444805616887&quot;,
+      &quot;slice&quot;: {
+        &quot;dimension&quot;: &quot;annotationSpec&quot;,
+        &quot;value&quot;: &quot;Tomato&quot;
+      },
+      &quot;metricsSchemaUri&quot;: &quot;gs://google-cloud-aiplatform/schema/modelevaluation/image_object_detection_metrics_1.0.0.yaml&quot;,
+      &quot;metrics&quot;: {
+        &quot;evaluatedBoundingBoxCount&quot;: 98,
+        &quot;boundingBoxMetrics&quot;: [
+          {
+            &quot;iouThreshold&quot;: 0.75,
+            &quot;meanAveragePrecision&quot;: 0.22579378,
+            &quot;confidenceMetrics&quot;: [
+              {
+                &quot;confidenceThreshold&quot;: 8.980461e-06,
+                &quot;recall&quot;: 0.3469388,
+                &quot;precision&quot;: 0.15525115,
+                &quot;f1Score&quot;: 0.21451104
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.10109353,
+                &quot;recall&quot;: 0.33673468,
+                &quot;precision&quot;: 0.35106382,
+                &quot;f1Score&quot;: 0.34374997
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.112416565,
+                &quot;recall&quot;: 0.3265306,
+                &quot;precision&quot;: 0.35555556,
+                &quot;f1Score&quot;: 0.34042552
+              },
+              ...
+            ]
+          },
+          {
+            &quot;iouThreshold&quot;: 0.8,
+            &quot;meanAveragePrecision&quot;: 0.14461963,
+            &quot;confidenceMetrics&quot;: [
+              {
+                &quot;confidenceThreshold&quot;: 8.980461e-06,
+                &quot;recall&quot;: 0.25510204,
+                &quot;precision&quot;: 0.11415525,
+                &quot;f1Score&quot;: 0.15772872
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.11577999,
+                &quot;recall&quot;: 0.24489796,
+                &quot;precision&quot;: 0.27272728,
+                &quot;f1Score&quot;: 0.25806454
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.1570652,
+                &quot;recall&quot;: 0.23469388,
+                &quot;precision&quot;: 0.28395063,
+                &quot;f1Score&quot;: 0.25698322
+              },
+              ...
+            ]
+          }
+        ],
+        &quot;boundingBoxMeanAveragePrecision&quot;: 0.35238627
+      },
+      &quot;createTime&quot;: &quot;2020-10-09T23:35:43.654861Z&quot;
+    },
+    {
+      &quot;name&quot;: &quot;projects/693884908213/locations/us-central1/models/9199094820113481728/evaluations/3223746102406676480/slices/2285744162687356072&quot;,
+      &quot;slice&quot;: {
+        &quot;dimension&quot;: &quot;annotationSpec&quot;,
+        &quot;value&quot;: &quot;Cheese&quot;
+      },
+      &quot;metricsSchemaUri&quot;: &quot;gs://google-cloud-aiplatform/schema/modelevaluation/image_object_detection_metrics_1.0.0.yaml&quot;,
+      &quot;metrics&quot;: {
+        &quot;evaluatedBoundingBoxCount&quot;: 46,
+        &quot;boundingBoxMetrics&quot;: [
+          {
+            &quot;iouThreshold&quot;: 0.85,
+            &quot;meanAveragePrecision&quot;: 0.0110351965,
+            &quot;confidenceMetrics&quot;: [
+              {
+                &quot;confidenceThreshold&quot;: 1.1757337e-05,
+                &quot;recall&quot;: 0.08695652,
+                &quot;precision&quot;: 0.019607844,
+                &quot;f1Score&quot;: 0.032
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.32720456,
+                &quot;recall&quot;: 0.06521739,
+                &quot;precision&quot;: 0.125,
+                &quot;f1Score&quot;: 0.08571429
+              },
+              {
+                &quot;confidenceThreshold&quot;: 0.4676356,
+                &quot;recall&quot;: 0.04347826,
+                &quot;precision&quot;: 0.1,
+                &quot;f1Score&quot;: 0.060606066
+              },
+              ...
+            ]
+          }
+        ],
+        &quot;boundingBoxMeanAveragePrecision&quot;: 0.3591522
+      },
+      &quot;createTime&quot;: &quot;2020-10-09T23:35:43.661512Z&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="java_1">Java</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Java 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.ModelEvaluationName;
+import com.google.cloud.aiplatform.v1.ModelEvaluationSlice;
+import com.google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice;
+import com.google.cloud.aiplatform.v1.ModelServiceClient;
+import com.google.cloud.aiplatform.v1.ModelServiceSettings;
+import java.io.IOException;
+
+public class ListModelEvaluationSliceSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    // To obtain evaluationId run the code block below after setting modelServiceSettings.
+    //
+    // try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings))
+    // {
+    //   String location = &quot;us-central1&quot;;
+    //   ModelName modelFullId = ModelName.of(project, location, modelId);
+    //   ListModelEvaluationsRequest modelEvaluationsrequest =
+    //   ListModelEvaluationsRequest.newBuilder().setParent(modelFullId.toString()).build();
+    //   for (ModelEvaluation modelEvaluation :
+    //     modelServiceClient.listModelEvaluations(modelEvaluationsrequest).iterateAll()) {
+    //       System.out.format(&quot;Model Evaluation Name: %s%n&quot;, modelEvaluation.getName());
+    //   }
+    // }
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String modelId = &quot;YOUR_MODEL_ID&quot;;
+    String evaluationId = &quot;YOUR_EVALUATION_ID&quot;;
+    listModelEvaluationSliceSample(project, modelId, evaluationId);
+  }
+
+  static void listModelEvaluationSliceSample(String project, String modelId, String evaluationId)
+      throws IOException {
+    ModelServiceSettings modelServiceSettings =
+        ModelServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings)) {
+      String location = &quot;us-central1&quot;;
+      ModelEvaluationName modelEvaluationName =
+          ModelEvaluationName.of(project, location, modelId, evaluationId);
+
+      for (ModelEvaluationSlice modelEvaluationSlice :
+          modelServiceClient.listModelEvaluationSlices(modelEvaluationName).iterateAll()) {
+        System.out.format(&quot;Model Evaluation Slice Name: %s\n&quot;, modelEvaluationSlice.getName());
+        System.out.format(&quot;Metrics Schema Uri: %s\n&quot;, modelEvaluationSlice.getMetricsSchemaUri());
+        System.out.format(&quot;Metrics: %s\n&quot;, modelEvaluationSlice.getMetrics());
+        System.out.format(&quot;Create Time: %s\n&quot;, modelEvaluationSlice.getCreateTime());
+
+        Slice slice = modelEvaluationSlice.getSlice();
+        System.out.format(&quot;Slice Dimensions: %s\n&quot;, slice.getDimension());
+        System.out.format(&quot;Slice Value: %s\n\n&quot;, slice.getValue());
+      }
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs_1">Node.js</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Node.js 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/nodejs/docs/reference/aiplatform/latest">Agent Platform Node.js API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample
+ * (not necessary if passing values as arguments). To obtain evaluationId,
+ * instantiate the client and run the following the commands.
+ */
+// const parentName = `projects/${project}/locations/${location}/models/${modelId}`;
+// const evalRequest = {
+//   parent: parentName
+// };
+// const [evalResponse] = await modelServiceClient.listModelEvaluations(evalRequest);
+// console.log(evalResponse);
+
+// const modelId = 'YOUR_MODEL_ID';
+// const evaluationId = 'YOUR_EVALUATION_ID';
+// const project = 'YOUR_PROJECT_ID';
+// const location = 'YOUR_PROJECT_LOCATION';
+
+// Imports the Google Cloud Model Service Client library
+const {ModelServiceClient} = require('@google-cloud/aiplatform');
+
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+
+// Instantiates a client
+const modelServiceClient = new ModelServiceClient(clientOptions);
+
+async function listModelEvaluationSlices() {
+  // Configure the parent resources
+  const parent = `projects/${project}/locations/${location}/models/${modelId}/evaluations/${evaluationId}`;
+  const request = {
+    parent,
+  };
+
+  // Get and print out a list of all the evaluation slices for this resource
+  const [response] =
+    await modelServiceClient.listModelEvaluationSlices(request);
+  console.log('List model evaluation response', response);
+  console.log(response);
+}
+listModelEvaluationSlices();
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+
+def list_model_evaluation_slices_sample(
+    project: str,
+    model_id: str,
+    evaluation_id: str,
+    location: str = "us-central1",
+    api_endpoint: str = "us-central1-aiplatform.googleapis.com",
+):
+    """
+    To obtain evaluation_id run the following commands where LOCATION
+    is the region where the model is stored, PROJECT is the project ID,
+    and MODEL_ID is the ID of your model.
+
+    model_client = aiplatform.gapic.ModelServiceClient(
+        client_options={
+            'api_endpoint':'LOCATION-aiplatform.googleapis.com'
+            }
+        )
+    evaluations = model_client.list_model_evaluations(parent='projects/PROJECT/locations/LOCATION/models/MODEL_ID')
+    print("evaluations:", evaluations)
+    """
+    # The AI Platform services require regional API endpoints.
+    client_options = {"api_endpoint": api_endpoint}
+    # Initialize client that will be used to create and send requests.
+    # This client only needs to be created once, and can be reused for multiple requests.
+    client = aiplatform.gapic.ModelServiceClient(client_options=client_options)
+    parent = client.model_evaluation_path(
+        project=project, location=location, model=model_id, evaluation=evaluation_id
+    )
+    response = client.list_model_evaluation_slices(parent=parent)
+    for model_evaluation_slice in response:
+        print("model_evaluation_slice:", model_evaluation_slice)
+</code></pre>
+<h4 id="_5">取得單一切片的指標</h4>
+<p>如要查看單一切片的評估指標，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models.evaluations.slices/get.md.txt"><code>projects.locations.models.evaluations.slices.get</code></a>
+方法。您必須取得切片 ID，該 ID 會在您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/evaluate-model#list-slices">列出所有切片</a>時提供。以下範例適用於所有資料類型與目標。</p>
+<h3 id="rest_2">REST</h3>
+<p><br /></p>
+<p>使用任何請求資料之前，
+請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：模型所在的地區。例如 us-central1。</li>
+<li><var translate="no">PROJECT</var>：。</li>
+<li><var translate="no">MODEL_ID</var>：模型的 ID。</li>
+<li><var translate="no">EVALUATION_ID</var>：包含要取得的評估切片的模型評估 ID。</li>
+<li><var translate="no">SLICE_ID</var>：要取得的評估切片 ID。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您的專案自動產生的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a>。</li>
+<li><var translate="no">EVALUATION_METRIC_SCHEMA_FILE_NAME</var>：定義要回傳的評估指標的結構描述檔案名稱，例如 <code>classification_metrics_1.0.0</code>。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices/SLICE_ID
+</code></pre>
+<p>如要傳送請求，請選擇以下其中一個選項：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI），以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices/SLICE_ID&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行以下指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices/SLICE_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<h4 id="response_2">Response</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/models/MODEL_ID/evaluations/EVALUATION_ID/slices/SLICE_ID&quot;,
+  &quot;slice&quot;: {
+    &quot;dimension&quot;: &quot;annotationSpec&quot;,
+    &quot;value&quot;: &quot;a particular class or label&quot;
+  },
+  &quot;metricsSchemaUri&quot;: &quot;gs://google-cloud-aiplatform/schema/modelevaluation/EVALUATION_METRIC_SCHEMA_FILE_NAME.yaml&quot;,
+  &quot;metrics&quot;: {
+    evaluation metrics for the slice
+  },
+  &quot;createTime&quot;: &quot;2020-10-08T23:35:54.770876Z&quot;
+}
+</code></pre>
+<p><br /></p>
+<h3 id="java_2">Java</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Java 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1.ModelEvaluationSlice;
+import com.google.cloud.aiplatform.v1.ModelEvaluationSlice.Slice;
+import com.google.cloud.aiplatform.v1.ModelEvaluationSliceName;
+import com.google.cloud.aiplatform.v1.ModelServiceClient;
+import com.google.cloud.aiplatform.v1.ModelServiceSettings;
+import java.io.IOException;
+
+public class GetModelEvaluationSliceSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    // To obtain evaluationId run the code block below after setting modelServiceSettings.
+    //
+    // try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings))
+    // {
+    //   String location = &quot;us-central1&quot;;
+    //   ModelName modelFullId = ModelName.of(project, location, modelId);
+    //   ListModelEvaluationsRequest modelEvaluationsrequest =
+    //   ListModelEvaluationsRequest.newBuilder().setParent(modelFullId.toString()).build();
+    //   for (ModelEvaluation modelEvaluation :
+    //     modelServiceClient.listModelEvaluations(modelEvaluationsrequest).iterateAll()) {
+    //       System.out.format(&quot;Model Evaluation Name: %s%n&quot;, modelEvaluation.getName());
+    //   }
+    // }
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String modelId = &quot;YOUR_MODEL_ID&quot;;
+    String evaluationId = &quot;YOUR_EVALUATION_ID&quot;;
+    String sliceId = &quot;YOUR_SLICE_ID&quot;;
+    getModelEvaluationSliceSample(project, modelId, evaluationId, sliceId);
+  }
+
+  static void getModelEvaluationSliceSample(
+      String project, String modelId, String evaluationId, String sliceId) throws IOException {
+    ModelServiceSettings modelServiceSettings =
+        ModelServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (ModelServiceClient modelServiceClient = ModelServiceClient.create(modelServiceSettings)) {
+      String location = &quot;us-central1&quot;;
+      ModelEvaluationSliceName modelEvaluationSliceName =
+          ModelEvaluationSliceName.of(project, location, modelId, evaluationId, sliceId);
+
+      ModelEvaluationSlice modelEvaluationSlice =
+          modelServiceClient.getModelEvaluationSlice(modelEvaluationSliceName);
+
+      System.out.println(&quot;Get Model Evaluation Slice Response&quot;);
+      System.out.format(&quot;Model Evaluation Slice Name: %s\n&quot;, modelEvaluationSlice.getName());
+      System.out.format(&quot;Metrics Schema Uri: %s\n&quot;, modelEvaluationSlice.getMetricsSchemaUri());
+      System.out.format(&quot;Metrics: %s\n&quot;, modelEvaluationSlice.getMetrics());
+      System.out.format(&quot;Create Time: %s\n&quot;, modelEvaluationSlice.getCreateTime());
+
+      Slice slice = modelEvaluationSlice.getSlice();
+      System.out.format(&quot;Slice Dimensions: %s\n&quot;, slice.getDimension());
+      System.out.format(&quot;Slice Value: %s\n&quot;, slice.getValue());
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs_2">Node.js</h3>
+<p>在試用此範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform quickstart using
+client libraries</a> 中的 Node.js 設定說明操作。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/nodejs/docs/reference/aiplatform/latest">Agent Platform Node.js API
+reference documentation</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">Set up authentication for a local development environment</a>.</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample
+ * (not necessary if passing values as arguments). To obtain evaluationId,
+ * instantiate the client and run the following the commands.
+ */
+// const parentName = `projects/${project}/locations/${location}/models/${modelId}`;
+// const evalRequest = {
+//   parent: parentName
+// };
+// const [evalResponse] = await modelServiceClient.listModelEvaluations(evalRequest);
+// console.log(evalResponse);
+
+// const modelId = 'YOUR_MODEL_ID';
+// const evaluationId = 'YOUR_EVALUATION_ID';
+// const sliceId = 'YOUR_SLICE_ID';
+// const project = 'YOUR_PROJECT_ID';
+// const location = 'YOUR_PROJECT_LOCATION';
+
+// Imports the Google Cloud Model Service client library
+const {ModelServiceClient} = require('@google-cloud/aiplatform');
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+// Specifies the location of the api endpoint
+const modelServiceClient = new ModelServiceClient(clientOptions);
+
+async function getModelEvaluationSlice() {
+  // Configure the parent resource
+  const name = `projects/${project}/locations/${location}/models/${modelId}/evaluations/${evaluationId}/slices/${sliceId}`;
+  const request = {
+    name,
+  };
+
+  // Get and print out a list of all the endpoints for this resource
+  const [response] =
+    await modelServiceClient.getModelEvaluationSlice(request);
+
+  console.log('Get model evaluation slice');
+  console.log(`\tName : ${response.name}`);
+  console.log(`\tMetrics_Schema_Uri : ${response.metricsSchemaUri}`);
+  console.log(`\tMetrics : ${JSON.stringify(response.metrics)}`);
+  console.log(`\tCreate time : ${JSON.stringify(response.createTime)}`);
+
+  console.log('Slice');
+  const slice = response.slice;
+  console.log(`\tDimension :${slice.dimension}`);
+  console.log(`\tValue :${slice.value}`);
+}
+getModelEvaluationSlice();
+</code></pre>
+<h3 id="python_2">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">Install the Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API reference documentation</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+
+def get_model_evaluation_slice_sample(
+    project: str,
+    model_id: str,
+    evaluation_id: str,
+    slice_id: str,
+    location: str = "us-central1",
+    api_endpoint: str = "us-central1-aiplatform.googleapis.com",
+):
+    """
+    To obtain evaluation_id run the following commands where LOCATION
+    is the region where the model is stored, PROJECT is the project ID,
+    and MODEL_ID is the ID of your model.
+
+    model_client = aiplatform.gapic.ModelServiceClient(
+        client_options={
+            'api_endpoint':'LOCATION-aiplatform.googleapis.com'
+            }
+        )
+    evaluations = model_client.list_model_evaluations(parent='projects/PROJECT/locations/LOCATION/models/MODEL_ID')
+    print("evaluations:", evaluations)
+    """
+    # The AI Platform services require regional API endpoints.
+    client_options = {"api_endpoint": api_endpoint}
+    # Initialize client that will be used to create and send requests.
+    # This client only needs to be created once, and can be reused for multiple requests.
+    client = aiplatform.gapic.ModelServiceClient(client_options=client_options)
+    name = client.model_evaluation_slice_path(
+        project=project,
+        location=location,
+        model=model_id,
+        evaluation=evaluation_id,
+        slice=slice_id,
+    )
+    response = client.get_model_evaluation_slice(name=name)
+    print("response:", response)
+</code></pre>
+<p><br /></p>
+<h2 id="_6">反覆改進模型</h2>
+<p>模型評估指標可作為模型未達預期時進行除錯的起點。舉例來說，精確率與召回率偏低可能表示模型需要更多訓練資料，或標籤不一致。精確率與召回率都完美可能表示測試資料太容易預測，未必能很好地泛化。</p>
+<p>您可以反覆改進訓練資料並建立新模型。建立新模型後，您可以比較現有模型與新模型的評估指標。</p>
+<p>以下建議有助於改進會標記項目的模型，例如物件偵測或偵測模型：</p>
+<ul>
+<li>考慮在訓練資料中加入更多範例或更多元的範例。舉例來說，對於影像物件偵測模型，您可以加入廣角影像、較高或較低解析度的影像，或不同的視角。進一步指引請參閱 <a href="../../../machine-learning/image-data/object-detection/create-dataset.html">Preparing data</a>。</li>
+<li>考慮移除範例不多的類別或標籤。範例不足會使模型無法持續且自信地對這些類別或標籤做出預測。</li>
+<li>機器無法解讀類別或標籤的名稱，也不理解它們之間的細微差異，例如「door」與「door_with_knob」。您必須提供資料，協助機器辨識這些細微差異。</li>
+<li>用更多真陽性與真陰性範例擴增資料，特別是接近決策邊界的範例，以減少模型混淆。</li>
+<li>自行指定資料分割方式（訓練集、驗證集與測試集）。Agent Platform 會將項目隨機指派到各個集合中。因此，近乎重複的項目可能會被分配到訓練集與驗證集中，進而導致過度擬合，測試集表現不佳。關於設定自己的資料分割方式，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/ml-use">About data splits for AutoML
+  models</a>。</li>
+<li>如果模型的評估指標包含混淆矩陣，您可以查看模型是否混淆了兩個標籤，也就是模型對某個標籤的預測次數明顯多於真實標籤。請檢查資料，確保範例標記正確。</li>
+<li>如果訓練時間較短（節點小時數上限較低），允許模型訓練更長時間（節點小時數上限較高）可能會得到品質更高的模型。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/evaluate-model" target="_blank" rel="noopener">Evaluate a model</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">如何使用模型評估指標</a></li><li class="l2"><a href="#agent-platform">Agent Platform 回傳的評估指標</a></li><li class="l2"><a href="#_2">取得評估指標</a></li><li class="l3"><a href="#google-cloud">Google Cloud 控制台</a></li><li class="l3"><a href="#api">API</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#nodejs_1">Node.js</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#java_2">Java</a></li><li class="l3"><a href="#nodejs_2">Node.js</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l2"><a href="#_6">反覆改進模型</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

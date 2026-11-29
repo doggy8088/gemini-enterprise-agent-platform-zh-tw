@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立資料集 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/image-data/object-detection/create-dataset">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Image Data</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Object Detection</a><span class="sep">›</span>建立資料集</div>
+<article><h1>建立資料集</h1>
+<p>本頁說明如何透過您的影像資料建立 Agent Platform 資料集，以便開始訓練物件偵測模型。您可以使用 Google Cloud 主控台或 Agent Platform API 建立資料集。</p>
+<h2 id="_1">建立空白資料集並匯入或關聯您的資料</h2>
+<h3 id="google-cloud">Google Cloud 主控台</h3>
+<p>請按照下列操作說明，建立空白資料集並匯入或關聯您的資料。</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 專區中，前往 <strong>Datasets</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/datasets">前往 Datasets 頁面</a>
+2. 按一下 <strong>Create</strong>，開啟建立資料集詳細資料頁面。
+3. 修改 <strong>Dataset name</strong> 欄位，建立描述性的資料集顯示名稱。
+4. 選取 <strong>Image</strong> 分頁。
+5. 將物件偵測選為模型的目標。
+6. 從 <strong>Region</strong> 下拉式清單中選取區域。
+7. 按一下 <strong>Create</strong> 建立空白資料集，並前往資料匯入頁面。
+8. 從 <strong>Select an import method</strong> 專區中選擇下列其中一個選項：</p>
+<p>### 從電腦上傳資料</p>
+<ol>
+<li>在 <strong>Select an import method</strong> 專區中，選擇從電腦上傳資料。</li>
+<li>按一下 <strong>Select files</strong>，選擇要上傳至 Cloud Storage 儲存桶的所有本機檔案。</li>
+<li>在 <strong>Select a Cloud Storage path</strong> 專區中按一下 <strong>Browse</strong>，選擇要將資料上傳至的 Cloud Storage 儲存桶位置。</li>
+</ol>
+<p>### 從電腦上傳匯入檔案</p>
+<ol>
+<li>按一下 <strong>Upload an import file from
+      your computer</strong>。</li>
+<li>按一下 <strong>Select files</strong>，選擇要上傳至 Cloud Storage 儲存桶的本機匯入檔案。</li>
+<li>在 <strong>Select a Cloud Storage path</strong> 專區中按一下 <strong>Browse</strong>，選擇要將檔案上傳至的 Cloud Storage 儲存桶位置。</li>
+</ol>
+<p>### 從 Cloud Storage 選取匯入檔案</p>
+<ol>
+<li>按一下 <strong>Select an import file from
+      Cloud Storage</strong>。</li>
+<li>在 <strong>Select a Cloud Storage path</strong> 專區中按一下 <strong>Browse</strong>，選擇 Cloud Storage 中的匯入檔案。</li>
+<li>按一下 <strong>Continue</strong> 。</li>
+</ol>
+<p>資料匯入可能需要數小時，視資料大小而定。您可以關閉這個分頁，稍後再回來。資料匯入完成時，您會收到電子郵件通知。</p>
+<h3 id="api">API</h3>
+<p>如要建立機器學習模型，您必須先擁有具有代表性的資料集合以供訓練。匯入資料後，您可以進行修改並開始訓練模型。</p>
+<h2 id="_2">建立資料集</h2>
+<p>請使用下列範例，為您的資料建立資料集。</p>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：資料集存放的區域，必須是支援資料集資源的區域。例如 <code>us-central1</code>。請參閱<a href="../../../machine-learning/general/locations.html">可用位置清單</a>。</li>
+<li><var translate="no">PROJECT</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。。</li>
+<li><var translate="no">DATASET_NAME</var>：資料集名稱。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;display_name&quot;: &quot;DATASET_NAME&quot;,
+  &quot;metadata_schema_uri&quot;: &quot;gs://google-cloud-aiplatform/schema/dataset/metadata/image_1.0.0.yaml&quot;
+}
+</code></pre>
+<p>如要傳送要求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動將您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會看到類似以下的輸出。您可以使用回應中的 <var translate="no">OPERATION_ID</var>，<a href="../../../machine-learning/image-data/object-detection/create-dataset.html#get-operation">取得作業狀態</a>。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/datasets/DATASET_ID/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreateDatasetOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2020-07-07T21:27:35.964882Z&quot;,
+      &quot;updateTime&quot;: &quot;2020-07-07T21:27:35.964882Z&quot;
+    }
+  }
+}
+</code></pre>
+<h3 id="terraform">Terraform</h3>
+<p>下列範例使用 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_dataset"><code>google_vertex_ai_dataset</code></a> Terraform 資源，建立名為 <code>image-dataset</code> 的影像資料集。</p>
+<p>如要瞭解如何套用或移除 Terraform 設定，請參閱
+<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">基本 Terraform 指令</a>。</p>
+<pre><code class="language-terraform">resource &quot;google_vertex_ai_dataset&quot; &quot;image_dataset&quot; {
+  display_name        = &quot;image-dataset&quot;
+  metadata_schema_uri = &quot;gs://google-cloud-aiplatform/schema/dataset/metadata/image_1.0.0.yaml&quot;
+  region              = &quot;us-central1&quot;
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">
+import com.google.api.gax.longrunning.OperationFuture;
+import com.google.cloud.aiplatform.v1.CreateDatasetOperationMetadata;
+import com.google.cloud.aiplatform.v1.Dataset;
+import com.google.cloud.aiplatform.v1.DatasetServiceClient;
+import com.google.cloud.aiplatform.v1.DatasetServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+import java.io.IOException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+public class CreateDatasetImageSample {
+
+  public static void main(String[] args)
+      throws IOException, InterruptedException, ExecutionException, TimeoutException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String datasetDisplayName = &quot;YOUR_DATASET_DISPLAY_NAME&quot;;
+    createDatasetImageSample(project, datasetDisplayName);
+  }
+
+  static void createDatasetImageSample(String project, String datasetDisplayName)
+      throws IOException, InterruptedException, ExecutionException, TimeoutException {
+    DatasetServiceSettings datasetServiceSettings =
+        DatasetServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (DatasetServiceClient datasetServiceClient =
+        DatasetServiceClient.create(datasetServiceSettings)) {
+      String location = &quot;us-central1&quot;;
+      String metadataSchemaUri =
+          &quot;gs://google-cloud-aiplatform/schema/dataset/metadata/image_1.0.0.yaml&quot;;
+      LocationName locationName = LocationName.of(project, location);
+      Dataset dataset =
+          Dataset.newBuilder()
+              .setDisplayName(datasetDisplayName)
+              .setMetadataSchemaUri(metadataSchemaUri)
+              .build();
+
+      OperationFuture&lt;Dataset, CreateDatasetOperationMetadata&gt; datasetFuture =
+          datasetServiceClient.createDatasetAsync(locationName, dataset);
+      System.out.format(&quot;Operation name: %s\n&quot;, datasetFuture.getInitialFuture().get().getName());
+      System.out.println(&quot;Waiting for operation to finish...&quot;);
+      Dataset datasetResponse = datasetFuture.get(120, TimeUnit.SECONDS);
+
+      System.out.println(&quot;Create Image Dataset Response&quot;);
+      System.out.format(&quot;Name: %s\n&quot;, datasetResponse.getName());
+      System.out.format(&quot;Display Name: %s\n&quot;, datasetResponse.getDisplayName());
+      System.out.format(&quot;Metadata Schema Uri: %s\n&quot;, datasetResponse.getMetadataSchemaUri());
+      System.out.format(&quot;Metadata: %s\n&quot;, datasetResponse.getMetadata());
+      System.out.format(&quot;Create Time: %s\n&quot;, datasetResponse.getCreateTime());
+      System.out.format(&quot;Update Time: %s\n&quot;, datasetResponse.getUpdateTime());
+      System.out.format(&quot;Labels: %s\n&quot;, datasetResponse.getLabelsMap());
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<p>在試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Node.js 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample.\
+ * (Not necessary if passing values as arguments)
+ */
+
+// const datasetDisplayName = &quot;YOUR_DATASTE_DISPLAY_NAME&quot;;
+// const project = 'YOUR_PROJECT_ID';
+// const location = 'YOUR_PROJECT_LOCATION';
+
+// Imports the Google Cloud Dataset Service Client library
+const {DatasetServiceClient} = require('@google-cloud/aiplatform');
+
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+
+// Instantiates a client
+const datasetServiceClient = new DatasetServiceClient(clientOptions);
+
+async function createDatasetImage() {
+  // Configure the parent resource
+  const parent = `projects/${project}/locations/${location}`;
+  // Configure the dataset resource
+  const dataset = {
+    displayName: datasetDisplayName,
+    metadataSchemaUri:
+      'gs://google-cloud-aiplatform/schema/dataset/metadata/image_1.0.0.yaml',
+  };
+  const request = {
+    parent,
+    dataset,
+  };
+
+  // Create Dataset Request
+  const [response] = await datasetServiceClient.createDataset(request);
+  console.log(`Long running operation: ${response.name}`);
+
+  // Wait for operation to complete
+  await response.promise();
+  const result = response.result;
+
+  console.log('Create dataset image response');
+  console.log(`Name : ${result.name}`);
+  console.log(`Display name : ${result.displayName}`);
+  console.log(`Metadata schema uri : ${result.metadataSchemaUri}`);
+  console.log(`Metadata : ${JSON.stringify(result.metadata)}`);
+  console.log(`Labels : ${JSON.stringify(result.labels)}`);
+}
+createDatasetImage();
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新適用於 Python 的 Vertex AI SDK，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝適用於 Python 的 Vertex AI SDK</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>下列範例使用適用於 Python 的 Agent Platform SDK，同時建立資料集並匯入資料。如果您執行這個範例程式碼，就可以略過本指南的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/create-dataset#import-data">匯入資料</a>一節。</p>
+<p>這個範例特別會匯入單一標籤分類的資料。如果您的模型有不同的目標，則必須調整程式碼。</p>
+<pre><code>from typing import List, Union
+
+from google.cloud import aiplatform
+
+
+def create_and_import_dataset_image_sample(
+    project: str,
+    location: str,
+    display_name: str,
+    src_uris: Union[str, List[str]],
+    sync: bool = True,
+):
+    """
+    src_uris -- a string or list of strings, e.g.
+        ["gs://bucket1/source1.jsonl", "gs://bucket7/source4.jsonl"]
+    """
+
+    aiplatform.init(project=project, location=location)
+
+    ds = aiplatform.ImageDataset.create(
+        display_name=display_name,
+        gcs_source=src_uris,
+        import_schema_uri=aiplatform.schema.dataset.ioformat.image.single_label_classification,
+        sync=sync,
+    )
+
+    ds.wait()
+
+    print(ds.display_name)
+    print(ds.resource_name)
+    return ds
+</code></pre>
+<h2 id="_3">匯入資料</h2>
+<p>建立空白資料集後，您可以將資料匯入資料集。如果您是使用適用於 Python 的 Agent Platform SDK 建立資料集，建立資料集時可能已經匯入了資料。如果是這樣，您可以略過本節。</p>
+<h3 id="rest_1">REST</h3>
+<p>使用任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：資料集所在的區域。例如 <code>us-central1</code>。</li>
+<li><var translate="no">PROJECT_ID</var>：。</li>
+<li><var translate="no">DATASET_ID</var>：資料集的 ID。</li>
+<li><var translate="no">IMPORT_FILE_URI</var>：Cloud Storage 中 CSV 或 <a href="https://jsonlines.org/">JSON Lines</a> 檔案的路徑，該檔案列出儲存在 Cloud Storage 中、要用於模型訓練的資料項目；如要瞭解匯入檔案格式與限制，請參閱<a href="../../../machine-learning/image-data/object-detection/prepare-data.html">準備影像資料</a>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets/DATASET_ID:import
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;import_configs&quot;: [
+    {
+      &quot;gcs_source&quot;: {
+        &quot;uris&quot;: &quot;IMPORT_FILE_URI&quot;
+      },
+     &quot;import_schema_uri&quot; : &quot;gs://google-cloud-aiplatform/schema/dataset/ioformat/image_bounding_box_io_format_1.0.0.yaml&quot;
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送要求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI，或使用會自動將您登入 <code>gcloud</code> CLI 的 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets/DATASET_ID:import&quot;
+</code></pre>
+<h4 id="powershell-windows_1">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 以下指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/datasets/DATASET_ID:import&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會看到類似以下的輸出。您可以使用回應中的 <var translate="no">OPERATION_ID</var>，<a href="../../../machine-learning/image-data/object-detection/create-dataset.html#get-operation">取得作業狀態</a>。</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/datasets/DATASET_ID/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.ImportDataOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2020-07-08T20:32:02.543801Z&quot;,
+      &quot;updateTime&quot;: &quot;2020-07-08T20:32:02.543801Z&quot;
+    }
+  }
+}
+</code></pre>
+<h3 id="java_1">Java</h3>
+<p>在試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">
+import com.google.api.gax.longrunning.OperationFuture;
+import com.google.cloud.aiplatform.v1.DatasetName;
+import com.google.cloud.aiplatform.v1.DatasetServiceClient;
+import com.google.cloud.aiplatform.v1.DatasetServiceSettings;
+import com.google.cloud.aiplatform.v1.GcsSource;
+import com.google.cloud.aiplatform.v1.ImportDataConfig;
+import com.google.cloud.aiplatform.v1.ImportDataOperationMetadata;
+import com.google.cloud.aiplatform.v1.ImportDataResponse;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+
+public class ImportDataImageObjectDetectionSample {
+
+  public static void main(String[] args)
+      throws IOException, InterruptedException, ExecutionException, TimeoutException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String datasetId = &quot;YOUR_DATASET_ID&quot;;
+    String gcsSourceUri =
+        &quot;gs://YOUR_GCS_SOURCE_BUCKET/path_to_your_image_source/[file.csv/file.jsonl]&quot;;
+    importDataImageObjectDetectionSample(project, datasetId, gcsSourceUri);
+  }
+
+  static void importDataImageObjectDetectionSample(
+      String project, String datasetId, String gcsSourceUri)
+      throws IOException, InterruptedException, ExecutionException, TimeoutException {
+    DatasetServiceSettings datasetServiceSettings =
+        DatasetServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (DatasetServiceClient datasetServiceClient =
+        DatasetServiceClient.create(datasetServiceSettings)) {
+      String location = &quot;us-central1&quot;;
+      String importSchemaUri =
+          &quot;gs://google-cloud-aiplatform/schema/dataset/ioformat/&quot;
+              + &quot;image_bounding_box_io_format_1.0.0.yaml&quot;;
+      GcsSource.Builder gcsSource = GcsSource.newBuilder();
+      gcsSource.addUris(gcsSourceUri);
+      DatasetName datasetName = DatasetName.of(project, location, datasetId);
+
+      List&lt;ImportDataConfig&gt; importDataConfigList =
+          Collections.singletonList(
+              ImportDataConfig.newBuilder()
+                  .setGcsSource(gcsSource)
+                  .setImportSchemaUri(importSchemaUri)
+                  .build());
+
+      OperationFuture&lt;ImportDataResponse, ImportDataOperationMetadata&gt; importDataResponseFuture =
+          datasetServiceClient.importDataAsync(datasetName, importDataConfigList);
+      System.out.format(
+          &quot;Operation name: %s\n&quot;, importDataResponseFuture.getInitialFuture().get().getName());
+      System.out.println(&quot;Waiting for operation to finish...&quot;);
+      ImportDataResponse importDataResponse = importDataResponseFuture.get(300, TimeUnit.SECONDS);
+
+      System.out.format(
+          &quot;Import Data Image Object Detection Response: %s\n&quot;, importDataResponse.toString());
+    }
+  }
+}
+</code></pre>
+<h3 id="nodejs_1">Node.js</h3>
+<p>在試用這個範例之前，請先按照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Node.js 設定說明操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample.\
+ * (Not necessary if passing values as arguments)
+ */
+
+// const datasetId = &quot;YOUR_DATASET_ID&quot;;
+// const gcsSourceUri = &quot;YOUR_GCS_SOURCE_URI&quot;;
+// eg. &quot;gs://&lt;your-gcs-bucket&gt;/&lt;import_source_path&gt;/[file.csv/file.jsonl]&quot;
+// const project = &quot;YOUR_PROJECT_ID&quot;;
+// const location = 'YOUR_PROJECT_LOCATION';
+
+// Imports the Google Cloud Dataset Service Client library
+const {DatasetServiceClient} = require('@google-cloud/aiplatform');
+
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+const datasetServiceClient = new DatasetServiceClient(clientOptions);
+
+async function importDataImageObjectDetection() {
+  const name = datasetServiceClient.datasetPath(project, location, datasetId);
+  // Here we use only one import config with one source
+  const importConfigs = [
+    {
+      gcsSource: {uris: [gcsSourceUri]},
+      importSchemaUri:
+        'gs://google-cloud-aiplatform/schema/dataset/ioformat/image_bounding_box_io_format_1.0.0.yaml',
+    },
+  ];
+  const request = {
+    name,
+    importConfigs,
+  };
+
+  // Create Import Data Request
+  const [response] = await datasetServiceClient.importData(request);
+  console.log(`Long running operation : ${response.name}`);
+
+  // Wait for operation to complete
+  await response.promise();
+
+  console.log(
+    `Import data image object detection response : \
+      ${JSON.stringify(response.result)}`
+  );
+}
+importDataImageObjectDetection();
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新適用於 Python 的 Vertex AI SDK，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝適用於 Python 的 Vertex AI SDK</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<pre><code>def image_dataset_import_data_sample(
+    project: str, location: str, src_uris: list, import_schema_uri: str, dataset_id: str
+):
+    aiplatform.init(project=project, location=location)
+
+    ds = aiplatform.ImageDataset(dataset_id)
+
+    ds = ds.import_data(
+        gcs_source=src_uris, import_schema_uri=import_schema_uri, sync=True
+    )
+
+    print(ds.display_name)
+    print(ds.name)
+    print(ds.resource_name)
+    return ds
+</code></pre>
+<h2 id="_4">取得作業狀態</h2>
+<p>有些要求會啟動需要一段時間才能完成的長時間執行作業。這些要求會回傳作業名稱，您可以用來查看作業狀態或取消作業。Agent Platform 提供了輔助方法，方便您對長時間執行作業進行呼叫。詳情請參閱<a href="../../../machine-learning/general/long-running-operations.html">使用長時間執行作業</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/object-detection/create-dataset" target="_blank" rel="noopener">Create dataset</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">建立空白資料集並匯入或關聯您的資料</a></li><li class="l3"><a href="#google-cloud">Google Cloud 主控台</a></li><li class="l3"><a href="#api">API</a></li><li class="l2"><a href="#_2">建立資料集</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_3">匯入資料</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#nodejs_1">Node.js</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_4">取得作業狀態</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

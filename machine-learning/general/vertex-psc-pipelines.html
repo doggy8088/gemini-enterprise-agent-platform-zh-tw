@@ -1,0 +1,2001 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Private Service Connect 存取訓練管道 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vertex-psc-pipelines">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>使用 Private Service Connect 存取訓練管道</div>
+<article><p>Gemini Enterprise Agent Platform Pipelines 是一項代管服務，可協助您在 Google Cloud 平台上
+建立、部署和管理端對端機器學習 (ML) 工作流程。
+它提供無伺服器環境來執行您的管道，讓您不必
+擔心管理基礎架構。</p>
+<p>在本教學課程中，您將在混合式網路環境中使用 Agent Platform Pipelines 執行自訂訓練工作，
+並將訓練好的模型部署至 Gemini Enterprise Agent Platform。</p>
+<p>整個流程需要兩到三個小時才能完成，其中管道執行大約需要 50
+分鐘。</p>
+<p>本教學課程的對象是熟悉 Gemini Enterprise Agent Platform、
+Virtual Private Cloud (VPC)、Google Cloud 控制台和
+<a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works.md.txt">Cloud Shell</a> 的企業網路管理員、資料
+科學家和研究人員。熟悉
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/introduction.md.txt">Vertex AI Workbench</a>
+會有幫助，但不是必要條件。</p>
+<p><img alt="使用 Private Service Connect 存取訓練管道的架構圖。" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/images/vertex-psc-pipelines.png" /></p>
+<h2 id="_1">目標</h2>
+<ul>
+<li>建立兩個 Virtual Private Cloud (VPC) 網路：</li>
+<li>其中一個（<code>vertex-networking-vpc</code>）用於使用 Agent Platform Pipelines API 建立並代管管道範本，以訓練機器學習模型並將其部署至端點。</li>
+<li>另一個（<code>onprem-dataservice-vpc</code>）代表地端網路。</li>
+<li>按照下列方式連接兩個 VPC 網路：</li>
+<li>部署 HA VPN 閘道、Cloud VPN 通道和 Cloud Router，以連接 <code>vertex-networking-vpc</code> 和 <code>onprem-dataservice-vpc</code>。</li>
+<li>建立 Private Service Connect (PSC) 端點，將私人請求轉送至 Agent Platform Pipelines REST API。</li>
+<li>在 <code>vertex-networking-vpc</code> 中設定 Cloud Router 自訂路由通告，向 <code>onprem-dataservice-vpc</code> 宣告 Private Service Connect 端點的路由。</li>
+<li>在 <code>onprem-dataservice-vpc</code> VPC 網路中建立 Filestore 執行個體，並將訓練資料新增至其中的 NFS 共用。</li>
+<li>為訓練工作建立 Python 套件應用程式。</li>
+<li>建立 Agent Platform Pipelines 工作範本，以執行下列操作：</li>
+<li>使用 NFS 共用中的資料建立並執行訓練工作。</li>
+<li>匯入訓練好的模型並上傳至 Gemini Enterprise Agent Platform Model Registry。</li>
+<li>建立 Gemini Enterprise Agent Platform 端點以進行線上預測。</li>
+<li>將模型部署至端點。</li>
+<li>將管道範本上傳至 Artifact Registry 存放區。</li>
+<li>使用 Agent Platform Pipelines REST API，從地端資料服務主機（<code>on-prem-dataservice-host</code>）觸發管道執行。</li>
+</ul>
+<h2 id="_2">費用</h2>
+<p>在本文件中，您會使用下列 Google Cloud 的計費元件：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/nat/pricing">Cloud NAT</a></li>
+<li><a href="https://docs.cloud.google.com/storage/pricing">Cloud Storage</a></li>
+<li><a href="https://docs.cloud.google.com/network-connectivity/pricing#vpn-pricing">Cloud VPN</a></li>
+<li><a href="https://cloud.google.com/compute/all-pricing">Compute Engine</a></li>
+<li><a href="https://docs.cloud.google.com/filestore/pricing">Filestore</a></li>
+<li><a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Gemini Enterprise Agent Platform</a></li>
+<li><a href="https://docs.cloud.google.com/vpc/pricing">Virtual Private Cloud</a></li>
+</ul>
+<p>若要根據預計用量產生費用估算，
+請使用<a href="https://docs.cloud.google.com/products/calculator">定價計算機</a>。
+新的 Google Cloud 使用者可能符合<a href="https://docs.cloud.google.com/free">免費試用</a>資格。</p>
+<p><br /></p>
+<p>完成本文件所述的工作後，您可以刪除所建立的資源，
+以避免持續計費。如需更多資訊，請參閱
+<a href="../../machine-learning/general/vertex-psc-pipelines.html#clean-up">清理</a>。</p>
+<h2 id="_3">開始之前</h2>
+<ol>
+<li>在 Google Cloud 控制台中，前往專案選取器頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/projectselector2/home/dashboard">前往專案選取器</a>
+2. 選取或建立 Google Cloud 專案。</p>
+<p><strong>選取或建立專案所需的角色</strong>
+   - <strong>選取專案</strong>：選取專案不需要特定的 IAM 角色——您可以選取任何已獲授角色的專案。
+   - <strong>建立專案</strong>：若要建立專案，您需要 Project Creator 角色（<code>roles/resourcemanager.projectCreator</code>），其中包含 <code>resourcemanager.projects.create</code> 權限。<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access">瞭解如何授予
+     角色</a>。
+3.
+   <a href="https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled.md.txt#confirm_billing_is_enabled_on_a_project">確認已為您的 Google Cloud 專案啟用計費功能</a>。</p>
+<ol start="4">
+<li>開啟 <a href="https://docs.cloud.google.com/shell/docs/launching-cloud-shell-editor.md.txt">Cloud Shell</a> 以執行本教學課程中列出的指令。Cloud Shell 是 Google Cloud 的互動式殼層環境，可讓您從網頁瀏覽器管理專案和資源。</li>
+<li>在 Cloud Shell 中，將目前的專案設為您的 Google Cloud 專案 ID，並將相同的專案 ID 儲存到 <code>projectid</code> 殼層變數中：</li>
+</ol>
+<p><code>projectid="PROJECT_ID"
+     gcloud config set project ${projectid}</code>
+   將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID。如有需要，您可以在 Google Cloud 控制台中找到專案 ID。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/prerequisites.md.txt#find-project-id">尋找您的專案 ID</a>。
+6. 如果您不是專案擁有者，請要求專案擁有者授予您 <a href="https://docs.cloud.google.com/resource-manager/docs/access-control-proj.md.txt#resourcemanager.projectIamAdmin">Project IAM Admin (<code>roles/resourcemanager.projectIamAdmin</code>)</a> 角色。您必須擁有此角色，才能在下一個步驟中授予 IAM 角色。
+7.
+   將角色授予您的使用者帳戶。請針對下列每一個
+   IAM 角色各執行一次下列指令：
+   <code>roles/artifactregistry.admin,
+   roles/artifactregistry.repoAdmin,
+   roles/compute.instanceAdmin.v1,
+   roles/compute.networkAdmin,
+   roles/compute.securityAdmin,
+   roles/dns.admin,
+   roles/file.editor,
+   roles/logging.viewer,
+   roles/logging.admin,
+   roles/notebooks.admin,
+   roles/iam.serviceAccountAdmin,
+   roles/iam.serviceAccountUser,
+   roles/servicedirectory.editor,
+   roles/servicemanagement.quotaAdmin,
+   roles/serviceusage.serviceUsageAdmin,
+   roles/storage.admin,
+   roles/storage.objectAdmin,
+   roles/aiplatform.admin,
+   roles/aiplatform.user,
+   roles/aiplatform.viewer,
+   roles/iap.admin,
+   roles/iap.tunnelResourceAccessor,
+   roles/resourcemanager.projectIamAdmin</code></p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding PROJECT_ID --member="user:USER_IDENTIFIER" --role=ROLE</code></p>
+<p>替換下列項目：
+   - <code>PROJECT_ID</code>：您的專案 ID。
+   - <code>USER_IDENTIFIER</code>：您的使用者帳戶的識別碼。例如，<code>myemail@example.com</code>。
+   - <code>ROLE</code>：您授予使用者帳戶的 IAM 角色。
+8.</p>
+<p>啟用 DNS、
+   Artifact Registry、
+   IAM、
+   Compute Engine、
+   Cloud Logging、
+   Network Connectivity、
+   Notebooks、
+   Cloud Filestore、
+   Service Networking、
+   Service Usage、
+   和 Agent Platform API（若尚未啟用）：</p>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>若要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您
+   建立了該專案，透過 Owner 角色（<code>roles/owner</code>）您可能已經擁有這項權限。否則，您可以透過
+   Service Usage Admin 角色（<code>roles/serviceusage.serviceUsageAdmin</code>）取得這項權限。
+   <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">瞭解如何授予角色</a>。</p>
+<p><code>bash
+   gcloud services enable dns.googleapis.com artifactregistry.googleapis.com iam.googleapis.com compute.googleapis.com logging.googleapis.com networkconnectivity.googleapis.com notebooks.googleapis.com file.googleapis.com servicenetworking.googleapis.com serviceusage.googleapis.com aiplatform.googleapis.com</code></p>
+<h2 id="vpc">建立 VPC 網路</h2>
+<p>在本節中，您將建立兩個 VPC 網路：一個用於存取
+Agent Platform Pipelines 的 Google API，另一個用於模擬地端
+網路。在兩個 VPC
+網路中，您各建立一個 Cloud Router 和 Cloud NAT 閘道。
+Cloud NAT 閘道可為沒有外部 IP 位址的 Compute Engine
+虛擬機器 (VM) 執行個體提供對外連線。</p>
+<ol>
+<li>在 Cloud Shell 中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+2. 建立 <code>vertex-networking-vpc</code> VPC 網路：</p>
+<p><code>bash
+   gcloud compute networks create vertex-networking-vpc \
+       --subnet-mode custom</code>
+3. 在 <code>vertex-networking-vpc</code> 網路中，建立名為
+   <code>pipeline-networking-subnet1</code> 的子網路，主要 IPv4 範圍為 <code>10.0.0.0/24</code>：</p>
+<p><code>bash
+   gcloud compute networks subnets create pipeline-networking-subnet1 \
+       --range=10.0.0.0/24 \
+       --network=vertex-networking-vpc \
+       --region=us-central1 \
+       --enable-private-ip-google-access</code>
+4. 建立用於模擬地端網路的 VPC 網路
+   （<code>onprem-dataservice-vpc</code>）：</p>
+<p><code>bash
+   gcloud compute networks create onprem-dataservice-vpc \
+       --subnet-mode custom</code>
+5. 在 <code>onprem-dataservice-vpc</code> 網路中，建立名為 <code>onprem-dataservice-vpc-subnet1</code> 的子網路，
+   主要 IPv4 範圍為 <code>172.16.10.0/24</code>：</p>
+<p><code>bash
+   gcloud compute networks subnets create onprem-dataservice-vpc-subnet1 \
+       --network onprem-dataservice-vpc \
+       --range 172.16.10.0/24 \
+       --region us-central1 \
+       --enable-private-ip-google-access</code></p>
+<h3 id="vpc_1">確認 VPC 網路設定正確</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往
+   <strong>VPC 網路</strong>頁面上的<strong>目前專案中的網路</strong>分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/networks/list?pageTab=CURRENT_PROJECT_NETWORKS">前往 VPC 網路</a>
+2. 在 VPC 網路清單中，確認兩個
+   網路已建立：<code>vertex-networking-vpc</code> 和 <code>onprem-dataservice-vpc</code>。</p>
+<ol start="3">
+<li>
+<p>按一下<strong>目前專案中的子網路</strong>分頁。</p>
+</li>
+<li>
+<p>在 VPC 子網路清單中，確認
+   <code>pipeline-networking-subnet1</code> 和 <code>onprem-dataservice-vpc-subnet1</code> 子網路已建立。</p>
+</li>
+</ol>
+<h2 id="_4">設定混合式連線</h2>
+<p>在本節中，您將建立兩個互相連接的 HA VPN
+閘道。其中一個位於
+<code>vertex-networking-vpc</code> VPC 網路。另一個位於
+<code>onprem-dataservice-vpc</code> VPC 網路。每個閘道都包含一個
+Cloud Router 和一對 VPN 通道。</p>
+<h3 id="ha-vpn">建立 HA VPN 閘道</h3>
+<ol>
+<li>在 Cloud Shell 中，建立
+   <code>vertex-networking-vpc</code> VPC 網路的 HA VPN 閘道：</li>
+</ol>
+<p><code>bash
+   gcloud compute vpn-gateways create vertex-networking-vpn-gw1 \
+       --network vertex-networking-vpc \
+       --region us-central1</code>
+2. 建立 <code>onprem-dataservice-vpc</code>
+   VPC 網路的 HA VPN 閘道：</p>
+<p><code>bash
+   gcloud compute vpn-gateways create onprem-vpn-gw1 \
+       --network onprem-dataservice-vpc \
+       --region us-central1</code>
+3. 在 Google Cloud 控制台中，前往
+   <strong>VPN</strong> 頁面上的 <strong>Cloud VPN 閘道</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/hybrid/vpn?tab=gateways">前往 VPN</a>
+4. 確認兩個
+   閘道（<code>vertex-networking-vpn-gw1</code> 和 <code>onprem-vpn-gw1</code>）已建立，
+   且每個閘道都有兩個介面 IP 位址。</p>
+<h3 id="cloud-router-cloud-nat">建立 Cloud Router 和 Cloud NAT 閘道</h3>
+<p>在兩個 VPC 網路中，您各建立兩個
+Cloud Router：一個搭配 Cloud NAT 使用，另一個用於管理
+HA VPN 的 BGP 工作階段。</p>
+<ol>
+<li>在 Cloud Shell 中，為
+   <code>vertex-networking-vpc</code> VPC 網路建立要用於
+   VPN 的 Cloud Router：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers create vertex-networking-vpc-router1 \
+       --region us-central1 \
+       --network vertex-networking-vpc \
+       --asn 65001</code>
+2. 為 <code>onprem-dataservice-vpc</code> VPC
+   網路建立要用於 VPN 的 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers create onprem-dataservice-vpc-router1 \
+       --region us-central1 \
+       --network onprem-dataservice-vpc \
+       --asn 65002</code>
+3. 為
+   <code>vertex-networking-vpc</code> VPC 網路建立要用於
+   Cloud NAT 的 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers create cloud-router-us-central1-vertex-nat \
+       --network vertex-networking-vpc \
+       --region us-central1</code>
+4. 在 Cloud Router 上設定 Cloud NAT 閘道：</p>
+<p><code>bash
+   gcloud compute routers nats create cloud-nat-us-central1 \
+       --router=cloud-router-us-central1-vertex-nat \
+       --auto-allocate-nat-external-ips \
+       --nat-all-subnet-ip-ranges \
+       --region us-central1</code>
+5. 為 <code>onprem-dataservice-vpc</code> VPC
+   網路建立要用於 Cloud NAT 的 Cloud Router：</p>
+<p><code>bash
+   gcloud compute routers create cloud-router-us-central1-onprem-nat \
+       --network onprem-dataservice-vpc \
+       --region us-central1</code>
+6. 在 Cloud Router 上設定 Cloud NAT 閘道：</p>
+<p><code>bash
+   gcloud compute routers nats create cloud-nat-us-central1-on-prem \
+       --router=cloud-router-us-central1-onprem-nat \
+       --auto-allocate-nat-external-ips \
+       --nat-all-subnet-ip-ranges \
+       --region us-central1</code>
+7. 在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+8. 在 <strong>Cloud Router</strong> 清單中，確認下列路由器已建立：</p>
+<ul>
+<li><code>cloud-router-us-central1-onprem-nat</code></li>
+<li><code>cloud-router-us-central1-vertex-nat</code></li>
+<li><code>onprem-dataservice-vpc-router1</code></li>
+<li><code>vertex-networking-vpc-router1</code></li>
+</ul>
+<p>您可能需要重新整理 Google Cloud 控制台瀏覽器分頁，才能看到新的值。
+9. 在 Cloud Router 清單中，按一下 <code>cloud-router-us-central1-vertex-nat</code>。</p>
+<ol start="10">
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，確認 <code>cloud-nat-us-central1</code>
+    Cloud NAT 閘道已建立。</p>
+</li>
+<li>
+<p>按一下返回箭頭，
+    返回 <strong>Cloud Router</strong> 頁面。</p>
+</li>
+<li>
+<p>在 Cloud Router 清單中，按一下 <code>cloud-router-us-central1-onprem-nat</code>。</p>
+</li>
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，確認
+    <code>cloud-nat-us-central1-on-prem</code> Cloud NAT 閘道已建立。</p>
+</li>
+</ol>
+<h3 id="vpn">建立 VPN 通道</h3>
+<ol>
+<li>在 Cloud Shell 中，於 <code>vertex-networking-vpc</code> 網路中，建立名為
+   <code>vertex-networking-vpc-tunnel0</code> 的 VPN 通道：</li>
+</ol>
+<p><code>bash
+   gcloud compute vpn-tunnels create vertex-networking-vpc-tunnel0 \
+       --peer-gcp-gateway onprem-vpn-gw1 \
+       --region us-central1 \
+       --ike-version 2 \
+       --shared-secret [ZzTLxKL8fmRykwNDfCvEFIjmlYLhMucH] \
+       --router vertex-networking-vpc-router1 \
+       --vpn-gateway vertex-networking-vpn-gw1 \
+       --interface 0</code>
+2. 在 <code>vertex-networking-vpc</code> 網路中，建立名為
+   <code>vertex-networking-vpc-tunnel1</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create vertex-networking-vpc-tunnel1 \
+       --peer-gcp-gateway onprem-vpn-gw1 \
+       --region us-central1 \
+       --ike-version 2 \
+       --shared-secret [bcyPaboPl8fSkXRmvONGJzWTrc6tRqY5] \
+       --router vertex-networking-vpc-router1 \
+       --vpn-gateway vertex-networking-vpn-gw1 \
+       --interface 1</code>
+3. 在 <code>onprem-dataservice-vpc</code> 網路中，建立名為
+   <code>onprem-dataservice-vpc-tunnel0</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create onprem-dataservice-vpc-tunnel0 \
+       --peer-gcp-gateway vertex-networking-vpn-gw1 \
+       --region us-central1\
+       --ike-version 2 \
+       --shared-secret [ZzTLxKL8fmRykwNDfCvEFIjmlYLhMucH] \
+       --router onprem-dataservice-vpc-router1 \
+       --vpn-gateway onprem-vpn-gw1 \
+       --interface 0</code>
+4. 在 <code>onprem-dataservice-vpc</code> 網路中，建立名為
+   <code>onprem-dataservice-vpc-tunnel1</code> 的 VPN 通道：</p>
+<p><code>bash
+   gcloud compute vpn-tunnels create onprem-dataservice-vpc-tunnel1 \
+       --peer-gcp-gateway vertex-networking-vpn-gw1 \
+       --region us-central1\
+       --ike-version 2 \
+       --shared-secret [bcyPaboPl8fSkXRmvONGJzWTrc6tRqY5] \
+       --router onprem-dataservice-vpc-router1 \
+       --vpn-gateway onprem-vpn-gw1 \
+       --interface 1</code>
+5. 在 Google Cloud 控制台中，前往 <strong>VPN</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/hybrid/vpn">前往 VPN</a>
+6. 在 VPN 通道清單中，確認四個 VPN 通道已建立。</p>
+<h2 id="bgp">建立 BGP 工作階段</h2>
+<p>Cloud Router 使用邊界閘道通訊協定 (BGP) 在您的
+VPC 網路（在本例中為 <code>vertex-networking-vpc</code>）
+與地端網路（以 <code>onprem-dataservice-vpc</code> 代表）之間交換路由。在 Cloud Router 上，
+您需要為地端路由器設定介面和 BGP 對等項目。
+介面和 BGP 對等項目設定合起來構成 BGP 工作階段。
+在本節中，您將為 <code>vertex-networking-vpc</code> 建立兩個 BGP 工作階段，
+並為 <code>onprem-dataservice-vpc</code> 建立兩個 BGP 工作階段。</p>
+<p>設定好路由器之間的介面和 BGP 對等項目後，
+路由器會自動開始交換路由。</p>
+<h3 id="vertex-networking-vpc-bgp">為 <code>vertex-networking-vpc</code> 建立 BGP 工作階段</h3>
+<ol>
+<li>在 Cloud Shell 中，於 <code>vertex-networking-vpc</code> 網路中，為
+   <code>vertex-networking-vpc-tunnel0</code> 建立 BGP 介面：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers add-interface vertex-networking-vpc-router1 \
+       --interface-name if-tunnel0-to-onprem \
+       --ip-address 169.254.0.1 \
+       --mask-length 30 \
+       --vpn-tunnel vertex-networking-vpc-tunnel0 \
+       --region us-central1</code>
+2. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>bgp-onprem-tunnel0</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer vertex-networking-vpc-router1 \
+       --peer-name bgp-onprem-tunnel0 \
+       --interface if-tunnel0-to-onprem \
+       --peer-ip-address 169.254.0.2 \
+       --peer-asn 65002 \
+       --region us-central1</code>
+3. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>vertex-networking-vpc-tunnel1</code> 建立 BGP 介面：</p>
+<p><code>bash
+   gcloud compute routers add-interface vertex-networking-vpc-router1 \
+       --interface-name if-tunnel1-to-onprem \
+       --ip-address 169.254.1.1 \
+       --mask-length 30 \
+       --vpn-tunnel vertex-networking-vpc-tunnel1 \
+       --region us-central1</code>
+4. 在 <code>vertex-networking-vpc</code> 網路中，為
+   <code>bgp-onprem-tunnel1</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer vertex-networking-vpc-router1 \
+       --peer-name bgp-onprem-tunnel1 \
+       --interface if-tunnel1-to-onprem \
+       --peer-ip-address 169.254.1.2 \
+       --peer-asn 65002 \
+       --region us-central1</code></p>
+<h3 id="onprem-dataservice-vpc-bgp">為 <code>onprem-dataservice-vpc</code> 建立 BGP 工作階段</h3>
+<ol>
+<li>在 <code>onprem-dataservice-vpc</code> 網路中，為
+   <code>onprem-dataservice-vpc-tunnel0</code> 建立 BGP 介面：</li>
+</ol>
+<p><code>bash
+   gcloud compute routers add-interface onprem-dataservice-vpc-router1 \
+       --interface-name if-tunnel0-to-vertex-networking-vpc \
+       --ip-address 169.254.0.2 \
+       --mask-length 30 \
+       --vpn-tunnel onprem-dataservice-vpc-tunnel0 \
+       --region us-central1</code>
+2. 在 <code>onprem-dataservice-vpc</code> 網路中，為
+   <code>bgp-vertex-networking-vpc-tunnel0</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer onprem-dataservice-vpc-router1 \
+       --peer-name bgp-vertex-networking-vpc-tunnel0 \
+       --interface if-tunnel0-to-vertex-networking-vpc \
+       --peer-ip-address 169.254.0.1 \
+       --peer-asn 65001 \
+       --region us-central1</code>
+3. 在 <code>onprem-dataservice-vpc</code> 網路中，為
+   <code>onprem-dataservice-vpc-tunnel1</code> 建立 BGP 介面：</p>
+<p><code>bash
+   gcloud compute routers add-interface onprem-dataservice-vpc-router1  \
+       --interface-name if-tunnel1-to-vertex-networking-vpc \
+       --ip-address 169.254.1.2 \
+       --mask-length 30 \
+       --vpn-tunnel onprem-dataservice-vpc-tunnel1 \
+       --region us-central1</code>
+4. 在 <code>onprem-dataservice-vpc</code> 網路中，為
+   <code>bgp-vertex-networking-vpc-tunnel1</code> 建立 BGP 對等項目：</p>
+<p><code>bash
+   gcloud compute routers add-bgp-peer onprem-dataservice-vpc-router1 \
+       --peer-name bgp-vertex-networking-vpc-tunnel1 \
+       --interface if-tunnel1-to-vertex-networking-vpc \
+       --peer-ip-address 169.254.1.1 \
+       --peer-asn 65001 \
+       --region us-central1</code></p>
+<h3 id="bgp_1">驗證 BGP 工作階段的建立</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>VPN</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/vpn/list">前往 VPN</a>
+2. 在 VPN 通道清單中，確認每個通道的
+   <strong>BGP 工作階段狀態</strong>欄位中的值已從
+   <strong>設定 BGP 工作階段</strong>變更為 <strong>BGP 已建立</strong>。您可能需要重新整理
+   Google Cloud 控制台瀏覽器分頁，才能看到新的值。</p>
+<h3 id="onprem-dataservice-vpc">驗證 <code>onprem-dataservice-vpc</code> 得知的路由</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>VPC 網路</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/networks/list">前往 VPC 網路</a>
+2. 在 VPC 網路清單中，按一下 <code>onprem-dataservice-vpc</code>。</p>
+<ol start="3">
+<li>
+<p>按一下<strong>路由</strong>分頁。</p>
+</li>
+<li>
+<p>在<strong>區域</strong>清單中選取 <strong>us-central1 (Iowa)</strong>，然後按一下<strong>檢視</strong>。</p>
+</li>
+<li>
+<p>在<strong>目的地 IP 範圍</strong>欄位中，確認
+   <code>pipeline-networking-subnet1</code> 子網路的 IP 範圍（<code>10.0.0.0/24</code>）出現兩次。</p>
+</li>
+</ol>
+<p>您可能需要重新整理 Google Cloud 控制台瀏覽器分頁，才能看到這兩筆項目。</p>
+<h3 id="vertex-networking-vpc">驗證 <code>vertex-networking-vpc</code> 得知的路由</h3>
+<ol>
+<li>
+<p>按一下返回箭頭，
+   返回 <strong>VPC 網路</strong>頁面。</p>
+</li>
+<li>
+<p>在 VPC 網路清單中，按一下 <code>vertex-networking-vpc</code>。</p>
+</li>
+<li>
+<p>按一下<strong>路由</strong>分頁。</p>
+</li>
+<li>
+<p>在<strong>區域</strong>清單中選取 <strong>us-central1 (Iowa)</strong>，然後按一下<strong>檢視</strong>。</p>
+</li>
+<li>
+<p>在<strong>目的地 IP 範圍</strong>欄位中，確認 <code>onprem-dataservice-vpc-subnet1</code>
+   子網路的 IP 範圍（<code>172.16.10.0/24</code>）出現兩次。</p>
+</li>
+</ol>
+<h2 id="google-api-private-service-connect">為 Google API 建立 Private Service Connect 端點</h2>
+<p>在本節中，您將為
+Google API 建立 Private Service Connect 端點，用來從地端網路存取 Agent Platform Pipelines REST API。</p>
+<ol>
+<li>在 Cloud Shell 中，保留要用來存取 Google API 的使用者端點 IP 位址：</li>
+</ol>
+<p><code>bash
+   gcloud compute addresses create psc-googleapi-ip \
+       --global \
+       --purpose=PRIVATE_SERVICE_CONNECT \
+       --addresses=192.168.0.1 \
+       --network=vertex-networking-vpc</code>
+2. 建立轉送規則，將端點連接至 Google API 和服務。</p>
+<p><code>bash
+   gcloud compute forwarding-rules create pscvertex \
+      --global \
+      --network=vertex-networking-vpc \
+      --address=psc-googleapi-ip \
+      --target-google-apis-bundle=all-apis</code></p>
+<h2 id="vertex-networking-vpc_1">為 <code>vertex-networking-vpc</code> 建立自訂路由通告</h2>
+<p>在本節中，您將為 <code>vertex-networking-vpc-router1</code>（<code>vertex-networking-vpc</code> 的 Cloud Router）
+建立<a href="https://docs.cloud.google.com/network-connectivity/docs/router/how-to/advertising-custom-ip.md.txt">自訂路由通告</a>，
+向 <code>onprem-dataservice-vpc</code> VPC 網路通告 PSC 端點的 IP 位址。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+2. 在 Cloud Router 清單中，按一下 <code>vertex-networking-vpc-router1</code>。</p>
+<ol start="3">
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，按一下
+   <strong>編輯</strong>。</p>
+</li>
+<li>
+<p>在<strong>通告路由</strong>區段中，針對<strong>路由</strong>，選取
+   <strong>建立自訂路由</strong>。</p>
+</li>
+<li>
+<p>勾選<strong>通告 Cloud Router 可見的所有子網路</strong>核取方塊，
+   繼續通告 Cloud Router 可用的子網路。
+   啟用此選項可模擬預設通告模式下 Cloud Router 的行為。</p>
+</li>
+<li>
+<p>按一下<strong>新增自訂路由</strong>。</p>
+</li>
+<li>
+<p>針對<strong>來源</strong>，選取<strong>自訂 IP 範圍</strong>。</p>
+</li>
+<li>
+<p>針對 <strong>IP 位址範圍</strong>，輸入下列 IP 位址：</p>
+<p>192.168.0.1</p>
+</li>
+<li>
+<p>針對<strong>說明</strong>，輸入下列文字：</p>
+<p>Custom route to advertise Private Service Connect endpoint IP address</p>
+</li>
+<li>
+<p>按一下<strong>完成</strong>，然後按一下<strong>儲存</strong>。</p>
+</li>
+</ol>
+<h3 id="onprem-dataservice-vpc_1">驗證 <code>onprem-dataservice-vpc</code> 已得知通告的路由</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往<strong>路由</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/routes/list">前往路由</a>
+2. 在<strong>有效路由</strong>分頁中，執行下列操作：</p>
+<ol>
+<li>針對<strong>網路</strong>，選擇 <code>onprem-dataservice-vpc</code>。</li>
+<li>針對<strong>區域</strong>，選擇 <code>us-central1 (Iowa)</code>。</li>
+<li>按一下<strong>檢視</strong>。</li>
+<li>
+<p>在路由清單中，確認有兩筆名稱開頭為
+      <code>onprem-dataservice-vpc-router1-bgp-vertex-networking-vpc-tunnel0</code> 的項目，和兩筆名稱開頭為
+      <code>onprem-dataservice-vpc-router1-bgp-vertex-networking-vpc-tunnel1</code> 的項目。</p>
+<p>如果這些項目沒有立即出現，請等候幾分鐘，
+  然後重新整理 Google Cloud 控制台瀏覽器分頁。
+   5. 確認其中兩筆項目的<strong>目的地 IP 範圍</strong>為
+  <code>192.168.0.1/32</code>，
+  另外兩筆的<strong>目的地 IP 範圍</strong>為 <code>10.0.0.0/24</code>。</p>
+</li>
+</ol>
+<h2 id="onprem-dataservice-vpc-vm">在 <code>onprem-dataservice-vpc</code> 中建立 VM 執行個體</h2>
+<p>在本節中，您將建立 VM 執行個體，模擬地端資料
+服務主機。遵循 Compute Engine
+和 IAM
+<a href="https://docs.cloud.google.com/iam/docs/best-practices-service-accounts.md.txt#single-purpose">最佳做法</a>，
+此 VM 使用使用者代管服務帳戶，而非 Compute Engine
+<a href="https://docs.cloud.google.com/iam/docs/service-account-types.md.txt#default">預設服務帳戶</a>。</p>
+<h3 id="vm">為 VM 執行個體建立使用者代管服務帳戶</h3>
+<ol>
+<li>在 Cloud Shell 中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+2. 建立名為 <code>onprem-user-managed-sa</code> 的服務帳戶：</p>
+<p><code>bash
+   gcloud iam service-accounts create onprem-user-managed-sa \
+       --display-name="onprem-user-managed-sa"</code>
+3. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User (<code>roles/aiplatform.user</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/aiplatform.user"</code>
+4. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.viewer">Agent Platform Viewer (<code>roles/aiplatform.viewer</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/aiplatform.viewer"</code>
+5. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/file.md.txt#file.editor">Filestore Editor (<code>roles/file.editor</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/file.editor"</code>
+6. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.serviceAccountAdmin">Service Account Admin (<code>roles/iam.serviceAccountAdmin</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/iam.serviceAccountAdmin"</code>
+7. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.serviceAccountUser">Service Account User (<code>roles/iam.serviceAccountUser</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/iam.serviceAccountUser"</code>
+8. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/artifactregistry.md.txt#artifactregistry.reader">Artifact Registry Reader (<code>roles/artifactregistry.reader</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/artifactregistry.reader"</code>
+9. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/storage.md.txt#storage.objectAdmin">Storage Object Admin (<code>roles/storage.objectAdmin</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/storage.objectAdmin"</code>
+10. 將
+    <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/logging.md.txt#logging.admin">Logging Admin (<code>roles/logging.admin</code>)</a>
+    角色指派給服務帳戶：</p>
+<pre><code>```bash
+gcloud projects add-iam-policy-binding $projectid \
+    --member="serviceAccount:onprem-user-managed-sa@$projectid.iam.gserviceaccount.com" \
+    --role="roles/logging.admin"
+```
+</code></pre>
+<h3 id="on-prem-dataservice-host-vm">建立 <code>on-prem-dataservice-host</code> VM 執行個體</h3>
+<p>您建立的 VM 執行個體沒有外部 IP 位址，
+也不允許直接透過網際網路存取。若要啟用對 VM 的管理存取，
+您可以使用 Identity-Aware Proxy (IAP) TCP 轉送。</p>
+<ol>
+<li>在 Cloud Shell 中，建立 <code>on-prem-dataservice-host</code> VM 執行個體：</li>
+</ol>
+<p>```bash
+   gcloud compute instances create on-prem-dataservice-host \
+       --zone=us-central1-a \
+       --image-family=debian-11 \
+       --image-project=debian-cloud \
+       --subnet=onprem-dataservice-vpc-subnet1 \
+       --scopes=https://www.googleapis.com/auth/cloud-platform \
+       --no-address \
+       --shielded-secure-boot \
+       --service-account=onprem-user-managed-sa@$projectid.iam.gserviceaccount.com \
+       --metadata startup-script="#! /bin/bash
+   sudo apt-get update
+   sudo apt-get install tcpdump dnsutils -y"</p>
+<p>```
+2. 建立防火牆規則，允許 IAP 連接至您的 VM
+   執行個體：</p>
+<p><code>bash
+   gcloud compute firewall-rules create ssh-iap-on-prem-vpc \
+       --network onprem-dataservice-vpc \
+       --allow tcp:22 \
+       --source-ranges=35.235.240.0/20</code></p>
+<h2 id="etchosts-psc">將 <code>/etc/hosts</code> 檔案更新為指向 PSC 端點</h2>
+<p>在本節中，您會在 <code>/etc/hosts</code> 檔案中新增一行，讓傳送至
+公開服務端點（<code>us-central1-aiplatform.googleapis.com</code>）的請求
+重新導向至 PSC 端點（<code>192.168.0.1</code>）。</p>
+<ol>
+<li>在 Cloud Shell 中，使用
+   IAP 登入 <code>on-prem-dataservice-host</code> VM 執行個體：</li>
+</ol>
+<p><code>bash
+   gcloud compute ssh on-prem-dataservice-host \
+     --zone=us-central1-a \
+     --tunnel-through-iap</code>
+2. 在 <code>on-prem-dataservice-host</code> VM 執行個體中，使用文字編輯器，例如
+   <a href="https://www.cs.cmu.edu/%7E15131/f17/topics/vim/vim-cheatsheet.pdf"><code>vim</code></a>
+   或
+   <a href="https://www.nano-editor.org/dist/latest/cheatsheet.html"><code>nano</code></a>
+   開啟 <code>/etc/hosts</code> 檔案，例如：</p>
+<p><code>bash
+   sudo vim /etc/hosts</code>
+3. 在檔案中新增下列行：</p>
+<pre><code>   192.168.0.1 us-central1-aiplatform.googleapis.com
+</code></pre>
+<p>這一行會將 PSC 端點的 IP 位址（<code>192.168.0.1</code>）
+   指派給 Gemini Enterprise Agent Platform Google API 的
+   完整網域名稱（<code>us-central1-aiplatform.googleapis.com</code>）。</p>
+<p>編輯後的檔案應如下所示：</p>
+<p>```text
+   127.0.0.1       localhost
+   ::1             localhost ip6-localhost ip6-loopback
+   ff02::1         ip6-allnodes
+   ff02::2         ip6-allrouters</p>
+<p>192.168.0.1 us-central1-aiplatform.googleapis.com  # Added by you
+   172.16.10.6 on-prem-dataservice-host.us-central1-a.c.PROJECT_ID.internal on-prem-dataservice-host  # Added by Google
+   169.254.169.254 metadata.google.internal  # Added by Google
+   ```
+4. 儲存檔案的方式如下：</p>
+<ul>
+<li>如果您使用 <code>vim</code>，請按 <code>Esc</code> 鍵，然後輸入 <code>:wq</code> 以儲存檔案並結束。</li>
+<li>如果您使用 <code>nano</code>，請輸入 <code>Control+O</code> 並按 <code>Enter</code> 以儲存檔案，然後輸入 <code>Control+X</code> 以結束。
+5. 如下所示 Ping Agent Platform API 端點：</li>
+</ul>
+<p><code>bash
+   ping us-central1-aiplatform.googleapis.com</code></p>
+<p><code>ping</code> 指令應傳回下列輸出。<code>192.168.0.1</code> 是
+   PSC 端點 IP 位址：</p>
+<p><code>bash
+   PING us-central1-aiplatform.googleapis.com (192.168.0.1) 56(84) bytes of data.</code>
+6. 輸入 <code>Control+C</code> 以結束 <code>ping</code>。</p>
+<ol start="7">
+<li>輸入 <code>exit</code> 以結束 <code>on-prem-dataservice-host</code> VM 執行個體，並返回
+   Cloud Shell 提示。</li>
+</ol>
+<h2 id="filestore">為 Filestore 執行個體設定網路</h2>
+<p>在本節中，您將為 VPC
+網路啟用私人服務存取，為建立 Filestore 執行個體並
+將其掛載為網路檔案系統 (NFS) 共用做好準備。若要瞭解本節和下一節的操作內容，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/train-nfs-share.md.txt">掛載 NFS 共用以進行自訂訓練</a>
+和
+<a href="../../machine-learning/general/vpc-peering.html#gcloud">設定 VPC 網路對等連線</a>。</p>
+<h3 id="vpc_2">在 VPC 網路上啟用私人服務存取</h3>
+<p>在本節中，您將建立 Service Networking 連線，並用它
+透過 VPC 網路對等連線，為 <code>onprem-dataservice-vpc</code> VPC
+網路啟用私人服務存取。</p>
+<ol>
+<li>在 Cloud Shell 中，使用
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/compute/addresses/create.md.txt"><code>gcloud compute addresses create</code></a> 設定保留的 IP 位址範圍：</li>
+</ol>
+<p><code>bash
+   gcloud compute addresses create filestore-subnet \
+      --global \
+      --purpose=VPC_PEERING \
+      --addresses=10.243.208.0 \
+      --prefix-length=24 \
+      --description="filestore subnet" \
+      --network=onprem-dataservice-vpc</code>
+2. 使用
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/connect"><code>gcloud services vpc-peerings connect</code></a>，在 <code>onprem-dataservice-vpc</code>
+   VPC 網路與 Google 的 Service Networking 之間建立對等連線：</p>
+<p><code>bash
+   gcloud services vpc-peerings connect \
+       --service=servicenetworking.googleapis.com \
+       --ranges=filestore-subnet \
+       --network=onprem-dataservice-vpc</code>
+3. 更新 VPC 網路對等連線，以啟用自訂已學習路由的匯入和匯出：</p>
+<p><code>bash
+   gcloud compute networks peerings update servicenetworking-googleapis-com \
+       --network=onprem-dataservice-vpc \
+       --import-custom-routes \
+       --export-custom-routes</code>
+4. 在 Google Cloud 控制台中，前往 <strong>VPC 網路對等連線</strong>頁面。</p>
+<p><a href="https://console.cloud.google.com/networking/vpc-connectivity/peering">前往 VPC 網路對等連線</a>
+5. 在 VPC 對等連線清單中，確認有
+   <code>servicenetworking.googleapis.com</code> 與
+   <code>onprem-dataservice-vpc</code> VPC 網路之間的對等連線項目。</p>
+<h3 id="filestore-subnet">為 <code>filestore-subnet</code> 建立自訂路由通告</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+2. 在 Cloud Router 清單中，按一下 <code>onprem-dataservice-vpc-router1</code>。</p>
+<ol start="3">
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，按一下
+   <strong>編輯</strong>。</p>
+</li>
+<li>
+<p>在<strong>通告路由</strong>區段中，針對<strong>路由</strong>，選取
+   <strong>建立自訂路由</strong>。</p>
+</li>
+<li>
+<p>勾選<strong>通告 Cloud Router 可見的所有子網路</strong>核取方塊，
+   繼續通告 Cloud Router 可用的子網路。
+   啟用此選項可模擬預設通告模式下 Cloud Router 的行為。</p>
+</li>
+<li>
+<p>按一下<strong>新增自訂路由</strong>。</p>
+</li>
+<li>
+<p>針對<strong>來源</strong>，選取<strong>自訂 IP 範圍</strong>。</p>
+</li>
+<li>
+<p>針對 <strong>IP 位址範圍</strong>，輸入下列 IP 位址範圍：</p>
+<p>10.243.208.0/24</p>
+</li>
+<li>
+<p>針對<strong>說明</strong>，輸入下列文字：</p>
+<p>Filestore reserved IP address range</p>
+</li>
+<li>
+<p>按一下<strong>完成</strong>，然後按一下<strong>儲存</strong>。</p>
+</li>
+</ol>
+<h2 id="onprem-dataservice-vpc-filestore">在 <code>onprem-dataservice-vpc</code> 網路中建立 Filestore 執行個體</h2>
+<p>為 VPC
+網路啟用私人服務存取後，您可以
+<a href="https://docs.cloud.google.com/filestore/docs/creating-instances.md.txt#google-cloud-console">建立 Filestore 執行個體</a>，
+並將該執行個體掛載為自訂訓練工作的
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/train-nfs-share.md.txt">NFS 共用</a>。
+這可讓訓練工作像存取本機檔案一樣存取遠端檔案，實現高輸送量和低延遲。</p>
+<h3 id="filestore_1">建立 Filestore 執行個體</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Filestore 執行個體</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/filestore/instances">前往 Filestore 執行個體</a>
+2. 按一下<strong>建立執行個體</strong>，並按照下列方式設定執行個體：</p>
+<ul>
+<li>
+<p>將<strong>執行個體 ID</strong> 設為下列值：</p>
+<pre><code> image-data-instance
+</code></pre>
+</li>
+<li>
+<p>將<strong>執行個體類型</strong>設為<strong>基本</strong>。</p>
+</li>
+<li>
+<p>將<strong>儲存空間類型</strong>設為 <strong>HDD</strong>。</p>
+</li>
+<li>
+<p>將<strong>配置容量</strong>設為 1 <code>TiB</code>。</p>
+</li>
+<li>
+<p>將<strong>區域</strong>設為 <strong>us-central1</strong>，將<strong>可用區</strong>設為 <strong>us-central1-c</strong>。</p>
+</li>
+<li>
+<p>將 <strong>VPC 網路</strong>設為 <code>onprem-dataservice-vpc</code>。</p>
+</li>
+<li>
+<p>將<strong>已配置的 IP 範圍</strong>設為<strong>使用現有的已配置 IP 範圍</strong>，
+     並選擇 <code>filestore-subnet</code>。</p>
+</li>
+<li>
+<p>將<strong>檔案共用名稱</strong>設為下列值：</p>
+<pre><code> vol1
+</code></pre>
+</li>
+<li>
+<p>將<strong>存取控制</strong>設為<strong>授予 VPC 網路上的所有用戶端存取權</strong>。</p>
+</li>
+</ul>
+<ol start="3">
+<li>
+<p>按一下<strong>建立</strong>。</p>
+</li>
+<li>
+<p>記下新 Filestore
+   執行個體的 IP 位址。您可能需要重新整理 Google Cloud 控制台瀏覽器分頁，
+   才能看到新執行個體。</p>
+</li>
+</ol>
+<h3 id="filestore_2">掛載 Filestore 檔案共用</h3>
+<ol>
+<li>在 Cloud Shell 中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+2. 登入 <code>on-prem-dataservice-host</code> VM 執行個體：</p>
+<p><code>bash
+   gcloud compute ssh on-prem-dataservice-host \
+       --zone=us-central1-a \
+       --tunnel-through-iap</code>
+3. 在 VM 執行個體上安裝 NFS 套件：</p>
+<p><code>bash
+   sudo apt-get update -y
+   sudo apt-get -y install nfs-common</code>
+4. 為 Filestore 檔案共用建立掛載目錄：</p>
+<p><code>bash
+   sudo mkdir -p /mnt/nfs</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認 <code>/mnt/</code> 內的掛載點資料夾名稱為 <code>nfs</code>。這是因為 NFS 檔案共用會掛載在自訂訓練工作內的 <code>/mnt/nfs/</code> 下。</p>
+</blockquote>
+<ol start="5">
+<li>掛載檔案共用，並將 <var translate="no">FILESTORE_INSTANCE_IP</var> 替換為
+   您的 Filestore 執行個體的 IP 位址：</li>
+</ol>
+<p><code>bash
+   sudo mount FILESTORE_INSTANCE_IP:/vol1 /mnt/nfs</code></p>
+<p>如果連線逾時，請確認您提供的是正確的
+   Filestore 執行個體 IP 位址。
+6. 執行下列指令，確認 NFS 掛載成功：</p>
+<p><code>bash
+   df -h</code></p>
+<p>確認結果中出現 <code>/mnt/nfs</code> 檔案共用：</p>
+<p><code>bash
+   Filesystem           Size  Used Avail Use% Mounted on
+   udev                 1.8G     0  1.8G   0% /dev
+   tmpfs                368M  396K  368M   1% /run
+   /dev/sda1            9.7G  1.9G  7.3G  21% /
+   tmpfs                1.8G     0  1.8G   0% /dev/shm
+   tmpfs                5.0M     0  5.0M   0% /run/lock
+   /dev/sda15           124M   11M  114M   9% /boot/efi
+   tmpfs                368M     0  368M   0% /run/user
+   10.243.208.2:/vol1  1007G     0  956G   0% /mnt/nfs</code>
+7. 變更權限，讓檔案共用可供存取：</p>
+<p><code>bash
+   sudo chmod go+rw /mnt/nfs</code></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>在正式環境中，建議您設定更精細的權限。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/filestore/docs/access-control.md.txt#file-share-access">在檔案共用上設定存取權</a>。</p>
+</blockquote>
+<h3 id="_5">將資料集下載至檔案共用</h3>
+<ol>
+<li>在 <code>on-prem-dataservice-host</code> VM 執行個體中，將資料集下載至
+   檔案共用：</li>
+</ol>
+<p><code>bash
+   gcloud storage cp gs://cloud-samples-data/vertex-ai/dataset-management/datasets/fungi_dataset /mnt/nfs/ --recursive</code></p>
+<p>下載需要幾分鐘時間。
+2. 執行下列指令，確認資料集已成功複製：</p>
+<p><code>bash
+   sudo du -sh /mnt/nfs</code></p>
+<p>預期的輸出為：</p>
+<p><code>text
+   104M    /mnt/nfs</code>
+3. 輸入 <code>exit</code> 以結束 <code>on-prem-dataservice-host</code> VM 執行個體，並返回
+   Cloud Shell 提示。</p>
+<h2 id="_6">為管道建立暫存值區</h2>
+<p>Agent Platform Pipelines 會使用 Cloud Storage 儲存管道執行的成品。執行管道之前，您需要建立 Cloud Storage 值區，以暫存管道執行。</p>
+<p>在 Cloud Shell 中，建立 Cloud Storage 值區：</p>
+<pre><code class="language-bash">gcloud storage buckets create gs://pipelines-staging-bucket-$projectid --location=us-central1
+</code></pre>
+<h2 id="vertex-ai-workbench">為 Vertex AI Workbench 建立使用者代管服務帳戶</h2>
+<ol>
+<li>在 Cloud Shell 中，建立服務帳戶：</li>
+</ol>
+<p><code>bash
+   gcloud iam service-accounts create workbench-sa \
+       --display-name="workbench-sa"</code>
+2. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform User (<code>roles/aiplatform.user</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/aiplatform.user"</code>
+3. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/artifactregistry.md.txt#artifactregistry.admin">Artifact Registry Administrator (<code>artifactregistry.admin</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/artifactregistry.admin"</code>
+4. 將
+   <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/storage.md.txt#storage.admin">Storage Admin (<code>storage.admin</code>)</a>
+   角色指派給服務帳戶：</p>
+<p><code>bash
+   gcloud projects add-iam-policy-binding $projectid \
+       --member="serviceAccount:workbench-sa@$projectid.iam.gserviceaccount.com" \
+       --role="roles/storage.admin"</code></p>
+<h2 id="python">建立 Python 訓練應用程式</h2>
+<p>在本節中，您將建立 Vertex AI Workbench 執行個體，並用它來
+建立 Python 自訂訓練應用程式套件。</p>
+<h3 id="vertex-ai-workbench_1">建立 Vertex AI Workbench 執行個體</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Vertex AI Workbench</strong> 頁面中的<strong>執行個體</strong>
+   分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Agent Platform Workbench</a>
+2. 按一下<strong>建立新的</strong>，然後
+   按一下<strong>進階選項</strong>。</p>
+<p><strong>新執行個體</strong>頁面隨即開啟。
+3. 在<strong>新執行個體</strong>頁面中，
+   於<strong>詳細資料</strong>區段中，提供新
+   執行個體的下列資訊，然後按一下<strong>繼續</strong>：</p>
+<ul>
+<li>
+<p><strong>名稱</strong>：輸入下列值，
+     並將 <var translate="no">PROJECT_ID</var> 替換為專案 ID：</p>
+<p><code>python
+ pipeline-tutorial-PROJECT_ID</code>
+   - <strong>區域</strong>：選取 <strong>us-central1</strong>。</p>
+</li>
+<li>
+<p><strong>可用區</strong>：選取 <strong>us-central1-a</strong>。</p>
+</li>
+<li>
+<p>清除<strong>啟用 Dataproc Serverless 互動式工作階段</strong>
+     核取方塊。</p>
+</li>
+</ul>
+<ol start="4">
+<li>
+<p>在<strong>環境</strong>區段中，按一下<strong>繼續</strong>。</p>
+</li>
+<li>
+<p>在<strong>機器類型</strong>區段中，提供下列資訊，然後按一下<strong>繼續</strong>：</p>
+</li>
+</ol>
+<ul>
+<li><strong>機器類型</strong>：選擇 <strong>N1</strong>，然後從<strong>機器類型</strong>選單中選取 <code>n1-standard-4</code>。</li>
+<li>
+<p><strong>Shielded VM</strong>：選取下列核取方塊：</p>
+<ul>
+<li><strong>Secure Boot</strong></li>
+<li><strong>Virtual Trusted Platform Module (vTPM)</strong></li>
+<li><strong>完整性監控</strong>
+6. 在<strong>磁碟</strong>區段中，確認已選取 <strong>Google 代管加密金鑰</strong>，
+   然後按一下<strong>繼續</strong>：</li>
+</ul>
+</li>
+</ul>
+<ol start="7">
+<li>在<strong>網路</strong>區段中，提供下列資訊，然後按一下<strong>繼續</strong>：</li>
+</ol>
+<ul>
+<li>
+<p><strong>網路</strong>：選取<strong>此專案中的網路</strong>，並完成
+     下列步驟：</p>
+<ol>
+<li>
+<p>在<strong>網路</strong>欄位中，選取 <strong>vertex-networking-vpc</strong>。</p>
+</li>
+<li>
+<p>在<strong>子網路</strong>欄位中，選取 <strong>pipeline-networking-subnet1</strong>。</p>
+</li>
+<li>
+<p>清除<strong>指派外部 IP 位址</strong>核取方塊。不指派
+    外部 IP 位址可防止
+    執行個體接收來自網際網路或其他 VPC 網路的未經請求的通訊。</p>
+</li>
+<li>
+<p>選取<strong>允許 Proxy 存取</strong>核取方塊。</p>
+</li>
+</ol>
+</li>
+</ul>
+<ol start="8">
+<li>在 <strong>IAM 和安全性</strong>區段中，提供下列資訊，然後按一下
+   <strong>繼續</strong>：</li>
+</ol>
+<ul>
+<li>
+<p><strong>IAM 和安全性</strong>：若要授予單一使用者存取執行個體的
+     JupyterLab 介面，請完成下列步驟：</p>
+<ol>
+<li>選取<strong>服務帳戶</strong>。</li>
+<li>清除<strong>使用 Compute Engine 預設服務帳戶</strong>核取方塊。這一步很重要，因為 Compute Engine 預設服務帳戶（以及您剛指定的單一使用者）可能在您的專案上擁有 Editor 角色（<code>roles/editor</code>）。</li>
+<li>
+<p>在<strong>服務帳戶電子郵件</strong>欄位中，輸入下列值，
+    並將 <var translate="no">PROJECT_ID</var> 替換為專案 ID：</p>
+<p><code>text
+workbench-sa@PROJECT_ID.iam.gserviceaccount.com</code></p>
+<p>（這是您稍早建立的自訂服務
+帳戶電子郵件地址。）此服務
+帳戶的權限有限。</p>
+<p>若要進一步瞭解授予存取權的做法，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-access-jupyterlab.md.txt">管理 Agent Platform Workbench 執行個體的 JupyterLab 介面存取權</a>。
+   - <strong>安全性選項</strong>：清除下列核取方塊：</p>
+</li>
+</ol>
+<ul>
+<li><strong>執行個體的根存取權</strong></li>
+</ul>
+<p>選取下列核取方塊：
+ - <strong>nbconvert</strong>：<a href="https://nbconvert.readthedocs.io/en/latest/"><code>nbconvert</code></a> 可讓使用者將筆記本檔案匯出並下載為其他檔案類型，例如 HTML、PDF 或 LaTeX。部分 <a href="https://github.com/GoogleCloudPlatform/generative-ai/">Google Cloud Generative AI</a> GitHub 存放區中的筆記本需要這項設定。</p>
+<p>清除下列核取方塊：
+ - <strong>下載檔案</strong></p>
+<p>選取下列核取方塊，除非您處於正式環境：
+ - <strong>終端機存取</strong>：這可讓您從 JupyterLab 使用者介面內存取執行個體的終端機。
+9. 在<strong>系統健康狀態</strong>區段中，清除<strong>環境自動升級</strong>，
+   並提供下列資訊：</p>
+</li>
+<li>
+<p>在<strong>回報</strong>中，選取下列核取方塊：</p>
+<ul>
+<li><strong>回報系統健康狀態</strong></li>
+<li><strong>向 Cloud Monitoring 回報自訂指標</strong></li>
+<li><strong>安裝 Cloud Monitoring</strong></li>
+<li><strong>回報必要 Google 網域的 DNS 狀態</strong>
+10. 按一下<strong>建立</strong>，等待幾分鐘讓 Agent Platform Workbench
+執行個體建立完成。</li>
+</ul>
+</li>
+</ul>
+<h3 id="agent-platform-workbench">在 Agent Platform Workbench 執行個體中執行訓練應用程式</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Gemini Enterprise Agent Platform Workbench</strong> 頁面上的<strong>執行個體</strong>
+   分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Agent Platform Workbench</a>
+2. 在 Agent Platform Workbench 執行個體名稱
+   （<code>pipeline-tutorial-PROJECT_ID</code>）旁，
+   其中 <var translate="no">PROJECT_ID</var> 為專案 ID，按一下<strong>開啟 JupyterLab</strong>。</p>
+<p>您的 Agent Platform Workbench 執行個體會在 JupyterLab 中開啟。
+3. 選取<strong>檔案 &gt; 新增 &gt; 終端機</strong>。</p>
+<ol start="4">
+<li>在 JupyterLab 終端機（不是 Cloud Shell）中，
+   為您的專案定義環境變數。將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID</code>
+5. 為訓練應用程式建立父目錄（仍在
+   JupyterLab 終端機中）：</p>
+<p><code>bash
+   mkdir fungi_training_package
+   mkdir fungi_training_package/trainer</code>
+6. 在<strong>檔案瀏覽器</strong>中，
+   按兩下 <code>fungi_training_package</code> 資料夾，然後按兩下 <code>trainer</code> 資料夾。</p>
+<ol start="7">
+<li>
+<p>在<strong>檔案瀏覽器</strong>中，
+   在檔案清單的空白處（<strong>名稱</strong>標題下方）按一下滑鼠右鍵，然後選取
+   <strong>新增檔案</strong>。</p>
+</li>
+<li>
+<p>在新檔案上按一下滑鼠右鍵，然後選取<strong>重新命名檔案</strong>。</p>
+</li>
+<li>
+<p>將檔案從 <code>untitled.txt</code> 重新命名為 <code>task.py</code>。</p>
+</li>
+<li>
+<p>按兩下 <code>task.py</code> 檔案以開啟。</p>
+</li>
+<li>
+<p>將下列程式碼複製到 <code>task.py</code> 中：</p>
+<p>```bash</p>
+<h1 id="import-the-libraries">Import the libraries</h1>
+<p>import tensorflow as tf
+from tensorflow.python.client import device_lib
+import argparse
+import os
+import sys</p>
+<h1 id="add-parser-arguments">add parser arguments</h1>
+<p>parser = argparse.ArgumentParser()
+parser.add_argument('--data-dir', dest='dataset_dir', type=str,
+                 help='Dir to access dataset.')
+parser.add_argument('--model-dir', dest='model_dir', default=os.getenv("AIP_MODEL_DIR"), type=str,
+                 help='Dir to save the model.')
+parser.add_argument('--epochs', dest='epochs', default=10, type=int,
+                 help='Number of epochs.')
+parser.add_argument('--batch-size', dest='batch_size', default=32, type=int,
+                 help='Number of images per batch.')
+parser.add_argument('--distribute', dest='distribute', default='single', type=str,
+                 help='distributed training strategy.')
+args = parser.parse_args()</p>
+<h1 id="print-the-tf-version-and-config">print the tf version and config</h1>
+<p>print('Python Version = {}'.format(sys.version))
+print('TensorFlow Version = {}'.format(tf.<strong>version</strong>))
+print('TF_CONFIG = {}'.format(os.environ.get('TF_CONFIG', 'Not found')))
+print('DEVICES', device_lib.list_local_devices())</p>
+<h1 id="single-machine-single-compute-device">Single Machine, single compute device</h1>
+<p>if args.distribute == 'single':
+    if tf.test.is_gpu_available():
+        strategy = tf.distribute.OneDeviceStrategy(device="/gpu:0")
+    else:
+        strategy = tf.distribute.OneDeviceStrategy(device="/cpu:0")</p>
+<h1 id="single-machine-multiple-compute-device">Single Machine, multiple compute device</h1>
+<p>elif args.distribute == 'mirror':
+    strategy = tf.distribute.MirroredStrategy()</p>
+<h1 id="multiple-machine-multiple-compute-device">Multiple Machine, multiple compute device</h1>
+<p>elif args.distribute == 'multi':
+    strategy = tf.distribute.experimental.MultiWorkerMirroredStrategy()</p>
+<h1 id="multi-worker-configuration">Multi-worker configuration</h1>
+<p>print('num_replicas_in_sync = {}'.format(strategy.num_replicas_in_sync))</p>
+<h1 id="preparing-dataset">Preparing dataset</h1>
+<p>BUFFER_SIZE = 1000
+IMG_HEIGHT = 224
+IMG_WIDTH = 224</p>
+<p>def make_datasets_batched(dataset_path, global_batch_size):
+    # Configure the training data generator
+    train_data_dir = os.path.join(dataset_path,"train/")
+    train_ds = tf.keras.utils.image_dataset_from_directory(
+                         train_data_dir,
+                         seed=36,
+                         image_size=(IMG_HEIGHT, IMG_WIDTH),
+                         batch_size=global_batch_size
+               )
+    # Configure the validation data generator
+    val_data_dir = os.path.join(dataset_path,"valid/")
+    val_ds = tf.keras.utils.image_dataset_from_directory(
+                       val_data_dir,
+                       seed=36,
+                       image_size=(IMG_HEIGHT, IMG_WIDTH),
+                       batch_size=global_batch_size
+             )
+    # get the number of classes in the data
+    num_classes = len(train_ds.class_names)</p>
+<pre><code># Configure the dataset for performance
+AUTOTUNE = tf.data.AUTOTUNE
+train_ds = train_ds.cache().shuffle(BUFFER_SIZE).prefetch(buffer_size=AUTOTUNE)
+val_ds = val_ds.cache().prefetch(buffer_size=AUTOTUNE)
+return train_ds, val_ds, num_classes
+</code></pre>
+<h1 id="build-the-keras-model">Build the Keras model</h1>
+<p>def build_and_compile_cnn_model(num_classes):
+    # build a CNN model
+    model = tf.keras.models.Sequential([
+      tf.keras.layers.Rescaling(1./255, input_shape=(IMG_HEIGHT, IMG_WIDTH, 3)),
+      tf.keras.layers.Conv2D(16, 3, padding='same', activation='relu'),
+      tf.keras.layers.MaxPooling2D(),
+      tf.keras.layers.Conv2D(32, 3, padding='same', activation='relu'),
+      tf.keras.layers.MaxPooling2D(),
+      tf.keras.layers.Conv2D(64, 3, padding='same', activation='relu'),
+      tf.keras.layers.MaxPooling2D(),
+      tf.keras.layers.Flatten(),
+      tf.keras.layers.Dense(128, activation='relu'),
+      tf.keras.layers.Dense(num_classes)
+    ])
+    # compile the CNN model
+    model.compile(optimizer='adam',
+               loss=tf.keras.losses.SparseCategoricalCrossentropy(from_logits=True),
+               metrics=['accuracy'])
+    return model</p>
+<h1 id="get-the-strategy-data">Get the strategy data</h1>
+<p>NUM_WORKERS = strategy.num_replicas_in_sync</p>
+<h1 id="here-the-batch-size-scales-up-by-number-of-workers">Here the batch size scales up by number of workers</h1>
+<p>GLOBAL_BATCH_SIZE = args.batch_size * NUM_WORKERS</p>
+<h1 id="create-dataset-generator-objects">Create dataset generator objects</h1>
+<p>train_ds, val_ds, num_classes = make_datasets_batched(args.dataset_dir, GLOBAL_BATCH_SIZE)</p>
+<h1 id="compile-the-model">Compile the model</h1>
+<p>with strategy.scope():
+    # Creation of dataset, and model building/compiling need to be within
+    # <code>strategy.scope()</code>.
+    model = build_and_compile_cnn_model(num_classes)</p>
+<h1 id="fit-the-model-on-the-data">fit the model on the data</h1>
+<p>history = model.fit(train_ds, validation_data=val_ds, epochs=args.epochs)</p>
+<h1 id="save-the-model-to-the-output-dir">save the model to the output dir</h1>
+<p>model.save(args.model_dir)
+```
+12. 選取<strong>檔案 &gt; 儲存 Python 檔案</strong>。</p>
+</li>
+<li>
+<p>在 JupyterLab 終端機中，建立
+    <a href="https://docs.python.org/3/reference/import.html#regular-packages"><code>__init__.py</code></a>
+    檔案於每個子目錄中，使其成為套件：</p>
+<p><code>bash
+touch fungi_training_package/__init__.py
+touch fungi_training_package/trainer/__init__.py</code>
+14. 在<strong>檔案瀏覽器</strong>中，
+按兩下 <code>fungi_training_package</code> 資料夾。</p>
+</li>
+<li>
+<p>選取<strong>檔案 &gt; 新增 &gt; Python 檔案</strong>。</p>
+</li>
+<li>
+<p>在新檔案上按一下滑鼠右鍵，然後選取<strong>重新命名檔案</strong>。</p>
+</li>
+<li>
+<p>將檔案從 <code>untitled.py</code> 重新命名為 <code>setup.py</code>。</p>
+</li>
+<li>
+<p>按兩下 <code>setup.py</code> 檔案以開啟。</p>
+</li>
+<li>
+<p>將下列程式碼複製到 <code>setup.py</code> 中：</p>
+<p><code>python
+from setuptools import find_packages
+from setuptools import setup
+setup(
+   name='trainer',
+   version='0.1',
+   packages=find_packages(),
+   include_package_data=True,
+   description='Training application package for fungi-classification.'
+)</code>
+20. 選取<strong>檔案 &gt; 儲存 Python 檔案</strong>。</p>
+</li>
+<li>
+<p>在終端機中，前往 <code>fungi_training_package</code> 目錄：</p>
+<p><code>bash
+cd fungi_training_package</code>
+22. 使用 <a href="https://docs.python.org/3.10/distutils/sourcedist.html"><code>sdist</code></a>
+指令建立訓練應用程式的原始碼發行版本：</p>
+<p><code>bash
+python setup.py sdist --formats=gztar</code>
+23. 前往父目錄：</p>
+<p><code>bash
+cd ..</code>
+24. 確認您所在的目錄正確：</p>
+<p><code>bash
+pwd</code></p>
+<p>輸出如下所示：</p>
+<p><code>text
+/home/jupyter</code>
+25. 將 Python 套件複製到暫存值區：</p>
+<p><code>bash
+gcloud storage cp fungi_training_package/dist/trainer-0.1.tar.gz gs://pipelines-staging-bucket-$projectid/training_package/</code>
+26. 確認暫存值區包含該套件：</p>
+<p><code>bash
+gcloud storage ls gs://pipelines-staging-bucket-$projectid/training_package</code></p>
+<p>輸出為：</p>
+<p><code>bash
+gs://pipelines-staging-bucket-PROJECT_ID/training_package/trainer-0.1.tar.gz</code></p>
+</li>
+</ol>
+<h2 id="agent-platform-pipelines-service-networking">為 Agent Platform Pipelines 建立 Service Networking 連線</h2>
+<p>在本節中，您將建立 Service Networking 連線，
+用於建立透過 VPC 網路對等連線連接至
+<code>vertex-networking-vpc</code> VPC 網路的生產者服務。如需更多資訊，請參閱
+<a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt">VPC 網路對等連線</a>。</p>
+<ol>
+<li>在 Cloud Shell 中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+2. 使用
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/compute/addresses/create.md.txt"><code>gcloud compute addresses create</code></a> 設定保留的 IP 位址範圍：</p>
+<p><code>bash
+   gcloud compute addresses create vertex-pipeline-subnet \
+       --global \
+       --purpose=VPC_PEERING \
+       --addresses=192.168.10.0 \
+       --prefix-length=24 \
+       --description="pipeline subnet" \
+       --network=vertex-networking-vpc</code>
+3. 使用
+   <a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/connect"><code>gcloud services vpc-peerings connect</code></a>，在 <code>vertex-networking-vpc</code>
+   VPC 網路與 Google 的 Service Networking 之間建立對等連線：</p>
+<p><code>bash
+   gcloud services vpc-peerings connect \
+       --service=servicenetworking.googleapis.com \
+       --ranges=vertex-pipeline-subnet \
+       --network=vertex-networking-vpc</code>
+4. 更新 VPC 對等連線，以啟用自訂已學習路由的匯入和匯出：</p>
+<p><code>bash
+   gcloud compute networks peerings update servicenetworking-googleapis-com \
+       --network=vertex-networking-vpc \
+       --import-custom-routes \
+       --export-custom-routes</code></p>
+<h2 id="pipeline-networking-cloud-router">從 <code>pipeline-networking</code> Cloud Router 通告管道子網路</h2>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Cloud Router</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+2. 在 Cloud Router 清單中，按一下 <code>vertex-networking-vpc-router1</code>。</p>
+<ol start="3">
+<li>
+<p>在<strong>路由器詳細資料</strong>頁面中，按一下
+   <strong>編輯</strong>。</p>
+</li>
+<li>
+<p>按一下<strong>新增自訂路由</strong>。</p>
+</li>
+<li>
+<p>針對<strong>來源</strong>，選取<strong>自訂 IP 範圍</strong>。</p>
+</li>
+<li>
+<p>針對 <strong>IP 位址範圍</strong>，輸入下列 IP 位址範圍：</p>
+</li>
+</ol>
+<p><code>bash
+   192.168.10.0/24</code>
+7. 針對<strong>說明</strong>，輸入下列文字：</p>
+<p><code>bash
+   Agent Platform Pipelines reserved subnet</code>
+8. 按一下<strong>完成</strong>，然後按一下<strong>儲存</strong>。</p>
+<h2 id="artifact-registry">建立管道範本並上傳至 Artifact Registry</h2>
+<p>在本節中，您將建立並上傳 Kubeflow Pipelines (KFP)
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/create-pipeline-template.md.txt">管道範本</a>。
+此範本包含可由單一使用者或多位使用者重複使用多次的工作流程定義。</p>
+<h3 id="_7">定義並編譯管道</h3>
+<ol>
+<li>
+<p>在 JupyterLab 中，於
+   <strong>檔案瀏覽器</strong>中，
+   按兩下頂層資料夾。</p>
+</li>
+<li>
+<p>選取<strong>檔案 &gt; 新增 &gt; 筆記本</strong>。</p>
+</li>
+<li>
+<p>從<strong>選取核心</strong>選單中，選取 <code>Python 3 (ipykernel)</code>，然後按一下
+   <strong>選取</strong>。</p>
+</li>
+<li>
+<p>在新的筆記本儲存格中，執行下列指令，確認您擁有
+   最新版本的 <code>pip</code>：</p>
+</li>
+</ol>
+<p><code>python
+   !python -m pip install --upgrade pip</code>
+5. 執行下列指令，從 Python Package Index (PyPI) 安裝 Google Cloud Pipeline Components
+   SDK：</p>
+<p><code>python
+   !pip install --upgrade google-cloud-pipeline-components</code>
+6. 安裝完成後，選取<strong>核心 &gt; 重新啟動核心</strong>，
+   重新啟動核心並確認程式庫可供匯入。</p>
+<ol start="7">
+<li>在新的筆記本儲存格中執行下列程式碼，以定義管道：</li>
+</ol>
+<p>```python
+   from kfp import dsl
+   # define the train-deploy pipeline
+   @dsl.pipeline(name="custom-image-classification-pipeline")
+   def custom_image_classification_pipeline(
+    project: str,
+    training_job_display_name: str,
+    worker_pool_specs: list,
+    base_output_dir: str,
+    model_artifact_uri: str,
+    prediction_container_uri: str,
+    model_display_name: str,
+    endpoint_display_name: str,
+    network: str = '',
+    location: str="us-central1",
+    serving_machine_type: str="n1-standard-4",
+    serving_min_replica_count: int=1,
+    serving_max_replica_count: int=1
+    ):
+    from google_cloud_pipeline_components.types import artifact_types
+    from google_cloud_pipeline_components.v1.custom_job import CustomTrainingJobOp
+    from google_cloud_pipeline_components.v1.model import ModelUploadOp
+    from google_cloud_pipeline_components.v1.endpoint import (EndpointCreateOp,
+                                                              ModelDeployOp)
+    from kfp.dsl import importer</p>
+<pre><code># Train the model task
+custom_job_task = CustomTrainingJobOp(
+     project=project,
+     display_name=training_job_display_name,
+     worker_pool_specs=worker_pool_specs,
+     base_output_directory=base_output_dir,
+     location=location,
+     network=network
+     )
+
+# Import the model task
+import_unmanaged_model_task = importer(
+     artifact_uri=model_artifact_uri,
+     artifact_class=artifact_types.UnmanagedContainerModel,
+     metadata={
+        "containerSpec": {
+           "imageUri": prediction_container_uri,
+           },
+        },
+        ).after(custom_job_task)
+# Model upload task
+model_upload_op = ModelUploadOp(
+     project=project,
+     display_name=model_display_name,
+     unmanaged_container_model=import_unmanaged_model_task.outputs["artifact"],
+     )
+model_upload_op.after(import_unmanaged_model_task)
+# Create Endpoint task
+endpoint_create_op = EndpointCreateOp(
+     project=project,
+     display_name=endpoint_display_name,
+     )
+# Deploy the model to the endpoint
+ModelDeployOp(
+     endpoint=endpoint_create_op.outputs["endpoint"],
+     model=model_upload_op.outputs["model"],
+     dedicated_resources_machine_type=serving_machine_type,
+     dedicated_resources_min_replica_count=serving_min_replica_count,
+     dedicated_resources_max_replica_count=serving_max_replica_count,
+     )
+</code></pre>
+<p>```
+8. 在新的筆記本儲存格中執行下列程式碼，以編譯管道
+   定義：</p>
+<p><code>python
+   from kfp import compiler
+   PIPELINE_FILE = "pipeline_config.yaml"
+   compiler.Compiler().compile(
+       pipeline_func=custom_image_classification_pipeline,
+       package_path=PIPELINE_FILE,
+   )</code></p>
+<p>在<strong>檔案瀏覽器</strong>中，
+   檔案清單中會出現名為 <code>pipeline_config.yaml</code> 的檔案。</p>
+<h3 id="artifact-registry_1">建立 Artifact Registry 存放區</h3>
+<ol>
+<li>在新的筆記本儲存格中執行下列程式碼，以建立 KFP 類型的成品
+   存放區：</li>
+</ol>
+<p><code>bash
+   REPO_NAME="fungi-repo"
+   REGION="us-central1"
+   !gcloud artifacts repositories create $REPO_NAME --location=$REGION --repository-format=KFP</code></p>
+<h3 id="artifact-registry_2">將管道範本上傳至 Artifact Registry</h3>
+<p>在本節中，您將設定 Kubeflow Pipelines SDK 登錄用戶端，
+並從 JupyterLab 筆記本將編譯好的管道範本上傳至 Artifact Registry。</p>
+<ol>
+<li>在您的 JupyterLab 筆記本中，執行下列程式碼以上傳管道
+   範本，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>python
+   PROJECT_ID = "PROJECT_ID"
+   from kfp.registry import RegistryClient
+   host = f"https://{REGION}-kfp.pkg.dev/{PROJECT_ID}/{REPO_NAME}"
+   client = RegistryClient(host=host)
+   TEMPLATE_NAME, VERSION_NAME = client.upload_pipeline(
+      file_name=PIPELINE_FILE,
+      tags=["v1", "latest"],
+      extra_headers={"description":"This is an example pipeline template."})</code>
+2. 在 Google Cloud 控制台中，若要確認範本已上傳，請前往
+   <strong>Agent Platform Pipelines 範本</strong>。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines/templates">前往管道</a>
+3. 若要開啟<strong>選取存放區</strong>窗格，請按一下<strong>選取存放區</strong>。</p>
+<ol start="4">
+<li>
+<p>在存放區清單中，按一下您建立的存放區（<code>fungi-repo</code>），然後
+   按一下<strong>選取</strong>。</p>
+</li>
+<li>
+<p>確認您的管道（<code>custom-image-classification-pipeline</code>）出現在
+   清單中。</p>
+</li>
+</ol>
+<h2 id="_8">從地端觸發管道執行</h2>
+<p>在本節中，管道範本和訓練套件都已就緒，
+您將使用 cURL 從地端應用程式觸發管道執行。</p>
+<h3 id="_9">提供管道參數</h3>
+<ol>
+<li>在您的 JupyterLab 筆記本中，執行
+   下列指令以確認管道範本名稱：</li>
+</ol>
+<p><code>bash
+   print (TEMPLATE_NAME)</code></p>
+<p>傳回的範本名稱為：</p>
+<p><code>text
+   custom-image-classification-pipeline</code>
+2. 執行下列指令以取得管道範本版本：</p>
+<p><code>bash
+   print (VERSION_NAME)</code></p>
+<p>傳回的管道範本版本名稱如下所示：</p>
+<p><code>text
+   sha256:41eea21e0d890460b6e6333c8070d7d23d314afd9c7314c165efd41cddff86c7</code></p>
+<p>請記下整個版本名稱字串。
+3. 在 Cloud Shell 中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</p>
+<p><code>bash
+   projectid=PROJECT_ID
+   gcloud config set project ${projectid}</code>
+4. 登入 <code>on-prem-dataservice-host</code> VM 執行個體：</p>
+<p><code>bash
+   gcloud compute ssh on-prem-dataservice-host \
+       --zone=us-central1-a \
+       --tunnel-through-iap</code>
+5. 在 <code>on-prem-dataservice-host</code> VM 執行個體中，使用文字編輯器，例如
+   <a href="https://www.cs.cmu.edu/%7E15131/f17/topics/vim/vim-cheatsheet.pdf"><code>vim</code></a>
+   或
+   <a href="https://www.nano-editor.org/dist/latest/cheatsheet.html"><code>nano</code></a>
+   建立 <code>request_body.json</code> 檔案，例如：</p>
+<p><code>bash
+   sudo vim request_body.json</code>
+6. 將下列文字新增至 <code>request_body.json</code> 檔案：</p>
+<p><code>json
+   {
+   "displayName": "fungi-image-pipeline-job",
+   "serviceAccount": "onprem-user-managed-sa@PROJECT_ID.iam.gserviceaccount.com",
+   "runtimeConfig":{
+   "gcsOutputDirectory":"gs://pipelines-staging-bucket-PROJECT_ID/pipeline_root/",
+   "parameterValues": {
+      "project": "PROJECT_ID",
+      "training_job_display_name": "fungi-image-training-job",
+      "worker_pool_specs": [{
+         "machine_spec": {
+            "machine_type": "n1-standard-4"
+         },
+         "replica_count": 1,
+         "python_package_spec":{
+            "executor_image_uri":"us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-8.py310:latest",
+            "package_uris": ["gs://pipelines-staging-bucket-PROJECT_ID/training_package/trainer-0.1.tar.gz"],
+            "python_module": "trainer.task",
+            "args": ["--data-dir","/mnt/nfs/fungi_dataset/", "--epochs", "10"],
+            "env": [{"name": "AIP_MODEL_DIR", "value": "gs://pipelines-staging-bucket-PROJECT_ID/model/"}]
+         },
+         "nfs_mounts": [{
+            "server": "FILESTORE_INSTANCE_IP",
+            "path": "/vol1",
+            "mount_point": "/mnt/nfs/"
+         }]
+      }],
+      "base_output_dir":"gs://pipelines-staging-bucket-PROJECT_ID",
+      "model_artifact_uri":"gs://pipelines-staging-bucket-PROJECT_ID/model/",
+      "prediction_container_uri":"us-docker.pkg.dev/vertex-ai/prediction/tf2-cpu.2-8:latest",
+      "model_display_name":"fungi-image-model",
+      "endpoint_display_name":"fungi-image-endpoint",
+      "location": "us-central1",
+      "serving_machine_type":"n1-standard-4",
+      "network":"projects/PROJECT_NUMBER/global/networks/vertex-networking-vpc"
+        }
+   },
+   "templateUri": "https://us-central1-kfp.pkg.dev/PROJECT_ID/fungi-repo/custom-image-classification-pipeline/latest",
+   "templateMetadata": {
+      "version":"VERSION_NAME"
+   }
+   }</code></p>
+<p>替換下列值：
+   - <var translate="no">PROJECT_ID</var>：您的專案 ID
+   - <var translate="no">PROJECT_NUMBER</var>：專案編號。這與專案 ID 不同。您可以在 Google Cloud 控制台的專案 <a href="https://console.cloud.google.com/iam-admin/settings">專案設定</a>頁面中找到專案編號。
+   - <var translate="no">FILESTORE_INSTANCE_IP</var>：Filestore 執行個體 IP 位址，例如 <code>10.243.208.2</code>。您可以在執行個體的 Filestore Instances 頁面中找到。
+   - <var translate="no">VERSION_NAME</var>：您在步驟 2 中記下的管道範本版本名稱（<code>sha256:...</code>）。
+7. 儲存檔案的方式如下：</p>
+<ul>
+<li>如果您使用 <code>vim</code>，請按 <code>Esc</code> 鍵，然後輸入 <code>:wq</code> 以儲存檔案並結束。</li>
+<li>如果您使用 <code>nano</code>，請輸入 <code>Control+O</code> 並按 <code>Enter</code> 以儲存檔案，然後輸入 <code>Control+X</code> 以結束。</li>
+</ul>
+<h3 id="_10">從範本提交管道執行</h3>
+<ol>
+<li>在 <code>on-prem-dataservice-host</code> VM 執行個體中，執行下列
+   指令，並將 <var translate="no">PROJECT_ID</var> 替換為您的專案 ID：</li>
+</ol>
+<p><code>bash
+   curl -v -X POST \
+   -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+   -H "Content-Type: application/json; charset=utf-8" \
+   -d @request_body.json \
+   https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/pipelineJobs</code></p>
+<p>您看到的輸出很長，但主要需要尋找的是
+   下列行，表示服務正在準備執行管道：</p>
+<p><code>text
+   "state": "PIPELINE_STATE_PENDING"</code></p>
+<p>整個管道執行大約需要 45 到 50 分鐘。
+2. 在 Google Cloud 控制台中，於 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往
+   <strong>管道</strong>頁面中的<strong>執行</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines/runs">前往執行</a>
+3. 按一下您的管道執行的執行名稱
+   （<code>custom-image-classification-pipeline</code>）。</p>
+<p>管道執行頁面隨即出現，並顯示管道的執行階段圖表。
+   管道的摘要會顯示在<strong>管道執行分析</strong>窗格中。</p>
+<p>如需瞭解執行階段圖表中顯示的資訊，包括如何查看記錄和使用
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/ml-metadata/introduction.md.txt">Vertex ML Metadata</a>
+   進一步瞭解管道成品，請參閱
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/visualize-pipeline.md.txt">視覺化並分析管道結果</a>。</p>
+<h2 id="_11">清理</h2>
+<p>為避免因本教學課程使用的資源而向您的 Google Cloud 帳戶收費，請
+<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#shutting_down_projects">刪除專案</a>
+（其中包含這些資源），或保留專案並刪除個別
+資源。</p>
+<p>您可以按照下列方式刪除專案中的個別資源：</p>
+<ol>
+<li>
+<p>按照下列方式刪除所有管道執行：</p>
+</li>
+<li>
+<p>在 Google Cloud 控制台中，於 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往
+      <strong>管道</strong>頁面中的<strong>執行</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines/runs">前往執行</a>
+   2. 選取要刪除的管道執行，然後按一下
+  <strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除管道範本：</p>
+</li>
+<li>
+<p>在 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往
+      <strong>管道</strong>頁面中的<strong>您的範本</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines/templates">前往管道</a>
+   2. 在 <code>custom-image-classification-pipeline</code> 管道範本旁，
+  按一下<strong>動作</strong>，然後
+  選取<strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式從 Artifact Registry 刪除存放區：</p>
+</li>
+<li>
+<p>在 <strong>Artifact Registry</strong> 頁面中，前往<strong>存放區</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/artifacts">前往存放區</a>
+   2. 選取 <code>fungi-repo</code> 存放區，然後按一下
+  <strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式從端點取消部署模型：</p>
+</li>
+<li>
+<p>在 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往
+      <strong>線上預測</strong>頁面中的<strong>端點</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints">前往端點</a>
+   2. 按一下 <code>fungi-image-endpoint</code> 以前往端點詳細資料頁面。</p>
+</li>
+<li>
+<p>在您的模型 <code>fungi-image-model</code> 所在的列上，按一下</p>
+<p><strong>動作</strong>，然後選取<strong>從端點取消部署模型</strong>。</p>
+</li>
+<li>
+<p>在<strong>從端點取消部署模型</strong>對話方塊中，按一下<strong>取消部署</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除端點：</p>
+</li>
+<li>
+<p>在 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往
+      <strong>線上預測</strong>頁面中的<strong>端點</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints">前往端點</a>
+   2. 選取 <code>fungi-image-endpoint</code>，然後按一下<strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除模型：</p>
+</li>
+<li>
+<p>前往<strong>模型登錄檔</strong>頁面。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/models">前往模型</a>
+   2. 在您的模型 <code>fungi-image-model</code> 所在的列上，按一下</p>
+<p><strong>動作</strong>，然後選取<strong>刪除模型</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除暫存值區：</p>
+</li>
+<li>
+<p>前往 <strong>Cloud Storage</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/storage">前往 Cloud Storage</a>
+   2. 選取 <code>pipelines-staging-bucket-PROJECT_ID</code>，
+  其中 <var translate="no">PROJECT_ID</var> 為專案 ID，然後按一下
+  <strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除 Agent Platform Workbench 執行個體：</p>
+</li>
+<li>
+<p>在 <strong>Gemini Enterprise Agent Platform</strong> 區段中，前往 <strong>Workbench</strong> 頁面中的<strong>執行個體</strong>分頁。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Agent Platform Workbench</a>
+   2. 選取 <code>pipeline-tutorial-PROJECT_ID</code>
+  Agent Platform Workbench 執行個體，
+  其中 <var translate="no">PROJECT_ID</var> 為專案 ID，
+  然後按一下<strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除 Compute Engine VM 執行個體：</p>
+</li>
+<li>
+<p>前往 <strong>Compute Engine</strong> 頁面。</p>
+<p><a href="https://console.cloud.google.com/compute/instances">前往 Compute Engine</a>
+   2. 選取 <code>on-prem-dataservice-host</code> VM 執行個體，然後
+  按一下<strong>刪除</strong>。</p>
+</li>
+<li>
+<p>按照下列方式刪除 VPN 通道：</p>
+<ol>
+<li>前往 <strong>VPN</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/vpn/list">前往 VPN</a>
+2. 在 <strong>VPN</strong> 頁面中，按一下 <strong>Cloud VPN 通道</strong>分頁。</p>
+<ol start="3">
+<li>在 VPN 通道清單中，選取您在本教學課程中建立的四個 VPN 通道，
+   然後按一下
+   <strong>刪除</strong>。</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 HA VPN 閘道：</p>
+<ol>
+<li>在 <strong>VPN</strong> 頁面中，按一下 <strong>Cloud VPN 閘道</strong>分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/vpn?tab=gateways">前往 Cloud VPN 閘道</a>
+2. 在 VPN 閘道清單中，按一下 <code>onprem-vpn-gw1</code>。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Cloud VPN 閘道詳細資料</strong>頁面中，按一下
+   <strong>刪除 VPN 閘道</strong>。</p>
+</li>
+<li>
+<p>視需要按一下返回箭頭，
+   返回 VPN 閘道清單，然後按一下
+   <code>vertex-networking-vpn-gw1</code>。</p>
+</li>
+<li>
+<p>在 <strong>Cloud VPN 閘道詳細資料</strong>頁面中，按一下
+   <strong>刪除 VPN 閘道</strong>。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 Cloud Router：</p>
+<ol>
+<li>前往 <strong>Cloud Router</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/hybrid/routers/list">前往 Cloud Router</a>
+2. 在 Cloud Router 清單中，選取您在本教學課程中建立的四個路由器。</p>
+<ol start="3">
+<li>若要刪除路由器，請按一下
+   <strong>刪除</strong>。</li>
+</ol>
+<p>這也會刪除連接至
+   Cloud Router 的兩個 Cloud NAT 閘道。
+13. 按照下列方式刪除與
+<code>vertex-networking-vpc</code> 和 <code>onprem-dataservice-vpc</code> VPC 網路的 Service Networking 連線：</p>
+<ol>
+<li>前往 <strong>VPC 網路對等連線</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/peering">前往 VPC 網路對等連線</a>
+2. 選取 <code>servicenetworking-googleapis-com</code>。</p>
+<ol start="3">
+<li>若要刪除連線，請按一下
+   <strong>刪除</strong>。</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 <code>vertex-networking-vpc</code> VPC 網路的
+    <code>pscvertex</code> 轉送規則：</p>
+<ol>
+<li>前往<strong>負載平衡</strong>頁面的<strong>前端</strong>分頁。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/net-services/loadbalancing/list/frontends">前往前端</a>
+2. 在轉送規則清單中，按一下 <code>pscvertex</code>。</p>
+<ol start="3">
+<li>在<strong>全域轉送規則詳細資料</strong>頁面中，按一下
+   <strong>刪除</strong>。</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 Filestore 執行個體：</p>
+<ol>
+<li>前往 <strong>Filestore</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/filestore/instances">前往 Filestore</a>
+2. 選取 <code>image-data-instance</code> 執行個體。</p>
+<ol start="3">
+<li>若要刪除執行個體，請按一下
+   <strong>動作</strong>，然後按一下<strong>刪除執行個體</strong>。</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 VPC 網路：</p>
+<ol>
+<li>前往 <strong>VPC 網路</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/networking/networks/list">前往 VPC 網路</a>
+2. 在 VPC 網路清單中，按一下 <code>onprem-dataservice-vpc</code>。</p>
+<ol start="3">
+<li>在 <strong>VPC 網路詳細資料</strong>頁面中，按一下
+   <strong>刪除 VPC 網路</strong>。</li>
+</ol>
+<p>刪除每個網路也會刪除其子網路、路由和防火牆
+   規則。
+4. 在 VPC 網路清單中，按一下
+   <code>vertex-networking-vpc</code>。</p>
+<ol start="5">
+<li>在 <strong>VPC 網路詳細資料</strong>頁面中，按一下
+   <strong>刪除 VPC 網路</strong>。</li>
+</ol>
+</li>
+<li>
+<p>按照下列方式刪除 <code>workbench-sa</code> 和 <code>onprem-user-managed-sa</code> 服務帳戶：</p>
+<ol>
+<li>前往<strong>服務帳戶</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/iam-admin/serviceaccounts">前往服務帳戶</a>
+2. 選取 <code>onprem-user-managed-sa</code> 和 <code>workbench-sa</code> 服務帳戶，
+   然後按一下<strong>刪除</strong>。</p>
+</li>
+</ol>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>
+<p>瞭解如何使用
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction.md.txt">Agent Platform Pipelines</a> 協調
+  建立和部署機器學習模型的流程。</p>
+</li>
+<li>
+<p>瞭解
+  <a href="https://www.kaggle.com/datasets/anshtanwar/microscopic-fungi-images/data">deFungi 資料集</a>。</p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vertex-psc-pipelines" target="_blank" rel="noopener">Vertex PSC Pipelines</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">目標</a></li><li class="l2"><a href="#_2">費用</a></li><li class="l2"><a href="#_3">開始之前</a></li><li class="l2"><a href="#vpc">建立 VPC 網路</a></li><li class="l3"><a href="#vpc_1">確認 VPC 網路設定正確</a></li><li class="l2"><a href="#_4">設定混合式連線</a></li><li class="l3"><a href="#ha-vpn">建立 HA VPN 閘道</a></li><li class="l3"><a href="#cloud-router-cloud-nat">建立 Cloud Router 和 Cloud NAT 閘道</a></li><li class="l3"><a href="#vpn">建立 VPN 通道</a></li><li class="l2"><a href="#bgp">建立 BGP 工作階段</a></li><li class="l3"><a href="#vertex-networking-vpc-bgp">為 vertex-networking-vpc 建立 BGP 工作階段</a></li><li class="l3"><a href="#onprem-dataservice-vpc-bgp">為 onprem-dataservice-vpc 建立 BGP 工作階段</a></li><li class="l3"><a href="#bgp_1">驗證 BGP 工作階段的建立</a></li><li class="l3"><a href="#onprem-dataservice-vpc">驗證 onprem-dataservice-vpc 得知的路由</a></li><li class="l3"><a href="#vertex-networking-vpc">驗證 vertex-networking-vpc 得知的路由</a></li><li class="l2"><a href="#google-api-private-service-connect">為 Google API 建立 Private Service Connect 端點</a></li><li class="l2"><a href="#vertex-networking-vpc_1">為 vertex-networking-vpc 建立自訂路由通告</a></li><li class="l3"><a href="#onprem-dataservice-vpc_1">驗證 onprem-dataservice-vpc 已得知通告的路由</a></li><li class="l2"><a href="#onprem-dataservice-vpc-vm">在 onprem-dataservice-vpc 中建立 VM 執行個體</a></li><li class="l3"><a href="#vm">為 VM 執行個體建立使用者代管服務帳戶</a></li><li class="l3"><a href="#on-prem-dataservice-host-vm">建立 on-prem-dataservice-host VM 執行個體</a></li><li class="l2"><a href="#etchosts-psc">將 /etc/hosts 檔案更新為指向 PSC 端點</a></li><li class="l2"><a href="#filestore">為 Filestore 執行個體設定網路</a></li><li class="l3"><a href="#vpc_2">在 VPC 網路上啟用私人服務存取</a></li><li class="l3"><a href="#filestore-subnet">為 filestore-subnet 建立自訂路由通告</a></li><li class="l2"><a href="#onprem-dataservice-vpc-filestore">在 onprem-dataservice-vpc 網路中建立 Filestore 執行個體</a></li><li class="l3"><a href="#filestore_1">建立 Filestore 執行個體</a></li><li class="l3"><a href="#filestore_2">掛載 Filestore 檔案共用</a></li><li class="l3"><a href="#_5">將資料集下載至檔案共用</a></li><li class="l2"><a href="#_6">為管道建立暫存值區</a></li><li class="l2"><a href="#vertex-ai-workbench">為 Vertex AI Workbench 建立使用者代管服務帳戶</a></li><li class="l2"><a href="#python">建立 Python 訓練應用程式</a></li><li class="l3"><a href="#vertex-ai-workbench_1">建立 Vertex AI Workbench 執行個體</a></li><li class="l3"><a href="#agent-platform-workbench">在 Agent Platform Workbench 執行個體中執行訓練應用程式</a></li><li class="l2"><a href="#import-the-libraries">Import the libraries</a></li><li class="l2"><a href="#add-parser-arguments">add parser arguments</a></li><li class="l2"><a href="#print-the-tf-version-and-config">print the tf version and config</a></li><li class="l2"><a href="#single-machine-single-compute-device">Single Machine, single compute device</a></li><li class="l2"><a href="#single-machine-multiple-compute-device">Single Machine, multiple compute device</a></li><li class="l2"><a href="#multiple-machine-multiple-compute-device">Multiple Machine, multiple compute device</a></li><li class="l2"><a href="#multi-worker-configuration">Multi-worker configuration</a></li><li class="l2"><a href="#preparing-dataset">Preparing dataset</a></li><li class="l2"><a href="#build-the-keras-model">Build the Keras model</a></li><li class="l2"><a href="#get-the-strategy-data">Get the strategy data</a></li><li class="l2"><a href="#here-the-batch-size-scales-up-by-number-of-workers">Here the batch size scales up by number of workers</a></li><li class="l2"><a href="#create-dataset-generator-objects">Create dataset generator objects</a></li><li class="l2"><a href="#compile-the-model">Compile the model</a></li><li class="l2"><a href="#fit-the-model-on-the-data">fit the model on the data</a></li><li class="l2"><a href="#save-the-model-to-the-output-dir">save the model to the output dir</a></li><li class="l3"><a href="#agent-platform-pipelines-service-networking">為 Agent Platform Pipelines 建立 Service Networking 連線</a></li><li class="l3"><a href="#pipeline-networking-cloud-router">從 pipeline-networking Cloud Router 通告管道子網路</a></li><li class="l3"><a href="#artifact-registry">建立管道範本並上傳至 Artifact Registry</a></li><li class="l3"><a href="#_8">從地端觸發管道執行</a></li><li class="l3"><a href="#_11">清理</a></li><li class="l3"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

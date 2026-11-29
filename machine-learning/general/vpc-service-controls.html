@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VPC Service Controls | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/general/vpc-service-controls">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">General</a><span class="sep">›</span>VPC Service Controls</div>
+<article><h1>VPC Service Controls</h1>
+<p><a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview.md.txt">VPC Service Controls</a> 可以協助您降低
+Gemini Enterprise Agent Platform 資料外洩的風險。請使用
+VPC Service Controls 建立<em>服務邊界</em>，以保護您指定的
+資源與資料。例如，當您使用 VPC Service Controls 保護 Agent Platform 時，下列
+成品無法離開您的服務邊界：</p>
+<ul>
+<li>AutoML 模型或自訂模型的訓練資料</li>
+<li>您建立的模型</li>
+<li>您在 Agent Platform 上使用 Neural Architecture Search 搜尋到的模型</li>
+<li>線上推論的請求</li>
+<li>批次推論請求的結果</li>
+<li>Gemini 模型</li>
+</ul>
+<h2 id="google-api">控制 Google API 的存取</h2>
+<p>如
+<a href="../../machine-learning/general/netsec-overview.html#access-methods">從地端環境與多雲存取 Gemini Enterprise Agent Platform</a>中所述，Agent Platform API
+包含多種存取方式，包括公開網際網路、
+適用於 Google API 的 Private Service Connect，以及 Private Google Access。</p>
+<h3 id="_1">公開存取</h3>
+<p>根據預設，這些公開 API 可從網際網路連線；不過，
+使用時需要 IAM 權限。適用於 Google API 的 Private Service Connect 與 Private Google Access 等功能
+可促進透過混合式網路架構進行私人
+通訊，但不會消除 Agent Platform API 的公開
+網際網路存取能力。</p>
+<p>如要建立對 API 存取的精細控制，並明確限制公開
+網際網路曝露，實作 VPC Service Controls 就變得不可或缺。
+當您建立 VPC Service Controls（VPC-SC）邊界，並將
+Gemini Enterprise 納入其受保護的服務時，所有對您
+Agent Platform 執行個體的公開網際網路存取都會自動遭到封鎖。因此，
+嘗試以程式化方式或使用
+Google Cloud 控制台存取 Agent Platform 服務的使用者會遭到拒絕，除非他們已納入允許清單。</p>
+<p>如要恢復邊界外部授權來源（例如公司辦公室的使用者）的存取，請參閱
+<a href="../../machine-learning/general/vpcsc-public-endpoint.html#select_the_access_level">允許從 VPC Service Controls 邊界外部存取受保護資源的公開端點</a>，瞭解部署
+操作說明。</p>
+<h3 id="_2">私人存取</h3>
+<p>需要將公開 Google API 限制為私人存取的機構
+可以將 VPC Service Controls 與適用於
+Google API 的 Private Service Connect（VPC Service Controls 組合）或 Private Google Access 搭配使用。
+當部署在混合式網路上與 Google Cloud 內部時，兩種
+選項都能讓地端環境私人存取 Google API。
+不過，適用於 Google API 的 Private Service Connect 還能
+彈性定義自訂 IP 位址與 DNS 端點名稱。</p>
+<p>最佳做法是使用受限制的虛擬 IP（VIP），搭配
+適用於 Google API 的 Private Service Connect 或 Private Google Access，
+為 Google Cloud 服務的請求提供私人網路路由，而無需
+將請求曝露於網際網路。受限制的 VIP 支援所有
+VPC Service Controls 可保護、且需要考量地端環境與 VPC 網路的
+API。以下是一些範例：</p>
+<ul>
+<li><a href="../../machine-learning/general/vpc-psc-i-multicloud-access.html">允許從 VPC Service Controls 邊界外部的私人端點跨雲存取受保護的資源</a></li>
+<li><a href="https://docs.cloud.google.com/vpc/docs/configure-private-service-connect-apis.md.txt#using-endpoints">瞭解如何使用客戶 PSC Google APIs 端點</a>（VPC 網路範例）</li>
+<li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/private-connectivity.md.txt#on-premises_network_example">地端網路範例</a></li>
+</ul>
+<h2 id="api">透過私人服務存取控制 API 存取</h2>
+<p>下列透過私人服務存取部署的 Agent Platform API
+在實施於受 VPC Service Controls 保護的環境中時，需要額外的網路設定：</p>
+<ul>
+<li>Vector Search（索引查詢）</li>
+<li>自訂訓練（資料平面）</li>
+<li>Agent Platform Pipelines</li>
+<li>私人線上預測端點</li>
+</ul>
+<p>例如，Agent Platform Pipelines 是 Google 代管（生產者）的
+服務，部署於單一租戶專案與 VPC 網路中，
+能夠根據消費者需求擴充支援的服務。
+生產者與消費者網路之間的通訊是透過
+VPC 網路對等互連建立的，但網際網路輸出除外，該輸出會透過
+生產者網路路由。</p>
+<p>在生產者網路中，存在一條允許網際網路輸出的預設路由，
+此外還可不受限制地存取 Google API。更新生產者
+網路以支援受限制的 VIP，需要啟用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/enable-vpc-service-controls">VPC Service Controls for peerings</a>，
+該功能會對部署於服務網路生產者網路中的所有
+<a href="https://docs.cloud.google.com/vpc/docs/private-services-access.md.txt#private-services-supported-services">支援服務</a>
+執行下列動作：</p>
+<ul>
+<li>移除 IPv4 預設路由（目的地 <code>0.0.0.0/0</code>，下一個躍點為預設網際網路閘道）。</li>
+<li>建立 Cloud DNS 代管的私人區域，並授權這些區域供服務生產者 VPC 網路使用。這些區域包括 <code>googleapis.com</code>、<code>pkg.dev</code>、<code>gcr.io</code>，以及與 VPC Service Controls 相容的 Google API 與服務所需的其他網域或主機名稱。</li>
+<li>區域中的記錄資料會將所有主機名稱解析為 <code>199.36.153.4</code>、<code>199.36.153.5</code>、<code>199.36.153.6</code> 與 <code>199.36.153.7</code>。</li>
+</ul>
+<p>另一種從生產者網路移除預設路由、且不影響現有 Google 代管服務的方法，是使用
+<a href="https://cloud.google.com/architecture/ccn-distributed-apps-design/connectivity#inter-vpc-connectivity-for-centralized-services">透過 Cloud Interconnect 的 HA VPN</a>，
+包含下列步驟：</p>
+<ol>
+<li>部署服務 VPC 網路，並透過 HA VPN 連線至消費者 VPC 網路。</li>
+<li>在服務 VPC 網路中部署 Google 代管服務。</li>
+<li>啟用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/enable-vpc-service-controls">VPC Service Controls for peerings</a>。</li>
+<li>如果代管服務需要連線至地端環境，請從 Cloud Router 廣告私人服務存取子網路，作為<a href="https://docs.cloud.google.com/network-connectivity/docs/router/how-to/advertising-custom-ip.md.txt">自訂路由廣告</a>。</li>
+<li>使用<a href="../../machine-learning/general/vpc-peering.html#export-custom-routes">匯出自訂路由</a>選項，更新服務網路 VPC 網路對等互連。</li>
+</ol>
+<h2 id="ai-vpc-service-controls">適用於生成式 AI 微調管道的 VPC Service Controls 支援</h2>
+<p>下列模型的微調管道提供 VPC Service Controls 支援：</p>
+<ul>
+<li><code>Gemini 2.5</code> 系列<a href="../../models/tuning/supervised-tuning.html#supported_models">模型</a>。</li>
+<li><code>text-bison for PaLM 2</code></li>
+<li><code>BERT</code></li>
+<li><code>T5</code></li>
+<li><code>textembedding-gecko</code> 系列模型。</li>
+</ul>
+<h2 id="vpc-service-controls-gemini-enterprise-agent-platform-pipelines">將 VPC Service Controls 與 Gemini Enterprise Agent Platform Pipelines 搭配使用</h2>
+<p>服務邊界會封鎖 Agent Platform 對網際網路上第三方
+API 與
+服務的存取。如果您使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/introduction.md.txt#pipeline-component">Google Cloud Pipeline 元件或建立自己的自訂管道元件</a>來搭配
+Agent Platform Pipelines，您無法從公開的
+<a href="https://pypi.org/">Python Package Index（PyPI）登錄檔</a>安裝 PyPI 相依性。相反地，您必須
+執行下列其中一項操作：</p>
+<ul>
+<li><a href="../../machine-learning/general/vpc-service-controls.html#use-custom-containers">使用自訂容器</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls#install-packages-ar-repo">從
+  Artifact Registry 存放區安裝套件</a>。</li>
+</ul>
+<h3 id="_3">使用自訂容器</h3>
+<p>作為正式軟體最佳做法，元件作者應使用
+容器化的 Python 元件，並將相依性建置到容器
+映像中，如此一來在管道執行期間就不需要即時安裝。一種做法如下：</p>
+<ol>
+<li>使用 Kubeflow Pipelines SDK 與其他預先安裝的套件，建置您自己的容器映像。例如，您可以使用 <code>us-docker.pkg.dev/vertex-ai/training/tf-cpu.2-17:latest</code> 作為映像的基底層，並新增額外圖層，在容器建置時安裝套件。</li>
+<li>更新元件定義程式碼，將 <code>base_image</code> 路徑與
+   <code>install_kfp_package</code> 旗標設為 <code>False</code>。此旗標會指示 KFP 編譯器
+   不要將 pip install kfp 指令注入容器命令列，
+   因為 Kubeflow Pipelines SDK 套件已安裝於映像中。
+   例如：</li>
+</ol>
+<p><code>python
+   @component(
+       base_image='gcr.io/deeplearning-platform-release/tf-cpu.2-17',
+       install_kfp_package=False,
+   )
+   def my_component(...):
+       ...</code></p>
+<h3 id="artifact-registry">從 Artifact Registry 存放區安裝套件</h3>
+<p>或者，您可以在專案中建立 Artifact Registry 存放區、
+將 Python 套件存放在其中，並按照本節所述設定您的 Agent Platform
+環境以從其中安裝。如需更多資訊，請參閱
+<a href="https://docs.cloud.google.com/artifact-registry/docs/python/manage-packages.md.txt#additional_information">管理 Python 套件</a>。</p>
+<h4 id="_4">設定角色與權限</h4>
+<ol>
+<li>Agent Platform 環境的服務帳戶必須具備 <code>iam.serviceAccountUser</code> 角色。</li>
+<li>如果您從專案網路中的存放區安裝自訂 PyPI 套件，且此存放區沒有公開 IP 位址：</li>
+<li>將存取此存放區的權限指派給環境的服務帳戶。</li>
+<li>確認專案中已設定與此存放區的連線。</li>
+</ol>
+<h4 id="_5">建立存放區</h4>
+<ol>
+<li>在專案中<a href="https://docs.cloud.google.com/artifact-registry/docs/securing-with-vpc-sc.md.txt#ar-vpc">建立 VPC 模式的 Artifact Registry 存放區</a>。</li>
+<li>將所需的 Python 套件存放在存放區中。</li>
+</ol>
+<h4 id="agent-platform">設定 Agent Platform 環境以從存放區安裝</h4>
+<p>如要從一或多個 Artifact Registry 存放區安裝自訂 PyPI 套件，
+請對 <code>@dsl.component</code> 進行類似下列的呼叫：</p>
+<pre><code class="language-python">@dsl.component(packages_to_install=[&quot;tensorflow&quot;],
+pip_index_urls=['https://us-central1-python.pkg.dev/mygcpproject1/pypi-repo1/simple', 'https://us-central1-python.pkg.dev/mygcpproject2/pypi-repo2/simple'],)
+def hello_world(text: str) -&gt; str:
+    import my_package
+    import tensorflow
+
+    return my_package.hello_world(text)
+</code></pre>
+<h2 id="vpc-service-controls-psc-interface">將 VPC Service Controls 與 PSC Interface 搭配使用</h2>
+<p>下列透過私人服務連線介面部署的 Agent Platform API
+在實施於受 VPC Service Controls 保護的環境中時，
+需要額外的網路設定：</p>
+<ul>
+<li>自訂訓練（資料平面）</li>
+<li>Agent Platform Pipelines</li>
+<li>私人線上推論端點</li>
+<li>Agent Runtime</li>
+</ul>
+<p>Agent Platform 生產者服務存取公開
+網際網路的能力，取決於專案的安全性設定，具體而言，取決於
+您是否使用 VPC Service Controls：</p>
+<ul>
+<li>
+<p><strong>未使用 VPC Service Controls</strong>：代管
+  Agent Platform 的 Google 代管租戶會保留預設的網際網路存取權。此輸出
+  流量會直接從生產者服務執行的安全 Google 代管環境輸出。
+  此行為的例外是
+  Agent Runtime，它不提供網際網路輸出。
+  相反地，您需要部署一台具有 RFC 1918 位址的 Proxy VM，
+  以便輸出至網際網路。</p>
+</li>
+<li>
+<p><strong>使用 VPC Service Controls</strong>：當您的專案被 VPC Service Controls
+  （VPC-SC）邊界包圍時，代管
+  Agent Platform 的 Google 代管環境的預設網際網路存取權會遭到封鎖。這項
+  限制是一項安全措施，旨在防止資料外洩。如要
+  讓 Agent Platform 在此情境下存取公開網際網路，
+  您必須明確設定安全的輸出路徑，將流量透過您的 VPC 網路路由。</p>
+</li>
+</ul>
+<p>建議的方法包括：</p>
+<ol>
+<li>在 VPC 邊界內的 RFC 1918 子網路中部署 Proxy 伺服器。</li>
+<li>建立 Cloud NAT 閘道，讓 Proxy VM 能夠連線至網際網路。</li>
+<li>在執行階段環境中定義 Proxy 伺服器（IP 位址或 FQDN）。</li>
+</ol>
+<p>這項工作沒有規定或偏好的網路 Proxy。您可以使用
+任何合適的解決方案。範例包括：
+<a href="http://www.squid-cache.org/">Squid proxy</a>、
+<a href="https://www.haproxy.com/">HAProxy</a>、
+<a href="https://www.envoyproxy.io/">Envoy</a> 與
+<a href="https://tinyproxy.github.io/">TinyProxy</a>。</p>
+<h2 id="_6">建立服務邊界</h2>
+<p>如需建立服務邊界的總覽，請參閱 VPC Service Controls 文件中的<a href="https://docs.cloud.google.com/vpc-service-controls/docs/create-service-perimeters">建立服務
+邊界</a>。</p>
+<h3 id="_7">將受限制的服務新增至您的邊界</h3>
+<p>建立服務邊界時，建議您納入所有
+受限制的服務，作為
+<a href="https://docs.cloud.google.com/vpc-service-controls/docs/enable.md.txt">安全性最佳做法</a>。這種全面的
+做法有助於將潛在弱點與未經授權的存取降至最低。
+不過，在某些情境下，貴機構可能有特定的
+需求，著重於保護 Gemini Enterprise Agent Platform 及其互連的
+API。在這種情況下，您可以靈活地選取並納入僅
+營運所需的特定 Agent Platform API。</p>
+<p>您可以納入服務邊界的 Agent Platform API 包括下列項目：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/supported-products.md.txt#table_agent_platform">Gemini Enterprise Agent Platform</a> 支援下列服務與功能：</li>
+<li>批次推論</li>
+<li>資料集</li>
+<li>Agent Platform Feature Store（Bigtable 線上服務）</li>
+<li>Agent Platform Feature Store（最佳化線上服務）(<a href="https://docs.cloud.google.com/vertex-ai/docs/deprecations.md.txt">已淘汰</a>)</li>
+<li>Gemini Enterprise Agent Platform 上的生成式 AI（Gemini）</li>
+<li>Model Registry</li>
+<li>線上推論</li>
+<li>開放模型微調</li>
+<li>語意治理政策</li>
+<li>語意治理政策引擎</li>
+<li>Vector Search（索引建立）</li>
+<li>Vector Search（索引查詢）</li>
+<li>自訂訓練（控制平面）</li>
+<li>自訂訓練（資料平面）</li>
+<li>Agent Platform Pipelines</li>
+<li>私人線上推論端點</li>
+<li>Colab Enterprise</li>
+<li>Agent Runtime</li>
+<li>受管訓練叢集</li>
+<li>Agent Platform 沙箱</li>
+<li><a href="https://docs.cloud.google.com/vpc-service-controls/docs/supported-products.md.txt#table_notebooks">Notebooks API</a> 支援下列服務：</li>
+<li>Gemini Enterprise Agent Platform Workbench</li>
+</ul>
+<h2 id="_8">限制</h2>
+<p>使用 VPC Service Controls 時，適用下列限制：</p>
+<ul>
+<li>URL 內容即時擷取功能會針對 VPC-SC 專案停用，以封鎖資料外洩。</li>
+<li>針對資料標籤，您必須將標籤人員的 IP 位址新增至<a href="https://docs.cloud.google.com/vpc-service-controls/docs/use-access-levels.md.txt">存取層級</a>。</li>
+<li>針對 Google Cloud Pipeline 元件，元件會啟動容器，檢查其基底映像是否符合所有需求。KFP 套件，以及 <code>packages_to_install</code> 引數中列出的任何套件，都是容器的需求。如果基底映像（無論是提供的還是自訂的）中尚未存在任何指定的需求，元件會嘗試從 <a href="https://pypi.org/">Python Package Index（PyPI）</a> 下載它們。由於服務邊界會封鎖 Gemini Enterprise Agent Platform 對網際網路上第三方 API 與服務的存取，下載會失敗並顯示 <code>Connection to pypi.org timed out</code>。如需避免此錯誤的方法，請參閱<a href="../../machine-learning/general/vpc-service-controls.html#vpcsc-agent-platform-pipelines">將 VPC Service Controls 與 Agent Platform Pipelines 搭配使用</a>。</li>
+<li>將 VPC Service Controls 與 Agent Platform Workbench 中的自訂核心搭配使用時，您必須改為設定 DNS 對等互連，將 <code>*.notebooks.googleusercontent.com</code> 的請求傳送至子網路 199.36.153.8/30（<code>private.googleapis.com</code>），而非 199.36.153.4/30（<code>restricted.googleapis.com</code>）。</li>
+<li>將 VPC Service Controls 與 Gemini Enterprise Agent Platform 推論搭配使用時，必須在專案加入服務邊界後建立端點。如果端點是在專案不屬於服務邊界時建立的，之後該專案加入服務邊界，則嘗試將模型部署至該端點將會失敗。如果端點是<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/choose-endpoint-type.md.txt">共用公開端點</a>，則傳送請求至該端點也會失敗。同樣地，如果端點是在專案屬於服務邊界時建立的，之後專案被移除，嘗試將模型部署至端點也會失敗。</li>
+<li>將 VPC Service Controls 與 Agent Runtime 搭配使用時，專案必須在部署代理程式之前屬於服務邊界。如果代理程式是在專案加入邊界之前部署的，代理程式不會受到 VPC Service Controls 保護，並會繼續擁有公開網際網路存取權。</li>
+<li>Model Garden 一鍵式公開（專用端點）部署在 VPC-SC 環境中不受支援。請改用支援 VPC Service Controls 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/choose-endpoint-type.md.txt">私人端點</a>。如需更多資訊，請參閱<a href="../../models/model-garden/use-models.html#deploy_a_model_to_a_private_endpoint">將模型部署至私人端點</a>。</li>
+<li><a href="../../models/capabilities/request-response-logging.html">請求與回應記錄</a>無法搭配 VPC Service Controls 使用。</li>
+</ul>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>觀看 <a href="https://www.youtube.com/watch?v=ASR7xF5jAys">VPC Service Controls：如何在共用 VPC 中區隔您的雲端專案</a>影片。</li>
+<li>觀看 <a href="https://www.youtube.com/watch?v=_l-ei3ZlgWc">如何在 VPC Service Controls 中使用試行模式</a>影片。</li>
+<li>觀看 <a href="https://youtu.be/5MmVyXtQji8">VPC Service Controls：支援私人 IP 以建立精細存取控制</a>影片。</li>
+<li>深入瞭解 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/overview.md.txt">VPC Service Controls</a>。</li>
+<li>深入瞭解 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/access-control.md.txt#required_roles">VPC Service Controls 所需角色</a>。</li>
+<li>瞭解 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/troubleshooting.md.txt">VPC Service Controls 問題疑難排解</a>。</li>
+<li>瞭解 <a href="https://codelabs.developers.google.com/agent-engine-psc-interface-private#0">部署 Proxy VM 以從客戶 VPC 存取網際網路</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls" target="_blank" rel="noopener">VPC Service Controls</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#google-api">控制 Google API 的存取</a></li><li class="l3"><a href="#_1">公開存取</a></li><li class="l3"><a href="#_2">私人存取</a></li><li class="l2"><a href="#api">透過私人服務存取控制 API 存取</a></li><li class="l2"><a href="#ai-vpc-service-controls">適用於生成式 AI 微調管道的 VPC Service Controls 支援</a></li><li class="l2"><a href="#vpc-service-controls-gemini-enterprise-agent-platform-pipelines">將 VPC Service Controls 與 Gemini Enterprise Agent Platform Pipelines 搭配使用</a></li><li class="l3"><a href="#_3">使用自訂容器</a></li><li class="l3"><a href="#artifact-registry">從 Artifact Registry 存放區安裝套件</a></li><li class="l2"><a href="#vpc-service-controls-psc-interface">將 VPC Service Controls 與 PSC Interface 搭配使用</a></li><li class="l2"><a href="#_6">建立服務邊界</a></li><li class="l3"><a href="#_7">將受限制的服務新增至您的邊界</a></li><li class="l2"><a href="#_8">限制</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
