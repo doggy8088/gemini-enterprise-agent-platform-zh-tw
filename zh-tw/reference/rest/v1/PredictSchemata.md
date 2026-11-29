@@ -1,0 +1,17 @@
+---
+title: "PredictSchemata"
+original_title: "PredictSchemata"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/PredictSchemata"
+lastmod: "2026-06-09T17:56:50+00:00"
+---
+
+# PredictSchemata
+
+包含 Model 透過 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict#google.cloud.aiplatform.v1.PredictionService.Predict`, `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/explain#google.cloud.aiplatform.v1.PredictionService.Explain` 和 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob` 進行預測與解釋時所使用的結構描述。
+欄位 `instanceSchemaUri` `string` 不可變更。指向儲存在 Google Cloud Storage 上、描述單一執行個體格式的 YAML 檔案，該格式用於 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict#body.request_body.FIELDS.instances`, `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/explain#body.request_body.FIELDS.instances` 和 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob.FIELDS.input_config`。結構定義為 OpenAPI 3.0.2 [Schema Object](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.2.md#schemaObject)。AutoML 模型一律會由 Agent Platform 填入此欄位。注意：輸出時提供的 URI 將不可變更，且可能與輸入時提供的 URI 不同，包括 URI 配置。輸出 URI 會指向使用者僅具有讀取存取權的位置。
+`parametersSchemaUri` `string` 不可變更。指向儲存在 Google Cloud Storage 上、描述透過 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict#body.request_body.FIELDS.parameters`, `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/explain#body.request_body.FIELDS.parameters` 和 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob.FIELDS.model_parameters` 進行預測與解釋時所用參數的 YAML 檔案。結構定義為 OpenAPI 3.0.2 [Schema Object](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.2.md#schemaObject)。AutoML 模型一律會由 Agent Platform 填入此欄位；如果不支援任何參數，則會將其設為空字串。注意：輸出時提供的 URI 將不可變更，且可能與輸入時提供的 URI 不同，包括 URI 配置。輸出 URI 會指向使用者僅具有讀取存取權的位置。
+`predictionSchemaUri` `string` 不可變更。指向儲存在 Google Cloud Storage 上、描述此 Model 產生的單一預測結果格式的 YAML 檔案，這些預測結果透過 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/PredictResponse#FIELDS.predictions`, `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/explain#body.ExplainResponse.FIELDS.explanations`, 和 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob.FIELDS.output_config`。結構定義為 OpenAPI 3.0.2 [Schema Object](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.2.md#schemaObject)。AutoML 模型一律會由 Agent Platform 填入此欄位。注意：輸出時提供的 URI 將不可變更，且可能與輸入時提供的 URI 不同，包括 URI 配置。輸出 URI 會指向使用者僅具有讀取存取權的位置。
+
+| JSON 表示法 |
+|---|
+| ``` { "instanceSchemaUri": string, "parametersSchemaUri": string, "predictionSchemaUri": string } ``` |
