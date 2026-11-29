@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立訓練管道 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/create-training-pipeline">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>建立訓練管道</div>
+<article><h1>建立訓練管道</h1>
+<p>訓練管道可讓您執行自訂機器學習 (ML) 訓練，並根據訓練輸出自動建立 <code>Model</code> 資源。</p>
+<p>如果您的工作只涉及執行訓練工作並自動建立模型資源，而無須編排完整的工作流程，那麼使用本文件所述的獨立訓練管道可能就足夠了。不過，如果您的目標是建構穩健、自動化且可重複的端對端 ML 生命週期，包含多個步驟（例如資料處理、訓練、評估、部署或監控），建議使用 <a href="../../machine-learning/pipelines/introduction.html">Gemini Enterprise Agent Platform Pipelines</a>，因為它是為工作流程編排而設計的。</p>
+<h2 id="_1">建立管道之前</h2>
+<p>在 Agent Platform 上建立訓練管道之前，您需要先建立 <a href="../../machine-learning/training/create-python-pre-built-container.html">Python 訓練應用程式</a>或<a href="../../machine-learning/training/create-custom-container.html">自訂容器</a>，以定義要在 Agent Platform 上執行的訓練程式碼與相依性。如果您使用 PyTorch、TensorFlow、scikit-learn 或 XGBoost 建立 Python 訓練應用程式，可以使用我們的預先建置容器來執行程式碼。如果您不確定該選擇哪種選項，請參閱<a href="../../machine-learning/training/code-requirements.html">訓練程式碼需求</a>以瞭解詳情。</p>
+<h2 id="_2">訓練管道選項</h2>
+<p>「訓練管道」會將訓練工作與其他步驟封裝在一起。本指南說明兩種不同的訓練管道：</p>
+<ul>
+<li>啟動 <code>CustomJob</code> 並將產生的模型上傳至 Agent Platform</li>
+<li>啟動超參數調校工作並將產生的模型上傳至 Agent Platform</li>
+</ul>
+<p>此外，您也可以在訓練管道中使用 。
+進一步瞭解如何設定訓練管道以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline#managed-dataset">使用受管理資料集</a>。</p>
+<h3 id="customjob"><code>CustomJob</code> 包含的內容</h3>
+<p>建立「自訂工作」時，您需要指定 Agent Platform 執行訓練程式碼所需的設定，包括：</p>
+<ul>
+<li>一個用於單節點訓練的工作站區 (<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#workerpoolspec"><code>WorkerPoolSpec</code></a>)，或用於分散式訓練的多個工作站區</li>
+<li>用於設定工作排程的選用設定 (<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#scheduling"><code>Scheduling</code></a>)、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements#environment-variables">為訓練程式碼設定特定環境變數</a>、<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/custom-service-account">使用自訂服務帳戶</a>，以及<a href="../../machine-learning/general/vpc-peering.html">使用 VPC Network Peering</a></li>
+</ul>
+<p>在工作站區中，您可以指定下列設定：</p>
+<ul>
+<li><a href="../../machine-learning/training/configure-compute.html">機器類型與加速器</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-container-settings">工作站區執行之訓練程式碼類型的設定</a>：Python 訓練應用程式 (<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#pythonpackagespec"><code>PythonPackageSpec</code></a>) 或自訂容器 (<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#containerspec"><code>ContainerSpec</code></a>)</li>
+</ul>
+<p>如果您想在 Vertex AI Training 管道之外建立獨立的自訂工作，請參閱<a href="../../machine-learning/training/create-custom-job.html">自訂工作指南</a>。</p>
+<h3 id="_3">設定管道以使用受管理資料集</h3>
+<p>在訓練管道中，您可以將無伺服器訓練工作或超參數調校工作設定為使用受管理資料集。受管理資料集可讓您將資料集與訓練應用程式及模型一起管理。</p>
+<p>如要在訓練管道中使用受管理資料集：</p>
+<ol>
+<li><a href="../../machine-learning/datasets/overview.html">建立資料集</a>。</li>
+<li>更新訓練應用程式以使用受管理資料集。進一步資訊請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-managed-datasets">Agent Platform 如何將資料集傳遞給訓練應用程式</a>。</li>
+<li>建立訓練管道時指定受管理資料集。例如，如果您使用 REST API 建立訓練管道，請在 <code>inputDataConfig</code> 區段中指定資料集設定。</li>
+</ol>
+<p>您必須在建立資料集的同一區域中建立訓練管道。</p>
+<p>如需進一步瞭解，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt"><code>TrainingPipeline</code></a> 的 API 參考資料。</p>
+<h3 id="_4">設定分散式訓練</h3>
+<p>在訓練管道中，您可以指定多個工作站區，將無伺服器訓練工作或超參數調校工作設定為分散式訓練。</p>
+<p>本頁所有範例顯示的都是使用一個工作站區的單一副本訓練工作。如要修改為分散式訓練：</p>
+<ul>
+<li>使用第一個工作站區設定主要副本，並將副本計數設為 1。</li>
+<li>新增更多工作站區，以設定工作站副本、參數伺服器副本或評估器副本，前提是您的機器學習框架支援這些額外的叢集工作以進行分散式訓練。</li>
+</ul>
+<p>進一步瞭解<a href="../../machine-learning/training/distributed-training.html">如何使用分散式訓練</a>。</p>
+<h2 id="customjob_1">CustomJob 與模型上傳</h2>
+<p>這個訓練管道會將自訂工作封裝起來，並加入一個方便的步驟，讓您在訓練後更輕鬆地將模型部署至 Agent Platform。這個訓練管道主要做兩件事：</p>
+<ol>
+<li>
+<p>訓練管道會建立 <code>CustomJob</code> 資源。自訂工作會使用您指定的運算資源來執行訓練應用程式。</p>
+</li>
+<li>
+<p>自訂工作完成後，訓練管道會在您為 Cloud Storage 值區指定的輸出目錄中，尋找訓練應用程式建立的模型構件。它會使用這些構件來建立「模型」資源，為您後續進行<a href="../../machine-learning/predictions/deploy-model-api.html">模型部署</a>做好準備。</p>
+</li>
+</ol>
+<p>設定模型構件位置有兩種不同的方法：</p>
+<ul>
+<li>如果您為訓練工作設定了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec.md.txt#FIELDS.base_output_directory"><code>baseOutputDirectory</code></a>，請確認訓練程式碼會使用 Agent Platform 設定的 <a href="../../machine-learning/training/code-requirements.html#environment-variables"><code>$AIP_MODEL_DIR</code> 環境變數</a>，將模型構件儲存至該位置。訓練工作完成後，Agent Platform 會在 <code>gs://BASE_OUTPUT_DIRECTORY/model</code> 中搜尋產生的模型構件。</li>
+</ul>
+<p><br /></p>
+<p><strong>Note</strong> : 如果您使用 Agent Platform SDK for Python，可以省略 <code>base_output_dir</code> 屬性。在這種情況下，Gemini Enterprise Agent Platform 會將模型構件輸出至暫存目錄中具備時間戳記的目錄。如需詳細資訊，請參閱：</p>
+<p><br /></p>
+<ul>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomJob.md.txt"><code>CustomJob</code></a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomContainerTrainingJob.md.txt#google_cloud_aiplatform_CustomContainerTrainingJob_run"><code>CustomContainerTrainingJob</code></a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomPythonPackageTrainingJob.md.txt#google_cloud_aiplatform_CustomPythonPackageTrainingJob_run"><code>CustomPythonPackageTrainingJob</code></a></li>
+</ul>
+<p><br /></p>
+<ul>
+<li>如果您設定了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models#Model.FIELDS.artifact_uri"><code>modelToUpload.artifactUri</code> 欄位</a>，訓練管道會從該 URI 上傳模型構件。如果您沒有設定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec.md.txt#FIELDS.base_output_directory"><code>baseOutputDirectory</code></a>，就必須設定這個欄位。</li>
+</ul>
+<p>如果您同時指定 <code>baseOutputDirectory</code> 與 <code>modelToUpload.artifactUri</code>，Agent Platform 會使用 <code>modelToUpload.artifactUri</code>。</p>
+<p>如要建立這種類型的訓練管道：</p>
+<h3 id="_5">主控台</h3>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往 <strong>Training pipelines</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/training/training-pipelines">前往 Training pipelines</a>
+2. 按一下 <strong>Create</strong>，開啟 <strong>Train new model</strong> 窗格。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Training method</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>如果您想<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline#managed-dataset">使用受管理資料集進行訓練</a>，請指定 <strong>Dataset</strong> 與 <strong>Annotation set</strong>。</p>
+<p>否則，在 <strong>Dataset</strong> 下拉式清單中，選取 <strong>No managed dataset</strong>。</p>
+<p><br /></p>
+</li>
+<li>
+<p>選取 <strong>Custom training (advanced)</strong>。</p>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+4. 在 <strong>Model details</strong> 步驟中，選擇 <strong>Train new model</strong> 或 <strong>Train new version</strong>。如果您選擇訓練新模型，請為模型輸入您選擇的名稱 <var translate="no">MODEL_NAME</var>。按一下 <strong>Continue</strong>。</p>
+<ol start="5">
+<li>
+<p>在 <strong>Training container</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>選取<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/custom-training-methods#pre-built-custom">要使用 <strong>Prebuilt container</strong> 或 <strong>Custom container</strong></a>進行訓練。</p>
+</li>
+<li>
+<p>視您的選擇而定，執行下列其中一項操作：</p>
+<ul>
+<li>
+<p>如果您想使用預先建置容器進行訓練，請提供 Agent Platform 使用您已上傳至 Cloud Storage 的訓練套件所需的資訊：</p>
+<ol>
+<li>
+<p>使用 <strong>Model framework</strong> 與 <strong>Model framework version</strong> 下拉式清單，指定您想使用的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">預先建置容器</a>。</p>
+</li>
+<li>
+<p>在 <strong>Package location</strong> 欄位中，指定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container">您已建立並上傳的 Python 訓練應用程式</a> 的 Cloud Storage URI。這個檔案通常以 <code>.tar.gz</code> 結尾。</p>
+</li>
+<li>
+<p>在 <strong>Python module</strong> 欄位中，輸入<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container#python-modules">訓練應用程式進入點的模組名稱</a>。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>如果您想使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-container">自訂容器進行訓練</a>，請在 <strong>Container image</strong> 欄位中指定容器映像檔的 Artifact Registry 或 Docker Hub URI。</p>
+</li>
+</ul>
+</li>
+<li>
+<p>在 <strong>Model output directory</strong> 欄位中，指定您有權存取之值區中某個目錄的 Cloud Storage URI。該目錄尚不存在也沒關係。</p>
+<p>這個值會透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#FIELDS.base_output_directory"><code>baseOutputDirectory</code> API 欄位</a>傳遞給 Agent Platform，該欄位會設定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements#environment-variables">訓練應用程式在執行時可以存取的數個環境變數</a>。</p>
+<p>訓練結束時，Agent Platform 會在這個 URI 的子目錄中尋找<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/exporting-model-artifacts">模型構件</a>，以建立 <code>Model</code>。（這個子目錄可供訓練程式碼透過 <code>AIP_MODEL_DIR</code> 環境變數存取。）</p>
+<p><br /></p>
+<p>如果不使用超參數調校，Agent Platform 預期會在 <code>BASE_OUTPUT_DIRECTORY/model/</code> 中找到模型構件。</p>
+</li>
+<li>
+<p><strong>選用</strong>：在 <strong>Arguments</strong> 欄位中，您可以指定 Agent Platform 在開始執行訓練程式碼時要使用的引數。所有引數合併後的長度上限為 100,000 個字元。這些引數的行為視您使用的容器類型而定：</p>
+<ul>
+<li>
+<p>如果您使用預先建置容器，Agent Platform 會將引數作為命令列旗標傳遞給您的 <strong>Python 模組</strong>。</p>
+</li>
+<li>
+<p>如果您使用自訂容器，Agent Platform 會<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-container-settings#configure">以這些引數覆寫容器的 <code>CMD</code> 指令</a>。</p>
+</li>
+</ul>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+6. 在 <strong>Hyperparameter tuning</strong> 步驟中，確認未選取 <strong>Enable hyperparameter tuning</strong> 核取方塊。按一下 <strong>Continue</strong>。</p>
+<ol start="7">
+<li>
+<p>在 <strong>Compute and pricing</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>在 <strong>Region</strong> 下拉式清單中，選取「<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations">支援自訂訓練的區域</a>」</p>
+</li>
+<li>
+<p>在 <strong>Worker pool 0</strong> 區段中，指定要用於訓練的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute">運算資源</a>。</p>
+<p>如果您指定加速器，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#region_considerations">確認您選擇的加速器類型在您選取的區域中可用</a>。</p>
+<p>如果您想執行<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/distributed-training">分散式訓練</a>，請按一下 <strong>Add more worker pools</strong>，並為您想要的每個額外工作站區指定另一組運算資源。</p>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+8. 在 <strong>Prediction container</strong> 步驟中，指定下列設定：</p>
+<ol>
+<li>
+<p>選取<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/import-model#container-type">要使用 <strong>Prebuilt container</strong> 或 <strong>Custom container</strong></a>來為訓練好的模型提供預測服務。</p>
+</li>
+<li>
+<p>視您的選擇而定，執行下列其中一項操作：</p>
+<ul>
+<li>
+<p>如果您想使用預先建置容器提供預測服務，請使用 <strong>Model framework</strong>、<strong>Model framework version</strong> 與 <strong>Accelerator type</strong> 欄位，選擇要用於預測的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/pre-built-containers">預先建置預測容器</a>。</p>
+<p>請將 <strong>Model framework</strong> 與 <strong>Model framework version</strong> 對應至您用於訓練的機器學習框架。只有在您日後想<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute">使用 GPU 進行線上或批次預測</a>時，才需要指定 <strong>Accelerator type</strong>。
+      - 如果您想使用自訂容器提供預測服務，請執行下列操作：</p>
+<ol>
+<li>
+<p>在 <strong>Container image</strong> 欄位中，指定容器映像檔的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/custom-container-requirements#publishing">Artifact Registry URI</a>。</p>
+</li>
+<li>
+<p>您可以選擇指定 <strong>Command</strong>，以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-custom-container#create-model">覆寫容器的 <code>ENTRYPOINT</code> 指令</a>。</p>
+</li>
+</ol>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>Model directory</strong> 欄位包含您先前在 <strong>Training container</strong> 步驟的 <strong>Model output directory</strong> 欄位中設定的值。變更其中任一欄位的效果都相同。請參閱<a href="../../machine-learning/training/create-training-pipeline.html#model-output-directory-False">先前的指示</a>，進一步瞭解這個欄位。</p>
+</li>
+<li>
+<p>將 <strong>Predict schemata</strong> 區段中的欄位留空。</p>
+</li>
+</ol>
+<p><br /></p>
+<ol start="9">
+<li>按一下 <strong>Start training</strong>，開始無伺服器訓練管道。</li>
+</ol>
+<h3 id="rest">REST</h3>
+<p>使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/create.md.txt"><code>trainingPipeline</code> 資源的 <code>create</code> 方法</a>建立訓練管道。</p>
+<p><strong>Note:</strong> 如果您想將此管道設定為建立新的模型「版本」，可以在 <code>trainingPipeline</code> 欄位中選擇性地加入 <code>PARENT_MODEL</code>。</p>
+<p>如需進一步瞭解，請參閱<a href="../../machine-learning/model-registry/versioning.html">使用 Gemini Enterprise Agent Platform Model Registry 進行模型版本管理</a>。</p>
+<p>在使用任何要求資料之前，請先替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：執行訓練程式碼並儲存 <code>Model</code> 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">TRAINING_PIPELINE_NAME</var>：必要項目。trainingPipeline 的顯示名稱。</li>
+<li>如果訓練應用程式使用 Agent Platform 資料集，請指定下列項目：</li>
+<li><var translate="no">DATASET_ID</var>：資料集的 ID。</li>
+<li><var translate="no">ANNOTATIONS_FILTER</var>：依您指定的註解篩選資料集。</li>
+<li><var translate="no">ANNOTATION_SCHEMA_URI</var>：依指定的註解結構定義 URI 篩選資料集。</li>
+<li>使用下列其中一種選項，指定如何將資料項目分割為訓練集、驗證集與測試集。<ul>
+<li>如要根據定義各集合大小的比例來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TRAINING_FRACTION</var>：要用來訓練模型的資料集比例。</li>
+<li><var translate="no">VALIDATION_FRACTION</var>：要用來驗證模型的資料集比例。</li>
+<li><var translate="no">TEST_FRACTION</var>：要用來評估模型的資料集比例。</li>
+<li>如要根據篩選器來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TRAINING_FILTER</var>：篩選資料集，取得要用來訓練模型的資料項目。</li>
+<li><var translate="no">VALIDATION_FILTER</var>：篩選資料集，取得要用來驗證模型的資料項目。</li>
+<li><var translate="no">TEST_FILTER</var>：篩選資料集，取得要用來評估模型的資料項目。</li>
+<li>如要使用預先定義的分割方式，請指定下列項目：</li>
+<li><var translate="no">PREDEFINED_SPLIT_KEY</var>：要用來分割資料集的資料欄名稱。此資料欄可接受的值包括 `training`、`validation` 與 `test`。</li>
+<li>如要根據資料項目上的時間戳記來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TIMESTAMP_TRAINING_FRACTION</var>：要用來訓練模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_VALIDATION_FRACTION</var>：要用來驗證模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_TEST_FRACTION</var>：要用來評估模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_SPLIT_KEY</var>：要用來分割資料集的時間戳記資料欄名稱。</li>
+</ul>
+</li>
+<li><var translate="no">OUTPUT_URI_PREFIX</var>：Agent Platform 在將訓練資料集分割為訓練集、驗證集與測試集之後，匯出訓練資料集的 Cloud Storage 位置。</li>
+<li>定義自訂訓練工作：</li>
+<li><var translate="no">MACHINE_TYPE</var>：機器類型。請參閱<a href="../../machine-learning/training/configure-compute.html">可用的訓練機器類型</a>。</li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：（選用）要附加至每次試驗的加速器類型。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：（選用）要附加至每次試驗的加速器數量。</li>
+<li><var translate="no">REPLICA_COUNT</var>：每次試驗要使用的工作站副本數量。</li>
+<li>如果訓練應用程式在自訂容器中執行，請指定下列項目：<ul>
+<li><var translate="no">CUSTOM_CONTAINER_IMAGE_URI</var>：要在每個工作站副本上執行的 Artifact Registry 或 Docker Hub 容器映像檔 URI。</li>
+<li><var translate="no">CUSTOM_CONTAINER_COMMAND</var>：（選用）容器啟動時要叫用的指令。這個指令會覆寫容器的預設進入點。</li>
+<li><var translate="no">CUSTOM_CONTAINER_ARGS</var>：（選用）啟動容器時要傳遞的引數。所有引數合併後的長度上限為 100,000 個字元。</li>
+</ul>
+</li>
+<li>如果訓練應用程式是 Python 套件，在預先建置容器中執行，請指定下列項目：<ul>
+<li><var translate="no">PYTHON_PACKAGE_EXECUTOR_IMAGE_URI</var>：執行所提供 Python 套件的容器映像檔 URI。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">可用的預先建置訓練容器</a>。</li>
+<li><var translate="no">PYTHON_PACKAGE_URIS</var>：Python 套件檔案的 Cloud Storage 位置，這些檔案是訓練程式及其相依套件。套件 URI 的數量上限為 100。</li>
+<li><var translate="no">PYTHON_MODULE</var>：安裝套件後要執行的 Python 模組名稱。</li>
+<li><var translate="no">PYTHON_PACKAGE_ARGS</var>：（選用）要傳遞給 Python 模組的命令列引數。所有引數合併後的長度上限為 100,000 個字元。</li>
+</ul>
+</li>
+<li><var translate="no">TIMEOUT</var>：（選用）工作的最長執行時間。</li>
+<li><var translate="no">MODEL_NAME</var>：由 TrainingPipeline 上傳（建立）的模型的顯示名稱。</li>
+<li><var translate="no">MODEL_DESCRIPTION</var>：模型的說明。</li>
+<li><var translate="no">IMAGE_URI</var>：要用於執行預測的容器映像檔 URI。例如 <code>us-docker.pkg.dev/vertex-ai/prediction/tf2-cpu.2-1:latest</code>。請使用<a href="../../machine-learning/predictions/pre-built-containers.html">預先建置容器</a>或<a href="../../machine-learning/predictions/use-custom-container.html">自訂容器</a>。</li>
+<li><var translate="no">modelToUpload.labels</var>：任何一組用來整理模型的鍵/值組合。例如：</li>
+<li>"env": "prod"</li>
+<li>"tier": "backend"</li>
+<li>指定您想套用至此訓練管道的任何標籤的 <var translate="no">LABEL_NAME</var> 與 <var translate="no">LABEL_VALUE</var>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines
+</code></pre>
+<p>要求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;TRAINING_PIPELINE_NAME&quot;,
+  &quot;inputDataConfig&quot;: {
+    &quot;datasetId&quot;: DATASET_ID,
+    &quot;annotationsFilter&quot;: ANNOTATIONS_FILTER,
+    &quot;annotationSchemaUri&quot;: ANNOTATION_SCHEMA_URI,
+
+    // Union field split can be only one of the following:
+    &quot;fractionSplit&quot;: {
+      &quot;trainingFraction&quot;: TRAINING_FRACTION,
+      &quot;validationFraction&quot;: VALIDATION_FRACTION,
+      &quot;testFraction&quot;: TEST_FRACTION
+    },
+    &quot;filterSplit&quot;: {
+      &quot;trainingFilter&quot;: TRAINING_FILTER,
+      &quot;validationFilter&quot;: VALIDATION_FILTER,
+      &quot;testFilter&quot;: TEST_FILTER
+    },
+    &quot;predefinedSplit&quot;: {
+      &quot;key&quot;: PREDEFINED_SPLIT_KEY
+    },
+    &quot;timestampSplit&quot;: {
+      &quot;trainingFraction&quot;: TIMESTAMP_TRAINING_FRACTION,
+      &quot;validationFraction&quot;: TIMESTAMP_VALIDATION_FRACTION,
+      &quot;testFraction&quot;: TIMESTAMP_TEST_FRACTION,
+      &quot;key&quot;: TIMESTAMP_SPLIT_KEY
+    }
+    // End of list of possible types for union field split.
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: OUTPUT_URI_PREFIX
+    }
+  },
+  &quot;trainingTaskDefinition&quot;: &quot;gs://google-cloud-aiplatform/schema/trainingjob/definition/custom_task_1.0.0.yaml&quot;,
+  &quot;trainingTaskInputs&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+        {
+          &quot;machineSpec&quot;: {
+            &quot;machineType&quot;: MACHINE_TYPE,
+            &quot;acceleratorType&quot;: ACCELERATOR_TYPE,
+            &quot;acceleratorCount&quot;: ACCELERATOR_COUNT
+          },
+          &quot;replicaCount&quot;: REPLICA_COUNT,
+
+          // Union field task can be only one of the following:
+          &quot;containerSpec&quot;: {
+            &quot;imageUri&quot;: CUSTOM_CONTAINER_IMAGE_URI,
+            &quot;command&quot;: [
+              CUSTOM_CONTAINER_COMMAND
+            ],
+            &quot;args&quot;: [
+              CUSTOM_CONTAINER_ARGS
+            ]
+          },
+          &quot;pythonPackageSpec&quot;: {
+            &quot;executorImageUri&quot;: PYTHON_PACKAGE_EXECUTOR_IMAGE_URI,
+            &quot;packageUris&quot;: [
+              PYTHON_PACKAGE_URIS
+            ],
+            &quot;pythonModule&quot;: PYTHON_MODULE,
+            &quot;args&quot;: [
+              PYTHON_PACKAGE_ARGS
+            ]
+          }
+          // End of list of possible types for union field task.
+        }
+      ],
+      &quot;scheduling&quot;: {
+        &quot;TIMEOUT&quot;: TIMEOUT
+      }
+    }
+  },
+  &quot;modelToUpload&quot;: {
+    &quot;displayName&quot;: &quot;MODEL_NAME&quot;,
+    &quot;predictSchemata&quot;: {},
+    &quot;containerSpec&quot;: {
+      &quot;imageUri&quot;: &quot;IMAGE_URI&quot;
+    }
+  },
+  &quot;labels&quot;: {
+    LABEL_NAME_1&quot;: LABEL_VALUE_1,
+    LABEL_NAME_2&quot;: LABEL_VALUE_2
+  }
+}
+
+</code></pre>
+<p>如要傳送要求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，Cloud Shell 會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應包含規格相關資訊，以及 <var translate="no">TRAININGPIPELINE_ID</var>。</p>
+<h4 id="response">Response</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines/TRAININGPIPELINE_ID&quot;,
+  &quot;displayName&quot;: &quot;TRAINING_PIPELINE_NAME&quot;,
+  &quot;input_data_config&quot; {
+    &quot;dataset_id&quot;: &quot;1234567891011121314&quot;
+    &quot;gcs_destination&quot; {
+      &quot;output_uri_prefix&quot;: &quot;gs://BUCKET_NAME/data/20200915191342&quot;
+    }
+    &quot;annotation_schema_uri&quot;: &quot;gs://google-cloud-aiplatform/schema/dataset/annotation/image_classification_1.0.0.yaml&quot;
+  },
+  &quot;trainingTaskDefinition&quot;: &quot;gs://google-cloud-aiplatform/schema/trainingjob/definition/custom_task_1.0.0.yaml&quot;,
+  &quot;trainingTaskInputs&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+      {
+        &quot;machineSpec&quot;: {
+          &quot;machineType&quot;: &quot;n1-standard-4&quot;
+        },
+        &quot;replicaCount&quot;: &quot;1&quot;,
+        &quot;pythonPackageSpec&quot;: {
+          &quot;executorImageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/training/training-tf-cpu.2-1:latest&quot;,
+          &quot;packageUris&quot;: [
+            &quot;gs://BUCKET_NAME/training/hello-custom-training-1.0.tar.gz&quot;
+          ],
+          &quot;pythonModule&quot;: &quot;trainer.task&quot;,
+          &quot;args&quot;: [
+            &quot;--model-dir=gs://BUCKET_NAME/output/&quot;
+          ]
+        }
+      }
+    ]
+  },
+  &quot;trainingTaskMetadata&quot;: {
+    &quot;backingCustomJob&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/customJobs/CUSTOM_JOB_ID&quot;
+  },
+  &quot;modelToUpload&quot;: {
+    &quot;displayName&quot;: &quot;MODEL_NAME&quot;,
+    &quot;predictSchemata&quot;: {},
+    &quot;containerSpec&quot;: {
+      &quot;imageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/prediction/tf2-cpu.2-1:latest&quot;
+    }
+  },
+  &quot;state&quot;: &quot;PIPELINE_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-09-15T19:09:54.342080Z&quot;,
+  &quot;startTime&quot;: &quot;2020-09-15T19:13:42.991045Z&quot;,
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用此範例之前，請依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定指示操作。</p>
+<p>如需進一步資訊，請參閱 <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API 參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。
+如需進一步資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">import com.google.cloud.aiplatform.v1.LocationName;
+import com.google.cloud.aiplatform.v1.Model;
+import com.google.cloud.aiplatform.v1.ModelContainerSpec;
+import com.google.cloud.aiplatform.v1.PipelineServiceClient;
+import com.google.cloud.aiplatform.v1.PipelineServiceSettings;
+import com.google.cloud.aiplatform.v1.TrainingPipeline;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.protobuf.Value;
+import com.google.protobuf.util.JsonFormat;
+import java.io.IOException;
+
+public class CreateTrainingPipelineCustomJobSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;PROJECT&quot;;
+    String displayName = &quot;DISPLAY_NAME&quot;;
+    String modelDisplayName = &quot;MODEL_DISPLAY_NAME&quot;;
+    String containerImageUri = &quot;CONTAINER_IMAGE_URI&quot;;
+    String baseOutputDirectoryPrefix = &quot;BASE_OUTPUT_DIRECTORY_PREFIX&quot;;
+    createTrainingPipelineCustomJobSample(
+        project, displayName, modelDisplayName, containerImageUri, baseOutputDirectoryPrefix);
+  }
+
+  static void createTrainingPipelineCustomJobSample(
+      String project,
+      String displayName,
+      String modelDisplayName,
+      String containerImageUri,
+      String baseOutputDirectoryPrefix)
+      throws IOException {
+    PipelineServiceSettings settings =
+        PipelineServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+    String location = &quot;us-central1&quot;;
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (PipelineServiceClient client = PipelineServiceClient.create(settings)) {
+      JsonObject jsonMachineSpec = new JsonObject();
+      jsonMachineSpec.addProperty(&quot;machineType&quot;, &quot;n1-standard-4&quot;);
+
+      // A working docker image can be found at
+      // gs://cloud-samples-data/ai-platform/mnist_tfrecord/custom_job
+      // This sample image accepts a set of arguments including model_dir.
+      JsonObject jsonContainerSpec = new JsonObject();
+      jsonContainerSpec.addProperty(&quot;imageUri&quot;, containerImageUri);
+      JsonArray jsonArgs = new JsonArray();
+      jsonArgs.add(&quot;--model_dir=$(AIP_MODEL_DIR)&quot;);
+      jsonContainerSpec.add(&quot;args&quot;, jsonArgs);
+
+      JsonObject jsonJsonWorkerPoolSpec0 = new JsonObject();
+      jsonJsonWorkerPoolSpec0.addProperty(&quot;replicaCount&quot;, 1);
+      jsonJsonWorkerPoolSpec0.add(&quot;machineSpec&quot;, jsonMachineSpec);
+      jsonJsonWorkerPoolSpec0.add(&quot;containerSpec&quot;, jsonContainerSpec);
+
+      JsonArray jsonWorkerPoolSpecs = new JsonArray();
+      jsonWorkerPoolSpecs.add(jsonJsonWorkerPoolSpec0);
+
+      JsonObject jsonBaseOutputDirectory = new JsonObject();
+      // The GCS location for outputs must be accessible by the project's AI Platform
+      // service account.
+      jsonBaseOutputDirectory.addProperty(&quot;output_uri_prefix&quot;, baseOutputDirectoryPrefix);
+
+      JsonObject jsonTrainingTaskInputs = new JsonObject();
+      jsonTrainingTaskInputs.add(&quot;workerPoolSpecs&quot;, jsonWorkerPoolSpecs);
+      jsonTrainingTaskInputs.add(&quot;baseOutputDirectory&quot;, jsonBaseOutputDirectory);
+
+      Value.Builder trainingTaskInputsBuilder = Value.newBuilder();
+      JsonFormat.parser().merge(jsonTrainingTaskInputs.toString(), trainingTaskInputsBuilder);
+      Value trainingTaskInputs = trainingTaskInputsBuilder.build();
+      String trainingTaskDefinition =
+          &quot;gs://google-cloud-aiplatform/schema/trainingjob/definition/custom_task_1.0.0.yaml&quot;;
+      String imageUri = &quot;gcr.io/cloud-aiplatform/prediction/tf-cpu.1-15:latest&quot;;
+      ModelContainerSpec containerSpec =
+          ModelContainerSpec.newBuilder().setImageUri(imageUri).build();
+      Model modelToUpload =
+          Model.newBuilder()
+              .setDisplayName(modelDisplayName)
+              .setContainerSpec(containerSpec)
+              .build();
+      TrainingPipeline trainingPipeline =
+          TrainingPipeline.newBuilder()
+              .setDisplayName(displayName)
+              .setTrainingTaskDefinition(trainingTaskDefinition)
+              .setTrainingTaskInputs(trainingTaskInputs)
+              .setModelToUpload(modelToUpload)
+              .build();
+      LocationName parent = LocationName.of(project, location);
+      TrainingPipeline response = client.createTrainingPipeline(parent, trainingPipeline);
+      System.out.format(&quot;response: %s\n&quot;, response);
+      System.out.format(&quot;Name: %s\n&quot;, response.getName());
+    }
+  }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>如需進一步資訊，請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>下列範例說明如何使用 <a href="../../machine-learning/start/client-libraries.html">Agent Platform SDK for Python</a> 建立無伺服器訓練管道。請選擇您計畫使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-container">自訂容器</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">預先建置容器</a>進行訓練：</p>
+<h3 id="_6">預先建置容器</h3>
+<p>當您使用 Agent Platform SDK for Python 建立訓練管道，並在預先建置容器中執行 Python 程式碼時，可以透過下列其中一種方式提供訓練程式碼：</p>
+<ul>
+<li>指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container">Cloud Storage 中 Python 來源發行套件的 URI。</a></li>
+</ul>
+<p>（即使不使用 Agent Platform SDK for Python 建立訓練管道，也可以使用這個選項。）
+- 指定本機電腦上 Python 指令碼的路徑。在建立訓練管道之前，Agent Platform SDK for Python 會將指令碼封裝為來源發行版，並上傳至您選擇的 Cloud Storage 值區。</p>
+<p>（只有在使用 Agent Platform SDK for Python 時，才能使用這個選項。）</p>
+<p><br /></p>
+<p>如要查看每個選項的程式碼範例，請選取對應的分頁：</p>
+<h3 id="_7">套件</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomPythonPackageTrainingJob"><code>CustomPythonPackageTrainingJob</code> 類別</a>。</p>
+<pre><code class="language-python">def create_training_pipeline_custom_package_job_sample(
+    project: str,
+    location: str,
+    staging_bucket: str,
+    display_name: str,
+    python_package_gcs_uri: str,
+    python_module_name: str,
+    container_uri: str,
+    model_serving_container_image_uri: str,
+    dataset_id: Optional[str] = None,
+    model_display_name: Optional[str] = None,
+    args: Optional[List[Union[str, float, int]]] = None,
+    replica_count: int = 1,
+    machine_type: str = &quot;n1-standard-4&quot;,
+    accelerator_type: str = &quot;ACCELERATOR_TYPE_UNSPECIFIED&quot;,
+    accelerator_count: int = 0,
+    training_fraction_split: float = 0.8,
+    validation_fraction_split: float = 0.1,
+    test_fraction_split: float = 0.1,
+    sync: bool = True,
+    tensorboard_resource_name: Optional[str] = None,
+    service_account: Optional[str] = None,
+):
+    aiplatform.init(project=project, location=location, staging_bucket=staging_bucket)
+
+    job = aiplatform.CustomPythonPackageTrainingJob(
+        display_name=display_name,
+        python_package_gcs_uri=python_package_gcs_uri,
+        python_module_name=python_module_name,
+        container_uri=container_uri,
+        model_serving_container_image_uri=model_serving_container_image_uri,
+    )
+
+    # This example uses an ImageDataset, but you can use another type
+    dataset = aiplatform.ImageDataset(dataset_id) if dataset_id else None
+
+    model = job.run(
+        dataset=dataset,
+        model_display_name=model_display_name,
+        args=args,
+        replica_count=replica_count,
+        machine_type=machine_type,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        training_fraction_split=training_fraction_split,
+        validation_fraction_split=validation_fraction_split,
+        test_fraction_split=test_fraction_split,
+        sync=sync,
+        tensorboard=tensorboard_resource_name,
+        service_account=service_account,
+    )
+
+    model.wait()
+
+    print(model.display_name)
+    print(model.resource_name)
+    print(model.uri)
+    return model
+
+</code></pre>
+<h3 id="_8">指令碼</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomTrainingJob"><code>CustomTrainingJob</code> 類別</a>。</p>
+<pre><code class="language-python">def create_training_pipeline_custom_job_sample(
+    project: str,
+    location: str,
+    staging_bucket: str,
+    display_name: str,
+    script_path: str,
+    container_uri: str,
+    model_serving_container_image_uri: str,
+    dataset_id: Optional[str] = None,
+    model_display_name: Optional[str] = None,
+    args: Optional[List[Union[str, float, int]]] = None,
+    replica_count: int = 0,
+    machine_type: str = &quot;n1-standard-4&quot;,
+    accelerator_type: str = &quot;ACCELERATOR_TYPE_UNSPECIFIED&quot;,
+    accelerator_count: int = 0,
+    training_fraction_split: float = 0.8,
+    validation_fraction_split: float = 0.1,
+    test_fraction_split: float = 0.1,
+    sync: bool = True,
+    tensorboard_resource_name: Optional[str] = None,
+    service_account: Optional[str] = None,
+):
+    aiplatform.init(project=project, location=location, staging_bucket=staging_bucket)
+
+    job = aiplatform.CustomTrainingJob(
+        display_name=display_name,
+        script_path=script_path,
+        container_uri=container_uri,
+        model_serving_container_image_uri=model_serving_container_image_uri,
+    )
+
+    # This example uses an ImageDataset, but you can use another type
+    dataset = aiplatform.ImageDataset(dataset_id) if dataset_id else None
+
+    model = job.run(
+        dataset=dataset,
+        model_display_name=model_display_name,
+        args=args,
+        replica_count=replica_count,
+        machine_type=machine_type,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        training_fraction_split=training_fraction_split,
+        validation_fraction_split=validation_fraction_split,
+        test_fraction_split=test_fraction_split,
+        sync=sync,
+        tensorboard=tensorboard_resource_name,
+        service_account=service_account,
+    )
+
+    model.wait()
+
+    print(model.display_name)
+    print(model.resource_name)
+    print(model.uri)
+    return model
+
+</code></pre>
+<h3 id="_9">自訂容器</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomContainerTrainingJob"><code>CustomContainerTrainingJob</code> 類別</a>。</p>
+<pre><code class="language-python">def create_training_pipeline_custom_container_job_sample(
+    project: str,
+    location: str,
+    staging_bucket: str,
+    display_name: str,
+    container_uri: str,
+    model_serving_container_image_uri: str,
+    dataset_id: Optional[str] = None,
+    model_display_name: Optional[str] = None,
+    args: Optional[List[Union[str, float, int]]] = None,
+    replica_count: int = 1,
+    machine_type: str = &quot;n1-standard-4&quot;,
+    accelerator_type: str = &quot;ACCELERATOR_TYPE_UNSPECIFIED&quot;,
+    accelerator_count: int = 0,
+    training_fraction_split: float = 0.8,
+    validation_fraction_split: float = 0.1,
+    test_fraction_split: float = 0.1,
+    sync: bool = True,
+    tensorboard_resource_name: Optional[str] = None,
+    service_account: Optional[str] = None,
+):
+    aiplatform.init(project=project, location=location, staging_bucket=staging_bucket)
+
+    job = aiplatform.CustomContainerTrainingJob(
+        display_name=display_name,
+        container_uri=container_uri,
+        model_serving_container_image_uri=model_serving_container_image_uri,
+    )
+
+    # This example uses an ImageDataset, but you can use another type
+    dataset = aiplatform.ImageDataset(dataset_id) if dataset_id else None
+
+    model = job.run(
+        dataset=dataset,
+        model_display_name=model_display_name,
+        args=args,
+        replica_count=replica_count,
+        machine_type=machine_type,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        training_fraction_split=training_fraction_split,
+        validation_fraction_split=validation_fraction_split,
+        test_fraction_split=test_fraction_split,
+        sync=sync,
+        tensorboard=tensorboard_resource_name,
+        service_account=service_account,
+    )
+
+    model.wait()
+
+    print(model.display_name)
+    print(model.resource_name)
+    print(model.uri)
+    return model
+
+</code></pre>
+<p><br /></p>
+<h2 id="_10">超參數調校工作與模型上傳</h2>
+<p>這個訓練管道會將超參數調校工作封裝起來，並加入一個方便的步驟，讓您在訓練後更輕鬆地將模型部署至 Agent Platform。這個訓練管道主要做兩件事：</p>
+<ol>
+<li>
+<p>訓練管道會建立「超參數調校工作」資源。超參數調校工作會建立多個試驗。對於每次試驗，自訂工作會使用您指定的運算資源與超參數來執行訓練應用程式。</p>
+</li>
+<li>
+<p>超參數調校工作完成後，訓練管道會在您為 Cloud Storage 值區指定的輸出目錄（<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec.md.txt#FIELDS.base_output_directory"><code>baseOutputDirectory</code></a>）中，尋找最佳試驗的模型構件。訓練管道會使用這些構件來建立「模型」資源，為您後續進行<a href="../../machine-learning/predictions/deploy-model-api.html">模型部署</a>做好準備。</p>
+</li>
+</ol>
+<p>對於這個訓練管道，您必須指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec.md.txt#FIELDS.base_output_directory"><code>baseOutputDirectory</code></a>，Agent Platform 會在此處搜尋最佳試驗的模型構件。</p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning.md.txt">超參數調校工作</a>有其他需要設定的設定。進一步瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt"><code>HyperparameterTuningJob</code></a> 的設定。</p>
+<h3 id="rest_1">REST</h3>
+<p>使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/create.md.txt"><code>trainingPipeline</code> 資源的 <code>create</code> 方法</a>建立訓練管道。</p>
+<p>在使用任何要求資料之前，請先替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您的專案區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">TRAINING_PIPELINE_NAME</var>：必要項目。trainingPipeline 的顯示名稱。</li>
+<li>如果訓練應用程式使用 Agent Platform 資料集，請指定下列項目：</li>
+<li><var translate="no">DATASET_ID</var>：資料集的 ID。</li>
+<li><var translate="no">ANNOTATIONS_FILTER</var>：依您指定的註解篩選資料集。</li>
+<li><var translate="no">ANNOTATION_SCHEMA_URI</var>：依指定的註解結構定義 URI 篩選資料集。</li>
+<li>使用下列其中一種選項，指定如何將資料項目分割為訓練集、驗證集與測試集。<ul>
+<li>如要根據定義各集合大小的比例來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TRAINING_FRACTION</var>：要用來訓練模型的資料集比例。</li>
+<li><var translate="no">VALIDATION_FRACTION</var>：要用來驗證模型的資料集比例。</li>
+<li><var translate="no">TEST_FRACTION</var>：要用來評估模型的資料集比例。</li>
+<li>如要根據篩選器來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TRAINING_FILTER</var>：篩選資料集，取得要用來訓練模型的資料項目。</li>
+<li><var translate="no">VALIDATION_FILTER</var>：篩選資料集，取得要用來驗證模型的資料項目。</li>
+<li><var translate="no">TEST_FILTER</var>：篩選資料集，取得要用來評估模型的資料項目。</li>
+<li>如要使用預先定義的分割方式，請指定下列項目：</li>
+<li><var translate="no">PREDEFINED_SPLIT_KEY</var>：要用來分割資料集的資料欄名稱。此資料欄可接受的值包括 `training`、`validation` 與 `test`。</li>
+<li>如要根據資料項目上的時間戳記來分割資料集，請指定下列項目：</li>
+<li><var translate="no">TIMESTAMP_TRAINING_FRACTION</var>：要用來訓練模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_VALIDATION_FRACTION</var>：要用來驗證模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_TEST_FRACTION</var>：要用來評估模型的資料集比例。</li>
+<li><var translate="no">TIMESTAMP_SPLIT_KEY</var>：要用來分割資料集的時間戳記資料欄名稱。</li>
+</ul>
+</li>
+<li><var translate="no">OUTPUT_URI_PREFIX</var>：Agent Platform 在將訓練資料集分割為訓練集、驗證集與測試集之後，匯出訓練資料集的 Cloud Storage 位置。</li>
+<li>指定超參數調校工作：</li>
+<li>指定指標：<ul>
+<li><var translate="no">METRIC_ID</var>：這個指標的名稱。</li>
+<li><var translate="no">METRIC_GOAL</var>：這個指標的目標。可以是 <code>MAXIMIZE</code> 或 <code>MINIMIZE</code>。</li>
+</ul>
+</li>
+<li>指定超參數：<ul>
+<li><var translate="no">PARAMETER_ID</var>：這個超參數的名稱。</li>
+<li><var translate="no">PARAMETER_SCALE</var>：（選用）參數的縮放方式。對於 CATEGORICAL 參數，請保持未設定。可以是 <code>UNIT_LINEAR_SCALE</code>、<code>UNIT_LOG_SCALE</code>、<code>UNIT_REVERSE_LOG_SCALE</code> 或 <code>SCALE_TYPE_UNSPECIFIED</code></li>
+<li>如果這個超參數的類型為 DOUBLE，請指定此超參數的最小值 (<var translate="no">DOUBLE_MIN_VALUE</var>) 與最大值 (<var translate="no">DOUBLE_MAX_VALUE</var>)。</li>
+<li>如果這個超參數的類型為 INTEGER，請指定此超參數的最小值 (<var translate="no">INTEGER_MIN_VALUE</var>) 與最大值 (<var translate="no">INTEGER_MAX_VALUE</var>)。</li>
+<li>如果這個超參數的類型為 CATEGORICAL，請將可接受的值 (<var translate="no">CATEGORICAL_VALUES</var>) 指定為字串陣列。</li>
+<li>如果這個超參數的類型為 DISCRETE，請將可接受的值 (<var translate="no">DISCRETE_VALUES</var>) 指定為數字陣列。</li>
+</ul>
+</li>
+<li><var translate="no">ALGORITHM</var>：（選用）此超參數調校工作中要使用的搜尋演算法。可以是 <code>ALGORITHM_UNSPECIFIED</code>、<code>GRID_SEARCH</code> 或 <code>RANDOM_SEARCH</code>。</li>
+<li><var translate="no">MAX_TRIAL_COUNT</var>：此工作中要執行的試驗數量上限。</li>
+<li><var translate="no">PARALLEL_TRIAL_COUNT</var>：可平行執行的試驗數量上限。</li>
+<li><var translate="no">MAX_FAILED_TRIAL_COUNT</var>：超參數調校工作失敗前可失敗的工作數量。</li>
+<li>定義試驗自訂訓練工作：<ul>
+<li><var translate="no">MACHINE_TYPE</var>：機器類型。請參閱<a href="../../machine-learning/training/configure-compute.html">可用的訓練機器類型</a>。</li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：（選用）要附加至每次試驗的加速器類型。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：（選用）要附加至每次試驗的加速器數量。</li>
+<li><var translate="no">REPLICA_COUNT</var>：每次試驗要使用的工作站副本數量。</li>
+<li>如果訓練應用程式在自訂容器中執行，請指定下列項目：</li>
+<li><var translate="no">CUSTOM_CONTAINER_IMAGE_URI</var>：要在每個工作站副本上執行的 Artifact Registry 或 Docker Hub 容器映像檔 URI。</li>
+<li><var translate="no">CUSTOM_CONTAINER_COMMAND</var>：（選用）容器啟動時要叫用的指令。這個指令會覆寫容器的預設進入點。</li>
+<li><var translate="no">CUSTOM_CONTAINER_ARGS</var>：（選用）啟動容器時要傳遞的引數。</li>
+<li>如果訓練應用程式是 Python 套件，在預先建置容器中執行，請指定下列項目：</li>
+<li><var translate="no">PYTHON_PACKAGE_EXECUTOR_IMAGE_URI</var>：執行所提供 Python 套件的容器映像檔 URI。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">可用的預先建置訓練容器</a>。</li>
+<li><var translate="no">PYTHON_PACKAGE_URIS</var>：Python 套件檔案的 Cloud Storage 位置，這些檔案是訓練程式及其相依套件。套件 URI 的數量上限為 100。</li>
+<li><var translate="no">PYTHON_MODULE</var>：安裝套件後要執行的 Python 模組名稱。</li>
+<li><var translate="no">PYTHON_PACKAGE_ARGS</var>：（選用）要傳遞給 Python 模組的命令列引數。</li>
+</ul>
+</li>
+<li>瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#Scheduling">工作排程選項</a>。</li>
+<li><var translate="no">TIMEOUT</var>：（選用）每次試驗的最長執行時間。</li>
+<li>指定您想套用至此超參數調校工作的任何標籤的 <var translate="no">LABEL_NAME</var> 與 <var translate="no">LABEL_VALUE</var>。</li>
+<li><var translate="no">MODEL_NAME</var>：由 TrainingPipeline 上傳（建立）的模型的顯示名稱。</li>
+<li><var translate="no">MODEL_DESCRIPTION</var>：選用。模型的說明。</li>
+<li><var translate="no">PREDICTION_IMAGE_URI</var>：必要項目。請指定下列兩種選項之一：</li>
+<li>要用於預測的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/pre-built-containers">預先建置容器</a>的映像檔 URI，例如 "tf2-cpu.2-1:latest"。</li>
+<li>您自己的要用於預測的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-custom-container">自訂容器</a>的映像檔 URI。</li>
+<li><var translate="no">modelToUpload.labels</var>：選用。任何一組用來整理模型的鍵/值組合。例如：</li>
+<li>"env": "prod"</li>
+<li>"tier": "backend"</li>
+<li>指定您想套用至此訓練管道的任何標籤的 <var translate="no">LABEL_NAME</var> 與 <var translate="no">LABEL_VALUE</var>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines
+</code></pre>
+<p>要求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;TRAINING_PIPELINE_NAME&quot;,
+  &quot;inputDataConfig&quot;: {
+    &quot;datasetId&quot;: DATASET_ID,
+    &quot;annotationsFilter&quot;: ANNOTATIONS_FILTER,
+    &quot;annotationSchemaUri&quot;: ANNOTATION_SCHEMA_URI,
+
+    // Union field split can be only one of the following:
+    &quot;fractionSplit&quot;: {
+      &quot;trainingFraction&quot;: TRAINING_FRACTION,
+      &quot;validationFraction&quot;: VALIDATION_FRACTION,
+      &quot;testFraction&quot;: TEST_FRACTION
+    },
+    &quot;filterSplit&quot;: {
+      &quot;trainingFilter&quot;: TRAINING_FILTER,
+      &quot;validationFilter&quot;: VALIDATION_FILTER,
+      &quot;testFilter&quot;: TEST_FILTER
+    },
+    &quot;predefinedSplit&quot;: {
+      &quot;key&quot;: PREDEFINED_SPLIT_KEY
+    },
+    &quot;timestampSplit&quot;: {
+      &quot;trainingFraction&quot;: TIMESTAMP_TRAINING_FRACTION,
+      &quot;validationFraction&quot;: TIMESTAMP_VALIDATION_FRACTION,
+      &quot;testFraction&quot;: TIMESTAMP_TEST_FRACTION,
+      &quot;key&quot;: TIMESTAMP_SPLIT_KEY
+    }
+    // End of list of possible types for union field split.
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: OUTPUT_URI_PREFIX
+    }
+  },
+  &quot;trainingTaskDefinition&quot;: &quot;gs://google-cloud-aiplatform/schema/trainingjob/definition/hyperparameter_tuning_task_1.0.0.yaml&quot;,
+  &quot;trainingTaskInputs&quot;: {
+    &quot;studySpec&quot;: {
+    &quot;metrics&quot;: [
+      {
+        &quot;metricId&quot;: METRIC_ID,
+        &quot;goal&quot;: METRIC_GOAL
+      }
+    ],
+    &quot;parameters&quot;: [
+      {
+        &quot;parameterId&quot;: PARAMETER_ID,
+        &quot;scaleType&quot;: PARAMETER_SCALE,
+
+        // Union field parameter_value_spec can be only one of the following:
+        &quot;doubleValueSpec&quot;: {
+            &quot;minValue&quot;: DOUBLE_MIN_VALUE,
+            &quot;maxValue&quot;: DOUBLE_MAX_VALUE
+        },
+        &quot;integerValueSpec&quot;: {
+            &quot;minValue&quot;: INTEGER_MIN_VALUE,
+            &quot;maxValue&quot;: INTEGER_MAX_VALUE
+        },
+        &quot;categoricalValueSpec&quot;: {
+            &quot;values&quot;: [
+              CATEGORICAL_VALUES
+            ]
+        },
+        &quot;discreteValueSpec&quot;: {
+            &quot;values&quot;: [
+              DISCRETE_VALUES
+            ]
+        }
+        // End of list of possible types for union field parameter_value_spec.
+      }
+    ],
+    &quot;ALGORITHM&quot;: ALGORITHM
+  },
+  &quot;maxTrialCount&quot;: MAX_TRIAL_COUNT,
+  &quot;parallelTrialCount&quot;: PARALLEL_TRIAL_COUNT,
+  &quot;maxFailedTrialCount&quot;: MAX_FAILED_TRIAL_COUNT,
+  &quot;trialJobSpec&quot;: {
+      &quot;workerPoolSpecs&quot;: [
+        {
+          &quot;machineSpec&quot;: {
+            &quot;machineType&quot;: MACHINE_TYPE,
+            &quot;acceleratorType&quot;: ACCELERATOR_TYPE,
+            &quot;acceleratorCount&quot;: ACCELERATOR_COUNT
+          },
+          &quot;replicaCount&quot;: REPLICA_COUNT,
+
+          // Union field task can be only one of the following:
+          &quot;containerSpec&quot;: {
+            &quot;imageUri&quot;: CUSTOM_CONTAINER_IMAGE_URI,
+            &quot;command&quot;: [
+              CUSTOM_CONTAINER_COMMAND
+            ],
+            &quot;args&quot;: [
+              CUSTOM_CONTAINER_ARGS
+            ]
+          },
+          &quot;pythonPackageSpec&quot;: {
+            &quot;executorImageUri&quot;: PYTHON_PACKAGE_EXECUTOR_IMAGE_URI,
+            &quot;packageUris&quot;: [
+              PYTHON_PACKAGE_URIS
+            ],
+            &quot;pythonModule&quot;: PYTHON_MODULE,
+            &quot;args&quot;: [
+              PYTHON_PACKAGE_ARGS
+            ]
+          }
+          // End of list of possible types for union field task.
+        }
+      ],
+      &quot;scheduling&quot;: {
+        &quot;TIMEOUT&quot;: TIMEOUT
+      }
+    },
+    &quot;labels&quot;: {
+      LABEL_NAME_1&quot;: LABEL_VALUE_1,
+      LABEL_NAME_2&quot;: LABEL_VALUE_2
+    }
+  },
+  &quot;modelToUpload&quot;: {
+    &quot;displayName&quot;: &quot;MODEL_NAME&quot;,
+    &quot;description&quot;: &quot;MODEL_DESCRIPTION&quot;,
+    &quot;predictSchemata&quot;: {},
+    &quot;containerSpec&quot;: {
+      &quot;imageUri&quot;: &quot;PREDICTION_IMAGE_URI&quot;
+    }
+  },
+  &quot;labels&quot;: {
+    LABEL_NAME_1&quot;: LABEL_VALUE_1,
+    LABEL_NAME_2&quot;: LABEL_VALUE_2
+  }
+}
+
+</code></pre>
+<p>如要傳送要求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，Cloud Shell 會自動讓您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> 下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將要求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines&quot; | Select-Object -Expand Content
+</code></pre>
+<p>回應包含規格相關資訊，以及 <var translate="no">TRAININGPIPELINE_ID</var>。</p>
+<h4 id="response_1">Response</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/trainingPipelines/TRAININGPIPELINE_ID&quot;,
+  &quot;displayName&quot;: &quot;TRAINING_PIPELINE_NAME&quot;,
+  &quot;input_data_config&quot; {
+    &quot;dataset_id&quot;: &quot;1234567891011121314&quot;
+    &quot;gcs_destination&quot; {
+      &quot;output_uri_prefix&quot;: &quot;gs://BUCKET_NAME/data/20200915191342&quot;
+    }
+    &quot;annotation_schema_uri&quot;: &quot;gs://google-cloud-aiplatform/schema/dataset/annotation/image_classification_1.0.0.yaml&quot;
+  },
+  &quot;trainingTaskDefinition&quot;: &quot;gs://google-cloud-aiplatform/schema/trainingjob/definition/custom_task_1.0.0.yaml&quot;,
+  &quot;trainingTaskInputs&quot;: {
+    &quot;name&quot;: &quot;projects/12345/locations/us-central1/hyperparameterTuningJobs/6789&quot;,
+  &quot;displayName&quot;: &quot;myHyperparameterTuningJob&quot;,
+  &quot;studySpec&quot;: {
+    &quot;metrics&quot;: [
+      {
+        &quot;metricId&quot;: &quot;myMetric&quot;,
+        &quot;goal&quot;: &quot;MINIMIZE&quot;
+      }
+    ],
+    &quot;parameters&quot;: [
+      {
+        &quot;parameterId&quot;: &quot;myParameter1&quot;,
+        &quot;integerValueSpec&quot;: {
+          &quot;minValue&quot;: &quot;1&quot;,
+          &quot;maxValue&quot;: &quot;128&quot;
+        },
+        &quot;scaleType&quot;: &quot;UNIT_LINEAR_SCALE&quot;
+      },
+      {
+        &quot;parameterId&quot;: &quot;myParameter2&quot;,
+        &quot;doubleValueSpec&quot;: {
+          &quot;minValue&quot;: 1e-07,
+          &quot;maxValue&quot;: 1
+        },
+        &quot;scaleType&quot;: &quot;UNIT_LINEAR_SCALE&quot;
+      }
+    ],
+    &quot;ALGORITHM&quot;: &quot;RANDOM_SEARCH&quot;
+  },
+  &quot;maxTrialCount&quot;: 20,
+  &quot;parallelTrialCount&quot;: 1,
+  &quot;trialJobSpec&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+      {
+        &quot;machineSpec&quot;: {
+          &quot;machineType&quot;: &quot;n1-standard-4&quot;
+        },
+        &quot;replicaCount&quot;: &quot;1&quot;,
+        &quot;pythonPackageSpec&quot;: {
+          &quot;executorImageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/training/training-tf-cpu.2-1:latest&quot;,
+          &quot;packageUris&quot;: [
+            &quot;gs://my-bucket/my-training-application/trainer.tar.bz2&quot;
+          ],
+          &quot;pythonModule&quot;: &quot;my-trainer.trainer&quot;
+        }
+      }
+    ]
+  },
+  &quot;state&quot;: &quot;PIPELINE_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-09-15T19:09:54.342080Z&quot;,
+  &quot;startTime&quot;: &quot;2020-09-15T19:13:42.991045Z&quot;,
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_11">監控訓練</h2>
+<p>如要查看訓練記錄，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 主控台的 Agent Platform 區段中，前往 <strong>Training</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/training-pipelines">前往 Training 頁面</a>
+2. 按一下工作名稱，前往自訂工作頁面。</p>
+<ol start="3">
+<li>按一下 <strong>View logs</strong>。</li>
+</ol>
+<p>您也可以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/monitor-debug-interactive-shell">使用互動式 Shell</a>，在訓練管道執行期間檢查訓練容器。</p>
+<h2 id="_12">查看訓練好的模型</h2>
+<p>無伺服器訓練管道完成後，您可以在 Google Cloud 主控台的 Agent Platform 區段中，於 <strong>Models</strong> 頁面找到訓練好的模型。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/models">前往 Models 頁面</a></p>
+<h2 id="_13">後續步驟</h2>
+<ul>
+<li>瞭解如何使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/tensorboard-profiler.md.txt">Cloud Profiler</a> 找出訓練效能瓶頸，以更快、更便宜的方式訓練模型。</li>
+<li><a href="../../machine-learning/predictions/deploy-model-api.html">將模型部署至端點</a>。</li>
+<li>建立<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning.md.txt">超參數調校工作</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/schedule-jobs-dws.md.txt">根據資源可用性排程無伺服器訓練工作</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline" target="_blank" rel="noopener">Create a Training Pipeline</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">建立管道之前</a></li><li class="l2"><a href="#_2">訓練管道選項</a></li><li class="l3"><a href="#customjob">CustomJob 包含的內容</a></li><li class="l3"><a href="#_3">設定管道以使用受管理資料集</a></li><li class="l3"><a href="#_4">設定分散式訓練</a></li><li class="l2"><a href="#customjob_1">CustomJob 與模型上傳</a></li><li class="l3"><a href="#_5">主控台</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#_6">預先建置容器</a></li><li class="l3"><a href="#_7">套件</a></li><li class="l3"><a href="#_8">指令碼</a></li><li class="l3"><a href="#_9">自訂容器</a></li><li class="l2"><a href="#_10">超參數調校工作與模型上傳</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_11">監控訓練</a></li><li class="l2"><a href="#_12">查看訓練好的模型</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

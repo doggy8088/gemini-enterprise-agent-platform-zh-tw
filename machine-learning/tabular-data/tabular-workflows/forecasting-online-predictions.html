@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用預測表格工作流程取得線上推論 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/tabular-data/tabular-workflows/forecasting-online-predictions">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Data</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Workflows</a><span class="sep">›</span>使用預測表格工作流程取得線上推論</div>
+<article><h1>使用預測表格工作流程取得線上推論</h1>
+<p>Gemini Enterprise Agent Platform 提供兩種使用已訓練預測模型來推算未來值的方式：線上推論與批次推論。</p>
+<p>線上推論是同步請求。當您因應應用程式輸入而提出請求，或在其他需要及時推論的情況下，請使用線上推論。</p>
+<p>批次推論請求是非同步請求。當您不需要立即回應，且想以單一請求處理累積的資料時，請使用批次推論。</p>
+<p>本頁說明如何使用線上推論來推算未來值。如要瞭解如何使用批次推論來推算值，請參閱
+<a href="../../../machine-learning/tabular-data/tabular-workflows/forecasting-batch-predictions.html">取得預測模型的批次推論</a>。</p>
+<p>您必須先將模型部署至端點，才能用於推論。端點是一組實體資源。</p>
+<p>您可以請求說明，而非推論。說明的局部特徵重要性值會告訴您每個特徵對推論結果的貢獻程度。概念總覽請參閱
+<a href="../../../machine-learning/tabular-data/forecasting-explanations.html">預測的特徵歸因</a>。</p>
+<p>如要瞭解線上推論的定價，請參閱
+<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#prediction-prices">表格工作流程的定價</a>。</p>
+<h2 id="_1">開始之前</h2>
+<p>在提出線上推論請求之前，請先
+<a href="../../../machine-learning/tabular-data/tabular-workflows/forecasting-train.html">訓練</a>模型。</p>
+<h2 id="_2">建立或選取端點</h2>
+<p>使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt#google_cloud_aiplatform_Endpoint_create"><code>aiplatform.Endpoint.create()</code></a>
+來建立端點。如果您已有端點，請使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt"><code>aiplatform.Endpoint()</code></a>
+來選取端點。</p>
+<p>以下程式碼提供了一個範例：</p>
+<pre><code class="language-python"># Import required modules
+from google.cloud import aiplatform
+from google.cloud.aiplatform import models
+
+PROJECT_ID = &quot;PROJECT_ID&quot;
+REGION = &quot;REGION&quot;
+
+# Initialize the Vertex SDK for Python for your project.
+aiplatform.init(project=PROJECT_ID, location=REGION)
+endpoint = aiplatform.Endpoint.create(display_name='ENDPOINT_NAME')
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">REGION</var>：您使用 Gemini Enterprise Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<h2 id="_3">選取已訓練的模型</h2>
+<p>使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Model.md.txt"><code>aiplatform.Model()</code></a>
+來選取已訓練的模型：</p>
+<pre><code class="language-python"># Create reference to the model trained ahead of time.
+model_obj = models.Model(&quot;TRAINED_MODEL_PATH&quot;)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">TRAINED_MODEL_PATH</var>：例如 <code>projects/PROJECT_ID/locations/REGION/models/[TRAINED_MODEL_ID]</code></li>
+</ul>
+<h2 id="_4">將模型部署至端點</h2>
+<p>使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt#google_cloud_aiplatform_Endpoint_deploy"><code>deploy()</code></a>
+將模型部署至端點。以下程式碼提供了一個範例：</p>
+<pre><code class="language-python">deployed_model = endpoint.deploy(
+    model_obj,
+    machine_type='MACHINE_TYPE',
+    traffic_percentage=100,
+    min_replica_count='MIN_REPLICA_COUNT',
+    max_replica_count='MAX_REPLICA_COUNT',
+    sync=True,
+    deployed_model_display_name='DEPLOYED_MODEL_NAME',
+)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">MACHINE_TYPE</var>：例如 <code>n1-standard-8</code>。<a href="../../../machine-learning/predictions/configure-compute.html">進一步瞭解機器類型</a>。</li>
+<li><var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。您可以視推論負載的需求增加或減少節點數量，最多不超過節點數量上限，且絕不少於此數量。此值必須大於或等於 1。如果您未設定 <code>min_replica_count</code> 變數，預設值為 <code>1</code>。</li>
+<li><var translate="no">MAX_REPLICA_COUNT</var>：此部署的節點數量上限。您可以視推論負載的需求增加或減少節點數量，最多不超過此數量，且絕不少於節點數量下限。如果您未設定 <code>max_replica_count</code> 變數，節點數量上限會設為 <code>min_replica_count</code> 的值。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以將 <code>Model</code> 的顯示名稱用於 <code>DeployedModel</code>。</li>
+</ul>
+<p>模型部署大約需要十分鐘。</p>
+<h2 id="_5">取得線上推論</h2>
+<p>如要取得推論，請使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt#google_cloud_aiplatform_Endpoint_predict"><code>predict()</code></a>
+並提供一或多個輸入執行個體。以下程式碼顯示了一個範例：</p>
+<pre><code class="language-python">predictions = endpoint.predict(instances=[{...}, {...}])
+</code></pre>
+<p>每個輸入執行個體都是一個 Python 字典，其結構與模型訓練時使用的結構相同。它必須包含一個對應於時間資料欄的<em>預測時可用</em>鍵值對，以及一個含有目標推論資料欄歷史值的<em>預測時不可用</em>鍵值對。Gemini Enterprise Agent Platform 預期每個輸入執行個體屬於單一時間序列。執行個體中鍵值對的順序並不重要。</p>
+<p>輸入執行個體受到下列限制：</p>
+<ul>
+<li><em>預測時可用</em>鍵值對的資料點數量必須全部相同。</li>
+<li><em>預測時不可用</em>鍵值對的資料點數量必須全部相同。</li>
+<li><em>預測時可用</em>鍵值對的資料點數量必須至少與<em>預測時不可用</em>鍵值對的資料點數量相同。</li>
+</ul>
+<p>如要進一步瞭解預測中使用的資料欄類型，請參閱
+<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#feature-type">特徵類型與預測時可用性</a>。</p>
+<p>以下程式碼示範了一組兩個輸入執行個體。<code>Category</code> 資料欄含有屬性資料。<code>Timestamp</code> 資料欄含有預測時可用的資料。其中三個點是<em>上下文</em>資料，兩個點是<em>範圍</em>資料。<code>Sales</code> 資料欄含有預測時不可用的資料，三個點全部都是<em>上下文</em>資料。如要瞭解預測中如何使用上下文與範圍，請參閱
+<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#forecast-window">預測範圍、上下文視窗與預測視窗</a>。</p>
+<pre><code>instances=[
+  {
+    # Attribute
+    "Category": "Electronics",
+    # Available at forecast: three days of context, two days of horizon
+    "Timestamp": ['2023-08-03', '2023-08-04', '2023-08-05', '2023-08-06', '2023-08-07'],
+    # Unavailable at forecast: three days of context
+    "Sales": [490.50, 325.25, 647.00],
+  },
+  {
+    # Attribute
+    "Category": "Food",
+    # Available at forecast: three days of context, two days of horizon
+    "Timestamp": ['2023-08-03', '2023-08-04', '2023-08-05', '2023-08-06', '2023-08-07'],
+    # Unavailable at forecast: three days of context
+    "Sales": [190.50, 395.25, 47.00],
+  }
+])
+</code></pre>
+<p>對於每個執行個體，Gemini Enterprise Agent Platform 會針對 <code>Sales</code> 回應兩項推論，分別對應兩個<em>範圍</em>時間戳記（「2023-08-06」與「2023-08-07」）。</p>
+<p>為獲得最佳效能，每個輸入執行個體中的<em>上下文</em>資料點數量與<em>範圍</em>資料點數量，必須與模型訓練時使用的上下文與範圍長度相符。如果不相符，Gemini Enterprise Agent Platform 會對執行個體進行填補或截斷，以符合模型的規模。</p>
+<p>如果輸入執行個體中的<em>上下文</em>資料點數量少於或多於模型訓練時使用的<em>上下文</em>資料點數量，請確保此數量的點在所有
+<em>預測時可用</em>鍵值對與所有
+<em>預測時不可用</em>鍵值對之間保持一致。</p>
+<p>例如，假設有一個模型以四天<em>上下文</em>資料與兩天<em>範圍</em>資料進行訓練。您可以只用三天<em>上下文</em>資料提出推論請求。在這種情況下，<em>預測時不可用</em>鍵值對含有三個值。<em>預測時可用</em>鍵值對必須含有五個值。</p>
+<h2 id="_6">線上推論的輸出</h2>
+<p>Gemini Enterprise Agent Platform 會在 <code>value</code> 欄位中提供線上推論輸出：</p>
+<pre><code>{
+  'value': [...]
+}
+</code></pre>
+<p>推論回應的長度取決於模型訓練時使用的範圍，以及輸入執行個體的範圍。推論回應的長度是這兩個值中較小者。</p>
+<p>請參考下列範例：</p>
+<ul>
+<li>您以 <code>context</code> = <code>15</code> 與 <code>horizon</code> = <code>50</code> 訓練模型。您的輸入執行個體的 <code>context</code> = <code>15</code>、<code>horizon</code> = <code>20</code>。推論回應的長度為 <code>20</code>。</li>
+<li>您以 <code>context</code> = <code>15</code> 與 <code>horizon</code> = <code>50</code> 訓練模型。您的輸入執行個體的 <code>context</code> = <code>15</code>、<code>horizon</code> = <code>100</code>。推論回應的長度為 <code>50</code>。</li>
+</ul>
+<h3 id="tft">TFT 模型的線上推論輸出</h3>
+<p>對於以
+<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#training-methods">時序融合轉換器 (Temporal Fusion Transformer, TFT)</a>
+訓練的模型，Gemini Enterprise Agent Platform 除了在 <code>value</code> 欄位中提供推論外，還會提供 TFT 可解釋性 <code>tft_feature_importance</code>：</p>
+<pre><code>{
+  "tft_feature_importance": {
+    "attribute_weights": [...],
+    "attribute_columns": [...],
+    "context_columns": [...],
+    "context_weights": [...],
+    "horizon_weights": [...],
+    "horizon_columns": [...]
+  },
+  "value": [...]
+}
+</code></pre>
+<ul>
+<li><code>attribute_columns</code>：屬於<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#feature-type">時間不變</a>的預測特徵。</li>
+<li><code>attribute_weights</code>：與每個 <code>attribute_columns</code> 相關聯的權重。</li>
+<li><code>context_columns</code>：其<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#forecast-window">上下文視窗</a>值可作為 TFT 長短期記憶 (LSTM) 編碼器輸入的預測特徵。</li>
+<li><code>context_weights</code>：與每個 <code>context_columns</code> 相關聯的特徵重要性權重（針對預測的執行個體）。</li>
+<li><code>horizon_columns</code>：其<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#forecast-window">預測範圍</a>值可作為 TFT 長短期記憶 (LSTM) 解碼器輸入的預測特徵。</li>
+<li><code>horizon_weights</code>：與每個 <code>horizon_columns</code> 相關聯的特徵重要性權重（針對預測的執行個體）。</li>
+</ul>
+<h3 id="_7">針對分位數損失最佳化的模型之線上推論輸出</h3>
+<p>對於針對
+<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#optimization-objectives">分位數損失</a>
+最佳化的模型，Gemini Enterprise Agent Platform 會提供下列線上推論輸出：</p>
+<pre><code>{
+  "value": [...],
+  "quantile_values": [...],
+  "quantile_predictions": [...]
+}
+</code></pre>
+<ul>
+<li><code>value</code>：如果您的分位數集合包含中位數，<code>value</code> 是中位數的推論值。否則，<code>value</code> 是集合中最低的分位數的推論值。例如，如果您的分位數集合是 <code>[0.1, 0.5, 0.9]</code>，<code>value</code> 是分位數 <code>0.5</code> 的推論。如果您的分位數集合是 <code>[0.1, 0.9]</code>，<code>value</code> 是分位數 <code>0.1</code> 的推論。</li>
+<li><code>quantile_values</code>：分位數的值，於模型訓練期間設定。</li>
+<li><code>quantile_predictions</code>：與 quantile_values 相關聯的推論值。</li>
+</ul>
+<p>例如，假設有一個模型，其目標資料欄是銷售值。分位數定義為 <code>[0.1, 0.5, 0.9]</code>。Gemini Enterprise Agent Platform 會傳回下列分位數推論：<code>[4484, 5615, 6853]</code>。在此，分位數集合包含中位數，因此 <code>value</code> 是分位數 <code>0.5</code> 的推論（<code>5615</code>）。您可以將分位數推論解讀如下：</p>
+<ul>
+<li><code>P(sales value &lt; 4484)</code> = 10%</li>
+<li><code>P(sales value &lt; 5615)</code> = 50%</li>
+<li><code>P(sales value &lt; 6853)</code> = 90%</li>
+</ul>
+<h3 id="_8">具備機率推論的模型之線上推論輸出</h3>
+<p>如果您的模型使用機率推論，<code>value</code> 欄位會包含最佳化目標的最小化值。例如，如果您的最佳化目標是 <code>minimize-rmse</code>，<code>value</code> 欄位會包含平均值。如果是 <code>minimize-mae</code>，<code>value</code> 欄位會包含中位數值。</p>
+<p>如果您的模型使用附帶分位數的機率推論，Gemini Enterprise Agent Platform 除了提供最佳化目標的最小化值外，還會提供分位數值與推論。分位數值於模型訓練期間設定。分位數推論是與分位數值相關聯的推論值。</p>
+<h2 id="_9">取得線上說明</h2>
+<p>如要取得說明，請使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt#google_cloud_aiplatform_Endpoint_explain"><code>explain()</code></a>
+並提供一或多個輸入執行個體。以下程式碼顯示了一個範例：</p>
+<pre><code class="language-python">explanations = endpoint.explain(instances=[{...}, {...}])
+</code></pre>
+<p>輸入執行個體的格式對於線上推論與線上說明是相同的。詳情請參閱<a href="../../../machine-learning/tabular-data/tabular-workflows/forecasting-online-predictions.html#get-inferences">取得線上推論</a>。</p>
+<p>如需特徵歸因的概念總覽，請參閱
+<a href="../../../machine-learning/tabular-data/forecasting-explanations.html">預測的特徵歸因</a>。</p>
+<h2 id="_10">線上說明的輸出</h2>
+<p>以下程式碼示範如何輸出說明結果：</p>
+<pre><code class="language-python"># Import required modules
+import json
+from google.protobuf import json_format
+
+def explanation_to_dict(explanation):
+  &quot;&quot;&quot;Converts the explanation proto to a human-friendly json.&quot;&quot;&quot;
+  return json.loads(json_format.MessageToJson(explanation._pb))
+
+for response in explanations.explanations:
+  print(explanation_to_dict(response))
+</code></pre>
+<p>說明結果具有下列格式：</p>
+<pre><code>{
+  "attributions": [
+    {
+      "baselineOutputValue": 1.4194682836532593,
+      "instanceOutputValue": 2.152980089187622,
+      "featureAttributions": {
+        ...
+        "store_id": [
+          0.007947325706481934
+        ],
+        ...
+        "dept_id": [
+          5.960464477539062e-08
+        ],
+        ...
+        "item_id": [
+          0.1100526452064514
+        ],
+        "date": [
+          0.8525647521018982
+        ],
+        ...
+        "sales": [
+          0.0
+        ]
+      },
+      "outputIndex": [
+        2
+      ],
+      "approximationError": 0.01433318599207033,
+      "outputName": "value"
+    },
+    ...
+  ]
+}
+</code></pre>
+<p><code>attributions</code> 元素的數量取決於模型訓練時使用的範圍，以及輸入執行個體的範圍。元素數量是這兩個值中較小者。</p>
+<p><code>attributions</code> 元素中的 <code>featureAttributions</code> 欄位會為輸入資料集中的每個資料欄各含有一個值。Gemini Enterprise Agent Platform 會為所有類型的特徵產生說明：<em>屬性</em>、<em>預測時可用</em>與<em>預測時不可用</em>。如要進一步瞭解 <code>attributions</code> 元素的欄位，請參閱
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/ModelExplanation.md.txt#attribution">Attribution</a>。</p>
+<h2 id="_11">刪除端點</h2>
+<p>使用函式
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint.md.txt#google_cloud_aiplatform_Endpoint_undeploy_all"><code>undeploy_all()</code></a>
+與 <a href="https://cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.Endpoint#google_cloud_aiplatform_Endpoint_delete"><code>delete()</code></a>
+來刪除端點。以下程式碼顯示了一個範例：</p>
+<pre><code class="language-python">endpoint.undeploy_all()
+endpoint.delete()
+</code></pre>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>瞭解<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#prediction-prices">線上推論的定價</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/tabular-workflows/forecasting-online-predictions" target="_blank" rel="noopener">Forecasting Online Predictions</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">建立或選取端點</a></li><li class="l2"><a href="#_3">選取已訓練的模型</a></li><li class="l2"><a href="#_4">將模型部署至端點</a></li><li class="l2"><a href="#_5">取得線上推論</a></li><li class="l2"><a href="#_6">線上推論的輸出</a></li><li class="l3"><a href="#tft">TFT 模型的線上推論輸出</a></li><li class="l3"><a href="#_7">針對分位數損失最佳化的模型之線上推論輸出</a></li><li class="l3"><a href="#_8">具備機率推論的模型之線上推論輸出</a></li><li class="l2"><a href="#_9">取得線上說明</a></li><li class="l2"><a href="#_10">線上說明的輸出</a></li><li class="l2"><a href="#_11">刪除端點</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

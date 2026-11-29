@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立自訂容器 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/create-custom-container">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>建立自訂容器</div>
+<article><h1>建立自訂容器</h1>
+<p>使用自訂容器映像檔可為 Gemini Enterprise Agent Platform 上的訓練提供最大的彈性。如要瞭解使用自訂容器映像檔與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container">使用預先建置容器搭配 Python 訓練應用程式</a>有何不同，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements">訓練程式碼需求</a>。</p>
+<p>本指南將逐步說明下列步驟：</p>
+<ol>
+<li>建立自訂容器：</li>
+<li>撰寫 Dockerfile，設定容器以配合 Agent Platform 運作，並納入訓練應用程式所需的相依性。</li>
+<li>在本機建置並執行 Docker 容器。</li>
+<li>將容器映像檔推送至 Artifact Registry。</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>Note:</strong> Agent Platform 支援在 Artifact Registry 或 Docker Hub 上使用容器映像檔進行 Gemini Enterprise Agent Platform 無伺服器訓練。本指南著重於在 Agent Platform 上使用 Artifact Registry。</p>
+</blockquote>
+<h2 id="_1">開始之前</h2>
+<p>如要設定 Artifact Registry API 存放區，並在開發環境中設定 Docker，請依照 <a href="https://docs.cloud.google.com/artifact-registry/docs/docker/quickstart#before-you-begin">Artifact Registry 的 Docker 快速入門</a>進行。
+具體來說，請務必完成快速入門中的下列步驟：</p>
+<ul>
+<li>開始之前</li>
+<li>選擇 Shell</li>
+<li>建立 Docker 存放區</li>
+<li>設定驗證</li>
+</ul>
+<h2 id="_2">建立自訂容器映像檔</h2>
+<p>我們建議使用下列兩種可能的工作流程來建立自訂容器映像檔：</p>
+<ul>
+<li>撰寫訓練程式碼。接著，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/containerize-run-code-local">使用 gcloud CLI 的 <code>local-run</code> 指令，根據訓練程式碼建置並測試自訂容器映像檔</a>，無須自行撰寫 Dockerfile。</li>
+</ul>
+<p>如果您不熟悉 Docker，這個工作流程可能更為直接。
+  如果您採用這個工作流程，可以跳過本節的其餘部分。
+- 撰寫訓練程式碼。接著撰寫 Dockerfile，並據此建置容器映像檔。最後，在本機測試容器。</p>
+<p>這個工作流程提供更大的彈性，因為您可以隨意自訂容器映像檔。</p>
+<p>本節其餘部分將以第二個工作流程的範例逐步說明。</p>
+<h3 id="_3">訓練程式碼</h3>
+<p>您可以使用任何程式設計語言中的任何相依性來撰寫訓練程式碼。請確認程式碼符合<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements">訓練程式碼需求</a>。如果您打算使用超參數調校、GPU 或分散式訓練，請務必閱讀該文件的對應章節；這些章節說明了搭配自訂容器使用這些功能時的特定考量。</p>
+<h3 id="dockerfile">建立 Dockerfile</h3>
+<p>建立 <a href="https://docs.docker.com/develop/develop-images/dockerfile_best-practices/">Dockerfile</a>，指定建置容器映像檔所需的所有指令。</p>
+<p>本節將逐步說明如何建立一個可用於無伺服器訓練的通用 Dockerfile 範例。如要進一步瞭解如何建立容器映像檔，請參閱 <a href="https://docs.docker.com/get-started/">Docker 文件的快速入門</a>。</p>
+<p>如要搭配 Agent Platform 使用，Dockerfile 需要包含涵蓋下列工作的指令：</p>
+<ul>
+<li>選擇基底映像檔</li>
+<li>安裝其他相依性</li>
+<li>將訓練程式碼複製到映像檔</li>
+<li>設定進入點，供 Agent Platform 叫用您的訓練程式碼</li>
+</ul>
+<p>Dockerfile 可以視需要加入其他邏輯。如需進一步瞭解各個特定指令，請參閱 <a href="https://docs.docker.com/engine/reference/builder/">Dockerfile 參考資料</a>。</p>
+<table>
+<thead>
+<tr>
+<th>Dockerfile 指令</th>
+<th>說明</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FROM image:tag</code></td>
+<td>指定基本映像檔及其標籤。</td>
+<td>附標籤的基底映像檔範例： - <code>pytorch/pytorch:latest</code> - <code>tensorflow/tensorflow:nightly</code> - <code>python:2.7.15-jessie</code> - <code>nvidia/cuda:9.0-cudnn7-runtime</code></td>
+</tr>
+<tr>
+<td><code>WORKDIR /path/to/directory</code></td>
+<td>指定映像檔中執行後續指令的目錄。</td>
+<td><code>/root</code></td>
+</tr>
+<tr>
+<td><code>RUN pip install pkg1 pkg2 pkg3</code></td>
+<td>使用 <code>pip</code> 安裝其他套件。注意：如果基底映像檔沒有 <code>pip</code>，您必須先加入安裝 <code>pip</code> 的指令，再安裝其他套件。</td>
+<td>套件範例： - <code>google-cloud-storage</code> - <code>cloudml-hypertune</code> - <code>pandas</code></td>
+</tr>
+<tr>
+<td><code>COPY src/training-app.py dest/training-app.py</code></td>
+<td>將訓練應用程式的程式碼複製到映像檔中。視訓練應用程式的結構而定，這可能包含多個檔案。</td>
+<td>訓練應用程式中的檔案名稱範例： - <code>model.py</code> - <code>task.py</code> - <code>data_utils.py</code></td>
+</tr>
+<tr>
+<td><code>ENTRYPOINT ["exec", "file"]</code></td>
+<td>設定進入點，以叫用訓練程式碼來執行。當您開始無伺服器訓練時，可以在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/CustomJobSpec#ContainerSpec"><code>ContainerSpec</code></a> 中指定 <code>command</code> 欄位，覆寫這個進入點。您也可以在 <code>ContainerSpec</code> 中指定 <code>args</code> 欄位，為進入點提供其他引數（並覆寫容器映像檔的 <a href="https://docs.docker.com/engine/reference/builder/#cmd"><code>CMD</code> 指令</a>，如果有的話）。</td>
+<td><code>["python", "task.py"]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Dockerfile 中的邏輯可能會因需求而異，但一般來說如下所示：</p>
+<pre><code class="language-bash"># Specifies base image and tag
+FROM image:tag
+WORKDIR /root
+
+# Installs additional packages
+RUN pip install pkg1 pkg2 pkg3
+
+# Downloads training data
+RUN curl https://example-url/path-to-data/data-filename --output /root/data-filename
+
+# Copies the trainer code to the docker image.
+COPY your-path-to/model.py /root/model.py
+COPY your-path-to/task.py /root/task.py
+
+# Sets up the entry point to invoke the trainer.
+ENTRYPOINT [&quot;python&quot;, &quot;task.py&quot;]
+</code></pre>
+<h4 id="tpu-vm-dockerfile">（選用）針對 TPU VM 調整 Dockerfile</h4>
+<p>如果您想在 Agent Platform 上使用 TPU VM 進行訓練，則必須調整 Dockerfile，安裝特別建置的 <code>tensorflow</code> 與 <code>libtpu</code> 程式庫版本。進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute#tpu-requirements">如何調整容器以搭配 TPU VM 使用</a>。</p>
+<h3 id="_4">建置容器映像檔</h3>
+<p>使用環境變數建立正確的映像檔 URI，然後建置 Docker 映像檔：</p>
+<pre><code class="language-bash">export PROJECT_ID=$(gcloud config list project --format &quot;value(core.project)&quot;)
+export REPO_NAME=REPOSITORY_NAME
+export IMAGE_NAME=IMAGE_NAME
+export IMAGE_TAG=IMAGE_TAG
+export IMAGE_URI=us-central1-docker.pkg.dev/${PROJECT_ID}/${REPO_NAME}/${IMAGE_NAME}:${IMAGE_TAG}
+
+docker build -f Dockerfile -t ${IMAGE_URI} ./
+</code></pre>
+<p>在這些指令中，請替換下列項目：</p>
+<ul>
+<li><var translate="no">REPOSITORY_NAME</var>：您在<a href="../../machine-learning/training/create-custom-container.html#before-you-begin">開始之前</a>一節中建立的 Artifact Registry 存放區名稱。</li>
+<li><var translate="no">IMAGE_NAME</var>：您為容器映像檔選擇的名稱。</li>
+<li><var translate="no">IMAGE_TAG</var>：您為這個容器映像檔版本選擇的標籤。</li>
+</ul>
+<p>進一步瞭解 <a href="https://docs.cloud.google.com/artifact-registry/docs/docker/pushing-and-pulling#tag">Artifact Registry 對容器映像檔命名的要求</a>。</p>
+<h3 id="_5">在本機執行容器（選用）</h3>
+<p>在本機將容器映像檔作為容器執行，以驗證映像檔。您可能會想使用比在 Agent Platform 上執行時更小的資料集，或更少的反覆運算次數來執行訓練程式碼。例如，如果容器映像檔中的進入點指令碼接受 <code>--epochs</code> 旗標來控制執行多少個 <a href="https://developers.google.com/machine-learning/glossary#epoch">epoch</a>，您可以執行下列指令：</p>
+<pre><code class="language-bash">docker run ${IMAGE_URI} --epochs 1
+</code></pre>
+<h2 id="artifact-registry">將容器推送至 Artifact Registry</h2>
+<p>如果本機執行順利，您可以將容器推送至 Artifact Registry。</p>
+<p>首先，如果您尚未在開發環境中執行過，請執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/configure-docker.md.txt"><code>gcloud auth configure-docker us-central1-docker.pkg.dev</code></a>。然後執行下列指令：</p>
+<pre><code class="language-bash">docker push ${IMAGE_URI}
+</code></pre>
+<p>模型、預測容器與訓練容器都是程式碼。將較不受信任的程式碼與敏感模型及資料隔離非常重要。請將端點與訓練階段部署在各自的專案中、使用權限非常有限的專用服務帳戶，並使用 VPC Service Controls 加以隔離，以降低授予這類容器與模型的存取權所造成的影響。</p>
+<h3 id="artifact-registry_1">Artifact Registry 權限</h3>
+<p>如果您使用的 Artifact Registry 映像檔與使用 Agent Platform 的 Google Cloud 專案相同，則無須進一步設定權限。您可以立即<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-job">建立無伺服器訓練工作</a>，使用您的容器映像檔。</p>
+<p>不過，如果您已將容器映像檔推送至與計畫使用 Agent Platform 的專案不同的 Google Cloud 專案中的 Artifact Registry，則必須授予 Agent Platform 專案的 Agent Platform 服務代理程式權限，讓它能從另一個專案提取映像檔。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control#service-agents">進一步瞭解 Agent Platform 服務代理程式以及如何授予其權限</a>。</p>
+<h3 id="artifact-registry_2">Artifact Registry</h3>
+<p>如要瞭解如何授予 Agent Platform 服務代理程式存取 Artifact Registry 存放區的權限，請參閱 Artifact Registry 文件中有關<a href="https://docs.cloud.google.com/artifact-registry/docs/access-control#grant-repo">授予存放區專屬權限</a>的說明。</p>
+<h2 id="_6">後續步驟</h2>
+<ul>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/containers-overview">使用容器所涉及的概念</a>。</li>
+<li>瞭解無伺服器訓練的其他<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements">訓練程式碼需求</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-job">建立無伺服器訓練工作</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline">訓練管道</a>，使用您的自訂容器。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-container" target="_blank" rel="noopener">Create a Custom Container</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">建立自訂容器映像檔</a></li><li class="l3"><a href="#_3">訓練程式碼</a></li><li class="l3"><a href="#dockerfile">建立 Dockerfile</a></li><li class="l3"><a href="#_4">建置容器映像檔</a></li><li class="l3"><a href="#_5">在本機執行容器（選用）</a></li><li class="l2"><a href="#artifact-registry">將容器推送至 Artifact Registry</a></li><li class="l3"><a href="#artifact-registry_1">Artifact Registry 權限</a></li><li class="l3"><a href="#artifact-registry_2">Artifact Registry</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
