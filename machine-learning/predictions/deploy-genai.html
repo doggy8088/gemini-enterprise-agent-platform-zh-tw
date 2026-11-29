@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署生成式 AI 模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/deploy-genai">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>部署生成式 AI 模型</div>
+<article><h1>部署生成式 AI 模型</h1>
+<p>本頁提供將生成式 AI 模型部署至端點以進行線上推論的指引。</p>
+<h2 id="model-garden">檢查 Model Garden</h2>
+<p>如果模型位於 Model Garden，您可以按一下 <strong>Deploy</strong>（部分模型提供此選項）或 <strong>Open Notebook</strong> 來部署模型。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/model-garden">前往 Model Garden</a></p>
+<p>否則，您可以採取下列其中一種做法：</p>
+<ul>
+<li>
+<p>如果您的模型與 Model Garden 中的某個模型相似，您或許可以直接重複使用其中一個 <a href="https://us-docker.pkg.dev/vertex-ai/vertex-vision-model-garden-dockers">Model Garden 容器</a>。</p>
+</li>
+<li>
+<p>先建立符合 <a href="../../machine-learning/predictions/custom-container-requirements.html">推論用自訂容器需求</a> 的自訂容器，再將模型<a href="../../machine-learning/model-registry/import-model.html">匯入</a> <a href="../../machine-learning/model-registry/introduction.html">Gemini Enterprise Agent Platform Model Registry</a>。匯入後，模型會成為您可以<a href="../../machine-learning/general/deployment.html">部署至端點</a> 的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.models.md.txt"><code>model</code></a> 資源。</p>
+</li>
+</ul>
+<p>您可以使用我們用來建置 Model Garden 容器的 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/tree/main/community-content/vertex_model_garden">Dockerfile 與指令碼</a> 作為參考或起點，建置您自己的自訂容器。</p>
+<h2 id="nvidia-nim">使用 NVIDIA NIM 提供推論</h2>
+<p><a href="https://developer.nvidia.com/blog/nvidia-nim-offers-optimized-inference-microservices-for-deploying-ai-models-at-scale/">NVIDIA Inference Microservices (NIM)</a> 是預先訓練且經過最佳化的 AI 模型，以微服務形式封裝，旨在簡化高效能、可用於正式環境的 AI 在應用程式中的部署。</p>
+<p>NVIDIA NIM 可以搭配 <a href="https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt">Artifact Registry</a> 與 Gemini Enterprise Agent Platform 使用，以部署生成式 AI 模型進行線上推論。</p>
+<blockquote>
+<p>[!NOTE]
+若要查看使用 NVIDIA NIM 的範例，請在下列其中一個環境中執行「NVIDIA NIM on Google Cloud」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/nvidia_nim_vertexai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fgenerative_ai%2Fnvidia_nim_vertexai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/generative_ai/nvidia_nim_vertexai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/generative_ai/nvidia_nim_vertexai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<h2 id="_1">自訂容器的設定</h2>
+<p>本節說明模型 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/ModelContainerSpec.md.txt"><code>containerSpec</code></a> 中，在匯入生成式 AI 模型時可能需要指定的欄位。</p>
+<p>您可以使用 Agent Platform REST API 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/upload.md.txt"><code>gcloud ai models upload</code> 指令</a> 指定這些欄位。詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-custom-container.md.txt#fields">容器相關 API 欄位</a>。</p>
+<p><code>sharedMemorySizeMb</code></p>
+<p>:   部分生成式 AI 模型需要更多<strong>共用記憶體</strong>。共用記憶體是一種行程間通訊（IPC）機制，可讓多個行程存取並操作共同的記憶體區塊。預設的共用記憶體大小為 64MB。</p>
+<pre><code>部分模型伺服器（例如 [vLLM](https://github.com/GoogleCloudPlatform/vertex-ai-samples/tree/main/community-content/vertex_model_garden/model_oss/vllm) 或 Nvidia Triton）會使用共用記憶體，在模型推論期間快取內部資料。如果共用記憶體不足，部分模型伺服器將無法為生成式模型提供推論。所需的共用記憶體量（若有）是容器與模型的實作細節，請參閱模型伺服器文件以取得相關指引。
+
+此外，由於共用記憶體可用於跨 GPU 通訊，因此對於沒有 NVLink 功能的加速器（例如 L4），如果模型容器需要在 GPU 之間通訊，使用更多共用記憶體可以提升效能。
+
+如需瞭解如何為共用記憶體指定自訂值，請參閱 [容器相關 API 欄位](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-custom-container.md.txt#fields)。
+</code></pre>
+<p><code>startupProbe</code></p>
+<p>:   <strong>啟動探測</strong>是一種選用探測，用於偵測容器何時啟動。此探測可用於延遲健康探測與 <a href="../../machine-learning/predictions/custom-container-requirements.html#liveness_checks">存活檢查</a>，直到容器啟動為止，這有助於避免啟動緩慢的容器遭到過早關閉。</p>
+<pre><code>詳情請參閱 [健康檢查](../../machine-learning/predictions/custom-container-requirements.html#health)。
+</code></pre>
+<p><code>healthProbe</code></p>
+<p>:   <strong>健康探測</strong>會檢查容器是否已就緒可以接受流量。如果未提供健康探測，Agent Platform 會使用預設健康檢查，對容器的通訊埠發出 HTTP 請求，並尋找模型伺服器回應的 <code>200 OK</code>。</p>
+<pre><code>如果模型伺服器在模型完全載入之前就回應 `200 OK`（大型模型尤其可能發生），健康檢查會過早成功，Gemini Enterprise Agent Platform 會在容器尚未就緒前就將流量導向該容器。
+
+在這些情況下，請指定只有在模型完全載入並就緒可以接受流量後才會成功的自訂健康探測。
+
+詳情請參閱 [健康檢查](../../machine-learning/predictions/custom-container-requirements.html#health)。
+</code></pre>
+<h2 id="_2">限制</h2>
+<p>部署生成式 AI 模型時，請留意下列限制：</p>
+<ul>
+<li>生成式 AI 模型只能部署至單一機器，不支援多主機部署。</li>
+<li>對於無法放入最大支援 vRAM 的超大型模型（例如 <a href="../../models/open-models/use-llama.html#llama_31">Llama 3.1 405B</a>），建議將其量化以便放入。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-genai" target="_blank" rel="noopener">Deploy generative AI models</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#model-garden">檢查 Model Garden</a></li><li class="l2"><a href="#nvidia-nim">使用 NVIDIA NIM 提供推論</a></li><li class="l2"><a href="#_1">自訂容器的設定</a></li><li class="l2"><a href="#_2">限制</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

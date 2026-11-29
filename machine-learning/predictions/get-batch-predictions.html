@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從自訂訓練模型取得批次推論 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/get-batch-predictions">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>從自訂訓練模型取得批次推論</div>
+<article><h1>從自訂訓練模型取得批次推論</h1>
+<p>本頁說明如何從自訂訓練模型取得批次推論，您可以使用 Google Cloud 控制台或 Agent Platform API 進行操作。</p>
+<p>如要發出批次推論請求，您需要指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions#input_data_requirements">輸入來源</a>與輸出位置（<a href="https://docs.cloud.google.com/storage/docs/introduction.md.txt">Cloud Storage</a> 或 <a href="https://docs.cloud.google.com/bigquery/docs/introduction.md.txt">BigQuery</a>），Gemini Enterprise Agent Platform 會將批次推論結果儲存在該位置。</p>
+<h2 id="_1">限制與需求</h2>
+<p>取得批次推論時，請留意下列限制與需求：</p>
+<ul>
+<li>為將處理時間降至最低，您的輸入與輸出位置必須位於同一區域或多區域。舉例來說，如果您的輸入位於 <code>us-central1</code>，輸出可以位於 <code>us-central1</code> 或 <code>US</code>，但不能位於 <code>europe-west4</code>。詳情請參閱 <a href="https://docs.cloud.google.com/storage/docs/locations.md.txt">Cloud Storage 位置</a>與 <a href="https://docs.cloud.google.com/bigquery/docs/locations.md.txt">BigQuery 位置</a>。</li>
+<li>您的輸入與輸出也必須與模型位於同一區域或多區域。</li>
+<li>與線上推論不同，批次推論工作不會 <a href="../../machine-learning/general/deployment.html#scaling">自動擴縮</a>。由於所有輸入資料在工作開始時就已確定，系統會在工作開始時將資料分區給每個副本。系統會使用 <code>starting_replica_count</code> 參數，<code>max_replica_count</code> 參數則會被忽略。</li>
+<li>BigQuery ML 模型並非自訂訓練模型。不過，在下列條件下，本頁資訊可用於從 BigQuery ML 模型取得批次推論：</li>
+<li>BigQuery ML 模型必須已向 Gemini Enterprise Agent Platform Model Registry 註冊。</li>
+<li>若要使用 BigQuery 資料表做為輸入，您必須使用 Agent Platform API 將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt#instanceconfig"><code>InstanceConfig.instanceType</code></a> 設為 <code>"object"</code>。</li>
+<li>載入批次推論模型約 40 分鐘後會逾時。如果您看到下列錯誤訊息，請改用較小的模型進行批次推論：<code>Error: model server never became ready. Please validate that your model file or container configuration are valid.</code></li>
+<li>自訂服務帳戶僅支援模型伺服器，不支援執行 Cloud Storage 與 BigQuery 資料讀寫作業的批次推論用戶端。</li>
+</ul>
+<h2 id="_2">輸入資料需求</h2>
+<p>批次請求的輸入會指定要傳送至模型進行推論的項目。我們支援下列輸入格式：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> Gemini Enterprise Agent Platform 會在將您的輸入傳送至推論容器之前，先將其轉換為 JSON 執行個體。請確認您的容器接受如 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/custom-container-requirements#inference">自訂容器需求</a> 中所述的執行個體。</p>
+<p>[!NOTE]
+<strong>注意：</strong> 對於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/pre-built-containers#pytorch">PyTorch 預先建置容器</a>，Gemini Enterprise Agent Platform 會在將每個執行個體傳送至容器之前，先將其包裝在 <code>data</code> 欄位中。這是因為 TorchServe 的預設處理常式預期每個執行個體都包裝在 <code>data</code> 欄位中。</p>
+</blockquote>
+<h3 id="json-lines">JSON Lines</h3>
+<p>使用 <a href="https://jsonlines.org/">JSON Lines</a> 檔案指定要進行推論的輸入執行個體清單。請將檔案儲存在 Cloud Storage 儲存桶中。</p>
+<p><strong>範例 1</strong></p>
+<p>下列範例顯示一個 JSON Lines 檔案，其中每一行包含一個陣列：</p>
+<pre><code class="language-json">[1, 2, 3, 4]
+[5, 6, 7, 8]
+</code></pre>
+<p>以下是傳送至容器的 HTTP 請求主體內容：</p>
+<h3 id="_3">所有其他容器</h3>
+<pre><code>{&quot;instances&quot;: [ [1, 2, 3, 4], [5, 6, 7, 8] ]}
+</code></pre>
+<h3 id="pytorch">PyTorch 容器</h3>
+<pre><code>{&quot;instances&quot;: [
+{ &quot;data&quot;: [1, 2, 3, 4] },
+{ &quot;data&quot;: [5, 6, 7, 8] } ]}
+</code></pre>
+<p><strong>範例 2</strong></p>
+<p>下列範例顯示一個 JSON Lines 檔案，其中每一行包含一個物件。</p>
+<pre><code class="language-json">{ &quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1 }
+{ &quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2 }
+</code></pre>
+<p>以下是傳送至容器的 HTTP 請求主體內容。請注意，所有容器收到的請求主體都相同。</p>
+<pre><code class="language-json">{&quot;instances&quot;: [
+  { &quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1 },
+  { &quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2 }
+]}
+</code></pre>
+<p><strong>範例 3</strong></p>
+<p>對於 PyTorch 預先建置容器，請務必依照 TorchServe 預設處理常式的要求，將每個執行個體包裝在 <code>data</code> 欄位中；Gemini Enterprise Agent Platform 不會代您包裝執行個體。例如：</p>
+<pre><code class="language-json">{ &quot;data&quot;: { &quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1 } }
+{ &quot;data&quot;: { &quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2 } }
+</code></pre>
+<p>以下是傳送至推論容器的 HTTP 請求主體內容：</p>
+<pre><code class="language-json">{&quot;instances&quot;: [
+  { &quot;data&quot;: { &quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1 } },
+  { &quot;data&quot;: { &quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2 } }
+]}
+</code></pre>
+<h3 id="tfrecord">TFRecord</h3>
+<p>將輸入執行個體儲存在 <a href="https://www.tensorflow.org/guide/data#consuming_tfrecord_data">TFRecord 格式</a>中。您可以選擇使用 Gzip 壓縮 TFRecord 檔案。請將 TFRecord 檔案儲存在 Cloud Storage 儲存桶中。</p>
+<p>Agent Platform 會將 TFRecord 檔案中的每個執行個體讀取為二進位資料，然後將執行個體 base64 編碼為只有一個名為 <code>b64</code> 的索引鍵的 JSON 物件。</p>
+<p>以下是傳送至容器的 HTTP 請求主體內容：</p>
+<h3 id="_4">所有其他容器</h3>
+<pre><code>{&quot;instances&quot;: [
+{ &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; },
+{ &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } ]}
+</code></pre>
+<h3 id="pytorch_1">PyTorch 容器</h3>
+<pre><code>{&quot;instances&quot;: [ { &quot;data&quot;: {&quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } }, { &quot;data&quot;: {&quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } }
+]}
+</code></pre>
+<p>請確認您的容器知道如何解碼執行個體。</p>
+<h3 id="csv">CSV</h3>
+<p>在 CSV 檔案中，每一列指定一個輸入執行個體。第一列必須是標頭列。所有字串都必須以雙引號（"）括住。Agent Platform 不接受含有換行字元的儲存格值。未加引號的值會被讀取為浮點數。</p>
+<p>下列範例顯示一個包含兩個輸入執行個體的 CSV 檔案：</p>
+<pre><code class="language-c#">&quot;input1&quot;,&quot;input2&quot;,&quot;input3&quot;
+0.1,1.2,&quot;cat1&quot;
+4.0,5.0,&quot;cat2&quot;
+</code></pre>
+<p>以下是傳送至容器的 HTTP 請求主體內容：</p>
+<h3 id="_5">所有其他容器</h3>
+<pre><code>{&quot;instances&quot;: [ [0.1,1.2,&quot;cat1&quot;], [4.0,5.0,&quot;cat2&quot;] ]}
+</code></pre>
+<h3 id="pytorch_2">PyTorch 容器</h3>
+<pre><code>{&quot;instances&quot;: [
+{ &quot;data&quot;: [0.1,1.2,&quot;cat1&quot;] },
+{ &quot;data&quot;: [4.0,5.0,&quot;cat2&quot;] } ]}
+</code></pre>
+<h3 id="_6">檔案清單</h3>
+<p>建立一個文字檔案，其中每一列都是檔案的 Cloud Storage URI。Agent Platform 會將每個檔案的內容讀取為二進位資料，然後將執行個體 base64 編碼為只有一個名為 <code>b64</code> 的索引鍵的 JSON 物件。</p>
+<p>如果您打算使用 Google Cloud 控制台取得批次推論，請直接將檔案清單貼入 Google Cloud 控制台。否則，請將清單儲存在 Cloud Storage 儲存桶中。</p>
+<p>下列範例顯示一個包含兩個輸入執行個體的檔案清單：</p>
+<pre><code class="language-text">gs://path/to/image/image1.jpg
+gs://path/to/image/image2.jpg
+</code></pre>
+<p>以下是傳送至容器的 HTTP 請求主體內容：</p>
+<h3 id="_7">所有其他容器</h3>
+<pre><code>{ &quot;instances&quot;: [
+{ &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; },
+{ &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } ]}
+</code></pre>
+<h3 id="pytorch_3">PyTorch 容器</h3>
+<pre><code>{ &quot;instances&quot;: [ { &quot;data&quot;: { &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } }, { &quot;data&quot;: { &quot;b64&quot;: &quot;b64EncodedASCIIString&quot; } }
+]}
+</code></pre>
+<p>請確認您的容器知道如何解碼執行個體。</p>
+<h3 id="bigquery">BigQuery</h3>
+<p>請將 BigQuery 資料表指定為 <code>projectId.datasetId.tableId</code>。Agent Platform 會將資料表中的每一列轉換為 JSON 執行個體。</p>
+<p>例如，如果您的資料表包含下列內容：</p>
+<table>
+<thead>
+<tr>
+<th>資料欄 1</th>
+<th>資料欄 2</th>
+<th>資料欄 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0</td>
+<td>3.0</td>
+<td>"Cat1"</td>
+</tr>
+<tr>
+<td>2.0</td>
+<td>4.0</td>
+<td>"Cat2"</td>
+</tr>
+</tbody>
+</table>
+<p>以下是傳送至容器的 HTTP 請求主體內容：</p>
+<h3 id="_8">所有其他容器</h3>
+<pre><code>{&quot;instances&quot;: [ [1.0,3.0,&quot;cat1&quot;], [2.0,4.0,&quot;cat2&quot;] ]}
+</code></pre>
+<h3 id="pytorch_4">PyTorch 容器</h3>
+<pre><code>{&quot;instances&quot;: [
+{ &quot;data&quot;: [1.0,3.0,&quot;cat1&quot;] },
+{ &quot;data&quot;: [2.0,4.0,&quot;cat2&quot;] } ]}
+</code></pre>
+<p>以下是 BigQuery 資料類型轉換為 JSON 的方式：</p>
+<table>
+<thead>
+<tr>
+<th>BigQuery 類型</th>
+<th>JSON 類型</th>
+<th>範例值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>字串</td>
+<td>字串</td>
+<td>"abc"</td>
+</tr>
+<tr>
+<td>整數</td>
+<td>整數</td>
+<td>1</td>
+</tr>
+<tr>
+<td>浮點數</td>
+<td>浮點數</td>
+<td>1.2</td>
+</tr>
+<tr>
+<td>數值</td>
+<td>浮點數</td>
+<td>4925.000000000</td>
+</tr>
+<tr>
+<td>布林值</td>
+<td>布林值</td>
+<td>true</td>
+</tr>
+<tr>
+<td>時間戳記</td>
+<td>字串</td>
+<td>"2019-01-01 23:59:59.999999+00:00"</td>
+</tr>
+<tr>
+<td>日期</td>
+<td>字串</td>
+<td>"2018-12-31"</td>
+</tr>
+<tr>
+<td>時間</td>
+<td>字串</td>
+<td>"23:59:59.999999"</td>
+</tr>
+<tr>
+<td>日期時間</td>
+<td>字串</td>
+<td>"2019-01-01T00:00:00"</td>
+</tr>
+<tr>
+<td>記錄</td>
+<td>物件</td>
+<td>{ "A": 1,"B": 2}</td>
+</tr>
+<tr>
+<td>重複類型</td>
+<td>陣列[類型]</td>
+<td>[1, 2]</td>
+</tr>
+<tr>
+<td>巢狀記錄</td>
+<td>物件</td>
+<td>{"A": {"a": 0}, "B": 1}</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_9">分割資料</h2>
+<p>批次推論使用 MapReduce 將輸入分片給每個副本。為利用 MapReduce 功能，輸入應可分割。</p>
+<p>Gemini Enterprise Agent Platform 會自動分割 <strong>BigQuery</strong>、<strong>檔案清單</strong>與 <strong>JSON Lines</strong> 輸入。</p>
+<p>Gemini Enterprise Agent Platform 不會自動分割 <strong>CSV</strong> 檔案，因為它們本質上不適合分割。CSV 檔案中的資料列沒有自我描述性、沒有類型，且可能含有換行字元。對於講求輸送量的應用程式，我們建議不要使用 CSV 輸入。</p>
+<p>對於 <strong>TFRecord</strong> 輸入，請務必將執行個體分割為較小的檔案，手動分割資料，並使用萬用字元將檔案傳遞給工作（例如 <code>gs://my-bucket/*.tfrecord</code>）。檔案數量至少應等於指定的副本數量。</p>
+<h2 id="_10">篩選與轉換輸入資料</h2>
+<p>您可以透過在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt"><code>BatchPredictionJob</code></a> 請求中指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt#instanceconfig"><code>instanceConfig</code></a>，篩選與轉換批次輸入。</p>
+<p><strong>篩選</strong>可讓您從推論請求中排除輸入資料中的特定欄位，或僅納入輸入資料中的欄位子集，而無需在推論容器中進行任何自訂前置處理或後置處理。當輸入資料檔案含有模型不需要的額外資料欄（例如索引鍵或其他資料）時，這項功能特別實用。</p>
+<p><strong>轉換</strong>可讓您以 JSON <code>array</code> 或 <code>object</code> 格式將執行個體傳送至容器。詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt#instanceconfig"><code>instanceType</code></a>。</p>
+<p>例如，如果您的輸入資料表包含下列內容：</p>
+<table>
+<thead>
+<tr>
+<th>customerId</th>
+<th>col1</th>
+<th>col2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1001</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>1002</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>而您指定下列 <code>instanceConfig</code>：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;batchJob1&quot;,
+  ...
+  &quot;instanceConfig&quot;: {
+    &quot;excludedFields&quot;:[&quot;customerId&quot;]
+    &quot;instanceType&quot;:&quot;object&quot;
+  }
+}
+</code></pre>
+<p>接著，推論請求中的執行個體會以 JSON 物件形式傳送，且 <code>customerId</code> 資料欄會被排除：</p>
+<pre><code class="language-json">{&quot;col1&quot;:1,&quot;col2&quot;:2}
+{&quot;col1&quot;:5,&quot;col2&quot;:6}
+</code></pre>
+<p>請注意，指定下列 <code>instanceConfig</code> 也會產生相同的結果：</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;batchJob1&quot;,
+  ...
+  &quot;instanceConfig&quot;: {
+    &quot;includedFields&quot;: [&quot;col1&quot;,&quot;col2&quot;]
+    &quot;instanceType&quot;:&quot;object&quot;
+  }
+}
+</code></pre>
+<p>如需瞭解如何使用特徵篩選器的示範，請參閱 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/prediction/custom_batch_prediction_feature_filter.ipynb">使用特徵篩選的自訂模型批次推論</a> 筆記本。</p>
+<h2 id="_11">請求批次推論</h2>
+<p>對於批次推論請求，您可以使用 Google Cloud 控制台或 Agent Platform API。視您提交的輸入項目數量而定，批次推論工作可能需要一些時間才能完成。</p>
+<p>當您請求批次推論時，推論容器會以使用者提供的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/custom-service-account">自訂服務帳戶</a> 身分執行。讀寫作業（例如從資料來源讀取推論執行個體或寫入推論結果）則是使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control#service-agents">Gemini Enterprise Agent Platform 服務代理</a> 執行，該服務代理預設可存取 BigQuery 與 Cloud Storage。</p>
+<h3 id="google-cloud">Google Cloud 控制台</h3>
+<p>使用 Google Cloud 控制台請求批次推論。</p>
+<ol>
+<li>在 Google Cloud 控制台的 Agent Platform 區段中，前往 <strong>Batch predictions</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/batch-predictions">前往 Batch predictions 頁面</a></p>
+<ol>
+<li>
+<p>按一下 <strong>Create</strong>，開啟 <strong>New batch prediction</strong> 視窗。</p>
+</li>
+<li>
+<p>在 <strong>Define your batch prediction</strong> 中，請完成下列步驟：</p>
+</li>
+<li>
+<p>輸入批次推論的名稱。</p>
+</li>
+<li>
+<p>在 <strong>Model name</strong> 中，選取要在此批次推論中使用的模型名稱。</p>
+</li>
+<li>
+<p>在 <strong>Select source</strong> 中，選取適用於您的 <a href="../../machine-learning/predictions/get-batch-predictions.html#input_data_requirements">輸入資料</a> 的來源：</p>
+<ul>
+<li>如果您的輸入已格式化為 JSON Lines、CSV 或 TFRecord，請選取 <strong>File on Cloud Storage (JSON Lines, CSV, TFRecord, TFRecord Gzip)</strong>，然後在 <strong>Source path</strong> 欄位中指定您的輸入檔案。</li>
+<li>如果您使用檔案清單做為輸入，請選取 <strong>Files on Cloud Storage (other)</strong>，並將檔案清單貼入下列欄位。</li>
+<li>對於 BigQuery 輸入，請選取 <strong>BigQuery path</strong>。如果您選取 BigQuery 做為輸入，也必須選取 BigQuery 做為輸出，並使用 Google 管理的加密金鑰。客戶管理的加密金鑰 (CMEK) 不支援與 BigQuery 搭配做為輸入／輸出。
+   4. 在 <strong>Destination path</strong> 欄位中，指定您希望 Agent Platform 儲存批次推論輸出的 Cloud Storage 目錄。</li>
+</ul>
+</li>
+<li>
+<p>您可以選擇勾選 <strong>Enable feature attributions for this model</strong>，在批次推論回應中取得 <a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/overview.md.txt">特徵歸因</a>。接著按一下 <strong>Edit</strong>，<a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/configuring-explanations">設定解說設定</a>。（如果您先前已為模型設定解說設定，編輯解說設定為選用，否則為必要。）</p>
+</li>
+<li>
+<p>指定批次推論工作的運算選項：<strong>Number of compute nodes</strong>、<a href="../../machine-learning/predictions/configure-compute.html"><strong>Machine type</strong></a>，以及（選用）<a href="../../machine-learning/predictions/configure-compute.html#gpus"><strong>Accelerator type</strong></a> 與 <strong>Accelerator count</strong>。</p>
+</li>
+<li>
+<p>選用：
+   <a href="../../machine-learning/model-monitoring/overview.html"><strong>Model Monitoring</strong></a> 批次推論分析功能目前處於 <a href="https://cloud.google.com/products/#product-launch-stages">預覽版</a> 階段。請參閱 <a href="../../machine-learning/model-monitoring/model-monitoring-batch-predictions.html#prerequisites">先決條件</a>，瞭解如何為批次推論工作新增偏斜偵測設定。</p>
+</li>
+<li>
+<p>按一下切換按鈕，開啟 <strong>Enable model monitoring for this batch prediction</strong>。</p>
+</li>
+<li>
+<p>選取 <strong>Training data source</strong>，輸入您選取的訓練資料來源的資料路徑或位置。</p>
+</li>
+<li>
+<p>選用：在 <strong>Alert thresholds</strong> 下方，指定觸發快訊的臨界值。</p>
+</li>
+<li>
+<p>在 <strong>Notification emails</strong> 中，輸入一或多個以逗號分隔的電子郵件地址，以便在模型超過快訊臨界值時接收快訊。</p>
+</li>
+<li>
+<p>選用：在 <strong>Notification channels</strong> 中，新增 <a href="https://docs.cloud.google.com/monitoring/support/notification-options.md.txt">Cloud Monitoring</a> 頻道，以便在模型超過快訊臨界值時接收快訊。您可以選取現有的 Cloud Monitoring 頻道，或按一下 <strong>Manage notification channels</strong> 建立新的頻道。Google Cloud 控制台支援 PagerDuty、Slack 與 Pub/Sub 通知頻道。</p>
+</li>
+<li>
+<p>按一下 <strong>Create</strong>。</p>
+</li>
+</ol>
+<h3 id="api">API</h3>
+<p>使用 Agent Platform API 傳送批次推論請求。請根據您用來取得批次推論的工具選取分頁。</p>
+<p><br /></p>
+<h3 id="rest">REST</h3>
+<p>在使用下列任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li>
+<p><var translate="no">LOCATION_ID</var>：儲存模型並執行批次預測工作的區域。例如 <code>us-central1</code>。</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_ID</var>:
+  您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>.
+  .</p>
+</li>
+<li>
+<p><var translate="no">BATCH_JOB_NAME</var>：批次預測工作的顯示名稱。</p>
+</li>
+<li>
+<p><var translate="no">MODEL_ID</var>：要用於進行預測的模型的 ID。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_FORMAT</var>：您的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions#input_data_requirements">輸入資料格式</a>：<code>jsonl</code>、<code>csv</code>、<code>tf-record</code>、<code>tf-record-gzip</code> 或 <code>file-list</code>。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_URI</var>：輸入資料的 Cloud Storage URI，可以包含萬用字元。</p>
+</li>
+<li>
+<p><var translate="no">OUTPUT_DIRECTORY</var>：您希望 Agent Platform 儲存輸出的目錄的 Cloud Storage URI。</p>
+</li>
+<li>
+<p><var translate="no">MACHINE_TYPE</var>：此批次預測工作要使用的 <a href="../../machine-learning/predictions/configure-compute.html">機器資源</a>。</p>
+</li>
+</ul>
+<p>您可以選擇性地 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/MachineSpec">設定 <code>machineSpec</code> 欄位</a> 以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute#gpus">使用加速器</a>，但下列範例並未示範此做法。
+- <var translate="no">BATCH_SIZE</var>：每個預測請求要傳送的執行個體數量；預設值為 64。增加批次大小可以提升輸送量，但也可能導致請求逾時。</p>
+<ul>
+<li><var translate="no">STARTING_REPLICA_COUNT</var>：此批次預測工作的節點數量。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;INPUT_FORMAT&quot;,
+    &quot;gcsSource&quot;: {
+      &quot;uris&quot;: [&quot;INPUT_URI&quot;],
+    },
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: &quot;OUTPUT_DIRECTORY&quot;,
+    },
+  },
+  &quot;dedicatedResources&quot; : {
+    &quot;machineSpec&quot; : {
+      &quot;machineType&quot;: MACHINE_TYPE
+    },
+    &quot;startingReplicaCount&quot;: STARTING_REPLICA_COUNT
+  },
+  &quot;manualBatchTuningParameters&quot;: {
+    &quot;batch_size&quot;: BATCH_SIZE,
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/batchPredictionJobs/BATCH_JOB_ID&quot;,
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME 202005291958&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsSource&quot;: {
+      &quot;uris&quot;: [
+        &quot;INPUT_URI&quot;
+      ]
+    }
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: &quot;OUTPUT_DIRECTORY&quot;
+    }
+  },
+  &quot;state&quot;: &quot;JOB_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+  &quot;updateTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用此範例之前，請依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a> 中的 Java 設定指示操作。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1">Agent Platform Java API 參考文件</a>。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<p>在下列範例中，請將 <var translate="no">PREDICTIONS_FORMAT</var> 替換為 <code>jsonl</code>。如要瞭解如何替換其他預留位置，請參閱本節的 <code>REST &amp; CMD LINE</code> 分頁。</p>
+<pre><code class="language-java">import com.google.cloud.aiplatform.util.ValueConverter;
+import com.google.cloud.aiplatform.v1.AcceleratorType;
+import com.google.cloud.aiplatform.v1.BatchDedicatedResources;
+import com.google.cloud.aiplatform.v1.BatchPredictionJob;
+import com.google.cloud.aiplatform.v1.GcsDestination;
+import com.google.cloud.aiplatform.v1.GcsSource;
+import com.google.cloud.aiplatform.v1.JobServiceClient;
+import com.google.cloud.aiplatform.v1.JobServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+import com.google.cloud.aiplatform.v1.MachineSpec;
+import com.google.cloud.aiplatform.v1.ModelName;
+import com.google.protobuf.Value;
+import java.io.IOException;
+
+public class CreateBatchPredictionJobSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;PROJECT&quot;;
+    String displayName = &quot;DISPLAY_NAME&quot;;
+    String modelName = &quot;MODEL_NAME&quot;;
+    String instancesFormat = &quot;INSTANCES_FORMAT&quot;;
+    String gcsSourceUri = &quot;GCS_SOURCE_URI&quot;;
+    String predictionsFormat = &quot;PREDICTIONS_FORMAT&quot;;
+    String gcsDestinationOutputUriPrefix = &quot;GCS_DESTINATION_OUTPUT_URI_PREFIX&quot;;
+    createBatchPredictionJobSample(
+        project,
+        displayName,
+        modelName,
+        instancesFormat,
+        gcsSourceUri,
+        predictionsFormat,
+        gcsDestinationOutputUriPrefix);
+  }
+
+  static void createBatchPredictionJobSample(
+      String project,
+      String displayName,
+      String model,
+      String instancesFormat,
+      String gcsSourceUri,
+      String predictionsFormat,
+      String gcsDestinationOutputUriPrefix)
+      throws IOException {
+    JobServiceSettings settings =
+        JobServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+    String location = &quot;us-central1&quot;;
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (JobServiceClient client = JobServiceClient.create(settings)) {
+
+      // Passing in an empty Value object for model parameters
+      Value modelParameters = ValueConverter.EMPTY_VALUE;
+
+      GcsSource gcsSource = GcsSource.newBuilder().addUris(gcsSourceUri).build();
+      BatchPredictionJob.InputConfig inputConfig =
+          BatchPredictionJob.InputConfig.newBuilder()
+              .setInstancesFormat(instancesFormat)
+              .setGcsSource(gcsSource)
+              .build();
+      GcsDestination gcsDestination =
+          GcsDestination.newBuilder().setOutputUriPrefix(gcsDestinationOutputUriPrefix).build();
+      BatchPredictionJob.OutputConfig outputConfig =
+          BatchPredictionJob.OutputConfig.newBuilder()
+              .setPredictionsFormat(predictionsFormat)
+              .setGcsDestination(gcsDestination)
+              .build();
+      MachineSpec machineSpec =
+          MachineSpec.newBuilder()
+              .setMachineType(&quot;n1-standard-2&quot;)
+              .setAcceleratorType(AcceleratorType.NVIDIA_TESLA_T4)
+              .setAcceleratorCount(1)
+              .build();
+      BatchDedicatedResources dedicatedResources =
+          BatchDedicatedResources.newBuilder()
+              .setMachineSpec(machineSpec)
+              .setStartingReplicaCount(1)
+              .setMaxReplicaCount(1)
+              .build();
+      String modelName = ModelName.of(project, location, model).toString();
+      BatchPredictionJob batchPredictionJob =
+          BatchPredictionJob.newBuilder()
+              .setDisplayName(displayName)
+              .setModel(modelName)
+              .setModelParameters(modelParameters)
+              .setInputConfig(inputConfig)
+              .setOutputConfig(outputConfig)
+              .setDedicatedResources(dedicatedResources)
+              .build();
+      LocationName parent = LocationName.of(project, location);
+      BatchPredictionJob response = client.createBatchPredictionJob(parent, batchPredictionJob);
+      System.out.format(&quot;response: %s\n&quot;, response);
+      System.out.format(&quot;\tName: %s\n&quot;, response.getName());
+    }
+  }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>.</p>
+<pre><code>def create_batch_prediction_job_dedicated_resources_sample(
+    project: str,
+    location: str,
+    model_resource_name: str,
+    job_display_name: str,
+    gcs_source: Union[str, Sequence[str]],
+    gcs_destination: str,
+    instances_format: str = "jsonl",
+    machine_type: str = "n1-standard-2",
+    accelerator_count: int = 1,
+    accelerator_type: Union[str, aiplatform_v1.AcceleratorType] = "NVIDIA_TESLA_K80",
+    starting_replica_count: int = 1,
+    sync: bool = True,
+):
+    aiplatform.init(project=project, location=location)
+
+    my_model = aiplatform.Model(model_resource_name)
+
+    batch_prediction_job = my_model.batch_predict(
+        job_display_name=job_display_name,
+        gcs_source=gcs_source,
+        gcs_destination_prefix=gcs_destination,
+        instances_format=instances_format,
+        machine_type=machine_type,
+        accelerator_count=accelerator_count,
+        accelerator_type=accelerator_type,
+        starting_replica_count=starting_replica_count,
+        sync=sync,
+    )
+
+    batch_prediction_job.wait()
+
+    print(batch_prediction_job.display_name)
+    print(batch_prediction_job.resource_name)
+    print(batch_prediction_job.state)
+    return batch_prediction_job
+</code></pre>
+<p><br /></p>
+<h4 id="bigquery_1">BigQuery</h4>
+<p>上述 REST 範例使用 Cloud Storage 做為來源與目的地。若要改用 BigQuery，請進行下列變更：</p>
+<ul>
+<li>請將 <code>inputConfig</code> 欄位變更為下列內容：</li>
+</ul>
+<p><code>json
+  "inputConfig": {
+     "instancesFormat": "bigquery",
+     "bigquerySource": {
+        "inputUri": "bq://SOURCE_PROJECT_ID.SOURCE_DATASET_NAME.SOURCE_TABLE_NAME"
+     }
+  }</code>
+- 請將 <code>outputConfig</code> 欄位變更為下列內容：</p>
+<p><code>json
+  "outputConfig": {
+     "predictionsFormat":"bigquery",
+     "bigqueryDestination":{
+        "outputUri": "bq://DESTINATION_PROJECT_ID.DESTINATION_DATASET_NAME.DESTINATION_TABLE_NAME"
+     }
+   }</code>
+- 請替換以下項目：</p>
+<ul>
+<li><var translate="no"><code>SOURCE_PROJECT_ID</code></var>：來源 Google Cloud 專案的 ID</li>
+<li><var translate="no"><code>SOURCE_DATASET_NAME</code></var>：來源 BigQuery 資料集的名稱</li>
+<li><var translate="no"><code>SOURCE_TABLE_NAME</code></var>：BigQuery 來源資料表的名稱</li>
+<li><var translate="no"><code>DESTINATION_PROJECT_ID</code></var>：目的地 Google Cloud 專案的 ID</li>
+<li><var translate="no"><code>DESTINATION_DATASET_NAME</code></var>：目的地 BigQuery 資料集的名稱</li>
+<li><var translate="no"><code>DESTINATION_TABLE_NAME</code></var>：BigQuery 目的地資料表的名稱</li>
+</ul>
+<h4 id="_12">特徵重要性</h4>
+<p>如果您希望推論傳回特徵重要性值，請將 <code>generateExplanation</code> 屬性設為 <code>true</code>。請注意，<em>預測</em>模型不支援特徵重要性，因此您無法將其納入批次推論請求。</p>
+<p>特徵重要性（有時稱為 <em>特徵歸因</em>）是 <a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/overview.md.txt">Vertex Explainable AI</a> 的一部分。</p>
+<p><br /></p>
+<p>只有在您已 <a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/configuring-explanations">為 <code>Model</code> 設定解說功能</a>，或在 <code>BatchPredictionJob</code> 中指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs.md.txt#BatchPredictionJob.FIELDS.explanation_spec"><code>explanationSpec</code> 欄位</a> 的情況下，才能將 <code>generateExplanation</code> 設為 <code>true</code>。</p>
+<h3 id="_13">選擇機器類型與副本數量</h3>
+<p>增加副本數量進行水平擴充，比使用較大的機器類型更能線性且可預測地提升輸送量。</p>
+<p>一般來說，我們建議您為工作指定盡可能小的機器類型，並增加副本數量。</p>
+<p>基於成本效益考量，我們建議您選擇副本數量，讓批次推論工作至少執行 10 分鐘。這是因為計費方式為每個副本節點每小時計費，其中包含每個副本啟動約需 5 分鐘的時間。只處理幾秒鐘就關閉並不符合成本效益。</p>
+<p>一般而言，對於數千個執行個體，我們建議 <code>starting_replica_count</code> 為數十個；對於數百萬個執行個體，我們建議 <code>starting_replica_count</code> 為數百個。您也可以使用下列公式估算副本數量：</p>
+<p><code>N / (T * (60 / Tb))</code></p>
+<p>其中：</p>
+<ul>
+<li><strong>N：</strong> 工作中的批次數量。例如，100 萬個執行個體 / 100 批次大小 = 10,000 個批次。</li>
+<li><strong>T</strong>：批次推論工作的預期時間。例如 10 分鐘。</li>
+<li><strong>Tb</strong>：副本處理單一批次所需的時間（以秒為單位）。例如，在 2 核心機器類型上，每批次 1 秒。</li>
+</ul>
+<p>在我們的範例中，10,000 個批次 /（10 分鐘 *（60 / 1 秒））無條件進位為 17 個副本。</p>
+<p>這些建議都只是約略的指引，不一定能為每個模型帶來最佳輸送量，也不一定能精確估算處理時間與費用，也不一定能為每個情境兼顧成本與輸送量的最佳取捨。請將其視為合理的起點，並視需要進行調整。如要衡量模型的輸送量等特性，請執行 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/find_ideal_machine_type/find_ideal_machine_type.ipynb">尋找理想的機器類型</a> 筆記本。</p>
+<h4 id="gpu-tpu">GPU 或 TPU 加速機器</h4>
+<p>請遵循上述指引（同樣適用於僅使用 CPU 的模型），並留意下列額外考量事項：</p>
+<ul>
+<li>您可能需要更多 CPU 與 GPU（例如用於資料前置處理）。</li>
+<li>GPU 機器類型需要較長的啟動時間（10 分鐘），因此您可能希望將批次推論工作的目標時間拉長（例如至少 20 分鐘而非 10 分鐘），讓產生推論所花的時間與費用占合理比例。</li>
+</ul>
+<h3 id="_14">擷取批次推論結果</h3>
+<p>批次推論工作完成後，推論輸出會儲存在您在請求中指定的 Cloud Storage 儲存桶或 BigQuery 位置。</p>
+<h3 id="_15">批次推論結果範例</h3>
+<p>輸出資料夾包含一組 JSON Lines 檔案。</p>
+<p>檔案名稱為 <code>{gcs_path}/prediction.results-{file_number}-of-{number_of_files_generated}</code>。由於批次推論的分散式特性，檔案數量並不固定。</p>
+<p>檔案中的每一行對應輸入的一個執行個體，並包含下列索引鍵-值組合：</p>
+<ul>
+<li><code>prediction</code>：包含容器傳回的值。</li>
+<li><code>instance</code>：對於檔案清單，包含 Cloud Storage URI。對於所有其他輸入格式，包含在 HTTP 請求主體中傳送至容器的值。</li>
+</ul>
+<h4 id="1">範例 1</h4>
+<p>如果 HTTP 請求包含：</p>
+<pre><code class="language-json">{
+  &quot;instances&quot;: [
+    [1, 2, 3, 4],
+    [5, 6, 7, 8]
+]}
+</code></pre>
+<p>而容器傳回：</p>
+<pre><code class="language-json">{
+  &quot;predictions&quot;: [
+    [0.1,0.9],
+    [0.7,0.3]
+  ],
+}
+</code></pre>
+<p>則 JSON Lines 輸出檔案為：</p>
+<pre><code class="language-json">{ &quot;instance&quot;: [1, 2, 3, 4], &quot;prediction&quot;: [0.1,0.9]}
+{ &quot;instance&quot;: [5, 6, 7, 8], &quot;prediction&quot;: [0.7,0.3]}
+</code></pre>
+<h4 id="2">範例 2</h4>
+<p>如果 HTTP 請求包含：</p>
+<pre><code class="language-json">{
+  &quot;instances&quot;: [
+    {&quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1},
+    {&quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2}
+]}
+</code></pre>
+<p>而容器傳回：</p>
+<pre><code class="language-json">{
+  &quot;predictions&quot;: [
+    {&quot;result&quot;:1},
+    {&quot;result&quot;:0}
+  ],
+}
+</code></pre>
+<p>則 JSON Lines 輸出檔案為：</p>
+<pre><code class="language-json">{ &quot;instance&quot;: {&quot;values&quot;: [1, 2, 3, 4], &quot;key&quot;: 1}, &quot;prediction&quot;: {&quot;result&quot;:1}}
+{ &quot;instance&quot;: {&quot;values&quot;: [5, 6, 7, 8], &quot;key&quot;: 2}, &quot;prediction&quot;: {&quot;result&quot;:0}}
+</code></pre>
+<h3 id="_16">使用者導向端點</h3>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview
+--- User-facing endpoints for batch inference</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>為提升可觀測性並減少需要管理的配額數量，模型伺服器以使用者導向的 Agent Platform 端點形式提供。設定下列任一功能會導致模型部署至使用者導向的端點：</p>
+<ul>
+<li>共用預留資源</li>
+<li>Spot VM</li>
+<li>Flex-start VM</li>
+</ul>
+<h2 id="explainable-ai">使用 Explainable AI</h2>
+<p>我們不建議對大量資料執行 <a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/overview.md.txt#feature-based">特徵式解說</a>。這是因為根據可能的特徵值組合，每個輸入都可能擴散為數千個請求，導致處理時間與費用大幅增加。一般而言，少量資料集就足以瞭解特徵重要性。</p>
+<p>批次推論不支援 <a href="https://docs.cloud.google.com/vertex-ai/docs/explainable-ai/overview.md.txt#example-based">範例式解說</a>。</p>
+<h2 id="_17">筆記本</h2>
+<blockquote>
+<p>[!NOTE]
+如需瞭解詳情，請在下列其中一個環境中執行「Custom model batch prediction with feature filtering」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/prediction/custom_batch_prediction_feature_filter.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fprediction%2Fcustom_batch_prediction_feature_filter.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/prediction/custom_batch_prediction_feature_filter.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/prediction/custom_batch_prediction_feature_filter.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<h2 id="_18">後續步驟</h2>
+<ul>
+<li>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute">推論的運算資源</a>。</li>
+<li>瞭解如何 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-reservations-batch">搭配 Agent Platform 批次推論使用預留資源</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions" target="_blank" rel="noopener">Get batch inferences from a custom trained model</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">限制與需求</a></li><li class="l2"><a href="#_2">輸入資料需求</a></li><li class="l3"><a href="#json-lines">JSON Lines</a></li><li class="l3"><a href="#_3">所有其他容器</a></li><li class="l3"><a href="#pytorch">PyTorch 容器</a></li><li class="l3"><a href="#tfrecord">TFRecord</a></li><li class="l3"><a href="#_4">所有其他容器</a></li><li class="l3"><a href="#pytorch_1">PyTorch 容器</a></li><li class="l3"><a href="#csv">CSV</a></li><li class="l3"><a href="#_5">所有其他容器</a></li><li class="l3"><a href="#pytorch_2">PyTorch 容器</a></li><li class="l3"><a href="#_6">檔案清單</a></li><li class="l3"><a href="#_7">所有其他容器</a></li><li class="l3"><a href="#pytorch_3">PyTorch 容器</a></li><li class="l3"><a href="#bigquery">BigQuery</a></li><li class="l3"><a href="#_8">所有其他容器</a></li><li class="l3"><a href="#pytorch_4">PyTorch 容器</a></li><li class="l2"><a href="#_9">分割資料</a></li><li class="l2"><a href="#_10">篩選與轉換輸入資料</a></li><li class="l2"><a href="#_11">請求批次推論</a></li><li class="l3"><a href="#google-cloud">Google Cloud 控制台</a></li><li class="l3"><a href="#api">API</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#_13">選擇機器類型與副本數量</a></li><li class="l3"><a href="#_14">擷取批次推論結果</a></li><li class="l3"><a href="#_15">批次推論結果範例</a></li><li class="l3"><a href="#_16">使用者導向端點</a></li><li class="l2"><a href="#explainable-ai">使用 Explainable AI</a></li><li class="l2"><a href="#_17">筆記本</a></li><li class="l2"><a href="#_18">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

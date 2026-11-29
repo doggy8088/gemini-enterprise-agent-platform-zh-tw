@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Saxml 在 TPU 上提供 Gemma 模型服務 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/serve-gemma-with-saxml-tpu">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>使用 Saxml 在 TPU 上提供 Gemma 模型服務</div>
+<article><h1>使用 Saxml 在 TPU 上提供 Gemma 模型服務</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>本指南說明如何使用 Saxml，在 Gemini Enterprise Agent Platform 上以<a href="https://docs.cloud.google.com/tpu/docs/intro-to-tpu.md.txt">張量處理單元 (Tensor Processing Unit, TPU)</a>提供 Gemma 開放模型大型語言模型 (LLM) 服務。在本指南中，您會將 2B 與 7B 參數的指令微調 Gemma 模型下載至 Cloud Storage，並部署到執行 Saxml 的 Gemini Enterprise Agent Platform（使用 TPU）。</p>
+<h2 id="_1">背景</h2>
+<p>在 Gemini Enterprise Agent Platform 上使用 Saxml 以 TPU 提供 Gemma 服務。您可以利用代管式 AI 解決方案
+處理低階基礎架構，並以符合成本效益的方式提供 LLM 服務。
+本節說明本教學課程使用的關鍵技術。</p>
+<h3 id="gemma">Gemma</h3>
+<p>Gemma 是一組以開放授權發布的輕量級生成式
+人工智慧 (AI) 模型。這些 AI
+模型可在您的應用程式、硬體、行動裝置或代管服務中執行。您可以使用
+Gemma 模型產生文字，不過您也可以針對專門任務微調這些
+模型。</p>
+<p>如要瞭解詳情，請參閱 <a href="https://gemma.ai/">Gemma 文件</a>。</p>
+<h3 id="saxml">Saxml</h3>
+<p><a href="https://github.com/google/saxml">Saxml</a> 是一個實驗性系統，可為推論提供
+<a href="https://github.com/google/paxml">Paxml</a>、<a href="https://github.com/google/jax">JAX</a>
+與 <a href="https://github.com/google/jax">PyTorch</a> 模型服務。
+為了本教學課程，
+我們將說明如何在 TPU 上提供 Gemma 服務，因為 TPU 對 Saxml 而言更具成本效益。
+GPU 的設定方式類似。
+Saxml 提供指令碼，可為 <a href="https://github.com/google/saxml/tree/main/saxml/vertex">Gemini Enterprise Agent Platform</a> 建構容器，本教學課程將使用這些指令碼。</p>
+<h3 id="tpu">TPU</h3>
+<p>TPU 是 Google 自行開發的專用積體電路
+(ASIC)，用於加速 TensorFlow、
+PyTorch 與 JAX 等資料處理架構。</p>
+<p>本教學課程提供 Gemma 2B 與 Gemma 7B 模型的服務。
+Gemini Enterprise Agent Platform 在
+下列單一主機 TPU v5e 節點集區上代管這些模型：</p>
+<ul>
+<li><strong>Gemma 2B</strong>：代管在拓撲為 <code>1x1</code>（代表一個 TPU 晶片）的 TPU v5e 節點集區中。節點的機器類型為 <code>ct5lp-hightpu-1t</code>。</li>
+<li><strong>Gemma 7B</strong>：代管在拓撲為 <code>2x2</code>（代表四個 TPU 晶片）的 TPU v5e 節點集區中。節點的機器類型為 <code>ct5lp-hightpu-4t</code>。</li>
+</ul>
+<h2 id="_2">事前準備</h2>
+<ol>
+<li>在 Google Cloud console 中啟用 Cloud Shell。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/?cloudshell=true">啟用 Cloud Shell</a></p>
+<p>在 Google Cloud console 底部會啟動一個
+   <a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works.md.txt">Cloud Shell</a>
+   工作階段並顯示命令列提示。Cloud Shell 是一種殼層環境，
+   已安裝 Google Cloud CLI，
+   且已設定您目前專案的值。工作階段可能需要幾秒鐘才能初始化。</p>
+<p>本教學課程假設您使用
+<a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a> 與 Google Cloud 互動。如果您想
+改用其他殼層而非 Cloud Shell，
+請執行下列額外設定：</p>
+<p>1.
+   <a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</p>
+<ol start="2">
+<li>如果您使用外部身分識別提供者 (IdP)，必須先
+   <a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用您的同盟身分識別登入 gcloud CLI</a>。</li>
+</ol>
+<p>3.
+   如要<a href="https://docs.cloud.google.com/sdk/docs/initializing">初始化</a> gcloud CLI，請執行下列指令：</p>
+<p><code>bash
+   gcloud init</code>
+4. 請確認您有足夠的 TPU v5e 晶片配額，可用於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-tpu.md.txt#ensure-quota">Gemini Enterprise Agent Platform</a>。預設情況下，此配額為 0。對於 <code>1x1</code> 拓撲，配額必須為 1。對於 <code>2x2</code>，配額必須為 4。如要同時執行兩種拓撲，配額必須為 5。
+5. 建立 <a href="https://www.kaggle.com/">Kaggle 帳戶</a>（如果您還沒有帳戶）。</p>
+<h2 id="_3">取得模型的存取權</h2>
+<p>請注意，Cloud Shell 可能沒有足夠的資源來
+下載模型權重。如果是這種情況，您可以建立
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create.md.txt">Gemini Enterprise Agent Platform Workbench</a> 執行個體來執行該工作。</p>
+<p>如要取得 Gemma 模型的存取權以部署至
+Gemini Enterprise Agent Platform，您必須登入
+<a href="https://www.kaggle.com/">Kaggle 平台</a>、簽署授權同意書，並取得
+Kaggle
+API token。在本教學課程中，您會使用 Kubernetes Secret 存放 Kaggle
+憑證。</p>
+<h3 id="_4">簽署授權同意書</h3>
+<p>您必須簽署同意書才能使用 Gemma。請按照下列指示操作：</p>
+<ol>
+<li>在 Kaggle.com 上存取<a href="https://www.kaggle.com/models/google/gemma">模型同意頁面</a>。</li>
+<li>如果您尚未登入 Kaggle，請先登入。</li>
+<li>按一下<strong>要求存取權</strong>。</li>
+<li>在<strong>選擇同意帳戶</strong>區段中，選取<strong>透過 Kaggle 帳戶驗證</strong>以使用您的 Kaggle 帳戶進行同意。</li>
+<li>接受模型<strong>條款與條件</strong>。</li>
+</ol>
+<h3 id="token">產生存取 token</h3>
+<p>如要透過 Kaggle 存取模型，您需要 <a href="https://github.com/Kaggle/kaggle-api">Kaggle API token</a>。</p>
+<p>如果您還沒有 token，請按照下列步驟產生新的 token：</p>
+<ol>
+<li>在瀏覽器中前往 <a href="https://www.kaggle.com/settings">Kaggle 設定</a>。</li>
+<li>在 <strong>API</strong> 區段中，按一下<strong>建立新的 Token</strong>。</li>
+</ol>
+<p>系統會下載名為 <code>kaggle.json</code> 的檔案。</p>
+<h3 id="token-cloud-shell">將存取 token 上傳至 Cloud Shell</h3>
+<p>在 Cloud Shell 中，您可以將 Kaggle API token 上傳至您的 Google Cloud
+專案：</p>
+<ol>
+<li>在 Cloud Shell 中，按一下<strong>更多</strong> &gt; <strong>上傳</strong>。</li>
+<li>選取「檔案」並按一下<strong>選擇檔案</strong>。</li>
+<li>開啟 <code>kaggle.json</code> 檔案。</li>
+<li>按一下<strong>上傳</strong>。</li>
+</ol>
+<h3 id="cloud-storage">建立 Cloud Storage 值區</h3>
+<p>建立 Cloud Storage 值區來存放模型檢查點。</p>
+<p>在 Cloud Shell 中執行下列指令：</p>
+<pre><code class="language-bash">gcloud storage buckets create gs://CHECKPOINTS_BUCKET_NAME
+</code></pre>
+<p>將 <var translate="no">CHECKPOINTS_BUCKET_NAME</var> 替換為
+存放模型檢查點的 Cloud Storage 值區名稱。</p>
+<h3 id="cloud-storage_1">將模型複製到 Cloud Storage 值區</h3>
+<p>在 Cloud Shell 中執行下列指令：</p>
+<pre><code class="language-bash">pip install kaggle --break-system-packages
+
+# For Gemma 2B
+mkdir -p /data/gemma_2b-it
+kaggle models instances versions download google/gemma/pax/2b-it/1 --untar -p /data/gemma_2b-it
+gcloud storage cp /data/gemma_2b-it/* gs://CHECKPOINTS_BUCKET_NAME/gemma_2b-it/ --recursive
+
+# For Gemma 7B
+mkdir -p /data/gemma_7b-it
+kaggle models instances versions download google/gemma/pax/7b-it/1 --untar -p /data/gemma_7b-it
+gcloud storage cp /data/gemma_7b-it/* gs://CHECKPOINTS_BUCKET_NAME/gemma_7b-it/ --recursive
+</code></pre>
+<h2 id="_5">部署模型</h2>
+<h3 id="_6">上傳模型</h3>
+<p>如要上傳使用 Saxml 容器的 <code>Model</code> 資源，請執行下列 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/upload"><code>gcloud ai models upload</code>
+指令</a>：</p>
+<h3 id="gemma-2b-it">Gemma 2B-it</h3>
+<pre><code class="language-bash">gcloud ai models upload \
+  --region=LOCATION \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --container-image-uri=us-docker.pkg.dev/vertex-ai/prediction/sax-tpu:latest \
+  --artifact-uri='gs://CHECKPOINTS_BUCKET_NAME/gemma_2b-it/' \
+  --container-args='--model_path=saxml.server.pax.lm.params.gemma.Gemma2BFP16' \
+  --container-args='--platform_chip=tpuv5e' \
+  --container-args='--platform_topology=2x2' \
+  --container-args='--ckpt_path_suffix=checkpoint_00000000' \
+  --container-ports=8502
+</code></pre>
+<h3 id="gemma-7b-it">Gemma 7B-it</h3>
+<pre><code class="language-bash">gcloud ai models upload \
+  --region=LOCATION \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --container-image-uri=us-docker.pkg.dev/vertex-ai/prediction/sax-tpu:latest \
+  --artifact-uri='gs://CHECKPOINTS_BUCKET_NAME/gemma_7b-it/' \
+  --container-args='--model_path=saxml.server.pax.lm.params.gemma.Gemma7BFP16' \
+  --container-args='--platform_chip=tpuv5e' \
+  --container-args='--platform_topology=2x2' \
+  --container-args='--ckpt_path_suffix=checkpoint_00000000' \
+  --container-ports=8502
+</code></pre>
+<p>請進行下列替換：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">Google Cloud
+  專案</a> ID</li>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。請注意，TPU 僅在 us-west1 提供。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱作為 <code>DeployedModel</code> 的名稱。</li>
+</ul>
+<h3 id="_7">建立端點</h3>
+<p>在模型可用於提供線上推論服務之前，您必須先將模型部署至端點。如果您要將模型部署至現有端點，
+可以略過這個步驟。下列範例使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/create"><code>gcloud ai endpoints create</code>
+指令</a>：</p>
+<pre><code class="language-bash">gcloud ai endpoints create \
+  --region=LOCATION \
+  --display-name=ENDPOINT_NAME
+</code></pre>
+<p>請進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<p>Google Cloud CLI 工具可能需要幾秒鐘才能建立端點。</p>
+<h3 id="_8">將模型部署至端點</h3>
+<p>端點就緒後，請將模型部署至端點。</p>
+<pre><code class="language-bash">ENDPOINT_ID=$(gcloud ai endpoints list \
+   --region=LOCATION \
+   --filter=display_name=ENDPOINT_NAME \
+   --format=&quot;value(name)&quot;)
+
+MODEL_ID=$(gcloud ai models list \
+   --region=LOCATION \
+   --filter=display_name=DEPLOYED_MODEL_NAME \
+   --format=&quot;value(name)&quot;)
+
+gcloud ai endpoints deploy-model $ENDPOINT_ID \
+  --region=LOCATION \
+  --model=$MODEL_ID \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --machine-type=ct5lp-hightpu-4t \
+  --traffic-split=0=100
+</code></pre>
+<p>請進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱作為 <code>DeployedModel</code> 的名稱。</li>
+</ul>
+<p><code>Gemma 2B</code> 可以部署在較小的 ct5lp-hightpu-1t 機器上，在這種情況下
+上傳模型時應指定 <code>--platform_topology=1x1</code>。</p>
+<p>Google Cloud CLI 工具可能需要幾分鐘才能將模型部署至
+端點。模型成功部署後，此指令會列印
+下列輸出：</p>
+<pre><code>  Deployed a model to the endpoint xxxxx. Id of the deployed model: xxxxx.
+</code></pre>
+<h2 id="_9">從已部署的模型取得線上推論</h2>
+<p>如要透過 Gemini Enterprise Agent Platform 端點叫用模型，請使用<a href="https://github.com/kserve/kserve/blob/master/docs/predict-api/v2/required_api.md#inference">標準推論請求 JSON 物件</a>來設定推論請求格式。</p>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/predict"><code>gcloud ai endpoints predict</code>
+指令</a>：</p>
+<pre><code class="language-bash">ENDPOINT_ID=$(gcloud ai endpoints list \
+   --region=LOCATION \
+   --filter=display_name=ENDPOINT_NAME \
+   --format=&quot;value(name)&quot;)
+
+gcloud ai endpoints predict $ENDPOINT_ID \
+  --region=LOCATION \
+  --http-headers=Content-Type=application/json \
+  --json-request instances.json
+</code></pre>
+<p>請進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+<li><var translate="no">instances.json</var> 的格式如下：<code>{"instances": [{"text_batch": "&lt;your prompt&gt;"},{...}]}</code></li>
+</ul>
+<h2 id="_10">清理</h2>
+<p>為避免產生進一步的 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Gemini Enterprise Agent Platform
+費用</a>與 <a href="https://cloud.google.com/artifact-registry/pricing">Artifact Registry
+費用</a>，請刪除您在本教學課程期間建立的 Google Cloud 資源：</p>
+<ol>
+<li>如要從端點取消部署模型並刪除端點，
+   請在殼層中執行下列指令：</li>
+</ol>
+<p>```bash
+   ENDPOINT_ID=$(gcloud ai endpoints list \
+      --region=LOCATION \
+      --filter=display_name=ENDPOINT_NAME \
+      --format="value(name)")</p>
+<p>DEPLOYED_MODEL_ID=$(gcloud ai endpoints describe $ENDPOINT_ID \
+      --region=LOCATION \
+      --format="value(deployedModels.id)")</p>
+<p>gcloud ai endpoints undeploy-model $ENDPOINT_ID \
+     --region=LOCATION \
+     --deployed-model-id=$DEPLOYED_MODEL_ID</p>
+<p>gcloud ai endpoints delete $ENDPOINT_ID \
+      --region=LOCATION \
+      --quiet
+   ```</p>
+<p>將 <var translate="no">LOCATION</var> 替換為您在
+   前一節中建立模型時使用的區域。
+2. 如要刪除模型，請在殼層中執行下列指令：</p>
+<p>```bash
+   MODEL_ID=$(gcloud ai models list \
+      --region=LOCATION \
+      --filter=display_name=DEPLOYED_MODEL_NAME \
+      --format="value(name)")</p>
+<p>gcloud ai models delete $MODEL_ID \
+      --region=LOCATION \
+      --quiet
+   ```</p>
+<p>將 <var translate="no">LOCATION</var> 替換為您在
+   前一節中建立模型時使用的區域。</p>
+<h2 id="_11">限制</h2>
+<ul>
+<li>在 Gemini Enterprise Agent Platform 上，Cloud TPU 僅在 <code>us-west1</code> 支援。如需更多資訊，請參閱<a href="../../machine-learning/general/locations.html#region_considerations">位置</a>。</li>
+</ul>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>瞭解如何部署其他 <a href="https://github.com/google/saxml/tree/main/saxml/vertex">Saxml 模型</a>，例如 Llama2 與 GPT-J。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/serve-gemma-with-saxml-tpu" target="_blank" rel="noopener">Serve Gemma with Saxml TPU</a>｜最後更新：2026-11-27</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">背景</a></li><li class="l3"><a href="#gemma">Gemma</a></li><li class="l3"><a href="#saxml">Saxml</a></li><li class="l3"><a href="#tpu">TPU</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#_3">取得模型的存取權</a></li><li class="l3"><a href="#_4">簽署授權同意書</a></li><li class="l3"><a href="#token">產生存取 token</a></li><li class="l3"><a href="#token-cloud-shell">將存取 token 上傳至 Cloud Shell</a></li><li class="l3"><a href="#cloud-storage">建立 Cloud Storage 值區</a></li><li class="l3"><a href="#cloud-storage_1">將模型複製到 Cloud Storage 值區</a></li><li class="l2"><a href="#_5">部署模型</a></li><li class="l3"><a href="#_6">上傳模型</a></li><li class="l3"><a href="#gemma-2b-it">Gemma 2B-it</a></li><li class="l3"><a href="#gemma-7b-it">Gemma 7B-it</a></li><li class="l3"><a href="#_7">建立端點</a></li><li class="l3"><a href="#_8">將模型部署至端點</a></li><li class="l2"><a href="#_9">從已部署的模型取得線上推論</a></li><li class="l2"><a href="#_10">清理</a></li><li class="l2"><a href="#_11">限制</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

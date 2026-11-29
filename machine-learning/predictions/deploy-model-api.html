@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 gcloud CLI 或 Gemini Enterprise API 部署模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/deploy-model-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>使用 gcloud CLI 或 Gemini Enterprise API 部署模型</div>
+<article><h1>使用 gcloud CLI 或 Gemini Enterprise API 部署模型</h1>
+<p><br /></p>
+<p>如要使用 gcloud CLI 或 Gemini Enterprise API 將模型部署至 <a href="../../machine-learning/predictions/create-public-endpoint.html">公開端點</a>，您需要先取得現有端點的端點 ID，再將模型部署至該端點。</p>
+<h2 id="id">取得端點 ID</h2>
+<p>部署模型需要端點 ID。</p>
+<h3 id="gcloud">gcloud</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/list.md.txt"><code>gcloud ai endpoints list</code>command</a>：</p>
+<pre><code class="language-bash">  gcloud ai endpoints list \
+      --region=LOCATION_ID \
+      --filter=display_name=ENDPOINT_NAME
+</code></pre>
+<p>請替換以下項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<p>請記下 <code>ENDPOINT_ID</code> 資料欄中顯示的數字，並在下一個步驟中使用此 ID。</p>
+<h3 id="rest">REST</h3>
+<p>在使用下列任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。 .</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints?filter=display_name=ENDPOINT_NAME
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints?filter=display_name=ENDPOINT_NAME&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints?filter=display_name=ENDPOINT_NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;endpoints&quot;: [
+    {
+      &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/endpoints/ENDPOINT_ID&quot;,
+      &quot;displayName&quot;: &quot;ENDPOINT_NAME&quot;,
+      &quot;etag&quot;: &quot;AMEw9yPz5pf4PwBHbRWOGh0PcAxUdjbdX2Jm3QO_amguy3DbZGP5Oi_YUKRywIE-BtLx&quot;,
+      &quot;createTime&quot;: &quot;2020-04-17T18:31:11.585169Z&quot;,
+      &quot;updateTime&quot;: &quot;2020-04-17T18:35:08.568959Z&quot;
+    }
+  ]
+}
+</code></pre>
+<p>請記下 <var translate="no">ENDPOINT_ID</var>。</p>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>。</p>
+<p>請替換以下項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的專案 ID。</li>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+PROJECT_ID = &quot;PROJECT_ID&quot;
+LOCATION = &quot;LOCATION_ID&quot;
+ENDPOINT_NAME = &quot;ENDPOINT_NAME&quot;
+
+aiplatform.init(
+    project=PROJECT_ID,
+    location=LOCATION,
+)
+
+endpoint = aiplatform.Endpoint.list( filter='display_name=ENDPOINT_NAME', )
+endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
+</code></pre>
+<p><br /></p>
+<h2 id="_1">部署模型</h2>
+<p>部署模型時，您會為已部署的模型指定一個 ID，以便與部署至該端點的其他模型區分。</p>
+<p>請在下方選取適用於您的語言或環境的分頁：</p>
+<h3 id="gcloud_1">gcloud</h3>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model.md.txt"><code>gcloud ai endpoints deploy-model</code> 指令</a>。</p>
+<p>下列範例會將 <code>Model</code> 部署至 <code>Endpoint</code>，不使用 GPU 加速預測服務，也不在多個 <code>DeployedModel</code> 資源之間分配流量：</p>
+<p>在使用下列任何指令資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">ENDPOINT_ID</var>：端點的 ID。</li>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">MODEL_ID</var>：要部署的模型的 ID。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱作為 <code>DeployedModel</code> 的名稱。</li>
+<li><var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。</li>
+<li><var translate="no">MAX_REPLICA_COUNT</var>：此部署的節點數量上限。節點數量可視推論負載需要增加或減少，最多不超過此節點數量，最少不低於節點數量下限。如果省略 <code>--max-replica-count</code> 旗標，節點數量上限會設為 <code>--min-replica-count</code> 的值。</li>
+</ul>
+<p>請執行</p>
+<p><a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model.md.txt">gcloud ai endpoints deploy-model</a></p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID\
+  --region=LOCATION_ID \
+  --model=MODEL_ID \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --min-replica-count=MIN_REPLICA_COUNT \
+  --max-replica-count=MAX_REPLICA_COUNT \
+  --traffic-split=0=100
+</code></pre>
+<h4 id="windowspowershell">Windows（PowerShell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID`
+  --region=LOCATION_ID `
+  --model=MODEL_ID `
+  --display-name=DEPLOYED_MODEL_NAME `
+  --min-replica-count=MIN_REPLICA_COUNT `
+  --max-replica-count=MAX_REPLICA_COUNT `
+  --traffic-split=0=100
+</code></pre>
+<h4 id="windowscmdexe">Windows（cmd.exe）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID^
+  --region=LOCATION_ID ^
+  --model=MODEL_ID ^
+  --display-name=DEPLOYED_MODEL_NAME ^
+  --min-replica-count=MIN_REPLICA_COUNT ^
+  --max-replica-count=MAX_REPLICA_COUNT ^
+  --traffic-split=0=100
+</code></pre>
+<h4 id="_2">分配流量</h4>
+<p>上述範例中的 <code>--traffic-split=0=100</code> 旗標會將 <code>Endpoint</code> 收到的 100% 預測流量傳送至新的 <code>DeployedModel</code>（以暫時 ID <code>0</code> 表示）。如果您的 <code>Endpoint</code> 已有其他 <code>DeployedModel</code> 資源，您可以在新的 <code>DeployedModel</code> 與舊的 <code>DeployedModel</code> 之間分配流量。</p>
+<p>例如，若要將 20% 的流量傳送至新的 <code>DeployedModel</code>、80% 傳送至較舊的模型，請執行下列指令。</p>
+<p>在使用下列任何指令資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">OLD_DEPLOYED_MODEL_ID</var>：現有 <code>DeployedModel</code> 的 ID。</li>
+</ul>
+<p>請執行</p>
+<p><a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model.md.txt">gcloud ai endpoints deploy-model</a></p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_1">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID\
+  --region=LOCATION_ID \
+  --model=MODEL_ID \
+  --display-name=DEPLOYED_MODEL_NAME \ 
+  --min-replica-count=MIN_REPLICA_COUNT \
+  --max-replica-count=MAX_REPLICA_COUNT \
+  --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
+</code></pre>
+<h4 id="windowspowershell_1">Windows（PowerShell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID`
+  --region=LOCATION_ID `
+  --model=MODEL_ID `
+  --display-name=DEPLOYED_MODEL_NAME \ 
+  --min-replica-count=MIN_REPLICA_COUNT `
+  --max-replica-count=MAX_REPLICA_COUNT `
+  --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
+</code></pre>
+<h4 id="windowscmdexe_1">Windows（cmd.exe）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID^
+  --region=LOCATION_ID ^
+  --model=MODEL_ID ^
+  --display-name=DEPLOYED_MODEL_NAME \ 
+  --min-replica-count=MIN_REPLICA_COUNT ^
+  --max-replica-count=MAX_REPLICA_COUNT ^
+  --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<p>部署模型。</p>
+<p>在使用下列任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。 .</li>
+<li><var translate="no">ENDPOINT_ID</var>：端點的 ID。</li>
+<li><var translate="no">MODEL_ID</var>：要部署的模型的 ID。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱作為 <code>DeployedModel</code> 的名稱。</li>
+<li><var translate="no">MACHINE_TYPE</var>：選用。此部署中每個節點使用的機器資源，預設設定為 <code>n1-standard-2</code>。<a href="../../machine-learning/predictions/configure-compute.html">進一步瞭解機器類型。</a></li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：要附加至機器的加速器類型。如果未指定 <var translate="no">ACCELERATOR_COUNT</var> 或其值為零，則為選用。不建議用於 AutoML 模型或使用非 GPU 映像檔的自訂訓練模型。<a href="../../machine-learning/predictions/configure-compute.html#gpus">瞭解詳情</a>。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：每個副本要使用的加速器數量。選用。AutoML 模型或使用非 GPU 映像檔的自訂訓練模型應設為零或不指定。</li>
+<li><var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。此值必須大於或等於 1。</li>
+<li><var translate="no">MAX_REPLICA_COUNT</var>：此部署的節點數量上限。節點數量可視推論負載需要增加或減少，最多不超過此節點數量，最少不低於節點數量下限。</li>
+<li><var translate="no">REQUIRED_REPLICA_COUNT</var>：選用。此部署要標示為成功所需的節點數量。必須大於或等於 1，且小於或等於節點數量下限。如果未指定，預設值為節點數量下限。</li>
+<li><var translate="no">TRAFFIC_SPLIT_THIS_MODEL</var>：要透過此作業部署至此端點的模型所要接收的預測流量百分比。預設為 100。所有流量百分比的總和必須為 100。<a href="../../machine-learning/general/deployment.html#models-endpoint">進一步瞭解流量分配</a>。</li>
+<li><var translate="no">DEPLOYED_MODEL_ID_N</var>：選用。如果有其他模型已部署至此端點，您必須更新它們的流量分配百分比，讓所有百分比加總為 100。</li>
+<li><var translate="no">TRAFFIC_SPLIT_MODEL_N</var>：已部署模型 ID 索引鍵的流量分配百分比值。</li>
+<li><var translate="no">PROJECT_NUMBER</var>：您的專案自動產生的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案編號</a></li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints/ENDPOINT_ID:deployModel
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;deployedModel&quot;: {
+    &quot;model&quot;: &quot;projects/PROJECT/locations/us-central1/models/MODEL_ID&quot;,
+    &quot;displayName&quot;: &quot;DEPLOYED_MODEL_NAME&quot;,
+    &quot;dedicatedResources&quot;: {
+       &quot;machineSpec&quot;: {
+         &quot;machineType&quot;: &quot;MACHINE_TYPE&quot;,
+         &quot;acceleratorType&quot;: &quot;ACCELERATOR_TYPE&quot;,
+         &quot;acceleratorCount&quot;: &quot;ACCELERATOR_COUNT&quot;
+       },
+       &quot;minReplicaCount&quot;: MIN_REPLICA_COUNT,
+       &quot;maxReplicaCount&quot;: MAX_REPLICA_COUNT,
+       &quot;requiredReplicaCount&quot;: REQUIRED_REPLICA_COUNT
+     },
+  },
+  &quot;trafficSplit&quot;: {
+    &quot;0&quot;: TRAFFIC_SPLIT_THIS_MODEL,
+    &quot;DEPLOYED_MODEL_ID_1&quot;: TRAFFIC_SPLIT_MODEL_1,
+    &quot;DEPLOYED_MODEL_ID_2&quot;: TRAFFIC_SPLIT_MODEL_2
+  },
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_1">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints/ENDPOINT_ID:deployModel&quot;
+</code></pre>
+<h4 id="powershellwindows_1">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請將請求主體儲存在名為 <code>request.json</code> 的檔案中，並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/endpoints/ENDPOINT_ID:deployModel&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_ID/operations/OPERATION_ID&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.DeployModelOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2020-10-19T17:53:16.502088Z&quot;,
+      &quot;updateTime&quot;: &quot;2020-10-19T17:53:16.502088Z&quot;
+    }
+  }
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用此範例之前，請依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a> 中的 Java 設定指示操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<pre><code class="language-java">import com.google.api.gax.longrunning.OperationFuture;
+import com.google.cloud.aiplatform.v1.DedicatedResources;
+import com.google.cloud.aiplatform.v1.DeployModelOperationMetadata;
+import com.google.cloud.aiplatform.v1.DeployModelResponse;
+import com.google.cloud.aiplatform.v1.DeployedModel;
+import com.google.cloud.aiplatform.v1.EndpointName;
+import com.google.cloud.aiplatform.v1.EndpointServiceClient;
+import com.google.cloud.aiplatform.v1.EndpointServiceSettings;
+import com.google.cloud.aiplatform.v1.MachineSpec;
+import com.google.cloud.aiplatform.v1.ModelName;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ExecutionException;
+
+public class DeployModelCustomTrainedModelSample {
+
+  public static void main(String[] args)
+      throws IOException, ExecutionException, InterruptedException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;PROJECT&quot;;
+    String endpointId = &quot;ENDPOINT_ID&quot;;
+    String modelName = &quot;MODEL_NAME&quot;;
+    String deployedModelDisplayName = &quot;DEPLOYED_MODEL_DISPLAY_NAME&quot;;
+    deployModelCustomTrainedModelSample(project, endpointId, modelName, deployedModelDisplayName);
+  }
+
+  static void deployModelCustomTrainedModelSample(
+      String project, String endpointId, String model, String deployedModelDisplayName)
+      throws IOException, ExecutionException, InterruptedException {
+    EndpointServiceSettings settings =
+        EndpointServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+    String location = &quot;us-central1&quot;;
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (EndpointServiceClient client = EndpointServiceClient.create(settings)) {
+      MachineSpec machineSpec = MachineSpec.newBuilder().setMachineType(&quot;n1-standard-2&quot;).build();
+      DedicatedResources dedicatedResources =
+          DedicatedResources.newBuilder().setMinReplicaCount(1).setMachineSpec(machineSpec).build();
+
+      String modelName = ModelName.of(project, location, model).toString();
+      DeployedModel deployedModel =
+          DeployedModel.newBuilder()
+              .setModel(modelName)
+              .setDisplayName(deployedModelDisplayName)
+              // `dedicated_resources` must be used for non-AutoML models
+              .setDedicatedResources(dedicatedResources)
+              .build();
+      // key '0' assigns traffic for the newly deployed model
+      // Traffic percentage values must add up to 100
+      // Leave dictionary empty if endpoint should not accept any traffic
+      Map&lt;String, Integer&gt; trafficSplit = new HashMap&lt;&gt;();
+      trafficSplit.put(&quot;0&quot;, 100);
+      EndpointName endpoint = EndpointName.of(project, location, endpointId);
+      OperationFuture&lt;DeployModelResponse, DeployModelOperationMetadata&gt; response =
+          client.deployModelAsync(endpoint, deployedModel, trafficSplit);
+
+      // You can use OperationFuture.getInitialFuture to get a future representing the initial
+      // response to the request, which contains information while the operation is in progress.
+      System.out.format(&quot;Operation name: %s\n&quot;, response.getInitialFuture().get().getName());
+
+      // OperationFuture.get() will block until the operation is finished.
+      DeployModelResponse deployModelResponse = response.get();
+      System.out.format(&quot;deployModelResponse: %s\n&quot;, deployModelResponse);
+    }
+  }
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱 <a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考文件</a>.</p>
+<pre><code>def deploy_model_with_dedicated_resources_sample(
+    project,
+    location,
+    model_name: str,
+    machine_type: str,
+    endpoint: Optional[aiplatform.Endpoint] = None,
+    deployed_model_display_name: Optional[str] = None,
+    traffic_percentage: Optional[int] = 0,
+    traffic_split: Optional[Dict[str, int]] = None,
+    min_replica_count: int = 1,
+    max_replica_count: int = 1,
+    accelerator_type: Optional[str] = None,
+    accelerator_count: Optional[int] = None,
+    explanation_metadata: Optional[explain.ExplanationMetadata] = None,
+    explanation_parameters: Optional[explain.ExplanationParameters] = None,
+    metadata: Optional[Sequence[Tuple[str, str]]] = (),
+    sync: bool = True,
+):
+    """
+    model_name: A fully-qualified model resource name or model ID.
+          Example: "projects/123/locations/us-central1/models/456" or
+          "456" when project and location are initialized or passed.
+    """
+
+    aiplatform.init(project=project, location=location)
+
+    model = aiplatform.Model(model_name=model_name)
+
+    # The explanation_metadata and explanation_parameters should only be
+    # provided for a custom trained model and not an AutoML model.
+    model.deploy(
+        endpoint=endpoint,
+        deployed_model_display_name=deployed_model_display_name,
+        traffic_percentage=traffic_percentage,
+        traffic_split=traffic_split,
+        machine_type=machine_type,
+        min_replica_count=min_replica_count,
+        max_replica_count=max_replica_count,
+        accelerator_type=accelerator_type,
+        accelerator_count=accelerator_count,
+        explanation_metadata=explanation_metadata,
+        explanation_parameters=explanation_parameters,
+        metadata=metadata,
+        sync=sync,
+    )
+
+    model.wait()
+
+    print(model.display_name)
+    print(model.resource_name)
+    return model
+</code></pre>
+<p>瞭解如何 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging#enabling-and-disabling">變更推論記錄的預設設定</a>。</p>
+<h2 id="_3">取得作業狀態</h2>
+<p>部分請求會啟動需要一些時間才能完成的長時間執行作業。這些請求會傳回作業名稱，您可以使用該名稱查看作業狀態或取消作業。Agent Platform 提供輔助方法，可針對長時間執行作業進行呼叫。詳情請參閱 <a href="../../machine-learning/general/long-running-operations.html">使用長時間執行作業</a>。</p>
+<p><br /></p>
+<h2 id="_4">後續步驟</h2>
+<ul>
+<li>瞭解如何 <a href="../../machine-learning/predictions/get-online-predictions.html">取得線上推論</a>。</li>
+<li>瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-private-endpoints.md.txt">私人端點</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api" target="_blank" rel="noopener">Deploy a model by using the gcloud CLI or Gemini Enterprise API</a>｜最後更新：2026-11-23</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#id">取得端點 ID</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_1">部署模型</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_3">取得作業狀態</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
