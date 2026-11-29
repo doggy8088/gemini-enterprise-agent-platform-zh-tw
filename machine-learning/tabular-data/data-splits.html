@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料分割 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/tabular-data/data-splits">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Data</a><span class="sep">›</span>資料分割</div>
+<article><h1>資料分割</h1>
+<p>使用資料集訓練 AutoML 模型時，Gemini Enterprise Agent Platform
+會將您的資料分割為三個集合：訓練集、驗證集和測試集。建立資料分割時，關鍵目標是確保測試集能準確代表正式環境的資料。如此一來，評估指標才能準確反映模型在真實資料上的表現。</p>
+<p>本頁說明 Gemini Enterprise Agent Platform 如何使用您的資料的訓練集、驗證集與測試集來訓練 AutoML 模型，並說明您可以如何控制資料在這三個集合之間的分割方式。分類與迴歸的資料分割演算法，與預測的資料分割演算法不同。</p>
+<h2 id="_1">分類與迴歸的資料分割</h2>
+<h3 id="_2">資料分割的使用方式</h3>
+<p>資料分割在訓練過程中的使用方式如下：</p>
+<ol>
+<li>模型試驗</li>
+</ol>
+<p>訓練集用於訓練採用不同前處理、架構與超參數選項組合的模型。Gemini Enterprise Agent Platform 會在驗證集上評估這些模型的品質，以引導後續選項組合的探索。驗證集也用於從訓練期間的定期評估中選出最佳檢查點。Gemini Enterprise Agent Platform 會使用平行調校階段決定的最佳參數與架構，訓練兩個集成模型，如下所述。
+2. 模型評估</p>
+<p>Agent Platform 會訓練一個評估模型，使用訓練集與
+   驗證集作為訓練資料。Agent Platform 會使用測試集，在這個模型上產生最終的
+   <a href="../../machine-learning/tabular-data/classification-regression/evaluate-model.html">模型評估指標</a>。
+   這是整個過程中第一次使用測試集。這種做法可確保最終評估指標能不偏不倚地反映最終訓練模型在正式環境中的表現。
+3. 服務模型</p>
+<p>Agent Platform 會使用訓練集、驗證集與測試集訓練一個模型，以最大化訓練資料量。使用這個模型來請求
+   <a href="../../machine-learning/tabular-data/classification-regression/get-online-predictions.html">線上預測</a>
+   或 <a href="../../machine-learning/tabular-data/classification-regression/get-batch-predictions.html">批次預測</a>。</p>
+<h3 id="_3">預設資料分割</h3>
+<p>依預設，Agent Platform 會使用<a href="../../machine-learning/tabular-data/data-splits.html#classification-random">隨機分割</a>
+演算法，將您的資料分割為三個資料集。Agent Platform
+會隨機選取 80% 的資料列作為訓練集、10% 作為
+驗證集、10% 作為測試集。我們建議下列資料集使用預設分割：</p>
+<ul>
+<li>不隨時間變化。</li>
+<li>相對均衡。</li>
+<li>分布與正式環境中用於預測的資料相似。</li>
+</ul>
+<p>如要使用預設資料分割，請在 Google Cloud 主控台中接受預設值，
+或在 API 中將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#inputdataconfig">split</a> 欄位
+留空。</p>
+<h3 id="_4">控制資料分割的選項</h3>
+<p>您可以使用下列其中一種方法，控制哪些資料列被選入哪個分割：</p>
+<ul>
+<li><strong><a href="../../machine-learning/tabular-data/data-splits.html#classification-random">隨機分割</a></strong>：設定分割百分比，並隨機指派資料列。</li>
+<li><strong><a href="../../machine-learning/tabular-data/data-splits.html#classification-manual">手動分割</a></strong>：在資料分割欄中選取要用於訓練、驗證與測試的特定資料列。</li>
+<li><strong><a href="../../machine-learning/tabular-data/data-splits.html#classification-time">依時間順序分割</a></strong>：依時間欄中的時間分割資料。</li>
+</ul>
+<p>請只選擇其中一個選項；在訓練模型時做出選擇。
+部分選項需要變更訓練資料（例如資料分割欄或時間欄）。在資料中加入資料分割選項的內容，
+並不代表您必須使用這些選項；訓練模型時，您仍可選擇其他選項。</p>
+<p>如果出現下列情況，預設分割不是最佳選擇：</p>
+<ul>
+<li>您不是在訓練預測模型，但您的資料具有時間敏感性。</li>
+</ul>
+<p>在這種情況下，請使用<a href="../../machine-learning/tabular-data/data-splits.html#classification-time">依時間順序分割</a>，或使用
+  <a href="../../machine-learning/tabular-data/data-splits.html#classification-manual">手動分割</a>，讓最新資料用作測試集。
+- 您的測試資料包含正式環境中不會出現的族群資料。</p>
+<p>舉例來說，假設您使用多家商店的購買資料訓練模型。然而，您知道這個模型主要會用於為訓練資料中沒有的商店進行預測。為確保模型能泛化到未見過的商店，請依商店區隔資料集。換句話說，測試集應只包含與驗證集不同的商店，驗證集也應只包含與訓練集不同的商店。
+- 您的類別不均衡。</p>
+<p>如果訓練資料中某一類別的數量遠多於另一類別，您可能需要<a href="../../machine-learning/tabular-data/data-splits.html#classification-manual">手動</a>在測試資料中加入更多少數類別的範例。Agent Platform 不會執行
+  分層抽樣，因此測試集可能包含過少甚至完全沒有少數類別的範例。</p>
+<h3 id="_5">隨機分割</h3>
+<p>隨機分割也稱為「數學分割」或「比例分割」。</p>
+<p>依預設，訓練資料用於訓練集、驗證集與測試集的百分比，分別為 80、10 與 10。如果您使用 Google Cloud 主控台，
+可以將百分比變更為任何總和為 100 的值。如果您使用
+Agent Platform API，請使用總和為 1.0 的比例。</p>
+<p>如要變更百分比（比例），請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#FractionSplit">FractionSplit</a> 物件來定義
+您的比例。</p>
+<p>Agent Platform 會隨機但確定性地為資料分割選取資料列。如果您對產生的
+資料分割組成不滿意，請使用手動分割或變更訓練資料。使用相同的訓練資料訓練新模型，
+會產生相同的資料分割。</p>
+<h3 id="_6">手動分割</h3>
+<p>手動分割也稱為「預先定義分割」。</p>
+<p>資料分割欄可讓您選取要用於
+訓練、驗證與測試的特定資料列。建立訓練資料時，請新增一個資料欄，該欄可包含下列其中一個（區分大小寫）值：</p>
+<ul>
+<li><code>TRAIN</code></li>
+<li><code>VALIDATE</code></li>
+<li><code>TEST</code></li>
+<li><code>UNASSIGNED</code></li>
+</ul>
+<p>這個資料欄中的值必須是下列其中一種組合：</p>
+<ul>
+<li>全部包含 <code>TRAIN</code>、<code>VALIDATE</code> 與 <code>TEST</code></li>
+<li>僅包含 <code>TEST</code> 與 <code>UNASSIGNED</code></li>
+</ul>
+<p>每一列都必須有這個資料欄的值；不得為空字串。</p>
+<p>例如，指定所有集合的情況：</p>
+<pre><code>&quot;TRAIN&quot;,&quot;John&quot;,&quot;Doe&quot;,&quot;555-55-5555&quot;
+&quot;TEST&quot;,&quot;Jane&quot;,&quot;Doe&quot;,&quot;444-44-4444&quot;
+&quot;TRAIN&quot;,&quot;Roger&quot;,&quot;Rogers&quot;,&quot;123-45-6789&quot;
+&quot;VALIDATE&quot;,&quot;Sarah&quot;,&quot;Smith&quot;,&quot;333-33-3333&quot;
+</code></pre>
+<p>僅指定測試集的情況：</p>
+<pre><code>&quot;UNASSIGNED&quot;,&quot;John&quot;,&quot;Doe&quot;,&quot;555-55-5555&quot;
+&quot;TEST&quot;,&quot;Jane&quot;,&quot;Doe&quot;,&quot;444-44-4444&quot;
+&quot;UNASSIGNED&quot;,&quot;Roger&quot;,&quot;Rogers&quot;,&quot;123-45-6789&quot;
+&quot;UNASSIGNED&quot;,&quot;Sarah&quot;,&quot;Smith&quot;,&quot;333-33-3333&quot;
+</code></pre>
+<p>資料分割欄可以使用任何有效的資料欄名稱；其
+<a href="../../machine-learning/datasets/data-types-tabular.html">轉換</a>類型可以是 Categorical、Text 或 Auto。</p>
+<p>如果資料分割欄的值為 <code>UNASSIGNED</code>，Agent Platform
+會自動將該列指派給訓練集或驗證集。</p>
+<p>請在模型訓練期間，將某個資料欄指定為資料分割欄。</p>
+<h3 id="_7">依時間順序分割</h3>
+<p>依時間順序分割也稱為「時間戳記分割」。</p>
+<p>如果您的資料與時間相關，您可以指定一個
+資料欄作為時間欄。Agent Platform 會使用時間欄來分割
+您的資料，最早的資料列用於訓練，接著的資料列用於
+驗證，最晚的資料列用於測試。</p>
+<p>Agent Platform 會將
+每一列視為獨立且同分布的訓練範例；設定
+時間欄並不會改變這一點。時間欄僅用於分割
+資料集。</p>
+<p>如果您指定時間欄，請為資料集中的
+每一列加入時間欄的值。請確保時間欄有足夠多不同的
+值，讓驗證集與測試集不為空。通常，至少
+有 20 個不同的值就已足夠。</p>
+<p>時間欄中的資料必須符合
+<a href="../../machine-learning/datasets/data-types-tabular.html#timestamp">時間戳記轉換</a>支援的其中一種格式。然而，時間欄可以使用任何支援的
+<a href="../../machine-learning/datasets/data-types-tabular.html">轉換</a>，因為轉換只會
+影響該資料欄在訓練中的使用方式；轉換不會影響資料
+分割。</p>
+<p>您也可以指定指派給
+每個集合的訓練資料百分比。</p>
+<p>請在模型訓練期間，將某個資料欄指定為時間欄。</p>
+<h2 id="_8">預測的資料分割</h2>
+<p>依預設，Agent Platform 會使用<a href="../../machine-learning/tabular-data/data-splits.html#forecasting-default">依時間順序分割</a>
+演算法，將您的預測資料分割為三個資料集。我們
+建議使用預設分割。不過，如果您想控制哪些訓練
+資料列用於哪個分割，請使用<a href="../../machine-learning/tabular-data/data-splits.html#forecasting-manual">手動分割</a>。</p>
+<h3 id="_9">資料分割的使用方式</h3>
+<p>資料分割在訓練過程中的使用方式如下：</p>
+<ol>
+<li>模型試驗</li>
+</ol>
+<p>訓練集用於訓練採用不同前處理、架構與超參數選項組合的模型。Gemini Enterprise Agent Platform 會在驗證集上評估這些模型的品質，以引導後續選項組合的探索。驗證集也也用於從訓練期間的定期評估中選出最佳檢查點。Gemini Enterprise Agent Platform 會使用平行調校階段決定的最佳參數與架構，訓練兩個集成模型，如下所述。
+2. 模型評估</p>
+<p>Agent Platform 會訓練一個評估模型，使用
+   訓練集與驗證集作為訓練資料。Agent Platform
+   會在這個模型上產生最終的
+   <a href="../../machine-learning/tabular-data/forecasting/evaluate-model.html">模型評估指標</a>。
+   這是整個過程中第一次使用測試集。這種做法可確保最終評估指標能不偏不倚地反映最終訓練模型在正式環境中的表現。
+3. 服務模型</p>
+<p>Agent Platform 會使用訓練集與驗證集訓練一個模型。這個
+   模型會使用測試集進行驗證（以選出最佳檢查點）。測試集
+   絕不會用於訓練，因為損失不是根據測試集計算的。您可以使用這個模型來
+   <a href="../../machine-learning/tabular-data/forecasting/get-predictions.html">取得推論</a>。</p>
+<h3 id="_10">預設分割</h3>
+<p>預設（依時間順序）資料分割的運作方式如下：</p>
+<ol>
+<li>Agent Platform 會依日期排序訓練資料。</li>
+<li>Agent Platform 使用預先決定的集合百分比 (80/10/10)，將訓練資料涵蓋的時間範圍分割為三個區塊，每個訓練集一個區塊。</li>
+<li>Agent Platform 會在每個時間序列的開頭加入空白資料列，讓模型能從沒有足夠歷史資料（上下文視窗）的資料列中學習。加入的資料列數為訓練時設定的上下文視窗大小。</li>
+<li>Agent Platform 使用預測範圍大小（依訓練時設定），
+   將未來資料（預測範圍）完全落在其中一個資料集的每一列用於該集合。(Agent Platform 會捨棄預測範圍橫跨兩個集合的資料列，以避免資料外洩。)</li>
+</ol>
+<p><img alt="依時間順序分割圖表，說明如何依時間將資料分為訓練集、驗證集與測試集。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/datasets/images/tabular-chronological-split.png" /></p>
+<h3 id="_11">手動分割</h3>
+<p>資料分割欄可讓您選取要用於
+訓練、驗證與測試的特定資料列。建立訓練資料時，請新增一個資料欄，該欄可包含下列其中一個（區分大小寫）值：</p>
+<ul>
+<li><code>TRAIN</code></li>
+<li><code>VALIDATE</code></li>
+<li><code>TEST</code></li>
+</ul>
+<p>每一列都必須有這個資料欄的值；不得為空字串。</p>
+<p>例如：</p>
+<pre><code>&quot;TRAIN&quot;,&quot;sku_id_1&quot;,&quot;2020-09-21&quot;,&quot;10&quot;
+&quot;TEST&quot;,&quot;sku_id_1&quot;,&quot;2020-09-22&quot;,&quot;23&quot;
+&quot;TRAIN&quot;,&quot;sku_id_2&quot;,&quot;2020-09-22&quot;,&quot;3&quot;
+&quot;VALIDATE&quot;,&quot;sku_id_2&quot;,&quot;2020-09-23&quot;,&quot;45&quot;
+</code></pre>
+<p>資料分割欄可以使用任何有效的資料欄名稱；其
+<a href="../../machine-learning/datasets/data-types-tabular.html">轉換</a>類型可以是 Categorical、Text 或 Auto。</p>
+<p>請在模型訓練期間，將某個資料欄指定為資料分割欄。</p>
+<p>請務必小心，避免時間序列之間發生<a href="../../machine-learning/tabular-data/bp-tabular.html#data-leakage">資料外洩</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/data-splits" target="_blank" rel="noopener">Data splits</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">分類與迴歸的資料分割</a></li><li class="l3"><a href="#_2">資料分割的使用方式</a></li><li class="l3"><a href="#_3">預設資料分割</a></li><li class="l3"><a href="#_4">控制資料分割的選項</a></li><li class="l3"><a href="#_5">隨機分割</a></li><li class="l3"><a href="#_6">手動分割</a></li><li class="l3"><a href="#_7">依時間順序分割</a></li><li class="l2"><a href="#_8">預測的資料分割</a></li><li class="l3"><a href="#_9">資料分割的使用方式</a></li><li class="l3"><a href="#_10">預設分割</a></li><li class="l3"><a href="#_11">手動分割</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

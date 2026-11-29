@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用端對端 AutoML 表格工作流程訓練模型 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/tabular-data/tabular-workflows/e2e-automl-train">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Data</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Workflows</a><span class="sep">›</span>使用端對端 AutoML 表格工作流程訓練模型</div>
+<article><h1>使用端對端 AutoML 表格工作流程訓練模型</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看使用端對端 AutoML 訓練模型的範例，請在下列其中一個環境中執行「AutoML Tabular Workflow pipelines」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/automl/automl_tabular_on_vertex_pipelines.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fautoml%2Fautoml_tabular_on_vertex_pipelines.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/automl/automl_tabular_on_vertex_pipelines.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/automl/automl_tabular_on_vertex_pipelines.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>本頁說明如何使用端對端 AutoML 表格工作流程，透過表格資料集訓練分類或迴歸模型。</p>
+<h2 id="_1">開始之前</h2>
+<p>訓練模型之前，請先完成下列事項：</p>
+<ul>
+<li><a href="../../../machine-learning/tabular-data/classification-regression/prepare-data.html">準備訓練資料</a></li>
+<li><a href="../../../machine-learning/tabular-data/classification-regression/create-dataset.html">建立 Agent Platform 資料集</a>。</li>
+<li>啟用下列 API：Agent Platform、Dataflow、Compute Engine、Cloud Storage。</li>
+</ul>
+<p><a href="https://console.cloud.google.com/apis/enableflow?apiid=ml.googleapis.com,dataflow.googleapis.com,compute_component,storage-component.googleapis.com">啟用 API</a>
+- 請確認專案的服務帳戶已獲指派<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/tabular-workflows/service-accounts.md.txt">必要的角色</a>。如要查看服務帳戶及其相關聯的角色，請前往「<strong>IAM</strong>」頁面，並勾選「Include Google-provided role grants」核取方塊。</p>
+<p><a href="https://console.cloud.google.com/iam-admin/iam">前往 IAM</a></p>
+<p>在執行端對端 AutoML 表格工作流程期間，如果收到與配額相關的錯誤，您可能需要要求提高配額。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/tabular-workflows/quotas.md.txt">管理表格工作流程的配額</a>。</p>
+<h2 id="uri">取得先前超參數調校結果的 URI</h2>
+<p>如果您先前已完成端對端 AutoML 工作流程執行作業，請使用先前執行作業的超參數調校結果，節省訓練時間與資源。您可以透過 Google Cloud 控制台尋找先前的超參數調校結果，或透過 API 以程式設計方式載入。</p>
+<h3 id="google-cloud">Google Cloud 控制台</h3>
+<p>如要透過 Google Cloud 控制台尋找超參數調校結果 URI，請執行下列步驟：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Agent Platform 部分的「<strong>管道</strong>」頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines">前往「管道」頁面</a>
+2. 選取「<strong>執行作業</strong>」分頁。</p>
+<ol start="3">
+<li>
+<p>選取要使用的管道執行作業。</p>
+</li>
+<li>
+<p>選取「<strong>展開成品</strong>」。</p>
+</li>
+<li>
+<p>按一下元件「<strong>exit-handler-1</strong>」。</p>
+</li>
+<li>
+<p>按一下元件「<strong>stage_1_tuning_result_artifact_uri_empty</strong>」。</p>
+</li>
+<li>
+<p>尋找元件「<strong>automl-tabular-cv-trainer-2</strong>」。</p>
+</li>
+<li>
+<p>按一下相關聯的成品「<strong>tuning_result_output</strong>」。</p>
+</li>
+<li>
+<p>選取「<strong>節點資訊</strong>」分頁。</p>
+</li>
+<li>
+<p>複製 URI，以在<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#train-model">訓練模型</a>步驟中使用。</p>
+</li>
+</ol>
+<p><img alt="架構搜尋結果" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/tabular-data/images/architecture-search-result.png" /></p>
+<h3 id="apipython">API：Python</h3>
+<p>下列範例程式碼示範如何使用 API 載入超參數調校結果。變數 <code>job</code> 是指先前的模型訓練管道執行作業。</p>
+<pre><code class="language-python">
+def get_task_detail(
+  task_details: List[Dict[str, Any]], task_name: str
+) -&gt; List[Dict[str, Any]]:
+  for task_detail in task_details:
+      if task_detail.task_name == task_name:
+          return task_detail
+
+pipeline_task_details = job.gca_resource.job_detail.task_details
+
+stage_1_tuner_task = get_task_detail(
+    pipeline_task_details, &quot;automl-tabular-stage-1-tuner&quot;
+)
+stage_1_tuning_result_artifact_uri = (
+    stage_1_tuner_task.outputs[&quot;tuning_result_output&quot;].artifacts[0].uri
+)
+</code></pre>
+<h2 id="_2">訓練模型</h2>
+<h3 id="google-cloud_1">Google Cloud 控制台</h3>
+<p>如要透過 Google Cloud 控制台訓練模型，請執行下列步驟：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Agent Platform 部分的「<strong>管道</strong>」頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/pipelines">前往「管道」頁面</a>
+2. 選取「<strong>範本庫</strong>」分頁。</p>
+<ol start="3">
+<li>
+<p>在「<strong>AutoML for Tabular Classification / Regression</strong>」資訊卡中，按一下「<strong>建立執行作業</strong>」。</p>
+</li>
+<li>
+<p>在「<strong>執行詳細資料</strong>」頁面中，設定如下：</p>
+</li>
+<li>
+<p>輸入管道執行作業名稱。</p>
+</li>
+<li><strong>選用：</strong> 如果您想設定「<strong>Gemini Enterprise Agent Platform Pipelines 服務帳戶</strong>」或「<strong>Dataflow 工作站服務帳戶</strong>」 ，請開啟「<strong>進階選項</strong>」 。<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#service-accounts">進一步瞭解</a>服務帳戶的相關資訊。</li>
+<li>按一下「<strong>繼續</strong>」。</li>
+</ol>
+<p><br /></p>
+<ol start="5">
+<li>
+<p>在「<strong>執行階段設定</strong>」頁面中，設定如下：</p>
+</li>
+<li>
+<p>輸入 Cloud Storage 值區或值區內的資料夾，做為根輸出目錄。這個目錄會用來儲存中繼檔案，例如物化資料集與模型。請記得在訓練完成，且模型與其他重要成品已複製到另一個 Cloud Storage 值區後，清理這個目錄。或者，為 Cloud Storage 值區設定<a href="https://docs.cloud.google.com/storage/docs/lifecycle.md.txt">存留時間 (TTL)</a>。</p>
+<p>專案的值區會列在 Google Cloud 控制台的 Cloud Storage 部分。</p>
+<p><a href="https://console.cloud.google.com/storage/browser">前往「值區」頁面</a>
+   2. 按一下「<strong>繼續</strong>」。</p>
+</li>
+</ol>
+<p><br /></p>
+<ol start="6">
+<li>
+<p>在「<strong>訓練方法</strong>」頁面中，設定如下：</p>
+</li>
+<li>
+<p>選取要用於訓練模型的資料集名稱。</p>
+</li>
+<li>選取目標資料欄。目標資料欄是模型將預測的值。進一步瞭解<a href="../../../machine-learning/tabular-data/classification-regression/prepare-data.html#data-structure">目標資料欄需求</a>。</li>
+<li>輸入新模型的顯示名稱。</li>
+<li>
+<p><strong>選用</strong> ：如要選擇如何將資料拆分至訓練集、測試集與驗證集，請開啟「<strong>進階選項</strong>」 。您可以選擇下列資料拆分選項：</p>
+<ul>
+<li><strong>隨機</strong>（預設）：Agent Platform 會隨機選取與每個資料集相關聯的資料列。根據預設，Agent Platform 會選取 80% 的資料列做為訓練集、10% 做為驗證集、10% 做為測試集。請設定要與每個資料集相關聯的資料列百分比。</li>
+<li><strong>手動</strong>：Agent Platform 會根據資料拆分資料欄中的值，為每個資料集選取資料列。請提供資料拆分資料欄的名稱。</li>
+<li><strong>按時間順序</strong>：Agent Platform 會根據時間資料欄中的時間戳記拆分資料。請提供時間資料欄的名稱。您也可以設定要與訓練集、驗證集和測試集相關聯的資料列百分比。</li>
+<li><strong>分層</strong>：Agent Platform 會隨機選取與每個資料集相關聯的資料列，但會保留目標資料欄值的分佈。請提供目標資料欄的名稱。您也可以設定要與訓練集、驗證集和測試集相關聯的資料列百分比。</li>
+</ul>
+<p>進一步瞭解<a href="../../../machine-learning/tabular-data/classification-regression/prepare-data.html#split">資料拆分</a>。
+   5. <strong>選用：</strong> 您可以在不進行架構搜尋的情況下執行管道。如果您選擇「<strong>略過架構搜尋</strong>」 ，系統會提示您在「<strong>訓練選項</strong>」頁面中提供一組來自先前管道執行作業的超參數。
+   6. 按一下「<strong>繼續</strong>」。</p>
+</li>
+</ol>
+<p><br /></p>
+<ol start="7">
+<li>
+<p>在「<strong>訓練選項</strong>」頁面中，設定如下：</p>
+</li>
+<li>
+<p><strong>選用：</strong> 按一下「<strong>產生統計資料</strong>」 。產生統計資料會填入「<strong>轉換</strong>」下拉式選單。</p>
+</li>
+<li>查看資料欄清單，並排除不應用於訓練模型的資料欄。</li>
+<li>查看為納入的特徵選取的轉換，以及是否允許無效資料，並進行任何必要的更新。進一步瞭解<a href="../../../machine-learning/datasets/data-types-tabular.html#transformations">轉換</a>與<a href="../../../machine-learning/datasets/data-types-tabular.html#null-values">無效資料</a>。</li>
+<li>如果您在「<strong>訓練方法</strong>」頁面中選擇略過架構搜尋，請提供先前管道執行作業的<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#previous-result">超參數調校結果</a>路徑。</li>
+<li><strong>選用：</strong> 如果您想指定權重資料欄，請開啟「<strong>進階選項</strong>」並進行選取。進一步瞭解<a href="../../../machine-learning/tabular-data/classification-regression/prepare-data.html#weight">權重資料欄</a>。</li>
+<li><strong>選用：</strong> 如果您想將最佳化目標從預設值變更，請開啟「<strong>進階選項</strong>」並進行選取。進一步瞭解<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#optimization-objectives">最佳化目標</a>。</li>
+<li><strong>選用：</strong> 如果您選擇在「<strong>訓練方法</strong>」頁面中執行架構搜尋，可以指定平行試驗的數量。請開啟「<strong>進階選項</strong>」並輸入值。</li>
+<li>
+<p><strong>選用：</strong> 您可以為部分超參數提供固定值。Agent Platform 會搜尋其餘未固定超參數的最佳值。如果您對模型類型有強烈偏好，這個選項是不錯的選擇。您可以為模型類型選擇類神經網路或提升樹。請開啟「<strong>進階選項</strong>」，並以 JSON 格式提供研究規格覆寫。</p>
+<p>舉例來說，如果您想將模型類型設為類神經網路 (NN)，請輸入下列內容：</p>
+<p><code>[
+    {
+      "parameter_id": "model_type",
+      "categorical_value_spec": {
+        "values": ["nn"]
+      }
+    }
+  ]</code></p>
+<p><br /></p>
+</li>
+<li>
+<p>按一下「<strong>繼續</strong>」。</p>
+</li>
+</ol>
+<p><br /></p>
+<ol start="8">
+<li>
+<p>在「<strong>運算與定價</strong>」頁面中，設定如下：</p>
+</li>
+<li>
+<p>輸入希望模型訓練的最大時數。進一步瞭解<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#tabular-data">定價</a>。</p>
+</li>
+<li><strong>選用：</strong> 在「<strong>運算設定</strong>」部分，您可以為工作流程的每個階段設定機器類型與機器數量。如果您有大型資料集，且想據此最佳化機器硬體，這個選項是不錯的選擇。</li>
+</ol>
+<p><br /></p>
+<ol start="9">
+<li>按一下「<strong>提交</strong>」。</li>
+</ol>
+<h3 id="apipython_1">API：Python</h3>
+<p>下列範例程式碼示範如何執行模型訓練管道：</p>
+<pre><code class="language-python">job = aiplatform.PipelineJob(
+    ...
+    template_path=template_path,
+    parameter_values=parameter_values,
+    ...
+)
+job.run(service_account=SERVICE_ACCOUNT)
+</code></pre>
+<p><code>job.run()</code> 中的選用 <code>service_account</code> 參數，可讓您將 Gemini Enterprise Agent Platform Pipelines 服務帳戶設為您選擇的帳戶。</p>
+<p>管道與參數值是由下列函式定義。訓練資料可以是 Cloud Storage 中的 CSV 檔案，或是 BigQuery 中的資料表。</p>
+<pre><code class="language-python">template_path, parameter_values = automl_tabular_utils.get_automl_tabular_pipeline_and_parameters(...)
+</code></pre>
+<p>以下是 <code>get_automl_tabular_pipeline_and_parameters</code> 參數的子集：</p>
+<table>
+<thead>
+<tr>
+<th>Parameter name</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>data_source_csv_filenames</code></td>
+<td>String</td>
+<td>Cloud Storage 中儲存的 CSV 的 URI。</td>
+</tr>
+<tr>
+<td><code>data_source_bigquery_table_path</code></td>
+<td>String</td>
+<td>BigQuery 資料表的 URI。</td>
+</tr>
+<tr>
+<td><code>dataflow_service_account</code></td>
+<td>String</td>
+<td>（選用）用來執行 Dataflow 工作的自訂服務帳戶。Dataflow 工作可以設定為使用私人 IP 與特定的 VPC 子網路。此參數會覆寫預設的 Dataflow 工作站服務帳戶。</td>
+</tr>
+<tr>
+<td><code>prediction_type</code></td>
+<td>String</td>
+<td>選擇 <code>classification</code> 可訓練分類模型，或選擇 <code>regression</code> 可訓練迴歸模型。</td>
+</tr>
+<tr>
+<td><code>optimization_objective</code></td>
+<td>String</td>
+<td>如果您要訓練二元分類模型，預設目標為 AUC ROC。如果您要訓練迴歸模型，預設目標為 RMSE。如果您想為模型使用不同的最佳化目標，請從<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#optimization-objectives">分類或迴歸模型的最佳化目標</a>中選擇。</td>
+</tr>
+<tr>
+<td><code>enable_probabilistic_inference</code></td>
+<td>Boolean</td>
+<td>如果您要訓練迴歸模型，且將此值設為 <code>true</code>，Agent Platform 會為推論的機率分佈建立模型。機率推論可透過處理雜訊資料並量化不確定性，提升模型品質。如果指定了 <code>quantiles</code>，Agent Platform 也會傳回分佈的分位數。</td>
+</tr>
+<tr>
+<td><code>quantiles</code></td>
+<td>List[float]</td>
+<td>要用於機率推論的分位數。分位數表示目標小於給定值的可能性。請提供最多五個介於 <code>0</code> 與 <code>1</code> 之間（不含兩端）的相異數字清單。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>工作流程自訂選項</strong></p>
+<p>您可以定義在管道定義期間傳入的引數值，藉此自訂端對端 AutoML 工作流程。您可以透過下列方式自訂工作流程：</p>
+<ul>
+<li>覆寫搜尋空間</li>
+<li>設定硬體</li>
+<li>蒸餾模型</li>
+<li>略過架構搜尋</li>
+</ul>
+<p><strong>覆寫搜尋空間</strong></p>
+<p>下列 <code>get_automl_tabular_pipeline_and_parameters</code> 參數可讓您為部分超參數提供固定值。Agent Platform 會搜尋其餘未固定超參數的最佳值。如果您想在類神經網路與提升樹之間選擇模型類型，請使用這個參數。</p>
+<table>
+<thead>
+<tr>
+<th>Parameter name</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>study_spec_parameters_override</code></td>
+<td>List[Dict[String, Any]]</td>
+<td>（選用）超參數的自訂子集。此參數會設定管道的 <code>automl-tabular-stage-1-tuner</code> 元件。</td>
+</tr>
+</tbody>
+</table>
+<p>下列程式碼示範如何將模型類型設為類神經網路 (NN)：</p>
+<pre><code class="language-python">study_spec_parameters_override = [
+  {
+    &quot;parameter_id&quot;: &quot;model_type&quot;,
+    &quot;categorical_value_spec&quot;: {
+      &quot;values&quot;: [&quot;nn&quot;] # The default value is [&quot;nn&quot;, &quot;boosted_trees&quot;], this reduces the search space
+    }
+  }
+]
+</code></pre>
+<p><strong>設定硬體</strong></p>
+<p>下列 <code>get_automl_tabular_pipeline_and_parameters</code> 參數可讓您設定訓練用的機器類型與機器數量。如果您有大型資料集，且想據此最佳化機器硬體，這個選項是不錯的選擇。</p>
+<table>
+<thead>
+<tr>
+<th>Parameter name</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage_1_tuner_worker_pool_specs_override</code></td>
+<td>Dict[String, Any]</td>
+<td>（選用）訓練用的機器類型與機器數量的自訂設定。此參數會設定管道的 <code>automl-tabular-stage-1-tuner</code> 元件。</td>
+</tr>
+<tr>
+<td><code>cv_trainer_worker_pool_specs_override</code></td>
+<td>Dict[String, Any]</td>
+<td>（選用）訓練用的機器類型與機器數量的自訂設定。此參數會設定管道的 <code>automl-tabular-stage-1-tuner</code> 元件。</td>
+</tr>
+</tbody>
+</table>
+<p>下列程式碼示範如何為 TensorFlow 主要節點設定 <code>n1-standard-8</code> 機器類型，並為 TensorFlow 評估節點設定 <code>n1-standard-4</code> 機器類型：</p>
+<pre><code class="language-python">worker_pool_specs_override = [
+  {&quot;machine_spec&quot;: {&quot;machine_type&quot;: &quot;n1-standard-8&quot;}}, # override for TF chief node
+  {},  # override for TF worker node, since it's not used, leave it empty
+  {},  # override for TF ps node, since it's not used, leave it empty
+  {
+    &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n1-standard-4&quot; # override for TF evaluator node
+    }
+  }
+]
+</code></pre>
+<p><strong>蒸餾模型</strong></p>
+<p>下列 <code>get_automl_tabular_pipeline_and_parameters</code> 參數可讓您建立整合模型的較小版本。較小的模型可降低推論的延遲與成本。</p>
+<table>
+<thead>
+<tr>
+<th>Parameter name</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_distillation</code></td>
+<td>Boolean</td>
+<td>如果為 <code>TRUE</code>，會建立整合模型的較小版本。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>略過架構搜尋</strong></p>
+<p>下列 <code>get_automl_tabular_pipeline_and_parameters</code> 參數可讓您在不進行架構搜尋的情況下執行管道，並改為提供一組<a href="../../../machine-learning/tabular-data/tabular-workflows/e2e-automl-train.html#previous-result">來自先前管道執行作業的超參數</a>。</p>
+<table>
+<thead>
+<tr>
+<th>Parameter name</th>
+<th>Type</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stage_1_tuning_result_artifact_uri</code></td>
+<td>String</td>
+<td>（選用）先前管道執行作業的超參數調校結果 URI。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">分類或迴歸模型的最佳化目標</h2>
+<p>訓練模型時，Agent Platform 會根據模型類型與目標資料欄使用的資料類型，選取預設的最佳化目標。
+分類模型最適合用於：</p>
+<table>
+<thead>
+<tr>
+<th>Optimization objective</th>
+<th>API value</th>
+<th>Use this objective if you want to...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AUC ROC</td>
+<td><code>maximize-au-roc</code></td>
+<td>最大化接收者操作特徵（ROC）曲線下的面積。可區分類別。二元分類的預設值。</td>
+</tr>
+<tr>
+<td>Log loss</td>
+<td><code>minimize-log-loss</code></td>
+<td>讓推論機率盡可能準確。僅支援多類別分類的目標。</td>
+</tr>
+<tr>
+<td>AUC PR</td>
+<td><code>maximize-au-prc</code></td>
+<td>最大化精確率－召回率曲線下的面積。針對較少見類別的推論，最佳化結果。</td>
+</tr>
+<tr>
+<td>Precision at Recall</td>
+<td><code>maximize-precision-at-recall</code></td>
+<td>在特定召回率值下最佳化精確率。</td>
+</tr>
+<tr>
+<td>Recall at Precision</td>
+<td><code>maximize-recall-at-precision</code></td>
+<td>在特定精確率值下最佳化召回率。</td>
+</tr>
+</tbody>
+</table>
+<p>迴歸模型最適合用於：</p>
+<table>
+<thead>
+<tr>
+<th>Optimization objective</th>
+<th>API value</th>
+<th>Use this objective if you want to...</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RMSE</td>
+<td><code>minimize-rmse</code></td>
+<td>最小化均方根誤差（RMSE）。可準確捕捉較極端的值。預設值。</td>
+</tr>
+<tr>
+<td>MAE</td>
+<td><code>minimize-mae</code></td>
+<td>最小化平均絕對誤差（MAE）。將極端值視為離群值，對模型的影響較小。</td>
+</tr>
+<tr>
+<td>RMSLE</td>
+<td><code>minimize-rmsle</code></td>
+<td>最小化均方根對數誤差（RMSLE）。會懲罰相對大小的誤差，而非絕對值。當預測值與實際值都可能很大時很有用。</td>
+</tr>
+</tbody>
+</table>
+<p><br /></p>
+<h2 id="_4">後續步驟</h2>
+<ul>
+<li>瞭解分類與迴歸模型的<a href="../../../machine-learning/tabular-data/classification-regression/get-online-predictions.html">線上推論</a>。</li>
+<li>瞭解分類與迴歸模型的<a href="../../../machine-learning/tabular-data/classification-regression/get-batch-predictions.html">批次推論</a>。</li>
+<li>瞭解<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#tabular-data">模型訓練的定價</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/tabular-workflows/e2e-automl-train" target="_blank" rel="noopener">E2E AutoML Train</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#uri">取得先前超參數調校結果的 URI</a></li><li class="l3"><a href="#google-cloud">Google Cloud 控制台</a></li><li class="l3"><a href="#apipython">API：Python</a></li><li class="l2"><a href="#_2">訓練模型</a></li><li class="l3"><a href="#google-cloud_1">Google Cloud 控制台</a></li><li class="l3"><a href="#apipython_1">API：Python</a></li><li class="l2"><a href="#_3">分類或迴歸模型的最佳化目標</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

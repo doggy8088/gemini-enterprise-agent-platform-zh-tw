@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>為預測模型準備資料 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/tabular-data/forecasting/prepare-data">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Data</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Forecasting</a><span class="sep">›</span>為預測模型準備資料</div>
+<article><h1>為預測模型準備資料</h1>
+<p>本頁說明如何為訓練預測模型準備表格資料。</p>
+<p>本頁涵蓋下列主題：</p>
+<ol>
+<li><a href="../../../machine-learning/tabular-data/forecasting/prepare-data.html#data-structure">資料結構需求</a></li>
+<li><a href="../../../machine-learning/tabular-data/forecasting/prepare-data.html#import-source">準備匯入來源</a></li>
+<li><a href="../../../machine-learning/tabular-data/forecasting/prepare-data.html#weight">為訓練資料加上權重</a></li>
+</ol>
+<p>依預設，Agent Platform 會使用
+<a href="../../../machine-learning/tabular-data/data-splits.html#forecasting-default">時間順序切分</a>
+演算法，將預測資料分成三個資料切分。
+或者，您也可以使用
+<a href="../../../machine-learning/tabular-data/data-splits.html#forecasting-manual">手動切分</a>，但
+這需要您準備一個資料切分欄位。
+進一步瞭解<a href="../../../machine-learning/tabular-data/data-splits.html">資料切分</a>。</p>
+<h2 id="_1">資料結構需求</h2>
+<p>對於預測模型，您的訓練資料必須符合下列
+基本需求：</p>
+<table>
+<thead>
+<tr>
+<th>需求類型</th>
+<th>需求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>大小</td>
+<td>資料集必須為 100 GB 或更小。</td>
+</tr>
+<tr>
+<td>欄位數量</td>
+<td>資料集必須至少有 3 個欄位，最多 100 個欄位。資料集中的每個觀測值都必須有目標值與時間，這兩者都做為特徵。此外，每個觀測值都必須有時間序列 ID，用於識別該觀測值所屬的時間序列。理想情況下，訓練資料的欄位數應遠多於 3 個。欄位數上限包含特徵欄位與非特徵欄位。</td>
+</tr>
+<tr>
+<td>目標欄位</td>
+<td>指定一個目標欄位。目標欄位可讓 Gemini Enterprise Agent Platform 將訓練資料與期望的結果建立關聯。目標欄位不得包含空值，且必須為數值型別。</td>
+</tr>
+<tr>
+<td>時間欄位</td>
+<td>您必須指定一個時間欄位，且每一列都必須有值。時間欄位表示進行某次觀測的時間。</td>
+</tr>
+<tr>
+<td>時間序列識別碼欄位</td>
+<td>您必須指定一個時間序列識別碼欄位，且每一列都必須有值。預測訓練資料通常包含多個時間序列，識別碼可告訴 Agent Platform 訓練資料中的某個觀測值屬於哪個時間序列。同一時間序列中的所有列，在時間序列識別碼欄位中都有相同的值。常見的時間序列識別碼可能是產品 ID、商店 ID 或地區。您可以只用單一時間序列訓練預測模型，此時時間序列識別碼欄位中所有列的值都相同。不過，Agent Platform 更適合用於包含兩個以上時間序列的訓練資料。為獲得最佳結果，請為用來訓練模型的每個欄位使用至少 10 個時間序列。</td>
+</tr>
+<tr>
+<td>欄位名稱格式</td>
+<td>欄位名稱可以包含任何英數字元或底線（<code>_</code>）。欄位名稱不得以底線開頭。</td>
+</tr>
+<tr>
+<td>列數</td>
+<td>資料集必須至少有 1,000 列，最多 100,000,000 列。如果超過 100,000,000 列，請考慮進行降採樣。詳情請參閱<a href="../../../machine-learning/tabular-data/forecasting-parameters.html#rolling-window-strategies">滾動視窗策略</a>。視資料集的特徵數量而定，1,000 列可能不足以訓練出高效能的模型。進一步瞭解<a href="../../../machine-learning/tabular-data/bp-tabular.html#how-many-rows">需要多少列</a>。</td>
+</tr>
+<tr>
+<td>資料格式</td>
+<td>使用窄格式（有時稱為長格式）<a href="https://en.wikipedia.org/wiki/Wide_and_narrow_data">資料格式</a>。在窄格式中，每一列代表時間序列識別碼所指定的項目在特定時間點的狀態，以及該項目在該時間點的所有資料。瞭解<a href="../../../machine-learning/tabular-data/bp-tabular.html#data-format">如何選擇資料格式</a>。</td>
+</tr>
+<tr>
+<td>列之間的間隔</td>
+<td>訓練列之間的間隔必須一致。這就是您的資料<em>細微性</em>；它會影響模型的訓練方式以及推論結果的頻率。瞭解<a href="../../../machine-learning/tabular-data/bp-tabular.html#granularity">如何選擇資料細微性</a>。</td>
+</tr>
+<tr>
+<td>時間序列長度</td>
+<td>時間序列的長度不得超過 3000 個時間步。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">準備匯入來源</h2>
+<p>您可以透過兩種格式向 Gemini Enterprise Agent Platform 提供模型訓練資料：</p>
+<ul>
+<li>BigQuery 資料表</li>
+<li>逗號分隔值 (CSV)</li>
+</ul>
+<p>使用的來源取決於資料的儲存方式，以及資料的大小與
+複雜度。如果資料集很小，且不需要更複雜的資料類型，CSV 可能比較容易使用。對於包含陣列與
+結構體的較大型資料集，請使用 BigQuery。</p>
+<h3 id="bigquery">BigQuery</h3>
+<p>您的 BigQuery 資料表或檢視表必須符合
+<a href="../../../machine-learning/general/locations.html#bq-locations">BigQuery 位置需求</a>。</p>
+<p>如果您的 BigQuery 資料表或檢視表位於與
+建立 Agent Platform 資料集的專案不同的專案中，或您的
+BigQuery 資料表或檢視表由外部資料來源支援，請為
+Agent Platform Service Agent 新增
+一或多個角色。請參閱
+<a href="../../../machine-learning/general/access-control.html#bq-roles">BigQuery 的角色新增需求</a>。</p>
+<p>您不需要為 BigQuery 資料表指定結構描述。
+Agent Platform 會在您匯入資料時自動推斷資料表的結構描述。</p>
+<p>您的 BigQuery URI（指定訓練資料的位置）
+必須符合下列格式：</p>
+<pre><code>bq://&lt;project_id&gt;.&lt;dataset_id&gt;.&lt;table_id&gt;
+</code></pre>
+<p>URI 不得包含任何其他特殊字元。</p>
+<p>如需瞭解 BigQuery 資料類型及其如何對應至
+Agent Platform，請參閱<a href="../../../machine-learning/datasets/data-types-tabular.html#transformations">BigQuery 資料表</a>。如需
+進一步瞭解如何使用 BigQuery 外部資料來源，請參閱
+<a href="https://docs.cloud.google.com/bigquery/external-data-sources">外部資料來源簡介</a>。</p>
+<h3 id="csv">CSV</h3>
+<p>CSV 檔案可以存放在 Cloud Storage 或您的本機電腦上。檔案必須
+符合下列需求：</p>
+<ul>
+<li>第一個檔案的第一行必須是標頭，包含欄位名稱。如果後續檔案的第一列與標頭相同，則也會被視為標頭，否則會被視為資料。</li>
+<li>欄位名稱可以包含任何英數字元或底線 (_)。欄位名稱不得以底線開頭。</li>
+<li>每個檔案不得大於 10 GB。</li>
+</ul>
+<p>您可以納入多個檔案，最多總計 100 GB。
+- 分隔符號必須是逗號 (",")。</p>
+<p>您不需要為 CSV 資料指定結構描述。Agent Platform
+會在您匯入資料時自動推斷資料表的結構描述，並
+使用標頭列做為欄位名稱。</p>
+<p>如需進一步瞭解 CSV 檔案格式與資料類型，請參閱
+<a href="../../../machine-learning/datasets/data-types-tabular.html#introduction">CSV 檔案</a>。</p>
+<p>如果您從 Cloud Storage 匯入資料，資料必須存放在
+符合下列需求的值區中：</p>
+<ul>
+<li>符合 <a href="../../../machine-learning/general/locations.html#buckets">Agent Platform 值區需求</a>。</li>
+<li>如果值區不在與 Agent Platform 相同的專案中，請為 Agent Platform Service Agent 新增一或多個角色。請參閱<a href="../../../machine-learning/general/access-control.html#storage-roles">Cloud Storage 的角色新增需求</a>。</li>
+</ul>
+<p>如果您從本機電腦匯入資料，您必須擁有一個
+符合下列需求的 Cloud Storage 值區：</p>
+<ul>
+<li>符合 <a href="../../../machine-learning/general/locations.html#buckets">Agent Platform 值區需求</a>。</li>
+<li>如果值區不在與 Agent Platform 相同的專案中，
+  請為 Agent Platform Service Agent 新增一或多個角色。
+  請參閱<a href="../../../machine-learning/general/access-control.html#storage-roles">Cloud Storage 的角色新增需求</a>。</li>
+</ul>
+<p>Agent Platform 會在匯入資料之前，將這個值區做為暫存區使用。</p>
+<h2 id="_3">為訓練資料加上權重</h2>
+<p>依預設，Agent Platform 會對訓練資料的每一列
+給予相同的權重。就訓練而言，沒有任何一列被視為比
+另一列更重要。</p>
+<p>有時候，您可能希望某些列對訓練更重要。舉例來說，
+如果您使用消費資料，您可能希望與高消費客戶相關的資料
+對模型產生較大的影響。如果您特別想避免
+錯過某個特定結果，請為具有該結果的列
+加上較高的權重。</p>
+<p>在資料集中新增權重欄位，為各列賦予相對權重。
+權重欄位必須是數值欄位。權重值可以是 0 到 10,000。
+較高的值表示該列在訓練模型時更重要。權重
+為 0 時，該列會被忽略。如果您納入權重欄位，
+每一列都必須有值。</p>
+<p>稍後訓練模型時，請將這個欄位指定為 <code>Weight</code>
+欄位。</p>
+<p>自訂加權配置僅用於訓練模型；不會影響
+用於模型評估的測試集。</p>
+<h2 id="_4">後續步驟</h2>
+<ul>
+<li><a href="../../../machine-learning/tabular-data/forecasting/create-dataset.html">建立資料集</a>。</li>
+<li>瞭解<a href="../../../machine-learning/tabular-data/bp-tabular.html">建立表格訓練資料的最佳作法</a>。</li>
+<li>瞭解 <a href="../../../machine-learning/datasets/data-types-tabular.html">Agent Platform 如何處理不同類型的表格資料</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/prepare-data" target="_blank" rel="noopener">Prepare data for forecasting</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">資料結構需求</a></li><li class="l2"><a href="#_2">準備匯入來源</a></li><li class="l3"><a href="#bigquery">BigQuery</a></li><li class="l3"><a href="#csv">CSV</a></li><li class="l2"><a href="#_3">為訓練資料加上權重</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
