@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用預留執行批次推論 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/use-reservations-batch">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>使用預留執行批次推論</div>
+<article><h1>使用預留執行批次推論</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>本文件說明如何使用
+<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt">Compute Engine 預留</a>
+來確保您的批次推論工作有必要的虛擬機器 (VM) 資源可供執行。</p>
+<p>預留是 Compute Engine 的一項功能。它們可協助確保您在需要時，能取得具有相同硬體（記憶體與 vCPU）及選用資源（CPU、GPU、TPU 和本機 SSD 磁碟）的 VM 資源。</p>
+<p>建立預留時，Compute Engine 會驗證指定區域中是否有所要求的容量。如果有，Compute Engine 便會保留這些資源、建立預留，接著會發生以下情況：</p>
+<ul>
+<li>您可以立即使用預留的資源，這些資源會一直保留，直到您刪除預留為止。</li>
+<li>在預留刪除之前，您需按與執行中 VM 相同的隨需費率支付預留資源的費用，包含任何適用的折扣。使用預留的 VM 不會另外收費。您只需支付預留以外的資源費用，例如磁碟或 IP 位址。詳情請參閱<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview#reservation-billing">預留計費方式</a>。</li>
+</ul>
+<h2 id="_1">限制與需求</h2>
+<p>將 Compute Engine 預留搭配 Agent Platform 使用時，請考量下列限制與需求：</p>
+<ul>
+<li>Agent Platform 只能將預留用於 <a href="https://docs.cloud.google.com/compute/docs/cpu-platforms.md.txt">CPU</a>、<a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt">GPU VM</a> 或 <a href="https://docs.cloud.google.com/tpu/docs/intro-to-tpu.md.txt">TPU</a>（<a href="https://cloud.google.com/products#product-launch-stages">預覽版</a>）。</li>
+<li>Agent Platform 無法使用已<a href="https://docs.cloud.google.com/compute/docs/disks/local-ssd.md.txt#lssd_disk_options">手動附加本機 SSD 磁碟</a>的 VM 預留。</li>
+<li>將 Compute Engine 預留搭配 Agent Platform 使用時，僅支援 Gemini Enterprise Agent Platform 無伺服器訓練、推論，以及 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/reservations.md.txt">Gemini Enterprise Agent Platform Workbench</a>（預覽版）。</li>
+<li>預留的 VM 屬性必須與您的 Agent Platform 工作負載完全相符，才能使用該預留。例如，如果預留指定了 <code>a2-ultragpu-8g</code> 機器類型，則只有在 Agent Platform 工作負載也使用 <code>a2-ultragpu-8g</code> 機器類型時，才能使用該預留。請參閱<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#requirements">需求</a>。</li>
+<li>如要使用 GPU VM 或 TPU 的共用預留，您必須使用擁有該預留的專案，或是已與其共用該預留的使用專案來使用它。請參閱<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#how-shared-reservations-work">共用預留的運作方式</a>。</li>
+<li>如要使用 <code>SPECIFIC_RESERVATION</code> 預留，請將 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/compute.md.txt#compute.viewer">Compute Viewer</a> IAM 角色授予擁有預留的專案中的 Agent Platform 服務帳戶 (<code>service-${PROJECT_NUMBER}@gcp-sa-aiplatform.iam.gserviceaccount.com</code>，其中 <var translate="no">PROJECT_NUMBER</var> 是使用該預留的專案的專案編號）。</li>
+<li>
+<p>搭配 Agent Platform 批次推論使用 Compute Engine 預留時，不支援下列服務與功能：</p>
+</li>
+<li>
+<p>Federal Risk and Authorization Management Program (FedRAMP) 合規性</p>
+</li>
+</ul>
+<h2 id="_2">計費</h2>
+<p>使用 Compute Engine 預留時，系統會向您收取下列費用：</p>
+<ul>
+<li>Compute Engine 資源的 Compute Engine 定價，包含任何適用的承諾使用折扣 (CUD)。請參閱 <a href="https://cloud.google.com/compute/all-pricing">Compute Engine 定價</a>。</li>
+<li>除了基礎架構使用量之外，還需支付 Agent Platform 批次推論管理費用。請參閱<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#prediction-prices">推論定價</a>。</li>
+</ul>
+<h2 id="_3">開始之前</h2>
+<ul>
+<li>參閱預留的<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#requirements">需求</a>與<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#restrictions">限制</a>。</li>
+<li>參閱共用預留的<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview#requirements-shared-reservations">配額需求</a>與<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#restrictions-shared-reservations">限制</a>。</li>
+</ul>
+<h2 id="_4">允許使用預留</h2>
+<p>在使用 CPU、GPU VM 或 TPU 的預留之前，您必須將其
+<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview.md.txt#sharing-policy">共用政策</a>設定為允許
+Agent Platform 使用該預留。您可以透過下列其中一種方法進行設定：</p>
+<ul>
+<li><a href="../../machine-learning/predictions/use-reservations-batch.html#allow-new-reservation">建立預留時允許使用</a></li>
+<li><a href="../../machine-learning/predictions/use-reservations-batch.html#allow-existing-reservation">在現有預留中允許使用</a></li>
+</ul>
+<p><br /></p>
+<h3 id="_5">建立預留時允許使用</h3>
+<p>建立 GPU VM 的
+<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-single-project.md.txt">單一專案</a>或
+<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-shared.md.txt">共用預留</a>時，您可以
+允許 Agent Platform 使用該預留，方式如下：</p>
+<ul>
+<li>如果您使用 Google Cloud 控制台，請在 <strong>Google Cloud services</strong> 區段中選取 <strong>Share reservation</strong>。</li>
+<li>如果您使用 Google Cloud CLI，請加入設為 <code>ALLOW_ALL</code> 的 <code>--reservation-sharing-policy</code> 旗標。</li>
+<li>如果您使用 REST API，請在請求主體中加入設為 <code>ALLOW_ALL</code> 的 <code>serviceShareType</code> 欄位。</li>
+</ul>
+<p><br /></p>
+<h3 id="_6">允許使用現有預留</h3>
+<p>只有在預留的開始時間之後，您才能修改 GPU VM 或 TPU 的自動建立預留，以供未來的預留使用。</p>
+<p>如要允許 Agent Platform 使用現有預留，請使用下列其中一種方法：</p>
+<ul>
+<li><a href="https://docs.cloud.google.com/compute/docs/instances/reservations-modify#modify-sharing-policy">修改 GPU VM 的
+  預留</a></li>
+<li><a href="https://docs.cloud.google.com/tpu/docs/share-reservation.md.txt#share-with-vertex">修改 TPU 的預留</a></li>
+</ul>
+<p><br /></p>
+<h2 id="_7">驗證預留已使用</h2>
+<p>如要驗證預留正在使用中，請參閱 Compute Engine 說明文件中的<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-consume.md.txt#verify-consumption">驗證預留使用情形</a>。</p>
+<h2 id="_8">使用預留取得批次推論</h2>
+<p>如要建立使用 GPU VM 的 Compute Engine 預留的批次推論請求，您可以使用 REST API，並
+選擇 Cloud Storage 或 BigQuery 做為來源與目的地。</p>
+<h3 id="cloud-storage">Cloud Storage</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li>
+<p><var translate="no">LOCATION_ID</var>：模型儲存位置及批次預測工作執行的區域。例如 <code>us-central1</code>。</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_ID</var>：建立預留的專案。如要使用其他專案的共用預留，您必須將該預留共用給該專案。詳情請參閱
+  <a href="https://docs.cloud.google.com/compute/docs/instances/reservations-modify.md.txt#modifying-consumer-projects-shared-reservation">修改共用預留中的使用專案</a>。</p>
+</li>
+<li>
+<p><var translate="no">BATCH_JOB_NAME</var>：批次預測工作的顯示名稱。</p>
+</li>
+<li>
+<p><var translate="no">MODEL_ID</var>：用於進行預測的模型的 ID。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_FORMAT</var>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-reservations-batch#input_data_requirements">輸入資料的格式</a>：<code>jsonl</code>、<code>csv</code>、<code>tf-record</code>、<code>tf-record-gzip</code> 或 <code>file-list</code>。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_URI</var>：輸入資料的 Cloud Storage URI。可包含萬用字元。</p>
+</li>
+<li>
+<p><var translate="no">OUTPUT_DIRECTORY</var>：您希望 Agent Platform 儲存輸出的目錄的 Cloud Storage URI。</p>
+</li>
+<li>
+<p><var translate="no">MACHINE_TYPE</var>：要用於此批次預測工作的<a href="../../machine-learning/predictions/configure-compute.html">機器資源</a>。</p>
+</li>
+<li>
+<p><var translate="no">ACCELERATOR_TYPE</var>：要附加至機器的加速器類型。如需瞭解各機器類型支援的 GPU 類型，請參閱
+  <a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt#gpus_for_compute_workloads">用於運算工作負載的 GPU</a>。</p>
+</li>
+<li>
+<p><var translate="no">ACCELERATOR_COUNT</var>：要附加至機器的加速器數量。</p>
+</li>
+</ul>
+<p>-
+  <var translate="no">RESERVATION_AFFINITY_TYPE</var>：必須是 <code>ANY</code>、<code>SPECIFIC_RESERVATION</code> 或 <code>NONE</code>。</p>
+<ul>
+<li><code>ANY</code> 表示您的 <code>customJob</code> 的 VM 可以自動使用任何屬性相符的預留。</li>
+<li><code>SPECIFIC_RESERVATION</code> 表示您的 <code>customJob</code> 的 VM 只能使用 VM 依名稱特別指定的預留。</li>
+<li><code>NONE</code> 表示您的 <code>customJob</code> 的 VM 無法使用任何預留。指定 <code>NONE</code> 與省略預留親和性規格的效果相同。</li>
+<li>
+<p><var translate="no">BATCH_SIZE</var>：要在每個預測請求中傳送的執行個體數量；預設值為 64。增加批次大小可以提高輸送量，但也可能導致請求逾時。</p>
+</li>
+<li>
+<p><var translate="no">STARTING_REPLICA_COUNT</var>：此批次預測工作使用的節點數量。</p>
+</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;INPUT_FORMAT&quot;,
+    &quot;gcsSource&quot;: {
+      &quot;uris&quot;: [&quot;INPUT_URI&quot;],
+    },
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: &quot;OUTPUT_DIRECTORY&quot;,
+    },
+  },
+  &quot;dedicatedResources&quot; : {
+    &quot;machineSpec&quot; : {
+      &quot;machineType&quot;: MACHINE_TYPE,
+      &quot;acceleratorType&quot;: &quot;ACCELERATOR_TYPE&quot;,
+      &quot;acceleratorCount&quot;: ACCELERATOR_COUNT,
+      &quot;reservationAffinity&quot;: {
+        &quot;reservationAffinityType&quot;: &quot;RESERVATION_AFFINITY_TYPE&quot;,
+        &quot;key&quot;: &quot;compute.googleapis.com/reservation-name&quot;,
+        &quot;values&quot;: [
+          &quot;projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME&quot;
+        ]
+      }
+    },
+    &quot;startingReplicaCount&quot;: STARTING_REPLICA_COUNT
+  },
+  &quot;manualBatchTuningParameters&quot;: {
+    &quot;batch_size&quot;: BATCH_SIZE,
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/batchPredictionJobs/BATCH_JOB_ID&quot;,
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME 202005291958&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsSource&quot;: {
+      &quot;uris&quot;: [
+        &quot;INPUT_URI&quot;
+      ]
+    }
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;: &quot;jsonl&quot;,
+    &quot;gcsDestination&quot;: {
+      &quot;outputUriPrefix&quot;: &quot;OUTPUT_DIRECTORY&quot;
+    }
+  },
+  &quot;state&quot;: &quot;JOB_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+  &quot;updateTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+}
+</code></pre>
+<p><br /></p>
+<h3 id="bigquery">BigQuery</h3>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li>
+<p><var translate="no">LOCATION_ID</var>：模型儲存位置及批次預測工作執行的區域。例如 <code>us-central1</code>。</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_ID</var>：建立預留的專案。如要使用其他專案的共用預留，您必須將該預留共用給該專案。詳情請參閱
+  <a href="https://docs.cloud.google.com/compute/docs/instances/reservations-modify.md.txt#modifying-consumer-projects-shared-reservation">修改共用預留中的使用專案</a>。</p>
+</li>
+<li>
+<p><var translate="no">BATCH_JOB_NAME</var>：批次預測工作的顯示名稱。</p>
+</li>
+<li>
+<p><var translate="no">MODEL_ID</var>：用於進行預測的模型的 ID。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_PROJECT_ID</var>：您要取得資料的 Google Cloud 專案的 ID。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_DATASET_NAME</var>：您要取得資料的 BigQuery 資料集名稱。</p>
+</li>
+<li>
+<p><var translate="no">INPUT_TABLE_NAME</var>：您要取得資料的 BigQuery 資料表名稱。</p>
+</li>
+<li>
+<p><var translate="no">OUTPUT_PROJECT_ID</var>：您要儲存輸出的 Google Cloud 專案的 ID。</p>
+</li>
+<li>
+<p><var translate="no">OUTPUT_DATASET_NAME</var>：您要儲存輸出的目的地 BigQuery 資料集名稱。</p>
+</li>
+<li>
+<p><var translate="no">OUTPUT_TABLE_NAME</var>：您要儲存輸出的目的地 BigQuery 資料表名稱。</p>
+</li>
+<li>
+<p><var translate="no">MACHINE_TYPE</var>：要用於此批次預測工作的<a href="../../machine-learning/predictions/configure-compute.html">機器資源</a>。</p>
+</li>
+<li>
+<p><var translate="no">ACCELERATOR_TYPE</var>：要附加至機器的加速器類型。如需瞭解各機器類型支援的 GPU 類型，請參閱
+  <a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt#gpus_for_compute_workloads">用於運算工作負載的 GPU</a>。</p>
+</li>
+<li>
+<p><var translate="no">ACCELERATOR_COUNT</var>：要附加至機器的加速器數量。</p>
+</li>
+</ul>
+<p>-
+  <var translate="no">RESERVATION_AFFINITY_TYPE</var>：必須是 <code>ANY</code>、<code>SPECIFIC_RESERVATION</code> 或 <code>NONE</code>。</p>
+<ul>
+<li><code>ANY</code> 表示您的 <code>customJob</code> 的 VM 可以自動使用任何屬性相符的預留。</li>
+<li><code>SPECIFIC_RESERVATION</code> 表示您的 <code>customJob</code> 的 VM 只能使用 VM 依名稱特別指定的預留。</li>
+<li><code>NONE</code> 表示您的 <code>customJob</code> 的 VM 無法使用任何預留。指定 <code>NONE</code> 與省略預留親和性規格的效果相同。</li>
+<li>
+<p><var translate="no">BATCH_SIZE</var>：要在每個預測請求中傳送的執行個體數量；預設值為 64。增加批次大小可以提高輸送量，但也可能導致請求逾時。</p>
+</li>
+<li>
+<p><var translate="no">STARTING_REPLICA_COUNT</var>：此批次預測工作使用的節點數量。</p>
+</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;bigquery&quot;,
+    &quot;bigquerySource&quot;: {
+      &quot;inputUri&quot;: &quot;bq://INPUT_PROJECT_ID.INPUT_DATASET_NAME.INPUT_TABLE_NAME&quot;
+    },
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;:&quot;bigquery&quot;,
+    &quot;bigqueryDestination&quot;:{
+      &quot;outputUri&quot;: &quot;bq://OUTPUT_PROJECT_ID.OUTPUT_DATASET_NAME.OUTPUT_TABLE_NAME&quot;
+    }
+  },
+  &quot;dedicatedResources&quot; : {
+    &quot;machineSpec&quot; : {
+      &quot;machineType&quot;: MACHINE_TYPE,
+      &quot;acceleratorType&quot;: &quot;ACCELERATOR_TYPE&quot;,
+      &quot;acceleratorCount&quot;: ACCELERATOR_COUNT,
+      &quot;reservationAffinity&quot;: {
+        &quot;reservationAffinityType&quot;: &quot;RESERVATION_AFFINITY_TYPE&quot;,
+        &quot;key&quot;: &quot;compute.googleapis.com/reservation-name&quot;,
+        &quot;values&quot;: [
+          &quot;projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME&quot;
+        ]
+      }
+    },
+    &quot;startingReplicaCount&quot;: STARTING_REPLICA_COUNT
+  },
+  &quot;manualBatchTuningParameters&quot;: {
+    &quot;batch_size&quot;: BATCH_SIZE,
+  }
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION_ID/batchPredictionJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION_ID/batchPredictionJobs/BATCH_JOB_ID&quot;,
+  &quot;displayName&quot;: &quot;BATCH_JOB_NAME 202005291958&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION_ID/models/MODEL_ID&quot;,
+  &quot;inputConfig&quot;: {
+    &quot;instancesFormat&quot;: &quot;jsonl&quot;,
+    &quot;bigquerySource&quot;: {
+      &quot;uris&quot;: [
+        &quot;INPUT_URI&quot;
+      ]
+    }
+  },
+  &quot;outputConfig&quot;: {
+    &quot;predictionsFormat&quot;: &quot;jsonl&quot;,
+    &quot;bigqueryDestination&quot;: {
+      &quot;outputUri&quot;: &quot;OUTPUT_URI&quot;
+    }
+  },
+  &quot;state&quot;: &quot;JOB_STATE_PENDING&quot;,
+  &quot;createTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+  &quot;updateTime&quot;: &quot;2020-05-30T02:58:44.341643Z&quot;,
+}
+</code></pre>
+<p><br /></p>
+<h3 id="_9">擷取批次推論結果</h3>
+<p>批次推論工作完成後，推論輸出會儲存在您在請求中指定的
+Cloud Storage 值區或 BigQuery 位置。</p>
+<h2 id="_10">後續步驟</h2>
+<ul>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/compute/docs/instances/reservations-overview">Compute Engine 區域資源的預留</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-reservations">搭配 Agent Platform 線上推論使用預留</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/use-reservations">搭配 Agent Platform 訓練使用預留</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-view.md.txt">查看預留</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/compute/docs/instances/reservations-monitor">監控預留使用情形</a>.</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/use-reservations-batch" target="_blank" rel="noopener">Use Reservations Batch</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">限制與需求</a></li><li class="l2"><a href="#_2">計費</a></li><li class="l2"><a href="#_3">開始之前</a></li><li class="l2"><a href="#_4">允許使用預留</a></li><li class="l3"><a href="#_5">建立預留時允許使用</a></li><li class="l3"><a href="#_6">允許使用現有預留</a></li><li class="l2"><a href="#_7">驗證預留已使用</a></li><li class="l2"><a href="#_8">使用預留取得批次推論</a></li><li class="l3"><a href="#cloud-storage">Cloud Storage</a></li><li class="l3"><a href="#bigquery">BigQuery</a></li><li class="l3"><a href="#_9">擷取批次推論結果</a></li><li class="l2"><a href="#_10">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

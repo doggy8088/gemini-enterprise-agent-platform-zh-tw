@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 NVIDIA Triton | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/using-nvidia-triton">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>使用 NVIDIA Triton</div>
+<article><h1>使用 NVIDIA Triton</h1>
+<p>本頁說明如何使用 Gemini Enterprise Agent Platform，透過
+<a href="https://developer.nvidia.com/nvidia-triton-inference-server">NVIDIA Triton inference server</a>
+提供推論請求。NVIDIA Triton inference server (Triton) 是 NVIDIA 推出的開放原始碼推論服務
+解決方案，針對 CPU 與 GPU 進行最佳化，可簡化推論服務流程。</p>
+<h2 id="gemini-enterprise-agent-platform-nvidia-triton">Gemini Enterprise Agent Platform 上的 NVIDIA Triton</h2>
+<p>Gemini Enterprise Agent Platform 支援在 NVIDIA GPU Cloud (NGC) 發布的自訂容器上執行的 Triton
+inference server 上部署模型 - <a href="https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tritonserver">NVIDIA Triton inference server 映像檔</a>。
+NVIDIA 的 Triton 映像檔包含符合 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/custom-container-requirements">Gemini Enterprise Agent Platform 自訂服務容器映像檔需求</a>
+的所有必要套件與設定。該映像檔包含支援 TensorFlow、PyTorch、TensorRT、ONNX 與 OpenVINO 模型的 Triton inference server。該映像檔也包含
+FIL（<a href="https://github.com/rapidsai/cuml/tree/branch-21.10/python/cuml/fil">Forest Inference Library</a>）
+後端，可支援執行 XGBoost、LightGBM 與 Scikit-Learn 等 ML 架構。</p>
+<p>Triton 會載入模型，並公開使用<a href="https://github.com/kserve/kserve/tree/master/docs/predict-api/v2">標準推論通訊協定</a>
+的推論、健康狀態與模型管理 REST 端點。將模型部署至 Gemini Enterprise Agent Platform 時，Triton 會識別
+Gemini Enterprise Agent Platform 環境，並採用 Vertex AI Inference 通訊協定處理
+<a href="../../machine-learning/predictions/custom-container-requirements.html#health">健康狀態檢查</a>
+與推論請求。</p>
+<p>下列清單概述 NVIDIA Triton inference server 的主要功能與使用案例：</p>
+<ul>
+<li><strong>支援多種深度學習與機器學習架構：</strong>Triton 支援部署多個模型，以及混合架構與模型格式 - TensorFlow（SavedModel 與 GraphDef）、PyTorch（TorchScript）、TensorRT、ONNX、OpenVINO，以及支援 XGBoost、LightGBM、Scikit-Learn 等架構與任何自訂 Python 或 C++ 模型格式的 FIL 後端。</li>
+<li><strong>同時執行多個模型：</strong>Triton 允許在具有零個或多個 GPU 的同一運算資源上，同時執行多個模型、同一模型的多個執行個體，或兩者兼具。</li>
+<li><strong>模型集成（串連或管線化）：</strong>Triton <em>ensemble</em> 支援多個模型組合成管線（或 DAG，有向無環圖）的使用案例，其中輸入與輸出張量會在模型之間連結。此外，透過 Triton Python 後端，您可以加入任何由 <a href="https://github.com/triton-inference-server/python_backend#business-logic-scripting">Business Logic Scripting (BLS)</a> 定義的前置處理、後置處理或控制流程邏輯。</li>
+<li><strong>在 CPU 與 GPU 後端上執行：</strong>Triton 支援在具有 CPU 與 GPU 的節點上部署的模型進行推論。</li>
+<li><strong>推論請求的動態批次處理：</strong>對於支援批次處理的模型，Triton 內建排程與批次處理演算法。這些演算法會在伺服器端動態將個別推論請求合併為批次，以提升推論輸送量並提高 GPU 使用率。</li>
+</ul>
+<p>如需進一步瞭解 NVIDIA Triton inference server，請參閱
+<a href="https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/index.html">Triton</a>
+說明文件。</p>
+<h3 id="nvidia-triton">可用的 NVIDIA Triton 容器映像檔</h3>
+<p>下表列出 <a href="https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tritonserver">NVIDIA NGC Catalog 上提供的 Triton Docker 映像檔</a>。
+請依據模型架構、後端，以及您使用的容器映像檔大小選擇映像檔。</p>
+<p><code>xx</code> 與 <code>yy</code> 分別代表 Triton 的主要版本與次要版本。</p>
+<table>
+<thead>
+<tr>
+<th>NVIDIA Triton 映像檔</th>
+<th>支援</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong><code>xx.yy-py3</code></strong></td>
+<td>完整容器，支援 TensorFlow、PyTorch、TensorRT、ONNX 與 OpenVINO 模型</td>
+</tr>
+<tr>
+<td><strong><code>xx.yy-pyt-python-py3</code></strong></td>
+<td>僅支援 PyTorch 與 Python 後端</td>
+</tr>
+<tr>
+<td><strong><code>xx.yy-tf2-python-py3</code></strong></td>
+<td>僅支援 TensorFlow 2.x 與 Python 後端</td>
+</tr>
+<tr>
+<td><strong><code>xx.yy-py3-min</code></strong></td>
+<td>視需要<a href="https://github.com/triton-inference-server/server/blob/main/docs/customization_guide/compose.md">自訂 Triton 容器</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nvidia-triton_1">開始使用：使用 NVIDIA Triton 提供推論</h2>
+<p>下圖顯示 Vertex AI Inference 上 Triton 的高階架構：</p>
+<p><img alt="triton-on-vertex-ai-prediction" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/predictions/images/using-triton-on-vertex-ai-predictions-architecture.png" /></p>
+<ul>
+<li>要由 Triton 提供的 ML 模型會向 Gemini Enterprise Agent Platform Model Registry 註冊。模型的元資料會參照 Cloud Storage 中模型構件的位置、自訂服務容器及其設定。</li>
+<li>Gemini Enterprise Agent Platform Model Registry 中的模型會部署至 Vertex AI Inference 端點，該端點會在具有 CPU 與 GPU 的運算節點上，將 Triton inference server 做為<a href="../../machine-learning/predictions/custom-container-requirements.html">自訂容器</a>執行。</li>
+<li>推論請求會透過 Vertex AI Inference 端點傳送至 Triton inference server，並路由至適當的排程器。</li>
+<li>後端會使用批次請求中提供的輸入執行推論，並傳回回應。</li>
+<li>Triton 提供整備與存活健康端點，可將 Triton 整合至 Gemini Enterprise Agent Platform 等部署環境。</li>
+</ul>
+<p>本教學課程說明如何使用執行 NVIDIA Triton inference server 的
+<a href="../../machine-learning/predictions/custom-container-requirements.html">自訂容器</a>
+，在 Gemini Enterprise Agent Platform 上部署機器學習 (ML) 模型，以提供線上推論。您會部署執行 Triton 的容器，透過已在
+<a href="https://cocodataset.org/#download">COCO 2017 資料集</a>上預先訓練的
+<a href="https://www.kaggle.com/models/tensorflow/faster-rcnn-resnet-v1/frameworks/tensorFlow2/variations/faster-rcnn-resnet101-v1-640x640/versions/1">TensorFlow Hub 物件偵測模型</a>
+提供推論。接著，您可以使用 Gemini Enterprise Agent Platform 偵測圖片中的物件。</p>
+<p>如要以筆記本形式執行本教學課程：
+<a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/nvidia-triton/nvidia-triton-custom-container-prediction.ipynb">在 Colab 中開啟</a> | <a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fcommunity%2Fvertex_endpoints%2Fnvidia-triton%2Fnvidia-triton-custom-container-prediction.ipynb">在 Colab Enterprise 中開啟</a> | <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/nvidia-triton/nvidia-triton-custom-container-prediction.ipynb">在 GitHub 上查看</a> | <a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/community/vertex_endpoints/nvidia-triton/nvidia-triton-custom-container-prediction.ipynb">在 Agent Platform Workbench 中開啟</a> |</p>
+<p><br /></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/nvidia-triton/nvidia-triton-custom-container-prediction.ipynb">教學筆記本</a>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries.md.txt#python">Agent Platform SDK for Python</a>。本教學課程會執行 <a href="https://cloud.google.com/sdk/gcloud/reference/ai"><code>gcloud ai</code></a> 指令。</p>
+</blockquote>
+<h2 id="_1">開始之前</h2>
+<ol>
+<li>在 Google Cloud 控制台中啟用 Cloud Shell。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/?cloudshell=true">啟用 Cloud Shell</a></p>
+<p>在 Google Cloud 控制台底部，
+   <a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works.md.txt">Cloud Shell</a>
+   工作階段會啟動並顯示指令列提示。Cloud Shell 是殼層環境，已安裝 Google Cloud CLI，
+   並已為您目前的專案設定好相關值。工作階段初始化可能需要幾秒鐘。</p>
+<p>在本教學課程中，建議您使用
+<a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a> 與 Google Cloud 互動。如果您想
+改用 Cloud Shell 以外的 Bash 殼層，請執行下列額外設定：</p>
+<p>1.
+   <a href="https://docs.cloud.google.com/sdk/docs/install">安裝</a> Google Cloud CLI。</p>
+<ol start="2">
+<li>如果您使用外部身分識別資訊提供者 (IdP)，必須先
+   <a href="https://docs.cloud.google.com/iam/docs/workforce-log-in-gcloud.md.txt">使用同盟身分登入 gcloud CLI</a>。</li>
+</ol>
+<p>3.
+   如要<a href="https://docs.cloud.google.com/sdk/docs/initializing">初始化</a> gcloud CLI，請執行下列指令：</p>
+<p><code>bash
+   gcloud init</code>
+4. 請依照 Artifact Registry 說明文件<a href="https://docs.cloud.google.com/artifact-registry/docs/docker/quickstart#before-you-begin">安裝 Docker。</a></p>
+<h2 id="_2">建置並推送容器映像檔</h2>
+<p>如要使用自訂容器，您必須指定符合
+<a href="../../machine-learning/predictions/custom-container-requirements.html">自訂容器需求</a> 的 Docker 容器映像檔。
+本節說明如何建立容器映像檔並將其推送至 Artifact Registry。</p>
+<h3 id="_3">下載模型構件</h3>
+<p>模型構件是 ML 訓練建立的檔案，可用於提供推論。這些檔案至少包含您已訓練的 ML 模型的結構與
+<a href="https://developers.google.com/machine-learning/glossary#weight">權重</a>。模型構件的格式取決於您用於訓練的 ML
+架構。</p>
+<p>在本教學課程中，您不需要從頭訓練模型，而是下載 <a href="https://www.kaggle.com/models/tensorflow/faster-rcnn-resnet-v1/frameworks/tensorFlow2/variations/faster-rcnn-resnet101-v1-640x640/versions/1">TensorFlow Hub</a>
+上已在 <a href="https://cocodataset.org/#download">COCO 2017 資料集</a>上訓練的物件偵測模型。
+Triton 要求
+<a href="https://github.com/triton-inference-server/server/blob/main/docs/user_guide/model_repository.md">模型存放區</a>
+採用下列結構來提供
+<a href="https://www.tensorflow.org/guide/saved_model">TensorFlow <code>SavedModel</code></a> 格式：</p>
+<pre><code>└── model-repository-path
+       └── model_name
+              ├── config.pbtxt
+              └── 1
+                  └── model.savedmodel
+                        └── &lt;saved-model-files&gt;
+</code></pre>
+<p><code>config.pbtxt</code> 檔案說明模型的
+<a href="https://github.com/triton-inference-server/server/blob/main/docs/user_guide/model_configuration.md">模型設定</a>。
+根據預設，必須提供包含必要設定的模型設定檔。不過，如果使用
+<code>--strict-model-config=false</code> 選項啟動 Triton，在某些情況下，模型設定可以由
+<a href="https://github.com/triton-inference-server/server/blob/main/docs/user_guide/model_configuration.md#auto-generated-model-configuration">自動產生</a>
+，而不需要明確提供。具體來說，TensorRT、TensorFlow SavedModel 與 ONNX 模型不需要模型設定檔，因為 Triton 可以自動推導出所有
+必要的設定。所有其他模型類型都必須提供模型設定檔。</p>
+<pre><code class="language-bash"># Download and organize model artifacts according to the Triton model repository spec
+mkdir -p models/object_detector/1/model.savedmodel/
+curl -L &quot;https://tfhub.dev/tensorflow/faster_rcnn/resnet101_v1_640x640/1?tf-hub-format=compressed&quot; | \
+    tar -zxvC ./models/object_detector/1/model.savedmodel/
+ls -ltr ./models/object_detector/1/model.savedmodel/
+</code></pre>
+<p>在本機下載模型後，模型存放區的結構如下：</p>
+<pre><code>./models
+└── object_detector
+    └── 1
+        └── model.savedmodel
+            ├── saved_model.pb
+            └── variables
+                ├── variables.data-00000-of-00001
+                └── variables.index
+</code></pre>
+<h3 id="cloud-storage">將模型構件複製到 Cloud Storage 值區</h3>
+<p>下載的模型構件（包含模型設定檔）會推送至由 <code>MODEL_ARTIFACTS_REPOSITORY</code> 指定的 Cloud Storage 值區，您可以在建立 Gemini Enterprise Agent Platform 模型資源時使用該值區。</p>
+<pre><code class="language-bash">gcloud storage cp ./models/object_detector MODEL_ARTIFACTS_REPOSITORY/ --recursive
+</code></pre>
+<h3 id="artifact-registry">建立 Artifact Registry 存放區</h3>
+<p>建立 Artifact Registry 存放區，用於存放您在下一節建立的容器映像檔。</p>
+<p>為您的專案啟用 Artifact Registry API 服務。</p>
+<pre><code class="language-bash">gcloud services enable artifactregistry.googleapis.com
+</code></pre>
+<p>請在殼層中執行下列指令，建立 Artifact Registry 存放區：</p>
+<pre><code class="language-bash">gcloud artifacts repositories create getting-started-nvidia-triton \
+    --repository-format=docker \
+    --location=LOCATION_ID \
+    --description=&quot;NVIDIA Triton Docker repository&quot;
+</code></pre>
+<p>請將 <var translate="no">LOCATION_ID</var> 替換為 Artifact Registry 存放容器映像檔的區域。稍後，您必須在與此區域相符的位置端點上建立 Gemini Enterprise Agent Platform 模型資源，因此請選擇 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#feature-availability">Gemini Enterprise Agent Platform 設有位置端點的區域</a>，
+例如 <code>us-central1</code>。</p>
+<p>作業完成後，指令會印出下列輸出內容：</p>
+<pre><code>Created repository [getting-started-nvidia-triton].
+</code></pre>
+<h3 id="_4">建置容器映像檔</h3>
+<p>NVIDIA 提供
+<a href="https://catalog.ngc.nvidia.com/orgs/nvidia/containers/tritonserver">Docker 映像檔</a>
+，可用於建置執行 Triton 的容器映像檔，並符合 Gemini Enterprise Agent Platform
+<a href="../../machine-learning/predictions/custom-container-requirements.html">自訂容器需求</a>，
+以供服務使用。您可以使用 <code>docker</code> 拉取映像檔，並為映像檔要推送至的 Artifact Registry 路徑加上標記。</p>
+<pre><code class="language-bash">NGC_TRITON_IMAGE_URI=&quot;nvcr.io/nvidia/tritonserver:22.01-py3&quot;
+docker pull $NGC_TRITON_IMAGE_URI
+docker tag $NGC_TRITON_IMAGE_URI LOCATION_ID-docker.pkg.dev/PROJECT_ID/getting-started-nvidia-triton/vertex-triton-inference
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：Artifact Registry 存放區所在的區域，如前一節所述</li>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">Google Cloud
+  專案</a>的 ID</li>
+</ul>
+<p>這個指令可能需要執行幾分鐘。</p>
+<h3 id="_5">準備用於測試推論請求的承載檔案</h3>
+<p>如要向容器的伺服器傳送推論請求，請使用 Python 搭配範例圖片檔準備承載。請執行下列 Python 指令碼來產生承載檔案：</p>
+<pre><code class="language-python">import json
+import requests
+
+# install required packages before running
+# pip install pillow numpy --upgrade
+from PIL import Image
+import numpy as np
+
+# method to generate payload from image url
+def generate_payload(image_url):
+    # download image from url and resize
+    image_inputs = Image.open(requests.get(image_url, stream=True).raw)
+    image_inputs = image_inputs.resize((200, 200))
+
+    # convert image to numpy array
+    image_tensor = np.asarray(image_inputs)
+    # derive image shape
+    image_shape = [1] + list(image_tensor.shape)
+
+    # create payload request
+    payload = {
+        &quot;id&quot;: &quot;0&quot;,
+        &quot;inputs&quot;: [
+            {
+                &quot;name&quot;: &quot;input_tensor&quot;,
+                &quot;shape&quot;: image_shape,
+                &quot;datatype&quot;: &quot;UINT8&quot;,
+                &quot;parameters&quot;: {},
+                &quot;data&quot;: image_tensor.tolist(),
+            }
+        ],
+    }
+
+    # save payload as json file
+    payload_file = &quot;instances.json&quot;
+    with open(payload_file, &quot;w&quot;) as f:
+        json.dump(payload, f)
+    print(f&quot;Payload generated at {payload_file}&quot;)
+
+    return payload_file
+
+if __name__ == '__main__':
+  image_url = &quot;https://github.com/tensorflow/models/raw/master/research/object_detection/test_images/image2.jpg&quot;
+  payload_file = generate_payload(image_url)
+</code></pre>
+<p>Python 指令碼會產生承載，並印出下列回應：</p>
+<pre><code>Payload generated at instances.json
+</code></pre>
+<h3 id="_6">在本機執行容器（選用）</h3>
+<p>將容器映像檔推送至 Artifact Registry 以搭配 Gemini Enterprise Agent Platform 使用之前，您可以在本機環境中將其做為容器執行，以驗證伺服器是否如預期運作：</p>
+<ol>
+<li>如要在本機執行容器映像檔，請在殼層中執行下列指令：</li>
+</ol>
+<p><code>bash
+   docker run -t -d -p 8000:8000 --rm \
+     --name=local_object_detector \
+     -e AIP_MODE=True \
+     LOCATION_ID-docker.pkg.dev/PROJECT_ID/getting-started-nvidia-triton/vertex-triton-inference \
+     --model-repository MODEL_ARTIFACTS_REPOSITORY \
+     --strict-model-config=false</code></p>
+<p>請替換下列項目，如同您在前一節中所做的一樣：
+   - <var translate="no">LOCATION_ID</var>：Artifact Registry 存放區所在的區域，如前一節所述。
+   - <var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">Google Cloud.
+     專案</a>的 ID
+   - <var translate="no">MODEL_ARTIFACTS_REPOSITORY</var>：模型構件所在的 Cloud Storage 路徑。</p>
+<p>這個指令會以<a href="https://docs.docker.com/engine/reference/run/#detached-vs-foreground">分離模式</a>執行容器，將容器的通訊埠 <code>8000</code> 對應至本機環境的通訊埠 <code>8000</code>。來自 NGC 的 Triton 映像檔會將 Triton 設定為使用通訊埠 <code>8000</code>。
+2. 如要向容器的伺服器傳送<a href="https://github.com/triton-inference-server/server/blob/main/docs/getting_started/quickstart.md#verify-triton-is-running-correctly">健康狀態檢查</a>，請在殼層中執行下列指令：</p>
+<p><code>bash
+   curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/v2/health/ready</code></p>
+<p>如果成功，伺服器會傳回狀態碼 <code>200</code>。
+3. 請執行下列指令，使用先前產生的承載向容器的伺服器傳送推論請求，並取得推論回應：</p>
+<p><code>bash
+   curl -X POST \
+       -H "Content-Type: application/json" \
+       -d @instances.json \
+       localhost:8000/v2/models/object_detector/infer |
+          jq -c '.outputs[] | select(.name == "detection_classes")'</code></p>
+<p>這個請求使用 TensorFlow 物件偵測範例隨附的其中一張
+   <a href="https://github.com/tensorflow/models/raw/master/research/object_detection/test_images/image2.jpg">測試圖片</a>。</p>
+<p>如果成功，伺服器會傳回下列推論結果：</p>
+<pre><code>   {"name":"detection_classes","datatype":"FP32","shape":[1,300],"data":[38,1,...,44]}
+</code></pre>
+<ol start="4">
+<li>如要停止容器，請在殼層中執行下列指令：</li>
+</ol>
+<p><code>bash
+   docker stop local_object_detector</code></p>
+<h3 id="artifact-registry_1">將容器映像檔推送至 Artifact Registry</h3>
+<p>設定 Docker 以存取 Artifact Registry。接著將容器映像檔推送至您的 Artifact Registry 存放區。</p>
+<ol>
+<li>如要授予本機 Docker 安裝權限，將映像檔推送至您所選區域中的 Artifact Registry，請在殼層中執行下列指令：</li>
+</ol>
+<p><code>bash
+   gcloud auth configure-docker LOCATION_ID-docker.pkg.dev</code>
+   - 請將 <var translate="no">LOCATION_ID</var> 替換為您在前一節建立存放區的區域。
+2. 如要將您剛才要推送至 Artifact Registry 的容器映像檔，請在殼層中執行下列指令：</p>
+<p><code>bash
+   docker push LOCATION_ID-docker.pkg.dev/PROJECT_ID/getting-started-nvidia-triton/vertex-triton-inference</code></p>
+<p>請替換下列項目，如同您在前一節中所做的一樣：
+   - <var translate="no">LOCATION_ID</var>：Artifact Registry 存放區所在的區域，如前一節所述。
+   - <var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">Google Cloud
+     專案</a>的 ID。</p>
+<h2 id="_7">部署模型</h2>
+<p>在本節中，您會建立模型與端點，然後將模型部署至端點。</p>
+<h3 id="_8">建立模型</h3>
+<p>如要建立使用執行 Triton 的自訂容器的 <code>Model</code> 資源，請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/upload"><code>gcloud ai models upload</code> 指令</a>。</p>
+<p>建立模型之前，請參閱
+<a href="../../machine-learning/predictions/deploy-genai.html#settings-for-custom-containers">自訂容器的設定</a>
+，瞭解您是否需要為容器指定選用的 <code>sharedMemorySizeMb</code>、<code>startupProbe</code> 與
+<code>healthProbe</code> 欄位。</p>
+<pre><code class="language-bash">gcloud ai models upload \
+    --region=LOCATION_ID \
+    --display-name=DEPLOYED_MODEL_NAME \
+    --container-image-uri=LOCATION_ID-docker.pkg.dev/PROJECT_ID/getting-started-nvidia-triton/vertex-triton-inference \
+    --artifact-uri=MODEL_ARTIFACTS_REPOSITORY \
+    --container-args='--strict-model-config=false'
+</code></pre>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects">Google Cloud
+  專案</a>的 ID</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱做為 <code>DeployedModel</code> 的名稱。</li>
+</ul>
+<p>引數 <code>--container-args='--strict-model-config=false'</code> 可讓 Triton 自動產生模型設定。</p>
+<h3 id="_9">建立端點</h3>
+<p>您必須先將模型部署至端點，模型才能用於提供線上推論。如果您要將模型部署至現有端點，可以略過這個步驟。下列範例使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/create"><code>gcloud ai endpoints create</code> 指令</a>：</p>
+<pre><code class="language-bash">gcloud ai endpoints create \
+    --region=LOCATION_ID \
+    --display-name=ENDPOINT_NAME
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<p>Google Cloud CLI 工具建立端點可能需要幾秒鐘。</p>
+<h3 id="_10">將模型部署至端點</h3>
+<p>端點就緒後，請將模型部署至端點。將模型部署至端點時，服務會將實體資源與執行 Triton 以提供線上推論的模型建立關聯。</p>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model"><code>gcloud ai endpoints deploy-model</code> 指令</a>，將 <code>Model</code> 部署至在 GPU 上執行 Triton 的 <code>endpoint</code>，以加速推論服務，且不在多個 <code>DeployedModel</code> 資源之間分配流量：</p>
+<pre><code class="language-bash">ENDPOINT_ID=$(gcloud ai endpoints list \
+    --region=`LOCATION_ID` \
+    --filter=display_name=`ENDPOINT_NAME` \
+    --format=&quot;value(name)&quot;)
+
+MODEL_ID=$(gcloud ai models list \
+    --region=`LOCATION_ID` \
+    --filter=display_name=`DEPLOYED_MODEL_NAME` \
+    --format=&quot;value(name)&quot;)
+
+gcloud ai endpoints deploy-model $ENDPOINT_ID \
+    --region=`LOCATION_ID` \
+    --model=$MODEL_ID \
+    --display-name=`DEPLOYED_MODEL_NAME` \
+    --machine-type=`MACHINE_TYPE` \
+    --min-replica-count=`MIN_REPLICA_COUNT` \
+    --max-replica-count=`MAX_REPLICA_COUNT` \
+    --accelerator=count=ACCELERATOR_COUNT,type=ACCELERATOR_TYPE \
+    --traffic-split=0=100
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+<li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱做為 <code>DeployedModel</code> 的名稱。</li>
+<li><var translate="no">MACHINE_TYPE</var>：選用。每次部署節點使用的機器資源。預設設定為 <code>n1-standard-2</code>。<a href="../../machine-learning/predictions/configure-compute.html">進一步瞭解機器類型。</a></li>
+<li><var translate="no">MIN_REPLICA_COUNT</var>：此次部署的節點數量下限。節點數量可以視推論負載需求增加或減少，最多不超過節點數量上限，且絕不少於此節點數量。</li>
+<li><var translate="no">MAX_REPLICA_COUNT</var>：此次部署的節點數量上限。節點數量可以視推論負載需求增加或減少，最多不超過此節點數量，且絕不少於節點數量下限。</li>
+<li>
+<p><var translate="no">ACCELERATOR_COUNT</var>：要附加至每台執行工作的機器的加速器數量。通常為 1。如果未指定，預設值為 1。</p>
+</li>
+<li>
+<p><var translate="no">ACCELERATOR_TYPE</var>：管理 GPU 服務的加速器設定。使用 Compute Engine 機器類型部署模型時，也可以選取 GPU 加速器，且必須指定類型。可選擇
+  <code>nvidia-tesla-a100</code>、<code>nvidia-tesla-p100</code>、
+  <code>nvidia-tesla-p4</code>、<code>nvidia-tesla-t4</code> 與 <code>nvidia-tesla-v100</code>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>NVIDIA P100 GPU 將於 2026 年 9 月 15 日終止支援。詳情請參閱 <a href="https://docs.cloud.google.com/compute/docs/eol/p100-eos.md.txt">NVIDIA P100 終止支援</a>。</p>
+</blockquote>
+<p>Google Cloud CLI 將模型部署至端點可能需要幾秒鐘。模型成功部署後，這個指令會印出下列輸出內容：</p>
+<pre><code>  Deployed a model to the endpoint xxxxx. Id of the deployed model: xxxxx.
+</code></pre>
+<h2 id="_11">從已部署的模型取得線上推論</h2>
+<p>如要透過 Vertex AI Inference 端點叫用模型，請使用<a href="https://github.com/kserve/kserve/blob/master/docs/predict-api/v2/required_api.md#inference">標準推論請求 JSON 物件</a>
+或<a href="https://github.com/triton-inference-server/server/blob/main/docs/protocol/extension_binary_data.md">具有二進位擴充功能的推論請求 JSON 物件</a>
+來設定推論請求格式，並將請求提交至 Gemini Enterprise Agent Platform <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/rawPredict">REST <code>rawPredict</code> 端點</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>您必須使用 <a href="../../machine-learning/predictions/get-online-predictions.html#raw-predict-request"><code>rawPredict</code></a> API，而非 <a href="../../machine-learning/predictions/get-online-predictions.html#predict-request"><code>predict</code></a> API，因為 Triton 使用的推論請求格式與 Gemini Enterprise Agent Platform <a href="../../machine-learning/predictions/get-online-predictions.html#formatting-prediction-input">標準輸入格式</a>不相容。</p>
+</blockquote>
+<p>下列範例使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/raw-predict"><code>gcloud ai endpoints raw-predict</code> 指令</a>：</p>
+<pre><code class="language-bash">ENDPOINT_ID=$(gcloud ai endpoints list \
+    --region=LOCATION_ID \
+    --filter=display_name=ENDPOINT_NAME \
+    --format=&quot;value(name)&quot;)
+
+gcloud ai endpoints raw-predict $ENDPOINT_ID \
+    --region=LOCATION_ID \
+    --http-headers=Content-Type=application/json \
+    --request=@instances.json
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
+<li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
+</ul>
+<p>對於有效的請求，端點會傳回下列回應：</p>
+<pre><code class="language-json">{
+    &quot;id&quot;: &quot;0&quot;,
+    &quot;model_name&quot;: &quot;object_detector&quot;,
+    &quot;model_version&quot;: &quot;1&quot;,
+    &quot;outputs&quot;: [{
+        &quot;name&quot;: &quot;detection_anchor_indices&quot;,
+        &quot;datatype&quot;: &quot;FP32&quot;,
+        &quot;shape&quot;: [1, 300],
+        &quot;data&quot;: [2.0, 1.0, 0.0, 3.0, 26.0, 11.0, 6.0, 92.0, 76.0, 17.0, 58.0, ...]
+    }]
+}
+</code></pre>
+<h2 id="_12">清除資源</h2>
+<p>為避免繼續產生 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Gemini Enterprise Agent Platform 費用</a>與 <a href="https://cloud.google.com/artifact-registry/pricing">Artifact Registry 費用</a>，請刪除您在本教學課程中建立的 Google Cloud 資源：</p>
+<ol>
+<li>如要從端點取消部署模型並刪除端點，請在殼層中執行下列指令：</li>
+</ol>
+<p>```bash
+   ENDPOINT_ID=$(gcloud ai endpoints list \
+       --region=LOCATION_ID \
+       --filter=display_name=ENDPOINT_NAME \
+       --format="value(name)")</p>
+<p>DEPLOYED_MODEL_ID=$(gcloud ai endpoints describe $ENDPOINT_ID \
+       --region=LOCATION_ID \
+       --format="value(deployedModels.id)")</p>
+<p>gcloud ai endpoints undeploy-model $ENDPOINT_ID \
+       --region=LOCATION_ID \
+       --deployed-model-id=$DEPLOYED_MODEL_ID</p>
+<p>gcloud ai endpoints delete $ENDPOINT_ID \
+       --region=LOCATION_ID \
+       --quiet
+   ```</p>
+<p>請將 <var translate="no">LOCATION_ID</var> 替換為您在前一節建立模型的區域。
+2. 如要刪除模型，請在殼層中執行下列指令：</p>
+<p>```bash
+   MODEL_ID=$(gcloud ai models list \
+       --region=LOCATION_ID \
+       --filter=display_name=DEPLOYED_MODEL_NAME \
+       --format="value(name)")</p>
+<p>gcloud ai models delete $MODEL_ID \
+       --region=LOCATION_ID \
+       --quiet
+   ```</p>
+<p>請將 <var translate="no">LOCATION_ID</var> 替換為您在前一節建立模型的區域。
+3. 如要刪除 Artifact Registry 存放區及其中的容器映像檔，請在殼層中執行下列指令：</p>
+<p><code>bash
+   gcloud artifacts repositories delete getting-started-nvidia-triton \
+     --location=LOCATION_ID \
+     --quiet</code></p>
+<p>請將 <var translate="no">LOCATION_ID</var> 替換為您在前一節建立 Artifact Registry 存放區的區域。</p>
+<h2 id="_13">後續步驟</h2>
+<ul>
+<li>如要進一步瞭解在 Gemini Enterprise Agent Platform 上使用 NVIDIA Triton inference server 的部署模式，請參閱 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/nvidia-triton/">NVIDIA Triton 筆記本教學課程</a>.</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-nvidia-triton" target="_blank" rel="noopener">Using NVIDIA Triton</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gemini-enterprise-agent-platform-nvidia-triton">Gemini Enterprise Agent Platform 上的 NVIDIA Triton</a></li><li class="l3"><a href="#nvidia-triton">可用的 NVIDIA Triton 容器映像檔</a></li><li class="l2"><a href="#nvidia-triton_1">開始使用：使用 NVIDIA Triton 提供推論</a></li><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">建置並推送容器映像檔</a></li><li class="l3"><a href="#_3">下載模型構件</a></li><li class="l3"><a href="#cloud-storage">將模型構件複製到 Cloud Storage 值區</a></li><li class="l3"><a href="#artifact-registry">建立 Artifact Registry 存放區</a></li><li class="l3"><a href="#_4">建置容器映像檔</a></li><li class="l3"><a href="#_5">準備用於測試推論請求的承載檔案</a></li><li class="l3"><a href="#_6">在本機執行容器（選用）</a></li><li class="l3"><a href="#artifact-registry_1">將容器映像檔推送至 Artifact Registry</a></li><li class="l2"><a href="#_7">部署模型</a></li><li class="l3"><a href="#_8">建立模型</a></li><li class="l3"><a href="#_9">建立端點</a></li><li class="l3"><a href="#_10">將模型部署至端點</a></li><li class="l2"><a href="#_11">從已部署的模型取得線上推論</a></li><li class="l2"><a href="#_12">清除資源</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

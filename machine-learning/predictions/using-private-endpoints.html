@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用私人端點 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/predictions/using-private-endpoints">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>使用私人端點</div>
+<article><h1>使用私人端點</h1>
+<p>使用私人服務存取端點，透過 Agent Platform 提供線上推論，可獲得低延遲且安全的連線，連接至 Agent Platform 線上推論服務。本指南說明如何使用 <a href="https://docs.cloud.google.com/vpc/docs/vpc-peering.md.txt">VPC Network Peering</a> 將您的網路與 Agent Platform 線上推論服務對接，在 Agent Platform 上設定私人服務存取。</p>
+<p><br /></p>
+<h2 id="_1">總覽</h2>
+<p>使用私人端點提供線上推論之前，您必須<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-peering">設定私人服務存取，以建立您的網路與 Agent Platform 之間的對接連線</a>。如果您已設定完成，可以使用現有的對接連線。</p>
+<p>本指南涵蓋下列工作：</p>
+<ul>
+<li>驗證現有對接連線的狀態。</li>
+<li>驗證必要的 API 已啟用。</li>
+<li>建立私人端點。</li>
+<li>將模型部署至私人端點。</li>
+<li>每個私人端點僅支援一個模型。這與公開的 Agent Platform 端點不同，公開端點可將流量分配到部署於同一端點的多個模型。</li>
+<li>私人端點支援 AutoML 表格型模型與自訂訓練模型。</li>
+<li>將推論傳送至私人端點。</li>
+<li>清理資源</li>
+</ul>
+<h2 id="_2">檢查現有對接連線的狀態</h2>
+<p>如果您已有與 Agent Platform 搭配使用的對接連線，可以列出這些連線來檢查狀態：</p>
+<pre><code class="language-bash">gcloud compute networks peerings list --network NETWORK_NAME
+</code></pre>
+<p>您應該會看到對接連線的狀態為 <code>ACTIVE</code>。進一步瞭解<a href="https://docs.cloud.google.com/vpc/docs/peer-two-networks.md.txt#peering-becomes-active">啟用中的對接連線</a>。</p>
+<h2 id="api">啟用必要的 API</h2>
+<pre><code class="language-bash">gcloud services enable aiplatform.googleapis.com
+gcloud services enable dns.googleapis.com
+</code></pre>
+<h2 id="_3">建立私人端點</h2>
+<p>如要建立私人端點，請在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api#create-endpoint">使用 Google Cloud CLI 建立端點</a>時加上 <code>--network</code> 旗標：</p>
+<pre><code class="language-bash">gcloud beta ai endpoints create \
+  --display-name=ENDPOINT_DISPLAY_NAME \
+  --network=FULLY_QUALIFIED_NETWORK_NAME \
+  --region=REGION
+</code></pre>
+<p>將 <var translate="no">NETWORK_NAME</var> 替換為完整限定的網路名稱：</p>
+<pre><code>projects/PROJECT_NUMBER/global/networks/NETWORK_NAME
+</code></pre>
+<p>如果您建立端點時未指定網路，則會建立公開端點。</p>
+<h3 id="_4">私人端點的限制</h3>
+<p>請留意私人端點的下列限制：</p>
+<ul>
+<li>私人端點不支援流量分配。您可以將模型部署至多個私人端點，並在各私人端點產生的推論網址之間手動分配流量，以此作為因應做法。</li>
+<li>私人端點不支援 SSL/TLS。</li>
+<li>如要在私人端點上啟用存取記錄，請聯絡 vertex-ai-feedback@google.com。</li>
+<li>在同一個 Google Cloud 專案中，所有私人端點只能使用一個網路。如果您想改用另一個網路，請聯絡 <code>vertex-ai-feedback@google.com</code>。</li>
+<li>強烈建議針對可復原的錯誤進行用戶端重試。這些錯誤可能包括下列情況：</li>
+<li>空白回應（HTTP 錯誤代碼 <code>0</code>），可能是因為暫時性連線中斷。</li>
+<li>HTTP 錯誤代碼 <code>5xx</code>，表示服務可能暫時無法使用。</li>
+<li>對於表示系統過載的 HTTP 錯誤代碼 <code>429</code>，請考慮放慢流量來緩解這個問題，而不是重試。</li>
+<li>不支援來自預測服務（例如 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform_v1.services.prediction_service.PredictionServiceClient.md.txt"><code>PredictionServiceClient</code></a> 和 <a href="https://docs.cloud.google.com/java/docs/reference/google-cloud-aiplatform/latest/com.google.cloud.aiplatform.v1.PredictionServiceClient.md.txt"><code>PredictionServiceClient</code></a>）的推論請求。</li>
+<li>Private Service Access 端點不支援微調基礎模型。如要使用微調基礎模型，請使用 <a href="../../machine-learning/general/psc-endpoints.html">Private Service Connect 端點</a>進行部署。</li>
+</ul>
+<h3 id="_5">監控私人端點</h3>
+<p>您可以使用指標資訊主頁來檢查傳送至私人端點的流量可用性與延遲。</p>
+<p>如要自訂監控，請在 Cloud Monitoring 中查詢下列指標：</p>
+<ul>
+<li><code>aiplatform.googleapis.com/prediction/online/private/response_count</code></li>
+</ul>
+<p>推論回應的數量。您可以依 <code>deployed_model_id</code> 或 HTTP 回應代碼篩選這項指標。
+- <code>aiplatform.googleapis.com/prediction/online/private/prediction_latencies</code></p>
+<p>推論請求的延遲（以毫秒為單位）。您只能針對成功的請求依 <code>deployed_model_id</code> 篩選這項指標。</p>
+<p>瞭解<a href="https://docs.cloud.google.com/monitoring/charts/metrics-selector.md.txt">如何在 Metrics Explorer 中選取、查詢及顯示這些指標</a>。</p>
+<h2 id="_6">部署模型</h2>
+<p>您可以匯入新模型，或部署已上傳的現有模型。如要上傳新模型，請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/models/upload.md.txt"><code>gcloud ai models upload</code></a>。詳情請參閱<a href="../../machine-learning/model-registry/import-model.html">將模型匯入 Agent Platform</a>。</p>
+<ol>
+<li>
+<p>如要將模型部署至私人端點，請參閱<a href="../../machine-learning/predictions/deploy-model-api.html#deploy-model">部署模型</a>指南。除了流量分配與手動啟用存取記錄之外，您可以使用部署自訂訓練模型時提供的任何其他選項。請參閱<a href="../../machine-learning/predictions/using-private-endpoints.html#limitations-private-endpoints">私人端點的限制</a>，進一步瞭解私人端點與公開端點的差異。</p>
+</li>
+<li>
+<p>部署端點之後，您可以從私人端點的中繼資料取得推論 URI。</p>
+</li>
+<li>
+<p>如果您有私人端點的顯示名稱，請執行下列指令以取得端點 ID：</p>
+<p><code>bash
+  ENDPOINT_ID=$(gcloud ai endpoints list \
+            --region=REGION \
+            --filter=displayName:ENDPOINT_DISPLAY_NAME \
+            --format="value(ENDPOINT_ID.scope())")</code></p>
+<p>否則，如要查看所有端點的端點 ID 與顯示名稱，請執行下列指令：</p>
+<p><code>bash
+  gcloud ai endpoints list --region=REGION</code>
+   2. 最後，如要取得推論 URI，請執行下列指令：</p>
+<p><code>bash
+  gcloud beta ai endpoints describe ENDPOINT_ID \
+    --region=REGION \
+    --format="value(deployedModels.privateEndpoints.predictHttpUri)"</code></p>
+</li>
+</ol>
+<h3 id="uri">私人推論 URI 格式</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 對於較舊的私人端點，您可能會看到 <code>http://aiplatformHASH_ID.googleapis.com/v1/models/DEPLOYED_MODEL_HASH_ID:predict</code> 格式，其中：<var translate="no">HASH_ID</var> 是推論網址中的雜湊 ID，包含 6 個英數字元；<var translate="no">DEPLOYED_MODEL_HASH_ID</var> 是已部署模型的雜湊 ID，包含 21 個字元（兩組各 10 個英數字元，以連字號連接）。</p>
+</blockquote>
+<p>私人端點的推論 URI 與 Agent Platform 公開端點不同：</p>
+<p><code>http://ENDPOINT_ID.aiplatform.googleapis.com/v1/models/DEPLOYED_MODEL_ID:predict</code></p>
+<p>如果您選擇取消部署目前的模型並重新部署新的模型，網域名稱會重複使用，但路徑會包含不同的已部署模型 ID。</p>
+<h2 id="_7">將推論傳送至私人端點</h2>
+<ol>
+<li>
+<p>在您的 VPC 網路中<a href="https://docs.cloud.google.com/compute/docs/instances/create-start-instance.md.txt">建立 Compute Engine 執行個體</a>。請務必<a href="https://docs.cloud.google.com/compute/docs/instances/create-start-instance#creating_an_instance_in_a_specific_subnet">在已與 Agent Platform 對接的同一個 VPC 網路中建立執行個體</a>。</p>
+</li>
+<li>
+<p>使用 SSH 連線至您的 Compute Engine 執行個體，並視需要安裝推論用戶端。否則，您可以使用 curl。</p>
+</li>
+<li>
+<p>進行預測時，請使用從模型部署取得的推論網址。在這個範例中，您要從位於同一個 VPC 網路中的 Compute Engine 執行個體上的推論用戶端傳送請求：</p>
+</li>
+</ol>
+<p><code>bash
+   curl -X POST -d@PATH_TO_JSON_FILE  http://ENDPOINT_ID.aiplatform.googleapis.com/v1/models/DEPLOYED_MODEL_ID:predict</code></p>
+<p>在這個範例請求中，<var translate="no">PATH_TO_JSON_FILE</var> 是推論請求的路徑，儲存為 JSON 檔案。例如，<code>example-request.json</code>。</p>
+<h2 id="_8">清理資源</h2>
+<p>您可以<a href="../../machine-learning/predictions/undeploy-model.html">用與公開模型和端點相同的方式</a>取消部署模型並刪除私人端點。</p>
+<h2 id="vpc">範例：在共用 VPC 中測試私人端點</h2>
+<p>這個範例使用兩個具有共用 VPC 網路的 Google Cloud 專案：</p>
+<ul>
+<li><em>主專案</em>代管共用 VPC 網路。</li>
+<li><em>用戶端專案</em>代管 Compute Engine 執行個體，您可在該執行個體上執行推論用戶端（例如 curl，或您在 Compute Engine 執行個體中的自有 REST 用戶端），以傳送推論請求。</li>
+</ul>
+<p>當您在用戶端專案中建立 Compute Engine 執行個體時，該執行個體必須位於主專案共用 VPC 網路中的自訂子網路內，且位於模型部署所在的區域。</p>
+<ol>
+<li>在主專案中建立私人服務存取的對接連線。執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/services/vpc-peerings/connect"><code>gcloud services vpc-peerings connect</code></a>：</li>
+</ol>
+<p><code>bash
+   gcloud services vpc-peerings connect \
+     --service=servicenetworking.googleapis.com \
+     --network=HOST_SHARED_VPC_NAME \
+     --ranges=PREDICTION_RESERVED_RANGE_NAME \
+     --project=HOST_PROJECT_ID</code>
+2. 在用戶端專案中建立端點，使用主專案的網路名稱。執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/beta/ai/endpoints/create.md.txt"><code>gcloud beta ai endpoints create</code></a>：</p>
+<p><code>bash
+   gcloud beta ai endpoints create \
+     --display-name=ENDPOINT_DISPLAY_NAME \
+     --network=HOST_SHARED_VPC_NAME \
+     --region=REGION \
+     --project=CLIENT_PROJECT_ID</code>
+3. <a href="../../machine-learning/predictions/using-private-endpoints.html#send-inference-private-endpoint">傳送推論請求</a>，使用用戶端專案內的推論用戶端。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/using-private-endpoints" target="_blank" rel="noopener">Using private endpoints</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#_2">檢查現有對接連線的狀態</a></li><li class="l2"><a href="#api">啟用必要的 API</a></li><li class="l2"><a href="#_3">建立私人端點</a></li><li class="l3"><a href="#_4">私人端點的限制</a></li><li class="l3"><a href="#_5">監控私人端點</a></li><li class="l2"><a href="#_6">部署模型</a></li><li class="l3"><a href="#uri">私人推論 URI 格式</a></li><li class="l2"><a href="#_7">將推論傳送至私人端點</a></li><li class="l2"><a href="#_8">清理資源</a></li><li class="l2"><a href="#vpc">範例：在共用 VPC 中測試私人端點</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
