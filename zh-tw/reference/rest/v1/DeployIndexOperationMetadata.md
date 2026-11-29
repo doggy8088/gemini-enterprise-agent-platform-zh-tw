@@ -1,0 +1,16 @@
+---
+title: "DeployIndexOperationMetadata"
+original_title: "DeployIndexOperationMetadata"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DeployIndexOperationMetadata"
+lastmod: "2026-06-09T17:57:15+00:00"
+---
+
+# DeployIndexOperationMetadata
+
+`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.indexEndpoints/deployIndex#google.cloud.aiplatform.v1.IndexEndpointService.DeployIndex` 的執行階段作業資訊。
+欄位 `genericMetadata` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenericOperationMetadata`)`` 作業的一般資訊。
+`deployedIndexId` `string` 使用者指定的唯一索引 ID
+
+| JSON 表示法 |
+|---|
+| ``` { "genericMetadata": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenericOperationMetadata`) }, "deployedIndexId": string } ``` |
