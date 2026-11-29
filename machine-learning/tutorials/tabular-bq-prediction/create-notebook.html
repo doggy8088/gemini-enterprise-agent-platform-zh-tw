@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立筆記本 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/tutorials/tabular-bq-prediction/create-notebook">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tutorials</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Tabular Bq Prediction</a><span class="sep">›</span>建立筆記本</div>
+<article><h1>建立筆記本</h1>
+<p>在本教學中，您將在 <a href="https://jupyterlab.readthedocs.io/en/stable/getting_started/overview.html">Jupyter</a> 筆記本中使用 Agent Platform SDK，透過 Gemini Enterprise Agent Platform Workbench 執行個體取得預測結果。</p>
+<p><br /></p>
+<p>本節說明如何在 Agent Platform Workbench 執行個體中建立 Jupyter 筆記本。Agent Platform Workbench 執行個體是適用於整個資料科學工作流程的 Jupyter 筆記本式開發環境。Agent Platform Workbench 執行個體已預先封裝 JupyterLab，並預先安裝一套深度學習套件，包括對 TensorFlow 與 PyTorch 框架的支援。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/introduction">Agent Platform Workbench 執行個體簡介</a>。</p>
+<p>在 Agent Platform Workbench 中建立筆記本後，您可以依序執行 Python 程式碼片段，完成產生預測結果所需的大部分工作。</p>
+<h2 id="_1">開始之前</h2>
+<p><br /></p>
+<h2 id="agent-platform-workbench">建立 Agent Platform Workbench 執行個體</h2>
+<p>如要建立 Agent Platform Workbench 執行個體，請執行下列操作：</p>
+<ol>
+<li>
+<p>在 Google Cloud 控制台中，開啟您的 Google Cloud 專案（如果尚未開啟）。</p>
+</li>
+<li>
+<p>在 Google Cloud 控制台中，前往 Agent Platform Workbench <strong>Instances</strong> 頁面。</p>
+</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Instances</a>
+3. 如果出現啟用 <strong>Notebooks API</strong> 的選項，請按一下 <strong>Enable</strong>。啟用程序可能需要一點時間才能完成。</p>
+<ol start="4">
+<li>
+<p>按一下 <strong>Create new</strong>。</p>
+</li>
+<li>
+<p>在 <strong>New instance</strong> 對話方塊中，於 <strong>Name</strong> 欄位輸入執行個體的名稱。</p>
+</li>
+<li>
+<p>在 <strong>Region</strong> 欄位中，選取 <strong>us-central1 (Iowa)</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Zone</strong> 欄位中，選取 <strong>us-central1-a</strong>。</p>
+</li>
+<li>
+<p>按一下 <strong>Create</strong>。如果您想進一步瞭解執行個體，請在執行個體出現在清單中後，按一下其名稱查看屬性。</p>
+</li>
+</ol>
+<h2 id="_2">準備筆記本</h2>
+<p>您的 Agent Platform Workbench 執行個體已通過驗證，可使用您的 Google Cloud 專案。不過，您必須安裝並初始化 Agent Platform SDK for Python。本節將逐步說明這些步驟。</p>
+<p>建立筆記本後，您可以在其中輸入並執行本教學中的連續程式碼片段。每個程式碼片段都必須個別依序執行。</p>
+<h3 id="_3">建立並開啟筆記本</h3>
+<p>筆記本是您執行本教學程式碼的地方。它是副檔名為 <code>.ipynb</code> 的檔案。建立時尚未命名，您可以在開啟後重新命名。如要建立並開啟筆記本，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Instances</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往 Instances</a>
+2. 在執行個體名稱旁，按一下 <strong>Open JupyterLab</strong>。</p>
+<p>您的 Agent Platform Workbench 執行個體會開啟 JupyterLab 環境。
+3. 在 JupyterLab 中，依序選取
+   <strong>File &gt; New &gt; Notebook</strong>。</p>
+<p>新的筆記本檔案隨即開啟，並出現 <strong>Select kernel</strong> 對話方塊。
+4. 在 <strong>Select kernel</strong> 對話方塊中，選取 <strong>Python 3</strong> 核心。</p>
+<ol start="5">
+<li>在 JupyterLab 的左側導覽窗格中，找到您的新筆記本，其名稱為 <em>Untitled.ipynb</em>。如要重新命名，請以滑鼠右鍵按一下筆記本名稱，按一下 <strong>Rename</strong>，然後輸入新名稱。</li>
+</ol>
+<h3 id="agent-platform-sdk-for-python">安裝 Agent Platform SDK for Python</h3>
+<p>開啟筆記本後，您必須安裝 Agent Platform SDK for Python。您可以使用 Agent Platform SDK for Python 進行 Agent Platform API 呼叫，以建立資料集、建立模型、訓練並部署模型，以及使用模型進行預測。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/python-sdk/use-python-sdk">使用 Agent Platform SDK for Python</a>。</p>
+<p>安裝 Agent Platform SDK for Python 時，也會一併安裝其相依的其他 Google Cloud SDK。本教學會用到其中兩個 SDK：</p>
+<ul>
+<li>
+<p>Cloud Storage - 當您使用 Agent Platform SDK for Python 進行 Agent Platform API 呼叫時，Gemini Enterprise Agent Platform 會將構件儲存在 Cloud Storage 值區中。該值區稱為<em>暫存值區</em>。您可以在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/create-notebook#initialize-vertex_sdk_python">初始化 Agent Platform SDK for Python</a> 時指定暫存值區。詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/storage/latest">Google Cloud Storage API 的 Python 用戶端</a>。</p>
+</li>
+<li>
+<p>BigQuery - Gemini Enterprise Agent Platform 使用 BigQuery 公開資料集訓練您的模型。必須安裝 BigQuery SDK，才能存取並下載本教學使用的資料集。詳情請參閱 <a href="https://docs.cloud.google.com/bigquery/docs/reference/libraries">BigQuery API 用戶端程式庫</a>。</p>
+</li>
+</ul>
+<p>如要安裝 Agent Platform SDK for Python 及其相依 SDK，請執行下列程式碼。</p>
+<pre><code class="language-bash"># Install the Agent Platform SDK
+! pip3 install --upgrade --quiet google-cloud-aiplatform
+</code></pre>
+<p><code>--quiet</code> 旗標會抑制輸出，因此只有在發生錯誤時才會顯示輸出。驚嘆號 (<code>!</code>) 表示這是殼層指令。</p>
+<p>由於這是您在新筆記本中執行的第一段程式碼，請將其輸入筆記本頂端的空白程式碼儲存格。輸入程式碼後，按一下 <strong>Run the selected cells and advance</strong>，或使用鍵盤快速鍵 <code>Shift + Enter</code> 執行程式碼。</p>
+<p><img alt="執行程式碼以安裝 SDK。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/images/run-code-to-install-sdks.png" /></p>
+<p>在本教學進行期間，請在最近執行的程式碼下方自動出現的空白程式碼儲存格中執行程式碼。如果您想手動新增程式碼儲存格，請按一下筆記本檔案的 <strong>Insert a cell below</strong> 按鈕。</p>
+<p><img alt="新增程式碼儲存格。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/images/add-new-code-cell.png" /></p>
+<h3 id="id">設定您的專案 ID 與區域</h3>
+<p>在這個步驟中，您要將專案 ID 與區域指派給變數，以便在本教學稍後參照。</p>
+<h4 id="id_1">設定您的專案 ID</h4>
+<p>如要設定專案 ID，請執行下列操作：</p>
+<ol>
+<li>
+<p>找出您的 Google Cloud 專案 ID。詳情請參閱
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/prerequisites.md.txt#find-project-id">尋找您的專案 ID</a>。</p>
+</li>
+<li>
+<p>在筆記本的程式碼儲存格中執行下列程式碼。在程式碼中，將
+   <var translate="no">PROJECT_ID</var> 替換為您剛才找到的專案 ID。這個指令產生的輸出是 <code>Updated property [core/project].</code></p>
+</li>
+</ol>
+<p><code>bash
+   project_id = "PROJECT_ID"  # @param {type:"string"}</code></p>
+<h4 id="_4">設定您的區域</h4>
+<p>本教學使用 <code>us-central1</code> 區域。如要設定區域，請執行下列操作：</p>
+<ol>
+<li>執行下列程式碼，將 Gemini Enterprise Agent Platform 使用的 <code>region</code> 變數設為 <code>us-central1</code>。這個指令不會產生輸出。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#choosing_your_location">選擇您的位置</a>。</li>
+</ol>
+<p><code>bash
+   region = "us-central1"  # @param {type: "string"}</code></p>
+<h3 id="cloud-storage">建立 Cloud Storage 值區</h3>
+<p>本教學需要一個 Cloud Storage 值區，供 Gemini Enterprise Agent Platform 用來暫存構件。Gemini Enterprise Agent Platform 會將與您建立的資料集和模型資源相關的資料儲存在暫存值區中。這些資料會保留下來，並可在不同工作階段中使用。在本教學中，Gemini Enterprise Agent Platform 也會將您的資料集儲存在暫存值區中。您可以在<a href="../../../machine-learning/tutorials/tabular-bq-prediction/create-notebook.html#initialize-vertex_sdk_python">初始化 Agent Platform SDK for Python</a> 時指定暫存值區。</p>
+<p>每個 Cloud Storage 值區名稱都必須是全域唯一的。如果您選擇的名稱已被使用，建立值區的指令將會失敗。下列程式碼使用日期時間戳記和您的專案名稱建立唯一的值區名稱。將值區名稱附加到 <code>gs://</code> 後面，即可建立 Cloud Storage 值區的 URI。<code>echo</code> 殼層指令會顯示 URI，讓您確認其已正確建立。</p>
+<ol>
+<li>如要設定值區名稱與 URI，請執行下列程式碼。最後一行會顯示 Cloud Storage 值區的 URI。</li>
+</ol>
+<p>```bash
+   bucket_name = "bucket-name-placeholder"  # @param {type:"string"}
+   bucket_uri = f"gs://{bucket_name}"</p>
+<p>from datetime import datetime
+   timestamp = datetime.now().strftime("%Y%m%d%H%M%S")</p>
+<p>if bucket_name == "" or bucket_name is None or bucket_name == "bucket-name-placeholder":
+       bucket_name = project_id + "aip-" + timestamp
+       bucket_uri = "gs://" + bucket_name
+   ! echo $bucket_uri
+   ```
+2. 如要使用 Cloud Storage 用戶端程式庫和值區 URI 建立值區，請執行下列程式碼。這段程式碼不會產生輸出。</p>
+<p>```bash
+   from google.cloud import storage
+   client = storage.Client(project=project_id)</p>
+<p># Create a bucket
+   bucket = client.create_bucket(bucket_name, location=region)
+   ```
+3. 如要確認值區已成功建立，請執行下列程式碼：</p>
+<p><code>bash
+   print("Bucket {} created.".format(bucket.name))</code></p>
+<h3 id="agent-platform-sdk-for-python_1">初始化 Agent Platform SDK for Python</h3>
+<p>如要初始化 Agent Platform SDK for Python，請先匯入其程式庫 <code>aiplatform</code>。接著，呼叫 <code>aiplatform.init</code> 並傳入下列參數的值：</p>
+<ul>
+<li>
+<p><code>project</code> - <code>project</code> 指定使用 Agent Platform SDK for Python 呼叫 Agent Platform API 時要使用的 Google Cloud 專案。在本教學中，您以專案名稱指定 Google Cloud 專案。您也可以使用專案編號指定專案。</p>
+</li>
+<li>
+<p><code>location</code> - <code>location</code> 指定進行 API 呼叫時要使用的 Google Cloud 區域。如果您未指定位置，Agent Platform SDK for Python 會使用 <code>us-central1</code>。</p>
+</li>
+<li>
+<p><code>staging_bucket</code> - <code>staging_bucket</code> 指定使用 Agent Platform SDK for Python 時用來暫存構件的 Cloud Storage 值區。您以開頭為 <code>gs://</code> 的 URI 指定值區。在本教學中，您使用稍早在<a href="../../../machine-learning/tutorials/tabular-bq-prediction/create-notebook.html#create-storage-bucket">建立 Cloud Storage 值區</a>中建立的 URI。</p>
+</li>
+</ul>
+<p>如要設定 Google Cloud 專案、區域與暫存值區，請執行下列指令。這個指令不會產生輸出。</p>
+<pre><code class="language-python">from google.cloud import aiplatform
+
+# Initialize the Agent Platform SDK
+aiplatform.init(project=project_id, location=region, staging_bucket=bucket_uri)
+</code></pre>
+<h3 id="bigquery">初始化 BigQuery</h3>
+<p>本教學使用企鵝的 BigQuery 公開資料集來訓練模型。Gemini Enterprise Agent Platform 訓練模型後，您可以指定代表企鵝特徵的參數，模型會使用這些特徵來預測企鵝的物種。詳情請參閱
+<a href="https://cloud.google.com/bigquery/public-data">BigQuery 公開資料集</a>。</p>
+<p>在使用 BigQuery 資料集之前，您必須使用專案 ID 初始化 BigQuery。如要執行這項操作，請執行下列指令。這個指令不會產生輸出。</p>
+<pre><code class="language-python">from google.cloud import bigquery
+
+# Set up BigQuery client
+bq_client = bigquery.Client(project=project_id)
+</code></pre></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction/create-notebook" target="_blank" rel="noopener">Create Notebook</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#agent-platform-workbench">建立 Agent Platform Workbench 執行個體</a></li><li class="l2"><a href="#_2">準備筆記本</a></li><li class="l3"><a href="#_3">建立並開啟筆記本</a></li><li class="l3"><a href="#agent-platform-sdk-for-python">安裝 Agent Platform SDK for Python</a></li><li class="l3"><a href="#id">設定您的專案 ID 與區域</a></li><li class="l3"><a href="#cloud-storage">建立 Cloud Storage 值區</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_1">初始化 Agent Platform SDK for Python</a></li><li class="l3"><a href="#bigquery">初始化 BigQuery</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
