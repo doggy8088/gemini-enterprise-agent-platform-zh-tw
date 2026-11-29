@@ -95,7 +95,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
 <main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Predictions</a><span class="sep">›</span>自動擴縮</div>
 <article><h1>自動擴縮</h1>
-<p>當您將模型部署為 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints.md.txt#deployedmodel"><code>DeployedModel</code></a> 以進行線上推論時，您可以將推論節點設定為自動擴縮。如要這麼做，請將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources.md.txt"><code>dedicatedResources.maxReplicaCount</code></a> 設為大於 <code>dedicatedResources.minReplicaCount</code> 的值。</p>
+<p>當您將模型部署為 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints.md.txt#deployedmodel"><code>DeployedModel</code></a> 以進行線上推論時，您可以將推論節點設定為自動擴縮。如要這麼做，請將 <a href="../../reference/rest/v1/DedicatedResources.html"><code>dedicatedResources.maxReplicaCount</code></a> 設為大於 <code>dedicatedResources.minReplicaCount</code> 的值。</p>
 <p>設定 <code>DeployedModel</code> 時，您必須將 <code>dedicatedResources.minReplicaCount</code> 設為至少 1。換句話說，您無法將 <code>DeployedModel</code> 設定為在未使用時擴縮為 0 個推論節點。</p>
 <p>或者，如果您接受使用 Scale To Zero 功能（<a href="https://cloud.google.com/products#product-launch-stages">預覽版</a>），則可將 <code>dedicatedResources.minReplicaCount</code> 欄位設為 0，當端點沒有流量時，工作負載便會擴縮為零個副本。詳情請參閱 <a href="../../machine-learning/predictions/autoscaling.html#scale-to-zero">Scale To Zero</a>。</p>
 <p>根據預設，只有在推論節點數量於部署請求逾時值之前達到 <code>dedicatedResources.minReplicaCount</code> 時，部署作業才會視為成功。否則，部署會標示為失敗，且基礎資源會隨之釋放。</p>
@@ -107,7 +107,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <h3 id="_2">目標使用率與設定</h3>
 <p>根據預設，如果您在未使用專用 GPU 資源的情況下部署模型，Gemini Enterprise Agent Platform 會自動調整副本數量，使 CPU 使用率符合預設的 60% 目標值。</p>
 <p>根據預設，如果您在部署模型時使用專用 GPU 資源（如果 <a href="../../reference/rest/Shared.Types/CustomJobSpec.html#MachineSpec.FIELDS.accelerator_count"><code>machineSpec.accelerator_count</code></a> 大於 0），Gemini Enterprise Agent Platform 會自動調整副本數量，使 CPU 或 GPU 使用率（以較高者為準）符合預設的 60% 目標值。因此，如果您的推論輸送量導致 GPU 使用率偏高，但 CPU 使用率不高，Agent Platform 會擴增規模，而 CPU 使用率會變得非常低，這會顯示在監控中。反之，如果您的自訂容器未充分使用 GPU，但有不相關的處理程序將 CPU 使用率提高到 60% 以上，Agent Platform 會擴增規模，即使這可能並非達成 QPS 與延遲目標所必需。</p>
-<p>您可以指定 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources.md.txt#autoscalingmetricspec"><code>autoscalingMetricSpecs</code></a> 來覆寫預設的門檻指標與目標。請注意，如果您的部署設定為僅根據 CPU 使用率擴縮，即使 GPU 使用率偏高，也不會擴增規模。</p>
+<p>您可以指定 <a href="../../reference/rest/v1/DedicatedResources.html#autoscalingmetricspec"><code>autoscalingMetricSpecs</code></a> 來覆寫預設的門檻指標與目標。請注意，如果您的部署設定為僅根據 CPU 使用率擴縮，即使 GPU 使用率偏高，也不會擴增規模。</p>
 <p>支援下列自動擴縮指標：</p>
 <ul>
 <li><strong>CPU 使用率</strong> (<code>aiplatform.googleapis.com/prediction/online/cpu/utilization</code>)：根據 CPU 使用率擴縮。其單位是每個副本的 CPU 使用率。目標值為百分比 (0-100)。預設目標值為 60%。</li>
@@ -636,7 +636,7 @@ if __name__ == &quot;__main__&quot;:
 </ul>
 <p>瞭解模型在實際環境中的擴縮行為的最佳方式，就是執行負載測試，並針對模型與使用情境中重要的特性進行最佳化。如果自動擴縮器無法為您的應用程式快速擴增規模，請佈建足夠的 <code>min_replicas</code>，以處理預期的基準流量。</p>
 <h3 id="_8">更新擴縮設定</h3>
-<p>如果您在部署模型時指定了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources.md.txt"><code>DedicatedResources</code></a> 或 <a href="../../reference/rest/v1/AutomaticResources.html"><code>AutomaticResources</code></a>，可以在不重新部署模型的情況下，呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/mutateDeployedModel.md.txt"><code>mutateDeployedModel</code></a> 來更新擴縮設定。</p>
+<p>如果您在部署模型時指定了 <a href="../../reference/rest/v1/DedicatedResources.html"><code>DedicatedResources</code></a> 或 <a href="../../reference/rest/v1/AutomaticResources.html"><code>AutomaticResources</code></a>，可以在不重新部署模型的情況下，呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/mutateDeployedModel.md.txt"><code>mutateDeployedModel</code></a> 來更新擴縮設定。</p>
 <p>舉例來說，下列請求會更新 <code>max_replica</code>、<code>autoscaling_metric_specs</code>，並停用容器記錄。</p>
 <pre><code>{
   "deployedModel": {
