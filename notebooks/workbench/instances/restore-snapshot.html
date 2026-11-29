@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用快照備份及還原資料 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="notebooks/workbench/instances/restore-snapshot">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#notebooks">Notebooks</a><span class="sep">›</span><a href="/catalog.html#notebooks">Workbench</a><span class="sep">›</span><a href="/catalog.html#notebooks">Instances</a><span class="sep">›</span>使用快照備份及還原資料</div>
+<article><h1>使用快照備份及還原資料</h1>
+<p>本頁說明如何使用快照備份及還原
+Gemini Enterprise Agent Platform Workbench 執行個體上的資料。</p>
+<h2 id="_1">備份資料</h2>
+<p>若要備份 Agent Platform Workbench 執行個體上的資料，您可以
+為底層 Compute Engine 虛擬機器 (VM) 資料磁碟建立快照。</p>
+<p>您可以使用 Google Cloud 主控台、Google Cloud CLI 或 REST API
+建立執行個體資料磁碟的快照：</p>
+<h3 id="_2">主控台</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>執行個體</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances?project">前往「執行個體」</a>
+2. 按一下執行個體名稱。</p>
+<ol start="3">
+<li>
+<p>在 <strong>執行個體詳細資料</strong> 頁面上，按一下 <strong>在 Compute Engine 中查看</strong>
+   以開啟 <strong>VM 詳細資料</strong>。</p>
+</li>
+<li>
+<p>在 <strong>其他磁碟</strong> 部分，按一下資料磁碟的名稱。
+   資料磁碟的名稱格式如下：
+   <code>INSTANCE_NAME-data-workspace</code>。</p>
+</li>
+<li>
+<p>按一下 <strong>建立快照</strong>。</p>
+</li>
+<li>
+<p>在 <strong>建立快照</strong> 對話方塊中，按一下 <strong>建立</strong>。</p>
+</li>
+</ol>
+<p>Compute Engine 會建立資料磁碟的快照。</p>
+<h3 id="gcloud">gcloud</h3>
+<p>若要建立執行個體資料磁碟的快照，請使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/compute/snapshots/create.md.txt"><code>gcloud compute snapshots create</code></a>
+指令。</p>
+<p>在使用下列任何指令資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>SNAPSHOT_NAME</code>：快照的名稱</li>
+<li><code>SOURCE_ZONE</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_NAME</code>：執行個體的名稱</li>
+<li><code>STORAGE_LOCATION</code>：您要儲存快照的 <a href="https://docs.cloud.google.com/storage/docs/bucket-locations#location-mr">Cloud Storage 多區域</a> 或 <a href="https://cloud.google.com/storage/docs/bucket-locations#location-r">Cloud Storage 區域</a>。您只能指定一個儲存位置。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud compute snapshots create SNAPSHOT_NAME \
+    --source-disk-zone=SOURCE_ZONE \
+    --source-disk=INSTANCE_NAME-data-workspace \
+    --storage-location=STORAGE_LOCATION
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud compute snapshots create SNAPSHOT_NAME `
+    --source-disk-zone=SOURCE_ZONE `
+    --source-disk=INSTANCE_NAME-data-workspace `
+    --storage-location=STORAGE_LOCATION
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud compute snapshots create SNAPSHOT_NAME ^
+    --source-disk-zone=SOURCE_ZONE ^
+    --source-disk=INSTANCE_NAME-data-workspace ^
+    --storage-location=STORAGE_LOCATION
+</code></pre>
+<p><br /></p>
+<h3 id="rest">REST</h3>
+<p>若要建立執行個體資料磁碟的快照，請向 Compute Engine 的
+<a href="https://docs.cloud.google.com/compute/docs/reference/rest/v1/snapshots/insert.md.txt"><code>snapshots.insert</code></a>
+方法發出 <code>POST</code> 請求。</p>
+<p>在使用下列任何請求資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>DESTINATION_PROJECT_ID</code>：您要建立快照的專案 ID</li>
+<li><code>SNAPSHOT_NAME</code>：快照的名稱</li>
+<li><code>SOURCE_PROJECT_ID</code>：執行個體所在的專案 ID</li>
+<li><code>SOURCE_ZONE</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_NAME</code>：執行個體的名稱</li>
+<li><code>STORAGE_LOCATION</code>：您要儲存快照的 <a href="https://docs.cloud.google.com/storage/docs/bucket-locations#location-mr">Cloud Storage 多區域</a> 或 <a href="https://cloud.google.com/storage/docs/bucket-locations#location-r">Cloud Storage 區域</a>。您只能指定一個儲存位置。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://compute.googleapis.com/compute/v1/projects/DESTINATION_PROJECT_ID/global/snapshots
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;SNAPSHOT_NAME&quot;,
+  &quot;sourceDisk&quot;: &quot;projects/SOURCE_PROJECT_ID/zones/SOURCE_ZONE/disks/INSTANCE_NAME-data-workspace&quot;,
+  &quot;storageLocations&quot;: [
+      &quot;STORAGE_LOCATION&quot;
+  ],
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://compute.googleapis.com/compute/v1/projects/DESTINATION_PROJECT_ID/global/snapshots&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://compute.googleapis.com/compute/v1/projects/DESTINATION_PROJECT_ID/global/snapshots&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h3 id="_3">排定備份</h3>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview
+--- Scheduled backups</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>您可以為 Workbench 執行個體設定一或多個備份排程，方法是
+將 <a href="https://docs.cloud.google.com/compute/docs/reference/rest/v1/resourcePolicies.md.txt">資源政策</a>
+附加至資料磁碟。您可以附加多個資源政策，讓多個
+備份排程同時生效。</p>
+<p>您可以使用 Google Cloud CLI 或 REST API
+建立已附加快照排程的執行個體：</p>
+<h3 id="gcloud_1">gcloud</h3>
+<p>若要建立已附加快照排程的執行個體，請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/create"><code>gcloud workbench
+instances create</code></a>
+指令，並使用 <code>--data-disk-resource-policies</code> 旗標指定資源政策。</p>
+<p>在使用下列任何指令資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>INSTANCE_NAME</code>：Agent Platform Workbench 執行個體的名稱；必須以字母開頭，後接最多 62 個小寫字母、數字或連字號 (-)，且不得以連字號結尾</li>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：您要建立執行個體的區域</li>
+<li><code>MACHINE_TYPE</code>：執行個體 VM 的 <a href="https://docs.cloud.google.com/compute/docs/machine-resource.md.txt">機器類型</a>，例如：<code>n2d-standard-2</code></li>
+<li><code>REGION</code>：資源政策所在的區域</li>
+<li><code>RESOURCE_POLICY</code>：要套用至資料磁碟的資源政策。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_1">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME \
+    --project=PROJECT_ID \
+    --location=LOCATION \
+    --machine-type=MACHINE_TYPE \
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<h4 id="windows-powershell_1">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME `
+    --project=PROJECT_ID `
+    --location=LOCATION `
+    --machine-type=MACHINE_TYPE `
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<h4 id="windows-cmdexe_1">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME ^
+    --project=PROJECT_ID ^
+    --location=LOCATION ^
+    --machine-type=MACHINE_TYPE ^
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<p><br /></p>
+<h3 id="rest_1">REST</h3>
+<p>若要建立已附加快照排程的執行個體，請使用
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/create.md.txt"><code>projects.locations.instances.create</code></a>
+方法，並在您的
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances.md.txt#datadisk"><code>DataDisk</code></a> 中設定 <code>resourcePolicies</code>。</p>
+<p>在使用下列任何請求資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：您要建立執行個體的區域</li>
+<li><code>MACHINE_TYPE</code>：執行個體 VM 的 <a href="https://docs.cloud.google.com/compute/docs/machine-resource.md.txt">機器類型</a>，例如：<code>n2d-standard-2</code></li>
+<li><code>REGION</code>：資源政策所在的區域</li>
+<li><code>RESOURCE_POLICY</code>：要套用至資料磁碟的資源政策。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;gce_setup&quot;: {
+    &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+    &quot;data_disks&quot;: [
+      {
+        &quot;resource_policies&quot;: [
+          &quot;projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY&quot;
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h3 id="_4">更新備份排程</h3>
+<p>您可以使用 Google Cloud CLI 或 REST API
+新增、取代或更新現有執行個體上的備份排程。若要設定多個排程，
+請在 <code>resourcePolicies</code> 清單中加入多個資源政策：</p>
+<h3 id="gcloud_2">gcloud</h3>
+<p>若要更新現有執行個體上的備份排程，請使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/update.md.txt"><code>gcloud workbench instances update</code></a>
+指令，並使用 <code>--data-disk-resource-policies</code> 旗標指定資源政策。提供的資源政策清單
+會完整取代現有清單。</p>
+<p>在使用下列任何指令資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>INSTANCE_NAME</code>：Agent Platform Workbench 執行個體的名稱</li>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_ID</code>：執行個體的 ID</li>
+<li><code>REGION</code>：資源政策所在的區域</li>
+<li><code>RESOURCE_POLICY</code>：要套用至資料磁碟的資源政策。</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_2">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME \
+    --project=PROJECT_ID \
+    --location=LOCATION \
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<h4 id="windows-powershell_2">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME `
+    --project=PROJECT_ID `
+    --location=LOCATION `
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<h4 id="windows-cmdexe_2">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME ^
+    --project=PROJECT_ID ^
+    --location=LOCATION ^
+    --data-disk-resource-policies=projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY
+</code></pre>
+<p><br /></p>
+<h3 id="rest_2">REST</h3>
+<p>若要更新現有執行個體上的備份排程，請向
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/patch.md.txt"><code>projects.locations.instances.patch</code></a>
+方法發出 <code>PATCH</code> 請求，並將 <code>updateMask</code> 設為
+<code>gceSetup.dataDisks.resourcePolicies</code>。提供的資源政策清單
+會完整取代現有清單。</p>
+<p>在使用下列任何請求資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_ID</code>：執行個體的 ID</li>
+<li><code>REGION</code>：資源政策所在的區域</li>
+<li><code>RESOURCE_POLICY</code>：要套用至資料磁碟的資源政策。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>PATCH https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;gce_setup&quot;: {
+    &quot;data_disks&quot;: [
+      {
+        &quot;resource_policies&quot;: [
+          &quot;projects/PROJECT_ID/regions/REGION/resourcePolicies/RESOURCE_POLICY&quot;
+        ]
+      }
+    ]
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h3 id="_5">移除所有備份排程</h3>
+<p>您可以將資源政策設為空白清單，使用 Google Cloud CLI 或
+REST API 移除現有執行個體上的所有備份排程：</p>
+<h3 id="gcloud_3">gcloud</h3>
+<p>若要移除現有執行個體上的所有備份排程，請使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/update.md.txt"><code>gcloud workbench instances update</code></a>
+指令，並為 <code>--data-disk-resource-policies</code> 旗標
+傳入空白值。這會移除執行個體上的所有生效排程。</p>
+<p>在使用下列任何指令資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>INSTANCE_NAME</code>：Agent Platform Workbench 執行個體的名稱</li>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_ID</code>：執行個體的 ID</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_3">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME \
+    --project=PROJECT_ID \
+    --location=LOCATION \
+    --data-disk-resource-policies=
+</code></pre>
+<h4 id="windows-powershell_3">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME `
+    --project=PROJECT_ID `
+    --location=LOCATION `
+    --data-disk-resource-policies=
+</code></pre>
+<h4 id="windows-cmdexe_3">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME ^
+    --project=PROJECT_ID ^
+    --location=LOCATION ^
+    --data-disk-resource-policies=
+</code></pre>
+<p><br /></p>
+<h3 id="rest_3">REST</h3>
+<p>若要移除現有執行個體上的所有備份排程，請向
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/patch.md.txt"><code>projects.locations.instances.patch</code></a>
+方法發出 <code>PATCH</code> 請求，並將 <code>updateMask</code> 設為
+<code>gceSetup.dataDisks.resourcePolicies</code>，且 <code>resourcePolicies</code>
+清單為空白。這會移除執行個體上的所有生效排程。</p>
+<p>在使用下列任何請求資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_ID</code>：執行個體的 ID</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>PATCH https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;gce_setup&quot;: {
+    &quot;data_disks&quot;: [
+      {
+        &quot;resource_policies&quot;: []
+      }
+    ]
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID?updateMask=gceSetup.dataDisks.resourcePolicies&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h2 id="_6">從快照還原資料</h2>
+<p>您可以使用快照還原執行個體上的資料。還原執行個體上的資料時，
+Agent Platform Workbench 會刪除附加至執行個體的現有資料磁碟，根據快照
+建立新的資料磁碟，並將新的資料磁碟附加至執行個體。</p>
+<p>您可以使用 gcloud CLI 或 REST API
+還原執行個體上的資料：</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 還原快照僅支援從 Agent Platform Workbench 執行個體的資料磁碟建立的快照。還原從其他來源建立的快照，可能會導致執行個體運作異常。</p>
+</blockquote>
+<h3 id="gcloud_4">gcloud</h3>
+<p>若要還原執行個體上的資料，請使用
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/restore"><code>gcloud workbench instances restore</code></a>
+指令。</p>
+<p>在使用下列任何指令資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>INSTANCE_NAME</code>：執行個體的名稱</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>SNAPSHOT_PROJECT_NAME</code>：快照所在的專案名稱</li>
+<li><code>SNAPSHOT_NAME</code>：要還原的快照名稱</li>
+</ul>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_4">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances restore INSTANCE_NAME \
+    --location=LOCATION \
+    --snapshot-project=SNAPSHOT_PROJECT_NAME \
+    --snapshot=SNAPSHOT_NAME
+</code></pre>
+<h4 id="windows-powershell_4">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances restore INSTANCE_NAME `
+    --location=LOCATION `
+    --snapshot-project=SNAPSHOT_PROJECT_NAME `
+    --snapshot=SNAPSHOT_NAME
+</code></pre>
+<h4 id="windows-cmdexe_4">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，完成 Google Cloud CLI 的驗證設定及專案設定。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances restore INSTANCE_NAME ^
+    --location=LOCATION ^
+    --snapshot-project=SNAPSHOT_PROJECT_NAME ^
+    --snapshot=SNAPSHOT_NAME
+</code></pre>
+<p><br /></p>
+<h3 id="rest_4">REST</h3>
+<p>若要還原執行個體上的資料，請向
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances/restore.md.txt"><code>projects.locations.instances.restore</code></a>
+方法發出 <code>POST</code> 請求。</p>
+<p>在使用下列任何請求資料之前，
+請先完成以下替換：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：執行個體所在的區域</li>
+<li><code>INSTANCE_ID</code>：執行個體的 ID</li>
+<li><code>SNAPSHOT_ID</code>：要還原的快照 ID；如要取得快照的 ID，請使用 Compute Engine 的 <a href="https://docs.cloud.google.com/compute/docs/reference/rest/v1/snapshots/get.md.txt">snapshots.get</a> 方法</li>
+<li><code>SNAPSHOT_PROJECT_ID</code>：快照的專案 ID</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID:restore
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;snapshot&quot;: {
+    {
+      &quot;snapshotId&quot;: SNAPSHOT_ID,
+      &quot;projectId&quot;: SNAPSHOT_PROJECT_ID
+    }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_4">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID:restore&quot;
+</code></pre>
+<h4 id="powershell_4">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，登入方式為執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://notebooks.googleapis.com/v2/projects/PROJECT_ID/locations/LOCATION/instances/INSTANCE_ID:restore&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<h2 id="_7">後續步驟</h2>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/restore-cloud-storage">使用 Cloud Storage 備份及還原檔案</a></p>
+</li>
+<li>
+<p><a href="../../../notebooks/workbench/instances/save-to-github.html">將筆記本儲存至 GitHub</a></p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/restore-snapshot" target="_blank" rel="noopener">Restore Snapshot</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">備份資料</a></li><li class="l3"><a href="#_2">主控台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_3">排定備份</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#_4">更新備份排程</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#_5">移除所有備份排程</a></li><li class="l3"><a href="#gcloud_3">gcloud</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l2"><a href="#_6">從快照還原資料</a></li><li class="l3"><a href="#gcloud_4">gcloud</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l2"><a href="#_7">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
