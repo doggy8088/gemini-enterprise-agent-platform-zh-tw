@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立 EUC 執行個體 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="notebooks/workbench/instances/create-euc-instance">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#notebooks">Notebooks</a><span class="sep">›</span><a href="/catalog.html#notebooks">Workbench</a><span class="sep">›</span><a href="/catalog.html#notebooks">Instances</a><span class="sep">›</span>建立 EUC 執行個體</div>
+<article><h1>建立 EUC 執行個體</h1>
+<p>本頁說明如何建立 Gemini Enterprise Agent Platform Workbench 執行個體，該執行個體可透過您的使用者憑證存取 Google Cloud 服務與 API。</p>
+<p>您的使用者憑證是與您的 Google 帳戶相關聯的憑證。您的使用者憑證會決定您的 Google 帳戶可以存取哪些 Google Cloud 服務與 API。</p>
+<p>依預設，當您在 Agent Platform Workbench 執行個體中執行程式碼時，執行個體可以使用與執行個體服務帳戶相關聯的憑證來存取 Google Cloud 服務與 API。這表示執行個體對 Google Cloud 的存取權與服務帳戶相同。</p>
+<p>本頁說明如何建立並設定執行個體，使其對 Google Cloud 的存取權與您的使用者憑證相同。</p>
+<h2 id="_1">總覽</h2>
+<p>Agent Platform Workbench 使用全域 Google 代管的 OAuth 用戶端來管理使用者憑證存取權，其範圍涵蓋使用者專案中的 Google Cloud 資源。使用者必須同意 OAuth 用戶端為每個 Agent Platform Workbench 執行個體管理其憑證。此操作每個執行個體只需執行一次，方式是在 Google Cloud 控制台中按一下 <strong>Open JupyterLab</strong> 按鈕時開啟的對話方塊中完成。</p>
+<p>用於建立 Agent Platform Workbench 執行個體的服務帳戶是下列服務代理：</p>
+<p><code>service-PROJECT_NUMBER@gcp-sa-notebooks-vm.iam.gserviceaccount.com</code>。</p>
+<p>此服務代理為匯出記錄等必要服務提供有限權限。如果啟用了終端使用者憑證功能，使用者無法指定不同的服務帳戶。</p>
+<p>已啟用終端使用者憑證的執行個體，其 VM 資源上會附加 <code>notebooks-managed-euc: true</code> Compute Engine 標籤與 <code>euc-enabled: true</code> 中繼資料鍵，以表示已啟用此功能。</p>
+<h2 id="_2">使用啟動後指令碼建立執行個體</h2>
+<p>您可以使用啟動後指令碼，在執行個體啟動後執行動作。如果您在 Agent Platform Workbench 執行個體上啟用終端使用者憑證，憑證在啟動時尚不可用，只有在執行個體擁有者首次存取 JupyterLab 介面後才可使用。由於這項延遲，您的指令碼必須先輪詢憑證是否可用，再執行需要驗證的指令。為了讓指令碼能夠執行，您必須授予執行個體的服務帳戶權限，使其能夠從 Cloud Storage 位置讀取指令碼檔案。基於安全考量，執行個體建立後，您無法變更指令碼位置。</p>
+<p>支援使用終端使用者憑證的執行個體的啟動後指令碼目前處於私人 GA 階段。如要瞭解如何存取此版本，請參閱 <a href="https://docs.google.com/forms/d/e/1FAIpQLSdzNZUFsRRbB0KaMCObGUYzIo6lK3X2tO7JZOm_DZrUhBYw5Q/viewform">存取權申請頁面</a>。</p>
+<h2 id="_3">限制</h2>
+<p>規劃專案時，請考量下列限制：</p>
+<ul>
+<li>
+<p>Agent Platform Workbench 使用全域 Google 代管的 OAuth 用戶端來管理使用者憑證存取權。機構無法制定精細的控制措施、存取 OAuth 用戶端，或使用記錄來檢查 OAuth 用戶端的使用情形。</p>
+</li>
+<li>
+<p>為了保護使用代管使用者憑證的 Agent Platform Workbench 執行個體的安全，<strong>使用者無法執行下列操作</strong>：</p>
+</li>
+<li>
+<p>使用 SSH 存取執行個體。</p>
+</li>
+<li>執行 <a href="https://docs.cloud.google.com/compute/docs/instances/startup-scripts/linux.md.txt">Compute Engine 啟動指令碼</a>。</li>
+<li>存取詳細的 VM 頁面。</li>
+<li>使用非 Google 建立的映像。</li>
+<li>不支援使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-third-party-instance">第三方憑證</a>，因為 OAuth 用戶端僅支援 Google 代管的 OAuth 憑證。</li>
+</ul>
+<h2 id="_4">開始之前</h2>
+<p><br /></p>
+<h3 id="_5">必要角色</h3>
+<p>要取得建立 Agent Platform Workbench 執行個體所需的權限，</p>
+<p>請要求管理員在專案上授予您 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/notebooks.md.txt#notebooks.runner">Notebooks Runner</a> (<code>roles/notebooks.runner</code>) IAM 角色。</p>
+<p>如要進一步瞭解授予角色的相關資訊，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p>您或許也可以透過 <a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a> 或其他 <a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a> 取得所需的權限。</p>
+<h2 id="_6">建立單一使用者執行個體</h2>
+<p>要使用 Google Cloud 控制台建立 Agent Platform Workbench 執行個體，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Instances</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances?project">前往 Instances</a>
+2. 按一下 <strong>Create new</strong>。</p>
+<ol start="3">
+<li>
+<p>在 <strong>New instance</strong> 對話方塊中，按一下 <strong>Advanced options</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Create instance</strong> 對話方塊的 <strong>Details</strong> 部分，為新執行個體提供下列資訊：</p>
+</li>
+</ol>
+<ul>
+<li><strong>Name</strong>：為新執行個體提供名稱。名稱必須以字母開頭，後接最多 62 個小寫字母、數字或連字號 (-)，且不得以連字號結尾。</li>
+<li><strong>Region</strong> 與 <strong>Zone</strong>：為新執行個體選取區域與可用區。為了獲得最佳網路效能，請選取地理位置最接近您的區域。請參閱可用的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#instances">Agent Platform Workbench 位置</a>。
+5. 在 <strong>IAM and Security</strong> 部分，選取 <strong>Single user</strong>。</li>
+</ul>
+<ol start="6">
+<li>
+<p>在 <strong>User email</strong> 欄位中，輸入要授予存取權的使用者帳戶。如果指定的使用者不是執行個體的建立者，您必須在執行個體的服務帳戶上授予指定使用者 <a href="https://docs.cloud.google.com/iam/docs/service-account-permissions#user-role">Service Account User 角色</a> (<code>roles/iam.serviceAccountUser</code>)。</p>
+</li>
+<li>
+<p>選取 <strong>Enable managed end user credentials</strong>。</p>
+</li>
+<li>
+<p>完成執行個體建立對話方塊的其餘部分，然後按一下 <strong>Create</strong>。</p>
+</li>
+</ol>
+<p>Agent Platform Workbench 會建立執行個體並自動啟動。當執行個體可供使用時，Agent Platform Workbench 會在 Google Cloud 控制台中啟用 <strong>Open JupyterLab</strong> 連結。
+9. 使用者必須同意 OAuth 用戶端為每個 Agent Platform Workbench 執行個體管理其憑證。此操作每個執行個體只需執行一次。要授予同意權，請按一下 <strong>Open JupyterLab</strong>，並完成隨即出現的對話方塊。</p>
+<p>如果您在未授予同意權的情況下嘗試存取執行個體，JupyterLab 會顯示訊息，要求您從 Google Cloud 控制台開啟 JupyterLab 進行驗證。
+10. 要確認終端使用者憑證可在 JupyterLab 中使用，請在 JupyterLab 中開啟終端機，並輸入下列指令：</p>
+<pre><code>```bash
+gcloud auth list
+```
+</code></pre>
+<h2 id="_7">使用您的使用者憑證驗證執行個體</h2>
+<p>Agent Platform Workbench 可以使用應用程式預設憑證 (ADC)，以您的使用者憑證向 Google Cloud 服務與 API 進行驗證。本節說明如果任何限制導致您無法啟用代管憑證，如何將使用者憑證提供給 ADC。</p>
+<p>驗證步驟取決於您使用的是 Google 帳戶還是第三方憑證。</p>
+<h3 id="google">Google 帳戶</h3>
+<p>能夠在執行個體上存取 JupyterLab 後，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Instances</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances?project">前往 Instances</a>
+2. 在執行個體名稱旁邊，按一下 <strong>Open JupyterLab</strong>。</p>
+<ol start="3">
+<li>
+<p>在 JupyterLab 中，依序選取 <strong>File &gt; New &gt; Terminal</strong>。</p>
+</li>
+<li>
+<p>在終端機視窗中，執行下列指令：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud auth login</code>
+5. 輸入 <code>Y</code>。</p>
+<ol start="6">
+<li>按照指示複製驗證碼並輸入終端機。</li>
+</ol>
+<h3 id="_8">第三方憑證</h3>
+<p>如果您 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-third-party-instance">使用第三方憑證建立了執行個體</a>，請在 JupyterLab Proxy 可用後執行下列操作：</p>
+<ol>
+<li>
+<p>使用同盟 JupyterLab Proxy 開啟 JupyterLab。</p>
+</li>
+<li>
+<p>在 JupyterLab 中，依序選取 <strong>File &gt; New &gt; Terminal</strong>。</p>
+</li>
+<li>
+<p>使用無頭登入方式建立 Workforce Identity Federation <a href="https://docs.cloud.google.com/iam/docs/workforce-sign-in-okta.md.txt">憑證檔案</a>。</p>
+</li>
+<li>
+<p>在終端機視窗中，執行下列指令：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud auth login --cred-file="CREDENTIAL_FILE"</code></p>
+<p>將 <var translate="no">CREDENTIAL_FILE</var> 替換為您建立的憑證檔案路徑與名稱。
+5. 按照指示，透過第三方驗證入口網站進行驗證。</p>
+<ol start="6">
+<li>使用下列指令，確認可透過執行個體存取您的憑證：</li>
+</ol>
+<p><code>bash
+   gcloud auth list</code></p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-euc-instance" target="_blank" rel="noopener">Create an EUC instance</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#_2">使用啟動後指令碼建立執行個體</a></li><li class="l2"><a href="#_3">限制</a></li><li class="l2"><a href="#_4">開始之前</a></li><li class="l3"><a href="#_5">必要角色</a></li><li class="l2"><a href="#_6">建立單一使用者執行個體</a></li><li class="l2"><a href="#_7">使用您的使用者憑證驗證執行個體</a></li><li class="l3"><a href="#google">Google 帳戶</a></li><li class="l3"><a href="#_8">第三方憑證</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

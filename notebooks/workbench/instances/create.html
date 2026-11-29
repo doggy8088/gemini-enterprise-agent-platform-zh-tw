@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立執行個體 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="notebooks/workbench/instances/create">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#notebooks">Notebooks</a><span class="sep">›</span><a href="/catalog.html#notebooks">Workbench</a><span class="sep">›</span><a href="/catalog.html#notebooks">Instances</a><span class="sep">›</span>建立執行個體</div>
+<article><h1>建立執行個體</h1>
+<p>本頁說明如何使用 Google Cloud 主控台或 Google Cloud CLI 建立 Gemini Enterprise Agent Platform Workbench 執行個體。建立執行個體時，您可以設定執行個體的硬體、加密類型、網路及其他詳細資料。</p>
+<h2 id="_1">事前準備</h2>
+<p>建立 Agent Platform Workbench 執行個體之前，您必須完成下列步驟：</p>
+<p><br /></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest.md.txt">Notebooks API</a> 可讓您管理 Agent Platform Workbench 資源。如需管理 Agent Platform 資源，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt">Agent Platform API</a>。</p>
+</blockquote>
+<h3 id="_2">必要角色</h3>
+<p>若要取得建立及管理 Agent Platform Workbench 執行個體所需的權限，</p>
+<p>請要求管理員授予您專案層級的 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/notebooks.md.txt#notebooks.admin">Notebooks Admin</a>（<code>roles/notebooks.admin</code>）IAM 角色。</p>
+<p>如需瞭解授予角色的相關資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和機構的存取權</a>。</p>
+<p>您或許也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得所需權限。</p>
+<h2 id="_3">建立執行個體</h2>
+<p>您可以透過 Google Cloud 主控台、gcloud CLI 或 Terraform 建立 Agent Platform Workbench 執行個體：</p>
+<h3 id="_4">主控台</h3>
+<ol>
+<li>在 Google Cloud 主控台中，前往<strong>執行個體</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往執行個體</a>
+2. 按一下<strong>建立新執行個體</strong>。</p>
+<ol start="3">
+<li>
+<p>在<strong>新增執行個體</strong>對話方塊中，按一下<strong>進階選項</strong>。</p>
+</li>
+<li>
+<p>在<strong>建立執行個體</strong>對話方塊的<strong>詳細資料</strong>部分，為新執行個體提供下列資訊：</p>
+</li>
+</ol>
+<ul>
+<li><strong>名稱</strong>：為新執行個體提供名稱。名稱必須以字母開頭，後面最多可接 62 個小寫字母、數字或連字號 (-)，且不得以連字號結尾。</li>
+<li><strong>區域</strong>和<strong>可用區</strong>：為新執行個體選取區域和可用區。為獲得最佳網路效能，請選取距離您最近的區域。請參閱可用的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#instances">Agent Platform Workbench 位置</a>。</li>
+<li><strong>標籤</strong>：選填。為執行個體提供自訂鍵值標籤。</li>
+<li>
+<p><strong>網路標記</strong>：選填。為執行個體提供<a href="../../../notebooks/workbench/instances/create.html#network-tags">網路標記</a>。
+5. 在<strong>環境</strong>部分，提供下列資訊：</p>
+</li>
+<li>
+<p><strong>JupyterLab 版本</strong>：選取 JupyterLab 版本。</p>
+</li>
+<li><strong>版本</strong>：使用最新版本或先前版本的 Agent Platform Workbench 執行個體。</li>
+<li><strong>啟動後指令碼</strong>：選填。按一下<strong>瀏覽</strong>，選取要在建立執行個體後執行一次的指令碼。路徑必須是網址或 Cloud Storage 路徑，例如：<code>gs://PATH_TO_FILE/FILE_NAME</code>。</li>
+<li>
+<p><strong>中繼資料</strong>：選填。為執行個體提供自訂中繼資料鍵。
+6. 在<strong>機器類型</strong>部分，提供下列資訊：</p>
+</li>
+<li>
+<p><strong>機器類型</strong>：選取新執行個體的 CPU 數量和記憶體容量。Agent Platform Workbench 會為您選取的每種機器類型提供每月費用預估。</p>
+</li>
+<li>
+<p><strong>GPU</strong>：選填。如果您需要 GPU，請選取新執行個體的 <strong>GPU 類型</strong>和 <strong>GPU 數量</strong>。您要使用的加速器類型必須在執行個體的可用區中提供。若要瞭解各可用區的加速器供應情形，請參閱 <a href="https://docs.cloud.google.com/compute/docs/gpus/gpu-regions-zones">GPU 區域和可用區供應情形</a>。如需瞭解不同 GPU 的相關資訊，請參閱 <a href="https://docs.cloud.google.com/compute/docs/gpus.md.txt">Compute Engine 上的 GPU</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 建立執行個體後，您仍可修改執行個體的機器類型和 GPU 設定。如需瞭解詳情，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/change-machine-type">變更 Agent Platform Workbench 執行個體的機器類型並設定 GPU</a>。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>Shielded VM</strong>：選填。選取或清除下列核取方塊：</p>
+<ul>
+<li><strong>Secure Boot</strong></li>
+<li><strong>虛擬信任平台模組 (vTPM)</strong></li>
+<li><strong>完整性監控</strong></li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <strong>Secure Boot</strong> 與最新版 <code>workbench-instances-YYMM</code> VM 映像檔和 <code>workbench-container-YYMM</code> 自訂容器上的 GPU 相容。</p>
+</blockquote>
+</li>
+<li>
+<p><strong>閒置關機</strong>：選填。</p>
+<ul>
+<li>
+<p>若要變更關機前的閒置分鐘數，請在<strong>閒置多久後關機（分鐘）</strong>欄位中，將值變更為 10 到 1440 之間的整數。</p>
+</li>
+<li>
+<p>若要關閉閒置關機，請清除<strong>啟用閒置關機</strong>核取方塊。</p>
+</li>
+</ul>
+</li>
+</ul>
+<ol start="7">
+<li>在<strong>磁碟</strong>部分，提供下列資訊：</li>
+</ol>
+<ul>
+<li>
+<p><strong>磁碟</strong>：選填。若要變更預設資料磁碟設定，請選取<strong>資料磁碟類型</strong>和<strong>資料磁碟大小（GB）</strong>。如需瞭解磁碟類型的相關資訊，請參閱<a href="https://docs.cloud.google.com/compute/docs/disks.md.txt#introduction">儲存空間選項</a>。</p>
+</li>
+<li>
+<p><strong>刪除至垃圾桶</strong>：選填。勾選此核取方塊，即可使用作業系統預設的垃圾桶行為，如果您使用預設的垃圾桶行為，使用 JupyterLab 使用者介面刪除的檔案可以復原，但這些已刪除的檔案確實會佔用磁碟空間。</p>
+</li>
+<li>
+<p><strong>加密</strong>：選取 <strong>Google 代管加密金鑰</strong>或<strong>客戶自行管理的加密金鑰 (CMEK)</strong>。若要使用 CMEK，請參閱<a href="../../../notebooks/workbench/instances/cmek.html">客戶自行管理的加密金鑰</a>。</p>
+</li>
+</ul>
+<ol start="8">
+<li>在<strong>網路</strong>部分，提供下列資訊：</li>
+</ol>
+<ul>
+<li>
+<p><strong>網路</strong>：調整網路選項，以使用目前專案中的網路，或使用主專案中已設定的<a href="https://docs.cloud.google.com/vpc/docs/shared-vpc.md.txt">共用 VPC 網路</a>。如果您在主專案中使用<a href="https://docs.cloud.google.com/vpc/docs/shared-vpc.md.txt">共用 VPC</a>，還必須將 <a href="https://docs.cloud.google.com/compute/docs/access/iam.md.txt#compute.networkUser">Compute Network User 角色</a>（<code>roles/compute.networkUser</code>）授予服務專案中的 <a href="https://docs.cloud.google.com/iam/docs/service-agents#cloud-ai-platform-notebooks-service-account">Notebooks 服務代理</a>。</p>
+<ol>
+<li>
+<p>在<strong>網路</strong>欄位中，選取您要使用的網路。只要網路已啟用 <a href="https://docs.cloud.google.com/vpc/docs/private-google-access.md.txt">Private Google Access</a> 或可存取網際網路，您就可以選取 VPC 網路。如需瞭解詳情，請參閱<a href="../../../notebooks/workbench/instances/create.html#network-options">網路設定選項</a>。</p>
+</li>
+<li>
+<p>在<strong>子網路</strong>欄位中，選取您要使用的子網路。</p>
+</li>
+<li>
+<p>若要關閉外部 IP 位址，請清除<strong>指派外部 IP 位址</strong>核取方塊。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您停用<strong>指派外部 IP 位址</strong>，請務必從<a href="../../../notebooks/workbench/instances/create.html#network-options">網路設定選項</a>一節新增 DNS 項目。</p>
+</blockquote>
+</li>
+<li>
+<p>若要關閉 Proxy 存取，請清除<strong>允許 Proxy 存取</strong>核取方塊。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您關閉 Proxy 存取，必須<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/ssh-access">使用 SSH 連線至執行個體的 JupyterLab 介面</a>。</p>
+</blockquote>
+</li>
+</ol>
+</li>
+</ul>
+<ol start="9">
+<li>在 <strong>IAM 與安全性</strong>部分，提供下列資訊：</li>
+</ol>
+<ul>
+<li>
+<p><strong>IAM 與安全性</strong>：若要授予執行個體 JupyterLab 介面的存取權，請完成下列其中一個步驟：</p>
+<ul>
+<li>若要透過服務帳戶授予 JupyterLab 存取權，請選取<strong>服務帳戶</strong>。</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 建立執行個體後，您無法變更指定的服務帳戶，無論是直接變更或修改底層 Compute Engine VM 皆然。若要使用其他服務帳戶，您必須建立指定所需服務帳戶的新執行個體。</p>
+</blockquote>
+<ul>
+<li>
+<p>若要使用預設 Compute Engine 服務帳戶，請選取<strong>使用預設 Compute Engine 服務帳戶</strong>。</p>
+</li>
+<li>
+<p>若要使用自訂服務帳戶，請清除<strong>使用預設 Compute Engine 服務帳戶</strong>核取方塊，然後在<strong>服務帳戶電子郵件</strong>欄位中輸入自訂服務帳戶電子郵件地址。</p>
+</li>
+<li>
+<p>若要授予單一使用者存取 JupyterLab 介面的權限，請執行下列操作：</p>
+</li>
+</ul>
+<ol>
+<li>
+<p>選取<strong>單一使用者</strong>，然後在<strong>使用者電子郵件</strong>欄位中輸入您要授權的使用者帳戶。如果指定的使用者不是執行個體的建立者，您必須將 <a href="https://docs.cloud.google.com/iam/docs/service-account-permissions#user-role">Service Account User 角色</a>（<code>roles/iam.serviceAccountUser</code>）授予指定使用者，套用於執行個體的服務帳戶。</p>
+</li>
+<li>
+<p>您的執行個體會使用服務帳戶與 Google Cloud 服務和 API 互動。</p>
+<ul>
+<li>
+<p>若要使用預設 Compute Engine 服務帳戶，請選取<strong>使用預設 Compute Engine 服務帳戶</strong>。</p>
+</li>
+<li>
+<p>若要使用自訂服務帳戶，請清除<strong>使用預設 Compute Engine 服務帳戶</strong>核取方塊，然後在<strong>服務帳戶電子郵件</strong>欄位中輸入自訂服務帳戶電子郵件地址。</p>
+</li>
+</ul>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 若要透過服務帳戶或單一使用者選項授予執行個體存取權，您必須使用個人使用者帳戶電子郵件地址。不支援群組存取權。</p>
+</blockquote>
+<p>如需瞭解授予存取權的相關資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-access.md.txt">管理存取權</a>。
+   - <strong>安全性選項</strong>：選取或清除下列核取方塊：</p>
+<ul>
+<li><strong>執行個體的 Root 存取權</strong></li>
+<li><strong>nbconvert</strong></li>
+<li><strong>檔案下載</strong></li>
+<li>
+<p><strong>終端機存取權</strong>
+10. 在<strong>系統健康狀態</strong>部分，提供下列資訊：</p>
+</li>
+<li>
+<p><strong>環境升級與系統健康狀態</strong>：若要自動升級至新發布的環境版本，請選取<strong>環境自動升級</strong>並完成<strong>升級排程</strong>。</p>
+</li>
+<li>
+<p>在<strong>回報</strong>中，選取或清除下列核取方塊：</p>
+</li>
+<li>
+<p><strong>回報系統健康狀態</strong></p>
+</li>
+<li><strong>將自訂指標回報至 Cloud Monitoring</strong></li>
+<li><strong>安裝 Cloud Monitoring</strong></li>
+<li><strong>回報必要 Google 網域的 DNS 狀態</strong>
+11. 按一下<strong>建立</strong>。</li>
+</ul>
+<p>Agent Platform Workbench 會建立執行個體並自動啟動。當執行個體可供使用時，Agent Platform Workbench 會啟用<strong>開啟 JupyterLab</strong> 連結。</p>
+</li>
+</ul>
+<h3 id="gcloud">gcloud</h3>
+<p>使用下列任何指令資料之前，請先完成以下替換：</p>
+<ul>
+<li><code>INSTANCE_NAME</code>：您的 Agent Platform Workbench 執行個體名稱；必須以字母開頭，後面最多可接 62 個小寫字母、數字或連字號 (-)，且不得以連字號結尾</li>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：您要建立執行個體的可用區</li>
+<li><code>VM_IMAGE_PROJECT</code>：VM 映像檔所屬 Google Cloud 專案的 ID；支援映像檔的預設 Google Cloud 專案 ID 為 <code>cloud-notebooks-managed</code></li>
+<li><code>VM_IMAGE_NAME</code>：映像檔名稱；若要尋找特定版本的映像檔名稱，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-specific-version#find_the_specific_version_that_you_want">尋找特定版本</a></li>
+<li><code>MACHINE_TYPE</code>：執行個體 VM 的<a href="https://docs.cloud.google.com/compute/docs/machine-resource.md.txt">機器類型</a></li>
+<li><code>METADATA</code>：要套用至此執行個體的自訂中繼資料；例如，若要指定啟動後指令碼，可以使用 <code>post-startup-script</code> 中繼資料標記，格式如下：
+  <code>--metadata=post-startup-script=gs://BUCKET_NAME/hello.sh</code></li>
+</ul>
+<p>若要啟用 JupyterLab 4 預覽版，請使用 <code>--metadata=enable-jupyterlab4-preview=true</code>。如需瞭解詳情，請參閱 <a href="../../../notebooks/workbench/instances/create.html#jupyterlab-preview">JupyterLab 4 預覽版</a>。</p>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證和專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME \
+    --project=PROJECT_ID \
+    --location=LOCATION \
+    --vm-image-project=VM_IMAGE_PROJECT \
+    --vm-image-name=VM_IMAGE_NAME \
+    --machine-type=MACHINE_TYPE \
+    --metadata=METADATA
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證和專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME `
+    --project=PROJECT_ID `
+    --location=LOCATION `
+    --vm-image-project=VM_IMAGE_PROJECT `
+    --vm-image-name=VM_IMAGE_NAME `
+    --machine-type=MACHINE_TYPE `
+    --metadata=METADATA
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 和 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證和專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud workbench instances create INSTANCE_NAME ^
+    --project=PROJECT_ID ^
+    --location=LOCATION ^
+    --vm-image-project=VM_IMAGE_PROJECT ^
+    --vm-image-name=VM_IMAGE_NAME ^
+    --machine-type=MACHINE_TYPE ^
+    --metadata=METADATA
+</code></pre>
+<p><br /></p>
+<p>如需瞭解從指令列建立執行個體的指令相關資訊，請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/workbench/instances/create">gcloud CLI 文件</a>。</p>
+<p>Agent Platform Workbench 會建立執行個體並自動啟動。當執行個體可供使用時，Agent Platform Workbench 會在 Google Cloud 主控台中啟用<strong>開啟 JupyterLab</strong> 連結。</p>
+<h3 id="terraform">Terraform</h3>
+<p>下列範例使用 <a href="https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/workbench_instance"><code>google_workbench_instance</code></a> Terraform 資源，建立名為 <code>workbench-instance-example</code> 的 Agent Platform Workbench 執行個體。</p>
+<p><br /></p>
+<p>若要瞭解如何套用或移除 Terraform 設定，請參閱<a href="https://docs.cloud.google.com/docs/terraform/basic-commands.md.txt">基本 Terraform 指令</a>。</p>
+<p><br /></p>
+<pre><code class="language-terraform">resource &quot;google_workbench_instance&quot; &quot;default&quot; {
+  name     = &quot;workbench-instance-example&quot;
+  location = &quot;us-central1-a&quot;
+
+  gce_setup {
+    machine_type = &quot;n1-standard-1&quot;
+    accelerator_configs {
+      type       = &quot;NVIDIA_TESLA_T4&quot;
+      core_count = 1
+    }
+    vm_image {
+      project = &quot;cloud-notebooks-managed&quot;
+      family  = &quot;workbench-instances&quot;
+    }
+  }
+}
+</code></pre>
+<h2 id="jupyterlab">變更現有執行個體的 JupyterLab 版本</h2>
+<p>本節說明如何使用 Google Cloud 主控台或 gcloud CLI，變更執行個體的 JupyterLab 版本。</p>
+<h3 id="_5">主控台</h3>
+<p>若要變更現有執行個體的 JupyterLab 版本，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往<strong>執行個體</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/instances">前往執行個體</a>
+2. <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/shut-down.md.txt">關閉執行個體</a>。</p>
+<ol start="3">
+<li>
+<p>按一下執行個體名稱，開啟<strong>執行個體詳細資料</strong>頁面。</p>
+</li>
+<li>
+<p>在<strong>系統</strong>分頁中，執行下列其中一項操作：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>若要啟用 JupyterLab 3，請清除<strong>啟用 JupyterLab 4</strong> 核取方塊。</p>
+</li>
+<li>
+<p>若要啟用 JupyterLab 4，請保持<strong>啟用 JupyterLab 4</strong> 核取方塊為選取狀態。</p>
+</li>
+</ul>
+<ol start="5">
+<li>
+<p>按一下<strong>提交</strong>。</p>
+</li>
+<li>
+<p>若要重新啟動執行個體，請選取執行個體並按一下<strong>啟動</strong>。</p>
+</li>
+</ol>
+<h3 id="gcloud_1">gcloud</h3>
+<p>您可以使用下列指令，變更現有執行個體的 JupyterLab 版本：</p>
+<pre><code class="language-bash">gcloud workbench instances update INSTANCE_NAME \
+    --project=&quot;PROJECT_ID&quot; \
+    --location=&quot;LOCATION&quot; \
+    --metadata=enable-jupyterlab4=ENABLEMENT_BOOLEAN
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的專案 ID</li>
+<li><code>LOCATION</code>：您要建立執行個體的可用區</li>
+<li>
+<h2 id="instance_name-agent-platform-workbench"><code>INSTANCE_NAME</code>：您的 Agent Platform Workbench 執行個體名稱</h2>
+<p><code>ENABLEMENT_BOOLEAN</code>：請使用下列其中一個值：</p>
+</li>
+<li>
+<p><code>false</code>：切換至 JupyterLab 3。</p>
+</li>
+<li><code>true</code>：切換至 JupyterLab 4。根據預設，JupyterLab 4 為啟用狀態。</li>
+</ul>
+<h2 id="jupyterlab-4">JupyterLab 4 的限制</h2>
+<p>在 JupyterLab 4 中排程筆記本執行時，Agent Platform Workbench 會將筆記本目前狀態的副本儲存在 Cloud Storage 中，然後依照排程執行這份副本。如果您編輯原始筆記本，必須建立新的排程來執行更新後的版本。</p>
+<h2 id="_6">網路設定選項</h2>
+<p>Agent Platform Workbench 執行個體必須存取 VPC 網路以外的服務端點。</p>
+<p>您可以透過下列其中一種方式提供存取權：</p>
+<ul>
+<li>
+<p>為執行個體指派外部 IP 位址。建立新執行個體時，系統預設會這麼做。請確認您的環境符合<a href="https://docs.cloud.google.com/vpc/docs/access-apis-external-ip#requirements">存取 Google API 和服務的規定</a>。</p>
+</li>
+<li>
+<p>將執行個體連線至已啟用 <a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt">Private Google Access</a> 的子網路。請確認您的環境符合 <a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access#requirements">Private Google Access 的規定</a>。</p>
+</li>
+</ul>
+<p>如果您使用 <code>private.googleapis.com</code> 或 <code>restricted.googleapis.com</code> VIP 來提供服務端點的存取權，請<a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access#config-domain">為每個必要的服務端點新增 DNS 項目</a>：</p>
+<ul>
+<li><code>notebooks.cloud.google.com</code></li>
+<li><code>notebooks.googleapis.com</code></li>
+<li><code>*.notebooks.byoid.googleusercontent.com</code></li>
+<li><code>*.notebooks.cloud.google.com</code></li>
+<li><code>*.notebooks.googleusercontent.com</code></li>
+<li><code>*.kernels.googleusercontent.com</code></li>
+</ul>
+<p>如果您使用 Private Service Connect，必須為這些網域建立私人 DNS 區域，例如 <code>kernels.googleusercontent.com</code>。請將網域和萬用字元（例如 <code>*.kernels.googleusercontent.com</code>）對應至 Private Service Connect 端點的內部 IP 位址。</p>
+<p>如果您使用<a href="../../../notebooks/workbench/instances/create-third-party-instance.html">第三方憑證</a>，必須使用 <code>restricted.googleapis.com</code> 並新增下列 DNS 項目：</p>
+<ul>
+<li><code>*.byoid.googleusercontent.com</code></li>
+</ul>
+<h3 id="private-service-connect-vpc-service-controls">Private Service Connect 的 VPC Service Controls 考量事項</h3>
+<p>如果您的環境使用 VPC Service Controls，必須將代管 Private Service Connect 端點的專案納入與服務專案相同的服務範圍。這個端點代管專案可以是共用 VPC 主專案或全域轉運中樞專案。</p>
+<p>如果沒有這項設定，VPC Service Controls 會封鎖從 JupyterLab UI 連線至必要網域（例如 <code>*.kernels.googleusercontent.com</code>）的連線。之所以會封鎖，是因為 JupyterLab UI 使用 Kernels Mixer 反向 Proxy，因而觸發 <code>NETWORK_NOT_IN_SAME_SERVICE_PERIMETER</code> 違規。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 使用 Agent Platform 搭配 Private Google Access 存取 Google Cloud API 時，必須將執行個體設定為略過任何網頁 Proxy 或其他網路流量檢查或篩選裝置（例如次世代防火牆），以存取 <a href="https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt">Private Google Access</a> 文件中所列網域內的任何主機名稱。</p>
+</blockquote>
+<h2 id="_7">網路標記</h2>
+<p>新建立的 Agent Platform Workbench 執行個體會自動獲指派 <code>deeplearning-vm</code> 和 <code>notebook-instance</code> 網路標記。</p>
+<p><img alt="主控台導覽選單的「虛擬機器」部分，已選取「VM 執行個體」，顯示目前指派的網路標記。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/notebooks/workbench/images/notebook-network-tags.png" /></p>
+<p>這些標記可讓您透過在 VPC 網路防火牆規則中參照標記，來管理 Agent Platform Workbench 執行個體的進出網路存取權。如需瞭解網路標記的相關資訊，請參閱<a href="https://docs.cloud.google.com/vpc/docs/add-remove-network-tags.md.txt">新增網路標記</a>。</p>
+<p>若要查看 Agent Platform Workbench 執行個體的網路標記，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 主控台中，前往 <strong>VM 執行個體</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/compute/instances">前往 VM 執行個體</a>
+2. 按一下執行個體的名稱。</p>
+<ol start="3">
+<li>在<strong>網路</strong>部分中，找到<strong>網路標記</strong>。</li>
+</ol>
+<h2 id="_8">疑難排解</h2>
+<p>如果您在建立執行個體時遇到問題，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#instances">疑難排解 Agent Platform Workbench</a>，瞭解常見問題的解決方法。</p>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>若要使用筆記本協助您開始使用 Gemini Enterprise Agent Platform 和其他 Google Cloud 服務，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/jupyter-notebooks">Agent Platform 筆記本教學課程</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create-confidential-computing">建立啟用 Confidential Computing 的執行個體</a>。</li>
+<li>若要查看 Agent Platform Workbench 執行個體的健康狀態，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/monitor-health.md.txt">監控健康狀態</a>。</li>
+<li>如需簡化 Agent Platform 網路設定的 Terraform 解決方案，請參閱<a href="https://github.com/GoogleCloudPlatform/cloudnetworking-config-solutions">簡化雲端網路設定解決方案</a>。</li>
+<li>您可以使用私人 IP 建立 Agent Platform Workbench 執行個體。如需 Terraform 解決方案，請參閱 <a href="https://github.com/GoogleCloudPlatform/cloudnetworking-config-solutions/tree/main/execution/06-consumer/Workbench">Workbench</a>。</li>
+<li>若要進一步瞭解授予存取權，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-access.md.txt">管理存取權</a>。</li>
+<li>若要使用 CMEK，請參閱 <a href="../../../notebooks/workbench/instances/cmek.html">CMEK</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/create" target="_blank" rel="noopener">Create</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#_3">建立執行個體</a></li><li class="l3"><a href="#_4">主控台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l2"><a href="#jupyterlab">變更現有執行個體的 JupyterLab 版本</a></li><li class="l3"><a href="#_5">主控台</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l2"><a href="#instance_name-agent-platform-workbench">INSTANCE_NAME：您的 Agent Platform Workbench 執行個體名稱</a></li><li class="l2"><a href="#jupyterlab-4">JupyterLab 4 的限制</a></li><li class="l2"><a href="#_6">網路設定選項</a></li><li class="l3"><a href="#private-service-connect-vpc-service-controls">Private Service Connect 的 VPC Service Controls 考量事項</a></li><li class="l2"><a href="#_7">網路標記</a></li><li class="l2"><a href="#_8">疑難排解</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
