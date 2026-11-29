@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立叢集 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/open-source/ray/create-cluster">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Open Source</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Ray</a><span class="sep">›</span>建立叢集</div>
+<article><h1>建立叢集</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看在 Ray on 上開始使用 Gemma 的範例，請在下列任一環境中執行 "Get started with Gemma on Ray on " 筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_gemma_fine_tuning_batch_deployment_on_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fcommunity%2Fmodel_garden%2Fmodel_garden_gemma_fine_tuning_batch_deployment_on_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/community/model_garden/model_garden_gemma_fine_tuning_batch_deployment_on_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/model_garden/model_garden_gemma_fine_tuning_batch_deployment_on_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>本文件提供在 Gemini Enterprise Agent Platform 上設定 Ray 叢集的指示，以滿足各種需求。例如，如要建置映像檔，請參閱<a href="../../../machine-learning/open-source/ray/create-cluster.html#custom-image">自訂映像檔</a>。有些企業可以使用私人網路。本文件涵蓋 <a href="../../../machine-learning/open-source/ray/create-cluster.html#use-psc-i-egress">Ray on Gemini Enterprise Agent Platform 的 Private Service Connect 介面</a>。另一個使用案例是像存取本機檔案一樣存取遠端檔案（請參閱 <a href="../../../machine-learning/open-source/ray/create-cluster.html#rov-on-nfs">Ray on Agent Platform 網路檔案系統</a>）。</p>
+<h2 id="_1">總覽</h2>
+<p>本文件涵蓋的主題包括：</p>
+<ul>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#create-ray-cluster">在 Gemini Enterprise Agent Platform 上建立 Ray 叢集</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#lifecycle-management">管理 Ray 叢集的生命週期</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#custom-image">建立自訂映像檔</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#private-and-public-connectivity">設定私人與公開連線 (VPC)</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#use-psc-i-egress">為 Ray on Agent Platform 使用 Private Service Connect 介面</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#rov-on-nfs">設定 Ray on Agent Platform Network File System (NFS)</a></li>
+<li><a href="../../../machine-learning/open-source/ray/create-cluster.html#workaround">使用 VPC-SC + VPC 對等互連設定 Ray 儀表板與互動式殼層</a></li>
+</ul>
+<h2 id="ray">建立 Ray 叢集</h2>
+<p>您可以使用 Google Cloud 控制台或 Ray on Agent Platform SDK 來建立 Ray 叢集。叢集最多可有 2,000 個節點。單一工作站集區內的上限為 1,000 個節點。工作站集區的數量沒有限制，但大量的工作站集區（例如 1,000 個各有一個節點的工作站集區）可能會對叢集效能造成負面影響。</p>
+<p>開始之前，請閱讀 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray">Ray on Gemini Enterprise Agent Platform 總覽</a> 並<a href="../../../machine-learning/open-source/ray/set-up.html">設定</a>所有需要的前置工具。</p>
+<p>在 Gemini Enterprise Agent Platform 上建立 Ray 叢集後，可能需要 10 到 20 分鐘才能啟動。</p>
+<h3 id="console">Console</h3>
+<p>根據 <a href="https://docs.ray.io/en/latest/cluster/vms/user-guides/large-cluster-best-practices.html#configuring-the-head-node">OSS Ray 最佳做法</a>建議，為避免在頭節點上執行任何工作負載，系統會強制將 Ray 頭節點的邏輯 CPU 數量設為 0。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Ray on Agent Platform 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/vertex-ai/ray">前往 Ray on Agent Platform 頁面</a>
+2. 按一下 <strong>Create Cluster</strong>，開啟 <strong>Create Cluster</strong> 面板。</p>
+<ol start="3">
+<li>
+<p>針對 <strong>Create Cluster</strong> 面板中的每個步驟，檢查或取代預設叢集資訊。按一下 <strong>Continue</strong> 以完成每個步驟：</p>
+</li>
+<li>
+<p>在 <strong>Name and region</strong> 步驟中，指定叢集的 <strong>Name</strong> 並選擇 <strong>Location</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Compute settings</strong> 步驟中，指定 Gemini Enterprise Agent Platform 上 Ray 叢集頭節點的設定，包括機器類型、加速器類型與數量、磁碟類型與大小，以及複本數量。您可以選擇性地加入自訂映像檔 URI，以指定自訂容器映像檔，加入預設容器映像檔未提供的 Python 相依元件。請參閱<a href="../../../machine-learning/open-source/ray/create-cluster.html#custom-image">自訂映像檔</a>。</p>
+<p>在 <strong>Advanced options</strong> 下方，您可以：
+  - 指定自己的加密金鑰。
+  - 指定<a href="../../../machine-learning/general/custom-service-account.html">自訂服務帳戶</a>。
+  - 如果您不需要在訓練期間監控工作負載的資源統計資料，可以停用指標收集。
+   3. （選用）如要為叢集部署私人端點，建議使用 Private Service Connect 方法。詳情請參閱 <a href="../../../machine-learning/open-source/ray/create-cluster.html#use-psc-i-egress">Ray on Agent Platform 的 Private Service Connect 介面</a>。</p>
+</li>
+<li>
+<p>按一下 <strong>Create</strong>。</p>
+</li>
+</ol>
+<h3 id="ray-on-agent-platform-sdk">Ray on Agent Platform SDK</h3>
+<p>根據 <a href="https://docs.ray.io/en/latest/cluster/vms/user-guides/large-cluster-best-practices.html#configuring-the-head-node">OSS Ray 最佳做法</a>建議，為避免在頭節點上執行任何工作負載，系統會強制將 Ray 頭節點的邏輯 CPU 數量設為 0。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>不建議將頭節點設定為 GPU 節點，並用它來執行實際的訓練工作負載。請改為將頭節點建立為 CPU 節點，並使用建議的機器類型 n1-standard-16（或更大），同時將工作站節點做為 GPU 節點，用於訓練及執行程式碼。</p>
+</blockquote>
+<p>在互動式 Python 環境中，使用下列程式碼在 Gemini Enterprise Agent Platform 上建立 Ray 叢集：</p>
+<pre><code class="language-python">import ray
+import vertex_ray
+from google.cloud import aiplatform
+from vertex_ray import Resources
+from vertex_ray.util.resources import NfsMount
+
+# Define a default CPU cluster, machine_type is n1-standard-16, 1 head node and 1 worker node
+head_node_type = Resources()
+worker_node_types = [Resources()]
+
+# Or define a GPU cluster.
+head_node_type = Resources(
+  machine_type=&quot;n1-standard-16&quot;,
+  node_count=1,
+  custom_image=&quot;us-docker.pkg.dev/my-project/ray-custom.2-9.py310:latest&quot;,  # Optional. When not specified, a prebuilt image is used.
+)
+
+worker_node_types = [Resources(
+  machine_type=&quot;n1-standard-16&quot;,
+  node_count=2,  # Must be &gt;= 1
+  accelerator_type=&quot;NVIDIA_TESLA_T4&quot;,
+  accelerator_count=1,
+  custom_image=&quot;us-docker.pkg.dev/my-project/ray-custom.2-9.py310:latest&quot;,  # When not specified, a prebuilt image is used.
+)]
+# Optional. Create cluster with Network File System (NFS) setup.
+nfs_mount = NfsMount(
+    server=&quot;10.10.10.10&quot;,
+    path=&quot;nfs_path&quot;,
+    mount_point=&quot;nfs_mount_point&quot;,
+)
+aiplatform.init()
+# Initialize Agent Platform to retrieve projects for downstream operations.
+# Create the Ray cluster on Agent Platform
+CLUSTER_RESOURCE_NAME = vertex_ray.create_ray_cluster(
+  head_node_type=head_node_type,
+  network=NETWORK, #Optional
+  worker_node_types=worker_node_types,
+  python_version=&quot;3.10&quot;,  # Optional
+  ray_version=&quot;2.47&quot;,  # Optional
+  cluster_name=CLUSTER_NAME, # Optional
+  service_account=SERVICE_ACCOUNT,  # Optional
+  enable_metrics_collection=True,  # Optional. Enable metrics collection for monitoring.
+  labels=LABELS,  # Optional.
+  nfs_mounts=[nfs_mount],  # Optional.
+
+)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">CLUSTER_NAME</var>: 在 Gemini Enterprise Agent Platform 上為 Ray 叢集取的名稱，在您的專案中必須是唯一的。</p>
+</li>
+<li>
+<p><var translate="no">NETWORK</var>: （選用）您的 VPC 網路完整名稱，格式為 <code>projects/PROJECT_ID/global/networks/VPC_NAME</code>。如要為叢集設定私人端點而非公開端點，請指定要搭配 Ray on Agent Platform 使用的 VPC 網路。詳情請參閱<a href="../../../machine-learning/open-source/ray/create-cluster.html#private-and-public-connectivity">私人與公開連線</a>。</p>
+</li>
+<li>
+<p><strong><var translate="no">VPC_NAME</var></strong>: 選用：VM 運作所在的 VPC。</p>
+</li>
+<li>
+<p><strong><var translate="no">PROJECT_ID</var></strong> : 您的 Google Cloud 專案 ID。您可以在 Google Cloud 控制台的<a href="https://console.cloud.google.com/welcome">歡迎</a>頁面中找到專案 ID。</p>
+</li>
+<li>
+<p><strong><var translate="no">SERVICE_ACCOUNT</var></strong> : 選用：要在叢集上執行 Ray 應用程式的服務帳戶。請授予<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/persistent-resource-create.md.txt#required_roles">必要角色</a>。</p>
+</li>
+<li>
+<p><strong><var translate="no">LABELS</var></strong> : （選用）用於整理 Ray 叢集的使用者自訂中繼資料標籤。標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），且只能包含小寫字母、數字字元、底線和連字號。允許使用國際字元。詳情與標籤範例請參閱 <a href="https://goo.gl/xmQnxf">https://goo.gl/xmQnxf</a>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>與使用開放原始碼 Ray 不同，您不需要使用 <code>ray start</code> 或 <code>ray up</code> 來在 Gemini Enterprise Agent Platform 上建立 Ray 叢集。Gemini Enterprise Agent Platform 會管理機器與 Ray 叢集的佈建作業。</p>
+</blockquote>
+<p>在狀態變更為 <code>RUNNING</code> 之前，您應該會看到下列輸出：</p>
+<p><code>none
+[Ray on Agent Platform]: Cluster State = State.PROVISIONING
+Waiting for cluster provisioning; attempt 1; sleeping for 0:02:30 seconds
+...
+[Ray on Agent Platform]: Cluster State = State.RUNNING</code></p>
+<p>請注意下列事項：</p>
+<ul>
+<li>
+<p>第一個節點是頭節點。</p>
+</li>
+<li>
+<p>不支援 TPU 機器類型。</p>
+</li>
+</ul>
+<h2 id="_2">生命週期管理</h2>
+<p>在 Gemini Enterprise Agent Platform 上的 Ray 叢集生命週期中，每個動作都會對應至一個狀態。下表摘要列出每個狀態的計費狀態與管理選項。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.persistentResources.md.txt#state">參考文件</a>提供每個狀態的定義。</p>
+<table>
+<thead>
+<tr>
+<th>動作</th>
+<th>狀態</th>
+<th>是否計費？</th>
+<th>是否可執行刪除動作？</th>
+<th>是否可執行取消動作？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>使用者建立叢集</td>
+<td>PROVISIONING</td>
+<td>否</td>
+<td>否</td>
+<td>否</td>
+</tr>
+<tr>
+<td>使用者手動擴大或縮小規模</td>
+<td>UPDATING</td>
+<td>是，依即時大小計費</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>叢集執行中</td>
+<td>RUNNING</td>
+<td>是</td>
+<td>是</td>
+<td>不適用 - 您可以刪除</td>
+</tr>
+<tr>
+<td>叢集自動擴大或縮小規模</td>
+<td>UPDATING</td>
+<td>是，依即時大小計費</td>
+<td>是</td>
+<td>否</td>
+</tr>
+<tr>
+<td>使用者刪除叢集</td>
+<td>STOPPING</td>
+<td>否</td>
+<td>否</td>
+<td>不適用 - 已在停止</td>
+</tr>
+<tr>
+<td>叢集進入錯誤狀態</td>
+<td>ERROR</td>
+<td>否</td>
+<td>是</td>
+<td>不適用 - 您可以刪除</td>
+</tr>
+<tr>
+<td>不適用</td>
+<td>STATE_UNSPECIFIED</td>
+<td>否</td>
+<td>是</td>
+<td>不適用</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">自訂映像檔（選用）</h2>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/supported-frameworks.md.txt#ray">預建映像檔</a>符合大多數使用案例。如果您想建置自己的映像檔，請使用 Ray on Gemini Enterprise Agent Platform 預建映像檔做為基底映像檔。請參閱 <a href="https://docs.cloud.google.com/build/docs/building/build-containers.md.txt">Docker 文件</a>，瞭解如何從基底映像檔建置映像檔。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如需 Ray on Agent Platform 預建容器映像檔的詳細資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/supported-frameworks.md.txt#ray">Ray on Agent Platform 支援的版本</a>。</p>
+</blockquote>
+<p>這些基底映像檔包含 Python、Ubuntu 和 Ray 的安裝項目。此外還包含下列相依元件：</p>
+<ul>
+<li>python-json-logger</li>
+<li>google-cloud-resource-manager</li>
+<li>ca-certificates-java</li>
+<li>libatlas-base-dev</li>
+<li>liblapack-dev</li>
+<li>g++, libio-all-perl</li>
+<li>libyaml-0-2.</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如果您使用與使用 Gemini Enterprise Agent Platform 時相同的 Google Cloud 專案中的 <a href="https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt">Artifact Registry</a> 映像檔，則無須進一步設定權限。您可以立即建立使用容器映像檔的 Gemini Enterprise Agent Platform Ray 叢集。</p>
+</blockquote>
+<h2 id="_4">私人與公開連線</h2>
+<p>預設情況下，Ray on Agent Platform 會為互動式開發建立公開的安全端點，供 Gemini Enterprise Agent Platform 上的 Ray 叢集使用。公開連線適用於開發或短暫使用案例。此公開端點可透過網際網路存取。只有至少擁有 Ray 叢集使用者專案的 <a href="../../../machine-learning/general/access-control.html#aiplatform.user">Agent Platform 使用者角色權限</a> 的授權使用者，才能存取叢集。</p>
+<p>如果您需要與叢集建立私人連線，或使用 VPC Service Controls，Gemini Enterprise Agent Platform 上的 Ray 叢集支援 VPC 對等互連。具備私人端點的叢集只能從與 Gemini Enterprise Agent Platform 對等互連的 VPC 網路內的用戶端存取。</p>
+<p>如要為 Ray on Agent Platform 設定使用 VPC 對等互連的私人連線，請在建立叢集時選取 VPC 網路。VPC 網路需要在您的 VPC 網路與 Gemini Enterprise Agent Platform 之間建立<a href="../../../machine-learning/general/vpc-peering.html#set-up-psa">私人服務連線</a>。如果您在控制台中使用 Ray on Agent Platform，可以在<a href="../../../machine-learning/open-source/ray/create-cluster.html#create-ray-cluster">建立叢集</a>時設定私人服務存取連線。</p>
+<p>如果您想搭配 Ray 叢集使用 VPC Service Controls 和 VPC 對等互連，則需要額外設定，才能使用 Ray 儀表板與互動式殼層。請按照 <a href="../../../machine-learning/open-source/ray/create-cluster.html#workaround">使用 VPC-SC + VPC 對等互連的 Ray 儀表板與互動式殼層</a> 中的指示，設定使用者專案中搭配 VPC-SC 與 VPC 對等互連的互動式殼層。</p>
+<p>在 Gemini Enterprise Agent Platform 上建立 Ray 叢集後，您可以使用 Ray 用戶端連線至頭節點。連線環境（例如 Compute Engine VM 或 Vertex AI Workbench 執行個體）必須位於與 Gemini Enterprise Agent Platform 對等互連的 VPC 網路中。請注意，私人服務連線的 IP 位址數量有限，可能導致 IP 位址耗盡。因此，建議將私人連線用於長時間執行的叢集。</p>
+<h2 id="ray-on-gemini-enterprise-agent-platform-private-service-connect">Ray on Gemini Enterprise Agent Platform 的 Private Service Connect 介面</h2>
+<p>Ray 叢集支援 Private Service Connect 介面輸出與 Private Service Connect 介面輸入。</p>
+<p>如要使用 Private Service Connect 介面輸出，請按照下列章節中的指示操作。如果未啟用 VPC Service Controls，具備 Private Service Connect 介面輸出的叢集會使用安全的公開端點進行輸入（搭配 Ray 用戶端）。</p>
+<p>如果已啟用 VPC Service Controls，具備 Private Service Connect 介面輸出的叢集預設會使用 Private Service Connect 介面輸入。如要使用 Ray 用戶端連線，或從筆記本為具備 Private Service Connect 介面輸入的叢集提交工作，請確保筆記本位於使用者專案的 VPC 與子網路內。如需設定 VPC Service Controls 的詳細資訊，請參閱 <a href="../../../machine-learning/general/vpc-service-controls.html">Gemini Enterprise Agent Platform 的 VPC Service Controls</a>。</p>
+<p><img alt="啟用 Private Service Connect 介面的圖表" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/images/psc-i-egress.png" /></p>
+<h3 id="private-service-connect">啟用 Private Service Connect 介面</h3>
+<p>請按照<a href="../../../machine-learning/general/vpc-psc-i-setup.html">設定資源</a>指南，設定您的 Private Service Connect 介面。設定資源後，您就可以在 Gemini Enterprise Agent Platform 上的 Ray 叢集上啟用 Private Service Connect 介面。</p>
+<h3 id="console_1">Console</h3>
+<ol>
+<li>建立叢集時，在指定 <strong>Name and region</strong> 和 <strong>Compute settings</strong> 後，隨即會顯示 <strong>Networking</strong> 選項。</li>
+</ol>
+<p><img alt="控制台指定網路" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/images/networking-optional.png" />
+2. 執行下列其中一項操作來設定網路連結：</p>
+<ul>
+<li>使用您在為 Private Service Connect 設定資源時指定的 <var translate="no">NETWORK_ATTACHMENT_NAME</var> 名稱。</li>
+<li>按一下下拉式選單中顯示的 <strong>Create network attachment</strong> 按鈕，建立新的網路連結。</li>
+</ul>
+<p><img alt="控制台建立新網路" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/images/networking-optional-2.png" />
+3. 按一下 <strong>Create network attachment</strong>。</p>
+<ol start="4">
+<li>在顯示的子工作中，指定新網路連結的名稱、網路和子網路。</li>
+</ol>
+<p><img alt="網路連結" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/images/network-attachment-new.png" />
+5. 按一下 <strong>Create</strong>。</p>
+<h3 id="ray-on-agent-platform-sdk_1">Ray on Agent Platform SDK</h3>
+<p>Ray on Agent Platform SDK 是 Agent Platform SDK for Python 的一部分。如需瞭解如何安裝或更新 Agent Platform SDK for Python，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/install-sdk.md.txt">安裝 Agent Platform SDK for Python</a>。詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Agent Platform SDK for Python API 參考資料</a>文件。</p>
+<pre><code class="language-python">from google.cloud import aiplatform
+import vertex_ray
+
+# Initialization
+aiplatform.init()
+
+# Create a default cluster with network attachment configuration
+
+psc_config = vertex_ray.PscIConfig(network_attachment=NETWORK_ATTACHMENT_NAME)
+cluster_resource_name = vertex_ray.create_ray_cluster(
+   psc_interface_config=psc_config,
+)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><var translate="no">NETWORK_ATTACHMENT_NAME</var>: 您在使用者專案上為 Private Service Connect 設定資源時指定的名稱。</li>
+</ul>
+<h2 id="ray-on-agent-platform-network-file-system-nfs">Ray on Agent Platform Network File System (NFS)</h2>
+<p>如要讓叢集可以使用遠端檔案，請掛接 Network File System (NFS) 共用區。您的工作接著就能像存取本機檔案一樣存取遠端檔案，藉此實現高輸送量與低延遲。</p>
+<h3 id="vpc">VPC 設定</h3>
+<p>設定 VPC 有兩種選項：</p>
+<ol>
+<li><a href="../../../machine-learning/general/vpc-psc-i-setup.html">建立 Private Service Connect 介面網路連結</a>。（建議）</li>
+<li><a href="../../../machine-learning/general/vpc-peering.html">設定 VPC 網路對等互連</a>。</li>
+</ol>
+<h3 id="nfs">設定 NFS 執行個體</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如果您使用<a href="https://docs.cloud.google.com/architecture/filers-on-compute-engine#filer_solutions_in_marketplace">第三方 NFS 解決方案</a>，可以略過這個步驟。</p>
+</blockquote>
+<p>如需建立 Filestore 執行個體的詳細資訊，請參閱<a href="https://docs.cloud.google.com/filestore/docs/creating-instances.md.txt#gcloud">建立執行個體</a>。如果您使用 Private Service Connect 介面方法，建立 Filestore 時不需要選取私人服務存取模式。</p>
+<h3 id="network-file-system-nfs">使用 Network File System (NFS)</h3>
+<p>如要使用 Network File System，請指定 <strong>network</strong> 或 <strong>network attachment</strong>（建議）。</p>
+<h3 id="console_2">Console</h3>
+<ol>
+<li>在建立頁面的 Networking 步驟中，指定 <strong>network</strong> 或 <strong>network attachment</strong>。如要這麼做，請在 Network File System (NFS) 區段下方按一下 <strong>Add NFS mount</strong>，並指定 NFS 掛接（伺服器、路徑和掛接點）。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>server</code></td>
+<td>NFS 伺服器的 IP 位址。必須是您 VPC 中的私人位址。</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>NFS 共用區路徑。必須是以 <code>/</code> 開頭的絕對路徑。</td>
+</tr>
+<tr>
+<td><code>mountPoint</code></td>
+<td>本機掛接點。必須是有效的 UNIX 目錄名稱。例如，如果本機掛接點是 <code>sourceData</code>，請從訓練 VM 執行個體指定路徑 <code>/mnt/nfs/ sourceData</code>。</td>
+</tr>
+</tbody>
+</table>
+<p>詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute.md.txt">指定運算資源的位置</a>。
+2. 指定伺服器、路徑和掛接點。
+   <img alt="NFS 檔案系統" src="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/images/network-file-system-mount.png" /></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>您可以掛接多個 NFS 共用區。按一下 <strong>Add NFS mount</strong> 即可指定另一個 NFS 共用區。</p>
+</blockquote>
+<ol start="3">
+<li>按一下 <strong>Create</strong>。此操作會建立 Ray 叢集。</li>
+</ol>
+<h2 id="vpc-sc-vpc-ray">使用 VPC-SC + VPC 對等互連的 Ray 儀表板與互動式殼層</h2>
+<p>1.
+   設定 <code>peered-dns-domains</code>。</p>
+<p>```bash
+   {
+     VPC_NAME=NETWORK_NAME
+     REGION=LOCATION
+     gcloud services peered-dns-domains create training-cloud \
+     --network=$VPC_NAME \
+     --dns-suffix=$REGION.aiplatform-training.cloud.google.com.</p>
+<pre><code> # Verify
+ gcloud beta services peered-dns-domains list --network $VPC_NAME;
+</code></pre>
+<p>}</p>
+<p>```
+   -
+     <var translate="no">NETWORK_NAME</var>: 變更為對等互連網路。</p>
+<p>-
+     <var translate="no">LOCATION</var>: 想要的位置（例如 <code>us-central1</code>）。</p>
+<p>2.
+   設定 <code>DNS managed zone</code>。</p>
+<p>```bash
+   {
+     PROJECT_ID=PROJECT_ID
+     ZONE_NAME=$PROJECT_ID-aiplatform-training-cloud-google-com
+     DNS_NAME=aiplatform-training.cloud.google.com
+     DESCRIPTION=aiplatform-training.cloud.google.com</p>
+<pre><code> gcloud dns managed-zones create $ZONE_NAME  \
+ --visibility=private  \
+ --networks=https://www.googleapis.com/compute/v1/projects/$PROJECT_ID/global/networks/$VPC_NAME  \
+ --dns-name=$DNS_NAME  \
+ --description="Training $DESCRIPTION"
+</code></pre>
+<p>}</p>
+<p>```
+   -
+     <var translate="no">PROJECT_ID</var>: 您的專案 ID。您可以在 Google Cloud 控制台的<a href="https://console.cloud.google.com/welcome">歡迎</a>頁面中找到這些 ID。</p>
+<p>3.
+   記錄 DNS 交易。</p>
+<p>```bash
+   {
+     gcloud dns record-sets transaction start --zone=$ZONE_NAME</p>
+<pre><code> gcloud dns record-sets transaction add \
+ --name=$DNS_NAME. \
+ --type=A 199.36.153.4 199.36.153.5 199.36.153.6 199.36.153.7 \
+ --zone=$ZONE_NAME \
+ --ttl=300
+
+ gcloud dns record-sets transaction add \
+ --name=*.$DNS_NAME. \
+ --type=CNAME $DNS_NAME. \
+ --zone=$ZONE_NAME \
+ --ttl=300
+
+ gcloud dns record-sets transaction execute --zone=$ZONE_NAME
+</code></pre>
+<p>}</p>
+<p>```
+4.
+   提交已啟用互動式殼層 + VPC-SC + VPC 對等互連的訓練工作。</p>
+<h2 id="_5">共同責任</h2>
+<p>保護 Gemini Enterprise Agent Platform 上的工作負載安全是共同責任。Gemini Enterprise Agent Platform 會定期升級基礎架構設定以解決安全性弱點，但為了避免搶先執行中的工作負載，Gemini Enterprise Agent Platform 不會自動將您現有的 Gemini Enterprise Agent Platform Ray 叢集與持續性資源升級。因此，您須負責下列工作：</p>
+<ol>
+<li>定期刪除並重新建立 Gemini Enterprise Agent Platform Ray 叢集與持續性資源，以使用最新的基礎架構版本。Gemini Enterprise Agent Platform 建議至少每 30 天重新建立一次叢集與持續性資源。</li>
+<li>正確設定您使用的任何自訂映像檔。</li>
+</ol>
+<p>詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/shared-responsibility.md.txt">共同責任</a>。</p>
+<h2 id="_6">後續步驟</h2>
+<ul>
+<li><a href="../../../machine-learning/open-source/ray/develop-application.html">在 Gemini Enterprise Agent Platform 上開發 Ray 應用程式</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray/create-cluster" target="_blank" rel="noopener">Create Cluster</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l2"><a href="#ray">建立 Ray 叢集</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#ray-on-agent-platform-sdk">Ray on Agent Platform SDK</a></li><li class="l2"><a href="#_2">生命週期管理</a></li><li class="l2"><a href="#_3">自訂映像檔（選用）</a></li><li class="l2"><a href="#_4">私人與公開連線</a></li><li class="l2"><a href="#ray-on-gemini-enterprise-agent-platform-private-service-connect">Ray on Gemini Enterprise Agent Platform 的 Private Service Connect 介面</a></li><li class="l3"><a href="#private-service-connect">啟用 Private Service Connect 介面</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#ray-on-agent-platform-sdk_1">Ray on Agent Platform SDK</a></li><li class="l2"><a href="#ray-on-agent-platform-network-file-system-nfs">Ray on Agent Platform Network File System (NFS)</a></li><li class="l3"><a href="#vpc">VPC 設定</a></li><li class="l3"><a href="#nfs">設定 NFS 執行個體</a></li><li class="l3"><a href="#network-file-system-nfs">使用 Network File System (NFS)</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l2"><a href="#vpc-sc-vpc-ray">使用 VPC-SC + VPC 對等互連的 Ray 儀表板與互動式殼層</a></li><li class="l2"><a href="#_5">共同責任</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

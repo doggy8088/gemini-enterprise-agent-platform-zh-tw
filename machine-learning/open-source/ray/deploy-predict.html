@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部署與預測 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/open-source/ray/deploy-predict">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Open Source</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Ray</a><span class="sep">›</span>部署與預測</div>
+<article><h1>部署與預測</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看在 Ray on 上開始使用 PyTorch 的範例，請在下列其中一個環境中執行「Get started with PyTorch on Ray on 」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fray_on_vertex_ai%2Fget_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>在 Gemini Enterprise Agent Platform 上的 Ray 叢集上訓練模型後，請依照下列流程部署模型，以處理線上推論請求：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如要從已訓練的模型取得批次推論，請依照下列流程：將模型上傳至 Model Registry，然後依照<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions.md.txt">從自訂訓練模型取得批次推論</a>的操作說明進行。</p>
+</blockquote>
+<ul>
+<li>
+<p>從 <a href="https://docs.ray.io/en/latest/tune/tutorials/tune-trial-checkpoints.html">Ray 檢查點</a>匯出模型。</p>
+</li>
+<li>
+<p>將模型上傳至 <a href="../../../machine-learning/model-registry/introduction.html">Model Registry</a>。</p>
+</li>
+<li>
+<p>將模型部署至端點。</p>
+</li>
+<li>
+<p>提出推論請求。</p>
+</li>
+</ul>
+<p>開始之前，請務必閱讀 <a href="../../../machine-learning/open-source/ray.html">Ray on Agent Platform 總覽</a>，並<a href="../../../machine-learning/open-source/ray/set-up.html">設定</a>所有需要的必要工具。</p>
+<p>本節中的步驟假設您在互動式 Python 環境中使用 Ray on Agent Platform SDK。</p>
+<h2 id="gemini-enterprise-agent-platform-ray">Gemini Enterprise Agent Platform 線上推論與 Ray 推論的比較</h2>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th><a href="../../../machine-learning/open-source/ray/deploy-predict.html">Gemini Enterprise Agent Platform 線上推論</a>（建議使用）</th>
+<th>Ray 推論 (Ray Serve)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>擴充性</td>
+<td>依據流量自動調整規模（即使是 LLM 模型也具有高度擴充性）</td>
+<td>透過分散式後端與自訂資源管理實現高度擴充性</td>
+</tr>
+<tr>
+<td>基礎架構管理</td>
+<td>由 Google Cloud 完整代管，營運負擔較低</td>
+<td>需要在您的基礎架構或 Kubernetes 叢集上進行較多手動設定與管理</td>
+</tr>
+<tr>
+<td>API／支援的功能</td>
+<td>REST 與 gRPC API、線上與批次推論、可解釋性功能、批次處理、快取、串流</td>
+<td>REST 與 gRPC API、即時與批次推論、模型組合、批次處理、快取、串流</td>
+</tr>
+<tr>
+<td>模型格式</td>
+<td>支援 TensorFlow、PyTorch、scikit-learn、XGBoost 等各種框架，可使用預先建置的容器或任何自訂容器</td>
+<td>支援 TensorFlow、PyTorch、scikit-learn 等各種框架。</td>
+</tr>
+<tr>
+<td>易用性</td>
+<td>設定與管理較為容易，並與其他 Gemini Enterprise Agent Platform 功能整合</td>
+<td>更具彈性且可自訂，但需要更深入瞭解 Ray</td>
+</tr>
+<tr>
+<td>成本</td>
+<td>成本取決於機器類型、加速器與副本數</td>
+<td>成本取決於您的基礎架構選擇</td>
+</tr>
+<tr>
+<td>專門功能</td>
+<td>模型監控、A/B 測試、流量拆分、Gemini Enterprise Agent Platform Model Registry 與 Gemini Enterprise Agent Platform Pipelines 整合</td>
+<td>進階模型組合、集成模型、自訂推論邏輯、與 Ray 生態系整合</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ray-on-agent-platform">匯入並初始化 Ray on Agent Platform 用戶端</h2>
+<p>如果您已連線至 Gemini Enterprise Agent Platform 上的 Ray 叢集，請重新啟動核心並執行下列程式碼。<code>runtime_env</code> 變數在連線時是必要的，用於執行線上推論指令。</p>
+<pre><code class="language-python">import ray
+import vertexai
+
+# The CLUSTER_RESOURCE_NAME is the one returned from vertex_ray.create_ray_cluster.
+address = 'vertex_ray://{}'.format(CLUSTER_RESOURCE_NAME)
+
+# Initialize Agent Platform to retrieve projects for downstream operations.
+vertexai.init(staging_bucket=BUCKET_URI)
+
+# Shutdown cluster and reconnect with required dependencies in the runtime_env.
+ray.shutdown()
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">CLUSTER_RESOURCE_NAME</var>：Ray on Agent Platform 叢集的完整資源名稱，在您的專案中必須是唯一的。</p>
+</li>
+<li>
+<p><var translate="no">BUCKET_URI</var> 是用來儲存模型構件的 Cloud Storage 值區。</p>
+</li>
+</ul>
+<h2 id="model-registry">訓練模型並將其匯出至 Model Registry</h2>
+<p>從 Ray 檢查點匯出 Gemini Enterprise Agent Platform 模型，並將模型上傳至 Model Registry。</p>
+<h3 id="tensorflow">TensorFlow</h3>
+<pre><code class="language-python">import numpy as np
+from ray.air import session, CheckpointConfig, ScalingConfig
+from ray.air.config import RunConfig
+from ray.train import SyncConfig
+from ray.train.tensorflow import TensorflowCheckpoint, TensorflowTrainer
+from ray import train
+import tensorflow as tf
+
+from vertex_ray.predict import tensorflow
+
+# Required dependencies at runtime
+runtime_env = {
+  &quot;pip&quot;: [
+      &quot;ray==2.47.1&quot;, # pin the Ray version to prevent it from being overwritten
+      &quot;tensorflow&quot;,
+      &quot;IPython&quot;,
+      &quot;numpy&quot;,
+  ],
+}
+
+# Initialize  Ray on Agent Platform client for remote cluster connection
+ray.init(address=address, runtime_env=runtime_env)
+
+# Define a TensorFlow model.
+
+def create_model():
+  model = tf.keras.Sequential([tf.keras.layers.Dense(1, activation=&quot;linear&quot;, input_shape=(4,))])
+  model.compile(optimizer=&quot;Adam&quot;, loss=&quot;mean_squared_error&quot;, metrics=[&quot;mse&quot;])
+  return model
+
+def train_func(config):
+  n = 100
+  # Create a fake dataset
+  # data   : X - dim = (n, 4)
+  # target : Y - dim = (n, 1)
+  X = np.random.normal(0, 1, size=(n, 4))
+  Y = np.random.uniform(0, 1, size=(n, 1))
+
+  strategy = tf.distribute.experimental.MultiWorkerMirroredStrategy()
+  with strategy.scope():
+      model = create_model()
+      print(model)
+
+  for epoch in range(config[&quot;num_epochs&quot;]):
+      model.fit(X, Y, batch_size=20)
+      tf.saved_model.save(model, &quot;temp/my_model&quot;)
+      checkpoint = TensorflowCheckpoint.from_saved_model(&quot;temp/my_model&quot;)
+      train.report({}, checkpoint=checkpoint)
+
+trainer = TensorflowTrainer(
+  train_func,
+  train_loop_config={&quot;num_epochs&quot;: 5},
+  scaling_config=ScalingConfig(num_workers=1),
+  run_config=RunConfig(
+      storage_path=f'{BUCKET_URI}/ray_results/tensorflow',
+      checkpoint_config=CheckpointConfig(
+          num_to_keep=1  # Keep all checkpoints.
+      ),
+      sync_config=SyncConfig(
+          sync_artifacts=True,
+      ),
+  ),
+)
+
+# Train the model.
+result = trainer.fit()
+
+# Register the trained model to Model Registry.
+vertex_model = tensorflow.register_tensorflow(
+  result.checkpoint,
+)
+</code></pre>
+<h3 id="sklearn">sklearn</h3>
+<pre><code class="language-python">from vertex_ray.predict import sklearn
+from ray.train.sklearn import SklearnCheckpoint
+
+vertex_model = sklearn.register_sklearn(
+  result.checkpoint,
+)
+</code></pre>
+<h3 id="xgboost">XGBoost</h3>
+<pre><code class="language-python">from vertex_ray.predict import xgboost
+from ray.train.xgboost import XGBoostTrainer
+
+# Initialize  Ray on Agent Platform client for remote cluster connection
+ray.init(address=address, runtime_env=runtime_env)
+
+# Define an XGBoost model.
+train_dataset = ray.data.from_pandas(
+pd.DataFrame([{&quot;x&quot;: x, &quot;y&quot;: x + 1} for x in range(32)]))
+
+run_config = RunConfig(
+storage_path=f'{BUCKET_URI}/ray_results/xgboost',
+checkpoint_config=CheckpointConfig(
+    num_to_keep=1  # Keep all checkpoints.
+),
+sync_config=SyncConfig(sync_artifacts=True),
+)
+
+trainer = XGBoostTrainer(
+label_column=&quot;y&quot;,
+params={&quot;objective&quot;: &quot;reg:squarederror&quot;},
+scaling_config=ScalingConfig(num_workers=3),
+datasets={&quot;train&quot;: train_dataset},
+run_config=run_config,
+)
+# Train the model.
+result = trainer.fit()
+
+# Register the trained model to Model Registry.
+vertex_model = xgboost.register_xgboost(
+result.checkpoint,
+)
+</code></pre>
+<h3 id="pytorch">PyTorch</h3>
+<ul>
+<li>
+<p>將 Ray 檢查點轉換為模型。</p>
+</li>
+<li>
+<p>建置 <code>model.mar</code>。</p>
+</li>
+<li>
+<p>使用 <code>model.mar</code> 建立 LocalModel。</p>
+</li>
+<li>
+<p>上傳至 Model Registry。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+如要查看在 Vertex AI 上開始使用 Ray 的範例，請在下列其中一個環境中執行「Get started with Ray on 」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fray_on_vertex_ai%2Fget_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/get_started_with_pytorch_rov.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<h2 id="_1">將模型部署至線上端點以進行推論</h2>
+<p>將模型部署至線上端點。詳情請參閱<a href="../../../machine-learning/general/deployment.html">將模型部署至端點</a>。</p>
+<pre><code class="language-python">DEPLOYED_NAME = model.display_name + &quot;-endpoint&quot;
+TRAFFIC_SPLIT = {&quot;0&quot;: 100}
+MACHINE_TYPE = &quot;n1-standard-4&quot;
+
+endpoint = vertex_model.deploy(
+    deployed_model_display_name=DEPLOYED_NAME,
+    traffic_split=TRAFFIC_SPLIT,
+    machine_type=MACHINE_TYPE,
+)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p>（選用）<var translate="no">DEPLOYED_NAME</var>：已部署模型的顯示名稱。如果您在建立時未提供名稱，系統會使用模型的 <code>display_name</code>。</p>
+</li>
+<li>
+<p>（選用）<var translate="no">TRAFFIC_SPLIT</var>：從已部署模型的 ID 對應到應轉送至該已部署模型的端點流量百分比。如果已部署模型的 ID 未列在這個對應表中，該模型就不會收到流量。流量百分比值加總必須為 100；如果端點目前不接受任何流量，對應表必須為空。正在部署的模型的鍵為 <code>"0"</code>。例如 <code>{"0": 100}</code>。</p>
+</li>
+<li>
+<p>（選用）<var translate="no">MACHINE_TYPE</var>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute.md.txt#specify">指定運算資源</a>。</p>
+</li>
+</ul>
+<h2 id="_2">提出推論請求</h2>
+<p>將推論請求傳送至端點。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-online-predictions.md.txt">從自訂訓練模型取得線上推論</a>。</p>
+<pre><code class="language-python">pred_request = [
+    [ 1.7076793 , 0.23412449, 0.95170785, -0.10901471],
+    [-0.81881499, 0.43874669, -0.25108584, 1.75536031]
+]
+
+endpoint.predict(pred_request)
+</code></pre>
+<p>您應該會看到類似下列的輸出：</p>
+<pre><code class="language-python">Prediction(predictions=[0.7891440987586975, 0.5843208432197571],
+ deployed_model_id='3829557218101952512',
+ model_version_id='1',
+ model_resource_name='projects/123456789/locations/us-central1/models/123456789101112',
+ explanations=None)
+</code></pre>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray/view-logs.md.txt">查看 Gemini Enterprise Agent Platform 上 Ray 叢集的日誌</a></p>
+</li>
+<li>
+<p><a href="../../../machine-learning/open-source/ray/delete-cluster.html">刪除 Ray 叢集</a></p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray/deploy-predict" target="_blank" rel="noopener">Deploy and predict</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gemini-enterprise-agent-platform-ray">Gemini Enterprise Agent Platform 線上推論與 Ray 推論的比較</a></li><li class="l2"><a href="#ray-on-agent-platform">匯入並初始化 Ray on Agent Platform 用戶端</a></li><li class="l2"><a href="#model-registry">訓練模型並將其匯出至 Model Registry</a></li><li class="l3"><a href="#tensorflow">TensorFlow</a></li><li class="l3"><a href="#sklearn">sklearn</a></li><li class="l3"><a href="#xgboost">XGBoost</a></li><li class="l3"><a href="#pytorch">PyTorch</a></li><li class="l2"><a href="#_1">將模型部署至線上端點以進行推論</a></li><li class="l2"><a href="#_2">提出推論請求</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Model Monitoring 進行批次推論 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/model-monitoring/model-monitoring-batch-predictions">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Model Monitoring</a><span class="sep">›</span>使用 Model Monitoring 進行批次推論</div>
+<article><h1>使用 Model Monitoring 進行批次推論</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is covered by the
+<a href="https://cloud.google.com/terms/service-terms#1">Pre-GA Offerings Terms</a> of the Google Cloud
+Terms of Service. For this feature, you can process personal data
+as outlined in the <a href="https://cloud.google.com/terms/data-processing-terms">Data Processing Security Terms</a>,
+subject to the restrictions described in the <a href="https://cloud.google.com/terms/">Google Cloud Terms of Service</a>.
+Pre-GA products and features might have limited support, and changes to
+pre-GA products and features might not be compatible with other pre-GA versions.
+For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>本頁說明如何設定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions.md.txt">批次推論工作請求</a>，使其包含一次性的 Model Monitoring 分析。對於批次推論，Model Monitoring 支援類別型與數值型輸入特徵的特徵偏斜偵測。</p>
+<p>若要建立含有 Model Monitoring 偏斜分析的批次推論工作，您必須在請求中同時納入批次推論輸入資料與模型的原始訓練資料。只有在建立新的批次推論工作時，才能加入 Model Monitoring 分析。</p>
+<p>如需進一步瞭解偏斜，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview">Model Monitoring 簡介</a>。</p>
+<p>如需設定 Model Monitoring 以用於線上（即時）推論的操作說明，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/using-model-monitoring">使用 Model Monitoring</a>。</p>
+<h2 id="_1">必要條件</h2>
+<p>若要將 Model Monitoring 用於批次推論，請完成下列事項：</p>
+<ol>
+<li>
+<p>在 Gemini Enterprise Agent Platform Model Registry 中備妥一個模型，其類型為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/overview">表格型 AutoML</a>或表格型<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview.md.txt">自訂訓練</a>。</p>
+</li>
+<li>
+<p>將訓練資料上傳至 <a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">Cloud Storage</a> 或 <a href="https://docs.cloud.google.com/bigquery/docs/loading-data.md.txt">BigQuery</a>，並取得該資料的 URI 連結。</p>
+</li>
+</ol>
+<ul>
+<li>對於使用 AutoML 訓練的模型，您可以改用訓練資料集的<a href="../../machine-learning/datasets/export-metadata-annotations.html#export_a_dataset_using_the_or_the_api">資料集 ID</a>。
+3. Model Monitoring 會將訓練資料與批次推論輸出進行比較。請確認訓練資料與批次推論輸出使用受支援的檔案格式：</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>模型類型</th>
+<th>訓練資料</th>
+<th>批次推論輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自訂訓練</td>
+<td>CSV、JSONL、BigQuery、<code>TfRecord(tf.train.Example)</code></td>
+<td>JSONL</td>
+</tr>
+<tr>
+<td>表格型 AutoML</td>
+<td>CSV、JSONL、BigQuery、<code>TfRecord(tf.train.Example)</code></td>
+<td>CSV、JSONL、BigQuery、<code>TfRecord(Protobuf.Value)</code></td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>選用：對於自訂訓練模型，請將模型的<a href="../../machine-learning/model-monitoring/schemas.html#parse-batch-schemas">結構描述</a>上傳至 Cloud Storage。Model Monitoring 需要結構描述才能計算偏斜偵測的基準分佈。</li>
+</ol>
+<h2 id="_2">請求批次推論</h2>
+<p>您可以使用下列方法，將 Model Monitoring 設定加入批次推論工作：</p>
+<h3 id="console">Console</h3>
+<p>請依下列操作說明，提出已啟用 Model Monitoring 的批次推論請求：</p>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-batch-predictions.md.txt#make-batch-request">表格型 AutoML 分類與迴歸</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/get-predictions.md.txt#make_a_batch_prediction_request_to_your_model">表格型 AutoML 預測</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions.md.txt">表格型自訂訓練</a></p>
+</li>
+</ul>
+<h3 id="rest-api">REST API</h3>
+<p>請依下列操作說明，使用 REST API 提出批次推論請求：</p>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-batch-predictions.md.txt#make-batch-request">表格型 AutoML 分類與迴歸</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/forecasting/get-predictions.md.txt#make_a_batch_prediction_request_to_your_model">表格型 AutoML 預測</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions.md.txt">表格型自訂訓練</a></p>
+</li>
+</ul>
+<p>建立批次推論請求時，請將下列 Model Monitoring 設定加入請求 JSON 主體：</p>
+<pre><code>&quot;modelMonitoringConfig&quot;: {
+ &quot;alertConfig&quot;: {
+   &quot;emailAlertConfig&quot;: {
+     &quot;userEmails&quot;: &quot;EMAIL_ADDRESS&quot;
+   },
+  &quot;notificationChannels&quot;: [NOTIFICATION_CHANNELS]
+ },
+ &quot;objectiveConfigs&quot;: [
+   {
+     &quot;trainingDataset&quot;: {
+       &quot;dataFormat&quot;: &quot;csv&quot;,
+       &quot;gcsSource&quot;: {
+         &quot;uris&quot;: [
+           &quot;TRAINING_DATASET&quot;
+         ]
+       }
+     },
+     &quot;trainingPredictionSkewDetectionConfig&quot;: {
+       &quot;skewThresholds&quot;: {
+         &quot;FEATURE_1&quot;: {
+           &quot;value&quot;: VALUE_1
+         },
+         &quot;FEATURE_2&quot;: {
+           &quot;value&quot;: VALUE_2
+         }
+       }
+     }
+   }
+ ]
+}
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">EMAIL_ADDRESS</var> 是您希望接收 Model Monitoring 快訊的電子郵件地址。例如 <code>example@example.com</code>。</p>
+</li>
+<li>
+<p><var translate="no">NOTIFICATION_CHANNELS</var>：您希望接收 Model Monitoring 快訊的 <a href="https://docs.cloud.google.com/monitoring/support/notification-options.md.txt">Cloud Monitoring 通知管道</a>清單。請使用通知管道的資源名稱，您可以透過<a href="https://docs.cloud.google.com/monitoring/alerts/using-channels-api#api-list-channels">列出專案中的通知管道</a>取得這些名稱。例如 <code>"projects/my-project/notificationChannels/1355376463305411567",
+  "projects/my-project/notificationChannels/1355376463305411568"</code>。</p>
+</li>
+<li>
+<p><var translate="no">TRAINING_DATASET</var> 是儲存在 Cloud Storage 中的訓練資料集連結。</p>
+</li>
+<li>
+<p>若要使用 BigQuery 訓練資料集的連結，請將 <code>gcsSource</code> 欄位替換為下列內容：</p>
+</li>
+</ul>
+<p><code>"bigquerySource": {
+      {
+        "inputUri": "TRAINING_DATASET"
+      }
+   }</code>
+  - 若要使用 AutoML 模型的連結，請將 <code>gcsSource</code> 欄位替換為下列內容：</p>
+<p><code>"dataset": "TRAINING_DATASET"</code>
+- <var translate="no">FEATURE_1</var>:<var translate="no">VALUE_1</var> 與 <var translate="no">FEATURE_2</var>:<var translate="no">VALUE_2</var> 是您要監控的每個特徵的快訊閾值。例如，若您指定 <code>Age=0.4</code>，當 <code>Age</code> 特徵的輸入分佈與基準分佈之間的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview#stat-distance">統計距離</a>超過 0.4 時，Model Monitoring 就會記錄快訊。根據預設，系統會監控每個類別型與數值型特徵，閾值為 0.3。</p>
+<p>如需進一步瞭解 Model Monitoring 設定，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt">監控工作參考資料</a>。</p>
+<h3 id="python">Python</h3>
+<p>請參閱<a href="https://colab.sandbox.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/batch_prediction_model_monitoring.ipynb">範例筆記本</a>，瞭解如何為自訂表格模型執行含有 Model Monitoring 的批次推論工作。</p>
+<p><br /></p>
+<p>Model Monitoring 會自動透過電子郵件通知您工作更新與快訊。</p>
+<h2 id="_3">存取偏斜指標</h2>
+<p>您可以使用下列方法存取批次推論工作的偏斜指標：</p>
+<h3 id="console_1">Console（直方圖）</h3>
+<p>使用 Google Cloud console 查看每個受監控特徵的特徵分佈直方圖，並瞭解哪些變化導致了偏斜：</p>
+<ol>
+<li>前往「Batch predictions」頁面：</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/batch-predictions">前往 Batch predictions</a>
+2. 在「Batch predictions」頁面中，點按您要分析的批次推論工作。</p>
+<ol start="3">
+<li>
+<p>點按「Model Monitoring Alerts」分頁，查看模型輸入特徵清單以及相關資訊，例如每個特徵的快訊閾值。</p>
+</li>
+<li>
+<p>若要分析某個特徵，請點按該特徵的名稱。頁面會顯示該特徵的特徵分佈直方圖。</p>
+</li>
+</ol>
+<p>將資料分佈視覺化為直方圖，可讓您快速聚焦於資料中發生的變化。之後，您可能會決定調整特徵產生管線或重新訓練模型。</p>
+<p><img alt="顯示輸入資料分佈與訓練資料分佈的直方圖範例，用於偏斜偵測。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/model-monitoring/images/skew_detection_distribution_bp.png" /></p>
+<h3 id="consolejson">Console（JSON 檔案）</h3>
+<p>使用 Google Cloud console 以 JSON 格式存取指標：</p>
+<ol>
+<li>前往「Batch predictions」頁面：</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/batch-predictions">前往 Batch predictions</a>
+2. 點按批次推論監控工作的名稱。</p>
+<ol start="3">
+<li>
+<p>點按「Monitoring properties」分頁。</p>
+</li>
+<li>
+<p>點按「Monitoring output directory」連結，該連結會將您導向 Cloud Storage 值區。</p>
+</li>
+<li>
+<p>點按 <strong><code>metrics/</code></strong> 資料夾。</p>
+</li>
+<li>
+<p>點按 <strong><code>skew/</code></strong> 資料夾。</p>
+</li>
+<li>
+<p>點按 <code>feature_skew.json</code> 檔案，該檔案會將您導向「Object details」頁面。</p>
+</li>
+<li>
+<p>使用下列任一方式開啟 JSON 檔案：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>點按「Download」，然後在本機文字編輯器中開啟檔案。</p>
+</li>
+<li>
+<p>使用 <strong>gsutil URI</strong> 路徑，在 Cloud Shell 或本機終端機中執行 <code>gcloud storage cat gsutil_URI</code>。</p>
+</li>
+</ul>
+<p><code>feature_skew.json</code> 檔案包含一個字典，其中鍵為特徵名稱，值為特徵偏斜。例如：</p>
+<pre><code>{
+  &quot;cnt_ad_reward&quot;: 0.670936,
+  &quot;cnt_challenge_a_friend&quot;: 0.737924,
+  &quot;cnt_completed_5_levels&quot;: 0.549467,
+  &quot;month&quot;: 0.293332,
+  &quot;operating_system&quot;: 0.05758,
+  &quot;user_pseudo_id&quot;: 0.1
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>請參閱<a href="https://colab.sandbox.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/batch_prediction_model_monitoring.ipynb">範例筆記本</a>，瞭解如何在執行含有 Model Monitoring 的批次推論工作後，為自訂表格模型存取偏斜指標。</p>
+<h2 id="_4">偵錯批次推論監控失敗</h2>
+<p>如果批次推論監控工作失敗，您可以在 Google Cloud console 中找到偵錯記錄檔：</p>
+<ol>
+<li>前往「Batch predictions」頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/batch-predictions">前往 Batch predictions</a>
+2. 點按失敗的批次推論監控工作的名稱。</p>
+<ol start="3">
+<li>
+<p>點按「Monitoring properties」分頁。</p>
+</li>
+<li>
+<p>點按「Monitoring output directory」連結，該連結會將您導向 Cloud Storage 值區。</p>
+</li>
+<li>
+<p>點按 <strong><code>logs/</code></strong> 資料夾。</p>
+</li>
+<li>
+<p>點按任一 <code>.INFO</code> 檔案，該檔案會將您導向「Object details」頁面。</p>
+</li>
+<li>
+<p>使用下列任一方式開啟記錄檔：</p>
+</li>
+</ol>
+<ul>
+<li>
+<p>點按「Download」，然後在本機文字編輯器中開啟檔案。</p>
+</li>
+<li>
+<p>使用 <strong>gsutil URI</strong> 路徑，在 Cloud Shell 或本機終端機中執行 <code>gcloud storage cat gsutil_URI</code>。</p>
+</li>
+</ul>
+<h2 id="_5">筆記本教學課程</h2>
+<p>透過下列端對端教學課程，進一步瞭解如何使用 Model Monitoring 取得模型的視覺化呈現與統計資料。</p>
+<h3 id="automl">AutoML</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_automl.ipynb">Model Monitoring 適用於 AutoML 表格模型</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_automl_image_batch.ipynb">Model Monitoring 適用於 AutoML 圖片模型的批次預測</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_automl_image_online.ipynb">Model Monitoring 適用於 AutoML 圖片模型的線上預測</a></li>
+</ul>
+<h3 id="_6">自訂</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_custom.ipynb">Model Monitoring 適用於自訂表格模型</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_custom_tf_serving.ipynb">Model Monitoring 適用於使用 TensorFlow Serving 容器的自訂表格模型</a></li>
+</ul>
+<h3 id="xgboost">XGBoost 模型</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_xgboost.ipynb">Gemini Enterprise Agent Platform Model Monitoring 適用於 XGBoost 模型</a></li>
+</ul>
+<h3 id="vertex-explainable-ai">Vertex Explainable AI 特徵歸因</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb">Gemini Enterprise Agent Platform Model Monitoring 搭配 Explainable AI 特徵歸因</a></li>
+</ul>
+<h3 id="_7">批次推論</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/batch_prediction_model_monitoring.ipynb">Gemini Enterprise Agent Platform 批次預測搭配 Model Monitoring</a></li>
+</ul>
+<h3 id="_8">表格模型的設定</h3>
+<ul>
+<li><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/get_started_with_model_monitoring_setup.ipynb">Gemini Enterprise Agent Platform Model Monitoring 適用於表格模型的設定</a></li>
+</ul>
+<h2 id="_9">接下來</h2>
+<ul>
+<li>瞭解如何使用 <a href="../../machine-learning/model-monitoring/using-model-monitoring.html">Model Monitoring</a>。</li>
+<li>瞭解 Model Monitoring 如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview">計算訓練—服務偏斜與推論漂移</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/model-monitoring-batch-predictions" target="_blank" rel="noopener">Model Monitoring batch predictions</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">必要條件</a></li><li class="l2"><a href="#_2">請求批次推論</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_3">存取偏斜指標</a></li><li class="l3"><a href="#console_1">Console（直方圖）</a></li><li class="l3"><a href="#consolejson">Console（JSON 檔案）</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_4">偵錯批次推論監控失敗</a></li><li class="l2"><a href="#_5">筆記本教學課程</a></li><li class="l3"><a href="#automl">AutoML</a></li><li class="l3"><a href="#_6">自訂</a></li><li class="l3"><a href="#xgboost">XGBoost 模型</a></li><li class="l3"><a href="#vertex-explainable-ai">Vertex Explainable AI 特徵歸因</a></li><li class="l3"><a href="#_7">批次推論</a></li><li class="l3"><a href="#_8">表格模型的設定</a></li><li class="l2"><a href="#_9">接下來</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

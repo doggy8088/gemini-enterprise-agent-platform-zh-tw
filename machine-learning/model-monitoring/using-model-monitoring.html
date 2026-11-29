@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用模型監控 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/model-monitoring/using-model-monitoring">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Model Monitoring</a><span class="sep">›</span>使用模型監控</div>
+<article><h1>使用模型監控</h1>
+<blockquote>
+<p>[!NOTE]
+如需深入瞭解，請在下列其中一個環境中執行「Use Gemini Enterprise Agent Platform Model Monitoring to detect drift and training-prediction skew.」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />在 Colab 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fmodel_monitoring%2Fmodel_monitoring.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />在 Colab Enterprise 中開啟</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/model_monitoring/model_monitoring.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />在 Agent Platform Workbench 中開啟</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />在 GitHub 上查看</a></p>
+</blockquote>
+<p>本頁說明如何為部署到線上預測端點的模型建立、管理模型監控工作，以及解讀監控結果。Gemini Enterprise Agent Platform 模型監控支援對類別與數值輸入特徵進行特徵偏斜與漂移偵測。</p>
+<p>當模型在正式環境中部署並啟用模型監控後，傳入的預測請求會記錄在您 Google Cloud 專案中的 BigQuery 資料表中。記錄的請求所包含的輸入特徵值隨後會接受偏斜或漂移分析。</p>
+<p>如果您提供模型的原始訓練資料集，就可以啟用偏斜偵測；否則，您應該啟用漂移偵測。如需更多資訊，請參閱<a href="../../machine-learning/model-monitoring/overview.html">Gemini Enterprise Agent Platform 模型監控簡介</a>。</p>
+<h2 id="_1">必要條件</h2>
+<p>若要使用模型監控，請完成下列事項：</p>
+<ol>
+<li>在 Agent Platform 中有可用的模型，該模型必須是<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/overview">表格 AutoML</a>或匯入的表格<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/overview.md.txt">自訂訓練</a>類型。</li>
+</ol>
+<ul>
+<li>如果您使用的是現有端點，請確認端點下部署的所有模型都是表格 AutoML 或匯入的自訂訓練類型。
+2. 如果您要啟用偏斜偵測，請將訓練資料上傳到 <a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">Cloud Storage</a> 或 <a href="https://docs.cloud.google.com/bigquery/docs/loading-data.md.txt">BigQuery</a>，並取得該資料的 URI 連結。對於漂移偵測，不需要訓練資料。</li>
+</ul>
+<ol start="3">
+<li>選用：對於自訂訓練模型，請將模型的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/schemas">分析執行個體結構描述</a>上傳到 Cloud Storage。模型監控需要結構描述才能開始監控程序並計算偏斜偵測的基準分佈。如果您在建立工作時沒有提供結構描述，工作會維持在待處理狀態，直到模型監控可以從模型收到的前 1000 個預測請求自動解析結構描述為止。</li>
+</ol>
+<h2 id="_2">建立模型監控工作</h2>
+<p>若要設定偏斜偵測或漂移偵測，請建立模型部署監控工作：</p>
+<h3 id="console">Console</h3>
+<p>若要使用 Google Cloud console 建立模型部署監控工作，請建立端點：</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>若要為現有端點啟用模型監控，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/using-model-monitoring#update-model-monitoring-job">編輯端點的設定</a>。</p>
+</blockquote>
+<ol>
+<li>在 Google Cloud console 中，前往 <strong>Agent Platform Endpoints</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints/">前往端點</a>
+2. 按一下<strong>建立端點</strong>。</p>
+<ol start="3">
+<li>
+<p>在<strong>新端點</strong>窗格中，為端點命名並設定區域。</p>
+</li>
+<li>
+<p>按一下<strong>繼續</strong>。</p>
+</li>
+<li>
+<p>在<strong>模型名稱</strong>欄位中，選取匯入的自訂訓練模型或表格 AutoML 模型。</p>
+</li>
+<li>
+<p>在<strong>版本</strong>欄位中，選取模型的版本。</p>
+</li>
+<li>
+<p>按一下<strong>繼續</strong>。</p>
+</li>
+<li>
+<p>在<strong>模型監控</strong>窗格中，確認<strong>為此端點啟用模型監控</strong>已切換為開啟。您設定的任何監控設定都適用於部署到該端點的所有模型。</p>
+</li>
+<li>
+<p>輸入<strong>監控工作顯示名稱</strong>。</p>
+</li>
+<li>
+<p>輸入<strong>監控時間範圍長度</strong>。</p>
+</li>
+<li>
+<p>在<strong>通知電子郵件</strong>中，輸入一或多個以半形逗號分隔的電子郵件地址，以便在模型超出警示閾值時接收警示。</p>
+</li>
+<li>
+<p>（選用）在<strong>通知管道</strong>中，加入 <a href="https://docs.cloud.google.com/monitoring/support/notification-options.md.txt">Cloud Monitoring</a> 管道，以便在模型超出警示閾值時接收警示。您可以選取現有的 Cloud Monitoring 管道，或按一下<strong>管理通知管道</strong>來建立新的管道。Console 支援 PagerDuty、Slack 和 Pub/Sub 通知管道。</p>
+</li>
+<li>
+<p>輸入<strong>取樣率</strong>。</p>
+</li>
+<li>
+<p>選用：輸入<strong>預測輸入結構描述</strong>和<strong>分析輸入結構描述</strong>。</p>
+</li>
+<li>
+<p>按一下<strong>繼續</strong>。<strong>監控目標</strong>窗格隨即開啟，提供偏斜或漂移偵測選項：</p>
+<h3 id="_3">偏斜偵測</h3>
+<ol>
+<li>選取<strong>訓練-推論偏斜偵測</strong>。</li>
+<li>在<strong>訓練資料來源</strong>下方，提供訓練資料來源。</li>
+<li>在<strong>目標欄位</strong>下方，輸入訓練資料中模型要預測的欄位名稱。這個欄位會從監控分析中排除。</li>
+<li>選用：在<strong>警示閾值</strong>下方，指定觸發警示的閾值。如需瞭解如何設定閾值格式，請將指標懸停在說明圖示上。</li>
+<li>按一下<strong>建立</strong>。</li>
+</ol>
+<h3 id="_4">漂移偵測</h3>
+<ol>
+<li>選取<strong>預測漂移偵測</strong>。</li>
+<li>選用：在<strong>警示閾值</strong>下方，指定觸發警示的閾值。如需瞭解如何設定閾值格式，請將指標懸停在說明圖示上。</li>
+<li>按一下<strong>建立</strong>。</li>
+</ol>
+</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>若要使用 gcloud CLI 建立模型部署監控工作，請先將模型部署到端點：</p>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-online-predictions.md.txt#deploy-model">將模型部署到端點</a>。</p>
+</li>
+<li>
+<p><a href="../../machine-learning/general/deployment.html">部署自訂表格模型</a>。</p>
+</li>
+</ul>
+<p>監控工作設定適用於端點下所有已部署的模型。</p>
+<p>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/model-monitoring-jobs/create.md.txt"><code>gcloud ai model-monitoring-jobs create</code></a> 指令。</p>
+<pre><code>gcloud ai model-monitoring-jobs create \
+  --project=PROJECT_ID \
+  --region=REGION \
+  --display-name=MONITORING_JOB_NAME \
+  --emails=EMAIL_ADDRESS_1,EMAIL_ADDRESS_2 \
+  --endpoint=ENDPOINT_ID \
+  [--feature-thresholds=FEATURE_1=THRESHOLD_1, FEATURE_2=THRESHOLD_2] \
+  [--prediction-sampling-rate=SAMPLING_RATE] \
+  [--monitoring-frequency=MONITORING_FREQUENCY] \
+  [--analysis-instance-schema=ANALYSIS_INSTANCE_SCHEMA] \
+  --target-field=TARGET_FIELD \
+  --bigquery-uri=BIGQUERY_URI
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">PROJECT_ID</var> 是您的 Google Cloud 專案 ID。例如，<code>my-project</code>。</p>
+</li>
+<li>
+<p><var translate="no">REGION</var> 是監控工作的位置。例如，<code>us-central1</code>。</p>
+</li>
+<li>
+<p><var translate="no">MONITORING_JOB_NAME</var> 是監控工作的名稱。例如，<code>my-job</code>。</p>
+</li>
+<li>
+<p><var translate="no">EMAIL_ADDRESS</var> 是您想接收模型監控警示的電子郵件地址。例如，<code>example@example.com</code>。</p>
+</li>
+<li>
+<p><var translate="no">ENDPOINT_ID</var> 是模型部署所在的端點 ID。例如，<code>1234567890987654321</code>。</p>
+</li>
+<li>
+<p>選用：<var translate="no">FEATURE_1=THRESHOLD_1</var> 是您想監控的每個特徵的警示閾值。例如，如果您指定 <code>Age=0.4</code>，當 <code>Age</code> 特徵的輸入分佈與基準分佈之間的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview#stat-distance">統計距離</a>超過 0.4 時，模型監控會記錄警示。根據預設，每個類別與數值特徵都會以 0.3 的閾值進行監控。</p>
+</li>
+<li>
+<p>選用：<var translate="no">SAMPLING_RATE</var> 是您想記錄的傳入預測請求比例。例如，<code>0.5</code>。如果未指定，模型監控會記錄所有預測請求。</p>
+</li>
+<li>
+<p>選用：<var translate="no">MONITORING_FREQUENCY</var> 是您希望監控工作針對最近記錄的輸入執行的頻率。最小粒度為 1 小時。預設值為 24 小時。例如，<code>2</code>。</p>
+</li>
+<li>
+<p>選用：<var translate="no">ANALYSIS_INSTANCE_SCHEMA</var> 是描述輸入資料格式的結構描述檔案的 Cloud Storage URI。例如，<code>gs://test-bucket/schema.yaml</code>。</p>
+</li>
+<li>
+<p>（僅偏斜偵測需要）<var translate="no">TARGET_FIELD</var> 是模型要預測的欄位。這個欄位會從監控分析中排除。例如，<code>housing-price</code>。</p>
+</li>
+<li>
+<p>（僅偏斜偵測需要）<var translate="no">BIGQUERY_URI</var> 是儲存在 BigQuery 中的訓練資料集的連結，使用下列格式：</p>
+</li>
+</ul>
+<p><code>bq://\PROJECT.\DATASET.\TABLE</code></p>
+<p>例如，<code>bq://\my-project.\housing-data.\san-francisco</code>。</p>
+<p>您可以將 <code>bigquery-uri</code> 旗標替換為指向訓練資料集的其他連結：
+  - 對於儲存在 Cloud Storage 值區中的 CSV 檔案，請使用 <code>--data-format=csv --gcs-uris=gs://BUCKET_NAME/OBJECT_NAME</code>。</p>
+<ul>
+<li>
+<p>對於儲存在 Cloud Storage 值區中的 TFRecord 檔案，請使用 <code>--data-format=tf-record --gcs-uris=gs://BUCKET_NAME/OBJECT_NAME</code>。</p>
+</li>
+<li>
+<p>對於<a href="../../machine-learning/datasets/export-metadata-annotations.html#exporting_a_dataset_using_the_or_the_api">表格 AutoML 代管資料集</a>，請使用 <code>--dataset=DATASET_ID</code>。</p>
+</li>
+</ul>
+<h3 id="python-sdk">Python SDK</h3>
+<p>如需瞭解完整的端對端模型監控 API 工作流程，請參閱<a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb">範例筆記本</a>。</p>
+<h3 id="rest-api">REST API</h3>
+<ol>
+<li>如果您尚未這麼做，請將模型部署到端點。在模型部署說明的<strong>取得端點 ID</strong> 步驟中，請記下 JSON 回應中的 <code>deployedModels.id</code> 值，稍後會用到：</li>
+</ol>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-online-predictions.md.txt#deploy-model">部署模型</a>。</p>
+</li>
+<li>
+<p><a href="../../machine-learning/general/deployment.html">部署自訂表格模型</a>。</p>
+</li>
+</ul>
+<ol start="2">
+<li>建立模型監控工作請求。下列說明示範如何為漂移偵測建立基本的監控工作。如需自訂 JSON 請求，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt">監控工作參考</a>。</li>
+</ol>
+<p>在使用下列任何請求資料之前，請先進行以下替換：
+   - <var translate="no">PROJECT_ID</var>：是您的 Google Cloud 專案 ID。例如，<code>my-project</code>。
+   - <var translate="no">LOCATION</var>：是監控工作的位置。例如，<code>us-central1</code>。
+   - <var translate="no">MONITORING_JOB_NAME</var>：是監控工作的名稱。例如，<code>my-job</code>。
+   - <var translate="no">PROJECT_NUMBER</var>：是您的 Google Cloud 專案編號。例如，<code>1234567890</code>。
+   - <var translate="no">ENDPOINT_ID</var> 是模型部署所在的端點 ID。例如，<code>1234567890</code>。
+   - <var translate="no">DEPLOYED_MODEL_ID</var>：是已部署模型的 ID。
+   - <var translate="no">FEATURE</var>:<var scope="VALUE" translate="no">VALUE</var> 是您想監控的每個特徵的警示閾值。例如，如果您指定 <code>"Age": {"value": 0.4}</code>，當 <code>Age</code> 特徵的輸入分佈與基準分佈之間的<a href="../../machine-learning/model-monitoring/overview.html#stat-distance">統計距離</a>超過 0.4 時，模型監控會記錄警示。根據預設，每個類別與數值特徵都會以 0.3 的閾值進行監控。
+   - <var translate="no">EMAIL_ADDRESS</var>：是您想接收模型監控警示的電子郵件地址。例如，<code>example@example.com</code>。
+   - <var translate="no">NOTIFICATION_CHANNELS</var>：是一份 <a href="https://docs.cloud.google.com/monitoring/support/notification-options.md.txt">Cloud Monitoring 通知管道</a>清單，您想在這些管道接收模型監控警示。請使用通知管道的資源名稱，您可以透過<a href="https://docs.cloud.google.com/monitoring/alerts/using-channels-api#api-list-channels">列出專案中的通知管道</a>取得。例如，<code>"projects/my-project/notificationChannels/1355376463305411567",
+     "projects/my-project/notificationChannels/1355376463305411568"</code>。
+   - 選用：<var translate="no">ANALYSIS_INSTANCE_SCHEMA</var> 是描述輸入資料格式的結構描述檔案的 Cloud Storage URI。例如，<code>gs://test-bucket/schema.yaml</code>。</p>
+<p>請求 JSON 主體：</p>
+<p><code>{
+     "displayName":"MONITORING_JOB_NAME",
+     "endpoint":"projects/PROJECT_NUMBER/locations/LOCATION/endpoints/ENDPOINT_ID",
+     "modelDeploymentMonitoringObjectiveConfigs": {
+        "deployedModelId": "DEPLOYED_MODEL_ID",
+        "objectiveConfig":  {
+           "predictionDriftDetectionConfig": {
+               "driftThresholds": {
+                 "FEATURE_1": {
+                   "value": VALUE_1
+                  },
+                 "FEATURE_2": {
+                   "value": VALUE_2
+                  }
+               }
+            },
+         },
+     },
+     "loggingSamplingStrategy": {
+        "randomSampleConfig":  {
+           "sampleRate":  0.5,
+        },
+     },
+     "modelDeploymentMonitoringScheduleConfig": {
+        "monitorInterval": {
+           "seconds": 3600,
+        },
+     },
+     "modelMonitoringAlertConfig": {
+        "emailAlertConfig": {
+           "userEmails": ["EMAIL_ADDRESS"],
+        },
+        "notificationChannels": [NOTIFICATION_CHANNELS]
+     },
+     "analysisInstanceSchemaUri": ANALYSIS_INSTANCE_SCHEMA
+   }</code></p>
+<p>若要傳送您的請求，請展開下列其中一個選項：</p>
+<p>#### curl（Linux、macOS 或 Cloud Shell）</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI；或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+   在終端機中執行下列指令，即可在目前目錄中建立或覆寫這個檔案：</p>
+<p><code>cat &gt; request.json &lt;&lt; 'EOF'
+   {
+     "displayName":"MONITORING_JOB_NAME",
+     "endpoint":"projects/PROJECT_NUMBER/locations/LOCATION/endpoints/ENDPOINT_ID",
+     "modelDeploymentMonitoringObjectiveConfigs": {
+        "deployedModelId": "DEPLOYED_MODEL_ID",
+        "objectiveConfig":  {
+           "predictionDriftDetectionConfig": {
+               "driftThresholds": {
+                 "FEATURE_1": {
+                   "value": VALUE_1
+                  },
+                 "FEATURE_2": {
+                   "value": VALUE_2
+                  }
+               }
+            },
+         },
+     },
+     "loggingSamplingStrategy": {
+        "randomSampleConfig":  {
+           "sampleRate":  0.5,
+        },
+     },
+     "modelDeploymentMonitoringScheduleConfig": {
+        "monitorInterval": {
+           "seconds": 3600,
+        },
+     },
+     "modelMonitoringAlertConfig": {
+        "emailAlertConfig": {
+           "userEmails": ["EMAIL_ADDRESS"],
+        },
+        "notificationChannels": [NOTIFICATION_CHANNELS]
+     },
+     "analysisInstanceSchemaUri": ANALYSIS_INSTANCE_SCHEMA
+   }
+   EOF</code></p>
+<p>然後執行下列指令來傳送您的 REST 請求：</p>
+<p><code>curl -X POST \
+        -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+        -H "Content-Type: application/json; charset=utf-8" \
+        -d @request.json \
+        "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/modelDeploymentMonitoringJobs"</code></p>
+<p>#### PowerShell（Windows）</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中。
+   在終端機中執行下列指令，即可在目前目錄中建立或覆寫這個檔案：</p>
+<p><code>@'
+   {
+     "displayName":"MONITORING_JOB_NAME",
+     "endpoint":"projects/PROJECT_NUMBER/locations/LOCATION/endpoints/ENDPOINT_ID",
+     "modelDeploymentMonitoringObjectiveConfigs": {
+        "deployedModelId": "DEPLOYED_MODEL_ID",
+        "objectiveConfig":  {
+           "predictionDriftDetectionConfig": {
+               "driftThresholds": {
+                 "FEATURE_1": {
+                   "value": VALUE_1
+                  },
+                 "FEATURE_2": {
+                   "value": VALUE_2
+                  }
+               }
+            },
+         },
+     },
+     "loggingSamplingStrategy": {
+        "randomSampleConfig":  {
+           "sampleRate":  0.5,
+        },
+     },
+     "modelDeploymentMonitoringScheduleConfig": {
+        "monitorInterval": {
+           "seconds": 3600,
+        },
+     },
+     "modelMonitoringAlertConfig": {
+        "emailAlertConfig": {
+           "userEmails": ["EMAIL_ADDRESS"],
+        },
+        "notificationChannels": [NOTIFICATION_CHANNELS]
+     },
+     "analysisInstanceSchemaUri": ANALYSIS_INSTANCE_SCHEMA
+   }
+   '@  | Out-File -FilePath request.json -Encoding utf8</code></p>
+<p>然後執行下列指令來傳送您的 REST 請求：</p>
+<p>```
+   $cred = gcloud auth print-access-token
+   $headers = @{ "Authorization" = "Bearer $cred" }</p>
+<p>Invoke-WebRequest <code>-Method POST</code>
+       -Headers $headers <code>-ContentType: "application/json; charset=utf-8"</code>
+       -InFile request.json `
+       -Uri "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/modelDeploymentMonitoringJobs" | Select-Object -Expand Content
+   ```</p>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<p><code>{
+     "name": "projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_NUMBER",
+     ...
+     "state": "JOB_STATE_PENDING",
+     "scheduleState": "OFFLINE",
+     ...
+     "bigqueryTables": [
+       {
+         "logSource": "SERVING",
+         "logType": "PREDICT",
+         "bigqueryTablePath": "bq://PROJECT_ID.model_deployment_monitoring_8451189418714202112.serving_predict"
+       }
+     ],
+     ...
+   }</code></p>
+<p><br /></p>
+<p>建立監控工作後，模型監控會將傳入的預測請求記錄在產生的 BigQuery 資料表中，資料表名稱為 <code>PROJECT_ID.model_deployment_monitoring_ENDPOINT_ID.serving_predict</code>。如果已啟用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging.md.txt#model-monitoring">請求-回應記錄</a>，模型監控會將傳入的請求記錄在請求-回應記錄所使用的同一個 BigQuery 資料表中。</p>
+<h3 id="_5">（選用）為模型監控工作設定警示</h3>
+<p>您可以透過警示來監控及偵錯模型監控工作。模型監控會自動透過電子郵件通知您工作更新，但您也可以透過 Cloud Logging 和 Cloud Monitoring 通知管道來設定警示。</p>
+<h3 id="_6">電子郵件</h3>
+<p>發生下列事件時，模型監控會向您在建立模型監控工作時指定的每個電子郵件地址傳送電子郵件通知：</p>
+<ul>
+<li>每次設定偏斜或漂移偵測時。</li>
+<li>每次更新現有模型監控工作設定時。</li>
+<li>每次排程監控管線執行失敗時。</li>
+</ul>
+<h3 id="cloud-logging">Cloud Logging</h3>
+<p>若要為排程監控管線執行啟用記錄，請將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt"><code>modelDeploymentMonitoringJobs</code></a> 設定中的 <code>enableMonitoringPipelineLogs</code> 欄位設為 <code>true</code>。設定監控工作時以及每次監控間隔，都會將偵錯記錄寫入 Cloud Logging。</p>
+<p>偵錯記錄會以 <code>model_monitoring</code> 的記錄名稱寫入 Cloud Logging。例如：</p>
+<pre><code class="language-bash">logName=&quot;projects/model-monitoring-demo/logs/aiplatform.googleapis.com%2Fmodel_monitoring&quot; resource.labels.model_deployment_monitoring_job=6680511704087920640
+</code></pre>
+<p>以下是一個工作進度記錄項目的範例：</p>
+<pre><code class="language-json">{
+&quot;insertId&quot;: &quot;e2032791-acb9-4d0f-ac73-89a38788ccf3@a1&quot;,
+&quot;jsonPayload&quot;: {
+  &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.logging.ModelMonitoringPipelineLogEntry&quot;,
+  &quot;statusCode&quot;: {
+    &quot;message&quot;: &quot;Scheduled model monitoring pipeline finished successfully for job projects/677687165274/locations/us-central1/modelDeploymentMonitoringJobs/6680511704087920640&quot;
+  },
+  &quot;modelDeploymentMonitoringJob&quot;: &quot;projects/677687165274/locations/us-central1/modelDeploymentMonitoringJobs/6680511704087920640&quot;
+},
+&quot;resource&quot;: {
+  &quot;type&quot;: &quot;aiplatform.googleapis.com/ModelDeploymentMonitoringJob&quot;,
+  &quot;labels&quot;: {
+    &quot;model_deployment_monitoring_job&quot;: &quot;6680511704087920640&quot;,
+    &quot;location&quot;: &quot;us-central1&quot;,
+    &quot;resource_container&quot;: &quot;projects/677687165274&quot;
+  }
+},
+&quot;timestamp&quot;: &quot;2022-02-04T15:33:54.778883Z&quot;,
+&quot;severity&quot;: &quot;INFO&quot;,
+&quot;logName&quot;: &quot;projects/model-monitoring-demo/logs/staging-aiplatform.sandbox.googleapis.com%2Fmodel_monitoring&quot;,
+&quot;receiveTimestamp&quot;: &quot;2022-02-04T15:33:56.343298321Z&quot;
+}
+</code></pre>
+<p><br /></p>
+<h3 id="_7">通知管道</h3>
+<p>每次排程監控管線執行失敗時，模型監控會向您在建立模型監控工作時指定的 Cloud Monitoring 通知管道傳送通知。</p>
+<h2 id="_8">為特徵異常設定警示</h2>
+<p>當特徵的閾值被超出時，模型監控會偵測到異常。模型監控會自動透過電子郵件通知您偵測到的異常，但您也可以透過 Cloud Logging 和 Cloud Monitoring 通知管道來設定警示。</p>
+<h3 id="_9">電子郵件</h3>
+<p>在每個監控間隔中，如果至少有一個特徵的閾值被超出，模型監控會向您在建立模型監控工作時指定的每個電子郵件地址傳送電子郵件警示。電子郵件訊息包含下列內容：</p>
+<ul>
+<li>監控工作執行的時間。</li>
+<li>出現偏斜或漂移的特徵名稱。</li>
+<li>警示閾值以及記錄的統計距離量測值。</li>
+</ul>
+<h3 id="cloud-logging_1">Cloud Logging</h3>
+<p>若要啟用 Cloud Logging 警示，請將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt#ModelMonitoringAlertConfig"><code>ModelMonitoringAlertConfig</code></a> 設定中的 <code>enableLogging</code> 欄位設為 <code>true</code>。</p>
+<p>在每個監控間隔中，如果至少有一個特徵的分佈超出該特徵的閾值，就會將異常記錄寫入 Cloud Logging。您可以將記錄轉發到 Cloud Logging 支援的任何服務，例如 Pub/Sub。</p>
+<p>異常會以 <code>model_monitoring_anomaly</code> 的記錄名稱寫入 Cloud Logging。例如：</p>
+<pre><code class="language-bash">logName=&quot;projects/model-monitoring-demo/logs/aiplatform.googleapis.com%2Fmodel_monitoring_anomaly&quot; resource.labels.model_deployment_monitoring_job=6680511704087920640
+</code></pre>
+<p>以下是一個異常記錄項目的範例：</p>
+<pre><code class="language-json">{
+&quot;insertId&quot;: &quot;b0e9c0e9-0979-4aff-a5d3-4c0912469f9a@a1&quot;,
+&quot;jsonPayload&quot;: {
+  &quot;anomalyObjective&quot;: &quot;RAW_FEATURE_SKEW&quot;,
+  &quot;endTime&quot;: &quot;2022-02-03T19:00:00Z&quot;,
+  &quot;featureAnomalies&quot;: [
+    {
+      &quot;featureDisplayName&quot;: &quot;age&quot;,
+      &quot;deviation&quot;: 0.9,
+      &quot;threshold&quot;: 0.7
+    },
+    {
+      &quot;featureDisplayName&quot;: &quot;education&quot;,
+      &quot;deviation&quot;: 0.6,
+      &quot;threshold&quot;: 0.3
+    }
+  ],
+  &quot;totalAnomaliesCount&quot;: 2,
+  &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.logging.ModelMonitoringAnomaliesLogEntry&quot;,
+  &quot;startTime&quot;: &quot;2022-02-03T18:00:00Z&quot;,
+  &quot;modelDeploymentMonitoringJob&quot;: &quot;projects/677687165274/locations/us-central1/modelDeploymentMonitoringJobs/6680511704087920640&quot;,
+  &quot;deployedModelId&quot;: &quot;1645828169292316672&quot;
+},
+&quot;resource&quot;: {
+  &quot;type&quot;: &quot;aiplatform.googleapis.com/ModelDeploymentMonitoringJob&quot;,
+  &quot;labels&quot;: {
+    &quot;model_deployment_monitoring_job&quot;: &quot;6680511704087920640&quot;,
+    &quot;location&quot;: &quot;us-central1&quot;,
+    &quot;resource_container&quot;: &quot;projects/677687165274&quot;
+  }
+},
+&quot;timestamp&quot;: &quot;2022-02-03T19:00:00Z&quot;,
+&quot;severity&quot;: &quot;WARNING&quot;,
+&quot;logName&quot;: &quot;projects/model-monitoring-demo/logs/staging-aiplatform.sandbox.googleapis.com%2Fmodel_monitoring_anomaly&quot;,
+&quot;receiveTimestamp&quot;: &quot;2022-02-03T19:59:52.121398388Z&quot;
+}
+</code></pre>
+<p><br /></p>
+<h3 id="_10">通知管道</h3>
+<p>在每個監控間隔中，如果至少有一個特徵的閾值被超出，模型監控會向您在建立模型監控工作時指定的 Cloud Monitoring 通知管道傳送警示。警示包含觸發警示的模型監控工作的相關資訊。</p>
+<h2 id="_11">更新模型監控工作</h2>
+<p>您可以查看、更新、暫停及刪除模型監控工作。您必須先暫停工作，才能刪除它。</p>
+<h3 id="console_1">Console</h3>
+<p>Google Cloud console 不支援暫停與刪除；請改用 gcloud CLI。</p>
+<p>若要更新模型監控工作的參數：</p>
+<ol>
+<li>在 Google Cloud console 中，前往 <strong>Agent Platform Endpoints</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints/">前往端點</a>
+2. 按一下您要編輯的端點名稱。</p>
+<ol start="3">
+<li>
+<p>按一下<strong>編輯設定</strong>。</p>
+</li>
+<li>
+<p>在<strong>編輯端點</strong>窗格中，選取<strong>模型監控</strong>或<strong>監控目標</strong>。</p>
+</li>
+</ol>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>若要為現有端點啟用模型監控，請確認<strong>為此端點啟用模型監控</strong>已在<strong>模型監控</strong>下方切換為開啟。</p>
+</blockquote>
+<ol start="5">
+<li>
+<p>更新您要變更的欄位。</p>
+</li>
+<li>
+<p>按一下<strong>更新</strong>。</p>
+</li>
+</ol>
+<p>若要查看模型的指標、警示與監控屬性：</p>
+<ol>
+<li>在 Google Cloud console 中，前往 <strong>Agent Platform Endpoints</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints/">前往端點</a>
+2. 按一下端點名稱。</p>
+<ol start="3">
+<li>在要查看的模型的<strong>監控</strong>欄位中，按一下<strong>已啟用</strong>。</li>
+</ol>
+<h3 id="gcloud_1">gcloud</h3>
+<p>執行下列指令：</p>
+<pre><code>gcloud ai model-monitoring-jobs COMMAND MONITORING_JOB_ID \
+  --PARAMETER=VALUE --project=PROJECT_ID --region=LOCATION
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">COMMAND</var> 是您想對監控工作執行的指令。例如，<code>update</code>、<code>pause</code>、<code>resume</code> 或 <code>delete</code>。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/model-monitoring-jobs.md.txt">gcloud CLI 參考</a>。</p>
+</li>
+<li>
+<p><var translate="no">MONITORING_JOB_ID</var> 是監控工作的 ID。例如，<code>123456789</code>。您可以透過<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api.md.txt#retrieve_the_endpoint_id">擷取端點資訊</a>找到 ID，或在 Google Cloud console 中查看模型的<strong>監控屬性</strong>。ID 包含在監控工作資源名稱中，格式為 <code>projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_ID</code>。</p>
+</li>
+<li>
+<p>（選用）<var translate="no">PARAMETER=VALUE</var> 是您想更新的參數。只有使用 <code>update</code> 指令時才需要這個旗標。例如，<code>monitoring-frequency=2</code>。如需可更新的參數清單，請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/model-monitoring-jobs/update.md.txt">gcloud CLI 參考</a>。</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_ID</var> 是您的 Google Cloud 專案 ID。例如，<code>my-project</code>。</p>
+</li>
+<li>
+<p><var translate="no">LOCATION</var> 是監控工作的位置。例如，<code>us-central1</code>。</p>
+</li>
+</ul>
+<h3 id="rest-api_1">REST API</h3>
+<h3 id="_12">暫停工作</h3>
+<p>在使用下列任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">PROJECT_NUMBER</var>：您的 Google Cloud 專案編號。例如，<code>1234567890</code>。</li>
+<li><var translate="no">LOCATION</var>：監控工作的位置。例如，<code>us-central1</code>。</li>
+<li><var translate="no">MONITORING_JOB_ID</var>：監控工作的 ID。例如，<code>0987654321</code>。</li>
+</ul>
+<p>若要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI；或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d &quot;&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_ID:pause&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_ID:pause&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<pre><code>{}
+</code></pre>
+<p><br /></p>
+<h3 id="_13">刪除工作</h3>
+<p>在使用下列任何請求資料之前，請先進行以下替換：</p>
+<ul>
+<li><var translate="no">PROJECT_NUMBER</var>：您的 Google Cloud 專案編號。例如，<code>my-project</code>。</li>
+<li><var translate="no">LOCATION</var>：監控工作的位置。例如，<code>us-central1</code>。</li>
+<li><var translate="no">MONITORING_JOB_ID</var>：監控工作的 ID。例如，<code>0987654321</code>。</li>
+</ul>
+<p>若要傳送您的請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_1">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI；或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_ID&quot;
+</code></pre>
+<h4 id="powershellwindows_1">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，以您的使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_NUMBER/locations/LOCATION/modelDeploymentMonitoringJobs/MONITORING_JOB_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列內容的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_NUMBER/locations/LOCATION/operations/MONITORING_JOB_ID&quot;,
+  ...
+  &quot;done&quot;: true,
+  ...
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_14">分析偏斜與漂移資料</h2>
+<p>您可以使用 Google Cloud console 來視覺化每個受監控特徵的分佈，並瞭解哪些變化導致了偏斜或漂移。您可以將特徵值分佈查看為直方圖。</p>
+<h3 id="console_2">Console</h3>
+<ol>
+<li>若要在 Google Cloud console 中前往特徵分佈直方圖，請前往<strong>端點</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/endpoints/">前往端點</a>
+2. 在<strong>端點</strong>頁面中，按一下要分析的端點。</p>
+<ol start="3">
+<li>
+<p>在您選取的端點詳細資料頁面上，會列出部署在該端點上的所有模型。按一下要分析的模型名稱。</p>
+</li>
+<li>
+<p>模型的詳細資料頁面會列出模型的輸入特徵，以及相關資訊，例如每個特徵的警示閾值和該特徵先前的警示次數。</p>
+</li>
+<li>
+<p>若要分析特徵，請按一下特徵名稱。頁面會顯示該特徵的特徵分佈直方圖。</p>
+</li>
+</ol>
+<p>對於每個受監控的特徵，您可以在 Google Cloud console 中查看最近 50 個監控工作的分佈。對於偏斜偵測，訓練資料分佈會顯示在輸入資料分佈旁邊：</p>
+<p><img alt="顯示偏斜偵測的輸入資料分佈與訓練資料分佈範例的直方圖。" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/model-monitoring/images/skew_detection_distribution.png" /></p>
+<p>將資料分佈視覺化為直方圖，可讓您快速聚焦於資料中發生的變化。之後，您可能會決定調整特徵產生管線或重新訓練模型。</p>
+<h2 id="_15">後續步驟</h2>
+<ul>
+<li>遵循 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.modelDeploymentMonitoringJobs.md.txt">API 文件</a>，使用模型監控。</li>
+<li>遵循 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/model-monitoring-jobs.md.txt">gcloud CLI 文件</a>，使用模型監控。</li>
+<li>在 Colab 中試用範例筆記本<a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb">（在 Colab 中開啟）</a>，或<a href="https://www.github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_monitoring/model_monitoring.ipynb">在 GitHub 上查看</a>。</li>
+<li>瞭解模型監控如何<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/overview">計算訓練-推論偏斜與預測漂移</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/using-model-monitoring" target="_blank" rel="noopener">Using model monitoring</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">必要條件</a></li><li class="l2"><a href="#_2">建立模型監控工作</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#_3">偏斜偵測</a></li><li class="l3"><a href="#_4">漂移偵測</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#python-sdk">Python SDK</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l3"><a href="#_5">（選用）為模型監控工作設定警示</a></li><li class="l3"><a href="#_6">電子郵件</a></li><li class="l3"><a href="#cloud-logging">Cloud Logging</a></li><li class="l3"><a href="#_7">通知管道</a></li><li class="l2"><a href="#_8">為特徵異常設定警示</a></li><li class="l3"><a href="#_9">電子郵件</a></li><li class="l3"><a href="#cloud-logging_1">Cloud Logging</a></li><li class="l3"><a href="#_10">通知管道</a></li><li class="l2"><a href="#_11">更新模型監控工作</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l3"><a href="#_12">暫停工作</a></li><li class="l3"><a href="#_13">刪除工作</a></li><li class="l2"><a href="#_14">分析偏斜與漂移資料</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l2"><a href="#_15">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>在 Ray 上執行 Spark | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/open-source/ray/run-spark-on-ray">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Open Source</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Ray</a><span class="sep">›</span>在 Ray 上執行 Spark</div>
+<article><h1>在 Ray 上執行 Spark</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看在 Agent Platform 上開始使用 Spark on Ray 的範例，請在下列其中一個環境中執行「Spark on Ray on Agent Platform」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/spark_on_ray_on_vertex_ai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Fray_on_vertex_ai%2Fspark_on_ray_on_vertex_ai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/ray_on_vertex_ai/spark_on_ray_on_vertex_ai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/ray_on_vertex_ai/spark_on_ray_on_vertex_ai.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+<p>[!NOTE]
+<strong>注意：</strong> 雖然 <a href="https://cloud.google.com/dataproc">Managed Service for Apache Spark</a> 是執行 Spark 的首選服務，但當您需要統一堆疊以同時處理 ETL 與 ML 時，建議使用 RayDP。RayDP 會在您的 Ray 叢集上執行 Spark，讓您能從 Spark 資料處理無縫且高效地轉換至 Ray ML，而無需在不同環境之間儲存與重新載入資料的額外負擔。</p>
+</blockquote>
+<p><a href="https://github.com/oap-project/raydp">RayDP</a> Python 程式庫可讓您在 Ray 叢集上執行 Spark。本文件說明如何在 Ray on Agent Platform（Gemini Enterprise Agent Platform 上的 Ray 叢集）上安裝、設定與執行 RayDP。</p>
+<h2 id="_1">安裝</h2>
+<p>Ray on Agent Platform 可讓使用者使用開放原始碼 <a href="https://docs.ray.io/en/latest/ray-overview/index.html">Ray 框架</a>執行應用程式。RayDP 提供在 Ray 上執行 Spark 的 API。可用來建立 Gemini Enterprise Agent Platform 上 Ray 叢集的預先建置容器映像並未預先安裝 RayDP。也就是說，您必須建立<a href="../../../machine-learning/open-source/ray/create-cluster.html#custom-image">自訂的 Gemini Enterprise Agent Platform 上的 Ray 叢集</a>映像，才能在 Gemini Enterprise Agent Platform 上的 Ray 叢集上執行 RayDP 應用程式。下一節說明如何建置 RayDP 自訂映像。</p>
+<h3 id="ray-on-gemini-enterprise-agent-platform">建置 Ray on Gemini Enterprise Agent Platform 自訂容器映像</h3>
+<p>使用這個 Dockerfile，為已安裝 RayDP 的 Ray on Gemini Enterprise Agent Platform 建立自訂容器映像。</p>
+<pre><code class="language-bash">FROM us-docker.pkg.dev/vertex-ai/training/ray-cpu.2-9.py310:latest
+
+RUN apt-get update -y \
+    &amp;&amp; pip install --no-cache-dir raydp pyarrow==14.0
+</code></pre>
+<p>您可以使用最新的 Ray on Gemini Enterprise Agent Platform 預先建置映像來建立 RayDP 自訂映像。您也可以安裝預期會在應用程式中使用的其他 Python 套件。<code>pyarrow==14.0</code> 是因為 Ray 2.9.3 的相依性限制。</p>
+<h3 id="_2">建置並推送自訂容器映像</h3>
+<p>在建置自訂映像之前，請先在 <a href="https://docs.cloud.google.com/artifact-registry/docs/overview.md.txt">Artifact Registry</a> 中建立 Docker 存放區（如何建立與設定 Docker 存放區，請參閱<a href="https://docs.cloud.google.com/artifact-registry/docs/docker.md.txt">使用容器映像</a>）。建立 Docker 存放區後，請使用 Dockerfile 建置並推送自訂容器映像。</p>
+<pre><code class="language-bash">docker build . -t [LOCATION]-docker.pkg.dev/[PROJECT_ID]/[DOCKER_REPOSITORY]/[IMAGE_NAME]
+docker push [LOCATION]-docker.pkg.dev/[PROJECT_ID]/[DOCKER_REPOSITORY]/[IMAGE_NAME]
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>LOCATION</code>：您在 Artifact Registry 中建立的 Cloud Storage 位置（例如 us-central1）。</li>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>DOCKER_REPOSITORY</code>：您建立的 Docker 存放區名稱。</li>
+<li><code>IMAGE_NAME</code>：您的自訂容器映像名稱。</li>
+</ul>
+<h3 id="gemini-enterprise-agent-platform-ray">建立 Gemini Enterprise Agent Platform 上的 Ray 叢集</h3>
+<p>使用上一步建置的自訂容器映像建立 Gemini Enterprise Agent Platform 上的 Ray 叢集。您可以使用 Agent Platform Python SDK 建立 Gemini Enterprise Agent Platform 上的 Ray 叢集。</p>
+<p>如果您尚未安裝，請先安裝必要的 Python 程式庫。</p>
+<pre><code class="language-bash">pip install --quiet google-cloud-aiplatform \
+             ray[all]==2.9.3 \
+             google-cloud-aiplatform[ray]
+</code></pre>
+<p>使用 Agent Platform Python SDK 設定頭節點與工作站節點並建立叢集。例如：</p>
+<pre><code class="language-bash">import logging
+import ray
+from google.cloud import aiplatform
+from google.cloud.aiplatform import vertex_ray
+from vertex_ray import Resources
+
+head_node_type = Resources(
+    machine_type=&quot;n1-standard-16&quot;,
+    node_count=1,
+    custom_image=[CUSTOM_CONTAINER_IMAGE_URI],
+)
+
+worker_node_types = [Resources(
+    machine_type=&quot;n1-standard-8&quot;,
+    node_count=2,
+    custom_image=[CUSTOM_CONTAINER_IMAGE_URI],
+)]
+
+ray_cluster_resource_name = vertex_ray.create_ray_cluster(
+    head_node_type=head_node_type,
+    worker_node_types=worker_node_types,
+    cluster_name=[CLUSTER_NAME],
+)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>CUSTOM_CONTAINER_IMAGE_URI</code>：推送至 Artifact Registry 的自訂容器映像 URI。</li>
+<li><code>CLUSTER_NAME</code>：您的 Gemini Enterprise Agent Platform 上的 Ray 叢集名稱。</li>
+</ul>
+<h2 id="gemini-enterprise-agent-platform-ray-spark">Gemini Enterprise Agent Platform 上的 Ray 叢集上的 Spark</h2>
+<p>執行 Spark 應用程式之前，請使用 RayDP API 建立 Spark 工作階段。您可以互動式地使用 Ray 用戶端，或使用 Ray 工作 API。Ray 工作 API 是建議的做法，尤其適用於正式環境與長時間執行的應用程式。RayDP API 提供設定 Spark 工作階段的參數，並支援 <a href="https://spark.apache.org/docs/latest/configuration.html">Spark 設定</a>。如要進一步瞭解用於建立 Spark 工作階段的 RayDP API，請參閱 <a href="https://github.com/oap-project/raydp/blob/master/doc/spark_on_ray.md">Spark master actors node affinity</a>。</p>
+<h3 id="ray-raydp">使用 Ray 用戶端的 RayDP</h3>
+<p>您可以使用 Ray <a href="https://docs.ray.io/en/latest/ray-core/tasks.html#ray-remote-functions">工作</a>或 <a href="https://docs.ray.io/en/latest/ray-core/actors.html">Actor</a>，在 Gemini Enterprise Agent Platform 上的 Ray 叢集上建立 Spark 叢集與工作階段。使用 <a href="https://docs.ray.io/en/latest/cluster/running-applications/job-submission/ray-client.html">Ray Client</a> 在 Gemini Enterprise Agent Platform 上的 Ray 叢集上建立 Spark 工作階段時，必須使用 Ray 工作或 Actor。下列程式碼說明 Ray Actor 如何使用 RayDP，在 Gemini Enterprise Agent Platform 上的 Ray 叢集上建立 Spark 工作階段、執行 Spark 應用程式，並停止 Spark 叢集。</p>
+<p>如要互動式地連線至 Gemini Enterprise Agent Platform 上的 Ray 叢集，請參閱<a href="../../../machine-learning/open-source/ray/develop-application.html#sdk">透過 Ray Client 連線至 Ray 叢集</a></p>
+<pre><code class="language-bash">@ray.remote
+class SparkExecutor:
+  import pyspark
+
+  spark: pyspark.sql.SparkSession = None
+
+  def __init__(self):
+
+    import ray
+    import raydp
+
+    self.spark = raydp.init_spark(
+      app_name=&quot;RAYDP ACTOR EXAMPLE&quot;,
+      num_executors=1,
+      executor_cores=1,
+      executor_memory=&quot;500M&quot;,
+    )
+
+  def get_data(self):
+    df = self.spark.createDataFrame(
+        [
+            (&quot;sue&quot;, 32),
+            (&quot;li&quot;, 3),
+            (&quot;bob&quot;, 75),
+            (&quot;heo&quot;, 13),
+        ],
+        [&quot;first_name&quot;, &quot;age&quot;],
+    )
+    return df.toJSON().collect()
+
+  def stop_spark(self):
+    import raydp
+    raydp.stop_spark()
+
+s = SparkExecutor.remote()
+data = ray.get(s.get_data.remote())
+print(data)
+ray.get(s.stop_spark.remote())
+</code></pre>
+<h3 id="ray-job-api-raydp">使用 Ray Job API 的 RayDP</h3>
+<p>Ray 用戶端適用於需要與 Ray 叢集互動連線的小型實驗。<a href="https://docs.ray.io/en/latest/cluster/running-applications/job-submission/index.html#ray-jobs-api">Ray Job API</a>是在 Ray 叢集上執行長時間執行與正式環境工作的建議方式。這也適用於在 Gemini Enterprise Agent Platform 上的 Ray 叢集上執行 Spark 應用程式。</p>
+<p>建立包含 Spark 應用程式程式碼的 Python 指令碼。例如：</p>
+<pre><code class="language-bash">import pyspark
+import raydp
+
+def get_data(spark: pyspark.sql.SparkSession):
+    df = spark.createDataFrame(
+        [
+            (&quot;sue&quot;, 32),
+            (&quot;li&quot;, 3),
+            (&quot;bob&quot;, 75),
+            (&quot;heo&quot;, 13),
+        ],
+        [&quot;first_name&quot;, &quot;age&quot;],
+    )
+    return df.toJSON().collect()
+
+def stop_spark():
+    raydp.stop_spark()
+
+if __name__ == '__main__':
+    spark = raydp.init_spark(
+      app_name=&quot;RAYDP JOB EXAMPLE&quot;,
+        num_executors=1,
+        executor_cores=1,
+        executor_memory=&quot;500M&quot;,
+    )
+    print(get_data(spark))
+    stop_spark()
+</code></pre>
+<p>使用 Ray Job API 提交工作以執行 Python 指令碼。例如：</p>
+<pre><code class="language-bash">from ray.job_submission import JobSubmissionClient
+
+client = JobSubmissionClient(RAY_ADDRESS)
+
+job_id = client.submit_job(
+  # Entrypoint shell command to execute
+  entrypoint=&quot;python [SCRIPT_NAME].py&quot;,
+  # Path to the local directory that contains the python script file.
+  runtime_env={
+    &quot;working_dir&quot;: &quot;.&quot;,
+  }
+)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>SCRIPT_NAME</code>：您建立的指令碼檔案名稱。</li>
+</ul>
+<h2 id="spark-cloud-storage">從 Spark 應用程式讀取 Cloud Storage 檔案</h2>
+<p>常見的做法是將資料檔案儲存在 Cloud Storage 值區中。您可以透過多種方式，從在 Gemini Enterprise Agent Platform 上的 Ray 叢集上執行的 Spark 應用程式讀取這些檔案。本節說明兩種從在 Ray 叢集上執行的 Spark 應用程式讀取 Cloud Storage 檔案的技術。</p>
+<h3 id="cloud-storage">使用 Cloud Storage 連接器</h3>
+<p>您可以使用 Google Cloud Connector for Hadoop，從 Spark 應用程式讀取 Cloud Storage 值區中的檔案。使用 RayDP 建立 Spark 工作階段後，您可以使用幾個設定參數來讀取檔案。下列程式碼說明如何從 Gemini Enterprise Agent Platform 上的 Ray 叢集上的 Spark 應用程式，讀取儲存在 Cloud Storage 值區中的 CSV 檔案。</p>
+<pre><code class="language-bash">import raydp
+
+spark = raydp.init_spark(
+  app_name=&quot;RayDP Cloud Storage Example 1&quot;,
+  configs={
+      &quot;spark.jars&quot;: &quot;https://storage.googleapis.com/hadoop-lib/gcs/gcs-connector-hadoop3-2.2.22.jar&quot;,
+      &quot;spark.hadoop.fs.AbstractFileSystem.gs.impl&quot;: &quot;com.google.cloud.hadoop.fs.gcs.GoogleHadoopFS&quot;,
+      &quot;spark.hadoop.fs.gs.impl&quot;: &quot;com.google.cloud.hadoop.fs.gcs.GoogleHadoopFileSystem&quot;,
+  },
+  num_executors=2,
+  executor_cores=4,
+  executor_memory=&quot;500M&quot;,
+)
+
+spark_df = spark.read.csv([GCS_FILE_URI], header = True, inferSchema = True)
+</code></pre>
+<p>其中：</p>
+<ul>
+<li><code>GCS_FILE_URI</code>：儲存在 Cloud Storage 值區中的檔案 URI。例如：gs://my-bucket/my-file.csv。</li>
+</ul>
+<h3 id="ray-data">使用 Ray data</h3>
+<p>Google Cloud 連接器提供從 Google Cloud 值區讀取檔案的方式，對大多數使用情境而言可能已足夠。當您需要使用 Ray 的分散式處理來讀取 Google Cloud 值區中的資料，或在使用 Google Cloud 連接器讀取 Google Cloud 檔案時遇到問題，就可能想使用 Ray Data 來讀取 Google Cloud 值區中的檔案。這可能是因為使用 <code>spark.jars.packages</code> 或 <code>spark.jars</code> 將其他應用程式相依套件新增至 Spark Java 類別路徑時，發生 Java 相依性衝突所致。</p>
+<pre><code class="language-bash">import raydp
+import ray
+
+spark = raydp.init_spark(
+  app_name=&quot;RayDP Cloud Storage Example 2&quot;,
+  configs={
+      &quot;spark.jars.packages&quot;: &quot;com.microsoft.azure:synapseml_2.12:0.11.4-spark3.3&quot;,
+      &quot;spark.jars.repositories&quot;: &quot;https://mmlspark.azureedge.net/maven&quot;,
+      &quot;spark.jars&quot;: &quot;https://storage.googleapis.com/hadoop-lib/gcs/gcs-connector-hadoop3-2.2.22.jar&quot;,
+      &quot;spark.hadoop.fs.AbstractFileSystem.gs.impl&quot;: &quot;com.google.cloud.hadoop.fs.gcs.GoogleHadoopFS&quot;,
+      &quot;spark.hadoop.fs.gs.impl&quot;: &quot;com.google.cloud.hadoop.fs.gcs.GoogleHadoopFileSystem&quot;,
+  },
+  num_executors=2,
+  executor_cores=4,
+  executor_memory=&quot;500M&quot;,
+)
+
+# This doesn't work even though the Cloud Storage connector Jar and other parameters have
+been added to the Spark configuration.
+#spark.read.csv([GCS_FILE_URI], header = True, inferSchema = True)
+
+ray_dataset = ray.data.read_csv(GCS_FILE_URI)
+spark_df = ray_dataset.to_spark(spark)
+</code></pre>
+<h2 id="gemini-enterprise-agent-platform-ray-pyspark-pandas-udf">Gemini Enterprise Agent Platform 上的 Ray 叢集上的 Pyspark Pandas UDF</h2>
+<p><a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.pandas_udf.html">Pyspark Pandas UDF</a> 在 Gemini Enterprise Agent Platform 上的 Ray 叢集上執行的 Spark 應用程式中使用時，有時需要額外的程式碼。當 Pandas UDF 使用的 Python 程式庫在 Gemini Enterprise Agent Platform 上的 Ray 叢集上無法使用時，通常就需要這麼做。您可以使用 Ray Job API 的執行階段環境，為應用程式封裝 <a href="https://docs.ray.io/en/latest/cluster/running-applications/job-submission/sdk.html#dependency-management">Python 相依套件</a>。將 Ray 工作提交至叢集後，Ray 會在為執行工作而建立的 Python 虛擬環境中安裝這些相依套件。不過，<a href="https://spark.apache.org/docs/latest/api/python/user_guide/python_packaging.html">Pandas UDF</a>並不使用相同的虛擬環境，而是使用預設的 Python 系統環境。如果該相依套件在系統環境中無法使用，您可能需要在 Pandas UDF 中安裝它。在下列範例中，請在 UDF 中安裝 <code>statsmodels</code> 程式庫。</p>
+<pre><code class="language-bash">import pandas as pd
+import pyspark
+import raydp
+from pyspark.sql.functions import pandas_udf
+from pyspark.sql.types import StringType
+
+def test_udf(spark: pyspark.sql.SparkSession):
+    import pandas as pd
+
+    df = spark.createDataFrame(pd.read_csv(&quot;https://www.datavis.ca/gallery/guerry/guerry.csv&quot;))
+    return df.select(func('Lottery','Literacy', 'Pop1831')).collect()
+
+@pandas_udf(StringType())
+def func(s1: pd.Series, s2: pd.Series, s3: pd.Series) -&gt; str:
+    import numpy as np
+    import subprocess
+    import sys
+    subprocess.check_call([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;statsmodels&quot;])
+    import statsmodels.api as sm
+    import statsmodels.formula.api as smf
+
+    d = {'Lottery': s1,
+         'Literacy': s2,
+         'Pop1831': s3}
+    data = pd.DataFrame(d)
+
+    # Fit regression model (using the natural log of one of the regressors)
+    results = smf.ols('Lottery ~ Literacy + np.log(Pop1831)', data=data).fit()
+    return results.summary().as_csv()
+
+if __name__ == '__main__':
+
+    spark = raydp.init_spark(
+      app_name=&quot;RayDP UDF Example&quot;,
+      num_executors=2,
+      executor_cores=4,
+      executor_memory=&quot;1500M&quot;,
+    )
+
+    print(test_udf(spark))
+
+    raydp.stop_spark()
+</code></pre></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/open-source/ray/run-spark-on-ray" target="_blank" rel="noopener">Run Spark on Ray</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">安裝</a></li><li class="l3"><a href="#ray-on-gemini-enterprise-agent-platform">建置 Ray on Gemini Enterprise Agent Platform 自訂容器映像</a></li><li class="l3"><a href="#_2">建置並推送自訂容器映像</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-ray">建立 Gemini Enterprise Agent Platform 上的 Ray 叢集</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-ray-spark">Gemini Enterprise Agent Platform 上的 Ray 叢集上的 Spark</a></li><li class="l3"><a href="#ray-raydp">使用 Ray 用戶端的 RayDP</a></li><li class="l3"><a href="#ray-job-api-raydp">使用 Ray Job API 的 RayDP</a></li><li class="l2"><a href="#spark-cloud-storage">從 Spark 應用程式讀取 Cloud Storage 檔案</a></li><li class="l3"><a href="#cloud-storage">使用 Cloud Storage 連接器</a></li><li class="l3"><a href="#ray-data">使用 Ray data</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-ray-pyspark-pandas-udf">Gemini Enterprise Agent Platform 上的 Ray 叢集上的 Pyspark Pandas UDF</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

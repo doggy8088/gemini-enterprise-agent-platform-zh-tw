@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>設定模型監控 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/model-monitoring/set-up-model-monitoring">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Model Monitoring</a><span class="sep">›</span>設定模型監控</div>
+<article><h1>設定模型監控</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>開始監控模型之前，您必須先在 Gemini Enterprise Agent Platform Model Registry 註冊模型，然後建立模型監控器來設定監控詳細資訊。本頁說明如何註冊模型，並解釋您可以在監控設定中定義的所有規格。</p>
+<p>模型監控 v2 僅支援表格模型。這些模型可以在 Agent Platform 或其他推論基礎架構上提供服務。</p>
+<h2 id="_1">註冊模型</h2>
+<p>您可以監控部署在任何推論基礎架構上的模型，例如 Agent Platform 端點、GKE 或 BigQuery。若要註冊在 Agent Platform 中提供服務的模型，請參閱<a href="../../machine-learning/model-registry/import-model.html">匯入模型</a>。</p>
+<p>對於在 Agent Platform 以外提供服務的模型，您可以註冊<em>參照</em>模型，也就是在其他資源上提供服務的模型的預留位置。註冊參照模型時，您需要註冊模型的名稱，如下列範例所示：</p>
+<h3 id="python-sdk">Python SDK</h3>
+<pre><code class="language-python">model = aiplatform.Model.upload(
+ display_name=&quot;MODEL_NAME&quot;
+)
+</code></pre>
+<p>對於參照模型，模型監控可以支援來自 Cloud Storage 或 BigQuery 的資料集。您無法監控參照模型的特徵歸因。</p>
+<h2 id="_2">資料來源</h2>
+<p>您可以監控儲存在下列來源的資料中的指標。不支援巢狀特徵。若要分析巢狀資料，請先將其扁平化。如果您的資料位於 BigQuery 中，您可以使用 SQL 來轉換巢狀特徵。</p>
+<p>BigQuery
+:   您可以提供 BigQuery 資料表 URI 或 SQL 查詢。若要指定時間範圍或設定持續監控，您的資料表必須包含時間戳記欄位，您可以在資料集中將其指定為 <code>timestamp_field</code>。</p>
+<p>Cloud Storage
+:   資料必須以 CSV 或 JSONL 格式儲存。對於 CSV 檔案，請將欄位名稱標頭放在檔案的第一列。</p>
+<p>Agent Platform 批次預測工作
+:   提供完整限定的批次預測工作資源名稱，即可監控批次預測工作。您可以在建立批次預測工作後立即執行監控工作，不必等到批次工作完成。模型監控 v2 會在批次預測工作完成後不久執行您的監控工作。</p>
+<p>Agent Platform 端點記錄</p>
+<p>:   您必須先在端點上啟用請求-回應記錄，才能開始監控該端點。不支援私人端點，因為私人端點不支援請求-回應記錄。</p>
+<p>:   模型監控 v2 預期 Agent Platform 端點請求與回應的 JSON 格式遵循 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict.md.txt"><code>predict</code> 方法</a>所使用的格式。<code>instances</code> 物件會以陣列形式插入記錄資料表的 <code>request_payload</code> 欄位：<code>[INSTANCE_1, INSTANCE_2]</code>。同樣地，<code>predictions</code> 物件會以陣列形式插入記錄資料表的 <code>response_payload</code> 欄位：<code>[PREDICTION_1, PREDICTION_2]</code>。</p>
+<p>:   也支援其他方法（例如 raw predict），但您的資料必須遵循 API 參考文件中針對 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints/predict.md.txt"><code>predict</code> 方法</a>記載的請求與回應 JSON 格式。</p>
+<p>Agent Platform 代管資料集</p>
+<p>:   在 Agent Platform 中代管的資料集。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-managed-datasets.md.txt#tabular_datasets">表格資料集格式</a>。</p>
+<h3 id="_3">持續監控</h3>
+<p>持續監控（也稱為排程執行）可讓您按照自己設定的排程執行監控工作。使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/set-up-model-monitoring#time-spec">時間規格</a>的持續模型監控僅支援 BigQuery 和 Agent Platform 端點記錄做為資料來源。</p>
+<p>若要使用 BigQuery 做為持續監控的來源並搭配時間規格，您的資料表必須有時間戳記欄位。對於由 Agent Platform 端點記錄產生的 BigQuery 資料表，這些資料表已經包含 <code>logging_time</code> 時間戳記欄位。</p>
+<p>做為一般性的 BigQuery 最佳化技巧，我們建議您依時間戳記<a href="https://docs.cloud.google.com/bigquery/docs/partitioned-tables.md.txt">分割資料表</a>，以提升查詢效能並透過減少查詢讀取的位元組數來控制成本。</p>
+<h3 id="_4">支援的資料類型</h3>
+<p>數值特徵與類別特徵皆受支援。您可以加入含有陣列的欄位，例如布林值、類別、字串或整數值的陣列。模型監控 v2 會將陣列扁平化，讓陣列中的每個元素成為一個獨立的值。</p>
+<p>數值特徵對應至下列資料類型：</p>
+<ul>
+<li>Float</li>
+<li>Integer</li>
+</ul>
+<p>類別特徵對應至下列資料類型：</p>
+<ul>
+<li>Boolean</li>
+<li>String</li>
+<li>Categorical</li>
+</ul>
+<h2 id="_5">模型結構描述</h2>
+<p>模型監控 v2 會使用模型結構描述來解析您的資料。建立模型監控器時必須提供這個結構描述。對於 AutoML Tables，您不需要指定模型結構描述；Gemini Enterprise Agent Platform 模型監控會自動擷取。</p>
+<p>以下範例顯示預期結構描述的一般結構：</p>
+<h3 id="python-sdk_1">Python SDK</h3>
+<pre><code class="language-python">ml_monitoring.spec.ModelMonitoringSchema(
+  feature_fields=[
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;FEATURE_NAME&quot;,
+          data_type=&quot;DATA_TYPE&quot;,
+          repeated=BOOLEAN
+      )
+  ],
+    prediction_fields = [
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;PREDICTION_NAME&quot;,
+          data_type=&quot;DATA_TYPE&quot;,
+          repeated=BOOLEAN
+      )
+  ],
+  ground_truth_fields = [
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;GROUND_TRUTH_NAME&quot;,
+          data_type=&quot;DATA_TYPE&quot;,
+          repeated=BOOLEAN
+      )
+  ]
+)
+</code></pre>
+<p>如果欄位包含值的陣列，請將 <code>repeated</code> 設定為 <code>true</code>。</p>
+<p>對於 AutoML Tables，當模型監控 v2 擷取模型結構描述時，它會使用訓練資料集中的特徵做為輸入特徵，並排除目標欄位。預測輸出會設定為 <code>predicted_{target_column}</code> 欄位。此外，模型監控 v2 擷取預測輸出值的方法取決於模型類型。對於 AutoML Tables 分類模型，Gemini Enterprise Agent Platform 模型監控會監控 argmax 標籤分佈。對於 AutoML Tables 迴歸模型，Gemini Enterprise Agent Platform 模型監控會監控值分佈。</p>
+<h2 id="_6">基準資料集與目標資料集</h2>
+<p>基準資料集是您用來隨時間衡量指標的參照點。目標資料集包含較新的資料，可用來與基準資料集比較。模型監控 v2 會計算兩個資料集之間的指標，協助您追蹤模型的品質。基準資料集與目標資料集可以來自任何支援的資料來源。</p>
+<p>做為目標與基準的範例，您可以將推論資料集（目標）與模型的訓練資料集（基準）比較，或將推論資料集（目標）與較早時期的推論資料集（基準）比較。</p>
+<h3 id="_7">目標資料集</h3>
+<p>選取目標資料集時，模型監控 v2 可以處理整個資料集，或者您可以設定<em>時間範圍</em>，指定要讓模型監控 v2 檢查的資料量。例如，如果您指定 24 小時時間範圍，模型監控 v2 只會將最近 24 小時的資料與基準資料集比較。</p>
+<p>對於資料漂移分析，如果處理的資料量不足，漂移可能會不穩定。較大的時間範圍有助於避免因樣本數過低而觸發的警示。</p>
+<h3 id="_8">基準資料集</h3>
+<p>您可以將基準資料集設定為任何支援的資料來源，例如包含模型訓練資料的 Agent Platform 代管資料集。與目標資料集類似，您可以選擇讓模型監控 v2 處理整個資料集或特定時間範圍。</p>
+<h3 id="_9">時間規格</h3>
+<p>您可以透過兩種方法設定監控時間規格：</p>
+<ul>
+<li>時間範圍，包含開始時間與結束時間配對。</li>
+<li>時間範圍與位移，指定要納入的資料量，以及比較資料集之間的時間間隔。</li>
+</ul>
+<p>例如，當您想將最近的資料與先前收集的資料比較時，可以設定<em>位移</em>。位移指定目標資料集與基準資料集之間的時間間隔。舉例來說，假設您的目標資料集設定為一天的時間範圍，而基準設定為一週的位移，同樣搭配一天的時間範圍。</p>
+<p>在這種情況下，目標資料集包含監控工作開始時間前 24 小時的資料。基準資料集包含完全一週前同一 24 小時期間的資料。</p>
+<h2 id="_10">建立模型監控器</h2>
+<p>建立模型監控器可將監控詳細資訊與已在 Gemini Enterprise Agent Platform Model Registry 註冊的模型版本建立關聯。產生的資源稱為<em>模型監控器</em>。每個模型版本只能建立一個模型監控器。</p>
+<p>建立模型監控器時，請指定模型名稱、版本及其結構描述。對於某些模型（例如 AutoML 模型），系統會為您提供結構描述。</p>
+<p>您可以在模型監控器中選擇性設定<a href="../../machine-learning/model-monitoring/overview.html#v2-objectives">監控目標</a>、訓練資料集、監控輸出位置和通知設定。執行監控工作時，模型監控 v2 會將這些設定做為預設值使用。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>如果您指定輸出位置，監控服務代理程式（<code>service-PROJECT_NUMBER@gcp-sa-vertex-mm.iam.gserviceaccount.com</code>）必須對該位置具有寫入權限。如果您未指定位置，模型監控會在您的專案中建立預設的 Cloud Storage 值區來儲存監控結果；您不需要修改服務代理程式的權限。</p>
+</blockquote>
+<h3 id="console">Console</h3>
+<ol>
+<li>在 Google Cloud console 中，前往<strong>監控</strong>頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/model-monitoring/model-monitors">前往監控</a>
+2. 按一下<strong>設定監控</strong>。</p>
+<ol start="3">
+<li>
+<p>選取要監控的模型及其版本。</p>
+</li>
+<li>
+<p>如適用，請定義輸入特徵的結構描述、預測輸出，以及（如有）真值。</p>
+</li>
+<li>
+<p>選用：若要監控與訓練資料集之間的漂移，請指定資料集的位置。</p>
+</li>
+<li>
+<p>選用：若要指定用於匯出監控結果的現有 Cloud Storage 值區，請展開<strong>進階選項</strong>，然後選取值區。</p>
+</li>
+<li>
+<p>若要設定監控目標，請按一下<strong>繼續</strong>，或按一下<strong>設定</strong>以建立模型監控器。</p>
+</li>
+</ol>
+<p>此設定會做為執行工作時的預設值。
+8. 選取要監控的目標。針對每個目標，您可以設定要監控的指標和警示的閾值。</p>
+<ol start="9">
+<li>指定電子郵件地址，以及（選用）在 Cloud Monitoring 中的通知管道，用於監控警示與通知。</li>
+</ol>
+<h3 id="python-sdk_2">Python SDK</h3>
+<pre><code class="language-python">from vertexai.resources.preview import ml_monitoring
+from google.cloud.aiplatform_v1beta1.types import ExplanationSpec, ExplanationParameters, ExplanationMetadata
+
+# Define Monitoring Schema. For AutoML models, this is optional if the schema information is available.
+MONITORING_SCHEMA=ml_monitoring.spec.ModelMonitoringSchema(
+  feature_fields=[
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;sepal_length_cm&quot;,
+          data_type=&quot;float&quot;
+      ),
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;sepal_width_cm&quot;,
+          data_type=&quot;float&quot;
+      ),
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;petal_length_cm&quot;,
+          data_type=&quot;float&quot;
+      ),
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;petal_width_cm&quot;,
+          data_type=&quot;float&quot;
+      )
+  ],
+  prediction_fields = [
+      ml_monitoring.spec.FieldSchema(
+          name=&quot;predicted_species&quot;,
+          data_type=&quot;categorical&quot;
+      )
+  ]
+)
+
+TRAINING_DATASET = ml_monitoring.spec.MonitoringInput(
+  gcs_uri=GCS_INPUT_URI,
+  data_format=DATA_FORMAT,
+)
+
+DEFAULT_FEATURE_DRIFT_SPEC=ml_monitoring.spec.DataDriftSpec(
+  categorical_metric_type=&quot;l_infinity&quot;,
+  numeric_metric_type=&quot;jensen_shannon_divergence&quot;,
+  default_categorical_alert_threshold=0.1,
+  default_numeric_alert_threshold=0.1,
+)
+
+DEFAULT_PREDICTION_OUTPUT_DRIFT_SPEC=ml_monitoring.spec.DataDriftSpec(
+  categorical_metric_type=&quot;l_infinity&quot;,
+  numeric_metric_type=&quot;jensen_shannon_divergence&quot;,
+  default_categorical_alert_threshold=0.1,
+  default_numeric_alert_threshold=0.1,
+)
+
+DEFAULT_FEATURE_ATTRIBUTION_SPEC=ml_monitoring.spec.FeatureAttributionSpec(
+  default_alert_threshold=0.0003,
+  feature_alert_thresholds={&quot;sepal_length_cm&quot;:0.0001},
+)
+
+EXPLANATION_SPEC=ExplanationSpec(
+  parameters=ExplanationParameters(
+      {&quot;sampled_shapley_attribution&quot;: {&quot;path_count&quot;: 2}}
+  ),
+  metadata=ExplanationMetadata(
+      inputs={
+          &quot;sepal_length_cm&quot;: ExplanationMetadata.InputMetadata({
+              &quot;input_tensor_name&quot;: &quot;sepal_length_cm&quot;,
+              &quot;encoding&quot;: &quot;IDENTITY&quot;,
+              &quot;modality&quot;: &quot;numeric&quot;,
+          }),
+          ...
+      },
+      ...
+  )
+)
+
+DEFAULT_OUTPUT_SPEC = ml_monitoring.spec.output.OutputSpec(
+  gcs_base_dir=GCS_OUTPUT_BASE_DIR
+)
+
+DEFAULT_NOTIFICATION_SPEC = ml_monitoring.spec.NotificationSpec(
+  user_emails=['email@example.com']
+)
+
+my_model_monitor = ml_monitoring.ModelMonitor.create(
+  display_name=MONITORING_JOB_DISPLAY_NAME,
+  model_name=MODEL_RESOURCE_NAME,
+  model_version_id=MODEL_VERSION_ID,
+  model_monitoring_schema=MONITORING_SCHEMA,
+  # The following fields are optional for creating the model monitor.
+  training_dataset=TRAINING_DATASET,
+  tabular_objective_spec=ml_monitoring.spec.TabularObjective(
+      feature_drift_spec=DEFAULT_FEATURE_DRIFT_SPEC,
+      prediction_output_drift_spec=DEFAULT_PREDICTION_OUTPUT_DRIFT_SPEC,
+      feature_attribution_spec=DEFAULT_FEATURE_ATTRIBUTION_SPEC,
+  ),
+  explanation_spec=DEFAULT_FEATURE_ATTRIBUTION_SPEC,
+  output_spec=DEFAULT_OUTPUT_SPEC,
+  notification_spec=DEFAULT_NOTIFICATION_SPEC
+)
+</code></pre></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-monitoring/set-up-model-monitoring" target="_blank" rel="noopener">Set up model monitoring</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">註冊模型</a></li><li class="l3"><a href="#python-sdk">Python SDK</a></li><li class="l2"><a href="#_2">資料來源</a></li><li class="l3"><a href="#_3">持續監控</a></li><li class="l3"><a href="#_4">支援的資料類型</a></li><li class="l2"><a href="#_5">模型結構描述</a></li><li class="l3"><a href="#python-sdk_1">Python SDK</a></li><li class="l2"><a href="#_6">基準資料集與目標資料集</a></li><li class="l3"><a href="#_7">目標資料集</a></li><li class="l3"><a href="#_8">基準資料集</a></li><li class="l3"><a href="#_9">時間規格</a></li><li class="l2"><a href="#_10">建立模型監控器</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python-sdk_2">Python SDK</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
