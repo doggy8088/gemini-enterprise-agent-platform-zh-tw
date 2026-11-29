@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Pub/Sub 觸發管線執行 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/pipelines/trigger-pubsub">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Pipelines</a><span class="sep">›</span>使用 Pub/Sub 觸發管線執行</div>
+<article><h1>使用 Pub/Sub 觸發管線執行</h1>
+<p>本頁說明如何使用具備 <a href="https://docs.cloud.google.com/functions/docs/calling/pubsub">Cloud Pub/Sub 觸發條件</a>的<a href="https://docs.cloud.google.com/functions/docs/writing#event-driven_functions">事件驅動 Cloud Function</a>，撰寫、部署並觸發管線執行。請依照下列步驟操作：</p>
+<ol>
+<li>
+<p>使用 Kubeflow Pipelines (KFP) SDK 定義機器學習管線，並將其編譯為 YAML 檔案。</p>
+</li>
+<li>
+<p>將編譯好的管線定義上傳到 Cloud Storage 值區。</p>
+</li>
+<li>
+<p>使用 Cloud Run functions 建立、設定並部署函式，由新的或現有的 Pub/Sub 主題觸發。</p>
+</li>
+</ol>
+<h3 id="_1">定義並編譯管線</h3>
+<p>使用 Kubeflow Pipelines SDK 建立排程管線，並將其編譯為 YAML 檔案。</p>
+<p>範例 <code>hello-world-scheduled-pipeline</code>：</p>
+<pre><code class="language-python">from kfp import compiler
+from kfp import dsl
+
+# A simple component that prints and returns a greeting string
+@dsl.component
+def hello_world(message: str) -&gt; str:
+    greeting_str = f'Hello, {message}'
+    print(greeting_str)
+    return greeting_str
+
+# A simple pipeline that contains a single hello_world task
+@dsl.pipeline(
+    name='hello-world-scheduled-pipeline')
+def hello_world_scheduled_pipeline(greet_name: str):
+    hello_world_task = hello_world(greet_name)
+
+# Compile the pipeline and generate a YAML file
+compiler.Compiler().compile(pipeline_func=hello_world_scheduled_pipeline,
+                            package_path='hello_world_scheduled_pipeline.yaml')
+</code></pre>
+<h3 id="yaml-cloud-storage">將編譯好的管線 YAML 上傳到 Cloud Storage 值區</h3>
+<ol>
+<li>在 Google Cloud 控制台中開啟 Cloud Storage 瀏覽器。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/storage/browser/">Cloud Storage Browser</a>
+2. 按一下您在<a href="../../machine-learning/pipelines/configure-project.html">設定專案</a>時建立的 Cloud Storage 值區。</p>
+<ol start="3">
+<li>
+<p>使用現有資料夾或新資料夾，將編譯好的管線 YAML（本範例為 <code>hello_world_scheduled_pipeline.yaml</code>）上傳到所選資料夾。</p>
+</li>
+<li>
+<p>按一下已上傳的 YAML 檔案以查看詳細資料。複製 <strong>gsutil URI</strong> 以供稍後使用。</p>
+</li>
+</ol>
+<h3 id="pubsub-cloud-run-functions">建立具有 Pub/Sub 觸發條件的 Cloud Run functions</h3>
+<ol>
+<li>前往控制台中的 Cloud Run functions 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/functions">Go to the Cloud Run functions page</a>
+2. 按一下 <strong>Create function</strong> 按鈕。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Basics</strong> 區段中，為函式命名（例如 <code>my-scheduled-pipeline-function</code>）。</p>
+</li>
+<li>
+<p>在 <strong>Trigger</strong> 區段中，選取 <strong>Cloud Pub/Sub</strong> 做為觸發條件類型。</p>
+</li>
+</ol>
+<p><img alt="create function configuration choose pubsub as Trigger type image" src="https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/pipelines/images/trigger-type-cloud-pubsub.png" />
+5. 在 <strong>Select a Cloud Pub/Sub topic</strong> 清單中，按一下 <strong>Create a topic</strong>。</p>
+<ol start="6">
+<li>
+<p>在 <strong>Create a topic</strong> 方塊中，為新主題命名（例如 <code>my-scheduled-pipeline-topic</code>），然後選取 <strong>Create topic</strong>。</p>
+</li>
+<li>
+<p>其他所有欄位保持預設值，按一下 <strong>Save</strong> 以儲存 Trigger 區段設定。</p>
+</li>
+<li>
+<p>其他所有欄位保持預設值，按一下 <strong>Next</strong> 以繼續前往 Code 區段。</p>
+</li>
+<li>
+<p>在 <strong>Runtime</strong> 下方，選取 <strong>Python 3.7</strong>。</p>
+</li>
+<li>
+<p>在 <strong>Entry</strong> point 中，輸入「subscribe」（範例程式碼的進入點函式名稱）。</p>
+</li>
+<li>
+<p>在 <strong>Source code</strong> 下方，選取 <strong>Inline Editor</strong>（如果尚未選取）。</p>
+</li>
+<li>
+<p>在 <code>main.py</code> 檔案中，加入下列程式碼：</p>
+<p>```python
+  import base64
+  import json
+  from google.cloud import aiplatform</p>
+<p>PROJECT_ID = 'your-project-id'                     # &lt;---CHANGE THIS
+  REGION = 'your-region'                             # &lt;---CHANGE THIS
+  PIPELINE_ROOT = 'your-cloud-storage-pipeline-root' # &lt;---CHANGE THIS</p>
+<p>def subscribe(event, context):
+    """Triggered from a message on a Cloud Pub/Sub topic.
+    Args:
+          event (dict): Event payload.
+          context (google.cloud.functions.Context): Metadata for the event.
+    """
+    # decode the event payload string
+    payload_message = base64.b64decode(event['data']).decode('utf-8')
+    # parse payload string into JSON object
+    payload_json = json.loads(payload_message)
+    # trigger pipeline run with payload
+    trigger_pipeline_run(payload_json)</p>
+<p>def trigger_pipeline_run(payload_json):
+    """Triggers a pipeline run
+    Args:
+          payload_json: expected in the following format:
+            {
+              "pipeline_spec_uri": "<path-to-your-compiled-pipeline>",
+              "parameter_values": {
+                "greet_name": "<any-greet-string>"
+              }
+            }
+    """
+    pipeline_spec_uri = payload_json['pipeline_spec_uri']
+    parameter_values = payload_json['parameter_values']</p>
+<pre><code># Create a PipelineJob using the compiled pipeline from pipeline_spec_uri
+aiplatform.init(
+    project=PROJECT_ID,
+    location=REGION,
+)
+job = aiplatform.PipelineJob(
+    display_name='hello-world-pipeline-cloud-function-invocation',
+    template_path=pipeline_spec_uri,
+    pipeline_root=PIPELINE_ROOT,
+    enable_caching=False,
+    parameter_values=parameter_values
+)
+
+# Submit the PipelineJob
+job.submit()
+</code></pre>
+<p>```</p>
+<p>請替換下列項目：
+- <var translate="no">PROJECT_ID</var>：這條管線執行所在的 Google Cloud 專案。
+- <var translate="no">REGION</var>：這條管線執行所在的區域。
+- <var translate="no">PIPELINE_ROOT</var>：指定管線服務帳戶可以存取的 Cloud Storage URI。管線執行的成品會儲存在管線根目錄中。
+13. 在 <code>requirements.txt</code> 檔案中，將內容替換為下列套件需求：</p>
+<pre><code>google-api-python-client&gt;=1.7.8,&lt;2
+google-cloud-aiplatform
+</code></pre>
+</li>
+<li>
+<p>按一下 <strong>deploy</strong> 以部署函式。</p>
+</li>
+</ol>
+<h2 id="_2">後續步驟</h2>
+<ul>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/pubsub/docs.md.txt">Google Cloud Pub/Sub</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/visualize-pipeline.md.txt">將管線結果視覺化並加以分析</a>。</li>
+<li>瞭解如何<a href="https://docs.cloud.google.com/functions/docs/calling/pubsub">透過 Pub/Sub 事件在 Cloud Run 中建立觸發條件</a>。</li>
+<li>如要查看使用 Pub/Sub 的程式碼範例，請參閱 <a href="https://docs.cloud.google.com/docs/samples.md.txt?p=pubsub">Google Cloud 範例瀏覽器</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/trigger-pubsub" target="_blank" rel="noopener">Trigger Pub/Sub</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">定義並編譯管線</a></li><li class="l2"><a href="#yaml-cloud-storage">將編譯好的管線 YAML 上傳到 Cloud Storage 值區</a></li><li class="l2"><a href="#pubsub-cloud-run-functions">建立具有 Pub/Sub 觸發條件的 Cloud Run functions</a></li><li class="l2"><a href="#_2">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>重新執行管線工作 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/pipelines/rerun-pipeline-task">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Pipelines</a><span class="sep">›</span>重新執行管線工作</div>
+<article><h1>重新執行管線工作</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>您可以重新執行已完成、已取消或失敗的機器學習 (ML) 管線執行中的特定工作。發起重新執行時，您可以修改工作層級的設定，或選擇略過工作，然後根據更新後的設定建立執行。新的管線執行會保留對原始管線執行的參照，以利追蹤。如果某項工作在先前的執行中已成功，Gemini Enterprise Agent Platform Pipelines 會重複使用該工作的快取結果。否則，如果該步驟先前失敗，Agent Platform Pipelines 會在管線重新執行期間執行該步驟。</p>
+<p>這樣一來，您就能有效率地處理 ML 管線失敗的問題，只要調整 ML 管線即可，不必重新啟動整個 ML 管線。您可以調整失敗的工作、使用不同的參數組合比較結果，或略過非必要但失敗的工作。</p>
+<p>對於管理正式環境中複雜 ML 管線的 MLOps 實務工作者來說，重新執行管線相當實用。以下列舉幾個實用的情境：</p>
+<ul>
+<li>
+<p><strong>處理平行處理程序中的部分失敗</strong>：大型平行處理程序的一部分失敗時，您可以略過失敗的工作，讓管線其餘部分繼續執行。舉例來說，如果 100 項工作中有 1 項資料管線失敗，您可以略過該工作。</p>
+</li>
+<li>
+<p><strong>使用更新後的輸入資料重新執行工作</strong>：如果單一工作需要使用更新後的資料重新執行，您可以重新執行該特定工作。</p>
+</li>
+<li>
+<p><strong>不需變更程式碼即可偵錯正式環境問題</strong>：重新執行特定工作及其所有相依工作，不必牽涉管線程式碼的作者。</p>
+</li>
+</ul>
+<h2 id="_1">重新執行管線</h2>
+<p>如要重新執行管線，請使用 Agent Platform SDK for Python。</p>
+<h3 id="python">Python</h3>
+<p>請使用下列範例，透過 <code>PipelineJob.rerun()</code> 方法，略過失敗的工作，並使用更新後的參數重新執行另一項工作，藉此重新執行管線：</p>
+<p><br /></p>
+<pre><code class="language-python">from google.cloud import aiplatform
+from google.cloud.aiplatform.preview.pipelinejob.pipeline_jobs import (
+  _PipelineJob as PipelineJob
+)
+from google.cloud.aiplatform_v1beta1.types.ui_pipeline_spec import RuntimeArtifact
+from google.protobuf.struct_pb2 import Value
+from google.cloud.aiplatform_v1beta1.types import PipelineTaskRerunConfig
+aiplatform.init(project=&quot;PROJECT_ID&quot;, location=&quot;LOCATION&quot;)
+job = aiplatform.PipelineJob.get(resource_name=&quot;PIPELINE_RUN_RESOURCE_NAME&quot;)
+original_job_name = job.resource_name
+rerun_task_id = None
+skip_failed_task_id = None
+task_inputs_override = PipelineTaskRerunConfig.Inputs(
+    parameter_values={
+      &quot;TASK_PARAMETER_1&quot;: Value(TASK_PARAMETER_1_VALUE),
+      &quot;TASK_PARAMETER_2&quot;: Value(TASK_PARAMETER_2_VALUE)
+    }
+)
+for task in job.task_details:
+    if task.task_name == RERUN_TASK_NAME:
+        rerun_task_id = task.task_id
+    if task.task_name == SKIP_FAILED_TASK_NAME:
+        skip_failed_task_id = task.task_id
+pipeline_job.rerun(original_pipelinejob_name=original_job_name,
+  pipeline_task_rerun_configs=[
+    PipelineTaskRerunConfig(task_id = rerun_task_id,
+      skip_task = False,
+      inputs = PipelineTaskRerunConfig.Inputs(task_inputs_override)
+    ),
+    PipelineTaskRerunConfig(task_id = skip_failed_task_id,
+      skip_task = True
+    )
+  ],
+  parameter_values=PIPELINE_PARAMETER_VALUES,
+  job_id=RERUN_PIPELINE_JOB_ID)
+</code></pre>
+<p><br /></p>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：包含管線執行的 Google Cloud 專案。</li>
+<li><var translate="no">LOCATION</var>：管線執行所在的區域。如要進一步瞭解 Agent Platform Pipelines 支援的區域，請參閱 <a href="../../machine-learning/general/locations.html#feature-availability">Gemini Enterprise Agent Platform 位置指南</a>。</li>
+<li>
+<p><var translate="no">PIPELINE_RUN_RESOURCE_NAME</var>：您要重新執行的已完成、失敗或已取消管線執行的完整資源名稱。請以下列格式輸入資源名稱 <code>projects/PROJECT_NUMBER/locations/LOCATION/pipelineJobs/PIPELINE_RUN_ID</code>，其中：</p>
+</li>
+<li>
+<p><var translate="no">PROJECT_NUMBER</var>：您的專案編號。您可以在 Google Cloud 控制台中找到這個專案編號。詳情請參閱<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">找出專案名稱、編號和 ID</a>。</p>
+</li>
+<li><var translate="no">PIPELINE_RUN_ID</var>：您要重新執行的管線執行的專屬 ID。此 ID 會顯示在 Google Cloud 控制台「<strong>管線</strong>」頁面的「<strong>執行</strong>」分頁中。</li>
+<li><var translate="no">RERUN_TASK_NAME</var>：要使用更新後的參數重新執行的工作名稱。</li>
+<li><var translate="no">SKIP_FAILED_TASK_NAME</var>：要在重新執行期間略過的失敗工作名稱。</li>
+<li><var translate="no">TASK_PARAMETER_1</var> 和 <var translate="no">TASK_PARAMETER_2</var>：要在管線重新執行中覆寫的工作參數名稱。</li>
+<li><var translate="no">TASK_PARAMETER_1_VALUE</var> 和 <var translate="no">TASK_PARAMETER_2_VALUE</var>：管線重新執行中 <var translate="no">TASK_PARAMETER_1</var> 和 <var translate="no">TASK_PARAMETER_2</var> 各自的新值。</li>
+<li><var translate="no">PIPELINE_PARAMETER_VALUES</var>：選填。要用於管線重新執行的更新後管線執行層級參數值。</li>
+<li><var translate="no">RERUN_PIPELINE_JOB_ID</var>：選填。要指派給新管線重新執行工作的專屬 ID。</li>
+</ul>
+<p><br /></p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/rerun-pipeline-task" target="_blank" rel="noopener">Rerun Pipeline Task</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">重新執行管線</a></li><li class="l3"><a href="#python">Python</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

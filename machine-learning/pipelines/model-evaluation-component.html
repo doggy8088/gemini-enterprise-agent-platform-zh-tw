@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型評估元件 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/pipelines/model-evaluation-component">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Pipelines</a><span class="sep">›</span>模型評估元件</div>
+<article><h1>模型評估元件</h1>
+<p>模型評估元件會將真實標籤資料與<a href="../../machine-learning/pipelines/batchprediction-component.html">批次預測</a>
+結果做為輸入，並產生評估指標。真實標籤資料是指經人工判定為「正確標示」的資料，通常以您用來訓練模型的測試資料集中的目標欄位形式提供。如要進一步瞭解，請參閱 <a href="../../machine-learning/evaluation/introduction.html">Agent Platform 中的模型評估</a>。</p>
+<p>Agent Platform 提供下列模型評估元件：</p>
+<ul>
+<li><a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/api/v1/model_evaluation.html#v1.model_evaluation.ModelEvaluationClassificationOp"><code>ModelEvaluationClassificationOp</code></a></li>
+<li><a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/api/v1/model_evaluation.html#v1.model_evaluation.ModelEvaluationForecastingOp"><code>ModelEvaluationForecastingOp</code></a></li>
+<li><a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/api/v1/model_evaluation.html#v1.model_evaluation.ModelEvaluationRegressionOp"><code>ModelEvaluationRegressionOp</code></a></li>
+</ul>
+<p><br /></p>
+<h2 id="_1">模型類型支援</h2>
+<p>下表列出各個模型評估元件支援的模型類型：</p>
+<table>
+<thead>
+<tr>
+<th>模型評估元件</th>
+<th>支援的模型類型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ModelEvaluationClassificationOp</code></td>
+<td>- AutoML 表格或圖片 - 自訂表格</td>
+</tr>
+<tr>
+<td><code>ModelEvaluationRegressionOp</code></td>
+<td>- AutoML 表格 - 自訂表格</td>
+</tr>
+<tr>
+<td><code>ModelEvaluationForecastingOp</code></td>
+<td>- AutoML 表格</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">移除目標欄位</h2>
+<p>對於某些模型類型，<a href="../../machine-learning/pipelines/batchprediction-component.html"><code>BatchPredictionJob</code></a> 元件
+要求您從資料集中排除目標欄（真實標籤資料）。</p>
+<h2 id="_3">為表格資料集設定及格式化切片</h2>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This product or feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+of the <a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA products and features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>切片是指具有指定特徵的表格資料子集。切片指標可為 AutoML 表格與自訂訓練分類模型提供更細緻的評估指標。</p>
+<p>例如，假設有一個寵物領養資料集，模型經過訓練，可預測寵物是否會在一週內被領養。雖然查看整個資料集的指標很有用，但您可能也想瞭解與寵物品種和年齡相關的指標。換言之，您感興趣的是資料集的以下子集：</p>
+<table>
+<thead>
+<tr>
+<th>特徵</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>age (in years)</code></td>
+<td>1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12</td>
+</tr>
+<tr>
+<td><code>species</code></td>
+<td>"dog", "cat", "rabbit"</td>
+</tr>
+</tbody>
+</table>
+<p>這種細緻的分析有助於找出模型最容易出錯的地方，或確保模型在關鍵資料子集上表現良好。</p>
+<h3 id="_4">設定切片</h3>
+<p>如要設定切片，請建立包含下列設定的 JSON 檔案：</p>
+<pre><code>{
+  &quot;FEATURE&quot;: {
+    &quot;KIND&quot;: {
+      CONFIG
+    }
+  }
+}
+</code></pre>
+<p>其中：</p>
+<ul>
+<li>
+<p><var translate="no">FEATURE</var> 是您要為其建立切片的特徵。例如 <code>age</code>。</p>
+</li>
+<li>
+<p><var translate="no">KIND</var> 是下列其中一種：</p>
+</li>
+<li>
+<p><code>value</code></p>
+<p><code>value</code> 會針對特徵的單一值建立單一切片。請將
+<var translate="no">CONFIG</var> 指定為鍵值組合，其中鍵為 <code>float_value</code> 或
+<code>string_value</code>。例如 <code>"float_value": 1.0</code>。</p>
+<p>下列範例設定會建立單一切片，其中包含 <code>age</code> 為 <code>1</code> 的資料：</p>
+<p><code>{
+  "age": {
+    "value": {
+      "float_value": 1.0
+    }
+  }
+}</code>
+  - <code>range</code></p>
+<p><code>range</code> 會建立單一切片，其中包含指定範圍內的資料。請將
+<var translate="no">CONFIG</var> 指定為兩個鍵值組合，其中鍵為 <code>low</code>
+和 <code>high</code>。</p>
+<p>下列範例設定會建立單一切片，其中包含 <code>age</code> 介於 <code>1</code> 至 <code>3</code> 之間任何值的資料：</p>
+<p><code>{
+  "age": {
+    "range": {
+      "low": 1,
+      "high": 3
+    }
+  }
+}</code>
+  - <code>all_values</code></p>
+<p><code>all_values</code> 會針對特徵的每個可能標籤分別建立切片。請將
+<var translate="no">CONFIG</var> 指定為 <code>"value": true</code>。</p>
+<p>下列範例設定會建立三個切片，分別對應
+<code>"dog"</code>、<code>"cat"</code> 和 <code>"rabbit"</code>：</p>
+<p><code>{
+  "species": {
+    "all_values": {
+      "value": true
+    }
+  }
+}</code></p>
+</li>
+</ul>
+<p>您也可以使用多個特徵來建立一或多個切片。</p>
+<p>下列設定會建立單一切片，其中包含 <code>age</code> 介於 <code>1</code> 至 <code>3</code> 之間且 <code>species</code> 為 <code>"dog"</code> 的資料：</p>
+<pre><code>{
+  &quot;age&quot;: {
+    &quot;range&quot;: {
+      &quot;low&quot;: 1,
+      &quot;high&quot;: 3
+    }
+  },
+  &quot;species&quot;: {
+    &quot;value&quot;: {
+      &quot;string_value&quot;: &quot;dog&quot;
+    }
+  }
+}
+</code></pre>
+<p>下列設定會建立多個切片，針對資料集中每個不重複的品種各建立一個切片，且 <code>age</code> 為 <code>1</code>。</p>
+<pre><code>{
+  &quot;species&quot;: {
+    &quot;all_values&quot;: {
+      &quot;value&quot;: true
+    }
+  },
+  &quot;age&quot;: {
+    &quot;value&quot;: {
+      &quot;float_value&quot;: 1.0
+    }
+  }
+}
+</code></pre>
+<p>產生的切片包含範例資料集中的下列資料：</p>
+<ul>
+<li>
+<p><strong>切片 1：</strong><code>age:1</code> 與 <code>species:"dog"</code></p>
+</li>
+<li>
+<p><strong>切片 2：</strong><code>age:1</code> 與 <code>species:"cat"</code></p>
+</li>
+<li>
+<p><strong>切片 3：</strong><code>age:1</code> 與 <code>species:"rabbit"</code></p>
+</li>
+</ul>
+<h3 id="_5">格式化切片</h3>
+<p>如要為 <code>ModelEvaluationClassificationOp</code> 元件格式化切片，請執行下列步驟：</p>
+<ol>
+<li>建立 <code>slicing_spec</code>。例如：</li>
+</ol>
+<p>```
+   from google.cloud.aiplatform_v1.types.ModelEvaluationSlice.Slice import SliceSpec
+   from google.cloud.aiplatform_v1.types.ModelEvaluationSlice.Slice.SliceSpec import SliceConfig</p>
+<p>slicing_spec = SliceSpec(configs={ 'feature_a': SliceConfig(SliceSpec.Value(string_value='label_a') ) })
+   ```
+2. 建立清單來儲存切片設定。例如：</p>
+<p><code>slicing_specs = []</code>
+3. 將每個 <code>slicing_spec</code> 格式化為 JSON 或字典。例如：</p>
+<p>```
+   slicing_spec_json = json_format.MessageToJson(slicing_spec)</p>
+<p>slicing_spec_dict = json_format.MessageToDict(slicing_spec)
+   <code>``
+4. 將每個</code>slicing_spec` 合併為清單。例如：</p>
+<p><code>slicing_specs.append(slicing_spec_json)</code>
+5. 將 <code>slicing_specs</code> 做為參數傳遞給 <code>ModelEvaluationClassificationOp</code>
+   元件。例如：</p>
+<p><code>ModelEvaluationClassificationOp(slicing_specs=slicing_specs)</code></p>
+<h3 id="_6">格式化公平性指標設定切片</h3>
+<p>如要評估模型的<a href="../../machine-learning/evaluation/intro-evaluation-fairness.html">公平性</a>，請使用下列元件：</p>
+<ul>
+<li>
+<p><a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.0.0/api/preview/model_evaluation.html#preview.model_evaluation.DetectDataBiasOp"><code>DetectDataBiasOp</code></a>: 傳回您傳入此元件之切片的<a href="../../machine-learning/evaluation/data-bias-metrics.html">資料偏差指標</a>。</p>
+</li>
+<li>
+<p><a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.0.0/api/preview/model_evaluation.html#preview.model_evaluation.DetectModelBiasOp"><code>DetectModelBiasOp</code></a>: 傳回您傳入此元件之切片的<a href="../../machine-learning/evaluation/model-bias-metrics.html">模型偏差指標</a>。</p>
+</li>
+</ul>
+<p>如要為 <code>DetectDataBiasOp</code> 和 <code>DetectModelBiasOp</code> 元件格式化切片，請執行下列步驟：</p>
+<ol>
+<li>建立 <code>BiasConfig</code>。例如：</li>
+</ol>
+<p>```
+   from google.cloud.aiplatform_v1.types.ModelEvaluation import BiasConfig
+   from google.cloud.aiplatform_v1.types.ModelEvaluationSlice.Slice import SliceSpec
+   from google.cloud.aiplatform_v1.types.ModelEvaluationSlice.Slice.SliceSpec import SliceConfig</p>
+<p>bias_config = BiasConfig(bias_slices=SliceSpec(configs={ 'feature_a': SliceConfig(SliceSpec.Value(string_value='label_a') ) }))
+   ```
+2. 建立清單來儲存偏差設定。例如：</p>
+<p><code>bias_configs = []</code>
+3. 將每個 <code>bias_config</code> 格式化為 JSON 或字典。例如：</p>
+<p>```
+   bias_config_json = json_format.MessageToJson(bias_config)</p>
+<p>bias_config_dict = json_format.MessageToDict(bias_config)
+   <code>``
+4. 將每個</code>bias_config` 合併為清單。例如：</p>
+<p><code>bias_configs.append(bias_config_json)</code>
+5. 將 <code>bias_configs</code> 做為參數傳遞給 <code>DetectDataBiasOp</code> 或 <code>DetectModelBiasOp</code>
+   元件。例如：</p>
+<p>```
+   DetectDataBiasOp(bias_configs=bias_configs)</p>
+<p>DetectModelBiasOp(bias_configs=bias_configs)
+   ```</p>
+<h2 id="_7">必要的輸入參數</h2>
+<p>模型評估元件的必要輸入參數會因您評估的模型類型而異。</p>
+<h3 id="automl">AutoML 模型</h3>
+<p>訓練 AutoML 模型時，Gemini Enterprise Agent Platform 會使用預設結構定義。只有在您使用非預設結構定義訓練模型時，才需要提供模型評估元件的某些輸入參數。</p>
+<p>您可以從下列 Cloud Storage 位置查看及下載結構定義檔案：  </p>
+<p><a href="https://console.cloud.google.com/storage/browser/google-cloud-aiplatform/schema/modelevaluation">gs://google-cloud-aiplatform/schema/modelevaluation/</a></p>
+<p><br /></p>
+<p>下列分頁會顯示各個表格模型類型的批次預測輸出檔案範例與必要輸入參數：</p>
+<h3 id="_8">分類</h3>
+<p>預設結構定義包含下列欄位：</p>
+<ul>
+<li><code>scores</code>: array</li>
+<li><code>classes</code>: array</li>
+</ul>
+<p>下列是目標欄為 <code>male</code> 的批次預測輸出檔案範例：</p>
+<pre><code>{
+  &quot;instance&quot;: {
+    &quot;male&quot;: &quot;1&quot;,
+    &quot;age&quot;: &quot;49&quot;,
+    &quot;heartRate&quot;: &quot;67&quot;,
+    &quot;education&quot;: &quot;medium_high&quot;,
+    &quot;totChol&quot;: &quot;282&quot;,
+    &quot;diaBP&quot;: &quot;79&quot;,
+    &quot;BPMeds&quot;: &quot;0&quot;,
+    &quot;currentSmoker&quot;: &quot;current_high&quot;,
+    &quot;cigsPerDay&quot;: &quot;25&quot;,
+    &quot;prevalentStroke&quot;: &quot;stroke_0&quot;,
+    &quot;prevalentHyp&quot;: &quot;hyp_0&quot;,
+    &quot;TenYearCHD&quot;: &quot;FALSE&quot;,
+    &quot;diabetes&quot;: &quot;0&quot;,
+    &quot;sysBP&quot;: &quot;134&quot;,
+    &quot;BMI&quot;: &quot;26.87&quot;,
+    &quot;glucose&quot;: &quot;78&quot;
+    },
+  &quot;prediction&quot;: {
+      &quot;scores&quot;: [0.3666940927505493, 0.6333059072494507],
+      &quot;classes&quot;: [&quot;0&quot;, &quot;1&quot;]
+    }
+}
+
+</code></pre>
+<p>下表說明 <code>ModelEvaluationClassificationOp</code> 元件搭配表格模型的必要參數：</p>
+<table>
+<thead>
+<tr>
+<th>評估元件參數</th>
+<th>是否必要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_field_name</code></td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>prediction_label_column</code></td>
+<td>預設結構定義不需要。如使用非預設結構定義，請使用 <code>prediction.classes</code>。</td>
+</tr>
+<tr>
+<td><code>prediction_score_column</code></td>
+<td>預設結構定義不需要。如使用非預設結構定義，請使用 <code>prediction.scores</code>。</td>
+</tr>
+<tr>
+<td><code>evaluation_class_labels</code></td>
+<td>預設結構定義不需要。如使用非預設結構定義，請使用 <code>["0","1"]</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">迴歸</h3>
+<p>預設結構定義包含下列欄位：</p>
+<ul>
+<li><code>value</code>: float</li>
+<li><code>lower_bound</code>: float</li>
+<li><code>upper_bound</code>: float</li>
+</ul>
+<p>下列是目標欄為 <code>age</code> 的批次預測輸出檔案範例：</p>
+<pre><code>{
+  &quot;instance&quot;: {
+    &quot;BPMeds&quot;: &quot;0&quot;,
+    &quot;diabetes&quot;: &quot;0&quot;,
+    &quot;diaBP&quot;: &quot;65&quot;,
+    &quot;cigsPerDay&quot;: &quot;45&quot;,
+    &quot;prevalentHyp&quot;: &quot;hyp_0&quot;,
+    &quot;age&quot;: &quot;46&quot;,
+    &quot;male&quot;: &quot;1&quot;,
+    &quot;sysBP&quot;: &quot;112.5&quot;,
+    &quot;glucose&quot;: &quot;78&quot;,
+    &quot;BMI&quot;: &quot;27.48&quot;,
+    &quot;TenYearCHD&quot;: &quot;FALSE&quot;,
+    &quot;totChol&quot;: &quot;209&quot;,
+    &quot;education&quot;: &quot;high&quot;,
+    &quot;prevalentStroke&quot;: &quot;stroke_0&quot;,
+    &quot;heartRate&quot;: &quot;75&quot;,
+    &quot;currentSmoker&quot;: &quot;current_high&quot;
+  },
+  &quot;prediction&quot;: {
+    &quot;value&quot;: 44.96103286743164,
+    &quot;lower_bound&quot;: 44.61349868774414,
+    &quot;upper_bound&quot;: 44.590206146240234
+  }
+}
+
+</code></pre>
+<p>下表說明 <code>ModelEvaluationRegressionOp</code> 元件搭配表格模型的必要參數：</p>
+<table>
+<thead>
+<tr>
+<th>評估元件參數</th>
+<th>是否必要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_field_name</code></td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>prediction_label_column</code></td>
+<td>迴歸模型不需要。</td>
+</tr>
+<tr>
+<td><code>prediction_score_column</code></td>
+<td>預設結構定義不需要。如使用非預設結構定義，請使用 <code>prediction.value</code>。</td>
+</tr>
+<tr>
+<td><code>evaluation_class_labels</code></td>
+<td>迴歸模型不需要。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">預測</h3>
+<p>對於表格預測模型，<code>BatchPredictionJob</code>
+元件要求您從資料集中排除目標欄（真實標籤資料）。</p>
+<p>預設結構定義包含下列欄位：</p>
+<ul>
+<li><code>id</code>: string</li>
+<li><code>displayNames</code>: string</li>
+<li><code>type</code>: enum</li>
+<li><code>timeSegmentStart</code>: string</li>
+<li><code>timeSegmentEnd</code>: string</li>
+<li><code>confidence</code>: float</li>
+</ul>
+<p>下列是目標欄為 <code>sale_dollars</code> 的 CSV 檔案範例：</p>
+<pre><code>date,store_name,city,zip_code,county,sale_dollars
+2020-03-17,Thriftway,,,,774.08999999999992
+2020-03-10,Thriftway,,,,1160.67
+2020-03-03,Thriftway,,,,2247.24
+2020-06-08,New Star / Fort Dodge,,,,753.98
+2020-06-01,New Star / Fort Dodge,,,,967.73
+2020-01-10,Casey's General Store #1280 / Fort Dodge,,,,1040.92
+2020-10-30,KUM &amp; GO #76 / ADAIR,Adair,50002,ADAIR,1387.02
+
+</code></pre>
+<p><code>TargetFieldDataRemoverOp</code> 元件會在將檔案傳送至 <code>BatchPredictionJob</code>
+元件之前移除目標欄：</p>
+<pre><code>date,store_name,city,zip_code,county
+2020-03-17,Thriftway,nan,nan,nan
+2020-03-10,Thriftway,nan,nan,nan
+2020-03-03,Thriftway,nan,nan,nan
+2020-06-08,New Star / Fort Dodge,nan,nan,nan
+2020-06-01,New Star / Fort Dodge,nan,nan,nan
+2020-01-10,Casey's General Store #1280 / Fort Dodge,nan,nan,nan
+2020-10-30,KUM &amp; GO #76 / ADAIR,Adair,50002.0,ADAIR
+
+</code></pre>
+<p>下列是不含目標欄 <code>sale_dollars</code> 的批次預測輸出檔案範例：</p>
+<pre><code>{
+  &quot;instance&quot;: {
+    &quot;content&quot;: &quot;gs://kbn-us-central1-test/datasets/text/happy_11556.txt&quot;,
+    &quot;mimeType&quot;:&quot;text/plain&quot;
+  },
+  &quot;prediction&quot;: {
+    &quot;ids&quot;:    [&quot;7903916851837534208&quot;,&quot;3292230833410146304&quot;,&quot;986387824196452352&quot;,&quot;2139309328803299328&quot;,&quot;5598073842623840256&quot;,&quot;6750995347230687232&quot;,&quot;4559431178561519616&quot;],
+    &quot;displayNames&quot;: [&quot;affection&quot;,&quot;bonding&quot;,&quot;achievement&quot;,&quot;exercise&quot;,&quot;nature&quot;,&quot;enjoy_the_moment&quot;,&quot;leisure&quot;],
+    &quot;confidences&quot;: [0.99483216,0.005162797,4.1117933E-6,3.9997E-7,2.4624453E-7,1.9969502E-7,1.16997434E-7]
+  }
+}
+
+</code></pre>
+<p>下表說明 <code>ModelEvaluationForecastingOp</code> 元件搭配表格模型的必要參數：</p>
+<table>
+<thead>
+<tr>
+<th>評估元件參數</th>
+<th>是否必要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_field_name</code></td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>prediction_label_column</code></td>
+<td>預測模型不需要。</td>
+</tr>
+<tr>
+<td><code>prediction_score_column</code></td>
+<td>預設結構定義不需要。如使用非預設結構定義，請使用 <code>"prediction.value"</code>。</td>
+</tr>
+<tr>
+<td><code>evaluation_class_labels</code></td>
+<td>預測模型不需要。</td>
+</tr>
+<tr>
+<td><code>ground_truth_gcs_source</code></td>
+<td>是：含有目標欄之原始資料集的 Cloud Storage 連結。</td>
+</tr>
+<tr>
+<td><code>ground_truth_format</code></td>
+<td>是：原始資料集的格式。例如 <code>"jsonl"</code>、<code>"csv"</code> 或 <code>"bigquery"</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_11">自訂訓練模型</h3>
+<p>對於自訂訓練模型，<a href="../../machine-learning/pipelines/batchprediction-component.html"><code>BatchPredictionJob</code></a> 元件
+要求您從資料集中排除目標欄（真實標籤資料）。您可以使用 <a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/google_cloud_pipeline_components.experimental.evaluation.html#google_cloud_pipeline_components.experimental.evaluation.TargetFieldDataRemoverOp"><code>TargetFieldDataRemoverOp</code></a> 元件，讓工作流程更有效率。</p>
+<p>下列範例顯示自訂訓練表格分類模型的批次預測輸出檔案與必要輸入參數：</p>
+<h3 id="_12">分類</h3>
+<p>典型的結構定義包含下列欄位：</p>
+<ul>
+<li><code>instance</code>：輸入資料的陣列，順序與模型訓練資料集的欄相同。</li>
+<li><code>prediction</code>：輸入資料的陣列，順序與模型訓練資料集的欄相同。</li>
+</ul>
+<p>下列是目標欄為 <code>species</code> 的 CSV 資料集範例：</p>
+<pre><code>petal_length,petal_width,sepal_length,sepal_width,species
+6.4,2.8,5.6,2.2,2
+5.0,2.3,3.3,1.0,1
+4.9,2.5,4.5,1.7,2
+4.9,3.1,1.5,0.1,0
+
+</code></pre>
+<p><code>TargetFieldDataRemoverOp</code> 元件會在將檔案傳送至批次預測元件之前移除目標欄：</p>
+<pre><code>petal_length,petal_width,sepal_length,sepal_width
+6.4,2.8,5.6,2.2
+5.0,2.3,3.3,1.0
+4.9,2.5,4.5,1.7
+4.9,3.1,1.5,0.1
+
+</code></pre>
+<p>下列是不含目標欄 <code>species</code> 的批次預測輸出檔案範例：</p>
+<pre><code>{
+  &quot;instance&quot;: [5.6, 2.5, 3.9, 1.1],
+  &quot;prediction&quot;: [0.0005816521588712931, 0.9989032745361328, 0.0005150380893610418]
+}
+{
+  &quot;instance&quot;: [5.0, 3.6, 1.4, 0.2],
+  &quot;prediction&quot;: [0.999255359172821, 0.000527293945197016, 0.00021737271163146943]
+}
+{
+  &quot;instance&quot;: [6.0, 2.9, 4.5, 1.5],
+  &quot;prediction&quot;: [0.00025063654175028205, 0.9994204044342041, 0.00032893591560423374]
+}
+
+</code></pre>
+<p>下表說明 <code>ModelEvaluationClassificationOp</code> 元件搭配自訂訓練模型的必要參數：</p>
+<table>
+<thead>
+<tr>
+<th>評估元件參數</th>
+<th>是否必要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>target_field_name</code></td>
+<td>是</td>
+</tr>
+<tr>
+<td><code>prediction_label_column</code></td>
+<td>必須為空；自訂訓練模型中不存在此欄。</td>
+</tr>
+<tr>
+<td><code>prediction_score_column</code></td>
+<td>預設結構定義不需要；<code>JSONL</code>、<code>CSV</code> 或 <code>BIGQUERY</code> 格式會自動設定。</td>
+</tr>
+<tr>
+<td><code>evaluation_class_labels</code></td>
+<td>是。長度必須與輸出預測陣列相同。</td>
+</tr>
+<tr>
+<td><code>ground_truth_gcs_source</code></td>
+<td>是：含有目標欄之原始資料集的 Cloud Storage 連結。</td>
+</tr>
+<tr>
+<td><code>ground_truth_format</code></td>
+<td>是：原始資料集的格式。例如 <code>"jsonl"</code>、<code>"csv"</code> 或 <code>"bigquery"</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="agent-platform">不使用 Agent Platform 產生的批次預測進行模型評估</h2>
+<p>您可以將模型評估管線元件與並非在 Agent Platform 中產生的批次預測搭配使用。不過請注意，模型評估管線元件的輸入必須是批次預測目錄，其中包含符合下列前置詞的檔案：</p>
+<ul>
+<li>
+<p><code>prediction.results-</code></p>
+</li>
+<li>
+<p><code>explanation.results-</code></p>
+</li>
+<li>
+<p><code>predictions_</code></p>
+</li>
+</ul>
+<h2 id="api">API 參考資料</h2>
+<ul>
+<li>
+<p>如要查看元件參考資料，請參閱
+  <a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/api/v1/model_evaluation.html">Google Cloud SDK 模型評估元件參考頁面</a>。</p>
+</li>
+<li>
+<p>如要查看如何在 Gemini Enterprise Agent Platform 上使用模型評估元件的範例，請參閱 <a href="../../machine-learning/evaluation/using-model-evaluation.html#create-evaluation">建立評估</a> 中列出的筆記本。</p>
+</li>
+</ul>
+<h2 id="_13">版本記錄與版本資訊</h2>
+<p>如要進一步瞭解 Google Cloud Pipeline Components SDK 的版本記錄與變更，請參閱 <a href="https://google-cloud-pipeline-components.readthedocs.io/en/google-cloud-pipeline-components-2.23.0/release.html">Google Cloud Pipeline Components SDK 版本資訊</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/pipelines/model-evaluation-component" target="_blank" rel="noopener">Model Evaluation Component</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">模型類型支援</a></li><li class="l2"><a href="#_2">移除目標欄位</a></li><li class="l2"><a href="#_3">為表格資料集設定及格式化切片</a></li><li class="l3"><a href="#_4">設定切片</a></li><li class="l3"><a href="#_5">格式化切片</a></li><li class="l3"><a href="#_6">格式化公平性指標設定切片</a></li><li class="l2"><a href="#_7">必要的輸入參數</a></li><li class="l3"><a href="#automl">AutoML 模型</a></li><li class="l3"><a href="#_8">分類</a></li><li class="l3"><a href="#_9">迴歸</a></li><li class="l3"><a href="#_10">預測</a></li><li class="l3"><a href="#_11">自訂訓練模型</a></li><li class="l3"><a href="#_12">分類</a></li><li class="l2"><a href="#agent-platform">不使用 Agent Platform 產生的批次預測進行模型評估</a></li><li class="l2"><a href="#api">API 參考資料</a></li><li class="l2"><a href="#_13">版本記錄與版本資訊</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
