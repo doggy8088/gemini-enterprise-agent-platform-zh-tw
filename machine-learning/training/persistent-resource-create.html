@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立持續性資源 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/persistent-resource-create">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>建立持續性資源</div>
+<article><h1>建立持續性資源</h1>
+<p>建立持續性資源時，訓練服務會先根據您提供的規格，從 Compute Engine 資源集區中尋找資源，然後為您佈建長期執行的叢集。本頁說明如何使用 Google Cloud 控制台、Google Cloud CLI 與 REST API，建立持續性資源以執行無伺服器訓練工作。</p>
+<h2 id="_1">必要角色</h2>
+<p>若要取得建立持續性資源所需的權限，</p>
+<p>請要求管理員授予您專案的
+<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.admin">Agent Platform Administrator</a> (<code>roles/aiplatform.admin</code>) IAM 角色。</p>
+<p>如需授予角色的詳細資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p>此預先定義角色包含
+<code>aiplatform.persistentResources.create</code>
+權限，
+這是建立持續性資源所需的權限。</p>
+<p>您也可能可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles.md.txt">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview.md.txt#predefined">預先定義角色</a>取得此權限。</p>
+<h2 id="_2">建立持續性資源</h2>
+<p>選取下列其中一個分頁，查看建立持續性資源的操作說明。</p>
+<h3 id="console">Console</h3>
+<p>如要使用 Google Cloud 控制台建立持續性資源，請執行下列操作：</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>Persistent resources</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/training/persistent-resources">前往 Persistent resources</a>
+2. 按一下 <strong>Create cluster</strong>。</p>
+<ol start="3">
+<li>依下列方式設定叢集：</li>
+</ol>
+<ul>
+<li><strong>Name：</strong> 輸入叢集的名稱。</li>
+<li><strong>Description：</strong>（選用）輸入叢集的說明。</li>
+<li><strong>Region：</strong> 選取要建立叢集的區域。
+4. 按一下 <strong>Continue</strong>。</li>
+</ul>
+<ol start="5">
+<li>
+<p>依下列方式設定叢集的運算資源：</p>
+</li>
+<li>
+<p>按一下 <strong>Worker pool 1</strong>。</p>
+</li>
+<li>
+<p>選取要使用的機器系列的分頁，並依下列方式設定工作站集區：</p>
+<p>### General purpose</p>
+<p>通用 VM 可為各種工作負載提供最佳的價格效能比。
+  - <strong>Series：</strong> 選取機器系列。
+  - <strong>Machine type：</strong> 選取機器類型。
+  - <strong>Disk type：</strong> 選取 <strong>Standard disk</strong> 或 <strong>SSD disk</strong>。
+  - <strong>Disk size：</strong> 輸入所需磁碟的大小。
+  - <strong>Minimum replica count：</strong> 輸入工作站集區中要保留的複本數量下限。
+  - <strong>Maximum replica count：</strong>（選用）輸入工作站集區中允許的複本數量上限。如果指定此值，工作站集區會視需要自動將複本數量擴充至設定的複本數量上限。</p>
+<p>### Compute optimized</p>
+<p>運算最佳化 VM 可提供每核心最高的效能，並針對運算密集型工作負載進行最佳化。
+  - <strong>Series：</strong> 選取機器系列。
+  - <strong>Machine type：</strong> 選取機器類型。
+  - <strong>Disk type：</strong> 選取 <strong>Standard disk</strong> 或 <strong>SSD disk</strong>。
+  - <strong>Disk size：</strong> 輸入所需磁碟的大小。
+  - <strong>Minimum replica count：</strong> 輸入工作站集區中要保留的複本數量下限。
+  - <strong>Maximum replica count：</strong>（選用）輸入工作站集區中允許的複本數量上限。如果指定此值，工作站集區會視需要自動將複本數量擴充至設定的複本數量上限。</p>
+<p>### Memory optimized</p>
+<p>記憶體最佳化 VM 適用於記憶體密集型工作負載，與其他機器系列相比，每核心提供更多記憶體，最高可達 12 TB 記憶體。
+  - <strong>Series：</strong> 選取機器系列。
+  - <strong>Machine type：</strong> 選取機器類型。
+  - <strong>Disk type：</strong> 選取 <strong>Standard disk</strong> 或 <strong>SSD disk</strong>。
+  - <strong>Disk size：</strong> 輸入所需磁碟的大小。
+  - <strong>Minimum replica count：</strong> 輸入工作站集區中要保留的複本數量下限。
+  - <strong>Maximum replica count：</strong>（選用）輸入工作站集區中允許的複本數量上限。如果指定此值，工作站集區會視需要自動將複本數量擴充至設定的複本數量上限。</p>
+<p>### GPUs</p>
+<p>這些加速器最佳化 VM 適用於大規模平行化的 Compute Unified Device Architecture (CUDA) 運算工作負載，例如機器學習 (ML) 與高效能運算 (HPC)。此系列是需要 GPU 的工作負載的最佳選擇。
+  - <strong>GPU type：</strong> 選取要使用的 GPU 類型。
+  - <strong>Number of GPUs：</strong> 輸入要使用的 GPU 數量。
+  - <strong>Series：</strong> 選取機器系列。
+  - <strong>Machine type：</strong> 選取機器類型。
+  - <strong>Disk type：</strong> 選取 <strong>Standard disk</strong> 或 <strong>SSD disk</strong>。
+  - <strong>Disk size：</strong> 輸入所需磁碟的大小。
+  - <strong>Minimum replica count：</strong> 輸入工作站集區中要保留的複本數量下限。
+  - <strong>Maximum replica count：</strong>（選用）輸入工作站集區中允許的複本數量上限。如果指定此值，工作站集區會視需要自動將複本數量擴充至設定的複本數量上限。
+   3. 按一下 <strong>Done</strong>。</p>
+</li>
+<li>
+<p>（選用）如要新增其他工作站集區，請按一下 <strong>Add worker pool</strong>。</p>
+</li>
+<li>
+<p>按一下 <strong>Create</strong>。</p>
+</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>持續性資源可以有一或多個資源集區。如要在持續性資源中建立多個資源集區，請指定多個
+<code>--resource-pool-spec</code> 旗標。</p>
+<p>每個資源集區可以啟用或停用自動調度資源。如要啟用自動調度資源，請指定 <code>min_replica_count</code> 與
+<code>max_replica_count</code>。</p>
+<p>您可以將所有資源集區設定指定為指令列的一部分，或使用 <code>--config</code> 旗標指定包含這些設定的 YAML 檔案路徑。</p>
+<p>在使用下列任何指令資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：要建立持續性資源的 Google Cloud 專案的專案 ID。</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要建立持續性資源的區域。如需支援的區域清單，請參閱<a href="../../machine-learning/general/locations.html#feature-availability">功能可用性</a>。</li>
+<li><var class="edit" scope="PERSISTENT_RESOURCE_ID" translate="no">PERSISTENT_RESOURCE_ID</var>：持續性資源的 ID。</li>
+<li><var class="edit" scope="DISPLAY_NAME" translate="no">DISPLAY_NAME</var>：（選用）持續性資源的顯示名稱。</li>
+<li><var class="edit" scope="MACHINE_TYPE" translate="no">MACHINE_TYPE</var>：要使用的 VM 類型。如需支援的 VM 清單，請參閱<a href="../../machine-learning/training/configure-compute.html#machine-types">機器類型</a>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.machineType</code> 欄位。</li>
+<li><var class="edit" scope="ACCELERATOR_TYPE" translate="no">ACCELERATOR_TYPE</var>：（選用）要附加至資源集區中每部 VM 的 GPU 類型。如需支援的 GPU 清單，請參閱 <a href="../../machine-learning/training/configure-compute.html#specifying_gpus">GPU</a>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.acceleratorType</code> 欄位。</li>
+<li><var class="edit" scope="ACCELERATOR_COUNT" translate="no">ACCELERATOR_COUNT</var>：（選用）要附加至資源集區中每部 VM 的 GPU 數量。預設值為 <code>1</code>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.acceleratorCount</code> 欄位。</li>
+<li><var class="edit" scope="REPLICA_COUNT" translate="no">REPLICA_COUNT</var>：建立此資源集區時要建立的複本數量。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>replicaCount</code> 欄位。如果您未指定 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，則必須提供此欄位。</li>
+<li><var class="edit" scope="MIN_REPLICA_COUNT" translate="no">MIN_REPLICA_COUNT</var>：（選用）自動調度資源可為此資源集區縮減至的複本數量下限。必須同時提供 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，才能為此資源集區啟用自動調度資源。</li>
+<li><var class="edit" scope="MAX_REPLICA_COUNT" translate="no">MAX_REPLICA_COUNT</var>：（選用）自動調度資源可為此資源集區擴充至的複本數量上限。必須同時提供 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，才能為此資源集區啟用自動調度資源。</li>
+<li><var class="edit" scope="BOOT_DISK_TYPE" translate="no">BOOT_DISK_TYPE</var>：（選用）要用於資源集區中每部 VM 開機磁碟的磁碟類型。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>diskSpec.bootDiskType</code> 欄位。可接受的值包括下列項目：</li>
+<li><code>pd-standard</code> (default)</li>
+<li><code>pd-ssd</code></li>
+<li><var class="edit" scope="BOOT_DISK_SIZE_GB" translate="no">BOOT_DISK_SIZE_GB</var>：（選用）資源集區中每部 VM 開機磁碟的磁碟大小（以 GiB 為單位）。可接受的值為 <code>100</code>（預設）至 <code>64000</code>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>diskSpec.bootDiskSizeGb</code> 欄位。</li>
+<li><var class="edit" scope="CONFIG" translate="no">CONFIG</var>：持續性資源 YAML 設定檔的路徑。此檔案應包含 ResourcePool 清單。如果在設定檔與指令列引數中同時指定某個選項，指令列引數會覆寫設定檔。請注意，含有底線的金鑰無效。</li>
+</ul>
+<p>YAML 設定檔範例：</p>
+<p>```
+  resourcePoolSpecs:
+    machineSpec:
+      machineType: n1-standard-4
+    replicaCount: 1</p>
+<p>```</p>
+<p>執行</p>
+<p>下列</p>
+<p>指令：</p>
+<h4 id="linux-macos-or-cloud-shell">Linux, macOS, or Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai persistent-resources create \
+    --persistent-resource-id=PERSISTENT_RESOURCE_ID \
+    --display-name=DISPLAY_NAME \
+    --project=PROJECT_ID \
+    --region=LOCATION \
+    --resource-pool-spec=&quot;replica-count=REPLICA_COUNT,min-replica-count=MIN_REPLICA_COUNT,max-replica-count=MAX_REPLICA_COUNT,machine-type=MACHINE_TYPE,accelerator-type=ACCELERATOR_TYPE,accelerator-count=ACCELERATOR_COUNT,disk-type=BOOT_DISK_TYPE,disk-size=BOOT_DISK_SIZE_GB&quot;
+</code></pre>
+<h4 id="windows-powershell">Windows (PowerShell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai persistent-resources create `
+    --persistent-resource-id=PERSISTENT_RESOURCE_ID `
+    --display-name=DISPLAY_NAME `
+    --project=PROJECT_ID `
+    --region=LOCATION `
+    --resource-pool-spec=&quot;replica-count=REPLICA_COUNT,min-replica-count=MIN_REPLICA_COUNT,max-replica-count=MAX_REPLICA_COUNT,machine-type=MACHINE_TYPE,accelerator-type=ACCELERATOR_TYPE,accelerator-count=ACCELERATOR_COUNT,disk-type=BOOT_DISK_TYPE,disk-size=BOOT_DISK_SIZE_GB&quot;
+</code></pre>
+<h4 id="windows-cmdexe">Windows (cmd.exe)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>請確認您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，以使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai persistent-resources create ^
+    --persistent-resource-id=PERSISTENT_RESOURCE_ID ^
+    --display-name=DISPLAY_NAME ^
+    --project=PROJECT_ID ^
+    --region=LOCATION ^
+    --resource-pool-spec=&quot;replica-count=REPLICA_COUNT,min-replica-count=MIN_REPLICA_COUNT,max-replica-count=MAX_REPLICA_COUNT,machine-type=MACHINE_TYPE,accelerator-type=ACCELERATOR_TYPE,accelerator-count=ACCELERATOR_COUNT,disk-type=BOOT_DISK_TYPE,disk-size=BOOT_DISK_SIZE_GB&quot;
+</code></pre>
+<p>您應該會收到類似下列的回應：</p>
+<pre><code>Using endpoint [https://us-central1-aiplatform.googleapis.com/]
+Operation to create PersistentResource [projects/123456789012/locations/us-central1/persistentResources/mypersistentresource/operations/1234567890123456789] is submitted successfully.
+
+You may view the status of your PersistentResource create operation with the command
+
+  $ gcloud ai operations describe projects/sample-project/locations/us-central1/operations/1234567890123456789
+</code></pre>
+<p><code>gcloud</code> 指令範例：</p>
+<pre><code>gcloud ai persistent-resources create \
+    --persistent-resource-id=my-persistent-resource \
+    --region=us-central1 \
+    --resource-pool-spec=&quot;min-replica-count=4,max-replica-count=12,machine-type=n1-highmem-2,accelerator-type=NVIDIA_TESLA_T4,accelerator-count=1,disk-type=pd-standard,disk-size=200&quot; \
+    --resource-pool-spec=&quot;replica-count=4,machine-type=n1-standard-4&quot;
+</code></pre>
+<h4 id="advanced-gcloud-configurations">Advanced <code>gcloud</code> configurations</h4>
+<p>如果您想指定上述範例中沒有的設定選項，可以使用 <code>--config</code> 旗標指定本機環境中包含
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.persistentResources.md.txt"><code>persistentResources</code></a> 欄位的 <code>config.yaml</code> 檔案路徑。例如：</p>
+<pre><code>gcloud ai persistent-resources create \
+    --persistent-resource-id=PERSISTENT_RESOURCE_ID \
+    --project=PROJECT_ID \
+    --region=LOCATION \
+    --config=CONFIG
+</code></pre>
+<h3 id="python">Python</h3>
+<p>嘗試此範例之前，請依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Python 設定操作說明進行設定。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。
+詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<p>如要建立可與管線執行搭配使用的<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform_v1.types.PersistentResource.md.txt">持續性資源</a>，請在建立持續性資源時，將 <code>ResourceRuntimeSpec</code> 物件中的 <code>enable_custom_service_account</code> 參數設為 <code>True</code>。</p>
+<p><br /></p>
+<pre><code class="language-python">from google.cloud.aiplatform.preview import persistent_resource
+from google.cloud.aiplatform_v1beta1.types.persistent_resource import ResourcePool
+from google.cloud.aiplatform_v1beta1.types.machine_resources import MachineSpec
+
+# Create the persistent resource. This method returns the created resource.
+
+my_example_resource = persistent_resource.PersistentResource.create(
+    persistent_resource_id='PERSISTENT_RESOURCE_ID',
+    display_name='DISPLAY_NAME',
+    resource_pools=[
+        ResourcePool(
+            machine_spec=MachineSpec(
+                machine_type='MACHINE_TYPE'
+            ),
+            replica_count=REPLICA_COUNT
+        )
+    ],
+    enable_custom_service_account=True,
+)
+
+# Setting `sync` to `False` makes the method is non-blocking and the resource
+# object returned syncs when the method completes.
+
+SYNC=False
+
+if not SYNC:
+    my_example_resource.wait()
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><var translate="no">PERSISTENT_RESOURCE_ID</var>：持續性資源的專屬使用者定義 ID。必須以字母開頭、以字母或數字結尾，且僅可包含小寫字母、數字與連字號 (-)。</li>
+<li><var translate="no">DISPLAY_NAME</var>：選用。持續性資源的顯示名稱。</li>
+<li><var translate="no">MACHINE_TYPE</var>：要使用的虛擬機器 (VM) 類型。如需支援的 VM 清單，請參閱<a href="../../machine-learning/training/configure-compute.html#machine-types">機器類型</a>。此欄位對應於</li>
+<li><var translate="no">REPLICA_COUNT</var>：建立此資源集區時要建立的複本數量。</li>
+</ul>
+<h3 id="rest">REST</h3>
+<p>持續性資源可以有一或多個資源集區
+(<code>machine_spec</code>)，且每個資源集區可以啟用或停用自動調度資源。</p>
+<p>在使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：要建立持續性資源的 Google Cloud 專案的專案 ID。</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要建立持續性資源的區域。如需支援的區域清單，請參閱<a href="../../machine-learning/general/locations.html#feature-availability">功能可用性</a>。</li>
+<li><var class="edit" scope="PERSISTENT_RESOURCE_ID" translate="no">PERSISTENT_RESOURCE_ID</var>：持續性資源的 ID。</li>
+<li><var class="edit" scope="DISPLAY_NAME" translate="no">DISPLAY_NAME</var>：（選用）持續性資源的顯示名稱。</li>
+<li><var class="edit" scope="MACHINE_TYPE" translate="no">MACHINE_TYPE</var>：要使用的 VM 類型。如需支援的 VM 清單，請參閱<a href="../../machine-learning/training/configure-compute.html#machine-types">機器類型</a>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.machineType</code> 欄位。</li>
+<li><var class="edit" scope="ACCELERATOR_TYPE" translate="no">ACCELERATOR_TYPE</var>：（選用）要附加至資源集區中每部 VM 的 GPU 類型。如需支援的 GPU 清單，請參閱 <a href="../../machine-learning/training/configure-compute.html#specifying_gpus">GPU</a>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.acceleratorType</code> 欄位。</li>
+<li><var class="edit" scope="ACCELERATOR_COUNT" translate="no">ACCELERATOR_COUNT</var>：（選用）要附加至資源集區中每部 VM 的 GPU 數量。預設值為 <code>1</code>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>machineSpec.acceleratorCount</code> 欄位。</li>
+<li><var class="edit" scope="REPLICA_COUNT" translate="no">REPLICA_COUNT</var>：建立此資源集區時要建立的複本數量。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>replicaCount</code> 欄位。如果您未指定 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，則必須提供此欄位。</li>
+<li><var class="edit" scope="MIN_REPLICA_COUNT" translate="no">MIN_REPLICA_COUNT</var>：（選用）自動調度資源可為此資源集區縮減至的複本數量下限。必須同時提供 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，才能為此資源集區啟用自動調度資源。</li>
+<li><var class="edit" scope="MAX_REPLICA_COUNT" translate="no">MAX_REPLICA_COUNT</var>：（選用）自動調度資源可為此資源集區擴充至的複本數量上限。必須同時提供 <var translate="no">MIN_REPLICA_COUNT</var> 與 <var translate="no">MAX_REPLICA_COUNT</var>，才能為此資源集區啟用自動調度資源。</li>
+<li><var class="edit" scope="BOOT_DISK_TYPE" translate="no">BOOT_DISK_TYPE</var>：（選用）要用於資源集區中每部 VM 開機磁碟的磁碟類型。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>diskSpec.bootDiskType</code> 欄位。可接受的值包括下列項目：</li>
+<li><code>pd-standard</code> (default)</li>
+<li><code>pd-ssd</code></li>
+<li><var class="edit" scope="BOOT_DISK_SIZE_GB" translate="no">BOOT_DISK_SIZE_GB</var>：（選用）資源集區中每部 VM 開機磁碟的磁碟大小（以 GiB 為單位）。可接受的值為 <code>100</code>（預設）至 <code>64000</code>。此欄位對應於 <code>ResourcePool</code> API 訊息中的 <code>diskSpec.bootDiskSizeGb</code> 欄位。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/persistentResources?persistent_resource_id=PERSISTENT_RESOURCE_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;resource_pools&quot;: [
+    {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT
+      },
+      &quot;replica_count&quot;: REPLICA_COUNT,
+      &quot;autoscaling_spec&quot;: {
+        &quot;min_replica_count&quot;: MIN_REPLICA_COUNT,
+        &quot;max_replica_count&quot;: MAX_REPLICA_COUNT
+      },
+      &quot;disk_spec&quot;: {
+        &quot;boot_disk_type&quot;: &quot;BOOT_DISK_TYPE&quot;,
+        &quot;boot_disk_size_gb&quot;: BOOT_DISK_SIZE_GB
+      }
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linux-macos-or-cloud-shell">curl (Linux, macOS, or Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，使用使用者帳戶登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動為您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存至名為 <code>request.json</code> 的檔案。
+在終端機中執行下列指令，即可在目前目錄中建立或覆寫此檔案：</p>
+<pre><code>cat &gt; request.json &lt;&lt; 'EOF'
+{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;resource_pools&quot;: [
+    {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT
+      },
+      &quot;replica_count&quot;: REPLICA_COUNT,
+      &quot;autoscaling_spec&quot;: {
+        &quot;min_replica_count&quot;: MIN_REPLICA_COUNT,
+        &quot;max_replica_count&quot;: MAX_REPLICA_COUNT
+      },
+      &quot;disk_spec&quot;: {
+        &quot;boot_disk_type&quot;: &quot;BOOT_DISK_TYPE&quot;,
+        &quot;boot_disk_size_gb&quot;: BOOT_DISK_SIZE_GB
+      }
+    }
+  ]
+}
+EOF
+</code></pre>
+<p>接著執行下列指令以傳送 REST 請求：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/persistentResources?persistent_resource_id=PERSISTENT_RESOURCE_ID&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，使用使用者帳戶登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存至名為 <code>request.json</code> 的檔案。
+在終端機中執行下列指令，即可在目前目錄中建立或覆寫此檔案：</p>
+<pre><code>@'
+{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;resource_pools&quot;: [
+    {
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;accelerator_type&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;accelerator_count&quot;: ACCELERATOR_COUNT
+      },
+      &quot;replica_count&quot;: REPLICA_COUNT,
+      &quot;autoscaling_spec&quot;: {
+        &quot;min_replica_count&quot;: MIN_REPLICA_COUNT,
+        &quot;max_replica_count&quot;: MAX_REPLICA_COUNT
+      },
+      &quot;disk_spec&quot;: {
+        &quot;boot_disk_type&quot;: &quot;BOOT_DISK_TYPE&quot;,
+        &quot;boot_disk_size_gb&quot;: BOOT_DISK_SIZE_GB
+      }
+    }
+  ]
+}
+'@  | Out-File -FilePath request.json -Encoding utf8
+</code></pre>
+<p>接著執行下列指令以傳送 REST 請求：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/persistentResources?persistent_resource_id=PERSISTENT_RESOURCE_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/123456789012/locations/us-central1/persistentResources/mypersistentresource/operations/1234567890123456789&quot;,
+  &quot;metadata&quot;: {
+    &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1.CreatePersistentResourceOperationMetadata&quot;,
+    &quot;genericMetadata&quot;: {
+      &quot;createTime&quot;: &quot;2023-02-08T21:17:15.009668Z&quot;,
+      &quot;updateTime&quot;: &quot;2023-02-08T21:17:15.009668Z&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="resource-stockout">Resource stockout</h3>
+<p>稀缺資源（例如 A100 GPU）可能發生缺貨，導致在指定區域沒有可用資源時，建立持續性資源失敗。在這種情況下，您可以嘗試減少複本數量、改用不同的加速器類型、在非尖峰時段重試，或嘗試其他區域。</p>
+<h2 id="shared-responsibility">Shared Responsibility</h2>
+<p>在 Gemini Enterprise Agent Platform 上保護工作負載的安全是共同責任。雖然 Gemini Enterprise Agent Platform 會定期升級基礎架構設定以解決安全性弱點，但 Gemini Enterprise Agent Platform 不會自動升級您現有的 Gemini Enterprise Agent Platform 上的 Ray 叢集與持續性資源，以免搶佔正在執行的工作負載。因此，您須負責執行下列工作：</p>
+<ol>
+<li>定期刪除並重新建立 Gemini Enterprise Agent Platform 上的 Ray 叢集與持續性資源，以使用最新的基礎架構版本。Gemini Enterprise Agent Platform 建議至少每 30 天重新建立一次叢集與持續性資源。</li>
+<li>正確設定您使用的任何自訂映像檔。</li>
+</ol>
+<p>詳情請參閱<a href="../../machine-learning/shared-responsibility.html">共同責任</a>。</p>
+<h2 id="whats-next">What's next</h2>
+<ul>
+<li><a href="../../machine-learning/training/persistent-resource-train.html">在持續性資源上執行訓練工作</a>。</li>
+<li><a href="../../machine-learning/training/persistent-resource-overview.html">了解持續性資源</a>。</li>
+<li><a href="../../machine-learning/training/persistent-resource-get.html">取得持續性資源的相關資訊</a>。</li>
+<li><a href="../../machine-learning/training/persistent-resource-reboot.html">重新啟動持續性資源</a>。</li>
+<li><a href="../../machine-learning/training/persistent-resource-delete.html">刪除持續性資源</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/persistent-resource-create" target="_blank" rel="noopener">Create a persistent resource</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">必要角色</a></li><li class="l2"><a href="#_2">建立持續性資源</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#resource-stockout">Resource stockout</a></li><li class="l2"><a href="#shared-responsibility">Shared Responsibility</a></li><li class="l2"><a href="#whats-next">What&#x27;s next</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

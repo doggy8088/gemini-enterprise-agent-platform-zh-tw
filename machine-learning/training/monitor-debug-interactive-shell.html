@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用互動式殼層監控與偵錯 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/monitor-debug-interactive-shell">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>使用互動式殼層監控與偵錯</div>
+<article><h1>使用互動式殼層監控與偵錯</h1>
+<p>本頁說明如何使用互動式殼層，檢查訓練程式碼正在執行的容器。您可以在每個於 Gemini Enterprise Agent Platform 上執行的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">預先建置容器</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/containers-overview">自訂容器</a>中，瀏覽檔案系統並執行偵錯公用程式。</p>
+<p>使用互動式殼層檢查訓練容器，有助於偵錯訓練程式碼或 Agent Platform 設定的問題。舉例來說，您可以使用互動式殼層執行下列操作：</p>
+<ul>
+<li>執行追蹤與剖析工具。</li>
+<li>分析 GPU 使用情形。</li>
+<li>檢查容器可用的 Google Cloud 權限。</li>
+</ul>
+<p>您也可以使用 Cloud Profiler 來偵錯無伺服器訓練工作的模型訓練效能。詳情請參閱<a href="../../machine-learning/training/tensorboard-profiler.html">使用 Profiler 分析模型訓練效能</a>。</p>
+<h2 id="_1">開始之前</h2>
+<p>當您使用 <code>CustomJob</code> 資源、<code>HyperparameterTuningJob</code> 資源或自訂 <code>TrainingPipeline</code> 資源執行無伺服器訓練時，可以使用互動式殼層。在您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements">準備訓練程式碼</a>並<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/custom-training-methods">設定所選的無伺服器訓練資源</a>時，請務必符合下列需求：</p>
+<ul>
+<li>確認您的訓練容器已安裝 <a href="https://www.gnu.org/software/bash/"><code>bash</code></a>。</li>
+</ul>
+<p>所有<a href="../../machine-learning/training/pre-built-containers.html">預先建置的訓練容器</a>都已安裝 <code>bash</code>。如果您要<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-container">建立自訂訓練容器</a>，請使用包含 <code>bash</code> 的基礎容器，或在 Dockerfile 中安裝 <code>bash</code>。
+- 在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#feature-availability">支援互動式殼層的區域</a>執行無伺服器訓練。</p>
+<ul>
+<li>
+<p>確認任何想存取互動式殼層的人員，對於執行無伺服器訓練的 Google Cloud 專案都具備下列權限：</p>
+</li>
+<li>
+<p><code>aiplatform.customJobs.create</code></p>
+</li>
+<li><code>aiplatform.customJobs.get</code></li>
+<li><code>aiplatform.customJobs.cancel</code></li>
+</ul>
+<p>如果您是自行啟動無伺服器訓練，那麼您很可能已經具備這些權限，可以存取互動式殼層。不過，如果您想使用互動式殼層，檢查組織中其他人建立的無伺服器訓練資源，則可能需要取得這些權限。</p>
+<p>取得這些權限的方法之一，是請組織的管理員授予您 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control#predefined-roles">Agent Platform 使用者角色</a>（<code>roles/aiplatform.user</code>）。</p>
+<h3 id="_2">進階案例的需求</h3>
+<p>如果您使用某些進階功能，請符合下列額外需求：</p>
+<ul>
+<li>如果您將<a href="../../machine-learning/general/custom-service-account.html#attach">自訂服務帳戶附加</a>至無伺服器訓練資源，請確認任何想存取互動式殼層的使用者，對於附加的服務帳戶都具備 <code>iam.serviceAccounts.actAs</code> 權限。</li>
+</ul>
+<p>自訂服務帳戶指南指出，您必須具備這項權限才能附加服務帳戶。在無伺服器訓練期間，您也需要這項權限才能查看互動式殼層。</p>
+<p>舉例來說，如要建立附加服務帳戶的 <code>CustomJob</code>，您必須具備該服務帳戶的 <code>iam.serviceAccounts.actAs</code> 權限。如果您的其中一位同事接著想查看這個 <code>CustomJob</code> 的互動式殼層，他們也必須具備相同的 <code>iam.serviceAccounts.actAs</code> 權限。
+- 如果您已將專案設定為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-service-controls">搭配 Agent Platform 使用 VPC Service Controls</a>，請留意下列額外限制：</p>
+<ul>
+<li>
+<p>您無法使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-private-ip.md.txt">無伺服器訓練的私人 IP</a>。如果您需要搭配 VPC 對接使用 VPC-SC，則需要額外設定才能使用互動式殼層。請按照 <a href="../../machine-learning/training/monitor-debug-interactive-shell.html#workaround">Ray 資訊主頁與互動式殼層搭配 VPC-SC + VPC 對接</a>中的指示，在您的使用者專案中設定搭配 VPC-SC 與 VPC 對接的互動式殼層設定。</p>
+</li>
+<li>
+<p>在互動式殼層中，您無法存取公開網際網路或服務邊界以外的 Google Cloud 資源。</p>
+</li>
+<li>
+<p>為確保互動式殼層的存取安全，您必須在服務邊界中將 <code>notebooks.googleapis.com</code> 新增為受限服務，此外還要加入 <code>aiplatform.googleapis.com</code>。如果您只限制 <code>aiplatform.googleapis.com</code>，而未限制 <code>notebooks.googleapis.com</code>，使用者就能從服務邊界以外的機器存取互動式殼層，這會降低使用 VPC Service Controls 的安全性優勢。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 一般來說，我們建議您在建立服務邊界時限制所有服務。詳情請參閱 <a href="https://docs.cloud.google.com/vpc-service-controls/docs/create-service-perimeters.md.txt">VPC Service Controls 建立服務邊界指南</a>。</p>
+</blockquote>
+</li>
+</ul>
+<h2 id="_3">啟用互動式殼層</h2>
+<p>如要為無伺服器訓練資源啟用互動式殼層，請在建立 <code>CustomJob</code>、<code>HyperparameterTuningJob</code> 或自訂 <code>TrainingPipeline</code> 時，將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#FIELDS.enable_web_access"><code>enableWebAccess</code> API 欄位</a>設為 <code>true</code>。</p>
+<p>下列範例說明如何使用幾種不同的工具執行這項操作：</p>
+<h3 id="_4">主控台</h3>
+<p>請按照指南<a href="../../machine-learning/training/create-training-pipeline.html#custom-job-model-upload">在 Google Cloud 主控台中建立自訂 <code>TrainingPipeline</code></a>操作。在<strong>訓練新模型</strong>窗格中，當您進行到<strong>模型詳細資料</strong>步驟時，請執行下列操作：</p>
+<ol>
+<li>
+<p>按一下<strong>進階選項</strong>。</p>
+</li>
+<li>
+<p>選取<strong>啟用訓練偵錯</strong>核取方塊。</p>
+</li>
+</ol>
+<p>接著，完成<strong>訓練新模型</strong>工作流程的其餘步驟。</p>
+<h3 id="gcloud">gcloud</h3>
+<ul>
+<li>
+<p>如果您想建立 <code>CustomJob</code>，請執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/custom-jobs/create.md.txt"><code>gcloud ai custom-jobs create</code> 指令</a>，並在這個指令上指定 <code>--enable-web-access</code> 旗標。</p>
+</li>
+<li>
+<p>如果您想建立 <code>HyperparameterTuningJob</code>，請執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/create.md.txt"><code>gcloud ai hp-tuning-jobs create</code> 指令</a>，並在這個指令上指定 <code>--enable-web-access</code> 旗標。</p>
+</li>
+</ul>
+<p>如要瞭解如何使用這些指令，請參閱建立 <a href="../../machine-learning/training/create-custom-job.html#create"><code>CustomJob</code></a> 的指南，以及建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning.md.txt#create"><code>HyperparameterTuningJob</code></a> 的指南。</p>
+<h3 id="api">API</h3>
+<p>下列部分 REST 請求主體範例說明了每種無伺服器訓練資源應在何處指定 <code>enableWebAccess</code> 欄位：</p>
+<h3 id="customjob">CustomJob</h3>
+<p>下列範例是 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.customJobs/create"><code>projects.locations.customJobs.create</code> API 方法</a>的部分請求主體：</p>
+<pre><code class="language-json">{
+  ...
+  &quot;jobSpec&quot;: {
+    ...
+    &quot;enableWebAccess&quot;: true
+  }
+  ...
+}
+</code></pre>
+<p>如需傳送 API 請求以建立 <code>CustomJob</code> 的範例，請參閱<a href="../../machine-learning/training/create-custom-job.html">建立無伺服器訓練工作</a>。</p>
+<h3 id="hyperparametertuningjob">HyperparameterTuningJob</h3>
+<p>下列範例是 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/create"><code>projects.locations.hyperparameterTuningJobs.create</code> API 方法</a>的部分請求主體：</p>
+<pre><code class="language-json">{
+  ...
+  &quot;trialJobSpec&quot;: {
+    ...
+    &quot;enableWebAccess&quot;: true
+  }
+  ...
+}
+</code></pre>
+<p>如需傳送 API 請求以建立 <code>HyperparameterTuningJob</code> 的範例，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning">使用超參數微調</a>。</p>
+<h3 id="trainingpipeline">自訂 TrainingPipeline</h3>
+<p>下列範例說明了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/create"><code>projects.locations.trainingPipelines.create</code> API 方法</a>的部分請求主體。請根據您是否使用超參數微調，選取下列其中一個分頁：</p>
+<h3 id="_5">不使用超參數微調</h3>
+<pre><code class="language-json">{
+  ...
+  &quot;trainingTaskInputs&quot;: {
+    ...
+    &quot;enableWebAccess&quot;: true
+  }
+  ...
+}
+</code></pre>
+<h3 id="_6">使用超參數微調</h3>
+<pre><code class="language-json">{
+  ...
+  &quot;trainingTaskInputs&quot;: {
+    ...
+    &quot;trialJobSpec&quot;: {
+      ...
+      &quot;enableWebAccess&quot;: true
+    }
+  }
+  ...
+}
+</code></pre>
+<p>如需傳送 API 請求以建立自訂 <code>TrainingPipeline</code> 的範例，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline">建立訓練管道</a>。</p>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI Python SDK，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI Python SDK</a>。</p>
+<p>詳情請參閱 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考說明文件</a>。</p>
+<p>在執行下列其中一個方法時，請將 <code>enable_web_access</code> 參數設為 <code>true</code>：</p>
+<ul>
+<li>
+<p>如果您想建立 <code>CustomJob</code>，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomJob.md.txt#google_cloud_aiplatform_CustomJob_run"><code>CustomJob.run</code> 方法</a>。</p>
+</li>
+<li>
+<p>如果您想建立 <code>HyperparameterTuningJob</code>，請使用 <a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.HyperparameterTuningJob.md.txt#google_cloud_aiplatform_HyperparameterTuningJob_run"><code>HyperparameterTuningJob.run</code> 方法</a>。</p>
+</li>
+<li>
+<p>如果您想建立自訂 <code>TrainingPipeline</code>，請使用下列其中一個方法：</p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomTrainingJob.md.txt#google_cloud_aiplatform_CustomTrainingJob_run"><code>CustomTrainingJob.run</code></a></p>
+</li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomContainerTrainingJob.md.txt#google_cloud_aiplatform_CustomContainerTrainingJob_run"><code>CustomContainerTrainingJob.run</code></a></li>
+<li><a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest/google.cloud.aiplatform.CustomPythonPackageTrainingJob.md.txt#google_cloud_aiplatform_CustomPythonPackageTrainingJob_run"><code>CustomPythonPackageTrainingJob.run</code></a></li>
+</ul>
+<p><br /></p>
+<h2 id="_7">前往互動式殼層</h2>
+<p>在您按照上一節的指南啟動無伺服器訓練後，Agent Platform 會產生一或多個 URI，供您存取互動式殼層。Agent Platform 會為工作中的每個<a href="../../machine-learning/training/distributed-training.html">訓練節點</a>產生一個專屬 URI。</p>
+<p>您可以透過下列其中一種方式前往互動式殼層：</p>
+<ul>
+<li>按一下 Google Cloud 主控台中的連結</li>
+<li>使用 Agent Platform API 取得殼層的網頁存取 URI</li>
+</ul>
+<h3 id="google-cloud">從 Google Cloud 主控台前往</h3>
+<ol>
+<li>在 Google Cloud 主控台的 <strong>Agent Platform</strong> 區段中，前往下列其中一個頁面：</li>
+</ol>
+<ul>
+<li>
+<p>如果您未使用超參數微調，請前往<strong>自訂工作</strong>頁面：</p>
+<p><a href="https://console.cloud.google.com/agent-platform/training/custom-jobs">前往自訂工作</a>
+   - 如果您使用超參數微調，請前往<strong>超參數微調工作</strong>頁面：</p>
+<p><a href="https://console.cloud.google.com/agent-platform/training/hyperparameter-tuning-jobs">前往超參數微調工作</a>
+2. 按一下無伺服器訓練資源的名稱。</p>
+</li>
+</ul>
+<p>如果您為無伺服器訓練建立了 <code>TrainingPipeline</code>，請按一下由 <code>TrainingPipeline</code> 建立的 <code>CustomJob</code> 或 <code>HyperparameterTuningJob</code> 名稱。舉例來說，如果您的管道名稱為 <code>PIPELINE_NAME</code>，它可能稱為 <code>PIPELINE_NAME-custom-job</code> 或 <code>PIPELINE_NAME-hyperparameter-tuning-job</code>。
+3. 在工作頁面上，按一下<strong>啟動網頁終端機</strong>。如果您的工作使用多個節點，請按一下要取得互動式殼層的節點旁邊的<strong>啟動網頁終端機</strong>。</p>
+<p>請注意，只有在工作執行期間才能存取互動式殼層。如果您沒有看到<strong>啟動網頁終端機</strong>，可能是因為 Agent Platform 尚未開始執行您的工作，或工作已經完成或失敗。如果工作的<strong>狀態</strong>為 <code>Queued</code> 或 <code>Pending</code>，請稍候一分鐘，然後再試著重新整理頁面。</p>
+<p>如果您使用超參數微調，每次試驗都有各自的<strong>啟動網頁終端機</strong>連結。</p>
+<h3 id="api-uri">從 API 取得網頁存取 URI</h3>
+<p>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.customJobs/get"><code>projects.locations.customJobs.get</code> API 方法</a>或 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/get"><code>projects.locations.hyperparameterTuningJobs.get</code> API 方法</a>，查看可用來存取互動式殼層的 URI。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您為無伺服器訓練建立了 <code>TrainingPipeline</code>，請針對由 <code>TrainingPipeline</code> 的 <code>trainingTaskMetadata.backingCustomJob</code> 欄位所識別的 <code>CustomJob</code>，或由 <code>TrainingPipeline</code> 的 <code>trainingTaskMetadata.backingHyperparameterTuningJob</code> 欄位所識別的 <code>HyperparameterTuningJob</code>，執行適當的 <code>get</code> 方法。</p>
+</blockquote>
+<p>根據您使用的無伺服器訓練資源類型，請選取下列其中一個分頁，查看如何找到 <code>webAccessUris</code> API 欄位的範例，該欄位包含工作每個節點的互動式殼層 URI：</p>
+<h3 id="customjob_1">CustomJob</h3>
+<p>下列分頁說明傳送 <code>projects.locations.customJobs.get</code> 請求的不同方式：</p>
+<h3 id="gcloud_1">gcloud</h3>
+<p>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/custom-jobs/describe"><code>gcloud ai custom-jobs describe</code> 指令</a>：</p>
+<pre><code class="language-bash">gcloud ai custom-jobs describe JOB_ID \
+  --region=LOCATION \
+  --format=json
+</code></pre>
+<p>請替換下列內容：</p>
+<p>-
+  <var translate="no">JOB_ID</var>：您的工作的數字 ID。這個 ID 是工作 <code>name</code> 欄位的最後最後一部分。您可能在建立工作時看過這個 ID。（如果您不知道工作的 ID，可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/custom-jobs/list"><code>gcloud ai custom-jobs list</code> 指令</a>，尋找適當的工作。）</p>
+<p>-
+  <var translate="no">LOCATION</var>：您建立工作的區域。</p>
+<h3 id="rest">REST</h3>
+<p>在使用任何請求資料之前，請先進行下列替換：</p>
+<p>-
+  <var translate="no">LOCATION</var>：您建立工作的區域。</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：
+  您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。
+  .</li>
+</ul>
+<p>-
+  <var translate="no">JOB_ID</var>：您的工作的數字 ID。這個 ID 是工作 <code>name</code> 欄位的最後最後一部分。您可能在建立工作時看過這個 ID。</p>
+<p>HTTP 方法和網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs/JOB_ID
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已將 <a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key"><code>GOOGLE_APPLICATION_CREDENTIALS</code></a> 環境變數設為服務帳戶私密金鑰檔案的路徑。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs/JOB_ID&quot;
+</code></pre>
+<h4 id="powershellwindows">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已將 <a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key"><code>GOOGLE_APPLICATION_CREDENTIALS</code></a> 環境變數設為服務帳戶私密金鑰檔案的路徑。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth application-default print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/customJobs/JOB_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<p>在輸出內容中，尋找下列內容：</p>
+<pre><code class="language-json">{
+  ...
+  &quot;state&quot;: &quot;JOB_STATE_RUNNING&quot;,
+  ...
+  &quot;webAccessUris&quot;: {
+&quot;workerpool0-0&quot;: &quot;INTERACTIVE_SHELL_URI&quot;
+}
+}
+</code></pre>
+<p>如果您沒有看到 <code>webAccessUris</code> 欄位，可能是因為 Agent Platform 尚未開始執行您的工作。請確認您在 <code>state</code> 欄位中看到 <code>JOB_STATE_RUNNING</code>。如果狀態為 <code>JOB_STATE_QUEUED</code> 或 <code>JOB_STATE_PENDING</code>，請稍候一分鐘，然後再試著取得專案資訊。</p>
+<h3 id="hyperparametertuningjob_1">HyperparameterTuningJob</h3>
+<p>下列分頁說明傳送 <code>projects.locations.hyperparameterTuningJobs.get</code> 請求的不同方式：</p>
+<h3 id="gcloud_2">gcloud</h3>
+<p>執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/describe"><code>gcloud ai hp-tuning-jobs describe</code> 指令</a>：</p>
+<pre><code class="language-bash">gcloud ai hp-tuning-jobs describe JOB_ID \
+  --region=LOCATION \
+  --format=json
+</code></pre>
+<p>請替換下列內容：</p>
+<p>-
+  <var translate="no">JOB_ID</var>：您的工作的數字 ID。這個 ID 是工作 <code>name</code> 欄位的最後最後一部分。您可能在建立工作時看過這個 ID。（如果您不知道工作的 ID，可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/list"><code>gcloud ai hp-tuning-jobs list</code> 指令</a>，尋找適當的工作。）</p>
+<p>-
+  <var translate="no">LOCATION</var>：您建立工作的區域。</p>
+<h3 id="rest_1">REST</h3>
+<p>在使用任何請求資料之前，請先進行下列替換：</p>
+<p>-
+  <var translate="no">LOCATION</var>：您建立工作的區域。</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：
+  您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。
+  .</li>
+</ul>
+<p>-
+  <var translate="no">JOB_ID</var>：您的工作的數字 ID。這個 ID 是工作 <code>name</code> 欄位的最後最後一部分。您可能在建立工作時看過這個 ID。</p>
+<p>HTTP 方法和網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/hyperparameterTuningJobs/JOB_ID
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curllinuxmacos-cloud-shell_1">curl（Linux、macOS 或 Cloud Shell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已將 <a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key"><code>GOOGLE_APPLICATION_CREDENTIALS</code></a> 環境變數設為服務帳戶私密金鑰檔案的路徑。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth application-default print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/hyperparameterTuningJobs/JOB_ID&quot;
+</code></pre>
+<h4 id="powershellwindows_1">PowerShell（Windows）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已將 <a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key"><code>GOOGLE_APPLICATION_CREDENTIALS</code></a> 環境變數設為服務帳戶私密金鑰檔案的路徑。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth application-default print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/hyperparameterTuningJobs/JOB_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p><br /></p>
+<p>在輸出內容中，尋找下列內容：</p>
+<pre><code class="language-json">{
+  ...
+  &quot;state&quot;: &quot;JOB_STATE_RUNNING&quot;,
+  ...
+  &quot;trials&quot;: [
+    ...
+    {
+      ...
+      &quot;state&quot;: &quot;ACTIVE&quot;,
+      ...
+      &quot;webAccessUris&quot;: {
+&quot;workerpool0-0&quot;: &quot;INTERACTIVE_SHELL_URI&quot;
+}
+    }
+  ],
+}
+</code></pre>
+<p>如果您沒有看到 <code>webAccessUris</code> 欄位，可能是因為 Agent Platform 尚未開始執行您的工作。請確認您在 <code>state</code> 欄位中看到 <code>JOB_STATE_RUNNING</code>。如果狀態為 <code>JOB_STATE_QUEUED</code> 或 <code>JOB_STATE_PENDING</code>，請稍候一分鐘，然後再試著取得專案資訊。</p>
+<p>Agent Platform 會為每個<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview#understanding-trials">超參數微調試驗</a>提供一組互動式殼層 URI，該試驗進入 <code>ACTIVE</code> 狀態後即可取得。如果您想取得後續試驗的互動式殼層 URI，請在這些試驗開始後再次取得工作資訊。</p>
+<p>上述範例顯示單一副本訓練的預期輸出：主要訓練節點有一個 URI。如果您執行的是分散式訓練，輸出內容會包含每個訓練節點一個 URI，並以工作集區識別。</p>
+<p>舉例來說，如果您的工作有一個主要工作集區（一個副本）和一個次要工作集區（兩個副本），<code>webAccessUris</code> 欄位看起來會類似下列內容：</p>
+<pre><code class="language-json">{
+  &quot;workerpool0-0&quot;: &quot;URI_FOR_PRIMARY&quot;,
+  &quot;workerpool1-0&quot;: &quot;URI_FOR_FIRST_SECONDARY&quot;,
+  &quot;workerpool1-1&quot;: &quot;URI_FOR_SECOND_SECONDARY&quot;
+}
+</code></pre>
+<h2 id="_8">使用互動式殼層</h2>
+<p>如要使用訓練節點的互動式殼層，請前往您在上一節中找到的其中一個 URI。瀏覽器中會出現 Bash 殼層，讓您可以存取 Agent Platform 執行訓練程式碼的容器檔案系統。</p>
+<p>下列各節說明使用殼層時應注意的一些事項，並提供一些可在殼層中使用的監控工具範例。</p>
+<h3 id="_9">防止工作結束</h3>
+<p>當 Agent Platform 完成工作或試驗的執行時，您會立即失去互動式殼層的存取權。如果發生這種情況，您可能會看到訊息 <code>command terminated with exit code 137</code>，或殼層可能停止回應。如果您在容器的檔案系統中建立了任何檔案，工作結束後這些檔案將不會保留。</p>
+<p>在某些情況下，您可能會想刻意讓工作執行更久，以便使用互動式殼層進行偵錯。舉例來說，您可以在訓練程式碼中加入類似下列的程式碼，讓工作在發生例外狀況後至少繼續執行一小時：</p>
+<pre><code class="language-python">import time
+import traceback
+
+try:
+    # Replace with a function that runs your training code
+    train_model()
+except Exception as e:
+    traceback.print_exc()
+    time.sleep(60 * 60)  # 1 hour
+</code></pre>
+<p>不過請注意，只要工作持續執行，您就會持續產生 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Vertex AI 訓練費用</a>。</p>
+<h3 id="_10">檢查權限問題</h3>
+<p>互動式殼層環境會使用<a href="https://docs.cloud.google.com/docs/authentication#adc">應用程式預設憑證 (ADC)</a>進行驗證，該憑證屬於 Agent Platform 用來執行訓練程式碼的服務帳戶。您可以在殼層中執行 <code>gcloud auth list</code>，查看更多詳細資料。</p>
+<p>在殼層中，您可以使用 <a href="https://docs.cloud.google.com/bigquery/docs/bq-command-line-tool"><code>bq</code></a> 和其他支援 ADC 的工具。這有助於確認工作能否存取特定 Cloud Storage 值區、BigQuery 資料表，或訓練程式碼需要的其他 Google Cloud 資源。</p>
+<h3 id="py-spy-python">使用 <code>py-spy</code> 視覺化 Python 執行情形</h3>
+<p><a href="https://github.com/benfred/py-spy"><code>py-spy</code></a> 可讓您分析正在執行的 Python 程式，而不需要修改程式。如要在互動式殼層中使用 <code>py-spy</code>，請執行下列操作：</p>
+<ol>
+<li>安裝 <code>py-spy</code>：</li>
+</ol>
+<p><code>bash
+   pip3 install py-spy</code>
+2. 在殼層中執行 <code>ps aux</code>，尋找 Python 訓練程式的 PID。</p>
+<ol start="3">
+<li>
+<p>使用您在上一步驟中找到的 PID，執行 <a href="https://github.com/benfred/py-spy"><code>py-spy</code> 說明文件</a>中說明的任一子指令。</p>
+</li>
+<li>
+<p>如果您使用 <code>py-spy record</code> 建立 SVG 檔案，請將這個檔案複製到 Cloud Storage 值區，以便稍後在本機電腦上查看。舉例來說：</p>
+</li>
+</ol>
+<p><code>bash
+   gcloud storage cp profile.svg gs://BUCKET</code></p>
+<p>請將 <var translate="no">BUCKET</var> 替換為您有權存取的值區名稱。</p>
+<h3 id="perf">使用 <code>perf</code> 分析效能</h3>
+<p><a href="https://perf.wiki.kernel.org/"><code>perf</code></a> 可讓您分析訓練節點的效能。如要安裝適合節點 Linux 核心的 <code>perf</code> 版本，請執行下列指令：</p>
+<pre><code class="language-bash">apt-get update
+apt-get install -y linux-tools-generic
+rm /usr/bin/perf
+LINUX_TOOLS_VERSION=$(ls /usr/lib/linux-tools | tail -n 1)
+ln -s &quot;/usr/lib/linux-tools/${LINUX_TOOLS_VERSION}/perf&quot; /usr/bin/perf
+</code></pre>
+<p>完成後，您可以執行 <a href="https://perf.wiki.kernel.org/"><code>perf</code> 說明文件</a>中說明的任一子指令。</p>
+<h3 id="gpu">擷取 GPU 使用情形資訊</h3>
+<p>在具備 GPU 的節點上執行的 GPU 容器，通常已預先安裝數個命令列工具，可協助您監控 GPU 使用情形。例如：</p>
+<ul>
+<li>
+<p>使用 <a href="https://developer.nvidia.com/nvidia-system-management-interface"><code>nvidia-smi</code></a> 監控各種處理程序的 GPU 使用率。</p>
+</li>
+<li>
+<p>使用 <a href="https://docs.nvidia.com/cuda/profiler-users-guide/index.html"><code>nvprof</code></a> 收集各種 GPU 剖析資訊。由於 <code>nvprof</code> 無法附加至現有處理程序，您可能需要使用這個工具啟動另一個執行訓練程式碼的處理程序。（這表示您的訓練程式碼會在節點上執行兩次。）舉例來說：</p>
+</li>
+</ul>
+<p><code>bash
+  nvprof -o prof.nvvp python3 -m MODULE_NAME</code></p>
+<p>請將 <var translate="no">MODULE_NAME</var> 替換為訓練應用程式進入點模組的完整名稱（請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container#python-modules">訓練應用程式的進入點模組</a>）；例如 <code>trainer.task</code>。</p>
+<p>接著將輸出檔案傳輸至 Cloud Storage 值區，以便稍後在本機電腦上分析。舉例來說：</p>
+<p><code>bash
+  gcloud storage cp prof.nvvp gs://BUCKET</code></p>
+<p>請將 <var translate="no">BUCKET</var> 替換為您有權存取的值區名稱。
+- 如果您遇到 GPU 錯誤（不是設定或 Agent Platform 的問題），請使用 <a href="https://forums.developer.nvidia.com/t/if-you-have-a-problem-please-read-this-first/27131"><code>nvidia-bug-report.sh</code></a> 建立錯誤報告。</p>
+<p>接著將報告傳輸至 Cloud Storage 值區，以便稍後在本機電腦上分析，或傳送給 NVIDIA。舉例來說：</p>
+<p><code>bash
+  gcloud storage cp nvidia-bug-report.log.gz gs://BUCKET</code></p>
+<p>請將 <var translate="no">BUCKET</var> 替換為您有權存取的值區名稱。</p>
+<p>如果 <code>bash</code> 找不到任何上述 NVIDIA 指令，請嘗試將 <code>/usr/local/nvidia/bin</code> 和 <code>/usr/local/cuda/bin</code> 加入殼層的 <code>PATH</code>：</p>
+<pre><code class="language-bash">export PATH=&quot;/usr/local/nvidia/bin:/usr/local/cuda/bin:${PATH}&quot;
+</code></pre>
+<h2 id="ray-vpc-sc-vpc">Ray 資訊主頁與互動式殼層搭配 VPC-SC + VPC 對接</h2>
+<p>1.
+   設定 <code>peered-dns-domains</code>。</p>
+<p>```bash
+   {
+     VPC_NAME=NETWORK_NAME
+     REGION=LOCATION
+     gcloud services peered-dns-domains create training-cloud \
+     --network=$VPC_NAME \
+     --dns-suffix=$REGION.aiplatform-training.cloud.google.com.</p>
+<pre><code> # Verify
+ gcloud beta services peered-dns-domains list --network $VPC_NAME;
+</code></pre>
+<p>}</p>
+<p>```
+   -
+     <var translate="no">NETWORK_NAME</var>：變更為對接網路。</p>
+<p>-
+     <var translate="no">LOCATION</var>：所需位置（例如 <code>us-central1</code>）。</p>
+<p>2.
+   設定 <code>DNS managed zone</code>。</p>
+<p>```bash
+   {
+     PROJECT_ID=PROJECT_ID
+     ZONE_NAME=$PROJECT_ID-aiplatform-training-cloud-google-com
+     DNS_NAME=aiplatform-training.cloud.google.com
+     DESCRIPTION=aiplatform-training.cloud.google.com</p>
+<pre><code> gcloud dns managed-zones create $ZONE_NAME  \
+ --visibility=private  \
+ --networks=https://www.googleapis.com/compute/v1/projects/$PROJECT_ID/global/networks/$VPC_NAME  \
+ --dns-name=$DNS_NAME  \
+ --description="Training $DESCRIPTION"
+</code></pre>
+<p>}</p>
+<p>```
+   -
+     <var translate="no">PROJECT_ID</var>：您的專案 ID。您可以在 Google Cloud 主控台的<a href="https://console.cloud.google.com/welcome">歡迎</a>頁面中找到這些 ID。</p>
+<p>3.
+   記錄 DNS 交易。</p>
+<p>```bash
+   {
+     gcloud dns record-sets transaction start --zone=$ZONE_NAME</p>
+<pre><code> gcloud dns record-sets transaction add \
+ --name=$DNS_NAME. \
+ --type=A 199.36.153.4 199.36.153.5 199.36.153.6 199.36.153.7 \
+ --zone=$ZONE_NAME \
+ --ttl=300
+
+ gcloud dns record-sets transaction add \
+ --name=*.$DNS_NAME. \
+ --type=CNAME $DNS_NAME. \
+ --zone=$ZONE_NAME \
+ --ttl=300
+
+ gcloud dns record-sets transaction execute --zone=$ZONE_NAME
+</code></pre>
+<p>}</p>
+<p>```
+4.
+   提交已啟用互動式殼層 + VPC-SC + VPC 對接的訓練工作。</p>
+<h2 id="_11">後續步驟</h2>
+<ul>
+<li>瞭解如何使用 <a href="../../machine-learning/training/tensorboard-profiler.html">Profiler</a> 最佳化無伺服器訓練工作的效能。</li>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/understanding-training-service">Agent Platform 如何協調自訂訓練</a>。</li>
+<li>閱讀<a href="../../machine-learning/training/code-requirements.html">訓練程式碼需求</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/monitor-debug-interactive-shell" target="_blank" rel="noopener">Monitor and Debug with an Interactive Shell</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l3"><a href="#_2">進階案例的需求</a></li><li class="l2"><a href="#_3">啟用互動式殼層</a></li><li class="l3"><a href="#_4">主控台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#api">API</a></li><li class="l3"><a href="#customjob">CustomJob</a></li><li class="l3"><a href="#hyperparametertuningjob">HyperparameterTuningJob</a></li><li class="l3"><a href="#trainingpipeline">自訂 TrainingPipeline</a></li><li class="l3"><a href="#_5">不使用超參數微調</a></li><li class="l3"><a href="#_6">使用超參數微調</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_7">前往互動式殼層</a></li><li class="l3"><a href="#google-cloud">從 Google Cloud 主控台前往</a></li><li class="l3"><a href="#api-uri">從 API 取得網頁存取 URI</a></li><li class="l3"><a href="#customjob_1">CustomJob</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#hyperparametertuningjob_1">HyperparameterTuningJob</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_8">使用互動式殼層</a></li><li class="l3"><a href="#_9">防止工作結束</a></li><li class="l3"><a href="#_10">檢查權限問題</a></li><li class="l3"><a href="#py-spy-python">使用 py-spy 視覺化 Python 執行情形</a></li><li class="l3"><a href="#perf">使用 perf 分析效能</a></li><li class="l3"><a href="#gpu">擷取 GPU 使用情形資訊</a></li><li class="l2"><a href="#ray-vpc-sc-vpc">Ray 資訊主頁與互動式殼層搭配 VPC-SC + VPC 對接</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
