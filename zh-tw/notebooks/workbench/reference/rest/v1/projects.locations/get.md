@@ -1,0 +1,36 @@
+---
+title: "方法：projects.locations.get"
+original_title: "Method: projects.locations.get"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations/get"
+lastmod: "2026-10-05T21:24:01+00:00"
+---
+
+取得位置的相關資訊。
+
+### HTTP 請求
+
+`GET https://notebooks.googleapis.com/v1/{name}`
+
+### 路徑參數
+
+| 參數 ||
+|---|---|
+| `name` | `string` 位置的資源名稱。 |
+
+### 請求主體
+
+請求主體必須為空。
+
+### 回應主體
+
+如果成功，回應主體會包含 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/Shared.Types/ListLocationsResponse#Location` 的執行個體。
+
+### 授權範圍
+
+需要下列其中一個 OAuth 範圍：
+
+- `https://www.googleapis.com/auth/cloud-platform`
+- `
+  https://www.googleapis.com/auth/notebooks`
+
+詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication#authorization-gcp)。

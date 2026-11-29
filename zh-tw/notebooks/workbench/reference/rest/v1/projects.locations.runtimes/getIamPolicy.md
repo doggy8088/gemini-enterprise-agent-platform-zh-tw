@@ -1,0 +1,42 @@
+---
+title: "取得 IAM 政策"
+original_title: "getIamPolicy"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.runtimes/getIamPolicy"
+lastmod: "2026-10-05T21:19:31+00:00"
+---
+
+取得資源的存取權控管政策。如果資源存在且未設定政策，會回傳空白政策。
+
+### HTTP 請求
+
+`GET https://notebooks.googleapis.com/v1/{resource}:getIamPolicy`
+
+### 路徑參數
+
+| 參數 ||
+|---|---|
+| `resource` | `string` 必填：要請求政策的資源。請參閱[資源名稱](https://cloud.google.com/apis/design/resource_names)，瞭解此欄位的適當值。 |
+
+### 查詢參數
+
+| 參數 ||
+|---|---|
+| `options` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/Shared.Types/GetIamPolicyRequest#GetPolicyOptions`)`` 選填：用於指定 `runtimes.getIamPolicy` 選項的 `GetPolicyOptions` 物件。 |
+
+### 請求主體
+
+請求主體必須為空。
+
+### 回應主體
+
+若成功，回應主體將包含 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/Shared.Types/Policy` 的執行個體。
+
+### 授權範圍
+
+需要下列其中一個 OAuth 範圍：
+
+- `https://www.googleapis.com/auth/cloud-platform`
+- `
+  https://www.googleapis.com/auth/notebooks`
+
+詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication#authorization-gcp)。
