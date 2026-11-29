@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>叢集韌性 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/training-clusters/cluster-resiliency">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training Clusters</a><span class="sep">›</span>叢集韌性</div>
+<article><h1>叢集韌性</h1>
+<p>如果您對 Gemini Enterprise Agent Platform 訓練叢集感興趣，請聯絡您的業務代表以取得存取權。</p>
+<p>Gemini Enterprise Agent Platform 訓練叢集整合了一套完整的健康狀態檢查系統，確保運算節點的可靠性與 Slurm 工作的穩定性。這套系統同時提供自動與手動復原選項。自動化程序會在工作執行期間監控 GPU 健康狀態與磁碟用量等關鍵元件，並自動更換故障的節點。若情況需要使用者介入，您的訓練叢集提供 <code>reportFaultyNodes</code> API，讓您可以手動刪除特定的故障節點，或回報其底層主機疑似發生的硬體故障。</p>
+<h2 id="gpu">執行測試工作負載以驗證 GPU 功能</h2>
+<h3 id="1-ssh">步驟 1：使用 SSH 連線至叢集節點</h3>
+<p>從 Cloud Shell 或 Google Cloud 控制台，使用 IAP 連線至登入節點。以下範例顯示 Cloud Shell 適用的指令：</p>
+<pre><code>gcloud compute ssh --zone $ZONE "Login Node Name" --tunnel-through-iap --project $PROJECT_ID
+</code></pre>
+<h3 id="2-slurm">步驟 2：執行標準 Slurm 指令</h3>
+<p>連線至登入節點後，執行幾個標準 Slurm 指令，確認叢集運作正常。</p>
+<pre><code>~$ sinfo
+PARTITION   AVAIL  TIMELIMIT  NODES  STATE NODELIST
+partition1*    up   infinite      2   idle hcsa3m1236-a3mnodeset-[0-1]
+</code></pre>
+<p>接著，提交批次工作。</p>
+<pre><code>~$ sbatch --qos normal --wrap "echo start! &amp;&amp; sleep 10s &amp;&amp; echo done!"
+</code></pre>
+<p>您應該會看到主目錄中建立了一個 slurm-<var translate="no">job-id</var>.out 檔案。</p>
+<h3 id="3-gpu">步驟 3：執行 GPU 工作負載</h3>
+<p>將以下內容儲存為主目錄中名為 <code>test.sh</code> 的指令碼檔案。</p>
+<pre><code>#!/bin/bash
+#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=4
+#SBATCH --gres=gpu:8
+#SBATCH --job-name=nvidia_smi
+
+srun nvidia-smi -L
+</code></pre>
+<p>將指令碼的權限設為 755 使其可執行，然後提交 Slurm 工作：</p>
+<pre><code>~$ sbatch ./test.sh
+</code></pre>
+<p>Slurm 會將指令碼的輸出儲存至名為 slurm-<var translate="no">job-id</var>.out 的檔案。</p>
+<p>預期的輸出：</p>
+<pre><code>GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-f75045e8-4d87-49d1-2eb9-39ec2baddf9b)
+GPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-b91556d8-5215-d0ed-50b8-a88720e5b29c)
+GPU 2: NVIDIA H100 80GB HBM3 (UUID: GPU-7600155a-0036-35f5-9489-a7b4ed0ce887)
+GPU 3: NVIDIA H100 80GB HBM3 (UUID: GPU-a402e125-7841-033f-f08b-7921526c121f)
+GPU 4: NVIDIA H100 80GB HBM3 (UUID: GPU-20eef8f8-b2c7-1716-5ce7-7f64475bd2c0)
+GPU 5: NVIDIA H100 80GB HBM3 (UUID: GPU-65463286-e587-b52f-4d5b-8880eecbf0e7)
+GPU 6: NVIDIA H100 80GB HBM3 (UUID: GPU-d5ff75e7-dd54-edf6-a684-33c26fc365e1)
+GPU 7: NVIDIA H100 80GB HBM3 (UUID: GPU-26e81ae2-11fd-9d7e-95b6-c186e5173007)
+GPU 0: NVIDIA H100 80GB HBM3 (UUID: GPU-e66a185a-b40c-81d9-d35d-19cab811df34)
+GPU 1: NVIDIA H100 80GB HBM3 (UUID: GPU-d23e5cf7-afd8-bec2-1487-9e27eeb6aae0)
+GPU 2: NVIDIA H100 80GB HBM3 (UUID: GPU-4dde1b05-ea5e-01e9-5c1e-e1c0d3b4b113)
+GPU 3: NVIDIA H100 80GB HBM3 (UUID: GPU-3a0d734a-6fb8-d841-a97f-d6846553ea7f)
+GPU 4: NVIDIA H100 80GB HBM3 (UUID: GPU-76fe0d37-08b2-a3a6-8ddf-55501426bc7c)
+GPU 5: NVIDIA H100 80GB HBM3 (UUID: GPU-9e0a41e1-b399-8934-01af-6198b749c02a)
+GPU 6: NVIDIA H100 80GB HBM3 (UUID: GPU-dddd09ee-c944-1098-9c4e-d96f8762ecb1)
+GPU 7: NVIDIA H100 80GB HBM3 (UUID: GPU-df52c109-0ac1-30cc-226b-85b1a8a6bc16)
+</code></pre>
+<h2 id="_1">自動化健康狀態檢查與復原</h2>
+<p>為確保節點的可靠性，訓練叢集會使用以下自動化檢查套件持續監控節點健康狀態。訓練叢集會在 Slurm prolog（工作開始前）與 epilog（工作完成後）期間執行健康狀態檢查。</p>
+<h3 id="_2">健康狀態檢查套件</h3>
+<ul>
+<li>GPU 健康狀態：執行詳細的個別 GPU 診斷，包括 <code>nvidia-smi</code>、<code>dcgmi</code> 與 <code>xid</code> 代碼監控。</li>
+<li>磁碟用量：檢查關鍵分割區（<code>/</code>、<code>/mnt/localssd</code>、<code>/mnt/localdisk</code>）的磁碟用量是否過高，避免工作因空間不足而失敗。</li>
+<li>網路健康狀態：驗證主要網路介面是否具有 IPv4 位址。若發現問題，會嘗試重設介面以自我修復。</li>
+<li>CPU 負載：監控系統的負載平均值，若超過預先定義的閾值會記錄警告。</li>
+</ul>
+<h3 id="_3">故障復原程序</h3>
+<p>若檢查偵測到嚴重且無法復原的錯誤，Gemini Enterprise Agent Platform 訓練叢集會自動啟動故障復原程序。標準程序包括排空故障節點、將受影響的 Slurm 工作重新排入佇列，然後刪除並重新建立已排空的節點，使其恢復健康狀態。</p>
+<p>這項自動化復原受以下條件約束：</p>
+<ul>
+<li>
+<p><strong>重新啟動次數上限</strong>：若受影響的 Slurm 工作已重新啟動達設定的次數，系統會略過復原程序。</p>
+</li>
+<li>
+<p><strong>GPU 使用率</strong>：若節點上執行的工作未使用所有可用的 GPU，系統也會略過節點刪除與重新建立。在這種情況下，節點只會被排空，以防止新工作排程至該節點。</p>
+</li>
+</ul>
+<p>每項復原動作都會以韌性事件的形式記錄在您專案的日誌中。若要將這些事件對照節點的 Slurm 狀態繪製成圖表，請參閱<a href="../../../machine-learning/training/training-clusters/monitor-resilience-dashboard.html">使用資訊主頁監控韌性事件</a>。</p>
+<h2 id="_4">手動管理故障運算節點</h2>
+<p>訓練叢集提供可用於手動回報與管理故障運算節點的 API，若自動化健康狀態檢查無法解決問題，這會特別有用。這些操作一次只能在一個節點上執行。</p>
+<table>
+<thead>
+<tr>
+<th>動作</th>
+<th>說明</th>
+<th>適用情況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>刪除節點</strong></td>
+<td>從叢集中移除指定的故障節點。這是預設動作。</td>
+<td>一般錯誤，或節點無回應且需要回收時。</td>
+</tr>
+<tr>
+<td><strong>將主機回報為故障</strong></td>
+<td>將底層實體主機回報為故障，觸發修復或遷移程序。</td>
+<td>懷疑裝載 GPU 節點的實體機器發生硬體故障時。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="1">動作 1：刪除故障節點</h3>
+<p>這項動作會刪除指定的節點。此操作的結果取決於 Slurm 將該節點歸類為「靜態」或「動態」：</p>
+<ul>
+<li>
+<p>靜態節點：若已刪除節點的索引小於節點集區的節點數量下限，系統會以相同名稱與規格重新建立一個新的運算節點。</p>
+</li>
+<li>
+<p>動態節點：若已刪除節點的索引大於節點數量下限，只有在有待處理的工作負載已排程至該節點時，才會重新建立該節點。否則，系統會將其移除。</p>
+</li>
+</ul>
+<p>這些範例使用 <code>gcurl</code> 別名，這是與 API 端點互動時方便且經驗證的捷徑。下列指令會為 <code>curl</code> 建立別名，其中包含必要的授權標頭。  </p>
+<pre><code>alias gcurl='curl -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; -H &quot;Content-Type: application/json&quot;'
+</code></pre>
+<p><br /></p>
+<h5 id="api">刪除節點的 API 請求</h5>
+<p>若要刪除故障節點，請執行下列 POST 請求。<code>NODE_ID</code> 的格式應為 <code>CLUSTER_ID-NODEPOOL_ID-INDEX</code>。</p>
+<pre><code>  gcurl -X POST https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID:reportFaultyNodes -d '{&quot;nodeActions&quot;: [{&quot;nodeId&quot;: &quot;NODE_ID&quot;}]}'
+
+</code></pre>
+<p><br /></p>
+<h5 id="_5">檢查操作狀態</h5>
+<p>您可以檢查操作狀態，監控 <code>reportFaultyNodes</code> 動作的結果。</p>
+<pre><code>  gcurl https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/REGION/operations/OPERATION_ID
+
+</code></pre>
+<p><br /></p>
+<h3 id="2">動作 2：將主機回報為故障</h3>
+<blockquote>
+<p>[!CAUTION]
+<strong>Caution:</strong> This is a pre-GA feature. Before reporting a host, thoroughly investigate the issue to identify the root cause. Only use this action if you have no other alternatives. Consult the report <a href="https://docs.cloud.google.com/ai-hypercomputer/docs/manage/report-faulty-host.md.txt">faulty host documentation report</a> and the Google Cloud support team before proceeding.</p>
+</blockquote>
+<p>若您懷疑發生硬體故障，可以將 GPU 節點的實體主機回報為故障。</p>
+<ul>
+<li>
+<p>支援的 VM：A3 Ultra 與 A4 High-GPU</p>
+</li>
+<li>
+<p>節點狀態：呼叫 API 之前，目標節點必須處於 <code>RUNNING</code> 狀態。呼叫成功後，節點會轉換為 <code>REPAIRING</code> 狀態，並在主機修復完成或節點於新主機上重新建立後，返回 <code>RUNNING</code> 狀態。這是一項盡力而為的操作。</p>
+</li>
+</ul>
+<h5 id="iam">必要條件：授予 IAM 角色</h5>
+<p>若要使用這項功能，您必須將 Compute Instance Admin (v1)（<code>roles/compute.instanceAdmin.v1</code>）角色授予 Agent Platform Service Agent。</p>
+<pre><code>  PROJECT_NUMBER=$(gcloud projects describe PROJECT_ID --format=&quot;value(projectNumber)&quot;)
+
+  gcloud projects add-iam-policy-binding PROJECT_ID\
+  --member=&quot;serviceAccount:service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.iam.gserviceaccount.com&quot; \
+  --role=&quot;roles/compute.instanceAdmin.v1&quot;
+
+</code></pre>
+<p><br /></p>
+<h5 id="api_1">回報主機的 API 請求</h5>
+<p>執行下列 POST 請求，將底層主機回報為故障。執行此操作時，您必須為 <code>faultReasons</code> 提供一或多個觀察到的行為與說明。  </p>
+<p>對於 <code>behavior</code> 欄位，您應使用下列其中一個值：</p>
+<table>
+<thead>
+<tr>
+<th>行為</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PERFORMANCE</code></td>
+<td>與叢集中的其他 GPU 相比，附加至 VM 的 GPU 有效能問題，且您在日誌中未看到 XID 錯誤，Compute Engine 也未偵測到其他常見的故障模式，例如無訊息資料損毀。</td>
+</tr>
+<tr>
+<td><code>SILENT_DATA_CORRUPTION</code></td>
+<td>您在 VM 中看到資料損毀，但 VM 仍持續執行。這可能是 vCPU 缺陷、軟體錯誤或核心問題等因素所致。</td>
+</tr>
+<tr>
+<td><code>UNRECOVERABLE_GPU_ERROR</code></td>
+<td>您已確認發生帶有 XID 的無法復原 GPU 錯誤。</td>
+</tr>
+<tr>
+<td><code>BEHAVIOR_UNSPECIFIED</code></td>
+<td>您不確定 VM 的問題為何。</td>
+</tr>
+</tbody>
+</table>
+<p>以下是 API 請求的範例。</p>
+<pre><code>gcurl -X POST \
+  https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID:reportFaultyNodes \
+  -d '{&quot;nodeActions&quot;: [{&quot;nodeId&quot;: &quot;NODE_ID&quot;, &quot;reportFaultyHost&quot;: {&quot;faultReasons&quot;: [{&quot;behavior&quot;: &quot;BEHAVIOR_1&quot;, &quot;description&quot;: &quot;DESCRIPTION_1&quot;}, {&quot;behavior&quot;: &quot;BEHAVIOR_2&quot;, &quot;description&quot;: &quot;DESCRIPTION_2&quot;}]}}]}'
+
+</code></pre>
+<p><br /></p>
+<h2 id="_6">綜合運用</h2>
+<p>運用本頁詳述的自動化健康狀態檢查與手動控制項，您便能維持高度韌性的訓練環境。主動管理叢集的健康狀態，例如刪除故障節點或回報硬體問題，可確保最長的正常運作時間，並讓訓練工作順利完成。若遇到持續性或複雜的問題，請務必考慮諮詢 Google Cloud 支援團隊，以進行深入的診斷與協助。</p>
+<h2 id="_7">後續步驟</h2>
+<p>為訓練叢集設定容錯能力，是建構完整、可投入生產的 MLOps 工作流程中的關鍵步驟。</p>
+<ul>
+<li>監控並偵錯您的訓練工作：追蹤訓練工作的進度、資源使用率與健康狀態，包括如何判斷節點何時已復原，或工作何時因故障而重新啟動。</li>
+<li><a href="../../../machine-learning/training/training-clusters/monitor-resilience-dashboard.html">使用資訊主頁監控韌性事件</a></li>
+<li><a href="../../../machine-learning/general/monitoring-metrics.html">在 Gemini Enterprise Agent Platform 上監控訓練工作</a></li>
+<li>使用 Gemini Enterprise Agent Platform Pipelines 協調您的韌性工作：在生產環境中，使用 Gemini Enterprise Agent Platform Pipelines 建立自動化、可重複的工作流程，將您的韌性訓練工作提交至叢集。</li>
+<li><a href="../../../machine-learning/training/training-clusters/orchestration.html">瞭解如何在訓練叢集上協調工作</a></li>
+<li>管理並部署您的模型：韌性訓練工作完成後，使用 Gemini Enterprise Agent Platform Model Registry 為模型構件建立版本，再將模型部署至端點，以提供線上推論請求。</li>
+<li><a href="../../../machine-learning/model-registry/introduction.html">Gemini Enterprise Agent Platform Model Registry 簡介</a></li>
+<li><a href="../../../machine-learning/general/deployment.html">將模型部署至端點</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/cluster-resiliency" target="_blank" rel="noopener">Cluster Resiliency</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#gpu">執行測試工作負載以驗證 GPU 功能</a></li><li class="l3"><a href="#1-ssh">步驟 1：使用 SSH 連線至叢集節點</a></li><li class="l3"><a href="#2-slurm">步驟 2：執行標準 Slurm 指令</a></li><li class="l3"><a href="#3-gpu">步驟 3：執行 GPU 工作負載</a></li><li class="l2"><a href="#_1">自動化健康狀態檢查與復原</a></li><li class="l3"><a href="#_2">健康狀態檢查套件</a></li><li class="l3"><a href="#_3">故障復原程序</a></li><li class="l2"><a href="#_4">手動管理故障運算節點</a></li><li class="l3"><a href="#1">動作 1：刪除故障節點</a></li><li class="l3"><a href="#2">動作 2：將主機回報為故障</a></li><li class="l2"><a href="#_6">綜合運用</a></li><li class="l2"><a href="#_7">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

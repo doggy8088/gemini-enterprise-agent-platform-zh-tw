@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瞭解訓練服務 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/understanding-training-service">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>瞭解訓練服務</div>
+<article><h1>瞭解訓練服務</h1>
+<p>本頁透過訓練工作的生命週期來說明訓練叢集的狀態，以及 Agent Platform 如何處理訓練錯誤。您可以利用這些資訊來相應地調整訓練程式碼。</p>
+<h2 id="_1">訓練工作的生命週期</h2>
+<p>本節說明 Agent Platform 如何在訓練工作的生命週期中處理工作站 VM。</p>
+<h3 id="_2">將新工作排入佇列</h3>
+<p>當您建立 <code>CustomJob</code> 或 <code>HyperparameterTuningJob</code> 時，工作在 Agent Platform 執行之前，可能會在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/JobState.md.txt"><code>JOB_STATE_QUEUED</code> 狀態</a>停留一段時間。這段期間通常很短，但如果您的 Google Cloud 專案沒有足夠的剩餘<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/quotas#training">自訂訓練配額</a>可供工作使用，Agent Platform 會讓工作保持排入佇列的狀態，直到您有足夠的配額為止。</p>
+<h3 id="_3">平行啟動工作站</h3>
+<p>訓練工作開始時，Agent Platform 會在短時間內盡可能排程最多的工作站。因此，工作站可能會平行啟動，而不是循序啟動。為了降低啟動延遲，Agent Platform 會在每個工作站可用時立即開始在該工作站上執行您的程式碼。當所有工作站都可用時，Agent Platform 會將工作狀態設為 <code>JOB_STATE_RUNNING</code>。</p>
+<p>在大多數情況下，您的機器學習架構會自動處理平行啟動的工作站。如果您的訓練程式碼中使用了分佈策略，您可能需要手動調整，以處理平行啟動的工作站。請參閱 <a href="https://www.tensorflow.org/guide/distributed_training">TensorFlow</a> 和 <a href="https://pytorch.org/tutorials/intermediate/dist_tuto.html">PyTorch</a>，進一步瞭解分佈策略。</p>
+<h3 id="_4">在訓練工作期間重新啟動工作站</h3>
+<p>在訓練工作期間，Agent Platform 可以使用相同的主機名稱重新啟動任何工作站集區中的工作站。發生下列情況時可能會重新啟動：</p>
+<ul>
+<li><em>VM 維護</em>：當執行工作站的 VM 進行 VM 維護時，Agent Platform 會在另一個 VM 上重新啟動工作站。進一步瞭解 VM 維護的<a href="https://docs.cloud.google.com/compute/docs/instances/live-migration">即時遷移</a>。</li>
+<li>
+<p><em>非零結束</em>：如果任何工作站以非零結束代碼結束，Agent Platform 會立即在同一個 VM 中重新啟動該工作站。</p>
+</li>
+<li>
+<p>如果工作站因<a href="../../machine-learning/training/understanding-training-service.html#common-errors">常見錯誤</a>而失敗，會被視為<em>永久性錯誤</em>，Agent Platform 會關閉整個工作。如果在 Agent Platform 關閉整個工作之前有任何容器重新啟動，這些容器可能會在 Cloud Logging 中產生記錄。</p>
+</li>
+<li>如果工作站因<em>非永久性錯誤</em>（<a href="../../machine-learning/training/understanding-training-service.html#common-errors">常見錯誤</a>中未列出的任何錯誤）而失敗，Agent Platform 會允許重新啟動的工作站繼續執行，每個工作站最多可重新啟動五次。重新啟動五次後，如果工作站再次失敗，Agent Platform 會重試整個工作最多三次，之後才讓整個工作失敗。</li>
+</ul>
+<p>如要在訓練程式碼中處理工作站重新啟動，請在訓練期間定期儲存檢查點，以便在工作站重新啟動時從檢查點還原。如果您預期訓練時間會超過四小時，建議您至少每四小時儲存一次檢查點。請參閱 <a href="https://www.tensorflow.org/guide/checkpoint">TensorFlow</a> 和 <a href="https://pytorch.org/tutorials/recipes/recipes/saving_and_loading_a_general_checkpoint.html">PyTorch</a>，瞭解如何使用訓練檢查點。</p>
+<h3 id="_5">成功完成工作</h3>
+<p>當主要副本以結束代碼 0 結束時，訓練工作即成功完成。此時，Agent Platform 會關閉所有其他執行中的工作站。</p>
+<h2 id="agent-platform">Agent Platform 如何處理訓練工作錯誤</h2>
+<p>本節說明 Agent Platform 如何處理常見的訓練工作錯誤和內部錯誤。</p>
+<p>工作結束約一分鐘後，Agent Platform 會根據結束代碼，在訓練工作物件上設定錯誤代碼。</p>
+<h3 id="_6">處理常見錯誤</h3>
+<p>如果 Agent Platform 遇到下列任何問題，會關閉所有工作站：</p>
+<p>|---|---|---|
+| <strong>錯誤類型</strong> | <strong>錯誤訊息／記錄</strong> | <strong>備註</strong> |
+| 使用者程式碼例外狀況 | 副本 <var translate="no">REPLICA_NAME</var> 以非零狀態 <var translate="no">EXIT_CODE</var> 結束。終止原因：<var translate="no">REASON</var>。 | 如果工作遇到可能是暫時性的結束代碼，Agent Platform 會嘗試重試工作最多三次。可能促使 Agent Platform 重試工作的暫時性錯誤代碼包括下列項目： - <code>SIGABRT</code> - <code>ExitCode 6</code> - <code>ExitCode 134</code>（自訂容器） - <code>SIGSEGV</code> - <code>ExitCode 11</code> - <code>ExitCode 139</code>（自訂容器） |
+| 記憶體不足 | 副本 <var translate="no">REPLICA_NAME</var> 記憶體不足，並以非零狀態 <var translate="no">EXIT_CODE</var> 結束。 | GKE 會在 Agent Platform 節點上保留記憶體。在最小的機器類型（例如 <code>n1-standard-4</code>）上，Agent Platform 系統代理程式最多可佔用 40% 的總記憶體。對於較大的 VM，額外負擔相對較小。請比較 <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/cluster-architecture.md.txt#memory_cpu"><code>n1-standard</code> 機器類型的可分配記憶體</a>。 |
+| 您所在區域的容量不足（Compute Engine 缺貨） | 區域中的資源不足：<var translate="no">REGION_NAME</var>。請嘗試其他區域或使用其他加速器。 | 當 Compute Engine 在您所在區域中已達到所選 CPU 或 GPU 的容量上限時，就會發生<em>缺貨</em>。這與您的專案配額無關。發生這種情況時，Agent Platform 會嘗試重試工作最多三次。 <br /> <br /> 對於在 A2 和 A3 VM 上執行的工作，動態工作負載排程器可讓您排程在請求的 GPU 資源可用時執行的工作，而不是因缺貨錯誤而失敗。詳情請參閱<a href="../../machine-learning/training/schedule-jobs-dws.html">根據資源可用性排程訓練工作</a>。 |</p>
+<h3 id="_7">處理內部錯誤</h3>
+<p>如果 Agent Platform 發生內部錯誤，會嘗試重新啟動工作兩次（總共三次嘗試）。如果重新啟動的嘗試也失敗，Agent Platform 會傳回內部錯誤，並顯示下列訊息：<code>Internal error occurred for the current attempt</code>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/understanding-training-service" target="_blank" rel="noopener">Understanding training service</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">訓練工作的生命週期</a></li><li class="l3"><a href="#_2">將新工作排入佇列</a></li><li class="l3"><a href="#_3">平行啟動工作站</a></li><li class="l3"><a href="#_4">在訓練工作期間重新啟動工作站</a></li><li class="l3"><a href="#_5">成功完成工作</a></li><li class="l2"><a href="#agent-platform">Agent Platform 如何處理訓練工作錯誤</a></li><li class="l3"><a href="#_6">處理常見錯誤</a></li><li class="l3"><a href="#_7">處理內部錯誤</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

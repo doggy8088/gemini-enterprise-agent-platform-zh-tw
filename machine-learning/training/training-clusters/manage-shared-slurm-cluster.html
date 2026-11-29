@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理共用 Slurm 叢集 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/training-clusters/manage-shared-slurm-cluster">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training Clusters</a><span class="sep">›</span>管理共用 Slurm 叢集</div>
+<article><p>如果您對 Gemini Enterprise Agent Platform 訓練叢集感興趣，請聯絡您的業務代表以取得存取權。</p>
+<p>本指南示範如何運用 Slurm 的計費功能與<a href="https://slurm.schedmd.com/qos.html">服務品質（Quality of Service，QOS）</a>功能，有效管理由多個優先順序與資源需求不同的團隊共用的一座訓練叢集。</p>
+<h2 id="_1">目標</h2>
+<p>完成本教學課程後，您將建立一套管理叢集資源的架構，能夠：</p>
+<ul>
+<li>依團隊強制執行資源限制。</li>
+<li>根據急迫性排定工作的優先順序並搶占工作。</li>
+<li>提供清楚的資源用量計費。</li>
+<li>在維持公平性的同時，最大化叢集利用率。</li>
+</ul>
+<h2 id="_2">前置條件</h2>
+<ul>
+<li>
+<p>一座正在執行中的訓練叢集，且已設定計費（Accounting）、搶占（Preemption）與優先順序（Priority），以管理帳戶、排程工作及排定工作優先順序。</p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/orchestration.html">協調編排</a></p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#advanced-slurm-settings">進階 Slurm 設定</a></p>
+</li>
+<li>
+<p>具備叢集登入節點的 <code>sudo</code> 存取權，可執行管理員指令。</p>
+</li>
+</ul>
+<h2 id="slurm">核心概念：Slurm 計費的組成要素</h2>
+<p>Slurm 使用清楚且彈性的階層架構來管理資源。瞭解以下四個組成要素是關鍵。</p>
+<table>
+<thead>
+<tr>
+<th>元件</th>
+<th>範例</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>帳戶</strong></td>
+<td>團隊或專案</td>
+<td>用於將使用者分組並設定整體資源限制的主要單位（例如 <code>team_ace</code> 最多可使用 10 個節點）。</td>
+</tr>
+<tr>
+<td><strong>使用者</strong></td>
+<td>個別研究人員</td>
+<td>提交工作的人員。每位使用者都必須屬於一個預設帳戶。</td>
+</tr>
+<tr>
+<td><strong>分區</strong></td>
+<td>硬體佇列</td>
+<td>節點的邏輯分組。為求最大的彈性，我們建議使用包含所有節點的單一分區。</td>
+</tr>
+<tr>
+<td><strong>QOS</strong></td>
+<td>規則手冊</td>
+<td>一組具名規則，用於定義工作限制（例如「這個 QOS 中的工作最多只能使用 2 個節點」）與排程優先順序。</td>
+</tr>
+</tbody>
+</table>
+<p>透過這個模型，您可以為整個帳戶設定高層級配額，並使用 QOS 套用更精細的<em>個別工作</em>限制。</p>
+<h2 id="_3">角色：管理員與研究人員</h2>
+<p>有兩種不同的角色會與這個系統互動：叢集管理員和研究人員。</p>
+<h3 id="_4">叢集管理員</h3>
+<ul>
+<li>主要工具：<code>sacctmgr</code>（Slurm 帳戶管理員）</li>
+<li>您的工作：建立帳戶、使用者與 QOS 規則的「骨架」。這通常是「設定一次、視需要更新」的工作。</li>
+<li>主要任務：建立帳戶、將使用者指派給帳戶、定義 QOS 規則手冊，並將這些項目連結在一起。</li>
+</ul>
+<h3 id="_5">研究人員</h3>
+<ul>
+<li>主要工具：<code>sbatch</code>、<code>squeue</code>、<code>sinfo</code></li>
+<li>他們的工作：提交並監控自己的研究工作。</li>
+<li>關鍵所在：研究人員提交工作時，Slurm 會自動檢查與其帳戶和 QOS 相關的規則。如果工作違反任何限制，Slurm 會以清楚的錯誤訊息拒絕該工作。</li>
+</ul>
+<h2 id="_6">教學課程：循序漸進的演練</h2>
+<p>以下教學課程透過一系列循序漸進的情境，將這些概念付諸實作。在這次演練中，請假設您是叢集管理員。您的任務是設定一個帳戶 <code>team_ace</code> 和一位使用者 <code>user_alice</code>。這些情境一開始沒有限制，之後會逐步加入各層控制。</p>
+<h3 id="1">第 1 部分：初始設定（沒有限制）</h3>
+<p>建立帳戶並關聯使用者。</p>
+<ul>
+<li>目標：為 <code>team_ace</code> 和 <code>user_alice</code> 建立基本階層架構。</li>
+<li>
+<p>方法：使用 <code>sacctmgr</code> 新增帳戶，再新增與該帳戶關聯的使用者。</p>
+<h1 id="-run-as-admin-">--- (Run as Admin) ---</h1>
+<h1 id="1-create-the-team_ace-account">1. Create the 'team_ace' account</h1>
+<p>sudo sacctmgr add account team_ace Description="The Ace Team"</p>
+<h1 id="2-create-the-user_alice-user-and-map-them-to-their-default-account">2. Create the 'user_alice' user and map them to their default account</h1>
+<h1 id="note-user_alice-must-already-exist-as-a-linux-user-on-the-node">(Note: 'user_alice' must already exist as a Linux user on the node)</h1>
+<p>sudo sacctmgr add user user_alice Account=team_ace</p>
+<h1 id="3-show-the-hierarchy-we-just-built-to-confirm">3. Show the hierarchy we just built to confirm</h1>
+<p>sacctmgr show associations where account=team_ace</p>
+</li>
+</ul>
+<p>結果：以使用者 <code>user_alice</code> 的身分，您現在可以提交大型工作。由於沒有限制，提交 7 個節點的工作會被接受並立即執行（假設有 7 個節點處於閒置狀態）。</p>
+<h3 id="2">第 2 部分：為帳戶加上群組層級限制</h3>
+<p>接著，對 <code>team_ace</code> 帳戶套用資源上限，將整個團隊限制為最多 6 個節點和總共 4 個工作。</p>
+<ul>
+<li>
+<p>目標：為整個團隊設定總資源上限。</p>
+</li>
+<li>
+<p>方法：我們使用 <a href="https://slurm.schedmd.com/resource_limits.html#assoc_grpjobs"><code>GrpJobs</code></a>（群組工作數）與 <a href="https://slurm.schedmd.com/resource_limits.html#assoc_grptres"><code>GrpTRES</code></a>（群組可追蹤資源，在此例中為 <code>node=6</code>），將這項限制套用至 <code>team_ace</code> 帳戶。</p>
+<h1 id="-run-as-admin-_1">--- (Run as Admin) ---</h1>
+<h1 id="1-add-group-level-job-and-node-limits-to-the-team_ace-account">1. Add group-level job and node limits to the 'team_ace' account</h1>
+<p>sudo sacctmgr modify account where name=team_ace set GrpJobs=4 GrpTRES=node=6</p>
+<h1 id="2-view-the-limits-to-confirm-the-change">2. View the limits to confirm the change</h1>
+<p>sacctmgr show association where account=team_ace</p>
+</li>
+</ul>
+<p>結果：如要驗證新的限制是否生效，請以 <code>user_alice</code> 的身分執行下列測試：</p>
+<ol>
+<li>節點限制：提交 7 個節點的工作現在會失敗。工作會進入待處理（<code>PD</code>）狀態，原因為（<code>AssocGrpNodeLimit</code>）。</li>
+<li>工作限制：提交 5 個單節點工作後，會有 4 個工作執行中（<code>R</code>），第 5 個工作則處於待處理（<code>PD</code>）狀態，原因為（<code>AssocGrpJobsLimit</code>）。</li>
+</ol>
+<p>帳戶層級限制運作正常。</p>
+<h3 id="3-qos">第 3 部分：使用 QOS 加上個別工作限制</h3>
+<p>帳戶層級的群組限制雖然能有效限制團隊的總資源用量，但無法防止使用者提交消耗整個團隊配額的單一工作。如要控制<em>個別</em>工作的大小，下一步是使用<a href="https://slurm.schedmd.com/qos.html">服務品質</a>（QOS）。</p>
+<ul>
+<li>目標：限制團隊提交的任何個別工作的最大規模。</li>
+<li>
+<p>方法：我們將建立一個名為 <code>qos1</code> 的服務品質（QOS），其規則為 <code>MaxTRESPerJob=node=2</code>。接著將它設為整個 <code>team_ace</code> 帳戶的預設 QOS。</p>
+<h1 id="-run-as-admin-_2">--- (Run as Admin) ---</h1>
+<h1 id="1-create-a-qos-with-a-per-job-limit-of-2-nodes">1. Create a QOS with a per-job limit of 2 nodes</h1>
+<p>sudo sacctmgr add qos qos1 MaxTRESPerJob=node=2</p>
+<h1 id="2-allow-the-team_ace-account-to-use-this-qos">2. Allow the 'team_ace' account to use this QOS</h1>
+<p>sudo sacctmgr modify account where account=team_ace set QOS=qos1</p>
+<h1 id="3-set-qos1-as-the-default-qos-for-all-users-in-this-account">3. Set 'qos1' as the DEFAULT QOS for all users in this account</h1>
+<p>sudo sacctmgr modify account where account=team_ace set DefaultQOS=qos1</p>
+</li>
+</ul>
+<p>結果：現在，如果 <code>user_alice</code> 提交 3 個節點的工作，工作會進入待處理狀態，原因為（<code>QOSMaxNodePerJobLimit</code>）。使用者仍在總<em>帳戶配額</em>（6 個節點）範圍內，但已違反個別工作的 <em>QOS</em> 規則。</p>
+<h3 id="4">第 4 部分：加上使用者專屬的覆寫設定</h3>
+<p>如果 <code>user_alice</code> 是實習生，需要限制為更小的工作，但又不影響團隊的其他成員，該怎麼辦？</p>
+<ul>
+<li>目標：對單一使用者套用更嚴格的限制。</li>
+<li>
+<p>方法：我們將建立一個新的、更嚴格的 QOS（<code>qos_intern</code>），並將它專門設為 <code>user_alice</code> 的預設值。這會覆寫帳戶的預設 QOS。</p>
+<h1 id="-run-as-admin-_3">--- (Run as Admin) ---</h1>
+<h1 id="1-create-a-more-restrictive-qos-with-a-1-node-limit">1. Create a more restrictive QOS with a 1-node limit</h1>
+<p>sudo sacctmgr add qos qos_intern MaxTRESPerJob=node=1</p>
+<h1 id="2-allow-the-account-to-use-this-new-qos">2. Allow the account to use this new QOS</h1>
+<p>sudo sacctmgr modify account where account=team_ace set QOS+=qos_intern</p>
+<h1 id="3-apply-qos_intern-as-the-default-qos-for-the-specific-user-association">3. Apply 'qos_intern' as the default QOS for the specific user association</h1>
+<p>sudo sacctmgr modify user where name=user_alice account=team_ace set DefaultQOS=qos_intern</p>
+</li>
+</ul>
+<p>結果：如果 <code>user_alice</code> 嘗試提交先前在 <code>qos1</code> 下獲准的 2 個節點工作，工作會失敗，原因為（<code>QOSMaxNodePerJobLimit</code>）。更具體的使用者層級規則已成功覆寫一般帳戶層級規則。</p>
+<h3 id="5">第 5 部分：設定優先順序與搶占</h3>
+<p>最後，請設定工作<a href="../../../machine-learning/training/training-clusters/orchestration.html#preemption-priority">優先順序與搶占</a>，確保重要工作即使在叢集已滿時也能立即執行。</p>
+<ul>
+<li>目標：建立一個高優先順序的「urgent」QOS，能夠暫停或取消較低優先順序的工作以釋出資源。</li>
+<li>方法：</li>
+</ul>
+<ol>
+<li>建立一個新的 <code>qos_urgent</code>，並設定較高的 <code>Priority</code> 值。</li>
+<li>告知 <code>qos_urgent</code> 它可以<code>搶占</code>在 <code>qos1</code> 中執行的工作。</li>
+<li>
+<p>設定 <code>qos1</code>，使其工作遭到搶占時會<code>重新排入佇列</code>。</p>
+<h1 id="-run-as-admin-_4">--- (Run as Admin) ---</h1>
+<h1 id="1-create-a-new-qos_urgent-with-a-high-priority-that-can-preempt-qos1">1. Create a new 'qos_urgent' with a high priority that can preempt 'qos1'</h1>
+<p>sudo sacctmgr add qos qos_urgent Priority=1000 Preempt=qos1</p>
+<h1 id="2-configure-qos1-to-requeue-preempted-jobs-after-a-10-second-grace-period">2. Configure 'qos1' to requeue preempted jobs after a 10-second grace period</h1>
+<p>sudo sacctmgr modify qos where name=qos1 set PreemptMode=REQUEUE GraceTime=10</p>
+<h1 id="3-allow-the-team_ace-account-and-user_alice-to-use-this-new-qos">3. Allow the 'team_ace' account and 'user_alice' to use this new QOS</h1>
+<p>sudo sacctmgr modify account where account=team_ace set QOS+=qos_urgent
+sudo sacctmgr modify user where name=user_alice account=team_ace set QOS+=qos_urgent</p>
+<h1 id="4-for-this-scenario-remove-the-group-limits-so-preemption-is-easier-to-trigger">4. For this scenario, remove the group limits so preemption is easier to trigger</h1>
+<p>sudo sacctmgr modify account where name=team_ace set GrpJobs=-1 GrpTRES=node=-1</p>
+</li>
+</ol>
+<p>結果：</p>
+<ol>
+<li>在一個終端機中，<code>user_alice</code> 使用預設的 <code>qos1</code> 提交長時間執行的工作。工作開始執行（<code>R</code>）。</li>
+<li>在第二個終端機中，<code>user_alice</code> 使用 urgent QOS 提交大型工作（<code>sbatch --qos=qos_urgent ...</code>）。</li>
+<li>幾秒鐘內，第一個工作的狀態從執行中（R）變為待處理（<code>PD</code>），原因為（<code>Preempted</code>）。接著 urgent 工作開始執行。</li>
+</ol>
+<p>成功！您已設定一套系統，讓高優先順序的工作自動取代低優先順序的工作。</p>
+<h2 id="_7">摘要與後續步驟</h2>
+<p>完成本教學課程後，您已學會使用 Slurm 的階層式計費功能，對共用叢集進行精細控制。您現在可以：</p>
+<ul>
+<li>設定全域限制：使用帳戶為整個團隊設定總資源配額。</li>
+<li>強制執行個別工作規則：使用 QOS 控制個別工作的規模與優先順序。</li>
+<li>建立專屬覆寫設定：對使用者套用不同的 QOS，以進行精細控制。</li>
+<li>保證優先順序：設定搶占功能，確保重要工作負載一律能夠執行。</li>
+</ul>
+<p>這個分層模型提供了一種靈活且強大的方式，可以公平且有效率地管理叢集資源。如需更進階的設定，請參閱<a href="https://slurm.schedmd.com/documentation.html">官方 Slurm 文件</a>。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/manage-shared-slurm-cluster" target="_blank" rel="noopener">Manage Shared Slurm Cluster</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">目標</a></li><li class="l2"><a href="#_2">前置條件</a></li><li class="l2"><a href="#slurm">核心概念：Slurm 計費的組成要素</a></li><li class="l2"><a href="#_3">角色：管理員與研究人員</a></li><li class="l3"><a href="#_4">叢集管理員</a></li><li class="l3"><a href="#_5">研究人員</a></li><li class="l2"><a href="#_6">教學課程：循序漸進的演練</a></li><li class="l3"><a href="#1">第 1 部分：初始設定（沒有限制）</a></li><li class="l2"><a href="#-run-as-admin-">--- (Run as Admin) ---</a></li><li class="l2"><a href="#1-create-the-team_ace-account">1. Create the &#x27;team_ace&#x27; account</a></li><li class="l2"><a href="#2-create-the-user_alice-user-and-map-them-to-their-default-account">2. Create the &#x27;user_alice&#x27; user and map them to their default account</a></li><li class="l2"><a href="#note-user_alice-must-already-exist-as-a-linux-user-on-the-node">(Note: &#x27;user_alice&#x27; must already exist as a Linux user on the node)</a></li><li class="l2"><a href="#3-show-the-hierarchy-we-just-built-to-confirm">3. Show the hierarchy we just built to confirm</a></li><li class="l3"><a href="#2">第 2 部分：為帳戶加上群組層級限制</a></li><li class="l2"><a href="#-run-as-admin-_1">--- (Run as Admin) ---</a></li><li class="l2"><a href="#1-add-group-level-job-and-node-limits-to-the-team_ace-account">1. Add group-level job and node limits to the &#x27;team_ace&#x27; account</a></li><li class="l2"><a href="#2-view-the-limits-to-confirm-the-change">2. View the limits to confirm the change</a></li><li class="l3"><a href="#3-qos">第 3 部分：使用 QOS 加上個別工作限制</a></li><li class="l2"><a href="#-run-as-admin-_2">--- (Run as Admin) ---</a></li><li class="l2"><a href="#1-create-a-qos-with-a-per-job-limit-of-2-nodes">1. Create a QOS with a per-job limit of 2 nodes</a></li><li class="l2"><a href="#2-allow-the-team_ace-account-to-use-this-qos">2. Allow the &#x27;team_ace&#x27; account to use this QOS</a></li><li class="l2"><a href="#3-set-qos1-as-the-default-qos-for-all-users-in-this-account">3. Set &#x27;qos1&#x27; as the DEFAULT QOS for all users in this account</a></li><li class="l3"><a href="#4">第 4 部分：加上使用者專屬的覆寫設定</a></li><li class="l2"><a href="#-run-as-admin-_3">--- (Run as Admin) ---</a></li><li class="l2"><a href="#1-create-a-more-restrictive-qos-with-a-1-node-limit">1. Create a more restrictive QOS with a 1-node limit</a></li><li class="l2"><a href="#2-allow-the-account-to-use-this-new-qos">2. Allow the account to use this new QOS</a></li><li class="l2"><a href="#3-apply-qos_intern-as-the-default-qos-for-the-specific-user-association">3. Apply &#x27;qos_intern&#x27; as the default QOS for the specific user association</a></li><li class="l3"><a href="#5">第 5 部分：設定優先順序與搶占</a></li><li class="l2"><a href="#-run-as-admin-_4">--- (Run as Admin) ---</a></li><li class="l2"><a href="#1-create-a-new-qos_urgent-with-a-high-priority-that-can-preempt-qos1">1. Create a new &#x27;qos_urgent&#x27; with a high priority that can preempt &#x27;qos1&#x27;</a></li><li class="l2"><a href="#2-configure-qos1-to-requeue-preempted-jobs-after-a-10-second-grace-period">2. Configure &#x27;qos1&#x27; to requeue preempted jobs after a 10-second grace period</a></li><li class="l2"><a href="#3-allow-the-team_ace-account-and-user_alice-to-use-this-new-qos">3. Allow the &#x27;team_ace&#x27; account and &#x27;user_alice&#x27; to use this new QOS</a></li><li class="l2"><a href="#4-for-this-scenario-remove-the-group-limits-so-preemption-is-easier-to-trigger">4. For this scenario, remove the group limits so preemption is easier to trigger</a></li><li class="l3"><a href="#_7">摘要與後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

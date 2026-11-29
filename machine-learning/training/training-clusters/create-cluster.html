@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建立叢集 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/training-clusters/create-cluster">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training Clusters</a><span class="sep">›</span>建立叢集</div>
+<article><h1>建立叢集</h1>
+<p>如果您對 Gemini Enterprise Agent Platform 訓練叢集感興趣，請聯絡您的業務代表以取得存取權。</p>
+<p>本頁提供以 API 直接驅動的方式建立及管理訓練叢集。您將瞭解如何在 JSON 檔案中定義叢集的完整設定，包括登入節點、A4 等高效能 GPU 分割區，以及 Slurm 協調器設定；此外也說明如何使用 curl 與 REST API 呼叫來部署這項設定，建立叢集並透過 <code>GET</code>、<code>LIST</code>、<code>UPDATE</code> 與 <code>DELETE</code> 操作管理其生命週期。</p>
+<h2 id="_1">定義叢集設定</h2>
+<p>建立 JSON 檔案，定義訓練叢集的完整設定。</p>
+<p>如果您的組織政策禁止在運算執行個體上使用公開 IP 位址，請使用 <code>enable_public_ips: false</code> 參數部署訓練叢集，並利用 Cloud NAT 進行網際網路輸出。</p>
+<p>佈建訓練叢集的第一步，是在 JSON 檔案中定義其完整設定。此檔案是叢集的藍圖，指定從名稱與網路設定到登入節點與工作節點硬體等所有內容。</p>
+<p>以下章節提供數個完整的 JSON 設定檔，做為各種常見用途的實用範本。請參閱這份清單，找出最符合您需求的範例，並以此為起點。</p>
+<ul>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#gpu-filestore-only">僅使用 Filestore 的 GPU</a>：
+  適用於一般用途 GPU 訓練的標準設定。</p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#gpu-filestore-lustre">使用 Filestore 與 Managed Lustre 的 GPU</a>：
+  適用於 I/O 密集型工作的進階設定。</p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#gpu-startup">使用啟動指令碼的 GPU</a>：
+  示範如何在節點啟動時執行自訂指令。</p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#cpu-only-cluster">僅使用 CPU 的叢集</a>：
+  僅使用 CPU 資源的基本設定。</p>
+</li>
+<li>
+<p><a href="../../../machine-learning/training/training-clusters/create-cluster.html#slurm-config-maps-example">進階 Slurm 設定</a>：
+  示範在叢集、分割區或節點集區範圍內設定 <code>slurm.conf</code> 參數，以及執行 prolog 與 epilog 指令碼。</p>
+</li>
+</ul>
+<p>每個範例後面都附有該特定設定中所用關鍵參數的詳細說明。</p>
+<h3 id="filestore-gpu">僅使用 Filestore 的 GPU</h3>
+<p>這是標準設定。它提供一個做為叢集 <code>/home</code> 目錄的 Filestore 執行個體，適合一般用途與儲存使用者資料。</p>
+<p>以下範例顯示 <code>gpu-filestore.json</code> 的內容。此規格會建立一個含有 GPU 分割區的叢集。您可以將它用做範本，並修改 <code>machineType</code> 或 <code>nodeCount</code> 等值以符合需求。</p>
+<p>如需參數清單，請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#param-reference">參數參考資料</a>。</p>
+<pre><code class="language-json"> {
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;labels&quot;: { &quot;example-key&quot;: &quot;example-value&quot; }
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;a4-highgpu-8g&quot;,
+        &quot;accelerator_type&quot;: &quot;NVIDIA_B200&quot;,
+        &quot;accelerator_count&quot;: 8,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservationAffinityType&quot;: &quot;RESERVATION_AFFINITY_TYPE&quot;,
+          &quot;key&quot;: &quot;compute.googleapis.com/reservation-name&quot;,
+          &quot;values&quot;: [
+            &quot;projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME&quot;
+          ]
+        }
+      },
+      &quot;provisioning_model&quot;: &quot;RESERVATION&quot;,
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;hyperdisk-balanced&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;labels&quot;: { &quot;example-key&quot;: &quot;example-value&quot; }
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;a4&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;a4&quot;
+          ]
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="filestore-managed-lustre-gpu">使用 Filestore 與 Managed Lustre 的 GPU</h3>
+<p>這項進階設定除了標準 Filestore 執行個體之外，還包含高效能 Lustre 檔案系統。如果您的訓練工作需要高速存取大型資料集，請選擇這個選項。</p>
+<p>如需參數清單，請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#param-reference">參數參考資料</a>。</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;lustres&quot;: [
+        &quot;projects/PROJECT_ID/locations/ZONE/instances/LUSTRE&quot;
+      ]
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;a4-highgpu-8g&quot;,
+        &quot;accelerator_type&quot;: &quot;NVIDIA_B200&quot;,
+        &quot;accelerator_count&quot;: 8,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservationAffinityType&quot;: &quot;RESERVATION_AFFINITY_TYPE&quot;,
+          &quot;key&quot;: &quot;compute.googleapis.com/reservation-name&quot;,
+          &quot;values&quot;: [
+            &quot;projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME&quot;
+          ]
+        }
+      },
+      &quot;provisioning_model&quot;: &quot;RESERVATION&quot;,
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;hyperdisk-balanced&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;lustres&quot;: [
+        &quot;projects/PROJECT_ID/locations/ZONE/instances/LUSTRE&quot;
+      ]
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;a4&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;a4&quot;
+          ]
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+
+</code></pre>
+<p><br /></p>
+<h3 id="gpu">使用啟動指令碼的 GPU</h3>
+<p>這個範例示範如何將自訂指令碼新增至節點集區。此指令碼會在該集區中所有節點啟動時執行。若要進行這項設定，請在節點集區的定義中加入相關欄位，以及一般設定。如需參數與其說明的清單，請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#param-reference">參數參考資料</a>。</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;startup_script&quot; : &quot;#Example script\nsudo mkdir -p /data\necho 'Script Finished'\n&quot;
+    },
+    {
+      &quot;id&quot;: &quot;a4&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;a4-highgpu-8g&quot;,
+        &quot;accelerator_type&quot;: &quot;NVIDIA_B200&quot;,
+        &quot;accelerator_count&quot;: 8,
+        &quot;reservation_affinity&quot;: {
+          &quot;reservationAffinityType&quot;: &quot;RESERVATION_AFFINITY_TYPE&quot;,
+          &quot;key&quot;: &quot;compute.googleapis.com/reservation-name&quot;,
+          &quot;values&quot;: [
+            &quot;projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME&quot;
+          ]
+        }
+      },
+      &quot;provisioning_model&quot;: &quot;PROVISIONING_MODEL&quot;,
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;enable_public_ips&quot;: true,
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;hyperdisk-balanced&quot;,
+        &quot;boot_disk_size_gb&quot;: 200
+      },
+      &quot;startup_script&quot; : &quot;#Example script\nsudo mkdir -p /data\necho 'Script Finished'\n&quot;
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;a4&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;a4&quot;
+          ]
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+</code></pre>
+<h3 id="cpu">僅使用 CPU 的叢集</h3>
+<p>若要佈建訓練叢集環境，您必須先在 JSON 檔案中定義其完整設定。此檔案是叢集的藍圖，指定從名稱與網路設定到登入節點與工作節點硬體等所有內容。</p>
+<p>如需參數清單，請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#param-reference">參數參考資料</a>。</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;cpu&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    },
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;cpu&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;cpu&quot;
+          ]
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+</code></pre>
+<p><br /></p>
+<h3 id="slurm">進階 Slurm 設定</h3>
+<p>這個範例透過按名稱設定 <code>slurm.conf</code> 參數，以及執行 prolog 與 epilog 指令碼以進行自動化工作設定與清理，讓您精細控制 Slurm。參數可以在叢集範圍內、單一分割區或單一節點集區設定。</p>
+<p>有三個設定對應表，分別對應每個 <code>slurm.conf</code> 記錄：</p>
+<ul>
+<li>Slurm 規格上的 <code>config</code>，適用於叢集範圍的設定</li>
+<li>分割區上的 <code>config</code></li>
+<li>節點集區的 <code>node_sets</code> 項目</li>
+</ul>
+<p>如需參數名稱、值與哪些參數遭到拒絕的規則，請參閱
+<a href="../../../machine-learning/training/training-clusters/create-cluster.html#slurm-config-maps">Slurm 設定對應表</a>。</p>
+<p>您不必在建立時就決定這些設定。所有三個對應表都可以在執行中的叢集上變更，無須重新啟動節點或中斷已排入佇列的工作。請參閱
+<a href="../../../machine-learning/training/training-clusters/manage-cluster.html#update-slurm-config-maps">更新 Slurm 設定</a>。</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;cpu&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    },
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: MAX_NODE_COUNT
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;config&quot;: {
+        &quot;PriorityType&quot;: &quot;priority/multifactor&quot;,
+        &quot;PriorityWeightAge&quot;: &quot;1000&quot;,
+        &quot;PriorityWeightFairshare&quot;: &quot;10000&quot;,
+        &quot;PreemptType&quot;: &quot;preempt/partition_prio&quot;,
+        &quot;PreemptMode&quot;: &quot;SUSPEND,GANG&quot;,
+        &quot;SchedulerParameters&quot;: &quot;bf_continue,bf_window=1440,bf_resolution=600&quot;,
+        &quot;AccountingStorageEnforce&quot;: &quot;limits,qos&quot;
+      },
+      &quot;prolog_bash_scripts&quot;: [
+        &quot;#!/bin/bash\necho 'Prolog script running'&quot;
+      ],
+      &quot;epilog_bash_scripts&quot;: [
+        &quot;#!/bin/bash\necho 'Epilog script running'&quot;
+      ],
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;cpu&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;cpu&quot;
+          ],
+          &quot;config&quot;: {
+            &quot;MaxTime&quot;: &quot;4-00:00:00&quot;,
+            &quot;DefMemPerCPU&quot;: &quot;4096&quot;,
+            &quot;PriorityTier&quot;: &quot;20&quot;
+          }
+        }
+      ],
+      &quot;node_sets&quot;: [
+        {
+          &quot;node_pool_id&quot;: &quot;cpu&quot;,
+          &quot;config&quot;: {
+            &quot;Weight&quot;: &quot;10&quot;,
+            &quot;Features&quot;: &quot;cpu,spot&quot;
+          }
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+</code></pre>
+<p>叢集範圍的對應表設定了多因素優先順序、分割區優先順序搶占與 <code>SchedulerParameters</code>，其中 <code>bf_continue</code> 項目展示了複合形式：不帶值的項目會開啟一個旗標，項目之間以半形逗號分隔。分割區對應表僅限制 <code>cpu</code> 分割區的工作執行時間上限與預設記憶體，而 <code>node_sets</code> 項目則為該集區的節點加上標籤，讓工作可以透過 <code>--constraint</code> 選取這些節點。</p>
+<h4 id="qos">在分割區中使用自己的 QoS</h4>
+<p>分割區的 <code>AllowQos</code>、<code>DenyQos</code> 與 <code>QOS</code> 參數必須指定叢集 Slurm 計費資料庫中已存在的 QoS。新叢集只有 <code>normal</code> QoS。如果分割區指定的 QoS 不存在，Slurm 控制器便無法啟動，且 <code>sinfo</code> 等 Slurm 指令會失敗。</p>
+<p>若要在分割區中使用自己的 QoS，請依下列步驟操作：</p>
+<ol>
+<li>建立叢集時，不要在分割區 <code>config</code> 中加入 <code>AllowQos</code>、<code>DenyQos</code> 或 <code>QOS</code>，或僅將其設為 <code>normal</code>。</li>
+<li>叢集開始執行後，連線至登入節點，並使用 <code>sacctmgr</code> 建立 QoS。例如，下列指令會建立一個高優先順序 QoS，以及一個限制每位使用者可使用的工作數量與 GPU 數量的 QoS：</li>
+</ol>
+<p><code>bash
+   sudo sacctmgr add qos high Priority=100
+   sudo sacctmgr add qos gpulimits MaxJobsPerUser=4 MaxTRESPerUser=gres/gpu=8</code>
+   如需更多關於帳戶與 QoS 的資訊，請參閱<a href="../../../machine-learning/training/training-clusters/manage-shared-slurm-cluster.html">管理共用 Slurm 叢集</a>。
+3. 透過叢集更新，將 QoS 新增至分割區 <code>config</code>，例如 <code>"AllowQos": "high,normal"</code> 與 <code>"QOS": "gpulimits"</code>。請參閱<a href="../../../machine-learning/training/training-clusters/manage-cluster.html#update-slurm-config-maps">更新 Slurm 設定</a>。</p>
+<p>叢集在 JSON 檔案中定義完成後，請使用下列 REST API 指令部署及管理叢集。這些範例使用 <code>gcurl</code> 別名，這是與 API 端點互動時方便且經驗證的捷徑。這些指令涵蓋完整生命週期，從最初部署叢集，到更新叢集、取得叢集狀態、列出所有叢集，最終刪除叢集。</p>
+<h2 id="_2">驗證</h2>
+<pre><code>alias gcurl='curl -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json"'
+</code></pre>
+<h2 id="json">建立 JSON 檔案</h2>
+<p>建立 JSON 檔案（例如 <code>@cpu-cluster.json</code>），指定模型訓練叢集的設定。</p>
+<h2 id="_3">部署叢集</h2>
+<p>建立 JSON 設定檔後，您可以使用 REST API 部署叢集。</p>
+<h3 id="_4">設定環境變數</h3>
+<p>在執行指令之前，請設定下列環境變數。這樣可以讓 API 指令更簡潔、更容易管理。</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：將建立叢集的 Google Cloud 專案 ID。</li>
+<li><var translate="no">REGION</var>：叢集及其資源所在的 Google Cloud 區域。</li>
+<li><var translate="no">ZONE</var>：將佈建叢集資源的 Google Cloud 可用區。</li>
+<li><var translate="no">CLUSTER_ID</var>：訓練叢集的專屬識別碼，同時也會用做相關資源命名前置詞。</li>
+</ul>
+<h3 id="_5">執行建立指令</h3>
+<p>現在，執行下列 gcurl 指令。它會使用 JSON 檔案（在此範例中為 <code>cpu-cluster.json</code>）做為請求主體，並使用您剛才設定的環境變數來建構 API 端點與查詢參數。</p>
+<pre><code>  gcurl -X POST -d @cpu-cluster.json https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters?model_development_cluster_id=CLUSTER_ID
+
+</code></pre>
+<p>部署開始後，系統會產生一個操作 ID。請務必複製此 ID。您在下一步驗證叢集時會需要它。</p>
+<pre><code>  gcurl -X POST -d @cpu-cluster.json https://us-central1-aiplatform.googleapis.com/v1beta1/projects/managedtraining-project/locations/us-central1/modelDevelopmentClusters?model_development_cluster_id=training
+  {
+      &quot;name&quot;: &quot;projects/1059558423163/locations/us-central1/operations/2995239222190800896&quot;,
+      &quot;metadata&quot;: {
+      &quot;@type&quot;: &quot;type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateModelDevelopmentClusterOperationMetadata&quot;,
+      &quot;genericMetadata&quot;: {
+        &quot;createTime&quot;: &quot;2025-10-24T14:16:59.233332Z&quot;,
+        &quot;updateTime&quot;: &quot;2025-10-24T14:16:59.233332Z&quot;
+      },
+      &quot;progressMessage&quot;: &quot;Create Model Development Cluster request received, provisioning...&quot;
+  }
+
+</code></pre>
+<h2 id="_6">驗證叢集部署</h2>
+<p>使用部署叢集時提供的操作 ID，追蹤部署進度。例如，<code>2995239222190800896</code> 是前面引用的範例中的操作 ID。</p>
+<pre><code>    gcurl https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/REGION/operations/OPERATION_ID
+
+</code></pre>
+<p><br /></p>
+<h2 id="_7">總結</h2>
+<p>使用 <code>gcurl</code> POST 指令提交叢集設定，會啟動叢集的佈建程序，這是一項非同步的長時間執行操作。API 會立即傳回包含 <code>Operation ID</code> 的回應。請務必儲存此 ID，因為在後續步驟中，您會使用它來監控部署進度、確認叢集已成功建立，以及管理其生命週期。</p>
+<h2 id="_8">參數參考資料</h2>
+<p>以下清單說明設定範例中使用的所有參數。這些參數會依其所設定的資源，分成邏輯群組。</p>
+<h3 id="_9">一般與網路設定</h3>
+<ul>
+<li><var translate="no">DISPLAY_NAME</var>：訓練叢集的專屬名稱。此字串只能包含小寫英數字元，必須以字母開頭，且長度上限為 10 個字元。</li>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。</li>
+<li><var translate="no">REGION</var>：叢集及其資源所在的 Google Cloud 區域。</li>
+<li><var translate="no">NETWORK</var>：叢集資源要使用的虛擬私有雲網路。</li>
+<li><var translate="no">ZONE</var>：叢集及其資源所在的 Google Cloud 可用區。</li>
+<li><var translate="no">SUBNETWORK</var>：叢集資源要使用的子網路。</li>
+</ul>
+<h3 id="_10">節點集區設定</h3>
+<p>下列參數用於定義登入節點與工作節點的節點集區。</p>
+<h4 id="_11">通用節點集區設定</h4>
+<ul>
+<li><var translate="no">ID</var>：叢集中節點集區的專屬識別碼（例如「<code>login</code>」、「<code>a4</code>」、「<code>cpu</code>」）。</li>
+<li><var translate="no">PROVISIONING_MODEL</var>：工作節點的佈建模式（例如 <code>ON_DEMAND</code>、<code>SPOT</code>、<code>RESERVATION</code>、<code>FLEX_START</code>）。</li>
+<li><var translate="no">MACHINE_TYPE</var>：工作節點的機器類型（例如 <code>a3-highgpu-8g</code>、<code>a3-megagpu-8g</code>、<code>a3-ultragpu-8g</code>、<code>a4-highgpu-8g</code>）。如需支援的機器類型完整清單，請參閱<a href="../../../machine-learning/training/training-clusters/compute-resources.html">運算資源</a>。</li>
+<li><var translate="no">MIN_NODE_COUNT</var>：<code>MIN_NODE_COUNT</code> 必須與 <code>MAX_NODE_COUNT</code> 相同。</li>
+<li><var translate="no">MAX_NODE_COUNT</var>：對於登入節點集區，<code>MAX_NODE_COUNT</code> 必須與 <code>MIN_NODE_COUNT</code> 相同。</li>
+<li><var translate="no">ENABLE_PUBLIC_IPS</var>：布林值（<code>true</code> 或 <code>false</code>），用於決定登入節點是否具有公開 IP 位址。</li>
+<li><var translate="no">BOOT_DISK_TYPE</var>：登入節點的開機磁碟類型（例如 <code>pd-standard</code>、<code>pd-ssd</code>）。</li>
+<li><var translate="no">BOOT_DISK_SIZE_GB</var>：登入節點的開機磁碟大小（以 GB 為單位）。</li>
+<li><var translate="no">LABELS</var>：一組用於標記節點集區的鍵/值組合。</li>
+<li><var translate="no">NODE_IMAGE</var>（對應於 <code>node_pools</code> 物件內的 <code>node_image</code>）：節點集區節點開機時使用的 VM 映像檔，以完整映像檔或映像檔系列資源路徑表示（例如 <code>projects/IMAGE_PROJECT/global/images/IMAGE</code> 或 <code>projects/IMAGE_PROJECT/global/images/family/IMAGE_FAMILY</code>）。如果省略，節點集區會使用其機器類型的目前預設映像檔，該預設值會隨時間推進。請設定此參數，讓節點集區維持使用特定映像檔。變更節點集區的映像檔會重新建立其節點。</li>
+</ul>
+<h4 id="_12">額外儲存空間設定</h4>
+<ul>
+<li><var translate="no">FILESTORES</var>（對應於 <code>node_pools</code> 物件內的 <code>filestores</code>）：要在節點集區上掛接的既有 Filestore 執行個體清單，供共用檔案存取使用。</li>
+<li><var translate="no">LUSTRES</var>（對應於 <code>node_pools</code> 物件內的 <code>lustres</code>）：要在節點集區上掛接的既有 Lustre 執行個體清單，供高效能檔案存取使用。</li>
+</ul>
+<h3 id="_13">工作節點專屬設定</h3>
+<ul>
+<li><var translate="no">ACCELERATOR_TYPE</var>：要附加至工作節點的對應 GPU 加速器。支援的值如下：</li>
+<li><code>NVIDIA_H100_80GB</code></li>
+<li><code>NVIDIA_H100_MEGA_80GB</code></li>
+<li><code>NVIDIA_H200_141GB</code></li>
+<li><code>NVIDIA_B200</code></li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：要附加至每個工作節點的加速器數量。</li>
+<li><var translate="no">RESERVATION_AFFINITY_TYPE</var>（對應於 <code>machine_spec.reservation_affinity.reservationAffinityType</code>）：節點集區的預留親和性。此參數必須為 <code>SPECIFIC_RESERVATION</code>，這是唯一支援的值。使用 <code>SPECIFIC_RESERVATION</code> 時，您必須在 <code>machine_spec.reservation_affinity.values</code> 中指定預留。</li>
+<li><var translate="no">RESERVATION_NAME</var>：節點集區要使用的預留名稱。此名稱用於 <code>machine_spec.reservation_affinity.values</code> 中提供的完整預留資源名稱，例如 <code>projects/PROJECT_ID/zones/ZONE/reservations/RESERVATION_NAME</code>。當 <var translate="no">RESERVATION_AFFINITY_TYPE</var> 為 <code>SPECIFIC_RESERVATION</code> 時，必須提供預留。</li>
+</ul>
+<h3 id="_14">協調器與儲存空間設定</h3>
+<p>這些欄位定義於 JSON 檔案的 <code>orchestrator_spec.slurm_spec</code> 區塊內。</p>
+<h4 id="slurm_1">核心 Slurm 與儲存空間設定</h4>
+<ul>
+<li><var translate="no">HOME_DIRECTORY_STORAGE</var>（對應於 <code>home_directory_storage</code>）：要掛接為 <code>/home</code> 目錄的既有 Filestore 執行個體的完整資源名稱。</li>
+<li><var translate="no">LOGIN_NODE_POOL_ID</var>（對應於 <code>login_node_pool_id</code>）：應做為登入節點使用的節點集區 ID。</li>
+<li><code>partitions</code>：分割區物件的清單，其中每個物件都需要一個 <code>id</code> 與一份 <code>node_pool_ids</code> 清單。</li>
+<li><code>default_partition_id</code>（選用）：未明確指定分割區時（例如執行 <code>sbatch</code> 時未使用 <code>--partition</code> 旗標），用於執行 Slurm 工作的分割區 <code>id</code>。若未設定，分割區清單中的第一個分割區會成為預設分割區，因此重新排列清單會變更預設分割區。</li>
+<li><code>controller_version</code>（選用）：控制器節點使用的 Slurm 版本。支援的值為 <code>"26.05"</code> 與 <code>"25.05"</code>。若未設定，叢集預設會使用 <code>"26.05"</code> 版本。建立叢集後，您無法變更 Slurm 控制器版本。</li>
+</ul>
+<h4 id="slurm_2">進階 Slurm 設定</h4>
+<ul>
+<li><code>prolog_bash_scripts</code>：字串清單，其中每個字串包含要在工作開始前執行的 Bash 指令碼完整內容。</li>
+<li><code>epilog_bash_scripts</code>：字串清單，其中每個字串包含要在工作完成後執行的 Bash 指令碼完整內容。</li>
+<li><code>config</code>、<code>partitions[].config</code> 與 <code>node_sets</code>：按名稱設定的 Slurm 參數。請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#slurm-config-maps">Slurm 設定對應表</a>。</li>
+<li><code>scheduling</code> 與 <code>accounting</code>：已取代。這兩個物件提供一組固定的優先順序、搶占與計費參數，每個參數都可以在叢集範圍的 <code>config</code> 對應表中改以名稱設定（例如 <code>priority_type</code> 對應 <code>"PriorityType"</code>、<code>preempt_mode</code> 對應 <code>"PreemptMode"</code> 等）。使用這些參數的叢集仍可繼續使用，但新叢集應使用 <code>config</code>，它支援比這個子集多得多的 <code>slurm.conf</code> 參數。</li>
+</ul>
+<h4 id="slurm_3">Slurm 設定對應表</h4>
+<p>Slurm 參數是按名稱設定，位於三個對應表中，每個對應表對應一個 <code>slurm.conf</code> 記錄：</p>
+<ul>
+<li><code>config</code>：叢集範圍的設定，以全域 <code>Key=Value</code> 行寫入。</li>
+<li><code>partitions[].config</code>：單一分割區的設定，以額外鍵值組寫入該分割區的 <code>PartitionName=</code> 行。</li>
+<li><code>node_sets</code>：物件清單，每個物件包含一個 <code>node_pool_id</code> 與一個 <code>config</code> 對應表。這些設定以額外鍵值組寫入該節點集區節點的 <code>NodeName=</code> 行。每個節點集區最多一個項目，且該集區必須是叢集的運算集區，而非登入集區。</li>
+</ul>
+<p>在以上三者中，索引鍵是 Slurm 參數名稱，依
+<a href="https://slurm.schedmd.com/slurm.conf.html">SchedMD 文件</a>所載，不區分大小寫且忽略底線，因此 <code>DefMemPerCPU</code>、<code>defmempercpu</code> 與 <code>def_mem_per_cpu</code> 都代表相同的參數。值的寫法與 <code>slurm.conf</code> 相同，包括以半形逗號分隔的清單，例如 <code>"PreemptMode": "SUSPEND,GANG"</code>，以及複合值，例如 <code>"SchedulerParameters": "bf_window=1440,bf_resolution=600"</code>。</p>
+<p>每個對應表僅支援適用於其記錄的部分 <code>slurm.conf</code> 參數，而非全部參數。如果您需要的參數不受支援，請聯絡您的 Gemini Enterprise Agent Platform 訓練叢集聯絡窗口。</p>
+<p>若在您設定的範圍內不支援某個參數，或某個參數的值不合法，系統會在您發出請求時拒絕，並在錯誤中指明該參數。不會有任何內容遭到無訊息捨棄。基於特定原因，有些參數遭到拒絕：</p>
+<ul>
+<li>服務會管理節點健康狀態檢查與工作重新排入佇列，因此無法設定 <code>HealthCheckProgram</code>、<code>HealthCheckInterval</code>、<code>HealthCheckNodeState</code> 與 <code>RequeueExit</code>。</li>
+<li><code>Prolog</code> 與 <code>Epilog</code> 改為透過 <code>prolog_bash_scripts</code> 與 <code>epilog_bash_scripts</code> 設定。</li>
+<li><code>slurmdbd.conf</code> 參數（例如 <code>StorageHost</code> 與 <code>PurgeJobAfter</code>）無法設定：計費資料庫由服務管理。</li>
+<li>在分割區範圍內，<code>Default</code> 遭到拒絕。預設分割區是叢集範圍的選擇，請使用 <code>default_partition_id</code> 設定。</li>
+</ul>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong>服務只會逐一驗證每個參數，而不會驗證產生的 <code>slurm.conf</code> 整體是否有效。有些被接受的設定會導致 Slurm 控制器無法啟動，例如 <code>"PreemptType": "preempt/none"</code> 搭配 <code>"PreemptMode": "SUSPEND,GANG"</code>，或分割區 <code>AllowQos</code> 指定了叢集未定義的 QoS。建立或更新操作仍可能回報成功，但 <code>sinfo</code> 與 <code>scontrol</code> 等 Slurm 指令接著會失敗。請對照您叢集 Slurm 版本的 <a href="https://slurm.schedmd.com/slurm.conf.html">slurm.conf 參考資料</a>檢查設定。如果 Slurm 指令在建立或更新後失敗，請聯絡您的 Gemini Enterprise Agent Platform 訓練叢集聯絡窗口，對方可以找出導致失敗的設定。</p>
+<p>[!NOTE]
+<strong>注意：</strong>叢集範圍的 <code>config</code> 對應表會取代 <code>scheduling</code> 與 <code>accounting</code> 欄位，因此叢集只能使用其中一者，同時設定兩者的請求會遭到拒絕。請注意，每個值都是 <code>slurm.conf</code> 的字面文字，因此數字會寫成字串：<code>"priority_weight_age": 1000</code> 會變成 <code>"PriorityWeightAge": "1000"</code>。分割區範圍與節點範圍的對應表不受影響：它們描述不同的 <code>slurm.conf</code> 記錄，可以與這些欄位搭配使用。</p>
+</blockquote>
+<h3 id="resource-manager">Resource Manager 標籤</h3>
+<p>選用的叢集層級 <code>resource_manager_tags</code> 對應表會將
+<a href="https://docs.cloud.google.com/resource-manager/docs/tags/tags-overview.md.txt">標籤</a>繫結至叢集建立的每台 VM，包括登入節點與工作節點。節點遭到更換、重新建立映像檔或調整規模時，標籤仍會保留在 VM 上。請使用這些標籤，將 IAM 條件與防火牆政策限定於叢集的 VM。</p>
+<p>對應表中的標籤使用下列格式與限制：</p>
+<ul>
+<li>索引鍵使用數字格式 <code>tagKeys/TAG_KEY_ID</code> 或具命名空間的格式 <code>ORG_OR_PROJECT_ID/TAG_KEY_SHORT_NAME</code>。</li>
+<li>值使用數字索引鍵對應的 <code>tagValues/TAG_VALUE_ID</code> 格式，或具命名空間索引鍵對應的 <code>TAG_VALUE_SHORT_NAME</code> 格式。</li>
+<li>一個叢集最多可以有 48 個標籤。</li>
+<li>標籤僅適用於叢集建立的 VM，不適用於您附加的網路或儲存空間。</li>
+</ul>
+<p>以下範例使用數字索引鍵設定一個標籤，並使用具命名空間的索引鍵設定一個標籤：</p>
+<pre><code class="language-json">&quot;resource_manager_tags&quot;: {
+  &quot;tagKeys/TAG_KEY_ID&quot;: &quot;tagValues/TAG_VALUE_ID&quot;,
+  &quot;PROJECT_ID/env&quot;: &quot;prod&quot;
+}
+</code></pre>
+<p>若要設定或變更標籤，您需要下列項目：</p>
+<ul>
+<li>每個標籤值的 <code>resourcemanager.tagValueBindings.create</code> 權限，例如透過 Tag User 角色（<code>roles/resourcemanager.tagUser</code>）取得。</li>
+<li>叢集專案的 <code>compute.instances.createTagBinding</code> 權限。</li>
+<li>以 Google APIs 服務代理 <code>PROJECT_NUMBER@cloudservices.gserviceaccount.com</code> 身分執行的受管執行個體群組會建立登入節點。請將此服務代理在每個標籤值上授予 Tag User 角色，並在專案上授予包含 <code>compute.instances.createTagBinding</code> 的角色，例如 Compute Instance Admin (v1)（<code>roles/compute.instanceAdmin.v1</code>）。</li>
+</ul>
+<p>變更現有叢集的 <code>resource_manager_tags</code> 會更換其運算節點，並重新建立其登入節點。</p>
+<h3 id="_15">執行階段設定</h3>
+<p>這些欄位定義於 JSON 檔案的 <code>runtime_spec</code> 區塊內。</p>
+<ul>
+<li><code>service_account</code>：附加至叢集節點的服務帳戶。若未指定，系統會使用 <a href="https://docs.cloud.google.com/compute/docs/access/service-accounts.md.txt#default_service_account">Compute Engine 預設服務帳戶</a>。建立叢集後，無法更新此欄位。</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>將 <code>service_account</code> 留空，會附加 Compute Engine 預設服務帳戶，該帳戶可能會授予叢集節點上執行的任何使用者或工作過於寬泛的專案範圍權限，例如 <code>roles/editor</code>。請在與叢集相同的專案中建立並指定專用的使用者自管服務帳戶，且僅授予<a href="../../../machine-learning/training/training-clusters/get-started.html#service-account-roles">最低必要角色</a>。如果叢集節點在先前已加入的專案上使用自訂服務帳戶時無法初始化，請聯絡您的帳戶團隊，更新專案的服務帳戶允許清單。</p>
+</blockquote>
+<h2 id="_16">後續步驟</h2>
+<p>使用您的作用中持續性訓練叢集來執行機器學習工作負載。</p>
+<ul>
+<li>在叢集上執行工作：提交 <code>CustomJob</code>，在持續性叢集上執行訓練工作。</li>
+<li><a href="../../../machine-learning/training/distributed-training.html">瞭解如何執行分散式訓練工作</a></li>
+<li>使用 Gemini Enterprise Agent Platform Pipelines 協調您的訓練：對於可重複的生產級工作流程，請使用 Agent Platform Pipelines 自動化工作提交程序。</li>
+<li><a href="../../../machine-learning/training/training-clusters/orchestration.html">瞭解如何在訓練叢集上協調工作</a></li>
+<li>查看您的叢集：使用 Google Cloud 控制台或 Agent Platform API，列出專案中的現有叢集、檢查其狀態並查看設定詳細資料。</li>
+<li><a href="../../../machine-learning/training/training-clusters/view-clusters.html">瞭解如何查看您的訓練叢集</a></li>
+<li>變更您的叢集：更新現有叢集的設定，例如節點數量或 Slurm 分割區。</li>
+<li><a href="../../../machine-learning/training/training-clusters/manage-cluster.html">瞭解如何管理您的訓練叢集</a></li>
+<li>刪除您的叢集以停止產生費用：訓練叢集是持續性的，啟用期間會產生費用。</li>
+<li><a href="../../../machine-learning/training/training-clusters/manage-cluster.html#delete-a-cluster">瞭解如何刪除您的訓練叢集</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/create-cluster" target="_blank" rel="noopener">Create Cluster</a>｜最後更新：2026-11-26</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">定義叢集設定</a></li><li class="l3"><a href="#filestore-gpu">僅使用 Filestore 的 GPU</a></li><li class="l3"><a href="#filestore-managed-lustre-gpu">使用 Filestore 與 Managed Lustre 的 GPU</a></li><li class="l3"><a href="#gpu">使用啟動指令碼的 GPU</a></li><li class="l3"><a href="#cpu">僅使用 CPU 的叢集</a></li><li class="l3"><a href="#slurm">進階 Slurm 設定</a></li><li class="l2"><a href="#_2">驗證</a></li><li class="l2"><a href="#json">建立 JSON 檔案</a></li><li class="l2"><a href="#_3">部署叢集</a></li><li class="l3"><a href="#_4">設定環境變數</a></li><li class="l3"><a href="#_5">執行建立指令</a></li><li class="l2"><a href="#_6">驗證叢集部署</a></li><li class="l2"><a href="#_7">總結</a></li><li class="l2"><a href="#_8">參數參考資料</a></li><li class="l3"><a href="#_9">一般與網路設定</a></li><li class="l3"><a href="#_10">節點集區設定</a></li><li class="l3"><a href="#_13">工作節點專屬設定</a></li><li class="l3"><a href="#_14">協調器與儲存空間設定</a></li><li class="l3"><a href="#resource-manager">Resource Manager 標籤</a></li><li class="l3"><a href="#_15">執行階段設定</a></li><li class="l2"><a href="#_16">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

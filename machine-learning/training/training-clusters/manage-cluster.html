@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>管理叢集 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/training-clusters/manage-cluster">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training Clusters</a><span class="sep">›</span>管理叢集</div>
+<article><h1>管理叢集</h1>
+<p>如果您對 Gemini Enterprise Agent Platform 訓練叢集感興趣，請聯絡您的業務代表以取得存取權。</p>
+<p>叢集部署完成後，您可以使用下列 Agent Platform API 端點變更或移除叢集：</p>
+<ul>
+<li><code>Update</code>：修改現有叢集設定。</li>
+<li><code>Delete</code>：永久移除叢集及其資源。</li>
+</ul>
+<p>更新叢集僅能透過 Agent Platform API 進行。您可以透過 Agent Platform API 或 Google Cloud 控制台刪除叢集。</p>
+<p>如需列出所有叢集或查看個別叢集的操作說明，請參閱
+<a href="../../../machine-learning/training/training-clusters/view-clusters.html">查看叢集</a>。</p>
+<h2 id="_1">驗證</h2>
+<pre><code>alias gcurl='curl -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json"'
+</code></pre>
+<h2 id="_2">更新叢集</h2>
+<p><code>UPDATE_PAYLOAD</code> 會指定本機 JSON 檔案的路徑，該檔案定義您要更新成的完整 <code>ModelDevelopmentCluster</code>。</p>
+<p>例如，若要更新
+<a href="../../../machine-learning/training/training-clusters/create-cluster.html#cpu-only-cluster">僅使用 CPU 的叢集</a>中某個集區的節點數量，請使用下列 JSON 酬載：</p>
+<pre><code class="language-json">{
+  &quot;display_name&quot;: &quot;DISPLAY_NAME&quot;,
+  &quot;network&quot;: {
+    &quot;network&quot;: &quot;projects/PROJECT_ID/global/networks/NETWORK&quot;,
+    &quot;subnetwork&quot;: &quot;projects/PROJECT_ID/regions/REGION/subnetworks/SUBNETWORK&quot;
+  },
+  &quot;node_pools&quot;: [
+    {
+      &quot;id&quot;: &quot;cpu&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: UPDATED_MIN_NODE_COUNT,
+        &quot;max_node_count&quot;: UPDATED_MAX_NODE_COUNT
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    },
+    {
+      &quot;id&quot;: &quot;login&quot;,
+      &quot;machine_spec&quot;: {
+        &quot;machine_type&quot;: &quot;n2-standard-8&quot;
+      },
+      &quot;scaling_spec&quot;: {
+        &quot;min_node_count&quot;: 1,
+        &quot;max_node_count&quot;: 1
+      },
+      &quot;zone&quot;: &quot;ZONE&quot;,
+      &quot;enable_public_ips&quot;: true,
+      &quot;boot_disk&quot;: {
+        &quot;boot_disk_type&quot;: &quot;pd-standard&quot;,
+        &quot;boot_disk_size_gb&quot;: 120
+      }
+    }
+  ],
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      &quot;home_directory_storage&quot;: &quot;projects/PROJECT_ID/locations/ZONE/instances/FILESTORE&quot;,
+      &quot;partitions&quot;: [
+        {
+          &quot;id&quot;: &quot;cpu&quot;,
+          &quot;node_pool_ids&quot;: [
+            &quot;cpu&quot;
+          ]
+        }
+      ],
+      &quot;login_node_pool_id&quot;: &quot;login&quot;
+    }
+  }
+}
+</code></pre>
+<pre><code>gcurl -X PATCH -d @UPDATE_PAYLOAD https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID
+</code></pre>
+<p><strong>查詢參數</strong></p>
+<ul>
+<li><code>updateMask</code>（字串，選用）：一個
+  <a href="https://protobuf.dev/reference/protobuf/google.protobuf/#field-mask">FieldMask</a>
+  ，指定要更新的 Model Development 叢集資源欄位。只有 <code>updateMask</code> 中列出的欄位會變更。</li>
+</ul>
+<p>下列 <code>ModelDevelopmentCluster</code> 資源中的欄位可以在 <code>updateMask</code> 中指定：
+  - <code>labels</code>
+  - <code>node_pools</code>
+  - <code>orchestrator_spec.slurm_spec.partitions</code>
+  - <code>orchestrator_spec.slurm_spec.default_partition_id</code>
+  - <code>orchestrator_spec.slurm_spec.login_node_pool_id</code>
+  - <code>orchestrator_spec.slurm_spec.prolog_bash_scripts</code>
+  - <code>orchestrator_spec.slurm_spec.epilog_bash_scripts</code>
+  - <code>orchestrator_spec.slurm_spec.config</code>
+  - <code>orchestrator_spec.slurm_spec.scheduling</code> 與 <code>orchestrator_spec.slurm_spec.accounting</code>：<code>config</code> 會取代的舊版欄位。叢集只能使用其中一者。請參閱<a href="../../../machine-learning/training/training-clusters/manage-cluster.html#update-slurm-config-maps">更新 Slurm 設定</a>。
+  - <code>orchestrator_spec.slurm_spec.node_sets</code>
+- <code>updateMode</code>（列舉，選用）：指定更新模式。可能的值如下：</p>
+<ul>
+<li><code>UPDATE_MODE_UNSPECIFIED</code>：預設值，視為 <code>USER_AND_SERVICE</code>。</li>
+<li><code>USER_ONLY</code>：僅套用請求中使用者指定的欄位變更。服務不會重新整理服務代管的欄位，例如啟動、prolog 或 epilog 指令碼。除非您自行設定 <code>node_image</code>，否則每個節點集區也會維持目前執行的映像檔，因此省略 <code>node_image</code> 的 <code>USER_ONLY</code> 更新不會重新建立您的節點。</li>
+<li><code>USER_AND_SERVICE</code>：套用使用者指定的欄位變更，並讓服務重新整理服務代管的欄位。</li>
+</ul>
+<p>我們建議使用 <code>USER_AND_SERVICE</code>，確保您的叢集保持最新狀態。</p>
+<p><br /></p>
+<p>下列指令會同時更新節點集區設定與 Slurm 分割區。</p>
+<pre><code>gcurl -X PATCH -d @update-payload.json \
+'https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID?updateMask=orchestrator_spec.slurm_spec.partitions,node_pools&amp;updateMode=USER_AND_SERVICE'
+</code></pre>
+<p><strong>重複欄位的重要注意事項</strong></p>
+<p>對於重複欄位，例如 <code>node_pools</code>、<code>prolog_bash_scripts</code> 與 <code>epilog_bash_scripts</code>，API 僅支援完整取代操作。使用者必須在請求酬載中提供完整且符合預期的項目清單，才能完整取代現有清單。
+<strong>變更預設分割區</strong></p>
+<p>若要在不重新傳送 <code>partitions</code> 的情況下變更預設分割區，請設定 <code>default_partition_id</code>，並在 <code>updateMask</code> 中僅指定 <code>orchestrator_spec.slurm_spec.default_partition_id</code>。移除或重新命名 <code>default_partition_id</code> 所指定分割區的更新會遭到拒絕。
+<strong>更新 Slurm 設定</strong></p>
+<p>您可以在執行中的叢集上變更 Slurm 設定。套用這些設定不會重新啟動或排空任何節點：服務會重新產生 <code>slurm.conf</code> 並重新載入 Slurm 控制器，因此已排入佇列與執行中的工作不受影響。
+由於底層相依性變更，節點在執行中的工作完成後重新啟動的風險始終存在。不過，使用 <code>USER_ONLY</code> 更新模式可將該風險降至最低。</p>
+<p>新設定可能需要一點時間，才會在操作完成後顯示於 <code>scontrol show config</code> 中。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>使用無效 Slurm 設定的更新可能成功，但會導致 Slurm 控制器無法啟動，使叢集上的 Slurm 指令失敗。請參閱<a href="../../../machine-learning/training/training-clusters/create-cluster.html#slurm-config-maps">Slurm 設定對應表</a>。</p>
+</blockquote>
+<p>叢集範圍的設定以 <code>orchestrator_spec.slurm_spec.config</code> 命名，節點集區設定以 <code>orchestrator_spec.slurm_spec.node_sets</code> 命名，分割區設定則以 <code>orchestrator_spec.slurm_spec.partitions</code> 命名，該設定會連同每個分割區的成員資格一併攜帶其 <code>config</code>。每個對應表都會完整取代，如同前面所述的重複欄位。請傳送您想要的完整參數組合；遺漏的參數會遭到移除。若要清除對應表，請在 <code>updateMask</code> 中指明其路徑，並傳送空的對應表。</p>
+<p>下列指令會為現有叢集開啟分割區優先順序搶占功能。</p>
+<pre><code>gcurl -X PATCH -d @update-payload.json \
+'https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID?updateMask=orchestrator_spec.slurm_spec.config&amp;updateMode=USER_ONLY'
+</code></pre>
+<p>其中 <code>update-payload.json</code> 的部分內容如下：</p>
+<pre><code class="language-json">{
+  ...,
+  &quot;orchestrator_spec&quot;: {
+    &quot;slurm_spec&quot;: {
+      ...,
+      &quot;config&quot;: {
+        &quot;PriorityType&quot;: &quot;priority/multifactor&quot;,
+        &quot;PriorityWeightAge&quot;: &quot;1000&quot;,
+        &quot;PreemptType&quot;: &quot;preempt/partition_prio&quot;,
+        &quot;PreemptMode&quot;: &quot;REQUEUE&quot;,
+        &quot;PreemptExemptTime&quot;: &quot;1:01&quot;,
+        &quot;SchedulerParameters&quot;: &quot;bf_continue,bf_window=1440&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p>請在 <code>config</code> 中設定叢集範圍的參數，而非在 <code>scheduling</code> 與 <code>accounting</code> 中設定，因為 <code>config</code> 會取代後者。叢集只能使用其中一者；同時設定兩者的請求會遭到拒絕。</p>
+<p>如果您呼叫 <code>PATCH</code> 時未提供 <code>updateMask</code>，服務會將您的整個酬載與目前叢集進行比對，因此省略這些設定的酬載會清除叢集已有的設定。請傳遞 <code>updateMask</code>，將更新範圍限定於您打算變更的欄位。您指明但未納入酬載的欄位會遭到清除。</p>
+<p>若要將現有叢集從 <code>scheduling</code> 與 <code>accounting</code> 遷移至 <code>config</code>，請使用 <code>slurm.conf</code> 名稱在 <code>config</code> 中傳送每個設定，例如 <code>AccountingStorageEnforce</code> 或 <code>PriorityWeightQOS</code>，不要在酬載中納入 <code>scheduling</code> 與 <code>accounting</code>，並在 <code>updateMask</code> 中指明三者，以便清除較舊的欄位。此後，僅使用 <code>orchestrator_spec.slurm_spec.config</code> 的 <code>updateMask</code> 就已足夠。
+<strong>節點映像檔選擇</strong></p>
+<p>由於 <code>node_pools</code> 會完整取代，更新酬載中省略 <code>node_image</code> 的節點集區，會解析為其機器類型的目前預設映像檔。該預設值會隨時間推進，因此省略 <code>node_image</code> 會將節點集區移至最新的可用映像檔，而這通常是您想要的結果：它會取得驅動程式、安全性與錯誤修正。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong>將節點集區移至不同的映像檔會重新建立其節點。集區中的運算節點會遭到排空並更換，登入節點則會重新建立，這會終止作用中的 SSH 工作階段，並捨棄儲存在登入節點開機磁碟上的資料。由於映像檔會在每次 <code>USER_AND_SERVICE</code> 更新時解析，因此一旦有較新的預設映像檔可用，即使只是編輯標籤這類無關的變更，也足以觸發此行為。若要在套用變更時，不讓任何節點集區離開其目前的映像檔，請使用 <code>updateMode=USER_ONLY</code>。</p>
+</blockquote>
+<p>若要在多次更新中讓節點集區維持使用特定映像檔，請將 <code>node_image</code> 設為該映像檔（例如
+<code>projects/IMAGE_PROJECT/global/images/IMAGE</code>）。如果您是從 <code>Get</code> 讀取目前值再傳回，請注意，從未更新過的叢集會回報空的 <code>node_image</code>，除非在建立叢集時已設定 <code>node_image</code>。
+<strong>更新後行為與叢集狀態</strong></p>
+<p>成功的請求會傳回長時間執行操作（LRO）。接著，您可以使用下列指令監控此操作的狀態：</p>
+<pre><code>gcurl https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/REGION/operations/OPERATION_ID
+</code></pre>
+<p>更新操作成功完成後，大多數修改會立即生效（或在 15 秒 Slurm 同步時間內生效），無須進一步操作。只有對底層叢集運算基礎架構的變更（包括修改儲存空間來源與啟動指令碼）才需要重新建立資源。</p>
+<p><br /></p>
+<h2 id="_3">刪除叢集</h2>
+<pre><code>  gcurl -X DELETE https://REGION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/REGION/modelDevelopmentClusters/CLUSTER_ID
+
+</code></pre>
+<p><br /></p>
+<p>此指令成功時會傳回長時間執行操作，接著您可以使用 <code>operations describe</code> 指令監控該操作。</p>
+<pre><code>gcurl https://REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/REGION/operations/OPERATION_ID
+</code></pre>
+<h2 id="_4">後續步驟</h2>
+<p>管理 Gemini Enterprise Agent Platform 訓練叢集可讓您最佳化其使用方式、將其整合至自動化工作流程，並為已訓練模型的部署做好準備。</p>
+<ul>
+<li>使用 Gemini Enterprise Agent Platform Pipelines 協調您的訓練：使用以受管叢集為目標的管線，自動化從資料準備到模型註冊的整個訓練工作生命週期。</li>
+<li><a href="../../../machine-learning/training/training-clusters/orchestration.html">瞭解如何在訓練叢集上協調工作</a></li>
+<li>監控並偵錯您的訓練工作：追蹤進度與資源用量，並找出在叢集上執行的分散式訓練工作問題。</li>
+<li><a href="../../../machine-learning/general/monitoring-metrics.html">在 Gemini Enterprise Agent Platform 上監控訓練工作</a></li>
+<li>部署模型以進行推論：模型經過訓練與註冊後，請將其部署至 Gemini Enterprise Agent Platform 端點，以大規模提供線上推論請求。</li>
+<li><a href="../../../machine-learning/general/deployment.html">將模型部署至端點</a></li>
+<li>最佳化成本：定期檢查叢集使用率，並在叢集未積極使用時刪除叢集，以盡量減少預留硬體的計費。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/manage-cluster" target="_blank" rel="noopener">Manage Cluster</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">驗證</a></li><li class="l2"><a href="#_2">更新叢集</a></li><li class="l2"><a href="#_3">刪除叢集</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

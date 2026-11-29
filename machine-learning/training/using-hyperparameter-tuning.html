@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用超參數調校 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="machine-learning/training/using-hyperparameter-tuning">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#machine-learning">機器學習</a><span class="sep">›</span><a href="/catalog.html#machine-learning">Training</a><span class="sep">›</span>使用超參數調校</div>
+<article><h1>使用超參數調校</h1>
+<blockquote>
+<p>[!NOTE]
+如要查看如何在 中使用超參數調校的範例，請在下列其中一個環境中執行「為 TensorFlow 模型執行超參數調校」筆記本：</p>
+<p><a href="https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/training/hyperparameter_tuning_tensorflow.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png" />Open in Colab</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/colab/import/https%3A%2F%2Fraw.githubusercontent.com%2FGoogleCloudPlatform%2Fvertex-ai-samples%2Fmain%2Fnotebooks%2Fofficial%2Ftraining%2Fhyperparameter_tuning_tensorflow.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/colab-enterprise-logo-32px.png" />Open in Colab Enterprise</a></p>
+<p>|</p>
+<p><a href="https://console.cloud.google.com/agent-platform/workbench/deploy-notebook?download_url=https://raw.githubusercontent.com/GoogleCloudPlatform/vertex-ai-samples/main/notebooks/official/training/hyperparameter_tuning_tensorflow.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/vertex-ai-workbench-logo-32px.png" />Open
+in Agent Platform Workbench</a></p>
+<p>|</p>
+<p><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/training/hyperparameter_tuning_tensorflow.ipynb"><img alt="" src="https://docs.cloud.google.com/static/vertex-ai/images/github-logo-32px.png" />View on GitHub</a></p>
+</blockquote>
+<p>超參數是控制模型訓練流程的變數，例如批次大小或深度神經網路中的隱藏層數量。超參數調校會在一系列試驗中，透過最佳化指標值來搜尋超參數值的最佳組合。指標是您加入訓練器的純量摘要，例如模型準確度。</p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview">進一步瞭解 Gemini Enterprise Agent Platform 上的超參數調校</a>。如需逐步範例，請參閱 <a href="https://codelabs.developers.google.com/vertex_hyperparameter_tuning#0">Agent Platform：超參數調校 codelab</a>。</p>
+<p>本頁說明如何：</p>
+<ul>
+<li>
+<p>準備您的訓練應用程式以進行超參數調校，方法是將其更新為<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#command-line-arguments">接受超參數做為指令列引數</a>，並<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#report-metrics">向 Agent Platform 回報指標值</a>。</p>
+</li>
+<li>
+<p><a href="../../machine-learning/training/using-hyperparameter-tuning.html#create">建立您的超參數訓練工作</a>。如需更多設定選項資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#configuration">瞭解超參數調校設定</a>。</p>
+</li>
+</ul>
+<h2 id="_1">準備您的訓練應用程式</h2>
+<p>在超參數調校工作中，Agent Platform 會使用不同的超參數組合建立訓練工作的試驗，並使用您指定的指標評估試驗的效果。Agent Platform 會將超參數值以指令列引數的形式傳遞給您的訓練應用程式。為了讓 Agent Platform 評估試驗的效果，您的訓練應用程式必須向 Agent Platform 回報指標。</p>
+<p>下列各節說明：</p>
+<ul>
+<li>Agent Platform 如何將超參數傳遞給您的訓練應用程式。</li>
+<li>將指標從訓練應用程式傳遞給 Agent Platform 的選項。</li>
+</ul>
+<p>如要進一步瞭解在 Gemini Enterprise Agent Platform 上執行的無伺服器訓練應用程式的需求，請參閱<a href="../../machine-learning/training/code-requirements.html">訓練程式碼需求</a>。</p>
+<h3 id="_2">處理要調校的超參數的指令列引數</h3>
+<p>Agent Platform 呼叫您的訓練應用程式時會設定指令列引數。請在程式碼中使用這些指令列引數：</p>
+<ol>
+<li>為每個超參數引數定義名稱，並使用您偏好的任何引數剖析器（例如 <a href="https://docs.python.org/3/library/argparse.html"><code>argparse</code></a>）進行剖析。設定超參數訓練工作時，請使用相同的引數名稱。</li>
+</ol>
+<p>例如，如果您的訓練應用程式是名為 <code>my_trainer</code> 的 Python 模組，而您要調校名為 <code>learning_rate</code> 的超參數，Agent Platform 會使用類似下列的指令啟動每次試驗：</p>
+<p><code>python3 -m my_trainer --learning_rate learning-rate-in-this-trial</code></p>
+<p>Agent Platform 會決定 <var translate="no">learning-rate-in-this-trial</var> 的值，並使用 <code>learning_rate</code> 引數傳入。
+2. 將指令列引數的值指派給訓練程式碼中的超參數。</p>
+<p><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements#command-line-arguments">進一步瞭解剖析指令列引數的需求</a>。</p>
+<h3 id="agent-platform">向 Agent Platform 回報指標</h3>
+<p>如要向 Agent Platform 回報指標，請使用 <a href="https://github.com/GoogleCloudPlatform/cloudml-hypertune"><code>cloudml-hypertune</code> Python 套件</a>。這個程式庫提供向 Agent Platform 回報指標的輔助函式。</p>
+<p><a href="../../machine-learning/training/code-requirements.html#hp-tuning-metric">進一步瞭解如何回報超參數指標</a>。</p>
+<h2 id="_3">建立超參數調校工作</h2>
+<p>視您要用來建立 <code>HyperparameterTuningJob</code> 的工具而定，請選取下列其中一個分頁：</p>
+<h3 id="console">Console</h3>
+<p>在 Google Cloud 控制台中，您無法直接建立 <code>HyperparameterTuningJob</code> 資源。不過，您可以建立會建立 <code>HyperparameterTuningJob</code> 的 <code>TrainingPipeline</code> 資源。</p>
+<p>下列操作說明說明如何建立會建立 <code>HyperparameterTuningJob</code> 且不執行其他任何動作的 <code>TrainingPipeline</code>。如果您想使用其他 <code>TrainingPipeline</code> 功能，例如使用受管理資料集進行訓練，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-training-pipeline">建立訓練管道</a>。</p>
+<ol>
+<li>在 Google Cloud 控制台中，前往 Agent Platform 部分的 <strong>Training pipelines</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/training/training-pipelines">前往 Training pipelines</a>
+2. 按一下 <strong>Create</strong>，開啟 <strong>Train new model</strong> 窗格。</p>
+<ol start="3">
+<li>
+<p>在 <strong>Training method</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>在 <strong>Dataset</strong> 下拉式清單中，選取 <strong>No managed dataset</strong>。</p>
+</li>
+<li>
+<p>選取 <strong>Custom training (advanced)</strong>。</p>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+4. 在 <strong>Model details</strong> 步驟中，選擇 <strong>Train new model</strong> 或 <strong>Train new version</strong>。如果您選擇訓練新模型，請輸入您選擇的名稱 <var translate="no">MODEL_NAME</var> 做為模型名稱。按一下 <strong>Continue</strong>。</p>
+<ol start="5">
+<li>
+<p>在 <strong>Training container</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>選取訓練要使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/custom-training-methods#pre-built-custom"><strong>Prebuilt container</strong> 還是 <strong>Custom container</strong></a>。</p>
+</li>
+<li>
+<p>視您的選擇而定，請執行下列其中一項操作：</p>
+<ul>
+<li>
+<p>如果您想使用預先建置容器進行訓練，請提供 Agent Platform 使用您已上傳至 Cloud Storage 的訓練套件所需的資訊：</p>
+<ol>
+<li>
+<p>使用 <strong>Model framework</strong> 與 <strong>Model framework version</strong> 下拉式清單，指定您要使用的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/pre-built-containers">預先建置容器</a>。</p>
+</li>
+<li>
+<p>在 <strong>Package location</strong> 欄位中，指定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container">您已建立並上傳的 Python 訓練應用程式</a> 的 Cloud Storage URI。這個檔案通常以 <code>.tar.gz</code> 結尾。</p>
+</li>
+<li>
+<p>在 <strong>Python module</strong> 欄位中，輸入<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-python-pre-built-container#python-modules">訓練應用程式進入點的模組名稱</a>。</p>
+</li>
+</ol>
+</li>
+<li>
+<p>如果您想使用<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/create-custom-container">自訂容器進行訓練</a>，請在 <strong>Container image</strong> 欄位中指定容器映像檔的 Artifact Registry 或 Docker Hub URI。</p>
+</li>
+</ul>
+</li>
+<li>
+<p>在 <strong>Model output directory</strong> 欄位中，您可以指定您有存取權的值區中某個目錄的 Cloud Storage URI。這個目錄不一定要事先存在。</p>
+<p>這個值會透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#FIELDS.base_output_directory"><code>baseOutputDirectory</code> API 欄位</a>傳遞給 Agent Platform，該欄位會設定<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/code-requirements#environment-variables">訓練應用程式執行時可以存取的數個環境變數</a>。</p>
+<p><br /></p>
+</li>
+<li>
+<p><strong>選用</strong>：在 <strong>Arguments</strong> 欄位中，您可以指定 Agent Platform 開始執行訓練程式碼時要使用的引數。所有引數合併後的長度上限為 100,000 個字元。這些引數的行為視您使用的容器類型而定：</p>
+<ul>
+<li>
+<p>如果您使用預先建置容器，Agent Platform 會將引數做為指令列旗標傳遞給您的 <strong>Python module</strong>。</p>
+</li>
+<li>
+<p>如果您使用自訂容器，Agent Platform 會<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-container-settings#configure">以這些引數覆寫容器的 <code>CMD</code> 指令</a>。</p>
+</li>
+</ul>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+6. 在 <strong>Hyperparameter tuning</strong> 步驟中，選取 <strong>Enable hyperparameter tuning</strong> 核取方塊，並指定下列設定：</p>
+<ol>
+<li>
+<p>在 <strong>New Hyperparameter</strong> 部分中，指定要調校的超參數的 <strong>Parameter name</strong> 與 <strong>Type</strong>。視您指定的類型而定，請設定隨之出現的其他超參數設定。</p>
+<p>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview#hyperparameters">超參數類型及其設定</a>。
+   2. 如果您想調校多個超參數，請按一下 <strong>Add new parameter</strong>，並在出現的新部分中重複上一步。</p>
+<p>請為每個想調校的超參數重複此步驟。
+   3. 在 <strong>Metric to optimize</strong> 欄位與 <strong>Goal</strong> 下拉式清單中，指定您想<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview#what_hyperparameter_tuning_optimizes">最佳化的指標</a>的名稱與目標。</p>
+</li>
+<li>
+<p>在 <strong>Maximum number of trials</strong> 欄位中，指定您想讓 Agent Platform 為超參數調校工作執行的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#understanding-trials">試驗數量上限</a>。</p>
+</li>
+<li>
+<p>在 <strong>Maximum number of parallel trials</strong> 欄位中，指定您想<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#parallel-trials">讓 Agent Platform 同時執行的試驗數量上限</a>。</p>
+</li>
+<li>
+<p>在 <strong>Search algorithm</strong> 下拉式清單中，指定 Agent Platform 要使用的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview#search_algorithms">搜尋演算法</a>。</p>
+<p><br /></p>
+</li>
+<li>
+<p>請忽略 <strong>Enable early stopping</strong> 切換開關，此開關沒有作用。</p>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。</p>
+<p><br /></p>
+<ol start="7">
+<li>
+<p>在 <strong>Compute and pricing</strong> 步驟中，指定下列設定：</p>
+</li>
+<li>
+<p>在 <strong>Region</strong> 下拉式清單中，選取「<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations">支援自訂訓練的區域</a>」。</p>
+</li>
+<li>
+<p>在 <strong>Worker pool 0</strong> 部分中，指定要用於訓練的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute">運算資源</a>。</p>
+<p>如果您指定加速器，<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/locations#region_considerations">請確認您選擇的加速器類型在您選取的區域中可用</a>。</p>
+<p>如果您想執行<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/distributed-training">分散式訓練</a>，請按一下 <strong>Add more worker pools</strong>，並為每個想新增的工作站集區指定另一組運算資源。</p>
+</li>
+</ol>
+<p>按一下 <strong>Continue</strong>。
+8. 在 <strong>Prediction container</strong> 步驟中，選取 <strong>No prediction container</strong>。</p>
+<ol start="9">
+<li>按一下 <strong>Start training</strong>，開始無伺服器訓練管道。</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>下列步驟說明如何使用 Google Cloud CLI，以相對精簡的設定建立 <code>HyperparameterTuningJob</code>。如要瞭解可用於這項工作的所有設定選項，請參閱 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/create.md.txt"><code>gcloud ai hp-tuning-jobs create</code> 指令</a>的參考說明文件，以及 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt"><code>HyperparameterTuningJob</code> API 資源</a>。</p>
+<ol>
+<li>建立名為 <code>config.yaml</code> 的 YAML 檔案，內含您想為新的 <code>HyerparameterTuningJob</code> 指定的一些 API 欄位：</li>
+</ol>
+<p>##### <code>config.yaml</code></p>
+<p><code>yaml
+   studySpec:
+     metrics:
+     - metricId: METRIC_ID
+       goal: METRIC_GOAL
+     parameters:
+     - parameterId: HYPERPARAMETER_ID
+       doubleValueSpec:
+         minValue: DOUBLE_MIN_VALUE
+         maxValue: DOUBLE_MAX_VALUE
+   trialJobSpec:
+     workerPoolSpecs:
+       - machineSpec:
+           machineType: MACHINE_TYPE
+         replicaCount: 1
+         containerSpec:
+           imageUri: CUSTOM_CONTAINER_IMAGE_URI</code></p>
+<p>請替換下列項目：
+   -
+     <code>METRIC_ID</code>：要最佳化的<a href="../../machine-learning/training/hyperparameter-tuning-overview.html#what_hyperparameter_tuning_optimizes">超參數指標</a>名稱。您的訓練程式碼必須在執行時<a href="../../machine-learning/training/using-hyperparameter-tuning.html#report-metrics">回報這項指標</a>。</p>
+<p>-
+     <code>METRIC_GOAL</code>：超參數指標的目標，<code>MAXIMIZE</code> 或 <code>MINIMIZE</code>。</p>
+<p>-
+     <code>HYPERPARAMETER_ID</code>：要調校的超參數名稱。您的訓練程式碼必須<a href="../../machine-learning/training/using-hyperparameter-tuning.html#command-line-arguments">剖析使用這個名稱的指令列旗標</a>。在這個範例中，超參數必須採用浮點數值。瞭解其他<a href="../../machine-learning/training/hyperparameter-tuning-overview.html#data-types">超參數資料類型</a>。</p>
+<ul>
+<li>
+<p><code>DOUBLE_MIN_VALUE</code>：您想讓 Agent Platform 為這個超參數嘗試的最小值（數字）。</p>
+</li>
+<li>
+<p><code>DOUBLE_MAX_VALUE</code>：您想讓 Agent Platform 為這個超參數嘗試的最大值（數字）。</p>
+</li>
+</ul>
+<p>-
+     <code>MACHINE_TYPE</code>：要用於訓練的 <a href="../../machine-learning/training/configure-compute.html#machine-types">VM 類型</a>。</p>
+<p>-
+     <code>CUSTOM_CONTAINER_IMAGE_URI</code>：含有訓練程式碼的 Docker 容器映像檔的 URI。瞭解如何<a href="../../machine-learning/training/create-custom-container.html">建立自訂容器映像檔</a>。</p>
+<pre><code> 在這個範例中，您必須使用自訂容器。`HyperparameterTuningJob` 資源也支援改用[ Python 來源發行版中的訓練程式碼](../../machine-learning/training/create-python-pre-built-container.html)，而非自訂容器。
+</code></pre>
+<ol start="2">
+<li>在與 <code>config.yaml</code> 檔案相同的目錄中，執行下列殼層指令：</li>
+</ol>
+<p><code>bash
+   gcloud ai hp-tuning-jobs create \
+       --region=LOCATION \
+       --display-name=DISPLAY_NAME \
+       --max-trial-count=MAX_TRIAL_COUNT \
+       --parallel-trial-count=PARALLEL_TRIAL_COUNT \
+       --config=config.yaml</code></p>
+<p>請替換下列項目：
+   -
+     <code>LOCATION</code>：您想建立 <code>HyperparameterTuningJob</code> 的區域。請使用<a href="../../machine-learning/general/locations.html#feature-availability">支援無伺服器訓練的區域</a>。</p>
+<p>-
+     <code>DISPLAY_NAME</code>：您為 <code>HyperparameterTuningJob</code> 選擇的容易記住的顯示名稱。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt">REST 資源</a>。</p>
+<p>-
+     <code>MAX_TRIAL_COUNT</code>：要執行的<a href="../../machine-learning/training/using-hyperparameter-tuning.html#understanding-trials">試驗數量上限</a>。</p>
+<p>-
+     <code>PARALLEL_TRIAL_COUNT</code>：要<a href="../../machine-learning/training/using-hyperparameter-tuning.html#parallel-trials">平行執行的試驗數量上限</a>。</p>
+<h3 id="rest">REST</h3>
+<p>請使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/create"><code>hyperparameterTuningJob</code> 資源的 <code>create</code> 方法</a>建立超參數調校工作。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><code>LOCATION</code>：您想建立 <code>HyperparameterTuningJob</code> 的區域。請使用<a href="../../machine-learning/general/locations.html#feature-availability">支援無伺服器訓練的區域</a>。</li>
+<li><var translate="no">PROJECT</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。 。</li>
+<li><code>DISPLAY_NAME</code>：您為 <code>HyperparameterTuningJob</code> 選擇的容易記住的顯示名稱。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt">REST 資源</a>。</li>
+<li>指定您的指標：</li>
+<li><code>METRIC_ID</code>：要最佳化的<a href="../../machine-learning/training/hyperparameter-tuning-overview.html#what_hyperparameter_tuning_optimizes">超參數指標</a>名稱。您的訓練程式碼必須在執行時<a href="../../machine-learning/training/using-hyperparameter-tuning.html#report-metrics">回報這項指標</a>。</li>
+<li><code>METRIC_GOAL</code>：超參數指標的目標，<code>MAXIMIZE</code> 或 <code>MINIMIZE</code>。</li>
+<li>指定您的超參數：</li>
+<li><code>HYPERPARAMETER_ID</code>：要調校的超參數名稱。您的訓練程式碼必須<a href="../../machine-learning/training/using-hyperparameter-tuning.html#command-line-arguments">剖析使用這個名稱的指令列旗標</a>。</li>
+<li><var translate="no">PARAMETER_SCALE</var>：（選用）參數的縮放方式。CATEGORICAL 參數請留空。可以是 <code>UNIT_LINEAR_SCALE</code>、<code>UNIT_LOG_SCALE</code>、<code>UNIT_REVERSE_LOG_SCALE</code> 或 <code>SCALE_TYPE_UNSPECIFIED</code></li>
+<li>如果這個超參數的類型為 DOUBLE，請指定這個超參數的最小值（<var translate="no">DOUBLE_MIN_VALUE</var>）與最大值（<var translate="no">DOUBLE_MAX_VALUE</var>）。</li>
+<li>如果這個超參數的類型為 INTEGER，請指定這個超參數的最小值（<var translate="no">INTEGER_MIN_VALUE</var>）與最大值（<var translate="no">INTEGER_MAX_VALUE</var>）。</li>
+<li>如果這個超參數的類型為 CATEGORICAL，請將可接受的值（<var translate="no">CATEGORICAL_VALUES</var>）指定為字串陣列。</li>
+<li>如果這個超參數的類型為 DISCRETE，請將可接受的值（<var translate="no">DISCRETE_VALUES</var>）指定為數字陣列。</li>
+<li>指定條件式超參數。當父項超參數的值符合您指定的條件時，條件式超參數便會加入試驗。進一步瞭解<a href="../../machine-learning/training/hyperparameter-tuning-overview.html#conditional_hyperparameters">條件式超參數</a>。<ul>
+<li><var translate="no">CONDITIONAL_PARAMETER</var>：條件式參數的 <code>ParameterSpec</code>。這個規格包含參數名稱、縮放方式、值範圍，以及所有取決於這個超參數的條件式參數。</li>
+<li>如果父項超參數的類型為 INTEGER，請將整數清單指定為 <var translate="no">INTEGERS_TO_MATCH</var>。如果父項超參數的值符合其中一個指定的值，這個條件式參數便會加入試驗。</li>
+<li>如果父項超參數的類型為 CATEGORICAL，請將類別清單指定為 <var translate="no">CATEGORIES_TO_MATCH</var>。如果父項超參數的值符合其中一個指定的值，這個條件式參數便會加入試驗。</li>
+<li>如果父項超參數的類型為 DISCRETE，請將整數清單指定為 <var translate="no">DISCRETE_VALUES_TO_MATCH</var>。如果父項超參數的值符合其中一個指定的值，這個條件式參數便會加入試驗。</li>
+</ul>
+</li>
+<li><var translate="no">ALGORITHM</var>：（選用）這個超參數調校工作中要使用的搜尋演算法。可以是 <code>ALGORITHM_UNSPECIFIED</code>、<code>GRID_SEARCH</code> 或 <code>RANDOM_SEARCH</code>。</li>
+<li><code>MAX_TRIAL_COUNT</code>：要執行的<a href="../../machine-learning/training/using-hyperparameter-tuning.html#understanding-trials">試驗數量上限</a>。</li>
+<li><code>PARALLEL_TRIAL_COUNT</code>：要<a href="../../machine-learning/training/using-hyperparameter-tuning.html#parallel-trials">平行執行的試驗數量上限</a>。</li>
+<li><var translate="no">MAX_FAILED_TRIAL_COUNT</var>：在超參數調校工作失敗之前，可以失敗的工作數量。</li>
+<li>定義試驗自訂訓練工作：</li>
+<li><code>MACHINE_TYPE</code>：要用於訓練的 <a href="../../machine-learning/training/configure-compute.html#machine-types">VM 類型</a>。</li>
+<li><var translate="no">ACCELERATOR_TYPE</var>：（選用）要附加至每次試驗的加速器類型。</li>
+<li><var translate="no">ACCELERATOR_COUNT</var>：（選用）要附加至每次試驗的加速器數量。</li>
+<li><var translate="no">REPLICA_COUNT</var>：每次試驗要使用的工作站複本數量。</li>
+<li>如果您的訓練應用程式在自訂容器中執行，請指定下列項目：<ul>
+<li><code>CUSTOM_CONTAINER_IMAGE_URI</code>：含有訓練程式碼的 Docker 容器映像檔的 URI。瞭解如何<a href="../../machine-learning/training/create-custom-container.html">建立自訂容器映像檔</a>。</li>
+<li><var translate="no">CUSTOM_CONTAINER_COMMAND</var>：（選用）容器啟動時要叫用的指令。這個指令會覆寫容器的預設進入點。</li>
+<li><var translate="no">CUSTOM_CONTAINER_ARGS</var>：（選用）啟動容器時要傳遞的引數。</li>
+</ul>
+</li>
+<li>如果您的訓練應用程式是 Python 套件，在預先建置容器中執行，請指定下列項目：<ul>
+<li><var translate="no">PYTHON_PACKAGE_EXECUTOR_IMAGE_URI</var>：執行所提供 Python 套件的容器映像檔的 URI。進一步瞭解<a href="../../machine-learning/training/pre-built-containers.html">訓練用預先建置容器</a>。</li>
+<li><var translate="no">PYTHON_PACKAGE_URIS</var>：Python 套件檔案（訓練程式及其相依套件）的 Cloud Storage 位置。套件 URI 數量上限為 100。</li>
+<li><var translate="no">PYTHON_MODULE</var>：安裝套件後要執行的 Python 模組名稱。</li>
+<li><var translate="no">PYTHON_PACKAGE_ARGS</var>：（選用）要傳遞給 Python 模組的指令列引數。</li>
+</ul>
+</li>
+<li><var translate="no">SERVICE_ACCOUNT</var>：（選用）Agent Platform 用來執行程式碼的服務帳戶。進一步瞭解<a href="../../machine-learning/general/custom-service-account.html">附加自訂服務帳戶</a>。</li>
+<li><var translate="no">TIMEOUT</var>：（選用）每次試驗的最長執行時間。</li>
+<li>指定您想套用至這個超參數調校工作的任何標籤的 <var translate="no">LABEL_NAME</var> 與 <var translate="no">LABEL_VALUE</var>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/hyperparameterTuningJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;displayName&quot;: DISPLAY_NAME,
+  &quot;studySpec&quot;: {
+    &quot;metrics&quot;: [
+      {
+        &quot;metricId&quot;: METRIC_ID,
+        &quot;goal&quot;: METRIC_GOAL
+      }
+    ],
+    &quot;parameters&quot;: [
+      {
+        &quot;parameterId&quot;: PARAMETER_ID,
+        &quot;scaleType&quot;: PARAMETER_SCALE,
+
+        // Union field parameter_value_spec can be only one of the following:
+        &quot;doubleValueSpec&quot;: {
+            &quot;minValue&quot;: DOUBLE_MIN_VALUE,
+            &quot;maxValue&quot;: DOUBLE_MAX_VALUE
+        },
+        &quot;integerValueSpec&quot;: {
+            &quot;minValue&quot;: INTEGER_MIN_VALUE,
+            &quot;maxValue&quot;: INTEGER_MAX_VALUE
+        },
+        &quot;categoricalValueSpec&quot;: {
+            &quot;values&quot;: [
+              CATEGORICAL_VALUES
+            ]
+        },
+        &quot;discreteValueSpec&quot;: {
+            &quot;values&quot;: [
+              DISCRETE_VALUES
+            ]
+        }
+        // End of list of possible types for union field parameter_value_spec.
+
+        &quot;conditionalParameterSpecs&quot;: [
+            &quot;parameterSpec&quot;: {
+              CONDITIONAL_PARAMETER
+            }
+
+            // Union field parent_value_condition can be only one of the following:
+            &quot;parentIntValues&quot;: {
+                &quot;values&quot;: [INTEGERS_TO_MATCH]
+            }
+            &quot;parentCategoricalValues&quot;: {
+                &quot;values&quot;: [CATEGORIES_TO_MATCH]
+            }
+            &quot;parentDiscreteValues&quot;: {
+                &quot;values&quot;: [DISCRETE_VALUES_TO_MATCH]
+            }
+            // End of list of possible types for union field parent_value_condition.
+        ]
+      }
+    ],
+    &quot;ALGORITHM&quot;: ALGORITHM
+  },
+  &quot;maxTrialCount&quot;: MAX_TRIAL_COUNT,
+  &quot;parallelTrialCount&quot;: PARALLEL_TRIAL_COUNT,
+  &quot;maxFailedTrialCount&quot;: MAX_FAILED_TRIAL_COUNT,
+  &quot;trialJobSpec&quot;: {
+      &quot;workerPoolSpecs&quot;: [
+        {
+          &quot;machineSpec&quot;: {
+            &quot;machineType&quot;: MACHINE_TYPE,
+            &quot;acceleratorType&quot;: ACCELERATOR_TYPE,
+            &quot;acceleratorCount&quot;: ACCELERATOR_COUNT
+          },
+          &quot;replicaCount&quot;: REPLICA_COUNT,
+
+          // Union field task can be only one of the following:
+          &quot;containerSpec&quot;: {
+            &quot;imageUri&quot;: CUSTOM_CONTAINER_IMAGE_URI,
+            &quot;command&quot;: [
+              CUSTOM_CONTAINER_COMMAND
+            ],
+            &quot;args&quot;: [
+              CUSTOM_CONTAINER_ARGS
+            ]
+          },
+          &quot;pythonPackageSpec&quot;: {
+            &quot;executorImageUri&quot;: PYTHON_PACKAGE_EXECUTOR_IMAGE_URI,
+            &quot;packageUris&quot;: [
+              PYTHON_PACKAGE_URIS
+            ],
+            &quot;pythonModule&quot;: PYTHON_MODULE,
+            &quot;args&quot;: [
+              PYTHON_PACKAGE_ARGS
+            ]
+          }
+          // End of list of possible types for union field task.
+        }
+      ],
+      &quot;scheduling&quot;: {
+        &quot;TIMEOUT&quot;: TIMEOUT
+      },
+      &quot;serviceAccount&quot;: SERVICE_ACCOUNT
+  },
+  &quot;labels&quot;: {
+    LABEL_NAME_1&quot;: LABEL_VALUE_1,
+    LABEL_NAME_2&quot;: LABEL_VALUE_2
+  }
+}
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/hyperparameterTuningJobs&quot;
+</code></pre>
+<h4 id="powershell-windows">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT/locations/LOCATION/hyperparameterTuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/12345/locations/us-central1/hyperparameterTuningJobs/6789&quot;,
+  &quot;displayName&quot;: &quot;myHyperparameterTuningJob&quot;,
+  &quot;studySpec&quot;: {
+    &quot;metrics&quot;: [
+      {
+        &quot;metricId&quot;: &quot;myMetric&quot;,
+        &quot;goal&quot;: &quot;MINIMIZE&quot;
+      }
+    ],
+    &quot;parameters&quot;: [
+      {
+        &quot;parameterId&quot;: &quot;myParameter1&quot;,
+        &quot;integerValueSpec&quot;: {
+          &quot;minValue&quot;: &quot;1&quot;,
+          &quot;maxValue&quot;: &quot;128&quot;
+        },
+        &quot;scaleType&quot;: &quot;UNIT_LINEAR_SCALE&quot;
+      },
+      {
+        &quot;parameterId&quot;: &quot;myParameter2&quot;,
+        &quot;doubleValueSpec&quot;: {
+          &quot;minValue&quot;: 1e-07,
+          &quot;maxValue&quot;: 1
+        },
+        &quot;scaleType&quot;: &quot;UNIT_LINEAR_SCALE&quot;
+      }
+    ],
+    &quot;ALGORITHM&quot;: &quot;RANDOM_SEARCH&quot;
+  },
+  &quot;maxTrialCount&quot;: 20,
+  &quot;parallelTrialCount&quot;: 1,
+  &quot;trialJobSpec&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+      {
+        &quot;machineSpec&quot;: {
+          &quot;machineType&quot;: &quot;n1-standard-4&quot;
+        },
+        &quot;replicaCount&quot;: &quot;1&quot;,
+        &quot;pythonPackageSpec&quot;: {
+          &quot;executorImageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/training/training-tf-cpu.2-1:latest&quot;,
+          &quot;packageUris&quot;: [
+            &quot;gs://my-bucket/my-training-application/trainer.tar.bz2&quot;
+          ],
+          &quot;pythonModule&quot;: &quot;my-trainer.trainer&quot;
+        }
+      }
+    ]
+  }
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>嘗試這個範例之前，請依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定操作說明進行操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">import com.google.cloud.aiplatform.v1.AcceleratorType;
+import com.google.cloud.aiplatform.v1.CustomJobSpec;
+import com.google.cloud.aiplatform.v1.HyperparameterTuningJob;
+import com.google.cloud.aiplatform.v1.JobServiceClient;
+import com.google.cloud.aiplatform.v1.JobServiceSettings;
+import com.google.cloud.aiplatform.v1.LocationName;
+import com.google.cloud.aiplatform.v1.MachineSpec;
+import com.google.cloud.aiplatform.v1.PythonPackageSpec;
+import com.google.cloud.aiplatform.v1.StudySpec;
+import com.google.cloud.aiplatform.v1.StudySpec.MetricSpec;
+import com.google.cloud.aiplatform.v1.StudySpec.MetricSpec.GoalType;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ConditionalParameterSpec.DiscreteValueCondition;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DiscreteValueSpec;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec.DoubleValueSpec;
+import com.google.cloud.aiplatform.v1.StudySpec.ParameterSpec.ScaleType;
+import com.google.cloud.aiplatform.v1.WorkerPoolSpec;
+import java.io.IOException;
+import java.util.Arrays;
+
+public class CreateHyperparameterTuningJobPythonPackageSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;PROJECT&quot;;
+    String displayName = &quot;DISPLAY_NAME&quot;;
+    String executorImageUri = &quot;EXECUTOR_IMAGE_URI&quot;;
+    String packageUri = &quot;PACKAGE_URI&quot;;
+    String pythonModule = &quot;PYTHON_MODULE&quot;;
+    createHyperparameterTuningJobPythonPackageSample(
+        project, displayName, executorImageUri, packageUri, pythonModule);
+  }
+
+  static void createHyperparameterTuningJobPythonPackageSample(
+      String project,
+      String displayName,
+      String executorImageUri,
+      String packageUri,
+      String pythonModule)
+      throws IOException {
+    JobServiceSettings settings =
+        JobServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+    String location = &quot;us-central1&quot;;
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (JobServiceClient client = JobServiceClient.create(settings)) {
+      // study spec
+      MetricSpec metric =
+          MetricSpec.newBuilder().setMetricId(&quot;val_rmse&quot;).setGoal(GoalType.MINIMIZE).build();
+
+      // decay
+      DoubleValueSpec doubleValueSpec =
+          DoubleValueSpec.newBuilder().setMinValue(1e-07).setMaxValue(1).build();
+      ParameterSpec parameterDecaySpec =
+          ParameterSpec.newBuilder()
+              .setParameterId(&quot;decay&quot;)
+              .setDoubleValueSpec(doubleValueSpec)
+              .setScaleType(ScaleType.UNIT_LINEAR_SCALE)
+              .build();
+      Double[] decayValues = {32.0, 64.0};
+      DiscreteValueCondition discreteValueDecay =
+          DiscreteValueCondition.newBuilder().addAllValues(Arrays.asList(decayValues)).build();
+      ConditionalParameterSpec conditionalParameterDecay =
+          ConditionalParameterSpec.newBuilder()
+              .setParameterSpec(parameterDecaySpec)
+              .setParentDiscreteValues(discreteValueDecay)
+              .build();
+
+      // learning rate
+      ParameterSpec parameterLearningSpec =
+          ParameterSpec.newBuilder()
+              .setParameterId(&quot;learning_rate&quot;)
+              .setDoubleValueSpec(doubleValueSpec) // Use the same min/max as for decay
+              .setScaleType(ScaleType.UNIT_LINEAR_SCALE)
+              .build();
+
+      Double[] learningRateValues = {4.0, 8.0, 16.0};
+      DiscreteValueCondition discreteValueLearning =
+          DiscreteValueCondition.newBuilder()
+              .addAllValues(Arrays.asList(learningRateValues))
+              .build();
+      ConditionalParameterSpec conditionalParameterLearning =
+          ConditionalParameterSpec.newBuilder()
+              .setParameterSpec(parameterLearningSpec)
+              .setParentDiscreteValues(discreteValueLearning)
+              .build();
+
+      // batch size
+      Double[] batchSizeValues = {4.0, 8.0, 16.0, 32.0, 64.0, 128.0};
+
+      DiscreteValueSpec discreteValueSpec =
+          DiscreteValueSpec.newBuilder().addAllValues(Arrays.asList(batchSizeValues)).build();
+      ParameterSpec parameter =
+          ParameterSpec.newBuilder()
+              .setParameterId(&quot;batch_size&quot;)
+              .setDiscreteValueSpec(discreteValueSpec)
+              .setScaleType(ScaleType.UNIT_LINEAR_SCALE)
+              .addConditionalParameterSpecs(conditionalParameterDecay)
+              .addConditionalParameterSpecs(conditionalParameterLearning)
+              .build();
+
+      // trial_job_spec
+      MachineSpec machineSpec =
+          MachineSpec.newBuilder()
+              .setMachineType(&quot;n1-standard-4&quot;)
+              .setAcceleratorType(AcceleratorType.NVIDIA_TESLA_T4)
+              .setAcceleratorCount(1)
+              .build();
+
+      PythonPackageSpec pythonPackageSpec =
+          PythonPackageSpec.newBuilder()
+              .setExecutorImageUri(executorImageUri)
+              .addPackageUris(packageUri)
+              .setPythonModule(pythonModule)
+              .build();
+
+      WorkerPoolSpec workerPoolSpec =
+          WorkerPoolSpec.newBuilder()
+              .setMachineSpec(machineSpec)
+              .setReplicaCount(1)
+              .setPythonPackageSpec(pythonPackageSpec)
+              .build();
+
+      StudySpec studySpec =
+          StudySpec.newBuilder()
+              .addMetrics(metric)
+              .addParameters(parameter)
+              .setAlgorithm(StudySpec.Algorithm.RANDOM_SEARCH)
+              .build();
+      CustomJobSpec trialJobSpec =
+          CustomJobSpec.newBuilder().addWorkerPoolSpecs(workerPoolSpec).build();
+      // hyperparameter_tuning_job
+      HyperparameterTuningJob hyperparameterTuningJob =
+          HyperparameterTuningJob.newBuilder()
+              .setDisplayName(displayName)
+              .setMaxTrialCount(4)
+              .setParallelTrialCount(2)
+              .setStudySpec(studySpec)
+              .setTrialJobSpec(trialJobSpec)
+              .build();
+      LocationName parent = LocationName.of(project, location);
+      HyperparameterTuningJob response =
+          client.createHyperparameterTuningJob(parent, hyperparameterTuningJob);
+      System.out.format(&quot;response: %s\n&quot;, response);
+      System.out.format(&quot;Name: %s\n&quot;, response.getName());
+    }
+  }
+}
+</code></pre>
+<h3 id="python">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考說明文件</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+from google.cloud.aiplatform import hyperparameter_tuning as hpt
+
+
+def create_hyperparameter_tuning_job_sample(
+    project: str,
+    location: str,
+    staging_bucket: str,
+    display_name: str,
+    container_uri: str,
+):
+    aiplatform.init(project=project, location=location, staging_bucket=staging_bucket)
+
+    worker_pool_specs = [
+        {
+            "machine_spec": {
+                "machine_type": "n1-standard-4",
+                "accelerator_type": "NVIDIA_TESLA_K80",
+                "accelerator_count": 1,
+            },
+            "replica_count": 1,
+            "container_spec": {
+                "image_uri": container_uri,
+                "command": [],
+                "args": [],
+            },
+        }
+    ]
+
+    custom_job = aiplatform.CustomJob(
+        display_name='custom_job',
+        worker_pool_specs=worker_pool_specs,
+    )
+
+    hpt_job = aiplatform.HyperparameterTuningJob(
+        display_name=display_name,
+        custom_job=custom_job,
+        metric_spec={
+            'loss': 'minimize',
+        },
+        parameter_spec={
+            'lr': hpt.DoubleParameterSpec(min=0.001, max=0.1, scale='log'),
+            'units': hpt.IntegerParameterSpec(min=4, max=128, scale='linear'),
+            'activation': hpt.CategoricalParameterSpec(values=['relu', 'selu']),
+            'batch_size': hpt.DiscreteParameterSpec(values=[128, 256], scale='linear')
+        },
+        max_trial_count=128,
+        parallel_trial_count=8,
+        labels={'my_key': 'my_value'},
+    )
+
+    hpt_job.run()
+
+    print(hpt_job.resource_name)
+    return hpt_job
+</code></pre>
+<h2 id="_4">超參數訓練工作設定</h2>
+<p>超參數調校工作會執行訓練應用程式的多個試驗，使用不同的超參數組合來搜尋最佳組合，以最佳化您的指標。</p>
+<p>設定超參數調校工作時，您必須指定下列詳細資料：</p>
+<ul>
+<li>要調校的超參數，以及要用來評估試驗的指標。</li>
+</ul>
+<p><a href="../../machine-learning/training/hyperparameter-tuning-overview.html">進一步瞭解如何選取超參數與指標</a>。
+- 這個調校工作要執行的試驗數量的詳細資料，例如：</p>
+<ul>
+<li><a href="../../machine-learning/training/using-hyperparameter-tuning.html#understanding-trials">要執行的試驗數量上限</a>。</li>
+<li><a href="../../machine-learning/training/using-hyperparameter-tuning.html#parallel-trials">可以平行執行的試驗數量</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning#failed-trials">在工作提早停止之前，允許失敗的試驗數量上限</a>。</li>
+<li>
+<p>每次試驗所執行的無伺服器訓練工作的詳細資料，例如：</p>
+</li>
+<li>
+<p>試驗工作執行的<a href="../../machine-learning/training/configure-compute.html">機器類型</a>，以及工作使用的加速器。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>Gemini Enterprise Agent Platform 不支援需要 TPU 的超參數調校工作。</p>
+</blockquote>
+</li>
+<li>
+<p>自訂容器或 Python 套件工作的詳細資料。</p>
+<p><a href="../../machine-learning/training/code-requirements.html">進一步瞭解訓練程式碼需求</a>。</p>
+</li>
+</ul>
+<h3 id="_5">限制試驗數量</h3>
+<p>請決定您想允許服務執行的試驗數量，並在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt#resource:-hyperparametertuningjob">HyperparameterTuningJob</a> 物件中設定 <code>maxTrialCount</code> 值。</p>
+<p>決定允許執行多少次試驗時，有兩個相互競爭的考量：</p>
+<ul>
+<li>時間（以及因此產生的費用）</li>
+<li>準確度</li>
+</ul>
+<p>增加試驗數量通常會產生更好的結果，但並非總是如此。通常在達到某個點之後，效益會遞減，額外的試驗對準確度的影響很小或沒有影響。在開始執行包含大量試驗的工作之前，您可以先從少量試驗開始，評估所選超參數對模型準確度的影響。</p>
+<p>為了充分運用超參數調校，您設定的最大值不應低於所用超參數數量的十倍。</p>
+<h3 id="_6">平行試驗</h3>
+<p>您可以設定 <code>parallelTrialCount</code>，指定可以平行執行的試驗數量，設定位置在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt#resource:-hyperparametertuningjob">HyperparameterTuningJob</a>。</p>
+<p>平行執行試驗的好處是可以縮短訓練工作所需的時間（實際時間——所需的總處理時間通常不會改變）。不過，平行執行可能會降低調校工作的整體效果。這是因為超參數調校會使用先前試驗的結果，為後續試驗的超參數指派值。平行執行時，有些試驗會在仍在執行的試驗尚未產生結果的情況下就開始。</p>
+<p>如果您使用平行試驗，超參數調校服務會佈建多個訓練處理叢集（如果是單一程序訓練器，則為多部個別機器）。您為工作設定的工作站集區規格會用於每個個別的訓練叢集。</p>
+<h3 id="_7">處理失敗的試驗</h3>
+<p>如果超參數調校試驗因錯誤而結束，您可能想提早結束訓練工作。請在 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs.md.txt#resource:-hyperparametertuningjob">HyperparameterTuningJob</a> 中設定 <code>maxFailedTrialCount</code> 欄位，指定您想允許的失敗試驗數量。在這個數量的試驗失敗後，Agent Platform 會結束訓練工作。<code>maxFailedTrialCount</code> 值必須小於或等於 <code>maxTrialCount</code>。</p>
+<p>如果您未設定 <code>maxFailedTrialCount</code>，或將其設為 <code>0</code>，Agent Platform 會使用下列規則處理失敗的試驗：</p>
+<ul>
+<li>如果工作的第一個試驗失敗，Agent Platform 會立即結束工作。第一次試驗期間失敗，表示訓練程式碼有問題，因此後續試驗也很可能失敗。結束工作可讓您診斷問題，而不必等待更多試驗並產生更多費用。</li>
+<li>如果第一個試驗成功，Agent Platform 可能會根據下列其中一個條件，在後續試驗失敗後結束工作：</li>
+<li>失敗試驗的數量已變得過高。</li>
+<li>失敗試驗與成功試驗的比例已變得過高。</li>
+</ul>
+<p>這些規則可能會變更。如要確保特定行為，請設定 <code>maxFailedTrialCount</code> 欄位。</p>
+<h2 id="_8">管理超參數調校工作</h2>
+<p>下列各節說明如何管理超參數調校工作。</p>
+<h3 id="_9">擷取超參數調校工作的相關資訊</h3>
+<p>下列程式碼範例示範如何擷取超參數調校工作。</p>
+<h3 id="gcloud_1">gcloud</h3>
+<p>請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/describe.md.txt"><code>gcloud ai hp-tuning-jobs describe</code> 指令</a>：</p>
+<pre><code class="language-bash">gcloud ai hp-tuning-jobs describe ID_OR_NAME \
+    --region=LOCATION
+</code></pre>
+<p>請替換下列項目：</p>
+<p>-</p>
+<p><code>ID_OR_NAME</code>：<code>HyperparameterTuningJob</code> 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/get.md.txt">名稱</a>或數字 ID。（ID 是名稱的最後一部分。）</p>
+<p>您可能在建立 <code>HyperparameterTuningJob</code> 時看過 ID 或名稱。如果您不知道 ID 或名稱，可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/list.md.txt"><code>gcloud ai hp-tuning-jobs list</code> 指令</a>，尋找適當的資源。</p>
+<p><br /></p>
+<p>-
+  <code>LOCATION</code>：建立 <code>HyperparameterTuningJob</code> 的區域。</p>
+<h3 id="rest_1">REST</h3>
+<p>請使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/get"><code>hyperparameterTuningJob</code> 資源的 <code>get</code> 方法</a>擷取超參數調校工作。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><code>LOCATION</code>：建立 <code>HyperparameterTuningJob</code> 的區域。</li>
+<li><var translate="no">NAME</var>：超參數調校工作的名稱。工作名稱使用下列格式 <code>projects/{project}/LOCATIONS/{LOCATION}/hyperparameterTuningJobs/{hyperparameterTuningJob}</code>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1/NAME
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_1">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME&quot;
+</code></pre>
+<h4 id="powershell-windows_1">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似下列的 JSON 回應：</p>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/12345/LOCATIONs/us-central1/hyperparameterTuningJobs/6789&quot;,
+  &quot;displayName&quot;: &quot;my-hyperparameter-tuning-job&quot;,
+  &quot;studySpec&quot;: {
+    &quot;metrics&quot;: [
+      {
+        &quot;metricId&quot;: &quot;my_metric&quot;,
+        &quot;goal&quot;: &quot;MINIMIZE&quot;
+      }
+    ],
+    &quot;parameters&quot;: [
+      {
+        &quot;parameterId&quot;: &quot;my_parameter&quot;,
+        &quot;doubleValueSpec&quot;: {
+          &quot;minValue&quot;: 1e-05,
+          &quot;maxValue&quot;: 1
+        }
+      }
+    ]
+  },
+  &quot;maxTrialCount&quot;: 3,
+  &quot;parallelTrialCount&quot;: 1,
+  &quot;trialJobSpec&quot;: {
+    &quot;workerPoolSpecs&quot;: [
+      {
+        &quot;machineSpec&quot;: {
+          &quot;machineType&quot;: &quot;n1-standard-4&quot;
+        },
+        &quot;replicaCount&quot;: &quot;1&quot;,
+        &quot;pythonPackageSpec&quot;: {
+          &quot;executorImageUri&quot;: &quot;us-docker.pkg.dev/vertex-ai/training/training-tf-cpu.2-1:latest&quot;,
+          &quot;packageUris&quot;: [
+            &quot;gs://my-bucket/my-training-application/trainer.tar.bz2&quot;
+          ],
+          &quot;pythonModule&quot;: &quot;my-trainer.trainer&quot;
+        }
+      }
+    ]
+  },
+  &quot;trials&quot;: [
+    {
+      &quot;id&quot;: &quot;2&quot;,
+      &quot;state&quot;: &quot;SUCCEEDED&quot;,
+      &quot;parameters&quot;: [
+        {
+          &quot;parameterId&quot;: &quot;my_parameter&quot;,
+          &quot;value&quot;: 0.71426874725564571
+        }
+      ],
+      &quot;finalMeasurement&quot;: {
+        &quot;stepCount&quot;: &quot;2&quot;,
+        &quot;metrics&quot;: [
+          {
+            &quot;metricId&quot;: &quot;my_metric&quot;,
+            &quot;value&quot;: 0.30007445812225342
+          }
+        ]
+      },
+      &quot;startTime&quot;: &quot;2020-09-09T23:39:15.549112551Z&quot;,
+      &quot;endTime&quot;: &quot;2020-09-09T23:47:08Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;3&quot;,
+      &quot;state&quot;: &quot;SUCCEEDED&quot;,
+      &quot;parameters&quot;: [
+        {
+          &quot;parameterId&quot;: &quot;my_parameter&quot;,
+          &quot;value&quot;: 0.3078893356622992
+        }
+      ],
+      &quot;finalMeasurement&quot;: {
+        &quot;stepCount&quot;: &quot;2&quot;,
+        &quot;metrics&quot;: [
+          {
+            &quot;metricId&quot;: &quot;my_metric&quot;,
+            &quot;value&quot;: 0.30000102519989014
+          }
+        ]
+      },
+      &quot;startTime&quot;: &quot;2020-09-09T23:49:22.451699360Z&quot;,
+      &quot;endTime&quot;: &quot;2020-09-09T23:57:15Z&quot;
+    },
+    {
+      &quot;id&quot;: &quot;1&quot;,
+      &quot;state&quot;: &quot;SUCCEEDED&quot;,
+      &quot;parameters&quot;: [
+        {
+          &quot;parameterId&quot;: &quot;my_parameter&quot;,
+          &quot;value&quot;: 0.500005
+        }
+      ],
+      &quot;finalMeasurement&quot;: {
+        &quot;stepCount&quot;: &quot;2&quot;,
+        &quot;metrics&quot;: [
+          {
+            &quot;metricId&quot;: &quot;my_metric&quot;,
+            &quot;value&quot;: 0.30005377531051636
+          }
+        ]
+      },
+      &quot;startTime&quot;: &quot;2020-09-09T23:23:12.283374629Z&quot;,
+      &quot;endTime&quot;: &quot;2020-09-09T23:36:56Z&quot;
+    }
+  ],
+  &quot;state&quot;: &quot;JOB_STATE_SUCCEEDED&quot;,
+  &quot;createTime&quot;: &quot;2020-09-09T23:22:31.777386Z&quot;,
+  &quot;startTime&quot;: &quot;2020-09-09T23:22:34Z&quot;,
+  &quot;endTime&quot;: &quot;2020-09-10T01:31:24.271307Z&quot;,
+  &quot;updateTime&quot;: &quot;2020-09-10T01:31:24.271307Z&quot;
+}
+</code></pre>
+<h3 id="java_1">Java</h3>
+<p>嘗試這個範例之前，請依照 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>中的 Java 設定操作說明進行操作。</p>
+<p>如要向 Agent Platform 進行驗證，請設定應用程式預設憑證。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">import com.google.cloud.aiplatform.v1.HyperparameterTuningJob;
+import com.google.cloud.aiplatform.v1.HyperparameterTuningJobName;
+import com.google.cloud.aiplatform.v1.JobServiceClient;
+import com.google.cloud.aiplatform.v1.JobServiceSettings;
+import java.io.IOException;
+
+public class GetHyperparameterTuningJobSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    String project = &quot;PROJECT&quot;;
+    String hyperparameterTuningJobId = &quot;HYPERPARAMETER_TUNING_JOB_ID&quot;;
+    getHyperparameterTuningJobSample(project, hyperparameterTuningJobId);
+  }
+
+  static void getHyperparameterTuningJobSample(String project, String hyperparameterTuningJobId)
+      throws IOException {
+    JobServiceSettings settings =
+        JobServiceSettings.newBuilder()
+            .setEndpoint(&quot;us-central1-aiplatform.googleapis.com:443&quot;)
+            .build();
+    String location = &quot;us-central1&quot;;
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests. After completing all of your requests, call
+    // the &quot;close&quot; method on the client to safely clean up any remaining background resources.
+    try (JobServiceClient client = JobServiceClient.create(settings)) {
+      HyperparameterTuningJobName name =
+          HyperparameterTuningJobName.of(project, location, hyperparameterTuningJobId);
+      HyperparameterTuningJob response = client.getHyperparameterTuningJob(name);
+      System.out.format(&quot;response: %s\n&quot;, response);
+    }
+  }
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考說明文件</a>.</p>
+<pre><code># Copyright 2022 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+from google.cloud import aiplatform
+
+
+def get_hyperparameter_tuning_job_sample(
+    project: str,
+    hyperparameter_tuning_job_id: str,
+    location: str = "us-central1",
+):
+
+    aiplatform.init(project=project, location=location)
+
+    hpt_job = aiplatform.HyperparameterTuningJob.get(
+        resource_name=hyperparameter_tuning_job_id,
+    )
+
+    return hpt_job
+</code></pre>
+<h3 id="_10">取消超參數調校工作</h3>
+<p>下列程式碼範例示範如何取消超參數調校工作。</p>
+<h3 id="gcloud_2">gcloud</h3>
+<p>請使用 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/cancel.md.txt"><code>gcloud ai hp-tuning-jobs cancel</code> 指令</a>：</p>
+<pre><code class="language-bash">gcloud ai hp-tuning-jobs cancel ID_OR_NAME \
+    --region=LOCATION
+</code></pre>
+<p>請替換下列項目：</p>
+<p>-</p>
+<p><code>ID_OR_NAME</code>：<code>HyperparameterTuningJob</code> 的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/cancel.md.txt">名稱</a>或數字 ID。（ID 是名稱的最後一部分。）</p>
+<p>您可能在建立 <code>HyperparameterTuningJob</code> 時看過 ID 或名稱。如果您不知道 ID 或名稱，可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/hp-tuning-jobs/list.md.txt"><code>gcloud ai hp-tuning-jobs list</code> 指令</a>，尋找適當的資源。</p>
+<p><br /></p>
+<p>-
+  <code>LOCATION</code>：建立 <code>HyperparameterTuningJob</code> 的區域。</p>
+<h3 id="rest_2">REST</h3>
+<p>請使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/cancel"><code>hyperparameterTuningJob</code> 資源的 <code>cancel</code> 方法</a>取消超參數調校工作。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><code>LOCATION</code>：建立 <code>HyperparameterTuningJob</code> 的區域。</li>
+<li><var translate="no">NAME</var>：超參數調校工作的名稱。工作名稱使用下列格式 <code>projects/{project}/locations/{location}/hyperparameterTuningJobs/{hyperparameterTuningJob}</code>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/NAME:cancel
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_2">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d &quot;&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME:cancel&quot;
+</code></pre>
+<h4 id="powershell-windows_2">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME:cancel&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功的狀態碼 (2xx) 與空回應。</p>
+<h3 id="python_2">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考說明文件</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+
+def cancel_hyperparameter_tuning_job_sample(
+    project: str,
+    hyperparameter_tuning_job_id: str,
+    location: str = "us-central1",
+):
+
+    aiplatform.init(project=project, location=location)
+
+    hpt_job = aiplatform.HyperparameterTuningJob.get(
+        resource_name=hyperparameter_tuning_job_id,
+    )
+
+    hpt_job.cancel()
+</code></pre>
+<h3 id="_11">刪除超參數調校工作</h3>
+<p>下列程式碼範例示範如何使用 Agent Platform SDK for Python 與 REST API 刪除超參數調校工作。</p>
+<h3 id="rest_3">REST</h3>
+<p>請使用下列程式碼範例，透過 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs/delete"><code>hyperparameterTuningJob</code> 資源的 <code>delete</code> 方法</a>刪除超參數調校工作。</p>
+<p>使用任何請求資料之前，請先進行下列替換：</p>
+<ul>
+<li><var translate="no">LOCATION</var>：您的區域。</li>
+<li><var translate="no">NAME</var>：超參數調校工作的名稱。工作名稱使用下列格式 <code>projects/{project}/LOCATIONs/{LOCATION}/hyperparameterTuningJobs/{hyperparameterTuningJob}</code>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1/NAME
+</code></pre>
+<p>如要傳送請求，請展開下列其中一個選項：</p>
+<h4 id="curl-linuxmacos-cloud-shell_3">curl (Linux、macOS 或 Cloud Shell)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，系統會自動將您登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME&quot;
+</code></pre>
+<h4 id="powershell-windows_3">PowerShell (Windows)</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>請執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/NAME&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功的狀態碼 (2xx) 與空回應。</p>
+<h3 id="python_3">Python</h3>
+<p>如要瞭解如何安裝或更新 Vertex AI SDK for Python，請參閱<a href="https://docs.cloud.google.com/vertex-ai/docs/start/use-vertex-ai-python-sdk">安裝 Vertex AI SDK for Python</a>。</p>
+<p>詳情請參閱
+<a href="https://docs.cloud.google.com/python/docs/reference/aiplatform/latest.md.txt">Python API 參考說明文件</a>.</p>
+<pre><code>from google.cloud import aiplatform
+
+
+def delete_hyperparameter_tuning_job_sample(
+    project: str,
+    hyperparameter_tuning_job_id: str,
+    location: str = "us-central1",
+):
+
+    aiplatform.init(project=project, location=location)
+
+    hpt_job = aiplatform.HyperparameterTuningJob.get(
+        resource_name=hyperparameter_tuning_job_id,
+    )
+
+    hpt_job.delete()
+</code></pre>
+<h2 id="_12">後續步驟</h2>
+<ul>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/hyperparameter-tuning-overview">超參數調校涉及的概念</a>。</li>
+<li>瞭解如何<a href="../../machine-learning/training/schedule-jobs-dws.html">根據資源可用性排程無伺服器訓練工作</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/using-hyperparameter-tuning" target="_blank" rel="noopener">Using hyperparameter tuning</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">準備您的訓練應用程式</a></li><li class="l3"><a href="#_2">處理要調校的超參數的指令列引數</a></li><li class="l3"><a href="#agent-platform">向 Agent Platform 回報指標</a></li><li class="l2"><a href="#_3">建立超參數調校工作</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_4">超參數訓練工作設定</a></li><li class="l3"><a href="#_5">限制試驗數量</a></li><li class="l3"><a href="#_6">平行試驗</a></li><li class="l3"><a href="#_7">處理失敗的試驗</a></li><li class="l2"><a href="#_8">管理超參數調校工作</a></li><li class="l3"><a href="#_9">擷取超參數調校工作的相關資訊</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_10">取消超參數調校工作</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#_11">刪除超參數調校工作</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
