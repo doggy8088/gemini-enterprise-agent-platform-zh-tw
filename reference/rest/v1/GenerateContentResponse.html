@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GenerateContentResponse | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/rest/v1/GenerateContentResponse">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rest</a><span class="sep">›</span><a href="/catalog.html#reference">V1</a><span class="sep">›</span>GenerateContentResponse</div>
+<article><h1>GenerateContentResponse</h1>
+<p>[PredictionService.GenerateContent] 的回應訊息。
+欄位 <code>candidates[]</code> <code>object (`Candidate`)</code> 僅供輸出。生成的候選回應。
+<code>modelVersion</code> <code>string</code> 僅供輸出。用於生成回應的模型版本。
+<code>createTime</code> <code>string (`Timestamp` format)</code> 僅供輸出。向伺服器發出請求的時間戳記。</p>
+<p>採用 RFC 3339 格式，生成的輸出一定會以 Z 標準化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：<code>"2014-10-02T15:01:23Z"</code>、<code>"2014-10-02T15:01:23.045123456Z"</code> 或 <code>"2014-10-02T15:01:23+05:30"</code>。
+<code>responseId</code> <code>string</code> 僅供輸出。responseId 用於識別每個回應，即 eventId 的編碼。
+<code>promptFeedback</code> <code>object (`PromptFeedback`)</code> 僅供輸出。請求中傳送之提示詞的內容篩選結果。注意：僅在第一個串流區塊中傳送。僅在因違反內容規定而未生成任何候選回應時才會發生。
+<code>usageMetadata</code> <code>object (`UsageMetadata`)</code> 關於回應的使用量中繼資料。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "candidates": [ { object (`Candidate`) } ], "modelVersion": string, "createTime": string, "responseId": string, "promptFeedback": { object (`PromptFeedback`) }, "usageMetadata": { object (`UsageMetadata`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="candidate">Candidate</h2>
+<p>模型生成的回應候選。
+欄位 <code>index</code> <code>integer</code> 僅供輸出。此候選回應在生成回應清單中的 0 起始索引。當 <code>candidateCount</code> &gt; 1 時，可用於區分多個候選回應。
+<code>content</code> <code>object (`Content`)</code> 僅供輸出。候選回應的內容。
+<code>avgLogprobs</code> <code>number</code> 僅供輸出。此候選回應中 token 的平均對數機率。這是經長度標準化的分數，可用於比較不同長度候選回應的品質。平均對數機率越高，表示回應越有信心、越連貫。
+<code>logprobsResult</code> <code>object (`LogprobsResult`)</code> 僅供輸出。此候選回應中 token 的詳細對數機率資訊。可用於除錯、瞭解模型的不確定性，以及識別可能的「幻覺」。
+<code>finishReason</code> <code>enum (`FinishReason`)</code> 僅供輸出。模型停止生成 token 的原因。若為空值，模型尚未停止生成。
+<code>safetyRatings[]</code> <code>object (`SafetyRating`)</code> 僅供輸出。候選回應的安全性評級清單。</p>
+<p>每個類別最多只有一個評級。
+<code>citationMetadata</code> <code>object (`CitationMetadata`)</code> 僅供輸出。適用於生成內容的引用集合。
+<code>groundingMetadata</code> <code>object (`GroundingMetadata`)</code> 僅供輸出。啟用接地時傳回的中繼資料。其中包含用於為生成內容接地的來源。
+<code>urlContextMetadata</code> <code>object (`UrlContextMetadata`)</code> 僅供輸出。模型使用 <code>urlContext</code> 工具從使用者提供的網址取得資訊時傳回的中繼資料。
+<code>finishMessage</code> <code>string</code> 僅供輸出。更詳細地說明模型停止生成 token 的原因。僅在設定 <code>finishReason</code> 時才會傳回此欄位。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "index": integer, "content": { object (`Content`) }, "avgLogprobs": number, "logprobsResult": { object (`LogprobsResult`) }, "finishReason": enum (`FinishReason`), "safetyRatings": [ { object (`SafetyRating`) } ], "citationMetadata": { object (`CitationMetadata`) }, "groundingMetadata": { object (`GroundingMetadata`) }, "urlContextMetadata": { object (`UrlContextMetadata`) }, "finishMessage": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="logprobsresult">LogprobsResult</h2>
+<p>模型生成的 token 的對數機率。</p>
+<p>可用於瞭解模型對其預測的信心，以及進行除錯。例如，您可以使用對數機率來識別模型做出較無信心預測的時機，或探索模型曾考慮的替代回應。對數機率偏低也可能表示模型正在「產生幻覺」或生成事實不正確的資訊。
+欄位 <code>topCandidates[]</code> <code>object (`TopCandidates`)</code> 每個解碼步驟中排名最高的候選 token 清單。此清單的長度等於解碼步驟的總數。
+<code>chosenCandidates[]</code> <code>object (`Candidate`)</code> 每個解碼步驟中選定候選 token 的清單。此清單的長度等於解碼步驟的總數。請注意，選定的候選 token 可能不在 <code>topCandidates</code> 中。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "topCandidates": [ { object (`TopCandidates`) } ], "chosenCandidates": [ { object (`Candidate`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="topcandidates">TopCandidates</h2>
+<p>每個解碼步驟中排名最高的候選 token 及其對數機率清單。可用於查看模型還考慮了哪些其他 token。
+欄位 <code>candidates[]</code> <code>object (`Candidate`)</code> 候選 token 清單，依對數機率遞減排序。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "candidates": [ { object (`Candidate`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="candidate_1">Candidate</h2>
+<p>單一 token 及其相關的對數機率。
+欄位 <code>token</code> <code>string</code> token 的字串表示法。
+<code>tokenId</code> <code>integer</code> token 的數值 ID。<code>token</code> 欄位提供 token 的字串表示法，而 <code>tokenId</code> 則是模型內部使用的數值表示法。對於想要根據模型詞彙建立自訂邏輯的開發人員而言，這可能很有用。
+<code>logProbability</code> <code>number</code> 此 token 的對數機率。數值越高，表示模型對此 token 越有信心。對數機率可用於評估不同 token 的相對可能性，以及識別模型不確定的時機。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "token": string, "tokenId": integer, "logProbability": number }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="finishreason">FinishReason</h2>
+<p>模型停止生成 token 的原因。若此欄位為空值，模型尚未停止生成。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FINISH_REASON_UNSPECIFIED</code></td>
+<td>完成原因未指定。</td>
+</tr>
+<tr>
+<td><code>STOP</code></td>
+<td>模型到達自然停止點或設定的停止序列。</td>
+</tr>
+<tr>
+<td><code>MAX_TOKENS</code></td>
+<td>模型產生了 <code>maxOutputTokens</code> 參數允許的最大 token 數量。</td>
+</tr>
+<tr>
+<td><code>SAFETY</code></td>
+<td>模型停止生成，因為內容可能違反安全性政策。注意：串流時，若內容篩選器封鎖輸出，<code>content</code> 欄位為空。</td>
+</tr>
+<tr>
+<td><code>RECITATION</code></td>
+<td>模型停止生成，因為內容可能是引用自某來源的複述。</td>
+</tr>
+<tr>
+<td><code>OTHER</code></td>
+<td>模型因未另行說明的其他原因停止生成。</td>
+</tr>
+<tr>
+<td><code>BLOCKLIST</code></td>
+<td>模型停止生成，因為內容包含已設定封鎖清單中的詞彙。</td>
+</tr>
+<tr>
+<td><code>PROHIBITED_CONTENT</code></td>
+<td>模型停止生成，因為內容可能遭到禁止。</td>
+</tr>
+<tr>
+<td><code>SPII</code></td>
+<td>模型停止生成，因為內容可能包含敏感個人識別資訊（SPII）。</td>
+</tr>
+<tr>
+<td><code>MALFORMED_FUNCTION_CALL</code></td>
+<td>模型產生的函式呼叫在語法上無效，無法解析。</td>
+</tr>
+<tr>
+<td><code>MODEL_ARMOR</code></td>
+<td>模型回應遭到 Model Armor 封鎖。</td>
+</tr>
+<tr>
+<td><code>IMAGE_SAFETY</code></td>
+<td>生成的圖片可能違反安全性政策。</td>
+</tr>
+<tr>
+<td><code>IMAGE_PROHIBITED_CONTENT</code></td>
+<td>生成的圖片可能包含禁止的內容。</td>
+</tr>
+<tr>
+<td><code>IMAGE_RECITATION</code></td>
+<td>生成的圖片可能是引用自某來源的複述。</td>
+</tr>
+<tr>
+<td><code>IMAGE_OTHER</code></td>
+<td>圖片生成因未另行說明的其他原因停止。</td>
+</tr>
+<tr>
+<td><code>UNEXPECTED_TOOL_CALL</code></td>
+<td>模型產生的函式呼叫在語意上無效。例如，若未啟用函式呼叫，或生成的函式不在函式宣告中，就可能發生這種情況。</td>
+</tr>
+<tr>
+<td><code>NO_IMAGE</code></td>
+<td>模型原應生成圖片，但並未生成。</td>
+</tr>
+<tr>
+<td><code>MALFORMED_RESPONSE</code></td>
+<td>因回應格式錯誤而結束。</td>
+</tr>
+<tr>
+<td><code>CONTINUATION</code></td>
+<td>token 生成停止，因為回應已達到每次請求的 token 上限，但生成尚未完成。模型回應可透過後續請求、使用傳回的 <code>continuationToken</code> 繼續。</td>
+</tr>
+<tr>
+<td><code>TOO_MANY_TOOL_CALLS</code></td>
+<td>模型在單一請求中進行了過多次工具呼叫，因此伺服器端工具迴圈在模型傳回最終答案前停止。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="safetyrating">SafetyRating</h2>
+<p>針對一段內容的安全性評級。</p>
+<p>安全性評級包含危害類別與危害機率等級。
+欄位 <code>category</code> <code>enum (`HarmCategory`)</code> 僅供輸出。此評級的危害類別。
+<code>probability</code> <code>enum (`HarmProbability`)</code> 僅供輸出。此類別的危害機率。
+<code>probabilityScore</code> <code>number</code> 僅供輸出。此類別的危害機率分數。
+<code>severity</code> <code>enum (`HarmSeverity`)</code> 僅供輸出。此類別的危害嚴重性。
+<code>severityScore</code> <code>number</code> 僅供輸出。此類別的危害嚴重性分數。
+<code>blocked</code> <code>boolean</code> 僅供輸出。表示內容是否因這項評級而遭到封鎖。
+<code>overwrittenThreshold</code> <code>enum (`HarmBlockThreshold`)</code> 僅供輸出。Gemini 2.0 圖片輸出的安全性類別覆寫閾值。若在輸出圖片中偵測到未成年人，且使用者設定了較低的閾值，則各安全性類別的閾值將會被覆寫。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "category": enum (`HarmCategory`), "probability": enum (`HarmProbability`), "probabilityScore": number, "severity": enum (`HarmSeverity`), "severityScore": number, "blocked": boolean, "overwrittenThreshold": enum (`HarmBlockThreshold`) }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="harmprobability">HarmProbability</h2>
+<p>指定類別的危害機率。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARM_PROBABILITY_UNSPECIFIED</code></td>
+<td>危害機率未指定。</td>
+</tr>
+<tr>
+<td><code>NEGLIGIBLE</code></td>
+<td>危害機率可忽略。</td>
+</tr>
+<tr>
+<td><code>LOW</code></td>
+<td>危害機率低。</td>
+</tr>
+<tr>
+<td><code>MEDIUM</code></td>
+<td>危害機率中等。</td>
+</tr>
+<tr>
+<td><code>HIGH</code></td>
+<td>危害機率高。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="harmseverity">HarmSeverity</h2>
+<p>指定類別的危害嚴重性。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARM_SEVERITY_UNSPECIFIED</code></td>
+<td>危害嚴重性未指定。</td>
+</tr>
+<tr>
+<td><code>HARM_SEVERITY_NEGLIGIBLE</code></td>
+<td>危害嚴重性可忽略。</td>
+</tr>
+<tr>
+<td><code>HARM_SEVERITY_LOW</code></td>
+<td>危害嚴重性低。</td>
+</tr>
+<tr>
+<td><code>HARM_SEVERITY_MEDIUM</code></td>
+<td>危害嚴重性中等。</td>
+</tr>
+<tr>
+<td><code>HARM_SEVERITY_HIGH</code></td>
+<td>危害嚴重性高。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="citationmetadata">CitationMetadata</h2>
+<p>適用於一段生成內容的引用集合。
+欄位 <code>citations[]</code> <code>object (`Citation`)</code> 僅供輸出。內容的引用清單。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "citations": [ { object (`Citation`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="citation">Citation</h2>
+<p>一段生成內容的引用。
+欄位 <code>startIndex</code> <code>integer</code> 僅供輸出。引用在內容中的起始索引。
+<code>endIndex</code> <code>integer</code> 僅供輸出。引用在內容中的結束索引。
+<code>uri</code> <code>string</code> 僅供輸出。引用來源的 URI。
+<code>title</code> <code>string</code> 僅供輸出。引用來源的標題。
+<code>license</code> <code>string</code> 僅供輸出。引用來源的授權。
+<code>publicationDate</code> <code>object (`Date`)</code> 僅供輸出。引用來源的發佈日期。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "startIndex": integer, "endIndex": integer, "uri": string, "title": string, "license": string, "publicationDate": { object (`Date`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="urlcontextmetadata">UrlContextMetadata</h2>
+<p>模型使用 <code>urlContext</code> 工具從使用者提供的網址取得資訊時傳回的中繼資料。
+欄位 <code>urlMetadata[]</code> <code>object (`UrlMetadata`)</code> 僅供輸出。網址中繼資料清單，工具擷取的每個網址各有一筆。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "urlMetadata": [ { object (`UrlMetadata`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="urlmetadata">UrlMetadata</h2>
+<p>單一網址擷取的中繼資料。
+欄位 <code>retrievedUrl</code> <code>string</code> 工具擷取的網址。
+<code>urlRetrievalStatus</code> <code>enum (`UrlRetrievalStatus`)</code> 網址擷取的狀態。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "retrievedUrl": string, "urlRetrievalStatus": enum (`UrlRetrievalStatus`) }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="urlretrievalstatus">UrlRetrievalStatus</h2>
+<p>網址擷取的狀態。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>URL_RETRIEVAL_STATUS_UNSPECIFIED</code></td>
+<td>預設值。此值未使用。</td>
+</tr>
+<tr>
+<td><code>URL_RETRIEVAL_STATUS_SUCCESS</code></td>
+<td>已成功擷取網址。</td>
+</tr>
+<tr>
+<td><code>URL_RETRIEVAL_STATUS_ERROR</code></td>
+<td>網址擷取失敗。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="promptfeedback">PromptFeedback</h2>
+<p>請求中傳送之提示詞的內容篩選結果。注意：僅在第一個串流區塊中傳送，且僅在因違反內容規定而未生成任何候選回應時才會傳送。
+欄位 <code>blockReason</code> <code>enum (`BlockedReason`)</code> 僅供輸出。提示詞遭到封鎖的原因。
+<code>safetyRatings[]</code> <code>object (`SafetyRating`)</code> 僅供輸出。提示詞的安全性評級清單。每個類別有一個評級。
+<code>blockReasonMessage</code> <code>string</code> 僅供輸出。可讀訊息，說明提示詞遭到封鎖的原因。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "blockReason": enum (`BlockedReason`), "safetyRatings": [ { object (`SafetyRating`) } ], "blockReasonMessage": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="blockedreason">BlockedReason</h2>
+<p>提示詞遭到封鎖的原因。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BLOCKED_REASON_UNSPECIFIED</code></td>
+<td>封鎖原因未指定。</td>
+</tr>
+<tr>
+<td><code>SAFETY</code></td>
+<td>提示詞因安全性原因遭到封鎖。</td>
+</tr>
+<tr>
+<td><code>OTHER</code></td>
+<td>提示詞因其他原因遭到封鎖。例如，可能是因為提示詞的語言，或因為其中包含其他有害內容。</td>
+</tr>
+<tr>
+<td><code>BLOCKLIST</code></td>
+<td>提示詞遭到封鎖，因為其中包含術語封鎖清單中的詞彙。</td>
+</tr>
+<tr>
+<td><code>PROHIBITED_CONTENT</code></td>
+<td>提示詞遭到封鎖，因為其中包含禁止的內容。</td>
+</tr>
+<tr>
+<td><code>MODEL_ARMOR</code></td>
+<td>提示詞遭到 Model Armor 封鎖。</td>
+</tr>
+<tr>
+<td><code>IMAGE_SAFETY</code></td>
+<td>提示詞遭到封鎖，因為其中包含對圖片生成而言不安全的內容。</td>
+</tr>
+<tr>
+<td><code>JAILBREAK</code></td>
+<td>提示詞遭到封鎖，因為被認定為越獄嘗試。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="usagemetadata">UsageMetadata</h2>
+<p>關於內容生成請求與回應的使用量中繼資料。此訊息提供 token 使用量與其他相關指標的詳細明細。
+欄位 <code>promptTokenCount</code> <code>integer</code> 提示詞中的 token 總數。包括請求中提供的任何文字、圖片或其他媒體。設定 <code>cachedContent</code> 時，也包括快取內容中的 token 數量。
+<code>candidatesTokenCount</code> <code>integer</code> 生成候選回應中的 token 總數。
+<code>totalTokenCount</code> <code>integer</code> 整個請求的 token 總數。此為 <code>promptTokenCount</code>、<code>candidatesTokenCount</code>、<code>toolUsePromptTokenCount</code> 與 <code>thoughtsTokenCount</code> 的總和。
+<code>toolUsePromptTokenCount</code> <code>integer</code> 僅供輸出。工具執行結果中的 token 數量（若適用），這些結果會作為輸入回傳給模型。
+<code>thoughtsTokenCount</code> <code>integer</code> 僅供輸出。屬於模型生成的「思考」輸出部分的 token 數量（若適用）。
+<code>cachedContentTokenCount</code> <code>integer</code> 僅供輸出。此請求所用快取內容中的 token 數量。
+<code>promptTokensDetails[]</code> <code>object (`ModalityTokenCount`)</code> 僅供輸出。提示詞中各模態 token 數量的詳細明細。
+<code>cacheTokensDetails[]</code> <code>object (`ModalityTokenCount`)</code> 僅供輸出。快取內容中各模態 token 數量的詳細明細。
+<code>candidatesTokensDetails[]</code> <code>object (`ModalityTokenCount`)</code> 僅供輸出。生成候選回應中各模態 token 數量的詳細明細。
+<code>toolUsePromptTokensDetails[]</code> <code>object (`ModalityTokenCount`)</code> 僅供輸出。工具執行結果中各模態 token 數量的詳細明細，這些結果會作為輸入回傳給模型。
+<code>trafficType</code> <code>enum (`TrafficType`)</code> 僅供輸出。此請求的流量類型。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "promptTokenCount": integer, "candidatesTokenCount": integer, "totalTokenCount": integer, "toolUsePromptTokenCount": integer, "thoughtsTokenCount": integer, "cachedContentTokenCount": integer, "promptTokensDetails": [ { object (`ModalityTokenCount`) } ], "cacheTokensDetails": [ { object (`ModalityTokenCount`) } ], "candidatesTokensDetails": [ { object (`ModalityTokenCount`) } ], "toolUsePromptTokensDetails": [ { object (`ModalityTokenCount`) } ], "trafficType": enum (`TrafficType`) }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="traffictype">TrafficType</h2>
+<p>處理此請求的流量類型，表示消耗哪種配額。</p>
+<table>
+<thead>
+<tr>
+<th>列舉</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TRAFFIC_TYPE_UNSPECIFIED</code></td>
+<td>未指定的請求流量類型。</td>
+</tr>
+<tr>
+<td><code>ON_DEMAND</code></td>
+<td>此請求使用隨用隨付配額處理。</td>
+</tr>
+<tr>
+<td><code>ON_DEMAND_PRIORITY</code></td>
+<td>優先隨用隨付流量的類型。</td>
+</tr>
+<tr>
+<td><code>ON_DEMAND_FLEX</code></td>
+<td>Flex 流量的類型。</td>
+</tr>
+<tr>
+<td><code>PROVISIONED_THROUGHPUT</code></td>
+<td>佈建輸送量流量的類型。</td>
+</tr>
+</tbody>
+</table></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse" target="_blank" rel="noopener">GenerateContentResponse</a>｜最後更新：2026-11-10</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#candidate">Candidate</a></li><li class="l2"><a href="#logprobsresult">LogprobsResult</a></li><li class="l2"><a href="#topcandidates">TopCandidates</a></li><li class="l2"><a href="#candidate_1">Candidate</a></li><li class="l2"><a href="#finishreason">FinishReason</a></li><li class="l2"><a href="#safetyrating">SafetyRating</a></li><li class="l2"><a href="#harmprobability">HarmProbability</a></li><li class="l2"><a href="#harmseverity">HarmSeverity</a></li><li class="l2"><a href="#citationmetadata">CitationMetadata</a></li><li class="l2"><a href="#citation">Citation</a></li><li class="l2"><a href="#urlcontextmetadata">UrlContextMetadata</a></li><li class="l2"><a href="#urlmetadata">UrlMetadata</a></li><li class="l2"><a href="#urlretrievalstatus">UrlRetrievalStatus</a></li><li class="l2"><a href="#promptfeedback">PromptFeedback</a></li><li class="l2"><a href="#blockedreason">BlockedReason</a></li><li class="l2"><a href="#usagemetadata">UsageMetadata</a></li><li class="l2"><a href="#traffictype">TrafficType</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
