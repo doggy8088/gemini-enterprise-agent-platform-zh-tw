@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>推論 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/inference">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>推論</div>
+<article><h1>推論</h1>
+<p>使用 <code>generateContent</code> 或 <code>streamGenerateContent</code> 搭配 Gemini 產生內容。</p>
+<p>Gemini 模型系列包含可處理多模態提示詞請求的模型。多模態一詞表示您可以在提示詞中使用多種模態，也就是多種類型的輸入。非多模態模型僅接受文字提示詞。模態可包括文字、音訊、影片等。</p>
+<h2 id="_1">開始使用</h2>
+<p>如要開始使用 Gemini 產生內容，請執行下列操作：</p>
+<ol>
+<li>
+<p><a href="https://console.cloud.google.com/freetrial?redirectPath=/marketplace/product/google/cloudaicompanion.googleapis.com">建立 Google Cloud
+   帳戶</a>.</p>
+</li>
+<li>
+<p>請參閱本文件，以瞭解 Gemini 模型的
+   <a href="../../reference/models/inference.html#request">請求主體</a>、<a href="../../reference/models/inference.html#parameters">參數</a>，以及
+   <a href="../../reference/models/inference.html#response">回應主體</a>。如要查看一些範例請求，
+   請參閱<a href="../../reference/models/inference.html#sample-requests">範例</a>。</p>
+</li>
+<li>
+<p>如要瞭解如何使用程式語言 SDK 或 REST API 向 Gemini API 傳送請求，請參閱
+   <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start">Gemini API 快速入門</a>。</p>
+</li>
+</ol>
+<h2 id="_2">支援的模型</h2>
+<p>所有 Gemini 模型都支援內容生成。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 在請求中加入大量圖片會增加回應延遲。</p>
+</blockquote>
+<h2 id="_3">參數清單</h2>
+<p>如需實作細節，請參閱<a href="../../reference/models/inference.html#sample-requests">範例</a>。</p>
+<h3 id="_4">請求主體</h3>
+<pre><code class="language-json">{
+  &quot;cachedContent&quot;: string,
+  &quot;contents&quot;: [
+    {
+      &quot;role&quot;: string,
+      &quot;parts&quot;: [
+        {
+          // Union field data can be only one of the following:
+          &quot;text&quot;: string,
+          &quot;inlineData&quot;: {
+            &quot;mimeType&quot;: string,
+            &quot;data&quot;: string
+          },
+          &quot;fileData&quot;: {
+            &quot;mimeType&quot;: string,
+            &quot;fileUri&quot;: string
+          },
+          // End of list of possible types for union field data.
+
+          &quot;thought&quot;: boolean,
+          &quot;thoughtSignature&quot;: string,
+          &quot;videoMetadata&quot;: {
+            &quot;startOffset&quot;: {
+              &quot;seconds&quot;: integer,
+              &quot;nanos&quot;: integer
+            },
+            &quot;endOffset&quot;: {
+              &quot;seconds&quot;: integer,
+              &quot;nanos&quot;: integer
+            },
+            &quot;fps&quot;: double
+          },
+          &quot;mediaProcessing&quot;: string,
+          &quot;mediaResolution&quot;: MediaResolution
+        }
+      ]
+    }
+  ],
+  &quot;systemInstruction&quot;: {
+    &quot;role&quot;: string,
+    &quot;parts&quot;: [
+      {
+        &quot;text&quot;: string
+      }
+    ]
+  },
+  &quot;tools&quot;: [
+    {
+      &quot;functionDeclarations&quot;: [
+        {
+          &quot;name&quot;: string,
+          &quot;description&quot;: string,
+          &quot;parameters&quot;: {
+            object (OpenAPI Object Schema)
+          }
+        }
+      ]
+    }
+  ],
+  &quot;safetySettings&quot;: [
+    {
+      &quot;category&quot;: enum (HarmCategory),
+      &quot;threshold&quot;: enum (HarmBlockThreshold)
+    }
+  ],
+  &quot;generationConfig&quot;: {
+    &quot;temperature&quot;: number,
+    &quot;topP&quot;: number,
+    &quot;topK&quot;: number,
+    &quot;candidateCount&quot;: integer,
+    &quot;maxOutputTokens&quot;: integer,
+    &quot;presencePenalty&quot;: float,
+    &quot;frequencyPenalty&quot;: float,
+    &quot;stopSequences&quot;: [
+      string
+    ],
+    &quot;responseMimeType&quot;: string,
+    &quot;responseSchema&quot;: schema,
+    &quot;seed&quot;: integer,
+    &quot;responseLogprobs&quot;: boolean,
+    &quot;logprobs&quot;: integer,
+    &quot;audioTimestamp&quot;: boolean,
+    &quot;thinkingConfig&quot;: {
+      &quot;thinkingBudget&quot;: integer,
+      &quot;thinkingLevel&quot;: enum
+    },
+    &quot;mediaProcessing&quot;: string,
+    &quot;mediaResolution&quot;: MediaResolution
+  },
+  &quot;continuationToken&quot;: string,
+  &quot;labels&quot;: {
+    string: string
+  }
+}
+</code></pre>
+<p>請求主體包含具有下列參數的資料：</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cachedContent</code></td>
+<td>選填：<code>string</code> 用於作為提供預測之上下文的快取內容名稱。格式：<code>projects/{project}/locations/{location}/cachedContents/{cachedContent}</code></td>
+</tr>
+<tr>
+<td><code>contents</code></td>
+<td>必填：<code>Content</code> 與模型目前對話的內容。對於單輪查詢，這是單一執行個體。對於多輪查詢，這是重複欄位，包含對話記錄和最新的請求。</td>
+</tr>
+<tr>
+<td><code>systemInstruction</code></td>
+<td>選填：<code>Content</code> 給模型的指示，引導模型達到更好的效能。例如：「盡可能簡潔地回答」或「回答時不要使用技術術語」。<code>text</code> 字串會計入 token 上限。<code>systemInstruction</code> 的 <code>role</code> 欄位會被忽略，且不影響模型的效能。 &gt; [!NOTE] &gt; <strong>注意：</strong> <code>parts</code> 中應只使用 <code>text</code>，且每個 <code>part</code> 中的內容應放在個別段落。</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>選填。一段程式碼，可讓系統與外部系統互動，以執行模型知識與範圍外的動作或一組動作。請參閱<a href="../../reference/models/function-calling.html">函式呼叫</a>。</td>
+</tr>
+<tr>
+<td><code>toolConfig</code></td>
+<td>選填。請參閱<a href="../../reference/models/function-calling.html">函式呼叫</a>。</td>
+</tr>
+<tr>
+<td><code>safetySettings</code></td>
+<td>選填：<code>SafetySetting</code> 用來封鎖不安全內容的個別請求設定。會強制套用於 <code>GenerateContentResponse.candidates</code>。</td>
+</tr>
+<tr>
+<td><code>generationConfig</code></td>
+<td>選填：<code>GenerationConfig</code> 生成設定。</td>
+</tr>
+<tr>
+<td><code>continuationToken</code></td>
+<td>選填：<code>string</code> (bytes) 先前 <code>GenerateContentResponse</code>（<code>candidates[].continuationToken</code>）中傳回的不透明續傳 token，當長時間解碼在達到單一請求輸出上限（串流請求為 <code>65,536</code> 個 token，非串流直接 HTTP 請求為 <code>32,768</code> 個 token）後，以 <code>finishReason</code> 設為 <code>CONTINUATION</code> 停止時會傳回此 token。若要在 Gemini 4 模型上繼續生成至 <code>1,048,576</code> 個 token 的上限，請重新傳送原始請求承載資料（<code>contents</code>、<code>systemInstruction</code>、<code>tools</code> 和 <code>maxOutputTokens</code>），並將 <code>continuationToken</code> 設為最新傳回的 token。使用 <code>continuationToken</code> 時，請勿將部分模型文字附加到 <code>contents</code>。在 Google Gen AI SDK 中，自動續傳預設為啟用（可使用 <code>GenerateContentConfig</code> 中的 <code>automatic_continuation</code> 設定）。 &gt; [!NOTE] &gt; <strong>注意：</strong> 使用 <code>continuationToken</code> 的長時間解碼僅支援 <code>v1beta1</code> API（不支援 <code>v1</code>）。除非在 <code>http_options</code> 中指定 <code>api_version="v1"</code>，否則 Google Gen AI SDK 預設使用 <code>v1beta1</code>。</td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>選填：<code>string</code> 可加入 API 呼叫的中繼資料，格式為鍵值對。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="contents"><code>contents</code></h4>
+<p>包含訊息多部分內容的基礎結構化資料類型。</p>
+<p>此類別包含兩個主要屬性：<code>role</code> 和 <code>parts</code>。<code>role</code>
+屬性代表產生內容的個人，而 <code>parts</code>
+屬性包含多個元素，每個元素代表訊息中的一個資料區段。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>role</code></td>
+<td><code>string</code> 建立訊息的實體身分。支援下列值： - <code>user</code>：表示訊息是由真人傳送，通常是使用者產生的訊息。 - <code>model</code>：表示訊息是由模型產生。在多輪對話期間，<code>model</code> 值用於將模型的訊息插入對話中。</td>
+</tr>
+<tr>
+<td><code>parts</code></td>
+<td><code>Part</code> 組成單一訊息的有序部分清單。不同部分可能有不同的 <a href="https://www.iana.org/assignments/media-types/media-types.xml">IANA MIME 類型</a>。關於輸入的限制，例如 token 數量上限或圖片數量，請參閱 <a href="../../models/google-models.html">Google 模型</a>頁面上的模型規格。如要計算請求中的 token 數量，請參閱<a href="../../models/capabilities/get-token-count.html">取得 token 數量</a>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="parts"><code>parts</code></h4>
+<p>一種資料類型，包含屬於多部分 <code>Content</code> 訊息一部分的媒體。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td>選填：<code>string</code> 文字提示詞或程式碼片段。</td>
+</tr>
+<tr>
+<td><code>inlineData</code></td>
+<td>選填：<code>Blob</code> 原始位元組的內嵌資料。</td>
+</tr>
+<tr>
+<td><code>fileData</code></td>
+<td>選填：<code>fileData</code> 儲存在檔案中的資料。</td>
+</tr>
+<tr>
+<td><code>functionCall</code></td>
+<td>選填：<code>FunctionCall</code>。其中包含代表 <code>FunctionDeclaration.name</code> 欄位的字串，以及內含模型預測之函式呼叫任何參數的結構化 JSON 物件。請參閱<a href="../../reference/models/function-calling.html">函式呼叫</a>。</td>
+</tr>
+<tr>
+<td><code>functionResponse</code></td>
+<td>選填：<code>FunctionResponse</code>。<code>FunctionCall</code> 的結果輸出，其中包含代表 <code>FunctionDeclaration.name</code> 欄位的字串，以及內含函式呼叫任何輸出的結構化 JSON 物件。它會用作模型的上下文。請參閱<a href="../../reference/models/function-calling.html">函式呼叫</a>。</td>
+</tr>
+<tr>
+<td><code>thought</code></td>
+<td>選填：<code>boolean</code> 指出該部分是否代表模型的思考過程或推理。</td>
+</tr>
+<tr>
+<td><code>thoughtSignature</code></td>
+<td>選填：<code>string (bytes format)</code> 用於該思考的不透明簽章，以便在後續請求中重複使用。Base64 編碼字串。</td>
+</tr>
+<tr>
+<td><code>videoMetadata</code></td>
+<td>選填：<code>VideoMetadata</code> 對於影片輸入，影片的開始和結束位移量採用 <a href="https://protobuf.dev/reference/protobuf/google.protobuf/#duration">Duration</a> 格式，以及影片的影格率 。例如，如要指定從 1:00 開始、影格率為每秒 10 個影格的 10 秒片段，請設定下列項目： - <code>"startOffset": { "seconds": 60 }</code> - <code>"endOffset": { "seconds": 70 }</code> - <code>"fps": 10.0</code> 只有在影片資料以 <code>inlineData</code> 或 <code>fileData</code> 呈現時，才應指定中繼資料。</td>
+</tr>
+<tr>
+<td><code>mediaProcessing</code></td>
+<td>選填：<code>string</code> 模型如何處理此媒體部分。設為 <code>AGENTIC</code> 時，會使用模型驅動的動態影片導覽。設為 <code>STATIC</code> 時，會使用固定速率的影格擷取。僅支援 3.5 及更高版本的 Gemini 模型。若為使用不支援模型的請求設定此項，則會回退至 <code>STATIC</code>。支援的值：<code>AGENTIC</code>、<code>STATIC</code>。</td>
+</tr>
+<tr>
+<td><code>mediaResolution</code></td>
+<td>選填：<code>MediaResolution</code> 輸入媒體的個別部分媒體解析度。控制輸入媒體的處理方式。若指定此項，會覆寫 <code>generationConfig</code> 中的 <code>mediaResolution</code> 設定。<code>LOW</code> 會減少每張圖片/影片的 token 數量，可能遺失細節，但允許在上下文中放入更長的影片。支援的值：<code>HIGH</code>、<code>MEDIUM</code>、<code>LOW</code>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="blob"><code>blob</code></h4>
+<p>內容 blob。若可能，請以文字而非原始位元組傳送。</p>
+<table>
+<thead>
+<tr>
+<th>Parameters</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mimeType</code></td>
+<td><code>string</code> <code>data</code> 或 <code>fileUri</code> 欄位中所指定檔案的媒體類型。可接受的值包括下列各項：<strong>按一下以展開 MIME 類型</strong> - <code>application/pdf</code> - <code>audio/mpeg</code> - <code>audio/mp3</code> - <code>audio/wav</code> - <code>image/png</code> - <code>image/jpeg</code> - <code>image/webp</code> - <code>text/plain</code> - <code>video/mov</code> - <code>video/mpeg</code> - <code>video/mp4</code> - <code>video/mpg</code> - <code>video/avi</code> - <code>video/wmv</code> - <code>video/mpegps</code> - <code>video/flv</code> 如需詳細資訊，請參閱 Gemini 的<a href="../../models/capabilities/audio-understanding.html#audio-requirements">音訊</a>與<a href="../../models/capabilities/video-understanding.html#video-requirements">影片</a>需求。文字檔必須以 UTF-8 編碼。文字檔的內容會計入 token 限制。圖片解析度則沒有限制。</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>bytes</code> 要內嵌於提示詞中的圖片、PDF 或影片之 <a href="../../tutorials/base64-encode.html">base64 編碼</a>。內嵌媒體時，您也必須指定資料的媒體類型（<code>mimeType</code>）。大小限制：在標準 Gemini 3 與後續模型上，跨所有模態的每個內嵌部分最多可達 256 MB（在未遷移的 Gemini 2.5 端點和 <code>gemini-3.1-pro-preview-customtools</code> 上，圖片為 30 MiB、PDF 為 50 MiB，純文字為 7 MiB）。壓縮後的 HTTP 或 gRPC 請求酬載總計不得超過 500 MiB（base64 編碼會增加約 33% 的大小額外負擔）。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="filedata">FileData</h4>
+<p>URI 或 Web URL 資料。</p>
+<table>
+<thead>
+<tr>
+<th>Parameters</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mimeType</code></td>
+<td><code>string</code> 資料的 <a href="https://www.iana.org/assignments/media-types/media-types.xml">IANA MIME 類型</a>。</td>
+</tr>
+<tr>
+<td><code>fileUri</code></td>
+<td><code>string</code> 要納入提示詞中之檔案的 URI 或 URL。可接受的值包括下列各項： - <strong>Cloud Storage bucket URI：</strong> 物件必須可公開讀取，或位於傳送請求的相同 Google Cloud 專案中。 - <strong>HTTP URL：</strong> 檔案 URL 必須可公開讀取，且每個檔案不得超過 15 MiB。標準 Gemini 3 與後續模型在每個請求中最多接受合計 3,000 個圖片與 PDF、1,000 個音訊檔，或 10 部影片（包含純文字檔時，檔案總數最多 6,500 個）。未遷移的 Gemini 2.5 端點和 <code>gemini-3.1-pro-preview-customtools</code> 會將每個請求的 HTTP 或 HTTPS URL 限制為 10 張圖片、1 個音訊檔或 1 部影片。 - <strong>YouTube video URL：</strong>YouTube 影片必須是由您用來登入 Google Cloud 控制台的帳戶所擁有，或必須是公開的。每個請求僅支援一個 YouTube 影片 URL。指定 <code>fileURI</code> 時，您也必須指定檔案的媒體類型（<code>mimeType</code>）。如果啟用 VPC Service Controls，則不支援為 <code>fileURI</code> 指定媒體檔案 URL。 <br /></td>
+</tr>
+</tbody>
+</table>
+<h4 id="functioncall"><code>functionCall</code></h4>
+<p>由模型傳回的預測 <code>functionCall</code>，其中包含一個字串
+代表 <code>functionDeclaration.name</code>，以及一個結構化 JSON 物件
+包含參數及其值。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code> 要呼叫的函式名稱。</td>
+</tr>
+<tr>
+<td><code>args</code></td>
+<td><code>Struct</code> 以 JSON 物件格式表示的函式參數與值。參數詳細資料請參閱<a href="../../reference/models/function-calling.html">函式呼叫</a>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="functionresponse"><code>functionResponse</code></h4>
+<p><code>FunctionCall</code> 所產生的輸出，其中包含代表
+<code>FunctionDeclaration.name</code> 的字串。也包含一個結構化 JSON 物件，內含
+函式的輸出（並將其用作模型的上下文）。這應包含
+根據模型預測所做之 <code>FunctionCall</code> 的結果。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code> 要呼叫的函式名稱。</td>
+</tr>
+<tr>
+<td><code>response</code></td>
+<td><code>Struct</code> 以 JSON 物件格式表示的函式回應。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="videometadata"><code>videoMetadata</code></h4>
+<p>描述輸入影片內容的中繼資料。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>startOffset</code></td>
+<td>選用：<code>google.protobuf.Duration</code> 影片的起始偏移量。</td>
+</tr>
+<tr>
+<td><code>endOffset</code></td>
+<td>選用：<code>google.protobuf.Duration</code> 影片的結束偏移量。</td>
+</tr>
+<tr>
+<td><code>fps</code></td>
+<td>選用：<code>double</code> 傳送給模型的影片影格率。若未指定，預設為 <code>1.0</code>。可接受的最小值最低可達（但不包含）<code>0.0</code>。最大值為 <code>24.0</code>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="safetysetting"><code>safetySetting</code></h4>
+<p>安全性設定。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>category</code></td>
+<td>選用：<code>HarmCategory</code> 要設定閾值的安全性類別。可接受的值包括下列各項： <strong>按一下以展開安全性類別</strong> - <code>HARM_CATEGORY_SEXUALLY_EXPLICIT</code> - <code>HARM_CATEGORY_HATE_SPEECH</code> - <code>HARM_CATEGORY_HARASSMENT</code> - <code>HARM_CATEGORY_DANGEROUS_CONTENT</code></td>
+</tr>
+<tr>
+<td><code>threshold</code></td>
+<td>選用：<code>HarmBlockThreshold</code> 根據機率封鎖可能屬於指定安全性類別的回應時所用的閾值。 - <code>OFF</code> - <code>BLOCK_NONE</code> - <code>BLOCK_LOW_AND_ABOVE</code> - <code>BLOCK_MEDIUM_AND_ABOVE</code> - <code>BLOCK_ONLY_HIGH</code></td>
+</tr>
+<tr>
+<td><code>method</code></td>
+<td>選用：<code>HarmBlockMethod</code> 指定閾值是用於機率分數還是嚴重性分數。若未指定，閾值會用於機率分數。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="harmcategory"><code>harmCategory</code></h4>
+<p>會封鎖內容的有害類別。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARM_CATEGORY_UNSPECIFIED</code></td>
+<td>危害類別未指定。</td>
+</tr>
+<tr>
+<td><code>HARM_CATEGORY_HATE_SPEECH</code></td>
+<td>危害類別為仇恨言論。</td>
+</tr>
+<tr>
+<td><code>HARM_CATEGORY_DANGEROUS_CONTENT</code></td>
+<td>危害類別為危險內容。</td>
+</tr>
+<tr>
+<td><code>HARM_CATEGORY_HARASSMENT</code></td>
+<td>危害類別為騷擾。</td>
+</tr>
+<tr>
+<td><code>HARM_CATEGORY_SEXUALLY_EXPLICIT</code></td>
+<td>危害類別為性露骨內容。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="harmblockthreshold"><code>harmBlockThreshold</code></h4>
+<p>用於封鎖回應的機率閾值層級。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARM_BLOCK_THRESHOLD_UNSPECIFIED</code></td>
+<td>未指定的危害封鎖閾值。</td>
+</tr>
+<tr>
+<td><code>BLOCK_LOW_AND_ABOVE</code></td>
+<td>封鎖低閾值及以上（亦即封鎖更多）。</td>
+</tr>
+<tr>
+<td><code>BLOCK_MEDIUM_AND_ABOVE</code></td>
+<td>封鎖中閾值及以上。</td>
+</tr>
+<tr>
+<td><code>BLOCK_ONLY_HIGH</code></td>
+<td>僅封鎖高閾值（亦即封鎖較少）。</td>
+</tr>
+<tr>
+<td><code>BLOCK_NONE</code></td>
+<td>不封鎖任何項目。</td>
+</tr>
+<tr>
+<td><code>OFF</code></td>
+<td>如果所有類別都設為 OFF，則關閉安全性</td>
+</tr>
+</tbody>
+</table>
+<h4 id="harmblockmethod"><code>harmBlockMethod</code></h4>
+<p>一種機率閾值，會根據機率與嚴重程度的組合來封鎖回應。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HARM_BLOCK_METHOD_UNSPECIFIED</code></td>
+<td>未指定危害封鎖方法。</td>
+</tr>
+<tr>
+<td><code>SEVERITY</code></td>
+<td>危害封鎖方法同時使用機率和嚴重程度分數。</td>
+</tr>
+<tr>
+<td><code>PROBABILITY</code></td>
+<td>危害封鎖方法使用機率分數。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="generationconfig"><code>generationConfig</code></h4>
+<p>產生提示詞時所使用的設定。</p>
+<table>
+<thead>
+<tr>
+<th>Parameters</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temperature</code></td>
+<td>選填：<code>float</code> 各模型的取值範圍和預設值不同。請參閱 <a href="../../reference/models/inference.html#temperature-ranges">temperature 範圍與預設值清單</a>。temperature 用於產生回應期間的取樣，這會在套用 <code>topP</code> 和 <code>topK</code> 時發生。temperature 可控制 token 選取的隨機程度。較低的 temperature 適合需要較不開放式或較不具創意之回應的提示詞，而較高的 temperature 則可能產生更多樣或更具創意的結果。<code>temperature</code> 為 <code>0</code> 表示一律選取機率最高的 token。在此情況下，指定提示詞的回應大多具有確定性，但仍可能出現少量變化。如果模型傳回的回應過於一般、過短，或模型提供備援回應，請嘗試提高 temperature。如果模型進入無限產生，將 temperature 提高到至少 <code>0.1</code> 可能可改善結果。temperature 的建議起始值為 <code>1.0</code>。<br /> - Gemini 3 模型 (3.5 Flash 及更早版本) 的範圍：<code>0.0 - 2.0</code> (預設值：<code>1.0</code>) &gt; [!WARNING] &gt; <strong>警告：</strong> 對於 Gemini 3.6 Flash 及後續模型，取樣參數 (<code>temperature</code>、<code>topP</code> 和 <code>topK</code>) 的自訂值不受支援，若設定也會被忽略，而懲罰參數 (<code>frequencyPenalty</code> 和 <code>presencePenalty</code>) 的自訂值會傳回錯誤。請從請求中移除這些參數。如需更多資訊，請參閱 <a href="../../models/capabilities/content-generation-parameters.html#temperature">內容產生參數</a>。</td>
+</tr>
+<tr>
+<td><code>topP</code></td>
+<td>選填：<code>float</code> 如果指定，則會使用核心取樣。<a href="../../models/capabilities/content-generation-parameters.html#top-p">Top-P</a> 會改變模型選取輸出 token 的方式。系統會從最可能（請參閱 top-K）到最不可能的 token 中選取，直到其機率總和等於 top-P 值。舉例來說，如果 token A、B、C 的機率分別為 0.3、0.2、0.1，且 top-P 值為 <code>0.5</code>，則模型會使用 temperature 從 A 或 B 中選取一個作為下一個 token，並將 C 排除在候選之外。指定較低的值可獲得較不隨機的回應，指定較高的值則可獲得較隨機的回應。 - 範圍：<code>0.0 - 1.0</code></td>
+</tr>
+<tr>
+<td><code>topK</code></td>
+<td>選填：<code>float</code> 指定 top-k 取樣閾值。模型只會考慮下一個 token 最可能的前 k 個 token。這有助於生成更連貫且較不隨機的文字。例如，`topK` 為 40 表示模型會從最可能的 40 個字詞中選擇下一個字詞。如需更多資訊，請參閱<a href="../../models/capabilities/content-generation-parameters.html#top-k">內容生成參數</a>。</td>
+</tr>
+<tr>
+<td><code>candidateCount</code></td>
+<td>選填：<code>int</code> 要傳回的回應變體數量。對於每個請求，系統會依所有候選項目的輸出 tokens 計費，但輸入 tokens 只會計費一次。指定多個候選項目是預覽功能，可搭配 <code>generateContent</code> 使用（不支援 <code>streamGenerateContent</code>）。 <br /> 如需詳細資訊，請參閱<a href="../../models/capabilities/content-generation-parameters.html#candidate-count">內容生成參數</a>。</td>
+</tr>
+<tr>
+<td><code>maxOutputTokens</code></td>
+<td>選填：int 回應中可生成的 tokens 數量上限。一個 token 約為四個字元。100 個 tokens 大約對應 60 到 80 個字。若希望回應較短，請指定較低的值；若可能會有較長回應，請指定較高的值。 <br /> 如需更多資訊，請參閱<a href="../../models/capabilities/content-generation-parameters.html#max-output-tokens">內容生成參數</a>。</td>
+</tr>
+<tr>
+<td><code>stopSequences</code></td>
+<td>選用：<code>List[string]</code> 指定字串清單，用來告訴模型若在回應中遇到其中一個字串，就停止產生文字。如果某個字串在回應中出現多次，回應會在第一次遇到該字串的位置截斷。這些字串區分大小寫。 <br /> 舉例來說，如果下列是未指定 <code>stopSequences</code> 時傳回的回應： <br /> <code>public static string reverse(string myString)</code> <br /> 則將 <code>stopSequences</code> 設為 <code>["Str", "reverse"]</code> 時，傳回的回應會是： <br /> <code>public static string</code> 清單最多 5 個項目。如需詳細資訊，請參閱 <a href="../../models/capabilities/content-generation-parameters.html#stop-sequences">內容產生參數</a>。</td>
+</tr>
+<tr>
+<td><code>presencePenalty</code></td>
+<td>選用：<code>float</code> 正向懲罰。正值會懲罰已出現在生成文字中的 tokens，提高生成更多樣化內容的機率。<code>presencePenalty</code> 的最大值最高可達（但不包含）<code>2.0</code>。其最小值為 <code>-2.0</code>。</td>
+</tr>
+<tr>
+<td><code>frequencyPenalty</code></td>
+<td>選填：<code>float</code> 正值會懲罰在生成文字中重複出現的 token，降低重複內容的機率。<code>frequencyPenalty</code> 的最大值最高可達但不包含 <code>2.0</code>。其最小值為 <code>-2.0</code>。</td>
+</tr>
+<tr>
+<td><code>responseMimeType</code></td>
+<td>選填：<code>string (enum)</code> 所產生候選文字的輸出回應 MIME 類型。支援下列 MIME 類型： - <code>application/json</code>：候選項目中的 JSON 回應。 - <code>text/plain</code>（預設）：純文字輸出。 - <code>text/x.enum</code>：用於分類工作時，輸出回應結構定義中所定義的 enum 值。請指定適當的回應類型，以避免非預期行為。例如，如果您需要 JSON 格式的回應，請指定 <code>application/json</code>，而非 <code>text/plain</code>。<code>text/plain</code> 不支援與 <code>responseSchema</code> 搭配使用。 &gt; [!CAUTION] &gt; <strong>注意：</strong> 將 <code>responseMimeType</code> 設為 <code>application/json</code>（JSON 模式）而未指定 <a href="../../reference/models/inference.html#responseSchema"><code>responseSchema</code></a>，僅作為對模型的強烈提示，並不保證 JSON 100% 有效。 &gt; 由於 JSON 模式缺少嚴格的結構定義強制機制、類型檢查與關聯性限制，複雜的酬載偶爾會導致尾隨字元或格式錯誤的輸出。 &gt; 為確保 100% 有效的 JSON 物件，請求必須同時包含 <code>responseSchema</code> 與 <code>responseMimeType: &gt; "application/json"</code>。最佳做法是，如果您的用途無法預先定義結構定義，請實作用戶端 JSON 驗證器並搭配重試機制。如需更多資訊，請參閱<a href="../../models/capabilities/content-generation-parameters.html#response-mime-type">內容產生參數</a>。</td>
+</tr>
+<tr>
+<td><code>responseSchema</code></td>
+<td>選填：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents.md.txt#Schema">結構定義</a> 產生的候選文字必須遵循的結構定義。詳情請參閱<a href="../../models/capabilities/control-generated-output.html">控制產生的輸出</a>。如要使用這個參數，您必須為 <a href="../../reference/models/inference.html#responseMimeType"><code>responseMimeType</code></a> 參數指定支援的 MIME 類型，且不能是 <code>text/plain</code>。為確保 JSON 物件 100% 有效，請求必須同時包含 <code>responseSchema</code>，並將 <code>responseMimeType</code> 設為 <code>application/json</code>。</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>選填：<code>int</code> 當 seed 固定為特定值時，模型會盡最大努力對重複的請求提供相同的回應。不保證輸出具有確定性。此外，變更模型或參數設定 (例如 temperature) 可能會導致回應變動，即使您使用相同的 seed 值。根據預設，會使用隨機 seed 值。</td>
+</tr>
+<tr>
+<td><code>responseLogprobs</code></td>
+<td>選填：<code>boolean</code> 若為 true，會傳回模型在每個步驟所選取 token 的對數機率。預設情況下，此參數會設為 <code>false</code>。 &gt; [!WARNING] &gt; <strong>警告：</strong> <code>responseLogprobs</code> 參數在 Gemini 3.x 模型中已棄用，且即將完全棄用。</td>
+</tr>
+<tr>
+<td><code>logprobs</code></td>
+<td>選用：<code>int</code> 傳回每個生成步驟中排名前幾的候選 token 的對數機率。模型所選的 token 可能與每個步驟中排名最高的候選 token 不同。請使用 <code>1</code> 到 <code>20</code> 範圍內的整數值，指定要傳回的候選數量。您必須啟用 <a href="../../reference/models/inference.html#responseLogprobs"><code>responseLogprobs</code></a> 才能使用這個參數。 &gt; [!WARNING] &gt; <strong>警告：</strong> <code>logprobs</code> 參數在 Gemini 3.x 模型中已淘汰，且即將完全淘汰。</td>
+</tr>
+<tr>
+<td><code>audioTimestamp</code></td>
+<td>選用：<code>boolean</code> 啟用僅音訊檔案的時間戳記理解功能。這是預覽功能。</td>
+</tr>
+<tr>
+<td><code>thinkingConfig</code></td>
+<td>選填：<code>object</code>，用於設定 Gemini 2.5 以上模型的 <a href="../../models/thinking.html">思考流程</a>。<code>thinkingConfig</code> 物件包含下列欄位： - <code>thinkingBudget</code>：<code>integer</code>。根據預設，模型會自動控制其思考量，最多可達 <code>8,192</code> 個 tokens。支援 Gemini 2.5 模型；Gemini 3 模型已棄用；不支援 Gemini 4 模型（在 Gemini 4 模型上設定 <code>thinkingBudget</code> 會傳回 <code>400 INVALID_ARGUMENT</code> 錯誤）。 - <code>thinkingLevel</code>：<code>enum</code>。控制模型在產生回應之前所執行的內部推理量。較高等級可能會改善複雜工作的品質，但會增加延遲與成本。支援的值為 <code>MINIMAL</code>（Gemini 4 模型不支援）、<code>LOW</code>、<code>MEDIUM</code> 和 <code>HIGH</code>（支援情形因模型而異）。</td>
+</tr>
+<tr>
+<td><code>mediaResolution</code></td>
+<td>選填：<code>MediaResolution</code> 控制輸入媒體的處理方式。<code>LOW</code> 會減少每張圖片/影片的 tokens，可能遺失細節，但可讓更長的影片納入上下文中。支援的值：<code>HIGH</code>、<code>MEDIUM</code>、<code>LOW</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_5">回應主體</h3>
+<pre><code class="language-protobuf">{
+  &quot;candidates&quot;: [
+    {
+      &quot;content&quot;: {
+        &quot;parts&quot;: [
+          {
+            &quot;text&quot;: string
+          }
+        ]
+      },
+      &quot;finishReason&quot;: enum (FinishReason),
+      &quot;continuationToken&quot;: string,
+      &quot;safetyRatings&quot;: [
+        {
+          &quot;category&quot;: enum (HarmCategory),
+          &quot;probability&quot;: enum (HarmProbability),
+          &quot;blocked&quot;: boolean
+        }
+      ],
+      &quot;citationMetadata&quot;: {
+        &quot;citations&quot;: [
+          {
+            &quot;startIndex&quot;: integer,
+            &quot;endIndex&quot;: integer,
+            &quot;uri&quot;: string,
+            &quot;title&quot;: string,
+            &quot;license&quot;: string,
+            &quot;publicationDate&quot;: {
+              &quot;year&quot;: integer,
+              &quot;month&quot;: integer,
+              &quot;day&quot;: integer
+            }
+          }
+        ]
+      },
+      &quot;avgLogprobs&quot;: double,
+      &quot;logprobsResult&quot;: {
+        &quot;topCandidates&quot;: [
+          {
+            &quot;candidates&quot;: [
+              {
+                &quot;token&quot;: string,
+                &quot;logProbability&quot;: float
+              }
+            ]
+          }
+        ],
+        &quot;chosenCandidates&quot;: [
+          {
+            &quot;token&quot;: string,
+            &quot;logProbability&quot;: float
+          }
+        ]
+      }
+    }
+  ],
+  &quot;usageMetadata&quot;: {
+    &quot;promptTokenCount&quot;: integer,
+    &quot;candidatesTokenCount&quot;: integer,
+    &quot;totalTokenCount&quot;: integer
+  },
+  &quot;modelVersion&quot;: string
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>回應元素</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>modelVersion</code></td>
+<td>用於生成內容的模型與版本。例如：<code>gemini-3.5-flash</code>。</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>生成的文字。</td>
+</tr>
+<tr>
+<td><code>continuationToken</code></td>
+<td>當 <code>finishReason</code> 為 <code>CONTINUATION</code> 時，Gemini 4 模型會傳回的不透明 token，原因是生成在達到 <code>maxOutputTokens</code> 或自然停止點之前，已達到單一請求輸出上限（串流請求為 <code>65,536</code> 個 token，非串流直接 HTTP 請求為 <code>32,768</code> 個 token）。請在後續 <code>GenerateContentRequest</code> 的頂層 <code>continuationToken</code> 欄位中傳遞此 token，並使用相同的提示詞以繼續生成。</td>
+</tr>
+<tr>
+<td><code>finishReason</code></td>
+<td>模型停止生成 token 的原因。若為空，表示模型尚未停止生成 token。因為回應會使用提示詞作為上下文，因此無法變更模型停止生成 token 的行為。 - <code>FINISH_REASON_STOP</code>：模型的自然停止點或提供的停止序列。 - <code>FINISH_REASON_MAX_TOKENS</code>：已達到請求中指定的 token 數量上限。 - <code>FINISH_REASON_CONTINUATION</code>：token 生成已停止，因為回應達到單一請求的 token 上限，但生成尚未完成；請在後續請求中傳遞傳回的 <code>continuationToken</code> 以繼續生成。 - <code>FINISH_REASON_SAFETY</code>：token 生成已停止，因為回應因安全理由而遭標記。請注意，如果內容篩選器封鎖輸出，<code>Candidate.content</code> 會是空的。 - <code>FINISH_REASON_RECITATION</code>：token 生成已停止，因為回應因未經授權的引用而遭標記。 - <code>FINISH_REASON_BLOCKLIST</code>：token 生成已停止，因為回應包含遭封鎖的字詞。 - <code>FINISH_REASON_PROHIBITED_CONTENT</code>：token 生成已停止，因為回應因禁止的內容而遭標記，例如兒童性虐待素材（CSAM）。 - <code>FINISH_REASON_IMAGE_PROHIBITED_CONTENT</code>：token 生成已停止，因為提示詞中提供的圖片因禁止的內容而遭標記。 - <code>FINISH_REASON_NO_IMAGE</code>：token 生成已停止，因為提示詞中預期要有圖片，但未提供任何圖片。 - <code>FINISH_REASON_SPII</code>：token 生成已停止，因為回應因敏感個人識別資訊（SPII）而遭標記。 - <code>FINISH_REASON_MALFORMED_FUNCTION_CALL</code>：候選項遭到封鎖，因為函式呼叫格式錯誤且無法解析。 - <code>FINISH_REASON_OTHER</code>：停止 token 的所有其他原因 - <code>FINISH_REASON_UNSPECIFIED</code>：未指定完成原因。</td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>要設定閾值的安全類別。可接受的值包括下列：<strong>按一下以展開安全類別</strong> - <code>HARM_CATEGORY_SEXUALLY_EXPLICIT</code> - <code>HARM_CATEGORY_HATE_SPEECH</code> - <code>HARM_CATEGORY_HARASSMENT</code> - <code>HARM_CATEGORY_DANGEROUS_CONTENT</code></td>
+</tr>
+<tr>
+<td><code>probability</code></td>
+<td>內容中的傷害機率等級。 - <code>HARM_PROBABILITY_UNSPECIFIED</code> - <code>NEGLIGIBLE</code> - <code>LOW</code> - <code>MEDIUM</code> - <code>HIGH</code></td>
+</tr>
+<tr>
+<td><code>blocked</code></td>
+<td>與安全屬性相關的布林旗標，指出模型的輸入或輸出是否遭到封鎖。</td>
+</tr>
+<tr>
+<td><code>startIndex</code></td>
+<td>整數，指定引用在 <code>content</code> 中的開始位置。<code>startIndex</code> 以位元組為單位，並根據以 UTF-8 編碼的回應計算。</td>
+</tr>
+<tr>
+<td><code>endIndex</code></td>
+<td>整數，指定引用在 <code>content</code> 中的結束位置。<code>endIndex</code> 以位元組為單位，並根據以 UTF-8 編碼的回應計算。</td>
+</tr>
+<tr>
+<td><code>url</code></td>
+<td>引用來源的 URL。URL 來源的範例可能是新聞網站或 GitHub 儲存庫。</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>引用來源的標題。來源標題的範例可能是新聞文章或書籍的標題。</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>與引用相關的授權。</td>
+</tr>
+<tr>
+<td><code>publicationDate</code></td>
+<td>引用發布的日期。有效格式為 <code>YYYY</code>、<code>YYYY-MM</code> 與 <code>YYYY-MM-DD</code>。</td>
+</tr>
+<tr>
+<td><code>avgLogprobs</code></td>
+<td>候選項的平均對數機率。</td>
+</tr>
+<tr>
+<td><code>logprobsResult</code></td>
+<td>傳回每一步排名最高的候選 token（<code>topCandidates</code>）與實際選取的 token（<code>chosenCandidates</code>）。</td>
+</tr>
+<tr>
+<td><code>token</code></td>
+<td>生成式 AI 模型會將文字資料拆解成 token 進行處理，token 可以是字元、單字或詞組。</td>
+</tr>
+<tr>
+<td><code>logProbability</code></td>
+<td>對數機率值，指出模型對特定 token 的信心程度。</td>
+</tr>
+<tr>
+<td><code>promptTokenCount</code></td>
+<td>請求中的 token 數量。</td>
+</tr>
+<tr>
+<td><code>candidatesTokenCount</code></td>
+<td>回應中的 token 數量。</td>
+</tr>
+<tr>
+<td><code>totalTokenCount</code></td>
+<td>請求和回應中的 token 數量。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>備註：</strong> 就計費而言，Gemini 3 及後續模型的文件輸入所耗用的 tokens 會計為圖片 tokens。</p>
+</blockquote>
+<h2 id="_6">範例</h2>
+<p>下列範例說明如何使用 Gemini 模型產生內容。</p>
+<h3 id="_7">文字生成</h3>
+<p>從文字輸入產生文字回覆。</p>
+<h3 id="google-gen-ai-sdk-for-python">Google Gen AI SDK for Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+response = client.models.generate_content(
+    model="gemini-3.8-flash",
+    contents="How does AI work?",
+)
+print(response.text)
+# Example response:
+# Okay, let's break down how AI works. It's a broad field, so I'll focus on the ...
+#
+# Here's a simplified overview:
+# ...
+</code></pre>
+<h3 id="python-openai">Python (OpenAI)</h3>
+<p>你可以使用 OpenAI 程式庫呼叫推論 API。詳情請參閱
+<a href="../../models/migrate/openai/overview.html">使用 OpenAI 程式庫呼叫 Agent Platform 模型</a>。</p>
+<pre><code class="language-python">from google.auth import default
+import google.auth.transport.requests
+
+import openai
+
+# TODO(developer): Update and un-comment below lines
+# project_id = &quot;PROJECT_ID&quot;
+# location = &quot;global&quot;
+
+# Programmatically get an access token
+credentials, _ = default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
+credentials.refresh(google.auth.transport.requests.Request())
+
+# OpenAI Client
+client = openai.OpenAI(
+    base_url=f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}/locations/{location}/endpoints/openapi&quot;,
+    api_key=credentials.token,
+)
+
+response = client.chat.completions.create(
+    model=&quot;google/gemini-3.8-flash&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Why is the sky blue?&quot;}],
+)
+
+print(response)
+</code></pre>
+<p><br /></p>
+<h3 id="go">Go</h3>
+<pre><code>import (
+    "context"
+    "fmt"
+    "io"
+
+    "google.golang.org/genai"
+)
+
+// generateWithText shows how to generate text using a text prompt.
+func generateWithText(w io.Writer) error {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
+    })
+    if err != nil {
+        return fmt.Errorf("failed to create genai client: %w", err)
+    }
+
+    resp, err := client.Models.GenerateContent(ctx,
+        "gemini-2.5-flash",
+        genai.Text("How does AI work?"),
+        nil,
+    )
+    if err != nil {
+        return fmt.Errorf("failed to generate content: %w", err)
+    }
+
+    respText := resp.Text()
+
+    fmt.Fprintln(w, respText)
+    // Example response:
+    // That's a great question! Understanding how AI works can feel like ...
+    // ...
+    // **1. The Foundation: Data and Algorithms**
+    // ...
+
+    return nil
+}
+</code></pre>
+<h3 id="_8">使用多模態提示詞</h3>
+<p>從多模態輸入（例如文字和圖片）產生文字回覆。</p>
+<h3 id="google-gen-ai-sdk-for-python_1">Google Gen AI SDK for Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions, Part
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+response = client.models.generate_content(
+    model="gemini-3.5-flash",
+    contents=[
+        "What is shown in this image?",
+        Part.from_uri(
+            file_uri="gs://cloud-samples-data/generative-ai/image/scones.jpg",
+            mime_type="image/jpeg",
+        ),
+    ],
+)
+print(response.text)
+# Example response:
+# The image shows a flat lay of blueberry scones arranged on parchment paper. There are ...
+</code></pre>
+<h3 id="python-openai_1">Python (OpenAI)</h3>
+<p>你可以使用 OpenAI 程式庫呼叫推論 API。詳情請參閱
+<a href="../../models/migrate/openai/overview.html">使用 OpenAI 程式庫呼叫 Agent Platform 模型</a>。</p>
+<pre><code class="language-python">
+from google.auth import default
+import google.auth.transport.requests
+
+import openai
+
+# TODO(developer): Update and un-comment below lines
+# project_id = &quot;PROJECT_ID&quot;
+# location = &quot;global&quot;
+
+# Programmatically get an access token
+credentials, _ = default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
+credentials.refresh(google.auth.transport.requests.Request())
+
+# OpenAI Client
+client = openai.OpenAI(
+    base_url=f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}/locations/{location}/endpoints/openapi&quot;,
+    api_key=credentials.token,
+)
+
+response = client.chat.completions.create(
+    model=&quot;google/gemini-3.8-flash&quot;,
+    messages=[
+        {
+            &quot;role&quot;: &quot;user&quot;,
+            &quot;content&quot;: [
+                {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Describe the following image:&quot;},
+                {
+                    &quot;type&quot;: &quot;image_url&quot;,
+                    &quot;image_url&quot;: &quot;gs://cloud-samples-data/generative-ai/image/scones.jpg&quot;,
+                },
+            ],
+        }
+    ],
+)
+
+print(response)
+</code></pre>
+<p><br /></p>
+<h3 id="go_1">Go</h3>
+<pre><code>import (
+    "context"
+    "fmt"
+    "io"
+
+    genai "google.golang.org/genai"
+)
+
+// generateWithTextImage shows how to generate text using both text and image input
+func generateWithTextImage(w io.Writer) error {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
+    })
+    if err != nil {
+        return fmt.Errorf("failed to create genai client: %w", err)
+    }
+
+    modelName := "gemini-2.5-flash"
+    contents := []*genai.Content{
+        {Parts: []*genai.Part{
+            {Text: "What is shown in this image?"},
+            {FileData: &amp;genai.FileData{
+                // Image source: https://storage.googleapis.com/cloud-samples-data/generative-ai/image/scones.jpg
+                FileURI:  "gs://cloud-samples-data/generative-ai/image/scones.jpg",
+                MIMEType: "image/jpeg",
+            }},
+        },
+            Role: genai.RoleUser},
+    }
+
+    resp, err := client.Models.GenerateContent(ctx, modelName, contents, nil)
+    if err != nil {
+        return fmt.Errorf("failed to generate content: %w", err)
+    }
+
+    respText := resp.Text()
+
+    fmt.Fprintln(w, respText)
+
+    // Example response:
+    // The image shows an overhead shot of a rustic, artistic arrangement on a surface that ...
+
+    return nil
+}
+</code></pre>
+<h3 id="_9">串流文字回覆</h3>
+<p>從文字輸入產生串流模型回覆。</p>
+<h3 id="google-gen-ai-sdk-for-python_2">Google Gen AI SDK for Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+
+for chunk in client.models.generate_content_stream(
+    model="gemini-3.5-flash",
+    contents="Why is the sky blue?",
+):
+    print(chunk.text, end="")
+# Example response:
+# The
+#  sky appears blue due to a phenomenon called **Rayleigh scattering**. Here's
+#  a breakdown of why:
+# ...
+</code></pre>
+<h3 id="python-openai_2">Python (OpenAI)</h3>
+<p>你可以使用 OpenAI 程式庫呼叫推論 API。詳情請參閱
+<a href="../../models/migrate/openai/overview.html">使用 OpenAI 程式庫呼叫 Agent Platform 模型</a>。</p>
+<pre><code class="language-python">from google.auth import default
+import google.auth.transport.requests
+
+import openai
+
+# TODO(developer): Update and un-comment below lines
+# project_id = &quot;PROJECT_ID&quot;
+# location = &quot;global&quot;
+
+# Programmatically get an access token
+credentials, _ = default(scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;])
+credentials.refresh(google.auth.transport.requests.Request())
+
+# OpenAI Client
+client = openai.OpenAI(
+    base_url=f&quot;https://aiplatform.googleapis.com/v1/projects/{project_id}/locations/{location}/endpoints/openapi&quot;,
+    api_key=credentials.token,
+)
+
+response = client.chat.completions.create(
+    model=&quot;google/gemini-3.8-flash&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Why is the sky blue?&quot;}],
+    stream=True,
+)
+for chunk in response:
+    print(chunk)
+</code></pre>
+<p><br /></p>
+<h3 id="go_2">Go</h3>
+<pre><code>import (
+    "context"
+    "fmt"
+    "io"
+
+    genai "google.golang.org/genai"
+)
+
+// generateWithTextStream shows how to generate text stream using a text prompt.
+func generateWithTextStream(w io.Writer) error {
+    ctx := context.Background()
+
+    client, err := genai.NewClient(ctx, &amp;genai.ClientConfig{
+        HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
+    })
+    if err != nil {
+        return fmt.Errorf("failed to create genai client: %w", err)
+    }
+
+    modelName := "gemini-2.5-flash"
+    contents := genai.Text("Why is the sky blue?")
+
+    for resp, err := range client.Models.GenerateContentStream(ctx, modelName, contents, nil) {
+        if err != nil {
+            return fmt.Errorf("failed to generate content: %w", err)
+        }
+
+        chunk := resp.Text()
+
+        fmt.Fprintln(w, chunk)
+    }
+
+    // Example response:
+    // The
+    //  sky is blue
+    //  because of a phenomenon called **Rayleigh scattering**. Here's the breakdown:
+    // ...
+
+    return nil
+}
+</code></pre>
+<h2 id="_10">後續步驟</h2>
+<ul>
+<li>進一步瞭解<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling">函式
+  呼叫</a>。</li>
+<li>進一步瞭解<a href="../../models/grounding/overview.html">接地</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference" target="_blank" rel="noopener">Inference</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始使用</a></li><li class="l2"><a href="#_2">支援的模型</a></li><li class="l2"><a href="#_3">參數清單</a></li><li class="l3"><a href="#_4">請求主體</a></li><li class="l3"><a href="#_5">回應主體</a></li><li class="l2"><a href="#_6">範例</a></li><li class="l3"><a href="#_7">文字生成</a></li><li class="l3"><a href="#google-gen-ai-sdk-for-python">Google Gen AI SDK for Python</a></li><li class="l3"><a href="#python-openai">Python (OpenAI)</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#_8">使用多模態提示詞</a></li><li class="l3"><a href="#google-gen-ai-sdk-for-python_1">Google Gen AI SDK for Python</a></li><li class="l3"><a href="#python-openai_1">Python (OpenAI)</a></li><li class="l3"><a href="#go_1">Go</a></li><li class="l3"><a href="#_9">串流文字回覆</a></li><li class="l3"><a href="#google-gen-ai-sdk-for-python_2">Google Gen AI SDK for Python</a></li><li class="l3"><a href="#python-openai_2">Python (OpenAI)</a></li><li class="l3"><a href="#go_2">Go</a></li><li class="l2"><a href="#_10">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

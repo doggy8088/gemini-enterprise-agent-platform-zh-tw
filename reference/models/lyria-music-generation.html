@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyria 音樂生成 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/lyria-music-generation">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>Lyria 音樂生成</div>
+<article><h1>Lyria 音樂生成</h1>
+<p>Lyria 是全新基礎模型，用於高品質音訊生成，能夠從文字提示詞建立多樣的聲音景觀與音樂作品。Lyria 讓使用者能夠從文字提示詞生成高品質的器樂音樂。</p>
+<p>若要在主控台中探索此模型，請參閱 Gemini Enterprise Agent Platform Model Garden 中的 Lyria 模型資訊卡（可透過 Media Studio 分頁存取）。</p>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/media/music">在 Agent Studio 中試用 Lyria</a></p>
+<p><a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/audio/music/getting-started/lyria2_music_generation.ipynb">在 Colab 中試用 Lyria</a></p>
+<h2 id="_1">支援的模型</h2>
+<p>Lyria API 支援下列模型：</p>
+<ul>
+<li><code>lyria-002</code></li>
+</ul>
+<h2 id="http">HTTP 請求</h2>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://LOCATION[-aiplatform.googleapis.com/v1/projects/](https://-aiplatform.googleapis.com/v1/projects/)PROJECT_ID/locations/LOCATION/publishers/google/models/lyria-002:predict \
+  -d '{
+    &quot;instances&quot;: [
+      {
+        &quot;prompt&quot;: &quot;string&quot;,
+        &quot;negative_prompt&quot;: &quot;string&quot;, // Optional
+        &quot;seed&quot;: 0 // Optional. Cannot be used with sample_count.
+      }
+    ],
+    &quot;parameters&quot;: {
+      &quot;sample_count&quot;: 1 // Optional. Cannot be used with seed.
+    }
+  }'
+</code></pre>
+<p>使用下列參數搭配 Lyria 模型。如需更多資訊，請參閱 Lyria Model Garden 資訊卡詳細資料。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prompt</code>（在 <code>instances</code> 物件中）</td>
+<td><code>string</code> 必填。要產生之音訊的美式英文 (en-us) 文字說明。範例：<em>"一首節奏快速、充滿活力的電子舞曲。"</em></td>
+</tr>
+<tr>
+<td><code>negative_prompt</code>（在 <code>instances</code> 物件中）</td>
+<td><code>string</code> 選填。要從產生音訊中排除內容的說明。範例：<em>"人聲、慢速節奏"</em></td>
+</tr>
+<tr>
+<td><code>seed</code>（在 <code>instances</code> 物件中）</td>
+<td><code>integer</code> 選填。用於確定性產生的種子。若提供，模型會嘗試在相同的提示詞和其他參數下產生相同音訊。無法在同一請求中與 <code>sample_count</code> 一起使用。範例：<code>12345</code></td>
+</tr>
+<tr>
+<td><code>sample_count</code>（在 <code>parameters</code> 物件中）</td>
+<td><code>integer</code> 選填。要產生的音訊樣本數。若未指定且未使用 seed，預設為 1。無法在同一請求中與 <code>seed</code> 一起使用。範例：<code>2</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">範例請求</h2>
+<p>使用下列請求從文字提示詞生成器樂音樂：</p>
+<h3 id="_3">文字轉音樂生成請求</h3>
+<h3 id="curl">curl</h3>
+<pre><code>curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/lyria-002:predict \
+-d '{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;A calm acoustic folk song with a gentle guitar melody and soft strings.&quot;,
+      &quot;negative_prompt&quot;: &quot;drums, electric guitar&quot;,
+      &quot;seed&quot;: 98765
+    }
+  ],
+  &quot;parameters&quot;: {}
+}'
+</code></pre>
+<h3 id="json">JSON</h3>
+<p>此範例使用 <code>seed</code> 來產生可重現的輸出。</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;A calm acoustic folk song with a gentle guitar melody and soft strings.&quot;,
+      &quot;negative_prompt&quot;: &quot;drums, electric guitar&quot;,
+      &quot;seed&quot;: 98765
+    }
+  ],
+  &quot;parameters&quot;: {}
+}
+
+</code></pre>
+<h3 id="sample_count-json">含 sample_count 的 JSON</h3>
+<p>這個範例使用 <code>sample_count</code> 產生多個樣本。</p>
+<p>若要使用 Lyria API 測試文字提示詞，請將 POST 請求傳送至發布者模型端點。下列範例會從 <code>instances</code> 物件中省略 <code>seed</code>，並在 <code>parameters</code> 物件中使用 <code>sample_count</code> 來產生多個樣本。</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;A calm acoustic folk song with a gentle guitar melody and soft strings.&quot;,
+      &quot;negative_prompt&quot;: &quot;drums, electric guitar&quot;
+    }
+  ],
+  &quot;parameters&quot;: {
+    &quot;sample_count&quot;: 2
+  }
+}
+
+</code></pre>
+<h2 id="_4">回應主體</h2>
+<p>成功的請求會傳回包含所產生音訊資料的 JSON 物件。每個產生的音訊片段長度為 30 秒，並以 48kHz 取樣率的 WAV 音訊檔提供。</p>
+<pre><code class="language-json">{
+  &quot;predictions&quot;: [
+    {
+      &quot;audioContent&quot;: &quot;BASE64_ENCODED_WAV_STRING_SAMPLE_1&quot;,
+      &quot;mimeType&quot;: &quot;audio/wav&quot;
+    }
+    // Additional audio samples will be listed here if sample_count &gt; 1
+    // e.g.,
+    //{&quot;audioContent&quot;: &quot;BASE64_ENCODED_WAV_STRING_SAMPLE_2&quot;,
+    // &quot;mimeType&quot;: &quot;audio/wav&quot;
+    //}
+  ],
+  &quot;deployedModelId&quot;: &quot;xxxxxxxxxxxxxxx&quot;, // Actual ID may vary based on deployment
+  &quot;model&quot;: &quot;projects/PROJECT_ID/locations/LOCATION/publishers/google/models/lyria-002&quot;,
+  &quot;modelDisplayName&quot;: &quot;Lyria 2&quot;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>回應元素</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>predictions</code></td>
+<td><code>array</code> 產生的音訊樣本陣列。陣列中的每個物件代表一個音訊片段。</td>
+</tr>
+<tr>
+<td><code>predictions[].audioContent</code></td>
+<td><code>string</code> 所產生 WAV 音訊資料的 Base64 編碼字串。</td>
+</tr>
+<tr>
+<td><code>predictions[].mimeType</code></td>
+<td><code>string</code> 音訊資料的 MIME 類型。對於 Lyria，這是 <code>"audio/wav"</code>。</td>
+</tr>
+<tr>
+<td><code>deployedModelId</code></td>
+<td><code>string</code> 處理該請求的已部署模型 ID（如果適用於該端點類型）。</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>string</code> 處理該請求之模型的完整資源名稱。</td>
+</tr>
+<tr>
+<td><code>modelDisplayName</code></td>
+<td><code>string</code> 模型的顯示名稱。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_5">最佳做法與限制</h2>
+<p>請參閱 Lyria 模型卡，以取得有關
+提示詞撰寫、語言支援（提示詞僅支援美式英文）、產生時間、
+輸出格式（WAV、48 kHz、30 秒純樂器片段）、安全措施，以及
+部署資訊的詳細最佳做法。</p>
+<p>重點：</p>
+<ul>
+<li><strong>詳細提示詞：</strong> 通常可產生更好的音訊。</li>
+<li><strong>指定：</strong> 曲風、情緒、樂器編制、速度。</li>
+<li><strong>負面提示：</strong> 使用 <code>negative_prompt</code> 排除特定元素。</li>
+<li><strong>輸出：</strong> 30 秒 WAV 音訊片段，48 kHz，僅限純樂器。</li>
+<li><strong>安全：</strong> 會套用內容安全篩選器、背誦檢查、藝術家意圖檢查與 SynthID 浮水印。</li>
+</ul>
+<h2 id="_6">定價</h2>
+<p>Lyria 2 的使用價格為每產生 30 秒的輸出音樂 $0.06。如需
+更多詳細資訊，請參閱
+<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">生成式 AI 定價</a>。</p>
+<h2 id="_7">更多資訊</h2>
+<ul>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/beginners-guide">Gemini Enterprise 上的
+  生成式 AI</a>。</li>
+<li>如需 Lyria 的概覽，請參閱 Model Garden (Media Studio) 中提供的模型卡。</li>
+</ul>
+<h2 id="_8">後續步驟</h2>
+<ul>
+<li>在 <a href="https://console.cloud.google.com/agent-platform/studio/media/music">Agent Studio</a> 試用 Lyria。</li>
+<li>請檢閱 <a href="https://cloud.google.com/terms">Google Cloud 服務條款</a></li>
+<li>請閱讀 <a href="https://policies.google.com/terms/generative-ai">生成式 AI 產品的附加條款</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/lyria-music-generation" target="_blank" rel="noopener">Lyria music generation</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#http">HTTP 請求</a></li><li class="l2"><a href="#_2">範例請求</a></li><li class="l3"><a href="#_3">文字轉音樂生成請求</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#json">JSON</a></li><li class="l3"><a href="#sample_count-json">含 sample_count 的 JSON</a></li><li class="l2"><a href="#_4">回應主體</a></li><li class="l2"><a href="#_5">最佳做法與限制</a></li><li class="l2"><a href="#_6">定價</a></li><li class="l2"><a href="#_7">更多資訊</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

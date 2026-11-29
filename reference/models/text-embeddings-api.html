@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文字嵌入 API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/text-embeddings-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>文字嵌入 API</div>
+<article><h1>文字嵌入 API</h1>
+<p>文字嵌入 API 會將文字資料轉換為數值向量。這些向量表示法旨在擷取其代表字詞的語意與上下文。</p>
+<h2 id="_1">支援的模型</h2>
+<p>您可以使用下列模型取得文字嵌入：</p>
+<table>
+<thead>
+<tr>
+<th>模型名稱</th>
+<th>說明</th>
+<th>輸出維度</th>
+<th>序列長度上限</th>
+<th>支援的文字語言</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gemini-embedding-001</code></td>
+<td>在英文、多語言與程式碼任務上具備最先進的效能。它統一了先前專門化的模型，例如 <code>text-embedding-005</code> 和 <code>text-multilingual-embedding-002</code> 並在各自領域達到更佳的效能。請參閱我們的 <a href="https://deepmind.google/research/publications/157741/">技術報告</a> 以取得更多詳細資訊。</td>
+<td>最多 3072</td>
+<td>2048 個 token</td>
+<td><a href="../../reference/models/text-embeddings-api.html#supported_text_languages">支援的文字語言</a></td>
+</tr>
+<tr>
+<td><code>gemini-embedding-2</code></td>
+<td>最適合嵌入長字串，包括多語言與非結構化資料。支援文字、圖片、音訊、影片和 PDF 檔案的混合。</td>
+<td>最多 3072</td>
+<td>8192 個 token</td>
+<td><a href="../../reference/models/text-embeddings-api.html#supported_text_languages">支援的文字語言</a></td>
+</tr>
+<tr>
+<td><code>text-embedding-005</code></td>
+<td>專精於英文與程式碼任務。</td>
+<td>最多 768</td>
+<td>2048 個 token</td>
+<td>英文</td>
+</tr>
+<tr>
+<td><code>text-multilingual-embedding-002</code></td>
+<td>專精於多語言任務。</td>
+<td>最多 768</td>
+<td>2048 個 token</td>
+<td><a href="../../reference/models/text-embeddings-api.html#supported_text_languages">支援的文字語言</a></td>
+</tr>
+</tbody>
+</table>
+<p>為了獲得優異的嵌入品質， <code>gemini-embedding-001</code> 是我們設計用以提供最高效能的大型模型。</p>
+<h2 id="_2">語法</h2>
+<h3 id="curl">curl</h3>
+<pre><code class="language-bash">PROJECT_ID = PROJECT_ID
+REGION = us-central1
+MODEL_ID = MODEL_ID
+
+curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+  https://${REGION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${REGION}/publishers/google/models/${MODEL_ID}:predict -d \
+  '{
+    &quot;instances&quot;: [
+      ...
+    ],
+    &quot;parameters&quot;: {
+      ...
+    }
+  }'
+</code></pre>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">PROJECT_ID = PROJECT_ID
+REGION = us-central1
+MODEL_ID = MODEL_ID
+
+import vertexai
+from vertexai.language_models import TextEmbeddingModel
+
+vertexai.init(project=PROJECT_ID, location=REGION)
+
+model = TextEmbeddingModel.from_pretrained(MODEL_ID)
+embeddings = model.get_embeddings(...)
+</code></pre>
+<h2 id="_3">參數清單</h2>
+<table>
+<thead>
+<tr>
+<th>最上層欄位</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>instances</code></td>
+<td>包含下列欄位的物件清單： - <strong><code>content</code></strong> - <strong><code>title</code></strong> （選填） - <strong><code>task_type</code></strong> （選填）</td>
+</tr>
+<tr>
+<td><code>parameters</code></td>
+<td>包含下列欄位的物件： - <strong><code>autoTruncate</code></strong> （選填） - <strong><code>outputDimensionality</code></strong> （選填）</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>instance</code> 欄位</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 您要為其產生嵌入的文字。</td>
+</tr>
+<tr>
+<td><code>task_type</code></td>
+<td>選填： <code>string</code> 用於傳達預期的下游應用程式，協助模型產生更好的嵌入。若留空，預設值為 <code>RETRIEVAL_QUERY</code>. - <code>RETRIEVAL_QUERY</code> - <code>RETRIEVAL_DOCUMENT</code> - <code>SEMANTIC_SIMILARITY</code> - <code>CLASSIFICATION</code> - <code>CLUSTERING</code> - <code>QUESTION_ANSWERING</code> - <code>FACT_VERIFICATION</code> - <code>CODE_RETRIEVAL_QUERY</code> 如需任務類型的詳細資訊，請參閱 <a href="../../models/embeddings/task-types.html">選擇嵌入任務類型</a>.</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>選填： <code>string</code> 用於協助模型產生更好的嵌入。僅適用於 <code>task_type=RETRIEVAL_DOCUMENT</code>.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="task_type"><code>task_type</code></h4>
+<p>下表說明 <code>task_type</code> 參數值及其使用案例：</p>
+<table>
+<thead>
+<tr>
+<th><code>task_type</code></th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RETRIEVAL_QUERY</code></td>
+<td>指定給定文字在搜尋或擷取情境中是查詢。文件端請使用 RETRIEVAL_DOCUMENT。</td>
+</tr>
+<tr>
+<td><code>RETRIEVAL_DOCUMENT</code></td>
+<td>指定給定文字在搜尋或擷取情境中是文件。</td>
+</tr>
+<tr>
+<td><code>SEMANTIC_SIMILARITY</code></td>
+<td>指定給定文字用於語意文字相似度（STS）。</td>
+</tr>
+<tr>
+<td><code>CLASSIFICATION</code></td>
+<td>指定該嵌入用於分類。</td>
+</tr>
+<tr>
+<td><code>CLUSTERING</code></td>
+<td>指定該嵌入用於叢集化。</td>
+</tr>
+<tr>
+<td><code>QUESTION_ANSWERING</code></td>
+<td>指定查詢嵌入用於回答問題。文件端請使用 RETRIEVAL_DOCUMENT。</td>
+</tr>
+<tr>
+<td><code>FACT_VERIFICATION</code></td>
+<td>指定查詢嵌入用於事實查核。文件端請使用 RETRIEVAL_DOCUMENT。</td>
+</tr>
+<tr>
+<td><code>CODE_RETRIEVAL_QUERY</code></td>
+<td>指定查詢嵌入用於 Java 與 Python 的程式碼擷取。文件端請使用 RETRIEVAL_DOCUMENT。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>擷取工作</strong>:</p>
+<p>查詢：使用 task_type=<code>RETRIEVAL_QUERY</code> 表示輸入文字是搜尋查詢。語料庫：使用 task_type=<code>RETRIEVAL_DOCUMENT</code> 表示輸入文字是正在搜尋之文件集合的一部分。</p>
+<p><strong>相似度工作</strong>:</p>
+<p>語意相似度：使用 task_type= <code>SEMANTIC_SIMILARITY</code> 套用於兩段輸入文字，以評估其整體語意相似度。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <code>SEMANTIC_SIMILARITY</code> 並非用於文件搜尋與資訊檢索等擷取用途。如要用於這些用途，請改用 <code>RETRIEVAL_DOCUMENT</code>, <code>RETRIEVAL_QUERY</code>, <code>QUESTION_ANSWERING</code>，以及 <code>FACT_VERIFICATION</code>.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th><code>parameters</code> 欄位</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>autoTruncate</code></td>
+<td>選填： <code>bool</code> 設為 true 時，輸入文字會被截斷。設為 false 時，若輸入文字超過模型支援的長度上限，就會傳回錯誤。預設值為 true。</td>
+</tr>
+<tr>
+<td><code>outputDimensionality</code></td>
+<td>選填： <code>int</code> 用於指定輸出嵌入大小。若設定，輸出嵌入將截斷為指定的大小。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_4">請求主體</h3>
+<pre><code class="language-json">{
+  &quot;instances&quot;: [
+    {
+      &quot;task_type&quot;: &quot;RETRIEVAL_DOCUMENT&quot;,
+      &quot;title&quot;: &quot;document title&quot;,
+      &quot;content&quot;: &quot;I would like embeddings for this text!&quot;
+    },
+  ]
+}
+</code></pre>
+<h3 id="_5">回應主體</h3>
+<pre><code class="language-javascript">{
+  &quot;predictions&quot;: [
+    {
+      &quot;embeddings&quot;: {
+        &quot;statistics&quot;: {
+          &quot;truncated&quot;: boolean,
+          &quot;token_count&quot;: integer
+        },
+        &quot;values&quot;: [ number ]
+      }
+    }
+  ]
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>回應元素</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>predictions</code></td>
+<td>具有下列欄位的物件清單： - <strong><code>embeddings</code></strong>：由輸入文字產生的結果。包含下列欄位： - <strong><code>values</code></strong> - <strong><code>statistics</code></strong></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>embeddings</code> 欄位</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>values</code></td>
+<td>一組 <code>float</code>s。 <code>values</code> 欄位包含指定輸入文字中語意內容的數值編碼（嵌入向量）。</td>
+</tr>
+<tr>
+<td><code>statistics</code></td>
+<td>從輸入文字計算出的統計資料。包含： - <strong><code>truncated</code></strong>：指出輸入文字是否因為超過模型允許的 token 數量上限而被截斷。- <strong><code>token_count</code></strong>：輸入文字的 token 數量。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_6">範例回應</h4>
+<pre><code class="language-json">{
+  &quot;predictions&quot;: [
+    {
+      &quot;embeddings&quot;: {
+        &quot;values&quot;: [
+          0.0058424929156899452,
+          0.011848051100969315,
+          0.032247550785541534,
+          -0.031829461455345154,
+          -0.055369812995195389,
+          ...
+        ],
+        &quot;statistics&quot;: {
+          &quot;token_count&quot;: 4,
+          &quot;truncated&quot;: false
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<h2 id="_7">範例</h2>
+<h3 id="_8">嵌入文字字串</h3>
+<p>下列範例說明如何取得文字字串的嵌入。</p>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="TEXT" translate="no">TEXT</var>：您要為其產生嵌入的文字。 <strong>限制：</strong> 五段文字，每段最多 2,048 個 token，適用於所有模型，但 <code>textembedding-gecko@001</code>。下列項目的輸入 token 長度上限為 <code>textembedding-gecko@001</code> 為 3072。針對 <code>gemini-embedding-001</code>，每個請求只能包含單一輸入文字。如需更多資訊，請參閱 <a href="../../models/quotas.html#text-embedding-limits">文字嵌入限制</a>.</li>
+<li><var class="edit" scope="AUTO_TRUNCATE" translate="no">AUTO_TRUNCATE</var>：如果設為 <code>false</code>，超過 token 限制的文字會導致請求失敗。預設值為 <code>true</code>.</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/gemini-embedding-001:predict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    { &quot;content&quot;: &quot;TEXT&quot;}
+  ],
+  &quot;parameters&quot;: { 
+    &quot;autoTruncate&quot;: AUTO_TRUNCATE 
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/gemini-embedding-001:predict&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://us-central1-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/us-central1/publishers/google/models/gemini-embedding-001:predict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應會收到類似下列的 JSON 回應。請注意 <code>values</code> 已遭截斷以節省空間。</p>
+<h4 id="_9">回應</h4>
+<pre><code>{
+  &quot;predictions&quot;: [
+    {
+      &quot;embeddings&quot;: {
+        &quot;statistics&quot;: {
+          &quot;truncated&quot;: false,
+          &quot;token_count&quot;: 6
+        },
+        &quot;values&quot;: [ ... ]
+      }
+    }
+  ]
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>在嘗試這個範例前，請先按照下列連結中的 Python 設定操作說明： <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>.</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<pre><code class="language-python">from google import genai
+from google.genai.types import EmbedContentConfig
+
+client = genai.Client()
+response = client.models.embed_content(
+    model=&quot;gemini-embedding-001&quot;,
+    contents=[
+        &quot;How do I get a driver's license/learner's permit?&quot;,
+        &quot;How long is my driver's license valid for?&quot;,
+        &quot;Driver's knowledge test study guide&quot;,
+    ],
+    config=EmbedContentConfig(
+        task_type=&quot;RETRIEVAL_DOCUMENT&quot;,  # Optional
+        output_dimensionality=3072,  # Optional
+        title=&quot;Driver's License&quot;,  # Optional
+    ),
+)
+print(response)
+# Example response:
+# embeddings=[ContentEmbedding(values=[-0.06302902102470398, 0.00928034819662571, 0.014716853387653828, -0.028747491538524628, ... ],
+# statistics=ContentEmbeddingStatistics(truncated=False, token_count=13.0))]
+# metadata=EmbedContentMetadata(billable_character_count=112)
+</code></pre>
+<h3 id="go">Go</h3>
+<p>在嘗試這個範例前，請先按照下列連結中的 Go 設定操作說明： <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>.</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<pre><code class="language-go">import (
+    &quot;context&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+
+    aiplatform &quot;cloud.google.com/go/aiplatform/apiv1&quot;
+    &quot;cloud.google.com/go/aiplatform/apiv1/aiplatformpb&quot;
+
+    &quot;google.golang.org/api/option&quot;
+    &quot;google.golang.org/protobuf/types/known/structpb&quot;
+)
+
+// embedTexts shows how embeddings are set for gemini-embedding-001 model
+func embedTexts(w io.Writer, project, location string) error {
+    // location := &quot;us-central1&quot;
+    ctx := context.Background()
+
+    apiEndpoint := fmt.Sprintf(&quot;%s-aiplatform.googleapis.com:443&quot;, location)
+    dimensionality := 3072
+    model := &quot;gemini-embedding-001&quot;
+    texts := []string{&quot;banana muffins? &quot;, &quot;banana bread? banana muffins?&quot;}
+
+    client, err := aiplatform.NewPredictionClient(ctx, option.WithEndpoint(apiEndpoint))
+    if err != nil {
+        return err
+    }
+    defer client.Close()
+
+    endpoint := fmt.Sprintf(&quot;projects/%s/locations/%s/publishers/google/models/%s&quot;, project, location, model)
+    allEmbeddings := make([][]float32, 0, len(texts))
+    // gemini-embedding-001 takes 1 input at a time
+    for _, text := range texts {
+        instances := make([]*structpb.Value, 1)
+        instances[0] = structpb.NewStructValue(&amp;structpb.Struct{
+            Fields: map[string]*structpb.Value{
+                &quot;content&quot;:   structpb.NewStringValue(text),
+                &quot;task_type&quot;: structpb.NewStringValue(&quot;QUESTION_ANSWERING&quot;),
+            },
+        })
+
+        params := structpb.NewStructValue(&amp;structpb.Struct{
+            Fields: map[string]*structpb.Value{
+                &quot;outputDimensionality&quot;: structpb.NewNumberValue(float64(dimensionality)),
+            },
+        })
+
+        req := &amp;aiplatformpb.PredictRequest{
+            Endpoint:   endpoint,
+            Instances:  instances,
+            Parameters: params,
+        }
+        resp, err := client.Predict(ctx, req)
+        if err != nil {
+            return err
+        }
+
+        // Process the prediction for the single text
+        // The response will contain one prediction because we sent one instance.
+        if len(resp.Predictions) == 0 {
+            return fmt.Errorf(&quot;no predictions returned for text \&quot;%s\&quot;&quot;, text)
+        }
+
+        prediction := resp.Predictions[0]
+        embeddingValues := prediction.GetStructValue().Fields[&quot;embeddings&quot;].GetStructValue().Fields[&quot;values&quot;].GetListValue().Values
+
+        currentEmbedding := make([]float32, len(embeddingValues))
+        for j, value := range embeddingValues {
+            currentEmbedding[j] = float32(value.GetNumberValue())
+        }
+        allEmbeddings = append(allEmbeddings, currentEmbedding)
+    }
+
+    if len(allEmbeddings) &gt; 0 {
+        fmt.Fprintf(w, &quot;Dimensionality: %d. Embeddings length: %d&quot;, len(allEmbeddings[0]), len(allEmbeddings))
+    } else {
+        fmt.Fprintln(w, &quot;No texts were processed.&quot;)
+    }
+    return nil
+}
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在嘗試這個範例前，請先按照下列連結中的 Java 設定操作說明： <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>.</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<pre><code class="language-java">import static java.util.stream.Collectors.toList;
+
+import com.google.cloud.aiplatform.v1.EndpointName;
+import com.google.cloud.aiplatform.v1.PredictRequest;
+import com.google.cloud.aiplatform.v1.PredictResponse;
+import com.google.cloud.aiplatform.v1.PredictionServiceClient;
+import com.google.cloud.aiplatform.v1.PredictionServiceSettings;
+import com.google.protobuf.Struct;
+import com.google.protobuf.Value;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.OptionalInt;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public class PredictTextEmbeddingsSample {
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace these variables before running the sample.
+    // Details about text embedding request structure and supported models are available in:
+    // https://cloud.google.com/vertex-ai/docs/generative-ai/embeddings/get-text-embeddings
+    String endpoint = &quot;us-central1-aiplatform.googleapis.com:443&quot;;
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String model = &quot;gemini-embedding-001&quot;;
+    predictTextEmbeddings(
+        endpoint,
+        project,
+        model,
+        List.of(&quot;banana bread?&quot;, &quot;banana muffins?&quot;),
+        &quot;QUESTION_ANSWERING&quot;,
+        OptionalInt.of(3072));
+  }
+
+  // Gets text embeddings from a pretrained, foundational model.
+  public static List&lt;List&lt;Float&gt;&gt; predictTextEmbeddings(
+      String endpoint,
+      String project,
+      String model,
+      List&lt;String&gt; texts,
+      String task,
+      OptionalInt outputDimensionality)
+      throws IOException {
+    PredictionServiceSettings settings =
+        PredictionServiceSettings.newBuilder().setEndpoint(endpoint).build();
+    Matcher matcher = Pattern.compile(&quot;^(?&lt;Location&gt;\\w+-\\w+)&quot;).matcher(endpoint);
+    String location = matcher.matches() ? matcher.group(&quot;Location&quot;) : &quot;us-central1&quot;;
+    EndpointName endpointName =
+        EndpointName.ofProjectLocationPublisherModelName(project, location, &quot;google&quot;, model);
+
+    List&lt;List&lt;Float&gt;&gt; floats = new ArrayList&lt;&gt;();
+    // You can use this prediction service client for multiple requests.
+    try (PredictionServiceClient client = PredictionServiceClient.create(settings)) {
+      // gemini-embedding-001 takes one input at a time.
+      for (int i = 0; i &lt; texts.size(); i++) {
+        PredictRequest.Builder request = 
+            PredictRequest.newBuilder().setEndpoint(endpointName.toString());
+        if (outputDimensionality.isPresent()) {
+          request.setParameters(
+              Value.newBuilder()
+                  .setStructValue(
+                      Struct.newBuilder()
+                          .putFields(
+                              &quot;outputDimensionality&quot;, valueOf(outputDimensionality.getAsInt()))
+                          .build()));
+        }
+        request.addInstances(
+            Value.newBuilder()
+                .setStructValue(
+                    Struct.newBuilder()
+                        .putFields(&quot;content&quot;, valueOf(texts.get(i)))
+                        .putFields(&quot;task_type&quot;, valueOf(task))
+                        .build()));
+        PredictResponse response = client.predict(request.build());
+
+        for (Value prediction : response.getPredictionsList()) {
+          Value embeddings = prediction.getStructValue().getFieldsOrThrow(&quot;embeddings&quot;);
+          Value values = embeddings.getStructValue().getFieldsOrThrow(&quot;values&quot;);
+          floats.add(
+              values.getListValue().getValuesList().stream()
+                  .map(Value::getNumberValue)
+                  .map(Double::floatValue)
+                  .collect(toList()));
+        }
+      }
+      return floats;
+    }
+  }
+
+  private static Value valueOf(String s) {
+    return Value.newBuilder().setStringValue(s).build();
+  }
+
+  private static Value valueOf(int n) {
+    return Value.newBuilder().setNumberValue(n).build();
+  }
+}
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<p>在嘗試這個範例前，請先按照下列連結中的 Node.js 設定操作說明： <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">使用用戶端程式庫的 Agent Platform 快速入門</a>.</p>
+<p>如要向 Agent Platform 進行驗證，請設定 Application Default Credentials。詳情請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>.</p>
+<pre><code class="language-javascript">async function main(
+  project,
+  model = 'gemini-embedding-001',
+  texts = 'banana bread?;banana muffins?',
+  task = 'QUESTION_ANSWERING',
+  dimensionality = 0,
+  apiEndpoint = 'us-central1-aiplatform.googleapis.com'
+) {
+  const aiplatform = require('@google-cloud/aiplatform');
+  const {PredictionServiceClient} = aiplatform.v1;
+  const {helpers} = aiplatform; // helps construct protobuf.Value objects.
+  const clientOptions = {apiEndpoint: apiEndpoint};
+  const location = 'us-central1';
+  const endpoint = `projects/${project}/locations/${location}/publishers/google/models/${model}`;
+
+  async function callPredict() {
+    const instances = texts
+      .split(';')
+      .map(e =&gt; helpers.toValue({content: e, task_type: task}));
+
+    const client = new PredictionServiceClient(clientOptions);
+    const parameters = helpers.toValue(
+      dimensionality &gt; 0 ? {outputDimensionality: parseInt(dimensionality)} : {}
+    );
+    const allEmbeddings = []
+    // gemini-embedding-001 takes one input at a time.
+    for (const instance of instances) {
+      const request = {endpoint, instances: [instance], parameters};
+      const [response] = await client.predict(request);
+      const predictions = response.predictions;
+
+      const embeddings = predictions.map(p =&gt; {
+        const embeddingsProto = p.structValue.fields.embeddings;
+        const valuesProto = embeddingsProto.structValue.fields.values;
+        return valuesProto.listValue.values.map(v =&gt; v.numberValue);
+      });
+
+      allEmbeddings.push(embeddings[0])
+    }
+
+
+    console.log('Got embeddings: \n' + JSON.stringify(allEmbeddings));
+  }
+
+  callPredict();
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_10">支援的文字語言</h2>
+<p>所有文字嵌入模型都支援英文文字，並已針對英文文字進行評估。 <code>text-multilingual-embedding-002</code> 模型另外支援並已針對下列語言進行評估：</p>
+<ul>
+<li><strong>已評估的語言：</strong> <code>Arabic (ar)</code>, <code>Bengali (bn)</code>, <code>English (en)</code>, <code>Spanish (es)</code>, <code>German (de)</code>, <code>Persian (fa)</code>, <code>Finnish (fi)</code>, <code>French (fr)</code>, <code>Hindi (hi)</code>, <code>Indonesian (id)</code>, <code>Japanese (ja)</code>, <code>Korean (ko)</code>, <code>Russian (ru)</code>, <code>Swahili (sw)</code>, <code>Telugu (te)</code>, <code>Thai (th)</code>, <code>Yoruba (yo)</code>, <code>Chinese (zh)</code></li>
+<li><strong>支援的語言</strong> : <code>Afrikaans</code>, <code>Albanian</code>, <code>Amharic</code>, <code>Arabic</code>, <code>Armenian</code>, <code>Azerbaijani</code>, <code>Basque</code>, <code>Belarusiasn</code>, <code>Bengali</code>, <code>Bulgarian</code>, <code>Burmese</code>, <code>Catalan</code>, <code>Cebuano</code>, <code>Chichewa</code>, <code>Chinese</code>, <code>Corsican</code>, <code>Czech</code>, <code>Danish</code>, <code>Dutch</code>, <code>English</code>, <code>Esperanto</code>, <code>Estonian</code>, <code>Filipino</code>, <code>Finnish</code>, <code>French</code>, <code>Galician</code>, <code>Georgian</code>, <code>German</code>, <code>Greek</code>, <code>Gujarati</code>, <code>Haitian Creole</code>, <code>Hausa</code>, <code>Hawaiian</code>, <code>Hebrew</code>, <code>Hindi</code>, <code>Hmong</code>, <code>Hungarian</code>, <code>Icelandic</code>, <code>Igbo</code>, <code>Indonesian</code>, <code>Irish</code>, <code>Italian</code>, <code>Japanese</code>, <code>Javanese</code>, <code>Kannada</code>, <code>Kazakh</code>, <code>Khmer</code>, <code>Korean</code>, <code>Kurdish</code>, <code>Kyrgyz</code>, <code>Lao</code>, <code>Latin</code>, <code>Latvian</code>, <code>Lithuanian</code>, <code>Luxembourgish</code>, <code>Macedonian</code>, <code>Malagasy</code>, <code>Malay</code>, <code>Malayalam</code>, <code>Maltese</code>, <code>Maori</code>, <code>Marathi</code>, <code>Mongolian</code>, <code>Nepali</code>, <code>Norwegian</code>, <code>Pashto</code>, <code>Persian</code>, <code>Polish</code>, <code>Portuguese</code>, <code>Punjabi</code>, <code>Romanian</code>, <code>Russian</code>, <code>Samoan</code>, <code>Scottish Gaelic</code>, <code>Serbian</code>, <code>Shona</code>, <code>Sindhi</code>, <code>Sinhala</code>, <code>Slovak</code>, <code>Slovenian</code>, <code>Somali</code>, <code>Sotho</code>, <code>Spanish</code>, <code>Sundanese</code>, <code>Swahili</code>, <code>Swedish</code>, <code>Tajik</code>, <code>Tamil</code>, <code>Telugu</code>, <code>Thai</code>, <code>Turkish</code>, <code>Ukrainian</code>, <code>Urdu</code>, <code>Uzbek</code>, <code>Vietnamese</code>, <code>Welsh</code>, <code>West Frisian</code>, <code>Xhosa</code>, <code>Yiddish</code>, <code>Yoruba</code>, <code>Zulu</code>.</li>
+</ul>
+<p><code>gemini-embedding-001</code> 模型支援下列語言：</p>
+<p><code>Arabic</code>, <code>Bengali</code>, <code>Bulgarian</code>, <code>Chinese (Simplified and Traditional)</code>, <code>Croatian</code>, <code>Czech</code>, <code>Danish</code>, <code>Dutch</code>, <code>English</code>, <code>Estonian</code>, <code>Finnish</code>, <code>French</code>, <code>German</code>, <code>Greek</code>, <code>Hebrew</code>, <code>Hindi</code>, <code>Hungarian</code>, <code>Indonesian</code>, <code>Italian</code>, <code>Japanese</code>, <code>Korean</code>, <code>Latvian</code>, <code>Lithuanian</code>, <code>Norwegian</code>, <code>Polish</code>, <code>Portuguese</code>, <code>Romanian</code>, <code>Russian</code>, <code>Serbian</code>, <code>Slovak</code>, <code>Slovenian</code>, <code>Spanish</code>, <code>Swahili</code>, <code>Swedish</code>, <code>Thai</code>, <code>Turkish</code>, <code>Ukrainian</code>, <code>Vietnamese</code>, <code>Afrikaans</code>, <code>Amharic</code>, <code>Assamese</code>, <code>Azerbaijani</code>, <code>Belarusian</code>, <code>Bosnian</code>, <code>Catalan</code>, <code>Cebuano</code>, <code>Corsican</code>, <code>Welsh</code>, <code>Dhivehi</code>, <code>Esperanto</code>, <code>Basque</code>, <code>Persian</code>, <code>Filipino (Tagalog)</code>, <code>Frisian</code>, <code>Irish</code>, <code>Scots Gaelic</code>, <code>Galician</code>, <code>Gujarati</code>, <code>Hausa</code>, <code>Hawaiian</code>, <code>Hmong</code>, <code>Haitian Creole</code>, <code>Armenian</code>, <code>Igbo</code>, <code>Icelandic</code>, <code>Javanese</code>, <code>Georgian</code>, <code>Kazakh</code>, <code>Khmer</code>, <code>Kannada</code>, <code>Krio</code>, <code>Kurdish</code>, <code>Kyrgyz</code>, <code>Latin</code>, <code>Luxembourgish</code>, <code>Lao</code>, <code>Malagasy</code>, <code>Maori</code>, <code>Macedonian</code>, <code>Malayalam</code>, <code>Mongolian</code>, <code>Meiteilon (Manipuri)</code>, <code>Marathi</code>, <code>Malay</code>, <code>Maltese</code>, <code>Myanmar (Burmese)</code>, <code>Nepali</code>, <code>Nyanja (Chichewa)</code>, <code>Odia (Oriya)</code>, <code>Punjabi</code>, <code>Pashto</code>, <code>Sindhi</code>, <code>Sinhala (Sinhalese)</code>, <code>Samoan</code>, <code>Shona</code>, <code>Somali</code>, <code>Albanian</code>, <code>Sesotho</code>, <code>Sundanese</code>, <code>Tamil</code>, <code>Telugu</code>, <code>Tajik</code>, <code>Uyghur</code>, <code>Urdu</code>, <code>Uzbek</code>, <code>Xhosa</code>, <code>Yiddish</code>, <code>Yoruba</code>, <code>Zulu</code>.</p>
+<h2 id="_11">模型版本</h2>
+<p>如要使用目前的穩定模型，請指定模型版本號碼，例如 <code>gemini-embedding-001</code>。不建議指定未含版本號的模型，因為它只是指向另一個模型的舊式指標，並不穩定。</p>
+<p>詳情請參閱 <a href="../../models/model-versions.html">模型版本與生命週期</a>.</p>
+<h2 id="_12">後續步驟</h2>
+<p>如需詳細說明文件，請參閱下列內容：</p>
+<ul>
+<li><a href="../../models/embeddings/get-text-embeddings.html">文字嵌入</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api" target="_blank" rel="noopener">Text embeddings API</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#_2">語法</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_3">參數清單</a></li><li class="l3"><a href="#task_type">task_type</a></li><li class="l3"><a href="#_4">請求主體</a></li><li class="l3"><a href="#_5">回應主體</a></li><li class="l2"><a href="#_7">範例</a></li><li class="l3"><a href="#_8">嵌入文字字串</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l2"><a href="#_10">支援的文字語言</a></li><li class="l2"><a href="#_11">模型版本</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

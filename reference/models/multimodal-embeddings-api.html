@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多模態嵌入 API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/multimodal-embeddings-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>多模態嵌入 API</div>
+<article><h1>多模態嵌入 API</h1>
+<p>Multimodal embeddings API 會根據您
+提供的輸入產生向量，其中可包含圖片、文字和影片資料的組合。接著，
+嵌入向量可用於後續工作，例如圖片
+分類或影片內容審核。</p>
+<p>如需更多概念性資訊，請參閱
+<a href="../../models/embeddings/get-multimodal-embeddings.html">取得多模態嵌入</a>。</p>
+<h2 id="_1">支援的模型</h2>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>程式碼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Embeddings for Multimodal</td>
+<td><code>gemini-embedding-2</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_2">範例語法</h2>
+<p>傳送多模態嵌入 API 請求的語法。</p>
+<h3 id="curl">curl</h3>
+<pre><code class="language-bash">curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+
+https://${LOCATION}-aiplatform.googleapis.com/v1/projects/${PROJECT_ID}/locations/${LOCATION}/publishers/google/models/${MODEL_ID}:predict \
+-d '{
+&quot;instances&quot;: [
+  ...
+],
+}'
+</code></pre>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">from google import genai
+
+    client = genai.Client()
+    client.models.embed_content(...)
+</code></pre>
+<h2 id="_3">參數清單</h2>
+<p>請參閱<a href="../../reference/models/multimodal-embeddings-api.html#examples">範例</a>以取得實作詳細資料。</p>
+<h3 id="_4">請求主體</h3>
+<pre><code class="language-javascript">{
+  &quot;instances&quot;: [
+    {
+      &quot;text&quot;: string,
+      &quot;image&quot;: {
+        // Union field can be only one of the following:
+        &quot;bytesBase64Encoded&quot;: string,
+        &quot;gcsUri&quot;: string,
+        // End of list of possible types for union field.
+        &quot;mimeType&quot;: string
+      },
+      &quot;video&quot;: {
+        // Union field can be only one of the following:
+        &quot;bytesBase64Encoded&quot;: string,
+        &quot;gcsUri&quot;: string,
+        // End of list of possible types for union field.
+        &quot;videoSegmentConfig&quot;: {
+          &quot;startOffsetSec&quot;: integer,
+          &quot;endOffsetSec&quot;: integer,
+          &quot;intervalSec&quot;: integer
+        }
+      }
+    }
+  ],
+  &quot;parameters&quot;: {
+    &quot;dimension&quot;: integer
+  }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td>選填：<code>Image</code> 要為其產生嵌入的圖片。</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>選填：<code>String</code> 要為其產生嵌入的文字。</td>
+</tr>
+<tr>
+<td><code>video</code></td>
+<td>選填：<code>Video</code> 要為其產生嵌入的影片片段。</td>
+</tr>
+<tr>
+<td><code>dimension</code></td>
+<td>選填：<code>Int</code> 嵌入的維度，會包含在回應中。僅適用於文字和圖片輸入。可接受的值：<code>128</code>、<code>256</code>、<code>512</code> 或 <code>1408</code>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">圖片</h4>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bytesBase64Encoded</code></td>
+<td>選填：<code>String</code> 以 base64 字串編碼的圖片位元組。必須是 <code>bytesBase64Encoded</code> 或 <code>gcsUri</code> 其中之一。</td>
+</tr>
+<tr>
+<td><code>gcsUri</code></td>
+<td>選填。<code>String</code> 要執行嵌入之圖片的 Cloud Storage 位置。<code>bytesBase64Encoded</code> 或 <code>gcsUri</code> 其中之一。</td>
+</tr>
+<tr>
+<td><code>mimeType</code></td>
+<td>選填。<code>String</code> 圖片內容的 MIME 類型。支援的值：<code>image/jpeg</code> 和 <code>image/png</code>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_6">影片</h4>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bytesBase64Encoded</code></td>
+<td>選填：<code>String</code> 以 base64 字串編碼的影片位元組。<code>bytesBase64Encoded</code> 或 <code>gcsUri</code> 其中之一。</td>
+</tr>
+<tr>
+<td><code>gcsUri</code></td>
+<td>選填：<code>String</code> 要對其執行嵌入的影片在 Cloud Storage 的位置。<code>bytesBase64Encoded</code> 或 <code>gcsUri</code> 其中之一。</td>
+</tr>
+<tr>
+<td><code>videoSegmentConfig</code></td>
+<td>選填：<code>VideoSegmentConfig</code> 影片片段設定。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="videosegmentconfig">VideoSegmentConfig</h5>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>startOffsetSec</code></td>
+<td>選填：<code>Int</code> 影片片段的開始偏移，單位為秒。若未指定，會以 <code>max(0, endOffsetSec - 120)</code> 計算。</td>
+</tr>
+<tr>
+<td><code>endOffsetSec</code></td>
+<td>選填：<code>Int</code> 影片片段的結束偏移，單位為秒。若未指定，會以 <code>min(video length, startOffSec + 120)</code> 計算。若同時指定 <code>startOffSec</code> 和 <code>endOffSec</code>，<code>endOffsetSec</code> 會調整為 <code>min(startOffsetSec+120, endOffsetSec)</code>。</td>
+</tr>
+<tr>
+<td><code>intervalSec</code></td>
+<td>選填。<code>Int</code> 要產生嵌入的影片間隔。<code>interval_sec</code> 的最小值為 4。若間隔小於 <code>4</code>，會傳回 <code>InvalidArgumentError</code>。間隔的最大值沒有限制。不過，若間隔大於 <code>min(video length, 120s)</code>，會影響所產生嵌入的品質。預設值：<code>16</code>。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">回應主體</h3>
+<pre><code class="language-javascript">{
+  &quot;predictions&quot;: [
+    {
+      &quot;textEmbedding&quot;: [
+        float,
+        // array of 128, 256, 512, or 1408 float values
+        float
+      ],
+      &quot;imageEmbedding&quot;: [
+        float,
+        // array of 128, 256, 512, or 1408 float values
+        float
+      ],
+      &quot;videoEmbeddings&quot;: [
+        {
+          &quot;startOffsetSec&quot;: integer,
+          &quot;endOffsetSec&quot;: integer,
+          &quot;embedding&quot;: [
+            float,
+            // array of 1408 float values
+            float
+          ]
+        }
+      ]
+    }
+  ],
+  &quot;deployedModelId&quot;: string
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>回應元素</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>imageEmbedding</code></td>
+<td>128、256、512 或 1408 維的浮點數清單。</td>
+</tr>
+<tr>
+<td><code>textEmbedding</code></td>
+<td>128、256、512 或 1408 維的浮點數清單。</td>
+</tr>
+<tr>
+<td><code>videoEmbeddings</code></td>
+<td>1408 維的浮點數清單，並包含產生嵌入所對應之影片片段的開始與結束時間（以秒為單位）。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">範例</h2>
+<h3 id="_9">基本用途</h3>
+<h4 id="_10">從圖片產生嵌入</h4>
+<p>使用下列範例為圖片產生嵌入。</p>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，
+請先進行下列取代：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">TEXT</var>：要取得嵌入的目標文字。例如，<code>a
+  cat</code>。</li>
+<li><var translate="no">B64_ENCODED_IMG</var>：要取得嵌入的目標圖片。圖片必須指定為 <a href="../../tutorials/base64-encode.html">base64 編碼</a> 的位元組字串。</li>
+</ul>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;text&quot;: &quot;TEXT&quot;,
+      &quot;image&quot;: {
+        &quot;bytesBase64Encoded&quot;: &quot;B64_ENCODED_IMG&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前作用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用您的使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，登入 <code>gcloud</code> CLI。您可執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>模型傳回的嵌入是 1408 維浮點數向量。下列範例回應為節省空間而縮短。</p>
+<pre><code>{
+  &quot;predictions&quot;: [
+    {
+      &quot;textEmbedding&quot;: [
+        0.010477379,
+        -0.00399621,
+        0.00576670747,
+        [...]
+        -0.00823613815,
+        -0.0169572588,
+        -0.00472954148
+      ],
+      &quot;imageEmbedding&quot;: [
+        0.00262696808,
+        -0.00198890246,
+        0.0152047109,
+        -0.0103145819,
+        [...]
+        0.0324628279,
+        0.0284924973,
+        0.011650892,
+        -0.00452344026
+      ]
+    }
+  ],
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;
+}
+</code></pre>
+<h3 id="python_1">Python</h3>
+<p>嘗試此範例前，請依照 Python 設定說明操作，說明位於
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門（使用
+用戶端程式庫）</a>。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+
+def embed_content() -&gt; types.EmbedContentResponse:
+    client = genai.Client()
+
+    content = types.Content(
+        parts=[
+            types.Part.from_uri(
+                file_uri=&quot;gs://cloud-samples-data/vertex-ai/llm/prompts/landmark1.png&quot;,
+                mime_type=&quot;image/png&quot;,
+            ),
+            types.Part.from_text(text=&quot;Colosseum&quot;),
+        ],
+    )
+
+    response = client.models.embed_content(
+        model=&quot;gemini-embedding-2&quot;,
+        contents=[content],
+        config=types.EmbedContentConfig(
+            output_dimensionality=1408,
+        ),
+    )
+    print(response)
+    # Example response:
+    # embeddings=[ContentEmbedding(values=[-0.0123147098, 0.0727171078, ...])]
+    return response
+
+</code></pre>
+<h3 id="nodejs">Node.js</h3>
+<p>在試用這個範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門：使用
+用戶端程式庫</a>中的 Node.js 設定操作說明進行。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-javascript">/**
+ * TODO(developer): Uncomment these variables before running the sample.\
+ * (Not necessary if passing values as arguments)
+ */
+// const project = 'YOUR_PROJECT_ID';
+// const location = 'YOUR_PROJECT_LOCATION';
+// const baseImagePath = 'YOUR_BASE_IMAGE_PATH';
+// const textPrompt = 'YOUR_TEXT_PROMPT';
+const aiplatform = require('@google-cloud/aiplatform');
+
+// Imports the Google Cloud Prediction service client
+const {PredictionServiceClient} = aiplatform.v1;
+
+// Import the helper module for converting arbitrary protobuf.Value objects.
+const {helpers} = aiplatform;
+
+// Specifies the location of the api endpoint
+const clientOptions = {
+  apiEndpoint: 'us-central1-aiplatform.googleapis.com',
+};
+const publisher = 'google';
+const model = 'multimodalembedding@001';
+
+// Instantiates a client
+const predictionServiceClient = new PredictionServiceClient(clientOptions);
+
+async function predictImageFromImageAndText() {
+  // Configure the parent resource
+  const endpoint = `projects/${project}/locations/${location}/publishers/${publisher}/models/${model}`;
+
+  const fs = require('fs');
+  const imageFile = fs.readFileSync(baseImagePath);
+
+  // Convert the image data to a Buffer and base64 encode it.
+  const encodedImage = Buffer.from(imageFile).toString('base64');
+
+  const prompt = {
+    text: textPrompt,
+    image: {
+      bytesBase64Encoded: encodedImage,
+    },
+  };
+  const instanceValue = helpers.toValue(prompt);
+  const instances = [instanceValue];
+
+  const parameter = {
+    sampleCount: 1,
+  };
+  const parameters = helpers.toValue(parameter);
+
+  const request = {
+    endpoint,
+    instances,
+    parameters,
+  };
+
+  // Predict request
+  const [response] = await predictionServiceClient.predict(request);
+  console.log('Get image embedding response');
+  const predictions = response.predictions;
+  console.log('\tPredictions :');
+  for (const prediction of predictions) {
+    console.log(`\t\tPrediction : ${JSON.stringify(prediction)}`);
+  }
+}
+
+await predictImageFromImageAndText();
+</code></pre>
+<h3 id="java">Java</h3>
+<p>在試用這個範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門：使用
+用戶端程式庫</a>中的 Java 設定操作說明進行。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-java">
+import com.google.cloud.aiplatform.v1beta1.EndpointName;
+import com.google.cloud.aiplatform.v1beta1.PredictResponse;
+import com.google.cloud.aiplatform.v1beta1.PredictionServiceClient;
+import com.google.cloud.aiplatform.v1beta1.PredictionServiceSettings;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.protobuf.InvalidProtocolBufferException;
+import com.google.protobuf.Value;
+import com.google.protobuf.util.JsonFormat;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class PredictImageFromImageAndTextSample {
+
+  public static void main(String[] args) throws IOException {
+    // TODO(developer): Replace this variable before running the sample.
+    String project = &quot;YOUR_PROJECT_ID&quot;;
+    String textPrompt = &quot;YOUR_TEXT_PROMPT&quot;;
+    String baseImagePath = &quot;YOUR_BASE_IMAGE_PATH&quot;;
+
+    // Learn how to use text prompts to update an image:
+    // https://cloud.google.com/vertex-ai/docs/generative-ai/image/edit-images
+    Map&lt;String, Object&gt; parameters = new HashMap&lt;String, Object&gt;();
+    parameters.put(&quot;sampleCount&quot;, 1);
+
+    String location = &quot;us-central1&quot;;
+    String publisher = &quot;google&quot;;
+    String model = &quot;multimodalembedding@001&quot;;
+
+    predictImageFromImageAndText(
+        project, location, publisher, model, textPrompt, baseImagePath, parameters);
+  }
+
+  // Update images using text prompts
+  public static void predictImageFromImageAndText(
+      String project,
+      String location,
+      String publisher,
+      String model,
+      String textPrompt,
+      String baseImagePath,
+      Map&lt;String, Object&gt; parameters)
+      throws IOException {
+    final String endpoint = String.format(&quot;%s-aiplatform.googleapis.com:443&quot;, location);
+    final PredictionServiceSettings predictionServiceSettings =
+        PredictionServiceSettings.newBuilder().setEndpoint(endpoint).build();
+
+    // Initialize client that will be used to send requests. This client only needs to be created
+    // once, and can be reused for multiple requests.
+    try (PredictionServiceClient predictionServiceClient =
+        PredictionServiceClient.create(predictionServiceSettings)) {
+      final EndpointName endpointName =
+          EndpointName.ofProjectLocationPublisherModelName(project, location, publisher, model);
+
+      // Convert the image to Base64
+      byte[] imageData = Base64.getEncoder().encode(Files.readAllBytes(Paths.get(baseImagePath)));
+      String encodedImage = new String(imageData, StandardCharsets.UTF_8);
+
+      JsonObject jsonInstance = new JsonObject();
+      jsonInstance.addProperty(&quot;text&quot;, textPrompt);
+      JsonObject jsonImage = new JsonObject();
+      jsonImage.addProperty(&quot;bytesBase64Encoded&quot;, encodedImage);
+      jsonInstance.add(&quot;image&quot;, jsonImage);
+
+      Value instanceValue = stringToValue(jsonInstance.toString());
+      List&lt;Value&gt; instances = new ArrayList&lt;&gt;();
+      instances.add(instanceValue);
+
+      Gson gson = new Gson();
+      String gsonString = gson.toJson(parameters);
+      Value parameterValue = stringToValue(gsonString);
+
+      PredictResponse predictResponse =
+          predictionServiceClient.predict(endpointName, instances, parameterValue);
+      System.out.println(&quot;Predict Response&quot;);
+      System.out.println(predictResponse);
+      for (Value prediction : predictResponse.getPredictionsList()) {
+        System.out.format(&quot;\tPrediction: %s\n&quot;, prediction);
+      }
+    }
+  }
+
+  // Convert a Json string to a protobuf.Value
+  static Value stringToValue(String value) throws InvalidProtocolBufferException {
+    Value.Builder builder = Value.newBuilder();
+    JsonFormat.parser().merge(value, builder);
+    return builder.build();
+  }
+}
+</code></pre>
+<h3 id="go">Go</h3>
+<p>在試用這個範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門：使用
+用戶端程式庫</a>中的 Go 設定操作說明進行。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-go">import (
+    &quot;context&quot;
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+
+    aiplatform &quot;cloud.google.com/go/aiplatform/apiv1beta1&quot;
+    aiplatformpb &quot;cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb&quot;
+    &quot;google.golang.org/api/option&quot;
+    &quot;google.golang.org/protobuf/encoding/protojson&quot;
+    &quot;google.golang.org/protobuf/types/known/structpb&quot;
+)
+
+// generateForTextAndImage shows how to use the multimodal model to generate embeddings for
+// text and image inputs.
+func generateForTextAndImage(w io.Writer, project, location string) error {
+    // location = &quot;us-central1&quot;
+    ctx := context.Background()
+    apiEndpoint := fmt.Sprintf(&quot;%s-aiplatform.googleapis.com:443&quot;, location)
+    client, err := aiplatform.NewPredictionClient(ctx, option.WithEndpoint(apiEndpoint))
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct API client: %w&quot;, err)
+    }
+    defer client.Close()
+
+    model := &quot;multimodalembedding@001&quot;
+    endpoint := fmt.Sprintf(&quot;projects/%s/locations/%s/publishers/google/models/%s&quot;, project, location, model)
+
+    // This is the input to the model's prediction call. For schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#request_body
+    instance, err := structpb.NewValue(map[string]any{
+        &quot;image&quot;: map[string]any{
+            // Image input can be provided either as a Google Cloud Storage URI or as
+            // base64-encoded bytes using the &quot;bytesBase64Encoded&quot; field.
+            &quot;gcsUri&quot;: &quot;gs://cloud-samples-data/vertex-ai/llm/prompts/landmark1.png&quot;,
+        },
+        &quot;text&quot;: &quot;Colosseum&quot;,
+    })
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct request payload: %w&quot;, err)
+    }
+
+    req := &amp;aiplatformpb.PredictRequest{
+        Endpoint: endpoint,
+        // The model supports only 1 instance per request.
+        Instances: []*structpb.Value{instance},
+    }
+
+    resp, err := client.Predict(ctx, req)
+    if err != nil {
+        return fmt.Errorf(&quot;failed to generate embeddings: %w&quot;, err)
+    }
+
+    instanceEmbeddingsJson, err := protojson.Marshal(resp.GetPredictions()[0])
+    if err != nil {
+        return fmt.Errorf(&quot;failed to convert protobuf value to JSON: %w&quot;, err)
+    }
+    // For response schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#response-body
+    var instanceEmbeddings struct {
+        ImageEmbeddings []float32 `json:&quot;imageEmbedding&quot;`
+        TextEmbeddings  []float32 `json:&quot;textEmbedding&quot;`
+    }
+    if err := json.Unmarshal(instanceEmbeddingsJson, &amp;instanceEmbeddings); err != nil {
+        return fmt.Errorf(&quot;failed to unmarshal JSON: %w&quot;, err)
+    }
+
+    imageEmbedding := instanceEmbeddings.ImageEmbeddings
+    textEmbedding := instanceEmbeddings.TextEmbeddings
+
+    fmt.Fprintf(w, &quot;Text embedding (length=%d): %v\n&quot;, len(textEmbedding), textEmbedding)
+    fmt.Fprintf(w, &quot;Image embedding (length=%d): %v\n&quot;, len(imageEmbedding), imageEmbedding)
+    // Example response:
+    // Text embedding (length=1408): [0.0023026613 0.027898183 -0.011858357 ... ]
+    // Image embedding (length=1408): [-0.012314269 0.07271844 0.00020170923 ... ]
+
+    return nil
+}
+</code></pre>
+<p><br /></p>
+<h4 id="_11">從影片產生嵌入</h4>
+<p>使用下列範例為影片內容產生嵌入。</p>
+<h3 id="rest_1">REST</h3>
+<p>下列範例使用位於 Cloud Storage 的影片。你也可以使用 <code>video.bytesBase64Encoded</code> 欄位，提供影片的 <a href="../../tutorials/base64-encode.html">base64 編碼</a>字串表示法。</p>
+<p>使用任何請求資料之前，
+請先進行下列取代：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：你的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">VIDEO_URI</var>：要取得嵌入的目標影片 Cloud Storage URI。例如 <code>gs://my-bucket/embeddings/supermarket-video.mp4</code>。你也可以將影片提供為 base64 編碼的
+  位元組字串：</li>
+</ul>
+<p>```
+  [...]
+  "video": {
+    "bytesBase64Encoded": "B64_ENCODED_VIDEO"
+  }
+  [...]</p>
+<p><code>``
+-</code>videoSegmentConfig` (<var translate="no">START_SECOND</var>、<var translate="no">END_SECOND</var>、<var translate="no">INTERVAL_SECONDS</var>)。選填。產生嵌入的特定影片片段 (以秒為單位)。</p>
+<blockquote>
+<p>[!CAUTION]
+你為 <code>videoSegmentConfig.intervalSec</code> 設定的值會影響計費時適用的定價層級。詳情請參閱<a href="../../models/embeddings/get-multimodal-embeddings.html#video-modes">影片嵌入模式</a>一節和<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">定價</a>頁面。</p>
+</blockquote>
+<p>例如：</p>
+<p><code>[...]
+  "videoSegmentConfig": {
+    "startOffsetSec": 10,
+    "endOffsetSec": 60,
+    "intervalSec": 10
+  }
+  [...]</code></p>
+<p>使用此設定會指定 10 秒到 60 秒的影片資料，並
+  為下列 10 秒影片間隔產生嵌入：[10, 20)、
+  [20, 30)、[30, 40)、[40, 50)、[50, 60)。此影片間隔
+  (<code>"intervalSec": 10</code>) 屬於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings#video-modes">標準
+  影片嵌入模式</a>，並且會依 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">標準模式定價費率</a> 收費。</p>
+<p>如果您省略 <code>videoSegmentConfig</code>，服務會使用下列
+  預設值：<code>"videoSegmentConfig": { "startOffsetSec": 0,
+  "endOffsetSec": 120, "intervalSec": 16 }</code>。此影片間隔
+  (<code>"intervalSec": 16</code>) 屬於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings#video-modes">Essential
+  影片嵌入模式</a>，而使用者會依 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Essential 模式定價費率</a> 收費。</p>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;video&quot;: {
+        &quot;gcsUri&quot;: &quot;VIDEO_URI&quot;,
+        &quot;videoSegmentConfig&quot;: {
+          &quot;startOffsetSec&quot;: START_SECOND,
+          &quot;endOffsetSec&quot;: END_SECOND,
+          &quot;intervalSec&quot;: INTERVAL_SECONDS
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前作用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用您的使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，登入 <code>gcloud</code> CLI。您可執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>模型傳回的嵌入是 1408 維浮點向量。下列範例回應為節省空間而縮短。</p>
+<p><strong>回應 (7 秒影片，未指定 <code>videoSegmentConfig</code>)：</strong></p>
+<pre><code>{
+  &quot;predictions&quot;: [
+    {
+      &quot;videoEmbeddings&quot;: [
+        {
+          &quot;endOffsetSec&quot;: 7,
+          &quot;embedding&quot;: [
+            -0.0045467657,
+            0.0258095954,
+            0.0146885719,
+            0.00945400633,
+            [...]
+            -0.0023291884,
+            -0.00493789,
+            0.00975185353,
+            0.0168156829
+          ],
+          &quot;startOffsetSec&quot;: 0
+        }
+      ]
+    }
+  ],
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;
+}
+</code></pre>
+<p><strong>回應 (59 秒影片，使用下列影片片段設定：<code>"videoSegmentConfig": { "startOffsetSec": 0, "endOffsetSec": 60, "intervalSec": 10 }</code>):</strong></p>
+<pre><code>{
+  &quot;predictions&quot;: [
+    {
+      &quot;videoEmbeddings&quot;: [
+        {
+          &quot;endOffsetSec&quot;: 10,
+          &quot;startOffsetSec&quot;: 0,
+          &quot;embedding&quot;: [
+            -0.00683252793,
+            0.0390476175,
+            [...]
+            0.00657121744,
+            0.013023301
+          ]
+        },
+        {
+          &quot;startOffsetSec&quot;: 10,
+          &quot;endOffsetSec&quot;: 20,
+          &quot;embedding&quot;: [
+            -0.0104404651,
+            0.0357737206,
+            [...]
+            0.00509833824,
+            0.0131902946
+          ]
+        },
+        {
+          &quot;startOffsetSec&quot;: 20,
+          &quot;embedding&quot;: [
+            -0.0113538112,
+            0.0305239167,
+            [...]
+            -0.00195809244,
+            0.00941874553
+          ],
+          &quot;endOffsetSec&quot;: 30
+        },
+        {
+          &quot;embedding&quot;: [
+            -0.00299320649,
+            0.0322436653,
+            [...]
+            -0.00993082579,
+            0.00968887936
+          ],
+          &quot;startOffsetSec&quot;: 30,
+          &quot;endOffsetSec&quot;: 40
+        },
+        {
+          &quot;endOffsetSec&quot;: 50,
+          &quot;startOffsetSec&quot;: 40,
+          &quot;embedding&quot;: [
+            -0.00591270532,
+            0.0368893594,
+            [...]
+            -0.00219071587,
+            0.0042470959
+          ]
+        },
+        {
+          &quot;embedding&quot;: [
+            -0.00458270218,
+            0.0368121453,
+            [...]
+            -0.00317760976,
+            0.00595594104
+          ],
+          &quot;endOffsetSec&quot;: 59,
+          &quot;startOffsetSec&quot;: 50
+        }
+      ]
+    }
+  ],
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;
+}
+</code></pre>
+<h3 id="python_2">Python</h3>
+<p>嘗試此範例前，請依照 Python 設定說明操作，說明位於
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門（使用
+用戶端程式庫）</a>。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+
+def embed_content() -&gt; types.EmbedContentResponse:
+    client = genai.Client()
+
+    part = types.Part(
+        file_data=types.FileData(
+            file_uri=&quot;gs://cloud-samples-data/vertex-ai-vision/highway_vehicles.mp4&quot;,
+            mime_type=&quot;video/mp4&quot;,
+        ),
+        video_metadata=types.VideoMetadata(end_offset=&quot;1s&quot;),
+    )
+
+    content = types.Content(parts=[part])
+
+    response = client.models.embed_content(
+        model=&quot;gemini-embedding-2&quot;,
+        contents=[content],
+    )
+    print(response)
+    # Example response:
+    # embeddings=[ContentEmbedding(values=[-0.0123147098, 0.0727171078, ...])]
+    return response
+
+</code></pre>
+<h3 id="go_1">Go</h3>
+<p>在試用這個範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門：使用
+用戶端程式庫</a>中的 Go 設定操作說明進行。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-go">import (
+    &quot;context&quot;
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;time&quot;
+
+    aiplatform &quot;cloud.google.com/go/aiplatform/apiv1beta1&quot;
+    aiplatformpb &quot;cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb&quot;
+    &quot;google.golang.org/api/option&quot;
+    &quot;google.golang.org/protobuf/encoding/protojson&quot;
+    &quot;google.golang.org/protobuf/types/known/structpb&quot;
+)
+
+// generateForVideo shows how to use the multimodal model to generate embeddings for video input.
+func generateForVideo(w io.Writer, project, location string) error {
+    // location = &quot;us-central1&quot;
+
+    // The default context timeout may be not enough to process a video input.
+    ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+    defer cancel()
+
+    apiEndpoint := fmt.Sprintf(&quot;%s-aiplatform.googleapis.com:443&quot;, location)
+    client, err := aiplatform.NewPredictionClient(ctx, option.WithEndpoint(apiEndpoint))
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct API client: %w&quot;, err)
+    }
+    defer client.Close()
+
+    model := &quot;multimodalembedding@001&quot;
+    endpoint := fmt.Sprintf(&quot;projects/%s/locations/%s/publishers/google/models/%s&quot;, project, location, model)
+
+    // This is the input to the model's prediction call. For schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#request_body
+    instances, err := structpb.NewValue(map[string]any{
+        &quot;video&quot;: map[string]any{
+            // Video input can be provided either as a Google Cloud Storage URI or as base64-encoded
+            // bytes using the &quot;bytesBase64Encoded&quot; field.
+            &quot;gcsUri&quot;: &quot;gs://cloud-samples-data/vertex-ai-vision/highway_vehicles.mp4&quot;,
+            &quot;videoSegmentConfig&quot;: map[string]any{
+                &quot;startOffsetSec&quot;: 1,
+                &quot;endOffsetSec&quot;:   5,
+            },
+        },
+    })
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct request payload: %w&quot;, err)
+    }
+
+    req := &amp;aiplatformpb.PredictRequest{
+        Endpoint: endpoint,
+        // The model supports only 1 instance per request.
+        Instances: []*structpb.Value{instances},
+    }
+    resp, err := client.Predict(ctx, req)
+    if err != nil {
+        return fmt.Errorf(&quot;failed to generate embeddings: %w&quot;, err)
+    }
+
+    instanceEmbeddingsJson, err := protojson.Marshal(resp.GetPredictions()[0])
+    if err != nil {
+        return fmt.Errorf(&quot;failed to convert protobuf value to JSON: %w&quot;, err)
+    }
+    // For response schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#response-body
+    var instanceEmbeddings struct {
+        VideoEmbeddings []struct {
+            Embedding      []float32 `json:&quot;embedding&quot;`
+            StartOffsetSec float64   `json:&quot;startOffsetSec&quot;`
+            EndOffsetSec   float64   `json:&quot;endOffsetSec&quot;`
+        } `json:&quot;videoEmbeddings&quot;`
+    }
+    if err := json.Unmarshal(instanceEmbeddingsJson, &amp;instanceEmbeddings); err != nil {
+        return fmt.Errorf(&quot;failed to unmarshal json: %w&quot;, err)
+    }
+    // Get the embedding for our single video segment (`.videoEmbeddings` object has one entry per
+    // each processed segment).
+    videoEmbedding := instanceEmbeddings.VideoEmbeddings[0]
+
+    fmt.Fprintf(w, &quot;Video embedding (seconds: %.f-%.f; length=%d): %v\n&quot;,
+        videoEmbedding.StartOffsetSec,
+        videoEmbedding.EndOffsetSec,
+        len(videoEmbedding.Embedding),
+        videoEmbedding.Embedding,
+    )
+    // Example response:
+    // Video embedding (seconds: 1-5; length=1408): [-0.016427778 0.032878537 -0.030755188 ... ]
+
+    return nil
+}
+</code></pre>
+<p><br /></p>
+<h3 id="_12">進階使用案例</h3>
+<p>使用下列範例取得影片、文字和圖片內容的嵌入。</p>
+<p>針對影片嵌入，您可以指定影片片段和嵌入密度。</p>
+<h3 id="rest_2">REST</h3>
+<p>下列範例使用圖片、文字和影片資料。您可以在請求主體中使用這些資料類型的任意組合。</p>
+<p>此範例使用位於 Cloud Storage 的影片。您也可以使用 <code>video.bytesBase64Encoded</code> 欄位提供影片的 <a href="../../tutorials/base64-encode.html">base64 編碼</a> 字串表示。</p>
+<p>使用任何請求資料之前，
+請先進行下列取代：</p>
+<ul>
+<li><var translate="no">PROJECT_ID</var>：您的 Google Cloud <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifying_projects">專案 ID</a>。</li>
+<li><var translate="no">TEXT</var>：要取得嵌入的目標文字。例如，<code>a
+  cat</code>。</li>
+<li><var translate="no">IMAGE_URI</var>：要取得嵌入的目標圖片 Cloud Storage URI。例如，<code>gs://my-bucket/embeddings/supermarket-img.png</code>。
+  您也可以將圖片提供為 Base64 編碼的位元組字串：</li>
+</ul>
+<p><code>[...]
+  "image": {
+    "bytesBase64Encoded": "B64_ENCODED_IMAGE"
+  }
+  [...]</code>
+- <var translate="no">VIDEO_URI</var>：要取得嵌入的目標影片 Cloud Storage URI。例如，<code>gs://my-bucket/embeddings/supermarket-video.mp4</code>。您也可以將影片提供為 Base64 編碼的
+  位元組字串：</p>
+<p><code>[...]
+  "video": {
+    "bytesBase64Encoded": "B64_ENCODED_VIDEO"
+  }
+  [...]</code>
+- <code>videoSegmentConfig</code> (<var translate="no">START_SECOND</var>, <var translate="no">END_SECOND</var>, <var translate="no">INTERVAL_SECONDS</var>)。選用。產生嵌入的特定影片片段（以秒為單位）。</p>
+<blockquote>
+<p>[!CAUTION]
+你為 <code>videoSegmentConfig.intervalSec</code> 設定的值會影響計費時適用的定價層級。詳情請參閱<a href="../../models/embeddings/get-multimodal-embeddings.html#video-modes">影片嵌入模式</a>一節和<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">定價</a>頁面。</p>
+</blockquote>
+<p>例如：</p>
+<p><code>[...]
+    "videoSegmentConfig": {
+      "startOffsetSec": 10,
+      "endOffsetSec": 60,
+      "intervalSec": 10
+    }
+    [...]</code></p>
+<p>使用此設定會指定從 10 秒到 60 秒的影片資料，並為下列 10 秒影片間隔產生嵌入：[10, 20)、
+  [20, 30)、[30, 40)、[40, 50)、[50, 60)。此影片間隔
+  (<code>"intervalSec": 10</code>) 屬於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings#video-modes">標準
+  影片嵌入模式</a>，且您會按<a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">標準模式定價費率</a>計費。</p>
+<p>如果您省略 <code>videoSegmentConfig</code>，服務會使用下列
+  預設值：<code>"videoSegmentConfig": { "startOffsetSec": 0,
+  "endOffsetSec": 120, "intervalSec": 16 }</code>。此影片間隔
+  (<code>"intervalSec": 16</code>) 屬於 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings#video-modes">Essential
+  影片嵌入模式</a>，而使用者會依 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Essential 模式定價費率</a> 收費。</p>
+<p>HTTP 方法與 URL：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;instances&quot;: [
+    {
+      &quot;text&quot;: &quot;TEXT&quot;,
+      &quot;image&quot;: {
+        &quot;gcsUri&quot;: &quot;IMAGE_URI&quot;
+      },
+      &quot;video&quot;: {
+        &quot;gcsUri&quot;: &quot;VIDEO_URI&quot;,
+        &quot;videoSegmentConfig&quot;: {
+          &quot;startOffsetSec&quot;: START_SECOND,
+          &quot;endOffsetSec&quot;: END_SECOND,
+          &quot;intervalSec&quot;: INTERVAL_SECONDS
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方式是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，或是使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>，它會自動將您登入 <code>gcloud</code> CLI 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前作用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用您的使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a>，登入 <code>gcloud</code> CLI。您可執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存到名為 <code>request.json</code> 的檔案，
+並執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/multimodalembedding@001:predict&quot; | Select-Object -Expand Content
+</code></pre>
+<p>模型傳回的嵌入是 1408 維浮點數向量。下列範例回應為節省空間而縮短。</p>
+<pre><code>{
+  &quot;predictions&quot;: [
+    {
+      &quot;textEmbedding&quot;: [
+        0.0105433334,
+        -0.00302835181,
+        0.00656806398,
+        0.00603460241,
+        [...]
+        0.00445805816,
+        0.0139605571,
+        -0.00170318608,
+        -0.00490092579
+      ],
+      &quot;videoEmbeddings&quot;: [
+        {
+          &quot;startOffsetSec&quot;: 0,
+          &quot;endOffsetSec&quot;: 7,
+          &quot;embedding&quot;: [
+            -0.00673126569,
+            0.0248149596,
+            0.0128901172,
+            0.0107588246,
+            [...]
+            -0.00180952181,
+            -0.0054573305,
+            0.0117037306,
+            0.0169312079
+          ]
+        }
+      ],
+      &quot;imageEmbedding&quot;: [
+        -0.00728622358,
+        0.031021487,
+        -0.00206603738,
+        0.0273937676,
+        [...]
+        -0.00204976718,
+        0.00321615417,
+        0.0121978866,
+        0.0193375275
+      ]
+    }
+  ],
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;
+}
+</code></pre>
+<h3 id="python_3">Python</h3>
+<p>嘗試此範例前，請依照 Python 設定說明操作，說明位於
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門（使用
+用戶端程式庫）</a>。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-python">
+import os
+
+from google import genai
+
+# Environment configuration
+PROJECT_ID = os.getenv(&quot;GOOGLE_CLOUD_PROJECT&quot;, &quot;your-project-id&quot;)
+LOCATION_ID = &quot;global&quot;
+
+EMBEDDING_MODEL = &quot;gemini-embedding-2&quot;
+IMAGE_URI = &quot;gs://cloud-samples-data/vertex-ai/llm/prompts/landmark1.png&quot;
+VIDEO_URI = &quot;gs://cloud-samples-data/vertex-ai-vision/highway_vehicles.mp4&quot;
+CONTEXTUAL_TEXT = &quot;Cars on Highway&quot;
+
+
+def get_image_video_text_embeddings() -&gt; genai.types.EmbedContentResponse:
+    &quot;&quot;&quot;Generates multimodal embeddings from image, video, and text using the google-genai SDK.&quot;&quot;&quot;
+
+    client = genai.Client(
+        vertexai=True,
+        project=PROJECT_ID,
+        location=LOCATION_ID,
+    )
+
+    image_part = genai.types.Part.from_uri(
+        file_uri=IMAGE_URI,
+        mime_type=&quot;image/png&quot;,
+    )
+
+    video_part = genai.types.Part.from_uri(
+        file_uri=VIDEO_URI,
+        mime_type=&quot;video/mp4&quot;,
+    )
+
+    content = genai.types.Content(
+        parts=[image_part, video_part, genai.types.Part.from_text(text=CONTEXTUAL_TEXT)]
+    )
+
+    # Joint/Interleaved Multimodal Embedding (Image + Video + Text in same vector space)
+    response = client.models.embed_content(model=EMBEDDING_MODEL, contents=content)
+
+    if response.embeddings:
+
+        vector = response.embeddings[0].values
+
+        print(f&quot;Embeddings ({len(vector)} dims): {vector[:3]}...&quot;)
+
+    print(response)
+
+    return response
+
+</code></pre>
+<h3 id="go_2">Go</h3>
+<p>在試用這個範例之前，請先依照
+<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/client-libraries">Agent Platform 快速入門：使用
+用戶端程式庫</a>中的 Go 設定操作說明進行。</p>
+<p>如要驗證 Agent Platform，請設定 Application Default Credentials。
+如需詳細資訊，請參閱</p>
+<p><a href="https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt">為本機開發環境設定驗證</a>。</p>
+<pre><code class="language-go">import (
+    &quot;context&quot;
+    &quot;encoding/json&quot;
+    &quot;fmt&quot;
+    &quot;io&quot;
+    &quot;time&quot;
+
+    aiplatform &quot;cloud.google.com/go/aiplatform/apiv1beta1&quot;
+    aiplatformpb &quot;cloud.google.com/go/aiplatform/apiv1beta1/aiplatformpb&quot;
+    &quot;google.golang.org/api/option&quot;
+    &quot;google.golang.org/protobuf/encoding/protojson&quot;
+    &quot;google.golang.org/protobuf/types/known/structpb&quot;
+)
+
+// generateForImageTextAndVideo shows how to use the multimodal model to generate embeddings for
+// image, text and video data.
+func generateForImageTextAndVideo(w io.Writer, project, location string) error {
+    // location = &quot;us-central1&quot;
+
+    // The default context timeout may be not enough to process a video input.
+    ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+    defer cancel()
+
+    apiEndpoint := fmt.Sprintf(&quot;%s-aiplatform.googleapis.com:443&quot;, location)
+    client, err := aiplatform.NewPredictionClient(ctx, option.WithEndpoint(apiEndpoint))
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct API client: %w&quot;, err)
+    }
+    defer client.Close()
+
+    model := &quot;multimodalembedding@001&quot;
+    endpoint := fmt.Sprintf(&quot;projects/%s/locations/%s/publishers/google/models/%s&quot;, project, location, model)
+
+    // This is the input to the model's prediction call. For schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#request_body
+    instance, err := structpb.NewValue(map[string]any{
+        &quot;text&quot;: &quot;Domestic cats in natural conditions&quot;,
+        &quot;image&quot;: map[string]any{
+            // Image and video inputs can be provided either as a Google Cloud Storage URI or as
+            // base64-encoded bytes using the &quot;bytesBase64Encoded&quot; field.
+            &quot;gcsUri&quot;: &quot;gs://cloud-samples-data/generative-ai/image/320px-Felis_catus-cat_on_snow.jpg&quot;,
+        },
+        &quot;video&quot;: map[string]any{
+            &quot;gcsUri&quot;: &quot;gs://cloud-samples-data/video/cat.mp4&quot;,
+        },
+    })
+    if err != nil {
+        return fmt.Errorf(&quot;failed to construct request payload: %w&quot;, err)
+    }
+
+    req := &amp;aiplatformpb.PredictRequest{
+        Endpoint: endpoint,
+        // The model supports only 1 instance per request.
+        Instances: []*structpb.Value{instance},
+    }
+
+    resp, err := client.Predict(ctx, req)
+    if err != nil {
+        return fmt.Errorf(&quot;failed to generate embeddings: %w&quot;, err)
+    }
+
+    instanceEmbeddingsJson, err := protojson.Marshal(resp.GetPredictions()[0])
+    if err != nil {
+        return fmt.Errorf(&quot;failed to convert protobuf value to JSON: %w&quot;, err)
+    }
+    // For response schema, see:
+    // https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/multimodal-embeddings-api#response-body
+    var instanceEmbeddings struct {
+        ImageEmbeddings []float32 `json:&quot;imageEmbedding&quot;`
+        TextEmbeddings  []float32 `json:&quot;textEmbedding&quot;`
+        VideoEmbeddings []struct {
+            Embedding      []float32 `json:&quot;embedding&quot;`
+            StartOffsetSec float64   `json:&quot;startOffsetSec&quot;`
+            EndOffsetSec   float64   `json:&quot;endOffsetSec&quot;`
+        } `json:&quot;videoEmbeddings&quot;`
+    }
+    if err := json.Unmarshal(instanceEmbeddingsJson, &amp;instanceEmbeddings); err != nil {
+        return fmt.Errorf(&quot;failed to unmarshal JSON: %w&quot;, err)
+    }
+
+    imageEmbedding := instanceEmbeddings.ImageEmbeddings
+    textEmbedding := instanceEmbeddings.TextEmbeddings
+    // Get the embedding for our single video segment (`.videoEmbeddings` object has one entry per
+    // each processed segment).
+    videoEmbedding := instanceEmbeddings.VideoEmbeddings[0].Embedding
+
+    fmt.Fprintf(w, &quot;Image embedding (length=%d): %v\n&quot;, len(imageEmbedding), imageEmbedding)
+    fmt.Fprintf(w, &quot;Text embedding (length=%d): %v\n&quot;, len(textEmbedding), textEmbedding)
+    fmt.Fprintf(w, &quot;Video embedding (length=%d): %v\n&quot;, len(videoEmbedding), videoEmbedding)
+    // Example response:
+    // Image embedding (length=1408): [-0.01558477 0.0258355 0.016342038 ... ]
+    // Text embedding (length=1408): [-0.005894961 0.008349559 0.015355394 ... ]
+    // Video embedding (length=1408): [-0.018867437 0.013997682 0.0012682161 ... ]
+
+    return nil
+}
+</code></pre>
+<p><br /></p>
+<h2 id="_13">後續步驟</h2>
+<p>如需詳細說明，請參閱以下內容：</p>
+<ul>
+<li><a href="../../models/embeddings/get-multimodal-embeddings.html">取得多模態嵌入</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/multimodal-embeddings-api" target="_blank" rel="noopener">Multimodal embeddings API</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#_2">範例語法</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_3">參數清單</a></li><li class="l3"><a href="#_4">請求主體</a></li><li class="l3"><a href="#_7">回應主體</a></li><li class="l2"><a href="#_8">範例</a></li><li class="l3"><a href="#_9">基本用途</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#go_1">Go</a></li><li class="l3"><a href="#_12">進階使用案例</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#go_2">Go</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

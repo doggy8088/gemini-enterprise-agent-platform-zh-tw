@@ -1,0 +1,1201 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模型微調 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/tuning">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>模型微調</div>
+<article><h1>模型微調</h1>
+<p>模型微調是調整 Gemini 以更精確、更準確地執行特定工作的重要程序。模型微調的運作方式是提供模型一個訓練資料集，其中包含一組特定下游工作的範例。</p>
+<p>Gemini 微調 API 適用於下列使用案例：</p>
+<ul>
+<li><a href="../../models/tuning/supervised-tuning.html">監督式微調</a></li>
+<li><a href="../../models/tuning/preference-tuning.html">偏好微調</a></li>
+<li><a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>（在 <code>v1beta1</code> 端點上使用 <a href="../../models/tuning/reinforcement-tuning/reinforcement-tuning-job.html"><code>reinforcementTuningSpec</code></a>）</li>
+</ul>
+<h4 id="_1">支援的模型</h4>
+<p>您可以在下列 Gemini 模型上使用監督式微調：</p>
+<h4 id="_2">點按展開支援的模型</h4>
+<ul>
+<li><a href="../../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-pro.html">Gemini 2.5 Pro</a></li>
+<li><a href="../../models/gemini/2-5-flash-lite.html">Gemini 2.5 Flash-Lite</a></li>
+<li><a href="../../models/gemini/2-5-flash.html">Gemini 2.5 Flash</a></li>
+</ul>
+<p>Translation LLM V2（<code>translation-llm-002</code>）也受支援。</p>
+<p>您可以在下列 Gemini 模型上使用強化學習微調：</p>
+<h4 id="_3">點按展開支援的模型</h4>
+<ul>
+<li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
+<li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
+</ul>
+<h2 id="_4">範例語法</h2>
+<p>微調模型的語法。</p>
+<h3 id="curl">curl</h3>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs \
+-d '{
+  &quot;baseModel&quot;: &quot;...&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+    ...
+      &quot;hyperParameters&quot;: {
+        ...
+      }
+  },
+  &quot;tunedModelDisplayName&quot;: &quot;&quot;
+}'
+</code></pre>
+<h3 id="curl_1">curl</h3>
+<pre><code class="language-bash">curl -X POST \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  -H &quot;Content-Type: application/json&quot; \
+https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs \
+-d '{
+  &quot;baseModel&quot;: &quot;...&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+    ...
+      &quot;hyperParameters&quot;: {
+        ...
+      }
+  },
+  &quot;tunedModelDisplayName&quot;: &quot;&quot;
+}'
+</code></pre>
+<h2 id="_5">參數清單</h2>
+<p>如需實作詳細資料，請參閱<a href="../../reference/models/tuning.html#examples">範例</a>。</p>
+<h4 id="_6">請求主體</h4>
+<p>請求主體包含具有下列參數的資料：</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>baseModel</code></td>
+<td><code>string</code> 正在微調的基礎模型名稱。</td>
+</tr>
+<tr>
+<td><code>tunedModelDisplayName</code></td>
+<td><code>string</code> <code>TunedModel</code> 的顯示名稱。名稱長度最多可為 128 個字元，且可由任何 UTF-8 字元組成。</td>
+</tr>
+<tr>
+<td><code>supervisedTuningSpec</code></td>
+<td><code>object</code> 監督式微調規格。請參閱 <a href="../../reference/models/tuning.html#supervisedtuningspec"><code>supervisedTuningSpec</code></a>。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="supervisedtuningspec"><code>supervisedTuningSpec</code></h4>
+<p><br /></p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>trainingDatasetUri</code></td>
+<td><code>string</code> 訓練資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。為獲得最佳結果，請提供至少 100 至 500 個範例。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html#about-datasets">關於監督式微調資料集</a>。</td>
+</tr>
+<tr>
+<td><code>validationDatasetUri</code></td>
+<td>選用：<code>string</code> 驗證資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。驗證範例數量上限請參閱<a href="../../models/tuning/supervised-tuning.html#limitations">限制</a>。如果您提供此檔案，資料會在微調期間定期用來產生驗證指標。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html#about-datasets">關於監督式微調資料集</a>。</td>
+</tr>
+<tr>
+<td><code>hyperParameters.epochCount</code></td>
+<td>選用：<code>int</code> 訓練期間模型完整遍歷整個訓練資料集的次數。Gemini Enterprise Agent Platform 會依據訓練資料集的大小自動調整預設值。此值係根據基準測試結果而定，旨在提升模型輸出品質。</td>
+</tr>
+<tr>
+<td><code>hyperParameters.learningRateMultiplier</code></td>
+<td>選用：<code>float</code> 用於調整預設學習率的乘數。</td>
+</tr>
+<tr>
+<td><code>hyperParameters.adapterSize</code></td>
+<td>選用：<a href="../../reference/models/tuning.html#adaptersize"><code>AdapterSize</code></a> 微調的配接器大小。</td>
+</tr>
+</tbody>
+</table>
+<p><br /></p>
+<h4 id="adaptersize"><code>AdapterSize</code></h4>
+<p>微調工作的配接器大小。</p>
+<p><br /></p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ADAPTER_SIZE_UNSPECIFIED</code></td>
+<td>未指定配接器大小。</td>
+</tr>
+<tr>
+<td><code>ADAPTER_SIZE_ONE</code></td>
+<td>配接器大小 1。</td>
+</tr>
+<tr>
+<td><code>ADAPTER_SIZE_TWO</code></td>
+<td>配接器大小 2。</td>
+</tr>
+<tr>
+<td><code>ADAPTER_SIZE_FOUR</code></td>
+<td>配接器大小 4。</td>
+</tr>
+<tr>
+<td><code>ADAPTER_SIZE_EIGHT</code></td>
+<td>配接器大小 8。</td>
+</tr>
+<tr>
+<td><code>ADAPTER_SIZE_SIXTEEN</code></td>
+<td>配接器大小 16。</td>
+</tr>
+</tbody>
+</table>
+<p><br /></p>
+<h2 id="_7">範例</h2>
+<p>下列範例說明如何建立及列出模型微調工作。</p>
+<h3 id="_8">建立監督式微調工作</h3>
+<p>您可以使用 Google Gen AI SDK 或傳送 POST 請求來建立監督式文字模型微調工作。</p>
+<h4 id="_9">基本使用案例</h4>
+<p>基本使用案例僅會設定 <code>baseModel</code> 與 <code>trainingDatasetUri</code> 的值。
+所有其他參數皆使用預設值。</p>
+<h3 id="python">Python</h3>
+<pre><code>import time
+
+from google import genai
+from google.genai.types import (
+    CreateTuningJobConfig,
+    EvaluationConfig,
+    GcsDestination,
+    HttpOptions,
+    Metric,
+    OutputConfig,
+    TuningDataset,
+)
+
+# TODO(developer): Update and un-comment below line
+# output_gcs_uri = "gs://your-bucket/your-prefix"
+
+client = genai.Client(http_options=HttpOptions(api_version="v1beta1"))
+
+training_dataset = TuningDataset(
+    gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
+)
+validation_dataset = TuningDataset(
+    gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
+)
+
+evaluation_config = EvaluationConfig(
+    metrics=[
+        Metric(
+            name="FLUENCY",
+            prompt_template="""Evaluate this {prediction}"""
+        )
+    ],
+    output_config=OutputConfig(
+        gcs_destination=GcsDestination(
+            output_uri_prefix=output_gcs_uri,
+        )
+    ),
+)
+
+tuning_job = client.tunings.tune(
+    base_model="gemini-3.5-flash",
+    training_dataset=training_dataset,
+    config=CreateTuningJobConfig(
+        tuned_model_display_name="Example tuning job",
+        validation_dataset=validation_dataset,
+        evaluation_config=evaluation_config,
+    ),
+)
+
+running_states = set([
+    "JOB_STATE_PENDING",
+    "JOB_STATE_RUNNING",
+])
+
+while tuning_job.state in running_states:
+    print(tuning_job.state)
+    tuning_job = client.tunings.get(name=tuning_job.name)
+    time.sleep(60)
+
+print(tuning_job.tuned_model.model)
+print(tuning_job.tuned_model.endpoint)
+print(tuning_job.experiment)
+# Example response:
+# projects/123456789012/locations/us-central1/models/1234567890@1
+# projects/123456789012/locations/us-central1/endpoints/123456789012345
+# projects/123456789012/locations/us-central1/metadataStores/default/contexts/tuning-experiment-2025010112345678
+
+if tuning_job.tuned_model.checkpoints:
+    for i, checkpoint in enumerate(tuning_job.tuned_model.checkpoints):
+        print(f"Checkpoint {i + 1}: ", checkpoint)
+    # Example response:
+    # Checkpoint 1:  checkpoint_id='1' epoch=1 step=10 endpoint='projects/123456789012/locations/us-central1/endpoints/123456789000000'
+    # Checkpoint 2:  checkpoint_id='2' epoch=2 step=20 endpoint='projects/123456789012/locations/us-central1/endpoints/123456789012345'
+</code></pre>
+<h3 id="rest">REST</h3>
+<p>如要建立模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/create.md.txt"><code>tuningJobs.create</code></a> 方法傳送 POST 請求。
+請注意，並非所有模型都支援部分參數。請確認
+您只加入適用於所要微調模型的參數。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。對於 Gemini 3 以上版本的模型，請使用 <code>us</code> 或 <code>eu</code> 多區域端點。</li>
+<li><var class="edit" scope="BASE_MODEL" translate="no">BASE_MODEL</var>：要微調的基礎模型名稱。</li>
+<li><var class="edit" scope="TRAINING_DATASET_URI" translate="no">TRAINING_DATASET_URI</var>：訓練資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。為獲得最佳結果，請提供至少 100 至 500 個範例。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html">關於監督式微調資料集</a>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;baseModel&quot;: &quot;BASE_MODEL&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+      &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;
+  }
+}
+
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_10">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;updateTime&quot;: &quot;UPDATE_TIME&quot;,
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot;: {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;
+}
+</code></pre>
+<h3 id="rest_1">REST</h3>
+<p>如要建立模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/create.md.txt"><code>tuningJobs.create</code></a> 方法傳送 POST 請求。
+請注意，並非所有模型都支援部分參數。請確認
+您只加入適用於所要微調模型的參數。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。Gemini 2.5 以下版本的模型不支援多區域端點。請使用區域端點，例如 <code>us-central1</code>。</li>
+<li><var class="edit" scope="BASE_MODEL" translate="no">BASE_MODEL</var>：要微調的基礎模型名稱。</li>
+<li><var class="edit" scope="TRAINING_DATASET_URI" translate="no">TRAINING_DATASET_URI</var>：訓練資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。為獲得最佳結果，請提供至少 100 至 500 個範例。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html">關於監督式微調資料集</a>。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;baseModel&quot;: &quot;BASE_MODEL&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+      &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;
+  }
+}
+
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_11">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;updateTime&quot;: &quot;UPDATE_TIME&quot;,
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot;: {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;
+}
+</code></pre>
+<h4 id="_12">進階使用案例</h4>
+<p>進階使用案例以基本使用案例為基礎，但也會設定選用 <code>hyperParameters</code> 的值，例如 <code>epochCount</code>、<code>learningRateMultiplier</code> 與 <code>adapterSize</code>。</p>
+<h3 id="python_1">Python</h3>
+<pre><code>import time
+
+from google import genai
+from google.genai.types import (
+    CreateTuningJobConfig,
+    EvaluationConfig,
+    GcsDestination,
+    HttpOptions,
+    Metric,
+    OutputConfig,
+    TuningDataset,
+)
+
+# TODO(developer): Update and un-comment below line
+# output_gcs_uri = "gs://your-bucket/your-prefix"
+
+client = genai.Client(http_options=HttpOptions(api_version="v1beta1"))
+
+training_dataset = TuningDataset(
+    gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
+)
+validation_dataset = TuningDataset(
+    gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
+)
+
+evaluation_config = EvaluationConfig(
+    metrics=[
+        Metric(
+            name="FLUENCY",
+            prompt_template="""Evaluate this {prediction}"""
+        )
+    ],
+    output_config=OutputConfig(
+        gcs_destination=GcsDestination(
+            output_uri_prefix=output_gcs_uri,
+        )
+    ),
+)
+
+tuning_job = client.tunings.tune(
+    base_model="gemini-3.5-flash",
+    training_dataset=training_dataset,
+    config=CreateTuningJobConfig(
+        tuned_model_display_name="Example tuning job",
+        validation_dataset=validation_dataset,
+        evaluation_config=evaluation_config,
+    ),
+)
+
+running_states = set([
+    "JOB_STATE_PENDING",
+    "JOB_STATE_RUNNING",
+])
+
+while tuning_job.state in running_states:
+    print(tuning_job.state)
+    tuning_job = client.tunings.get(name=tuning_job.name)
+    time.sleep(60)
+
+print(tuning_job.tuned_model.model)
+print(tuning_job.tuned_model.endpoint)
+print(tuning_job.experiment)
+# Example response:
+# projects/123456789012/locations/us-central1/models/1234567890@1
+# projects/123456789012/locations/us-central1/endpoints/123456789012345
+# projects/123456789012/locations/us-central1/metadataStores/default/contexts/tuning-experiment-2025010112345678
+
+if tuning_job.tuned_model.checkpoints:
+    for i, checkpoint in enumerate(tuning_job.tuned_model.checkpoints):
+        print(f"Checkpoint {i + 1}: ", checkpoint)
+    # Example response:
+    # Checkpoint 1:  checkpoint_id='1' epoch=1 step=10 endpoint='projects/123456789012/locations/us-central1/endpoints/123456789000000'
+    # Checkpoint 2:  checkpoint_id='2' epoch=2 step=20 endpoint='projects/123456789012/locations/us-central1/endpoints/123456789012345'
+</code></pre>
+<h3 id="rest_2">REST</h3>
+<p>如要建立模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/create.md.txt"><code>tuningJobs.create</code></a> 方法傳送 POST 請求。
+請注意，並非所有模型都支援部分參數。請確認
+您只加入適用於所要微調模型的參數。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。對於 Gemini 3 以上版本的模型，請使用 <code>us</code> 或 <code>eu</code> 多區域端點。</li>
+<li><var class="edit" scope="BASE_MODEL" translate="no">BASE_MODEL</var>：要微調的基礎模型名稱。</li>
+<li><var class="edit" scope="TRAINING_DATASET_URI" translate="no">TRAINING_DATASET_URI</var>：訓練資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。為獲得最佳結果，請提供至少 100 至 500 個範例。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html">關於監督式微調資料集</a>。</li>
+<li><var class="edit" scope="VALIDATION_DATASET_URI" translate="no">VALIDATION_DATASET_URI</var> 選用：驗證資料集檔案的 Cloud Storage URI。</li>
+<li><var class="edit" scope="EPOCH_COUNT" translate="no">EPOCH_COUNT</var> 選用：模型在訓練期間完整遍歷整個訓練資料集的次數。如不設定，將使用<a href="../../reference/models/tuning.html#supervisedtuningspec">預先填入的建議值</a>。</li>
+<li><var class="edit" scope="ADAPTER_SIZE" translate="no">ADAPTER_SIZE</var> 選用：微調工作要使用的<a href="../../reference/models/tuning.html#adaptersize">配接器大小</a>。配接器大小會影響微調工作可訓練的參數數量。配接器越大，代表模型可以學習更複雜的工作，但需要更大的訓練資料集與更長的訓練時間。</li>
+<li><var class="edit" scope="LEARNING_RATE_MULTIPLIER" translate="no">LEARNING_RATE_MULTIPLIER</var> 選用：要套用至建議學習率的乘數。如不設定，將使用<a href="../../reference/models/tuning.html#supervisedtuningspec">建議值</a>。</li>
+<li><var class="edit" scope="EXPORT_LAST_CHECKPOINT_ONLY" translate="no">EXPORT_LAST_CHECKPOINT_ONLY</var> 選用：設為 <code>true</code> 可僅使用最新的檢查點。</li>
+<li><var class="edit" scope="TUNED_MODEL_DISPLAYNAME" translate="no">TUNED_MODEL_DISPLAYNAME</var> 選用：微調模型的顯示名稱。如未設定，系統會產生隨機名稱。</li>
+<li><var class="edit" scope="KMS_KEY_NAME" translate="no">KMS_KEY_NAME</var> 選用：用於保護資源的客戶自行管理加密金鑰的 Cloud Key Management Service 資源識別碼。金鑰格式如下：<code>projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key</code>。金鑰必須與建立運算資源的區域相同。詳情請參閱<a href="../../machine-learning/general/cmek.html">客戶自行管理的加密金鑰 (CMEK)</a>。</li>
+<li><var class="edit" scope="SERVICE_ACCOUNT" translate="no">SERVICE_ACCOUNT</var> 選用：tuningJob 工作負載執行時所使用的服務帳戶。如未指定，系統會使用專案中的 Agent Platform Secure Fine-Tuning Service Agent。請參閱<a href="https://cloud.google.com/iam/docs/service-agents#vertex-ai-secure-fine-tuning-service-account">微調服務代理</a>。如果您打算使用客戶自行管理的服務帳戶，必須將 <code>roles/aiplatform.tuningServiceAgent</code> 角色授予該服務帳戶。此外，也請將 <a href="https://cloud.google.com/iam/docs/service-agents#vertex-ai-secure-fine-tuning-service-account">微調服務代理</a> 的 <code>roles/iam.serviceAccountTokenCreator</code> 角色授予客戶自行管理的服務帳戶。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;baseModel&quot;: &quot;BASE_MODEL&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+      &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+      &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+      &quot;hyperParameters&quot;: {
+          &quot;epochCount&quot;: EPOCH_COUNT,
+          &quot;adapterSize&quot;: &quot;ADAPTER_SIZE&quot;,
+          &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+      },
+      &quot;exportLastCheckpointOnly&quot;: EXPORT_LAST_CHECKPOINT_ONLY
+  },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;encryptionSpec&quot;: {
+    &quot;kmsKeyName&quot;: &quot;KMS_KEY_NAME&quot;
+  },
+  &quot;serviceAccount&quot;: &quot;SERVICE_ACCOUNT&quot;
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_4">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_13">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;updateTime&quot;: &quot;UPDATE_TIME&quot;,
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot;: {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;adapterSize&quot;: &quot;ADAPTER_SIZE&quot;,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;encryptionSpec&quot;: {
+    &quot;kmsKeyName&quot;: &quot;KMS_KEY_NAME&quot;
+  },
+  &quot;serviceAccount&quot;: &quot;SERVICE_ACCOUNT&quot;
+}
+</code></pre>
+<h3 id="rest_3">REST</h3>
+<p>如要建立模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/create.md.txt"><code>tuningJobs.create</code></a> 方法傳送 POST 請求。
+請注意，並非所有模型都支援部分參數。請確認
+您只加入適用於所要微調模型的參數。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。Gemini 2.5 以下版本的模型不支援多區域端點。請使用區域端點，例如 <code>us-central1</code>。</li>
+<li><var class="edit" scope="BASE_MODEL" translate="no">BASE_MODEL</var>：要微調的基礎模型名稱。</li>
+<li><var class="edit" scope="TRAINING_DATASET_URI" translate="no">TRAINING_DATASET_URI</var>：訓練資料集的 Cloud Storage URI。資料集必須格式化為 JSONL 檔案。為獲得最佳結果，請提供至少 100 至 500 個範例。詳情請參閱<a href="../../models/tuning/supervised-tuning/prepare-data.html">關於監督式微調資料集</a>。</li>
+<li><var class="edit" scope="VALIDATION_DATASET_URI" translate="no">VALIDATION_DATASET_URI</var> 選用：驗證資料集檔案的 Cloud Storage URI。</li>
+<li><var class="edit" scope="EPOCH_COUNT" translate="no">EPOCH_COUNT</var> 選用：模型在訓練期間完整遍歷整個訓練資料集的次數。如不設定，將使用<a href="../../reference/models/tuning.html#supervisedtuningspec">預先填入的建議值</a>。</li>
+<li><var class="edit" scope="ADAPTER_SIZE" translate="no">ADAPTER_SIZE</var> 選用：微調工作要使用的<a href="../../reference/models/tuning.html#adaptersize">配接器大小</a>。配接器大小會影響微調工作可訓練的參數數量。配接器越大，代表模型可以學習更複雜的工作，但需要更大的訓練資料集與更長的訓練時間。</li>
+<li><var class="edit" scope="LEARNING_RATE_MULTIPLIER" translate="no">LEARNING_RATE_MULTIPLIER</var> 選用：要套用至建議學習率的乘數。如不設定，將使用<a href="../../reference/models/tuning.html#supervisedtuningspec">建議值</a>。</li>
+<li><var class="edit" scope="EXPORT_LAST_CHECKPOINT_ONLY" translate="no">EXPORT_LAST_CHECKPOINT_ONLY</var> 選用：設為 <code>true</code> 可僅使用最新的檢查點。</li>
+<li><var class="edit" scope="METRIC_SPEC" translate="no">METRIC_SPEC</var> 選用：您用來透過 Gen AI 評估服務執行評估的一或多個<a href="../../reference/models/evaluation.html">指標規格</a>。您可以使用下列指標規格：<code>pointwiseMetricSpec</code>、<code>pairwiseMetricSpec</code>、<code>exactMatchSpec</code>、<code>bleuSpec</code> 與 <code>rougeSpec</code>。</li>
+<li><var class="edit" scope="METRIC_SPEC_FIELD_NAME" translate="no">METRIC_SPEC_FIELD_NAME</var> 選用：所選指標規格的必要欄位。例如 <code>metricPromptTemplate</code></li>
+<li><var class="edit" scope="METRIC_SPEC_FIELD_CONTENT" translate="no">METRIC_SPEC_FIELD_CONTENT</var> 選用：所選指標規格的欄位內容。例如，您可以為逐點評估使用下列欄位內容：<code>"Evaluate the fluency of this sentence: {response}. Give score from 0 to
+  1. 0 - not fluent at all. 1 - very fluent."</code></li>
+<li><var class="edit" scope="CLOUD_STORAGE_BUCKET" translate="no">CLOUD_STORAGE_BUCKET</var> 選用：用來存放 Gen AI 評估服務評估執行結果的 Cloud Storage 值區。</li>
+<li><var class="edit" scope="TUNED_MODEL_DISPLAYNAME" translate="no">TUNED_MODEL_DISPLAYNAME</var> 選用：微調模型的顯示名稱。如未設定，系統會產生隨機名稱。</li>
+<li><var class="edit" scope="KMS_KEY_NAME" translate="no">KMS_KEY_NAME</var> 選用：用於保護資源的客戶自行管理加密金鑰的 Cloud Key Management Service 資源識別碼。金鑰格式如下：<code>projects/my-project/locations/my-region/keyRings/my-kr/cryptoKeys/my-key</code>。金鑰必須與建立運算資源的區域相同。詳情請參閱<a href="../../machine-learning/general/cmek.html">客戶自行管理的加密金鑰 (CMEK)</a>。</li>
+<li><var class="edit" scope="SERVICE_ACCOUNT" translate="no">SERVICE_ACCOUNT</var> 選用：tuningJob 工作負載執行時所使用的服務帳戶。如未指定，系統會使用專案中的 Agent Platform Secure Fine-Tuning Service Agent。請參閱<a href="https://cloud.google.com/iam/docs/service-agents#vertex-ai-secure-fine-tuning-service-account">微調服務代理</a>。如果您打算使用客戶自行管理的服務帳戶，必須將 <code>roles/aiplatform.tuningServiceAgent</code> 角色授予該服務帳戶。此外，也請將 <a href="https://cloud.google.com/iam/docs/service-agents#vertex-ai-secure-fine-tuning-service-account">微調服務代理</a> 的 <code>roles/iam.serviceAccountTokenCreator</code> 角色授予客戶自行管理的服務帳戶。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;baseModel&quot;: &quot;BASE_MODEL&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+      &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+      &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+      &quot;hyperParameters&quot;: {
+          &quot;epochCount&quot;: EPOCH_COUNT,
+          &quot;adapterSize&quot;: &quot;ADAPTER_SIZE&quot;,
+          &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+      },
+      &quot;exportLastCheckpointOnly&quot;: EXPORT_LAST_CHECKPOINT_ONLY,
+      &quot;evaluationConfig&quot;: {
+          &quot;metrics&quot;: [
+              {
+                  &quot;aggregationMetrics&quot;: [&quot;AVERAGE&quot;, &quot;STANDARD_DEVIATION&quot;],
+                  &quot;METRIC_SPEC&quot;: {
+                      &quot;METRIC_SPEC_FIELD_NAME&quot;:
+                          METRIC_SPEC_FIELD_CONTENT
+                  }
+              }
+          ],
+          &quot;outputConfig&quot;: {
+              &quot;gcsDestination&quot;: {
+                  &quot;outputUriPrefix&quot;: &quot;CLOUD_STORAGE_BUCKET&quot;
+              }
+          }
+      }
+  },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;encryptionSpec&quot;: {
+    &quot;kmsKeyName&quot;: &quot;KMS_KEY_NAME&quot;
+  },
+  &quot;serviceAccount&quot;: &quot;SERVICE_ACCOUNT&quot;
+}
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_5">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code> 的檔案中，
+然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_14">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;updateTime&quot;: &quot;UPDATE_TIME&quot;,
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot;: {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;adapterSize&quot;: &quot;ADAPTER_SIZE&quot;,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    },
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;encryptionSpec&quot;: {
+    &quot;kmsKeyName&quot;: &quot;KMS_KEY_NAME&quot;
+  },
+  &quot;serviceAccount&quot;: &quot;SERVICE_ACCOUNT&quot;
+}
+</code></pre>
+<h3 id="_15">列出微調工作</h3>
+<p>您可以使用 Google Gen AI SDK 或傳送 GET 請求，查看目前專案中的微調工作清單。</p>
+<h3 id="python_2">Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+
+responses = client.tunings.list()
+for response in responses:
+    print(response.name)
+    # Example response:
+    # projects/123456789012/locations/us-central1/tuningJobs/123456789012345
+</code></pre>
+<h3 id="rest_4">REST</h3>
+<p>如要查看模型微調工作清單，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/list.md.txt"><code>tuningJobs.list</code></a> 方法傳送 GET 請求。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_6">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell_4">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_16">回應</h4>
+<pre><code>{
+  &quot;tuningJobs&quot;: [
+    TUNING_JOB_1, TUNING_JOB_2, ...
+  ]
+}
+</code></pre>
+<h3 id="rest_5">REST</h3>
+<p>如要查看模型微調工作清單，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/list.md.txt"><code>tuningJobs.list</code></a> 方法傳送 GET 請求。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_7">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot;
+</code></pre>
+<h4 id="powershell_5">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_17">回應</h4>
+<pre><code>{
+  &quot;tuningJobs&quot;: [
+    TUNING_JOB_1, TUNING_JOB_2, ...
+  ]
+}
+</code></pre>
+<h3 id="_18">取得微調工作的詳細資料</h3>
+<p>您可以使用 Google Gen AI SDK 或傳送 GET 請求，取得微調工作的詳細資料。</p>
+<h3 id="python_3">Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions
+
+client = genai.Client(http_options=HttpOptions(api_version="v1"))
+
+# Get the tuning job and the tuned model.
+# Eg. tuning_job_name = "projects/123456789012/locations/us-central1/tuningJobs/123456789012345"
+tuning_job = client.tunings.get(name=tuning_job_name)
+
+print(tuning_job.tuned_model.model)
+print(tuning_job.tuned_model.endpoint)
+print(tuning_job.experiment)
+# Example response:
+# projects/123456789012/locations/us-central1/models/1234567890@1
+# projects/123456789012/locations/us-central1/endpoints/123456789012345
+# projects/123456789012/locations/us-central1/metadataStores/default/contexts/tuning-experiment-2025010112345678
+</code></pre>
+<h3 id="rest_6">REST</h3>
+<p>如要取得模型微調工作的詳細資料，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/get.md.txt"><code>tuningJobs.get</code></a> 方法傳送 GET 請求，並指定 <code>TUNING_JOB_ID</code>。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+<li><var class="edit" scope="TUNING_JOB_ID" translate="no">TUNING_JOB_ID</var>：微調工作的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_8">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;
+</code></pre>
+<h4 id="powershell_6">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_19">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;endTime&quot;: &quot;END_TIME&quot;,
+  &quot;tunedModel&quot;: {
+      &quot;model&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/models/MODEL_ID&quot;,
+      &quot;endpoint&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/endpoints/ENDPOINT_ID&quot;
+  },
+  &quot;experiment&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/metadataStores/default/contexts/EXPERIMENT_ID&quot;,
+  &quot;tuningDataStats&quot;: {
+      &quot;supervisedTuningDataStats&quot;: {
+          &quot;tuningDatasetExampleCount&quot;: &quot;TUNING_DATASET_EXAMPLE_COUNT&quot;,
+          &quot;totalBillableTokenCount&quot;: &quot;TOTAL_BILLABLE_TOKEN_COUNT&quot;,
+          &quot;tuningStepCount&quot;: &quot;TUNING_STEP_COUNT&quot;
+      }
+  },
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    }
+}
+</code></pre>
+<h3 id="rest_7">REST</h3>
+<p>如要取得模型微調工作的詳細資料，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/get.md.txt"><code>tuningJobs.get</code></a> 方法傳送 GET 請求，並指定 <code>TUNING_JOB_ID</code>。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+<li><var class="edit" scope="TUNING_JOB_ID" translate="no">TUNING_JOB_ID</var>：微調工作的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_9">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;
+</code></pre>
+<h4 id="powershell_7">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_20">回應</h4>
+<pre><code>{
+  &quot;name&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID&quot;,
+  &quot;tunedModelDisplayName&quot;: &quot;TUNED_MODEL_DISPLAYNAME&quot;,
+  &quot;createTime&quot;: &quot;CREATE_TIME&quot;,
+  &quot;endTime&quot;: &quot;END_TIME&quot;,
+  &quot;tunedModel&quot;: {
+      &quot;model&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/models/MODEL_ID&quot;,
+      &quot;endpoint&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/endpoints/ENDPOINT_ID&quot;
+  },
+  &quot;experiment&quot;: &quot;projects/PROJECT_ID/locations/TUNING_JOB_REGION/metadataStores/default/contexts/EXPERIMENT_ID&quot;,
+  &quot;tuningDataStats&quot;: {
+      &quot;supervisedTuningDataStats&quot;: {
+          &quot;tuningDatasetExampleCount&quot;: &quot;TUNING_DATASET_EXAMPLE_COUNT&quot;,
+          &quot;totalBillableTokenCount&quot;: &quot;TOTAL_BILLABLE_TOKEN_COUNT&quot;,
+          &quot;tuningStepCount&quot;: &quot;TUNING_STEP_COUNT&quot;
+      }
+  },
+  &quot;state&quot;: &quot;STATE&quot;,
+  &quot;supervisedTuningSpec&quot; : {
+        &quot;trainingDatasetUri&quot;: &quot;TRAINING_DATASET_URI&quot;,
+        &quot;validationDatasetUri&quot;: &quot;VALIDATION_DATASET_URI&quot;,
+        &quot;hyperParameters&quot;: {
+            &quot;epochCount&quot;: EPOCH_COUNT,
+            &quot;learningRateMultiplier&quot;: LEARNING_RATE_MULTIPLIER
+        }
+    }
+}
+</code></pre>
+<h3 id="_21">取消微調工作</h3>
+<p>您可以使用 Google Gen AI SDK 或傳送 POST 請求，取消微調工作。</p>
+<h3 id="python_4">Python</h3>
+<pre><code>from google import genai
+from google.genai.types import HttpOptions
+
+
+def cancel_tuning_job(tuning_job_name: str) -&gt; None:
+    client = genai.Client(http_options=HttpOptions(api_version="v1"))
+
+    # Cancel the tuning job.
+    # Eg. tuning_job_name = "projects/123456789012/locations/us-central1/tuningJobs/123456789012345"
+    client.tunings.cancel(name=tuning_job_name)
+</code></pre>
+<h3 id="rest_8">REST</h3>
+<p>如要取消模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/cancel.md.txt"><code>tuningJobs.cancel</code></a> 方法傳送 POST 請求，並指定 <code>TUNING_JOB_ID</code>。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+<li><var class="edit" scope="TUNING_JOB_ID" translate="no">TUNING_JOB_ID</var>：微調工作的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_10">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d &quot;&quot; \
+     &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel&quot;
+</code></pre>
+<h4 id="powershell_8">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -Uri &quot;https://aiplatform.TUNING_JOB_REGION.rep.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_22">回應</h4>
+<pre><code>{}
+</code></pre>
+<h3 id="rest_9">REST</h3>
+<p>如要取消模型微調工作，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tuningJobs/cancel.md.txt"><code>tuningJobs.cancel</code></a> 方法傳送 POST 請求，並指定 <code>TUNING_JOB_ID</code>。</p>
+<p>使用任何請求資料之前，
+請先進行下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="TUNING_JOB_REGION" translate="no">TUNING_JOB_REGION</var>：微調工作執行的<a href="../../resources/locations.html">區域</a>。這也是微調模型上傳的預設區域。</li>
+<li><var class="edit" scope="TUNING_JOB_ID" translate="no">TUNING_JOB_ID</var>：微調工作的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel
+</code></pre>
+<p>如要傳送請求，請選擇下列其中一種方式：</p>
+<h4 id="curl_11">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d &quot;&quot; \
+     &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel&quot;
+</code></pre>
+<h4 id="powershell_9">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>下列指令假設您已使用使用者帳戶，透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 登入 <code>gcloud</code> CLI。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a> 來檢查目前使用中的帳戶。</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -Uri &quot;https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/TUNING_JOB_REGION/tuningJobs/TUNING_JOB_ID:cancel&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到類似以下的 JSON 回應。</p>
+<h4 id="_23">回應</h4>
+<pre><code>{}
+</code></pre>
+<h2 id="_24">後續步驟</h2>
+<p>如需詳細文件，請參閱下列內容：</p>
+<ul>
+<li><a href="../../models/tuning/supervised-tuning/use.html#create_a_text_model_supervised_tuning_job">建立監督式微調工作</a></li>
+<li><a href="../../models/tuning/reinforcement-tuning/reinforcement-tuning-job.html">強化學習微調工作</a></li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference">使用 Gemini API
+  生成內容</a></li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/tuning" target="_blank" rel="noopener">tuning</a>｜最後更新：2026-11-24</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l2"><a href="#_2">點按展開支援的模型</a></li><li class="l2"><a href="#_3">點按展開支援的模型</a></li><li class="l2"><a href="#_4">範例語法</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l2"><a href="#_5">參數清單</a></li><li class="l3"><a href="#_6">請求主體</a></li><li class="l3"><a href="#supervisedtuningspec">supervisedTuningSpec</a></li><li class="l3"><a href="#adaptersize">AdapterSize</a></li><li class="l2"><a href="#_7">範例</a></li><li class="l3"><a href="#_8">建立監督式微調工作</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#_15">列出微調工作</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#rest_5">REST</a></li><li class="l3"><a href="#_18">取得微調工作的詳細資料</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#rest_6">REST</a></li><li class="l3"><a href="#rest_7">REST</a></li><li class="l3"><a href="#_21">取消微調工作</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#rest_8">REST</a></li><li class="l3"><a href="#rest_9">REST</a></li><li class="l2"><a href="#_24">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

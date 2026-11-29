@@ -1,0 +1,2510 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/rag-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>RAG API</div>
+<article><h1>RAG API</h1>
+<p>RAG Engine 是 Gemini Enterprise Agent Platform 平台的元件，可促進檢索增強生成（RAG）。RAG Engine 可讓大型語言模型（LLM）存取並納入來自外部知識來源（例如文件和資料庫）的資料。透過使用 RAG，LLM 可以產生更準確且資訊更豐富的 LLM 回應。</p>
+<h2 id="_1">參數清單</h2>
+<p>本節列出下列項目：</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>請參閱 <a href="../../reference/models/rag-api.html#corpus-management-params-api">語料庫管理參數</a>.</td>
+<td>請參閱 <a href="../../reference/models/rag-api.html#corpus-management-examples-api">語料庫管理範例</a>.</td>
+</tr>
+<tr>
+<td>請參閱 <a href="../../reference/models/rag-api.html#file-management-params-api">檔案管理參數</a>.</td>
+<td>請參閱 <a href="../../reference/models/rag-api.html#file-management-examples-api">檔案管理範例</a>.</td>
+</tr>
+<tr>
+<td>請參閱 <a href="../../reference/models/rag-api.html#retrieval-and-prediction-params-api">擷取與預測參數</a>.</td>
+<td>請參閱 <a href="../../reference/models/rag-api.html#retrieval-query-api">擷取查詢範例</a>.</td>
+</tr>
+<tr>
+<td>請參閱 <a href="../../reference/models/rag-api.html#project-management-params-api">專案管理參數</a>.</td>
+<td>請參閱 <a href="../../reference/models/rag-api.html#project-management-params-api">專案管理範例</a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_2">語料庫管理參數</h3>
+<p>如需 RAG 語料庫的相關資訊，請參閱 <a href="../../build/rag-engine/manage-your-rag-corpus.html#corpus-management">語料庫管理</a>.</p>
+<h4 id="rag">建立 RAG 語料庫</h4>
+<p>此表列出用來建立 RAG 語料庫的參數。</p>
+<h5 id="_3">請求主體</h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>corpus_type_config</code></td>
+<td>選填：不可變。 <code>RagCorpus.CorpusTypeConfig</code> 用於指定語料庫類型的設定。</td>
+</tr>
+<tr>
+<td><code>display_name</code></td>
+<td>必填： <code>string</code> RAG 語料庫的顯示名稱。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>選填： <code>string</code> RAG 語料庫的說明。</td>
+</tr>
+<tr>
+<td><code>encryption_spec</code></td>
+<td>選填：不可變： <code>string</code> CMEK 金鑰名稱用於加密與 RAG 語料庫相關的靜態資料。此金鑰名稱僅適用於 <code>RagManaged</code> 向量資料庫的選項。建立語料庫時，可以設定此欄位，且無法更新或刪除。格式： <code>projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key_name}</code></td>
+</tr>
+<tr>
+<td><code>vector_db_config</code></td>
+<td>選填：不可變： <code>RagVectorDbConfig</code> 向量資料庫的設定。</td>
+</tr>
+<tr>
+<td><code>vertex_ai_search_config.serving_config</code></td>
+<td>選填： <code>string</code> Agent Search 的設定。格式： <code>projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/servingConfigs/{serving_config}</code> 或 <code>projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/servingConfigs/{serving_config}</code></td>
+</tr>
+</tbody>
+</table>
+<h5 id="corpustypeconfig"><code>CorpusTypeConfig</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>document_corpus</code></td>
+<td><code>oneof</code> <code>RagCorpus.CorpusTypeConfig.DocumentCorpus</code>  <code>corpus_type_config</code>的預設值，代表傳統以文件為基礎的 RAG 語料庫。</td>
+</tr>
+<tr>
+<td><code>memory_corpus</code></td>
+<td><code>oneof</code> <code>RagCorpus.CorpusTypeConfig.MemoryCorpus</code> 如果您設定此類型，RAG 語料庫就是一個 <code>MemoryCorpus</code> 可搭配 Gemini Live API 作為記憶體存放區使用。如需詳細資訊，請參閱 <a href="../../build/rag-engine/use-rag-in-live-api.html#use-rag-memory-store">使用 RAG Engine 作為記憶體存放區</a>.</td>
+</tr>
+<tr>
+<td><code>memory_corpus.llm_parser</code></td>
+<td><code>oneof</code> <code>RagFileParsingConfig.LlmParser</code> 用來剖析並儲存來自 Gemini Live API 的工作階段上下文之 LLM 剖析器。您可以建立記憶以供建立索引。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="ragvectordbconfig"><code>RagVectorDbConfig</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_managed_db</code></td>
+<td><code>oneof</code> <code>vector_db</code>: <code>RagVectorDbConfig.RagManagedDb</code> 若未指定向量資料庫， <code>rag_managed_db</code> 是預設向量資料庫。</td>
+</tr>
+<tr>
+<td><code>rag_managed_db.knn</code></td>
+<td><code>oneof</code> <code>retrieval_strategy</code>: <code>KNN</code> 預設。藉由比較 RAG 語料庫中的所有資料點，找出確切的最近鄰居。如果您在建立 RAG 語料庫時未指定策略，KNN 是所使用的預設檢索策略。</td>
+</tr>
+<tr>
+<td><code>rag_managed_db.ann</code></td>
+<td><code>oneof</code> <code>retrieval_strategy</code>: <code>ANN</code> <code>tree_depth</code> 決定樹中的層數或層級數。如果您的 RAG 語料庫中有 <code>O(10K)</code> 個 RAG 檔案，請將 thi 值設為 2。- 如果需要更多層級，請將此值設為 3。- 如果未指定層級數，RAG Engine 會為這個參數指派預設值 2。 <code>leaf_count</code> 決定樹狀結構中的葉節點數。- 建議值為 <code>10 * sqrt(num of RAG files in your RAG corpus)</code>。- 如果未指定，RAG Engine 會為此參數指派 <em>預設值 500</em> 。 <code>rebuild_ann_index</code> - RAG Engine 會重建您的 ANN 索引。- 設為 <code>true</code> ，用於您的 <code>ImportRagFiles</code> API 請求。- 查詢 RAG 語料庫前，必須先重建 ANN 索引一次。- 每個位置中的專案僅支援一個並行索引重建。</td>
+</tr>
+<tr>
+<td><code>weaviate</code></td>
+<td><code>oneof</code> <code>vector_db</code>: <code>RagVectorDbConfig.Weaviate</code> 指定您的 Weaviate 執行個體。</td>
+</tr>
+<tr>
+<td><code>weaviate.http_endpoint</code></td>
+<td><code>string</code> Weaviate 執行個體的 HTTP 端點。此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>weaviate.collection_name</code></td>
+<td><code>string</code> RAG 語料庫所對應的 Weaviate 集合。此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>pinecone</code></td>
+<td><code>oneof</code> <code>vector_db</code>: <code>RagVectorDbConfig.Pinecone</code> 指定您的 Pinecone 執行個體。</td>
+</tr>
+<tr>
+<td><code>pinecone.index_name</code></td>
+<td><code>string</code> 這是用來建立搭配 RAG 語料庫使用之 Pinecone 索引的名稱。此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>vertex_feature_store</code></td>
+<td><code>oneof</code> <code>vector_db</code>: <code>RagVectorDbConfig.VertexFeatureStore</code> 指定您在 Gemini Enterprise Agent Platform 執行個體上的 Feature Store。</td>
+</tr>
+<tr>
+<td><code>vertex_feature_store.feature_view_resource_name</code></td>
+<td><code>string</code> Agent Platform Feature Store <code>FeatureView</code> RAG 語料庫所對應的。格式： <code>projects/{project}/locations/{location}/featureOnlineStores/{feature_online_store}/featureViews/{feature_view}</code> 此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>vertex_vector_search</code></td>
+<td><code>oneof</code> <code>vector_db</code>: <code>RagVectorDbConfig.VertexVectorSearch</code> 指定您在 Gemini Enterprise Agent Platform 上的 Vector Search 執行個體。</td>
+</tr>
+<tr>
+<td><code>vertex_vector_search.index</code></td>
+<td><code>string</code> 這是與 RAG 語料庫搭配使用的 Vector Search 索引資源名稱。格式： <code>projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}</code> 此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>vertex_vector_search.index_endpoint</code></td>
+<td><code>string</code> 這是與 RAG 語料庫搭配使用的 Vector Search 索引端點資源名稱。格式： <code>projects/{project}/locations/{location}/indexes/{index}</code> 此值設定後即無法變更。您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>api_auth.api_key_config.api_key_secret_version</code></td>
+<td><code>string</code> 這是儲存在 Secret Manager 中、包含您的 Weaviate 或 Pinecone API 金鑰（取決於您選擇的向量資料庫）的密鑰完整資源名稱。格式： <code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code> 您可以在 <code>CreateRagCorpus</code> API 呼叫中將它留空，並以非空值將它設定於後續的 <code>UpdateRagCorpus</code> API 呼叫。</td>
+</tr>
+<tr>
+<td><code>rag_embedding_model_config.vertex_prediction_endpoint.endpoint</code></td>
+<td>選填：不可變： <code>string</code> 要用於 RAG 語料庫的嵌入模型。此值設定後即無法變更。若您留空，我們會使用 <a href="../../reference/models/text-embeddings-api.html">text-embedding-005</a> 作為嵌入模型。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_1">更新 RAG 語料庫</h4>
+<p>此表列出用來更新 RAG 語料庫的參數。</p>
+<h5 id="_4">請求主體</h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>display_name</code></td>
+<td>選填： <code>string</code> RAG 語料庫的顯示名稱。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>選填： <code>string</code> RAG 語料庫的說明。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.weaviate.http_endpoint</code></td>
+<td><code>string</code> Weaviate 執行個體的 HTTP 端點。如果您的 <code>RagCorpus</code> 建立時使用 <code>Weaviate</code> 設定建立，且此欄位先前從未設定過，則您可以更新 Weaviate 執行個體的 HTTP 端點。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.weaviate.collection_name</code></td>
+<td><code>string</code> RAG 語料庫所對應的 Weaviate 集合。如果您的 <code>RagCorpus</code> 建立時使用 <code>Weaviate</code> 設定建立，且此欄位先前從未設定過，則您可以更新 Weaviate 執行個體的集合名稱。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.pinecone.index_name</code></td>
+<td><code>string</code> 這是用來建立搭配 RAG 語料庫使用之 Pinecone 索引的名稱。如果您的 <code>RagCorpus</code> 建立時使用 <code>Pinecone</code> 設定，且此欄位先前從未設定過，則您可以更新 Pinecone 執行個體的索引名稱。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.vertex_feature_store.feature_view_resource_name</code></td>
+<td><code>string</code> Agent Platform Feature Store <code>FeatureView</code> RAG 語料庫所對應的。格式： <code>projects/{project}/locations/{location}/featureOnlineStores/{feature_online_store}/featureViews/{feature_view}</code> 如果您的 <code>RagCorpus</code> 是使用 Agent Platform Feature Store 設定建立，且此欄位先前從未設定過，則您可以更新它。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.vertex_vector_search.index</code></td>
+<td><code>string</code> 這是與 RAG 語料庫搭配使用的 Vector Search 索引資源名稱。格式： <code>projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}</code> 如果您的 <code>RagCorpus</code> 建立時使用 <code>Vector Search</code> 設定，且此欄位先前從未設定過，則您可以更新它。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.vertex_vector_search.index_endpoint</code></td>
+<td><code>string</code> 這是與 RAG 語料庫搭配使用的 Vector Search 索引端點資源名稱。格式： <code>projects/{project}/locations/{location}/indexes/{index}</code> 如果您的 <code>RagCorpus</code> 建立時使用 <code>Vector Search</code> 設定，且此欄位先前從未設定過，則您可以更新它。</td>
+</tr>
+<tr>
+<td><code>rag_vector_db.api_auth.api_key_config.api_key_secret_version</code></td>
+<td><code>string</code> 儲存在 Secret Manager 中、包含您的 Weaviate 或 Pinecone API 金鑰的密鑰完整資源名稱，取決於您選擇的向量資料庫。格式： <code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_2">列出 RAG 語料庫</h4>
+<p>此表列出用來列出 RAG 語料庫的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>page_size</code></td>
+<td>選填： <code>int</code> 標準清單分頁大小。</td>
+</tr>
+<tr>
+<td><code>page_token</code></td>
+<td>選填： <code>string</code> 標準清單頁面 token。通常取得自 <code>[ListRagCorporaResponse.next_page_token][]</code> ，該值來自前一次 <code>[VertexRagDataService.ListRagCorpora][]</code> 呼叫。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_3">取得 RAG 語料庫</h4>
+<p>此表列出用來取得 RAG 語料庫的參數。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code>  <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_4">刪除 RAG 語料庫</h4>
+<p>此表列出用來刪除 RAG 語料庫的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code>  <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">批次建立中繼資料結構描述</h4>
+<p>此表列出用於批次建立 RAG 語料庫中繼資料結構定義的參數。</p>
+<h5 id="_6">請求主體</h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>必填： <code>CreateRagDataSchemaRequest</code> ……的請求訊息 <code>CreateRagDataSchema</code>.</td>
+</tr>
+</tbody>
+</table>
+<h5 id="createragdataschemarequest"><code>CreateRagDataSchemaRequest</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_data_schema</code></td>
+<td>必填： <code>RagDataSchema</code> 要建立的中繼資料結構定義。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="ragdataschema"><code>RagDataSchema</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>必填： <code>string</code> 中繼資料結構定義的鍵。</td>
+</tr>
+<tr>
+<td><code>schema_details</code></td>
+<td><code>RagMetadataSchemaDetails</code> 中繼資料結構定義的詳細資料。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="ragmetadataschemadetails"><code>RagMetadataSchemaDetails</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td><code>DataType</code> 中繼資料結構定義的資料類型。選項： <code>INTEGER</code>, <code>FLOAT</code>, <code>STRING</code>, <code>DATETIME</code>, <code>BOOLEAN</code>, <code>LIST</code>.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_7">列出中繼資料結構描述</h4>
+<p>此表列出用於列出中繼資料結構定義的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th><strong>說明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code> ……的資源名稱 <code>RagCorpus</code>。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_8">批次刪除中繼資料結構描述</h4>
+<p>此表列出用於批次刪除中繼資料結構定義的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>names</code></td>
+<td>必填： <code>string</code> ……的資源名稱 <code>RagDataSchema</code> 要刪除的。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}/ragDataSchemas/{rag_data_schema_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">檔案管理參數</h3>
+<p>如需 RAG 檔案及其中繼資料的相關資訊，請參閱 <a href="../../build/rag-engine/manage-your-rag-corpus.html#file-management">檔案管理</a>.</p>
+<h4 id="rag_5">上傳 RAG 檔案</h4>
+<p>此表列出用來上傳 RAG 檔案的參數。</p>
+<h5 id="_10">請求主體</h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td><code>string</code>  <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}</code></td>
+</tr>
+<tr>
+<td><code>rag_file</code></td>
+<td>必填： <code>RagFile</code> 要上傳的檔案。</td>
+</tr>
+<tr>
+<td><code>upload_rag_file_config</code></td>
+<td>必填： <code>UploadRagFileConfig</code> 以下項目的設定 <code>RagFile</code> 要上傳至 <code>RagCorpus</code>.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>RagFile</code></th>
+<th><strong>說明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>display_name</code></td>
+<td>必填： <code>string</code> RAG 檔案的顯示名稱。</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>選填： <code>string</code> RAG 檔案的說明。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>UploadRagFileConfig</code></th>
+<th><strong>說明</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_file_transformation_config.rag_file_chunking_config.fixed_length_chunking.chunk_size</code></td>
+<td><code>int32</code> 每個區塊的 token 數。</td>
+</tr>
+<tr>
+<td><code>rag_file_transformation_config.rag_file_chunking_config.fixed_length_chunking.chunk_overlap</code></td>
+<td><code>int32</code> 區塊之間的重疊。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_6">匯入 RAG 檔案</h4>
+<p>此表列出用來匯入 RAG 檔案的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code>  <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}</code></td>
+</tr>
+<tr>
+<td><code>gcs_source</code></td>
+<td><code>oneof</code> <code>import_source</code>: <code>GcsSource</code> Cloud Storage 位置。支援匯入個別檔案以及整個 Cloud Storage 目錄。</td>
+</tr>
+<tr>
+<td><code>gcs_source.uris</code></td>
+<td><code>string</code> 清單：包含上傳檔案的 Cloud Storage URI。</td>
+</tr>
+<tr>
+<td><code>google_drive_source</code></td>
+<td><code>oneof</code> <code>import_source</code>: <code>GoogleDriveSource</code> Google Drive 位置。支援匯入個別檔案以及 Google Drive 資料夾。</td>
+</tr>
+<tr>
+<td><code>slack_source</code></td>
+<td><code>oneof</code> <code>import_source</code>: <code>SlackSource</code> 檔案上傳所在的 Slack 頻道。</td>
+</tr>
+<tr>
+<td><code>jira_source</code></td>
+<td><code>oneof</code> <code>import_source</code>: <code>JiraSource</code> 檔案上傳所在的 Jira 查詢。</td>
+</tr>
+<tr>
+<td><code>share_point_sources</code></td>
+<td><code>oneof</code> <code>import_source</code>: <code>SharePointSources</code> 檔案上傳所在的 SharePoint 來源。</td>
+</tr>
+<tr>
+<td><code>rag_file_transformation_config.rag_file_chunking_config.fixed_length_chunking.chunk_size</code></td>
+<td><code>int32</code> 每個區塊的 token 數。</td>
+</tr>
+<tr>
+<td><code>rag_file_transformation_config.rag_file_chunking_config.fixed_length_chunking.chunk_overlap</code></td>
+<td><code>int32</code> 區塊之間的重疊。</td>
+</tr>
+<tr>
+<td><code>rag_file_parsing_config</code></td>
+<td>選填： <code>RagFileParsingConfig</code> 指定以下項目的剖析設定 <code>RagFiles</code>。若未設定此欄位，RAG 會使用預設剖析器。</td>
+</tr>
+<tr>
+<td><code>max_embedding_requests_per_min</code></td>
+<td>選填： <code>int32</code> 此作業每分鐘允許對語料庫上指定的嵌入模型發出的查詢數上限。此值僅適用於此作業，不會與其他匯入作業共用。請參閱專案中的配額頁面以設定適當的值。若未指定，則使用預設值 1,000 QPM。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>GoogleDriveSource</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>resource_ids.resource_id</code></td>
+<td>必填： <code>string</code> Google Drive 資源的 ID。</td>
+</tr>
+<tr>
+<td><code>resource_ids.resource_type</code></td>
+<td>必填： <code>string</code> Google Drive 資源的類型。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>SlackSource</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>channels.channels</code></td>
+<td>重複： <code>SlackSource.SlackChannels.SlackChannel</code> Slack 頻道資訊，包含要匯入的 ID 和時間範圍。</td>
+</tr>
+<tr>
+<td><code>channels.channels.channel_id</code></td>
+<td>必填： <code>string</code> Slack 頻道 ID。</td>
+</tr>
+<tr>
+<td><code>channels.channels.start_time</code></td>
+<td>選填： <code>google.protobuf.Timestamp</code> 要匯入訊息的起始時間戳記。</td>
+</tr>
+<tr>
+<td><code>channels.channels.end_time</code></td>
+<td>選填： <code>google.protobuf.Timestamp</code> 要匯入訊息的結束時間戳記。</td>
+</tr>
+<tr>
+<td><code>channels.api_key_config.api_key_secret_version</code></td>
+<td>必填： <code>string</code> 儲存在 Secret Manager 中的密鑰完整資源名稱，其中包含可存取 Slack 頻道 ID 的 Slack 頻道存取 token。請參閱： https://api.slack.com/tutorials/tracks/getting-a-token. 格式： <code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>JiraSource</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jira_queries.projects</code></td>
+<td>重複： <code>string</code> 要完整匯入的 Jira 專案清單。</td>
+</tr>
+<tr>
+<td><code>jira_queries.custom_queries</code></td>
+<td>重複： <code>string</code> 要匯入的自訂 Jira 查詢清單。如需 JQL（Jira Query Language）的相關資訊，請參閱 <a href="https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/">Jira 支援</a></td>
+</tr>
+<tr>
+<td><code>jira_queries.email</code></td>
+<td>必填： <code>string</code> Jira 電子郵件地址。</td>
+</tr>
+<tr>
+<td><code>jira_queries.server_uri</code></td>
+<td>必填： <code>string</code> Jira 伺服器 URI。</td>
+</tr>
+<tr>
+<td><code>jira_queries.api_key_config.api_key_secret_version</code></td>
+<td>必填： <code>string</code> 儲存在 Secret Manager 中的密鑰完整資源名稱，其中包含可存取 Slack 頻道 ID 的 Jira API 金鑰。請參閱： https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/ 格式： <code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>SharePointSources</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>share_point_sources.sharepoint_folder_path</code></td>
+<td><code>oneof</code> ，其所屬的 <code>folder_source</code>: <code>string</code> 要從中下載的 SharePoint 資料夾路徑。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.sharepoint_folder_id</code></td>
+<td><code>oneof</code> ，其所屬的 <code>folder_source</code>: <code>string</code> 要從中下載的 SharePoint 資料夾 ID。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.drive_name</code></td>
+<td><code>oneof</code> ，其所屬的 <code>drive_source</code>: <code>string</code> 要從中下載的 Drive 名稱。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.drive_id</code></td>
+<td><code>oneof</code> ，其所屬的 <code>drive_source</code>: <code>string</code> 要從中下載的磁碟機 ID。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.client_id</code></td>
+<td><code>string</code> 在 Microsoft Azure Portal 註冊之應用程式的 Application ID。該應用程式也必須設定 MS Graph 權限「Files.ReadAll」、「Sites.ReadAll」和 BrowserSiteLists.Read.All。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.client_secret.api_key_secret_version</code></td>
+<td>必填： <code>string</code> 儲存在 Secret Manager 中的密鑰完整資源名稱，其中包含在 Azure 註冊之應用程式的應用程式密鑰。格式： <code>projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}</code></td>
+</tr>
+<tr>
+<td><code>share_point_sources.tenant_id</code></td>
+<td><code>string</code> Azure Active Directory 執行個體的唯一識別碼。</td>
+</tr>
+<tr>
+<td><code>share_point_sources.sharepoint_site_name</code></td>
+<td><code>string</code> 要從中下載的 SharePoint 網站名稱。這可以是網站名稱或網站 ID。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>RagFileParsingConfig</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>layout_parser</code></td>
+<td><code>oneof</code> <code>parser</code>: <code>RagFileParsingConfig.LayoutParser</code> 要用於 <code>RagFile</code>的版面解析器。</td>
+</tr>
+<tr>
+<td><code>layout_parser.processor_name</code></td>
+<td><code>string</code> Document AI 處理器或處理器版本的完整資源名稱。格式： <code>projects/{project_id}/locations/{location}/processors/{processor_id}</code> <code>projects/{project_id}/locations/{location}/processors/{processor_id}/processorVersions/{processor_version_id}</code></td>
+</tr>
+<tr>
+<td><code>layout_parser.max_parsing_requests_per_min</code></td>
+<td><code>string</code> 此作業每分鐘允許對 Document AI 處理器發出的請求數上限。請參閱 https://cloud.google.com/document-ai/quotas 以及您專案的配額頁面，以在此設定適當的值。如果未指定，會使用預設值 120 QPM。</td>
+</tr>
+<tr>
+<td><code>llm_parser</code></td>
+<td><code>oneof</code> <code>parser</code>: <code>RagFileParsingConfig.LlmParser</code> 要用於 <code>RagFile</code>的 LLM 解析器。</td>
+</tr>
+<tr>
+<td><code>llm_parser.model_name</code></td>
+<td><code>string</code> LLM 模型的資源名稱。格式： <code>{publisher}/models/{model}</code></td>
+</tr>
+<tr>
+<td><code>llm_parser.max_parsing_requests_per_min</code></td>
+<td><code>string</code> 此作業每分鐘允許對 LLM 模型發出的請求數上限。若要為您的專案設定適當的值，請參閱 <a href="../../models/quotas.html#quota_system_by_model">模型配額章節</a> 以及專案的 Quota 頁面，以在此設定適當的值。若未指定，預設值為 5000 QPM。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_7">取得 RAG 檔案</h4>
+<p>此表列出用來取得 RAG 檔案的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code>  <code>RagFile</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_file_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="rag_8">刪除 RAG 檔案</h4>
+<p>此表列出用來刪除 RAG 檔案的參數。</p>
+<table>
+<thead>
+<tr>
+<th>參數</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>string</code>  <code>RagFile</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_file_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_11">批次建立中繼資料</h4>
+<p>此表列出用於批次建立 RAG 檔案中繼資料的參數。</p>
+<h5 id="_12">請求主體</h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>requests</code></td>
+<td>必填： <code>CreateRagMetadataRequest</code> ……的請求訊息 <code>CreateRagMetadata</code>.</td>
+</tr>
+</tbody>
+</table>
+<h5 id="createragmetadatarequest"><code>CreateRagMetadataRequest</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_metadata</code></td>
+<td>必填： <code>RagMetadata</code> 要建立的中繼資料。</td>
+</tr>
+<tr>
+<td><code>rag_metadata_id</code></td>
+<td>選填： <code>string</code> 要用於中繼資料的 ID，它會成為中繼資料資源名稱的最後一個元件。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="ragmetadata"><code>RagMetadata</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_specified_metadata</code></td>
+<td><code>UserSpecifiedMetadata</code> 使用者提供的中繼資料。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="userspecifiedmetadata"><code>UserSpecifiedMetadata</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td>必填： <code>string</code> 中繼資料的鍵。該鍵必須對應至 <code>RagDataSchema</code>.</td>
+</tr>
+<tr>
+<td><code>value</code></td>
+<td><code>MetadataValue</code> 中繼資料的值。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="metadatavalue"><code>MetadataValue</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int_value</code></td>
+<td><code>oneof value</code>: <code>int64</code></td>
+</tr>
+<tr>
+<td><code>float_value</code></td>
+<td><code>oneof value</code>: <code>float</code></td>
+</tr>
+<tr>
+<td><code>str_value</code></td>
+<td><code>oneof value</code>: <code>string</code></td>
+</tr>
+<tr>
+<td><code>datetime_value</code></td>
+<td><code>oneof value</code>: <code>string</code></td>
+</tr>
+<tr>
+<td><code>bool_value</code></td>
+<td><code>oneof value</code>: <code>boolean</code></td>
+</tr>
+<tr>
+<td><code>list_value</code></td>
+<td><code>oneof value</code>: <code>MetadataList</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_13">列出中繼資料</h4>
+<p>此表列出用於列出 RAG 檔案中繼資料的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code> ……的資源名稱 <code>RagFile</code>。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}/ragFiles/{rag_file_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_14">更新中繼資料</h4>
+<p>下表列出用於更新中繼資料的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_metadata</code></td>
+<td>必填： <code>RagMetadata</code>  <code>RagMetadata</code> 這會取代伺服器上的資源。</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_15">批次刪除中繼資料</h4>
+<p>此表列出用於批次刪除中繼資料的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>names</code></td>
+<td>必填： <code>string</code> ……的資源名稱 <code>RagMetadata</code> 要刪除的。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus_id}/ragFiles/{rag_file_id}/ragMetadata/{rag_metadata_id}</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="_16">擷取與預測參數</h3>
+<p>本節列出擷取與預測參數。</p>
+<h4 id="_17">擷取參數</h4>
+<p>下表列出 <code>retrieveContexts</code> API 的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code> 要執行擷取的位置資源名稱。使用者必須有權在專案中進行呼叫。格式： <code>projects/{project}/locations/{location}</code></td>
+</tr>
+<tr>
+<td><code>vertex_rag_store</code></td>
+<td><code>VertexRagStore</code> RagStore 的資料來源。</td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>必填： <code>RagQuery</code> 單一 RAG 擷取查詢。</td>
+</tr>
+</tbody>
+</table>
+<h5 id="vertexragstore"><code>VertexRagStore</code></h5>
+<table>
+<thead>
+<tr>
+<th><code>VertexRagStore</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rag_resources</code></td>
+<td>清單： <code>RagResource</code> RAG 來源的表示法。可用於僅指定語料庫，或 <code>RagFile</code>s. 僅支援一個語料庫或來自同一個語料庫的多個檔案。</td>
+</tr>
+<tr>
+<td><code>rag_resources.rag_corpus</code></td>
+<td>選填： <code>string</code> <code>RagCorpora</code> 資源名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus}</code></td>
+</tr>
+<tr>
+<td><code>rag_resources.rag_file_ids</code></td>
+<td>清單： <code>string</code> 一組 <code>RagFile</code> 資源。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file}</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>RagQuery</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text</code></td>
+<td><code>string</code> 以文字格式表示、用於取得相關上下文的查詢。</td>
+</tr>
+<tr>
+<td><code>rag_retrieval_config</code></td>
+<td>選填： <code>RagRetrievalConfig</code> 查詢的檢索設定。</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th><code>RagRetrievalConfig</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>top_k</code></td>
+<td>選填： <code>int32</code> 要擷取的上下文數量。</td>
+</tr>
+<tr>
+<td><code>hybrid_search.alpha</code></td>
+<td>選填： <code>float</code> Alpha 值控制密集與稀疏向量搜尋結果之間的權重。範圍是 [0, 1]，其中 0 表示僅進行稀疏向量搜尋，1 表示僅進行密集向量搜尋。預設值為 0.5，可平均平衡稀疏與密集向量搜尋。Hybrid Search 僅適用於 Weaviate。</td>
+</tr>
+<tr>
+<td><code>filter.vector_distance_threshold</code></td>
+<td><code>oneof vector_db_threshold</code>: <code>double</code> 只傳回向量距離小於閾值的上下文。</td>
+</tr>
+<tr>
+<td><code>filter.metadata_filter</code></td>
+<td>選填： <code>string</code> 在擷取期間套用的中繼資料篩選條件，使用 Common Expression Language (CEL)。如需詳細資訊，請參閱 [中繼資料搜尋](/gemini-enterprise-agent-platform/build/rag-engine/use-metadata-search)。範例： <code>author == "Shakespeare" &amp;&amp; page_number == 42</code></td>
+</tr>
+<tr>
+<td><code>filter.vector_similarity_threshold</code></td>
+<td><code>oneof vector_db_threshold</code>: <code>double</code> 只傳回向量相似度高於閾值的上下文。</td>
+</tr>
+<tr>
+<td><code>ranking.rank_service.model_name</code></td>
+<td>選填： <code>string</code> 排名服務的模型名稱。範例： <code>semantic-ranker-512@latest</code></td>
+</tr>
+<tr>
+<td><code>ranking.llm_ranker.model_name</code></td>
+<td>選填： <code>string</code> 用於排名的模型名稱。範例： <code>gemini-3.5-flash</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_18">非同步擷取參數</h4>
+<p>下表列出 <code>asyncRetrieveContexts</code> API 的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code> 要擷取的 Location 資源名稱 <code>RagContexts</code>。使用者必須具備在專案中進行呼叫的權限。格式： <code>projects/{project}/locations/{location}</code></td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>必填： <code>RagQuery</code> 單一 RAG 擷取查詢。</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>選填： <code>Tool</code> 要用於檢索的工具。支援的工具包括 <code>retrieval</code> 其指定 <code>vertex_rag_store</code>.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_19">詢問情境參數</h4>
+<p>下表列出 <code>askContexts</code> API 的參數。</p>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parent</code></td>
+<td>必填： <code>string</code> 要擷取的 Location 資源名稱 <code>RagContexts</code>。使用者必須具備在專案中進行呼叫的權限。格式： <code>projects/{project}/locations/{location}</code></td>
+</tr>
+<tr>
+<td><code>query</code></td>
+<td>必填： <code>RagQuery</code> 單一 RAG 擷取查詢。</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>選填： <code>Tool</code> 要用於檢索的工具。支援的工具包括 <code>retrieval</code> 其指定 <code>vertex_rag_store</code>.</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_20">預測參數</h4>
+<p>此表列出預測參數。</p>
+<table>
+<thead>
+<tr>
+<th><code>GenerateContentRequest</code></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tools.retrieval.vertex_rag_store</code></td>
+<td><code>VertexRagStore</code> 設定為使用由 Agent Platform RAG 存放區提供的資料來源。</td>
+</tr>
+</tbody>
+</table>
+<p>請參閱 <a href="../../reference/models/rag-api.html#ragStore">VertexRagStore</a> 以取得詳細資料。</p>
+<h3 id="_21">專案管理參數</h3>
+<p>此表列出專案層級參數。</p>
+<h5 id="ragengineconfig"><code>RagEngineConfig</code></h5>
+<table>
+<thead>
+<tr>
+<th><strong>參數</strong></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RagManagedDbConfig.serverless</code></td>
+<td>將部署模式設定/切換為 Serverless，提供全代管且高度可擴充的資料庫來支援您的 RAG Engine 資源。</td>
+</tr>
+<tr>
+<td><code>RagManagedDbConfig.spanner</code></td>
+<td>將部署模式設定/切換為 Spanner，並由可供正式環境使用的 Spanner 執行個體作為後盾。</td>
+</tr>
+<tr>
+<td><code>RagManagedDbConfig.spanner.scaled</code></td>
+<td>此層級在 Spanner 模式下提供生產規模的效能以及自動調度功能。</td>
+</tr>
+<tr>
+<td><code>RagManagedDbConfig.spanner.basic</code></td>
+<td>此層級在 Spanner 模式下提供符合成本效益且低運算的層級。</td>
+</tr>
+<tr>
+<td><code>RagManagedDbConfig.spanner.unprovisioned</code></td>
+<td>此層級會刪除 <code>RagManagedDb</code> 及其底層的 Spanner 執行個體。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_22">語料庫管理範例</h2>
+<p>本節提供如何使用 API 管理 RAG 語料庫的範例。</p>
+<h3 id="rag_9">建立 RAG 語料庫範例</h3>
+<p>此程式碼範例示範如何建立 RAG 語料庫。</p>
+<h3 id="rest">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="CORPUS_DISPLAY_NAME" translate="no">CORPUS_DISPLAY_NAME</var>: 其顯示名稱 <code>RagCorpus</code>.</li>
+<li><var class="edit" scope="CORPUS_DESCRIPTION" translate="no">CORPUS_DESCRIPTION</var>: 其說明 <code>RagCorpus</code>.</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;display_name&quot; : &quot;CORPUS_DISPLAY_NAME&quot;,
+  &quot;description&quot;: &quot;CORPUS_DESCRIPTION&quot;,
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora&quot;
+</code></pre>
+<h4 id="powershell">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p>以下範例示範如何使用 REST API 建立 RAG 語料庫。</p>
+<pre><code class="language-bash">  PROJECT_ID: Your project ID.
+  LOCATION: The region to process the request.
+  CORPUS_DISPLAY_NAME: The display name of the &lt;code&gt;RagCorpus&lt;/code&gt;.
+</code></pre>
+<pre><code class="language-bash">    // CreateRagCorpus
+    // Input: LOCATION, PROJECT_ID, CORPUS_DISPLAY_NAME
+    // Output: CreateRagCorpusOperationMetadata
+    curl -X POST \
+    -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+    -H &quot;Content-Type: application/json&quot; \
+    https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora \
+    -d '{
+          &quot;display_name&quot; : &quot;CORPUS_DISPLAY_NAME&quot;
+      }'
+</code></pre>
+<p><br /></p>
+<h3 id="rag_10">更新 RAG 語料庫範例</h3>
+<p>您可以使用新的顯示名稱、說明和向量資料庫設定來更新 RAG 語料庫。不過，您無法變更下列 <a href="../../reference/models/rag-api.html#update-a-rag-corpus-params-api">參數</a> 在您的 RAG 語料庫中：</p>
+<ul>
+<li>向量資料庫類型。例如，您無法將向量資料庫從 Weaviate 變更為 Agent Platform Feature Store。</li>
+<li>如果您使用受管理資料庫選項，就無法更新向量資料庫設定。</li>
+</ul>
+<p>這些範例示範如何更新 RAG 語料庫。</p>
+<h3 id="rest_1">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="CORPUS_ID" translate="no">CORPUS_ID</var>：您的 RAG 語料庫 ID。</li>
+<li><var class="edit" scope="CORPUS_DISPLAY_NAME" translate="no">CORPUS_DISPLAY_NAME</var>: 其顯示名稱 <code>RagCorpus</code>.</li>
+<li><var class="edit" scope="CORPUS_DESCRIPTION" translate="no">CORPUS_DESCRIPTION</var>: 其說明 <code>RagCorpus</code>.</li>
+<li><var class="edit" scope="INDEX_NAME" translate="no">INDEX_NAME</var>: 其資源名稱 <code>Vector Search Index</code>。格式： <code>projects/{project}/locations/{location}/indexes/{index}</code></li>
+<li><var class="edit" scope="INDEX_ENDPOINT_NAME" translate="no">INDEX_ENDPOINT_NAME</var>: 其資源名稱 <code>Vector Search Index Endpoint</code>。格式： <code>projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}</code></li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/CORPUS_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;display_name&quot; : &quot;CORPUS_DISPLAY_NAME&quot;,
+  &quot;description&quot;: &quot;CORPUS_DESCRIPTION&quot;,
+  &quot;rag_vector_db_config&quot;: {
+     &quot;vertex_vector_search&quot;: {
+         &quot;index&quot;: &quot;INDEX_NAME&quot;,
+         &quot;index_endpoint&quot;: &quot;INDEX_ENDPOINT_NAME&quot;,
+     }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_1">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/CORPUS_ID&quot;
+</code></pre>
+<h4 id="powershell_1">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/CORPUS_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h3 id="rag_11">列出 RAG 語料庫範例</h3>
+<p>此程式碼範例示範如何列出所有 RAG 語料庫。</p>
+<h3 id="rest_2">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="PAGE_SIZE" translate="no">PAGE_SIZE</var>：標準清單分頁大小。您可以調整 <code>RagCorpora</code> 每頁要傳回的數量，透過更新 <code>page_size</code> 參數。</li>
+<li><var class="edit" scope="PAGE_TOKEN" translate="no">PAGE_TOKEN</var>: 標準清單頁面 token。通常使用 <code>ListRagCorporaResponse.next_page_token</code> ，該值來自前一次 <code>VertexRagDataService.ListRagCorpora</code> 呼叫。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_2">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN&quot;
+</code></pre>
+<h4 id="powershell_2">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應會收到成功的狀態碼 (`2xx`) 以及一份 <code>RagCorpora</code> 在指定的 <code>PROJECT_ID</code>.</p>
+<p><br /></p>
+<h3 id="rag_12">取得 RAG 語料庫範例</h3>
+<h3 id="rest_3">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_3">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID&quot;
+</code></pre>
+<h4 id="powershell_3">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回 <code>RagCorpus</code> 資源。</p>
+<p><code>get</code> 和 <code>list</code> 命令用於範例中，以示範如何 <code>RagCorpus</code> 使用 <code>rag_embedding_model_config</code> 欄位，該欄位位於 <code>vector_db_config</code>，其指向您所選的嵌入模型。</p>
+<pre><code class="language-bash">  PROJECT_ID: Your project ID.
+  LOCATION: The region to process the request.
+  RAG_CORPUS_ID: The corpus ID of your RAG corpus.
+</code></pre>
+<pre><code class="language-bash">// GetRagCorpus
+// Input: LOCATION, PROJECT_ID, RAG_CORPUS_ID
+// Output: RagCorpus
+curl -X GET \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID
+
+// ListRagCorpora
+curl -sS -X GET \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/
+</code></pre>
+<p><br /></p>
+<h3 id="rag_13">刪除 RAG 語料庫範例</h3>
+<h3 id="rest_4">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_4">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID&quot;
+</code></pre>
+<h4 id="powershell_4">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回 <code>DeleteOperationMetadata</code>.</p>
+<p><br /></p>
+<h3 id="_23">批次建立中繼資料結構描述範例</h3>
+<p>此程式碼範例示範如何批次建立 RAG 語料庫的中繼資料結構定義。</p>
+<h3 id="rest_5">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="SCHEMA_KEY_1" translate="no">SCHEMA_KEY_1</var>：第一個中繼資料結構定義的鍵。</li>
+<li><var class="edit" scope="SCHEMA_TYPE_1" translate="no">SCHEMA_TYPE_1</var>：第一個中繼資料結構定義的資料類型（例如 <code>INTEGER</code>).</li>
+<li><var class="edit" scope="SCHEMA_KEY_2" translate="no">SCHEMA_KEY_2</var>：第二個中繼資料結構定義的鍵。</li>
+<li><var class="edit" scope="SCHEMA_TYPE_2" translate="no">SCHEMA_TYPE_2</var>：第二個中繼資料結構定義的資料類型（例如 <code>STRING</code>).</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchCreate
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;requests&quot;: [
+    {
+      &quot;rag_data_schema&quot;: {
+        &quot;key&quot;: &quot;SCHEMA_KEY_1&quot;,
+        &quot;schema_details&quot;: {&quot;type&quot;: &quot;SCHEMA_TYPE_1&quot;}
+      }
+    },
+    {
+      &quot;rag_data_schema&quot;: {
+        &quot;key&quot;: &quot;SCHEMA_KEY_2&quot;,
+        &quot;schema_details&quot;: {&quot;type&quot;: &quot;SCHEMA_TYPE_2&quot;}
+      }
+    }
+  ]
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_5">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchCreate&quot;
+</code></pre>
+<h4 id="powershell_5">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchCreate&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h3 id="_24">列出中繼資料結構描述範例</h3>
+<p>此程式碼範例示範如何列出 RAG 語料庫的中繼資料結構定義。</p>
+<h3 id="rest_6">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_6">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas&quot;
+</code></pre>
+<h4 id="powershell_6">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回一份清單，列出 <code>RagDataSchema</code> 資源。</p>
+<p><br /></p>
+<h3 id="_25">批次刪除中繼資料結構描述範例</h3>
+<p>此程式碼範例示範如何批次刪除中繼資料結構定義。</p>
+<h3 id="rest_7">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="SCHEMA_ID_1" translate="no">SCHEMA_ID_1</var>：要刪除的第一個中繼資料結構定義的 ID。</li>
+<li><var class="edit" scope="SCHEMA_ID_2" translate="no">SCHEMA_ID_2</var>：要刪除的第二個中繼資料結構定義的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchDelete
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;names&quot;: [
+    &quot;projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas/SCHEMA_ID_1&quot;,
+    &quot;projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas/SCHEMA_ID_2&quot;
+  ]
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_7">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchDelete&quot;
+</code></pre>
+<h4 id="powershell_7">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragDataSchemas:batchDelete&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h2 id="_26">檔案管理範例</h2>
+<p>本節提供如何使用 API 管理 RAG 檔案的範例。</p>
+<h3 id="rag_14">上傳 RAG 檔案範例</h3>
+<h3 id="rest_8">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<p><br /></p>
+<pre><code class="language-bash">  PROJECT_ID: Your project ID.
+  LOCATION: The region to process the request.
+  RAG_CORPUS_ID: The corpus ID of your RAG corpus.
+  LOCAL_FILE_PATH: The local path to the file to be uploaded.
+  DISPLAY_NAME: The display name of the RAG file.
+  DESCRIPTION: The description of the RAG file.
+</code></pre>
+<p>若要傳送請求，請使用下列指令：</p>
+<pre><code class="language-bash">  curl -X POST \
+    -H &quot;X-Goog-Upload-Protocol: multipart&quot; \
+    -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+    -F metadata=&quot;{'rag_file': {'display_name':' DISPLAY_NAME', 'description':'DESCRIPTION'}}&quot; \
+    -F file=@LOCAL_FILE_PATH \
+    &quot;https://LOCATION-aiplatform.googleapis.com/upload/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:upload&quot;
+</code></pre>
+<p><br /></p>
+<h3 id="rag_15">匯入 RAG 檔案範例</h3>
+<p>檔案和資料夾可以從 Drive 或 Cloud Storage 匯入。</p>
+<p><code>response.skipped_rag_files_count</code> 是指匯入期間略過的檔案數。符合下列條件時，檔案會遭到略過：</p>
+<ol>
+<li>檔案已匯入。</li>
+<li>檔案未變更。</li>
+<li>檔案的分塊設定並未變更。</li>
+</ol>
+<h3 id="rest_9">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="GCS_URIS" translate="no">GCS_URIS</var>: Cloud Storage 位置清單。範例： <code>gs://my-bucket1, gs://my-bucket2</code>.</li>
+<li><var class="edit" scope="CHUNK_SIZE" translate="no">CHUNK_SIZE</var>：選填：每個區塊應有的 token 數量。</li>
+<li><var class="edit" scope="CHUNK_OVERLAP" translate="no">CHUNK_OVERLAP</var>：選填：區塊之間的 token 重疊數量。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:import
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;import_rag_files_config&quot;: {
+    &quot;gcs_source&quot;: {
+      &quot;uris&quot;: &quot;GCS_URIS&quot;
+    },
+    &quot;rag_file_chunking_config&quot;: {
+      &quot;chunk_size&quot;: CHUNK_SIZE,
+      &quot;chunk_overlap&quot;: CHUNK_OVERLAP
+    }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_8">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:import&quot;
+</code></pre>
+<h4 id="powershell_8">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:import&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回 <code>ImportRagFilesOperationMetadata</code> 資源。</p>
+<p>以下範例示範如何從 Cloud Storage 匯入檔案。請使用 <code>max_embedding_requests_per_min</code> 控制欄位，以限制 RAG Engine 在呼叫嵌入模型期間的速率，於 <code>ImportRagFiles</code> 索引程序。此欄位的預設值為 <code>1000</code> 每分鐘呼叫次數。</p>
+<pre><code class="language-bash">  PROJECT_ID: Your project ID.
+  LOCATION: The region to process the request.
+  RAG_CORPUS_ID: The corpus ID of your RAG corpus.
+  GCS_URIS: A list of Cloud Storage locations. Example: gs://my-bucket1.
+  CHUNK_SIZE: Number of tokens each chunk should have.
+  CHUNK_OVERLAP: Number of tokens overlap between chunks.
+  EMBEDDING_MODEL_QPM_RATE: The QPM rate to limit RAGs access to your embedding model. Example: 1000.
+</code></pre>
+<pre><code class="language-bash">// ImportRagFiles
+// Import a single Cloud Storage file or all files in a Cloud Storage bucket.
+// Input: LOCATION, PROJECT_ID, RAG_CORPUS_ID, GCS_URIS
+// Output: ImportRagFilesOperationMetadataNumber
+// Use ListRagFiles to find the server-generated rag_file_id.
+curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:import \
+-d '{
+  &quot;import_rag_files_config&quot;: {
+    &quot;gcs_source&quot;: {
+      &quot;uris&quot;: &quot;GCS_URIS&quot;
+    },
+    &quot;rag_file_chunking_config&quot;: {
+      &quot;chunk_size&quot;: CHUNK_SIZE,
+      &quot;chunk_overlap&quot;: CHUNK_OVERLAP
+    },
+    &quot;max_embedding_requests_per_min&quot;: EMBEDDING_MODEL_QPM_RATE
+  }
+}'
+
+// Poll the operation status.
+// The response contains the number of files imported.
+OPERATION_ID: The operation ID you get from the response of the previous command.
+poll_op_wait OPERATION_ID
+</code></pre>
+<p>以下範例示範如何從 Drive 匯入檔案。請使用 <code>max_embedding_requests_per_min</code> 控制欄位，以限制 RAG Engine 在呼叫嵌入模型期間的速率，於 <code>ImportRagFiles</code> 索引程序。此欄位的預設值為 <code>1000</code> 每分鐘呼叫次數。</p>
+<pre><code class="language-bash">  PROJECT_ID: Your project ID.
+  LOCATION: The region to process the request.
+  RAG_CORPUS_ID: The corpus ID of your RAG corpus.
+  FOLDER_RESOURCE_ID: The resource ID of your Google Drive folder.
+  CHUNK_SIZE: Number of tokens each chunk should have.
+  CHUNK_OVERLAP: Number of tokens overlap between chunks.
+  EMBEDDING_MODEL_QPM_RATE: The QPM rate to limit RAGs access to your embedding model. Example: 1000.
+</code></pre>
+<pre><code class="language-bash">// ImportRagFiles
+// Import all files in a Google Drive folder.
+// Input: LOCATION, PROJECT_ID, RAG_CORPUS_ID, FOLDER_RESOURCE_ID
+// Output: ImportRagFilesOperationMetadataNumber
+// Use ListRagFiles to find the server-generated rag_file_id.
+curl -X POST \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+-H &quot;Content-Type: application/json&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles:import \
+-d '{
+  &quot;import_rag_files_config&quot;: {
+    &quot;google_drive_source&quot;: {
+      &quot;resource_ids&quot;: {
+        &quot;resource_id&quot;: &quot;FOLDER_RESOURCE_ID&quot;,
+        &quot;resource_type&quot;: &quot;RESOURCE_TYPE_FOLDER&quot;
+      }
+    },
+    &quot;max_embedding_requests_per_min&quot;: EMBEDDING_MODEL_QPM_RATE
+  }
+}'
+
+// Poll the operation status.
+// The response contains the number of files imported.
+OPERATION_ID: The operation ID you get from the response of the previous command.
+poll_op_wait OPERATION_ID
+</code></pre>
+<p><br /></p>
+<h3 id="rag_16">列出 RAG 檔案範例</h3>
+<p>此程式碼範例示範如何列出 RAG 檔案。</p>
+<h3 id="rest_10">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="PAGE_SIZE" translate="no">PAGE_SIZE</var>：標準清單分頁大小。您可以調整 <code>RagFiles</code> 每頁要傳回的數量，透過更新 <code>page_size</code> 參數。</li>
+<li><var class="edit" scope="PAGE_TOKEN" translate="no">PAGE_TOKEN</var>: 標準清單頁面 token。通常使用 <code>ListRagFilesResponse.next_page_token</code> ，該值來自前一次 <code>VertexRagDataService.ListRagFiles</code> 呼叫。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_9">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN&quot;
+</code></pre>
+<h4 id="powershell_9">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles?page_size=PAGE_SIZE&amp;page_token=PAGE_TOKEN&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功的狀態碼 (2xx) 以及一份 <code>RagFiles</code> 在指定的 <code>RAG_CORPUS_ID</code>.</p>
+<p><br /></p>
+<h3 id="rag_17">取得 RAG 檔案範例</h3>
+<p>此程式碼範例示範如何取得 RAG 檔案。</p>
+<h3 id="rest_11">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_10">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID&quot;
+</code></pre>
+<h4 id="powershell_10">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回 <code>RagFile</code> 資源。</p>
+<p><br /></p>
+<h3 id="rag_18">刪除 RAG 檔案範例</h3>
+<p>此程式碼範例示範如何刪除 RAG 檔案。</p>
+<h3 id="rest_12">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus}/ragFiles/{rag_file_id}</code>.</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>DELETE https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_11">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X DELETE \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID&quot;
+</code></pre>
+<h4 id="powershell_11">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method DELETE `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回 <code>DeleteOperationMetadata</code> 資源。</p>
+<h3 id="_27">批次建立中繼資料範例</h3>
+<p>此程式碼範例示範如何批次建立 RAG 檔案的中繼資料。</p>
+<h3 id="rest_13">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。</li>
+<li><var class="edit" scope="METADATA_KEY_1" translate="no">METADATA_KEY_1</var>：第一個中繼資料項目的鍵。</li>
+<li><var class="edit" scope="VALUE_TYPE_1" translate="no">VALUE_TYPE_1</var>：第一個中繼資料項目的值類型欄位（例如， <code>int_value</code>).</li>
+<li><var class="edit" scope="METADATA_VALUE_1" translate="no">METADATA_VALUE_1</var>：第一個中繼資料項目的值。</li>
+<li><var class="edit" scope="METADATA_KEY_2" translate="no">METADATA_KEY_2</var>：第二個中繼資料項目的鍵。</li>
+<li><var class="edit" scope="VALUE_TYPE_2" translate="no">VALUE_TYPE_2</var>：第二個中繼資料項目的值類型欄位（例如， <code>str_value</code>).</li>
+<li><var class="edit" scope="METADATA_VALUE_2" translate="no">METADATA_VALUE_2</var>：第二個中繼資料項目的值。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchCreate
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;requests&quot;: [
+    {
+      &quot;rag_metadata&quot;: {
+        &quot;user_specified_metadata&quot;: {
+          &quot;key&quot;: &quot;METADATA_KEY_1&quot;,
+          &quot;value&quot;: { &quot;VALUE_TYPE_1&quot;: METADATA_VALUE_1 }
+        }
+      }
+    },
+    {
+      &quot;rag_metadata&quot;: {
+        &quot;user_specified_metadata&quot;: {
+          &quot;key&quot;: &quot;METADATA_KEY_2&quot;,
+          &quot;value&quot;: { &quot;VALUE_TYPE_2&quot;: &quot;METADATA_VALUE_2&quot; }
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_12">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchCreate&quot;
+</code></pre>
+<h4 id="powershell_12">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchCreate&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h3 id="_28">列出中繼資料範例</h3>
+<p>此程式碼範例示範如何列出 RAG 檔案的中繼資料。</p>
+<h3 id="rest_14">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>GET https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_13">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>curl -X GET \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata&quot;
+</code></pre>
+<h4 id="powershell_13">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method GET `
+    -Headers $headers `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回一份清單，列出 <code>RagMetadata</code> 資源。</p>
+<p><br /></p>
+<h3 id="_29">更新中繼資料範例</h3>
+<p>此程式碼範例示範如何更新 RAG 檔案的中繼資料。</p>
+<h3 id="rest_15">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。</li>
+<li><var class="edit" scope="METADATA_ID" translate="no">METADATA_ID</var>：要更新的中繼資料項目的 ID。</li>
+<li><var class="edit" scope="METADATA_KEY" translate="no">METADATA_KEY</var>：中繼資料項目的鍵。</li>
+<li><var class="edit" scope="VALUE_TYPE" translate="no">VALUE_TYPE</var>：值類型欄位（例如， <code>int_value</code>).</li>
+<li><var class="edit" scope="METADATA_VALUE" translate="no">METADATA_VALUE</var>：中繼資料項目的新值。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>PATCH https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata/METADATA_ID
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;user_specified_metadata&quot;: {
+    &quot;key&quot;: &quot;METADATA_KEY&quot;,
+    &quot;value&quot;: { &quot;VALUE_TYPE&quot;: METADATA_VALUE }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_14">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X PATCH \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata/METADATA_ID&quot;
+</code></pre>
+<h4 id="powershell_14">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method PATCH `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata/METADATA_ID&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h3 id="_30">批次刪除中繼資料範例</h3>
+<p>此程式碼範例示範如何批次刪除 RAG 檔案的中繼資料項目。</p>
+<h3 id="rest_16">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="RAG_CORPUS_ID" translate="no">RAG_CORPUS_ID</var>： <code>RagCorpus</code> 資源的 ID。</li>
+<li><var class="edit" scope="RAG_FILE_ID" translate="no">RAG_FILE_ID</var>： <code>RagFile</code> 資源的 ID。</li>
+<li><var class="edit" scope="METADATA_ID_1" translate="no">METADATA_ID_1</var>：要刪除的第一個中繼資料項目的 ID。</li>
+<li><var class="edit" scope="METADATA_ID_2" translate="no">METADATA_ID_2</var>：要刪除的第二個中繼資料項目的 ID。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchDelete
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;names&quot;: [
+    &quot;projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata/METADATA_ID_1&quot;,
+    &quot;projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata/METADATA_ID_2&quot;
+  ]
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_15">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchDelete&quot;
+</code></pre>
+<h4 id="powershell_15">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragCorpora/RAG_CORPUS_ID/ragFiles/RAG_FILE_ID/ragMetadata:batchDelete&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功狀態碼 (2xx)。</p>
+<p><br /></p>
+<h3 id="_31">擷取查詢範例</h3>
+<p>當使用者提出問題或提供提示詞時，RAG 中的檢索元件會搜尋其知識庫，以找出與查詢相關的資訊。</p>
+<h3 id="rest_17">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="RAG_CORPUS_RESOURCE" translate="no">RAG_CORPUS_RESOURCE</var>： <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus}</code>.</li>
+<li><var class="edit" scope="TOP_K" translate="no">TOP_K</var>: 要擷取的前幾筆上下文數量。</li>
+<li><var class="edit" scope="VECTOR_DISTANCE_THRESHOLD" translate="no">VECTOR_DISTANCE_THRESHOLD</var>: 只會傳回向量距離小於閾值的上下文。</li>
+<li><var class="edit" scope="METADATA_FILTER" translate="no">METADATA_FILTER</var>: 選填：擷取期間要套用的中繼資料篩選器。</li>
+<li><var class="edit" scope="TEXT" translate="no">TEXT</var>: 用來取得相關上下文的查詢文字。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION:retrieveContexts
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;vertex_rag_store&quot;: {
+    &quot;rag_resources&quot;: [
+      {
+        &quot;rag_corpus&quot;: &quot;RAG_CORPUS_RESOURCE&quot;
+      }
+    ]
+  },
+  &quot;query&quot;: {
+    &quot;text&quot;: &quot;TEXT&quot;,
+    &quot;rag_retrieval_config&quot;: {
+      &quot;top_k&quot;: TOP_K,
+      &quot;filter&quot;: {
+        &quot;vector_distance_threshold&quot;: VECTOR_DISTANCE_THRESHOLD,
+        &quot;metadata_filter&quot;: &quot;METADATA_FILTER&quot;
+      }
+    }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_16">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION:retrieveContexts&quot;
+</code></pre>
+<h4 id="powershell_16">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION:retrieveContexts&quot; | Select-Object -Expand Content
+</code></pre>
+<p>您應該會收到成功的狀態碼 (2xx) 以及一份相關的 <code>RagFiles</code>.</p>
+<h3 id="_32">生成範例</h3>
+<p>LLM 會使用擷取到的上下文產生接地回應。</p>
+<h3 id="rest_18">REST</h3>
+<p>使用任何請求資料之前，請先完成下列替換：</p>
+<ul>
+<li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>. .</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：要處理請求的區域。</li>
+<li><var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>: 用於內容生成的 LLM 模型。範例： <code>gemini-3.5-flash</code></li>
+<li><var class="edit" scope="GENERATION_METHOD" translate="no">GENERATION_METHOD</var>: 用於內容生成的 LLM 方法。選項： <code>generateContent</code>, <code>streamGenerateContent</code></li>
+<li><var class="edit" scope="INPUT_PROMPT" translate="no">INPUT_PROMPT</var>: 傳送給 LLM 以生成內容的文字。請嘗試使用與上傳的 rag 檔案相關的提示詞。</li>
+<li><var class="edit" scope="RAG_CORPUS_RESOURCE" translate="no">RAG_CORPUS_RESOURCE</var>： <code>RagCorpus</code> 資源的名稱。格式： <code>projects/{project}/locations/{location}/ragCorpora/{rag_corpus}</code>.</li>
+<li><var class="edit" scope="TOP_K" translate="no">TOP_K</var>: 選填：要擷取的前幾筆上下文數量。</li>
+<li><var class="edit" scope="VECTOR_DISTANCE_THRESHOLD" translate="no">VECTOR_DISTANCE_THRESHOLD</var>: 選填：會傳回向量距離小於閾值的上下文。</li>
+<li><var class="edit" scope="METADATA_FILTER" translate="no">METADATA_FILTER</var>: 選填：擷取期間要套用的中繼資料篩選器。</li>
+</ul>
+<p>HTTP 方法與網址：</p>
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:GENERATION_METHOD
+</code></pre>
+<p>請求 JSON 主體：</p>
+<pre><code>{
+  &quot;contents&quot;: {
+    &quot;role&quot;: &quot;user&quot;,
+    &quot;parts&quot;: {
+      &quot;text&quot;: &quot;INPUT_PROMPT&quot;
+    }
+  },
+  &quot;tools&quot;: {
+    &quot;retrieval&quot;: {
+      &quot;disable_attribution&quot;: false,
+      &quot;vertex_rag_store&quot;: {
+        &quot;rag_resources&quot;: [
+          {
+            &quot;rag_corpus&quot;: &quot;RAG_CORPUS_RESOURCE&quot;
+          }
+        ],
+        &quot;rag_retrieval_config&quot;: {
+          &quot;top_k&quot;: TOP_K,
+          &quot;filter&quot;: {
+            &quot;vector_distance_threshold&quot;: VECTOR_DISTANCE_THRESHOLD,
+            &quot;metadata_filter&quot;: &quot;METADATA_FILTER&quot;
+          }
+        }
+      }
+    }
+  }
+}
+</code></pre>
+<p>若要傳送請求，請選擇下列其中一個選項：</p>
+<h4 id="curl_17">curl</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> ，或使用 <a href="https://docs.cloud.google.com/shell/docs.md.txt">Cloud Shell</a>（其會自動將您登入 <code>gcloud</code> CLI）。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>curl -X POST \
+     -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+     -H &quot;Content-Type: application/json; charset=utf-8&quot; \
+     -d @request.json \
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:GENERATION_METHOD&quot;
+</code></pre>
+<h4 id="powershell_17">PowerShell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 下列指令假設您已使用使用者帳戶登入 <code>gcloud</code> CLI，方法是執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init"><code>gcloud init</code></a> 或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt"><code>gcloud auth login</code></a> 。您可以執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt"><code>gcloud auth list</code></a>.</p>
+</blockquote>
+<p>將請求主體儲存在名為 <code>request.json</code>的檔案中，然後執行下列指令：</p>
+<pre><code>$cred = gcloud auth print-access-token
+$headers = @{ &quot;Authorization&quot; = &quot;Bearer $cred&quot; }
+
+Invoke-WebRequest `
+    -Method POST `
+    -Headers $headers `
+    -ContentType: &quot;application/json; charset=utf-8&quot; `
+    -InFile request.json `
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:GENERATION_METHOD&quot; | Select-Object -Expand Content
+</code></pre>
+<p>成功的回應會傳回含有引用來源的生成內容。</p>
+<h2 id="_33">專案管理範例</h2>
+<p>部署模式和層級是專案層級的設定，可在 <code>RagEngineConfig</code> 資源，並影響使用 <code>RagManagedDb</code>。如要取得目前設定，請使用 <code>GetRagEngineConfig</code>。如要更新設定，請使用 <code>UpdateRagEngineConfig</code>.</p>
+<p>如需管理模式與級別設定的詳細資訊，請參閱 <a href="../../build/rag-engine/deployment-modes.html">RAG Engine 中的部署模式</a>.</p>
+<h3 id="ragengineconfig_1">讀取目前的 RagEngineConfig</h3>
+<p>以下程式碼範例示範如何讀取您的 <code>RagEngineConfig</code> 查看目前選擇的模式和層級：</p>
+<h3 id="_34">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。您的 RAG 語料庫清單已更新。
+3. 按一下 <strong>設定 RAG Engine</strong> 。 <strong>設定 RAG Engine</strong> 窗格隨即顯示。您可以看到為您的 RAG Engine 選取的層級。
+4. 按一下 <strong>取消</strong>.</p>
+<h3 id="rest_19">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X GET \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig
+</code></pre>
+<h3 id="python">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config = rag.rag_data.get_rag_engine_config(
+    name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+)
+
+print(rag_engine_config)
+</code></pre>
+<h3 id="serverless">切換至 Serverless 模式</h3>
+<p>以下程式碼範例示範如何將您的 <code>RagEngineConfig</code> 切換為 Serverless 模式：</p>
+<h3 id="_35">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。
+3. 按一下 <strong>切換至 Serverless</strong> 按鈕。如果您已處於 Serverless 模式，可能不會看到此按鈕。您可以從頁面右上區塊的模式標籤確認目前模式。</p>
+<h3 id="rest_20">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X PATCH \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig -d &quot;{'ragManagedDbConfig': {'serverless': {}}}&quot;
+</code></pre>
+<h3 id="python_1">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+
+new_rag_engine_config = rag.RagEngineConfig(
+    name=rag_engine_config_name,
+    rag_managed_db_config=rag.RagManagedDbConfig(mode=rag.Serverless()),
+)
+
+updated_rag_engine_config = rag.rag_data.update_rag_engine_config(
+    rag_engine_config=new_rag_engine_config
+)
+
+print(updated_rag_engine_config)
+</code></pre>
+<h3 id="spanner">切換至 Spanner 模式</h3>
+<p>以下程式碼範例示範如何將您的 <code>RagEngineConfig</code> 切換為 Spanner 模式。如果您先前使用過 Spanner 模式，且已選擇層級，切換時就不需要再明確提供該層級。若否，請參閱下方的程式碼範例，了解如何在切換為 Spanner 模式時提供層級。</p>
+<h3 id="_36">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。
+3. 按一下 <strong>切換至 Spanner</strong> 按鈕。如果您已處於 Spanner 模式，可能不會看到此按鈕。您可以從頁面右上區塊的模式標籤確認目前模式。</p>
+<h3 id="rest_21">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X PATCH \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig -d &quot;{'ragManagedDbConfig': {'spanner': {}}}&quot;
+</code></pre>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+
+new_rag_engine_config = rag.RagEngineConfig(
+    name=rag_engine_config_name,
+    rag_managed_db_config=rag.RagManagedDbConfig(mode=rag.Spanner()),
+)
+
+updated_rag_engine_config = rag.rag_data.update_rag_engine_config(
+    rag_engine_config=new_rag_engine_config
+)
+
+print(updated_rag_engine_config)
+</code></pre>
+<h3 id="ragengineconfig-spanner-scaled">更新您的 <code>RagEngineConfig</code> 至 Spanner 模式的 Scaled 層級</h3>
+<p>下列程式碼範例示範如何設定 <code>RagEngineConfig</code> 設為 Spanner 模式並使用 Scaled 層級：</p>
+<h3 id="_37">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。
+3. 按一下 <strong>切換至 Spanner</strong> 按鈕（若尚未處於 Spanner 模式）。
+4. 按一下 <strong>設定 RAG Engine</strong> 。 <strong>設定 RAG Engine</strong> 窗格會出現。
+5. 選取您要用來執行 RAG Engine 的級別。
+6. 按一下 <strong>儲存</strong>.</p>
+<h3 id="rest_22">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X PATCH \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig -d &quot;{'ragManagedDbConfig': {'spanner': {'scaled': {}}}}&quot;
+</code></pre>
+<h3 id="python_3">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+
+new_rag_engine_config = rag.RagEngineConfig(
+    name=rag_engine_config_name,
+    rag_managed_db_config=rag.RagManagedDbConfig(mode=rag.Spanner(tier=rag.Scaled())),
+)
+
+updated_rag_engine_config = rag.rag_data.update_rag_engine_config(
+    rag_engine_config=new_rag_engine_config
+)
+
+print(updated_rag_engine_config)
+</code></pre>
+<h3 id="ragengineconfig-basic-spanner">更新您的 <code>RagEngineConfig</code> 至使用 Basic 層級的 Spanner 模式</h3>
+<p>下列程式碼範例示範如何設定 <code>RagEngineConfig</code> 設為 Spanner 模式並使用 Basic 層級：</p>
+<h3 id="_38">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。
+3. 按一下 <strong>切換至 Spanner</strong> 按鈕（若尚未處於 Spanner 模式）。
+4. 按一下 <strong>設定 RAG Engine</strong> 。 <strong>設定 RAG Engine</strong> 窗格會出現。
+5. 選取您要用來執行 RAG Engine 的級別。
+6. 按一下 <strong>儲存</strong>.</p>
+<h3 id="rest_23">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X PATCH \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig -d &quot;{'ragManagedDbConfig': {'spanner': {'basic': {}}}}&quot;
+</code></pre>
+<h3 id="python_4">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+
+new_rag_engine_config = rag.RagEngineConfig(
+    name=rag_engine_config_name,
+    rag_managed_db_config=rag.RagManagedDbConfig(mode=rag.Spanner(tier=rag.Basic())),
+)
+
+updated_rag_engine_config = rag.rag_data.update_rag_engine_config(
+    rag_engine_config=new_rag_engine_config
+)
+
+print(updated_rag_engine_config)
+</code></pre>
+<h3 id="ragengineconfig-unprovisioned">更新您的 <code>RagEngineConfig</code> 至 Unprovisioned 層級</h3>
+<p>下列程式碼範例示範如何設定 <code>RagEngineConfig</code> 設為 Spanner 模式並使用 Unprovisioned 層級。這會永久刪除 Spanner 部署模式中的所有資料，並停止因此產生的計費費用。</p>
+<h3 id="_39">主控台</h3>
+<ol>
+<li>在 Google Cloud 控制台中，前往 <strong>RAG Engine</strong> 頁面。</li>
+</ol>
+<p><a href="https://console.cloud.google.com/agent-platform/rag/corpus">前往 RAG Engine</a>
+2. 選取 RAG Engine 執行所在的區域。
+3. 按一下 <strong>切換至 Spanner</strong> 按鈕（若尚未處於 Spanner 模式）。
+4. 按一下 <strong>刪除 RAG Engine</strong>。確認對話框隨即出現。
+5. 確認您即將刪除 RAG Engine 中的資料，請輸入 delete，然後按一下 <strong>確認</strong>.
+6. 按一下 <strong>儲存</strong>.</p>
+<h3 id="rest_24">REST</h3>
+<pre><code class="language-bash">PROJECT_ID: Your project ID.
+LOCATION: The region to process the request.
+</code></pre>
+<pre><code class="language-bash">curl -X PATCH \
+-H &quot;Content-Type: application/json&quot; \
+-H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/LOCATION/ragEngineConfig -d &quot;{'ragManagedDbConfig': {'spanner': {'unprovisioned': {}}}}&quot;
+</code></pre>
+<h3 id="python_5">Python</h3>
+<pre><code class="language-python">from vertexai.preview import rag
+import vertexai
+
+PROJECT_ID = YOUR_PROJECT_ID
+LOCATION = YOUR_RAG_ENGINE_LOCATION
+
+# Initialize API once per session
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+rag_engine_config_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragEngineConfig&quot;
+
+new_rag_engine_config = rag.RagEngineConfig(
+    name=rag_engine_config_name,
+    rag_managed_db_config=rag.RagManagedDbConfig(mode=rag.Spanner(tier=rag.Unprovisioned())),
+)
+
+updated_rag_engine_config = rag.rag_data.update_rag_engine_config(
+    rag_engine_config=new_rag_engine_config
+)
+
+print(updated_rag_engine_config)
+</code></pre>
+<h2 id="_40">後續步驟</h2>
+<ul>
+<li>如要進一步瞭解支援的生成模型，請參閱 <a href="../../build/rag-engine/supported-rag-models.html">支援 RAG 的生成式 AI 模型</a>.</li>
+<li>如要進一步瞭解支援的嵌入模型，請參閱 <a href="../../build/rag-engine/use-embedding-models.html#supported-embedding-models">嵌入模型</a>.</li>
+<li>如要進一步瞭解開放模型，請參閱 <a href="../../build/rag-engine/use-embedding-models.html#use-oss-embedding-models">開放模型</a>.</li>
+<li>如要進一步瞭解 RAG Engine，請參閱 <a href="../../build/rag-engine/rag-overview.html">RAG Engine 總覽</a>.</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/rag-api" target="_blank" rel="noopener">RAG API</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">參數清單</a></li><li class="l3"><a href="#_2">語料庫管理參數</a></li><li class="l3"><a href="#_9">檔案管理參數</a></li><li class="l3"><a href="#_16">擷取與預測參數</a></li><li class="l3"><a href="#_21">專案管理參數</a></li><li class="l2"><a href="#_22">語料庫管理範例</a></li><li class="l3"><a href="#rag_9">建立 RAG 語料庫範例</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#rag_10">更新 RAG 語料庫範例</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#rag_11">列出 RAG 語料庫範例</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#rag_12">取得 RAG 語料庫範例</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#rag_13">刪除 RAG 語料庫範例</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#_23">批次建立中繼資料結構描述範例</a></li><li class="l3"><a href="#rest_5">REST</a></li><li class="l3"><a href="#_24">列出中繼資料結構描述範例</a></li><li class="l3"><a href="#rest_6">REST</a></li><li class="l3"><a href="#_25">批次刪除中繼資料結構描述範例</a></li><li class="l3"><a href="#rest_7">REST</a></li><li class="l2"><a href="#_26">檔案管理範例</a></li><li class="l3"><a href="#rag_14">上傳 RAG 檔案範例</a></li><li class="l3"><a href="#rest_8">REST</a></li><li class="l3"><a href="#rag_15">匯入 RAG 檔案範例</a></li><li class="l3"><a href="#rest_9">REST</a></li><li class="l3"><a href="#rag_16">列出 RAG 檔案範例</a></li><li class="l3"><a href="#rest_10">REST</a></li><li class="l3"><a href="#rag_17">取得 RAG 檔案範例</a></li><li class="l3"><a href="#rest_11">REST</a></li><li class="l3"><a href="#rag_18">刪除 RAG 檔案範例</a></li><li class="l3"><a href="#rest_12">REST</a></li><li class="l3"><a href="#_27">批次建立中繼資料範例</a></li><li class="l3"><a href="#rest_13">REST</a></li><li class="l3"><a href="#_28">列出中繼資料範例</a></li><li class="l3"><a href="#rest_14">REST</a></li><li class="l3"><a href="#_29">更新中繼資料範例</a></li><li class="l3"><a href="#rest_15">REST</a></li><li class="l3"><a href="#_30">批次刪除中繼資料範例</a></li><li class="l3"><a href="#rest_16">REST</a></li><li class="l3"><a href="#_31">擷取查詢範例</a></li><li class="l3"><a href="#rest_17">REST</a></li><li class="l3"><a href="#_32">生成範例</a></li><li class="l3"><a href="#rest_18">REST</a></li><li class="l2"><a href="#_33">專案管理範例</a></li><li class="l3"><a href="#ragengineconfig_1">讀取目前的 RagEngineConfig</a></li><li class="l3"><a href="#_34">主控台</a></li><li class="l3"><a href="#rest_19">REST</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#serverless">切換至 Serverless 模式</a></li><li class="l3"><a href="#_35">主控台</a></li><li class="l3"><a href="#rest_20">REST</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#spanner">切換至 Spanner 模式</a></li><li class="l3"><a href="#_36">主控台</a></li><li class="l3"><a href="#rest_21">REST</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#ragengineconfig-spanner-scaled">更新您的 RagEngineConfig 至 Spanner 模式的 Scaled 層級</a></li><li class="l3"><a href="#_37">主控台</a></li><li class="l3"><a href="#rest_22">REST</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#ragengineconfig-basic-spanner">更新您的 RagEngineConfig 至使用 Basic 層級的 Spanner 模式</a></li><li class="l3"><a href="#_38">主控台</a></li><li class="l3"><a href="#rest_23">REST</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#ragengineconfig-unprovisioned">更新您的 RagEngineConfig 至 Unprovisioned 層級</a></li><li class="l3"><a href="#_39">主控台</a></li><li class="l3"><a href="#rest_24">REST</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l2"><a href="#_40">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

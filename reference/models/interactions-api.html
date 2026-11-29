@@ -1,0 +1,2441 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>互動 API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/models/interactions-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Models</a><span class="sep">›</span>互動 API</div>
+<article><h1>互動 API</h1>
+<p>Interactions API 可讓開發人員使用託管於 Gemini Enterprise Agent Platform 的生成式模型和代理程式，建構生成式 AI 應用程式。如需概念性資訊、支援的模型和工具，以及計費與合規詳細資料，請參閱
+<a href="../../models/capabilities/interactions.html">Interactions API 總覽</a>。
+如需常見互動工作流程的 SDK 設定操作說明和程式碼範例，請參閱
+<a href="../../models/capabilities/interactions/developer-guide.html">Interactions API 開發人員指南</a>。</p>
+<h2 id="_1">建立互動</h2>
+<p>post https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/interactions 建立新的互動。
+- <a href="../../reference/models/interactions-api.html#CreateInteraction.request_body">請求主體</a>
+- <a href="../../reference/models/interactions-api.html#CreateInteraction.response">回應</a></p>
+<h3 id="_2">請求主體</h3>
+<p>請求主體包含具有下列結構的資料：
+model ModelOption（選填）用於產生互動的 <code>Model</code> 名稱。</p>
+<p><strong>若未提供 <code>agent</code>，則為必填。</strong></p>
+<p>可能的值：</p>
+<ul>
+<li><code>gemini-4-hydrogen</code></li>
+</ul>
+<p>Google 的模型專為
+  速度與效率而打造，涵蓋日常程式設計與代理式工作流程、多模態
+  分析及工具使用。
+- <code>gemini-4-carbon</code></p>
+<p>Google 的前沿模型，擅長
+  在涵蓋程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中
+  進行深度工作。
+- <code>gemini-4-carbon-cyber-permissive</code></p>
+<p>網路安全變體
+  <code>gemini-4-carbon</code>，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
+- <code>gemini-4-argon</code></p>
+<p>Google 的前沿模型，擅長
+  在涵蓋程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中
+  進行深度工作。
+- <code>gemini-4-argon-cyber-permissive</code></p>
+<p>網路安全變體
+  <code>gemini-4-argon</code>，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
+- <code>gemini-3.8-flash</code></p>
+<p>我們快速、高效能的
+  多模態模型，針對程式設計、推理、多模態理解，
+  以及代理式工作流程進行最佳化。
+- <code>gemini-3.7-flash</code></p>
+<p>我們快速、高效能的
+  多模態模型，針對程式設計、推理與代理式工作流程進行最佳化。
+  Interactions API 的預設模型。
+- <code>gemini-3.6-flash</code></p>
+<p>快速、高效能的多模態
+  模型，針對推理、多模態理解與
+  代理式工作流程進行最佳化。
+- <code>gemini-3.5-flash-lite</code></p>
+<p>輕量、具高成本效益的
+  多模態模型，針對高輸送量與低延遲的代理式工作進行最佳化。
+- <code>gemini-3.1-pro-preview</code></p>
+<p>我們功能最強大的多模態模型，
+  適用於複雜推理、程式設計與多步驟代理式工作。
+- <code>gemini-3.1-flash-lite</code></p>
+<p>具高成本效益、低延遲的
+  模型，適用於高頻率請求。
+- <code>gemini-omni-1.2-flash</code></p>
+<p>我們正式推出的多模態
+  模型，專為影片、圖像與文字工作而設計，並針對最長 15 秒的影片生成
+  與編輯、影片延長，以及獨立影片放大
+  連同文字回應進行最佳化。
+- <code>gemini-omni-1.1-flash-preview</code></p>
+<p>我們更新後的多模態模型，
+  專為影片、圖像與文字工作而設計，並針對影片生成
+  搭配文字回應進行最佳化。
+- <code>gemini-omni-flash-preview</code></p>
+<p>我們的高效能多模態
+  模型，專為快速、對話式影片生成、編輯與
+  電影級控制而設計。
+- <code>lyria-3-clip-preview</code></p>
+<p>我們的低延遲音樂生成
+  模型，針對高保真音訊片段與精確節奏控制進行最佳化。
+  僅提供於無狀態互動（<code>store=false</code>）。
+- <code>lyria-3-pro-preview</code></p>
+<p>我們先進的完整歌曲生成
+  模型，具備深入的作曲理解，並針對精確的結構
+  控制與跨多元音樂風格的複雜轉換進行最佳化。僅提供於
+  無狀態互動（<code>store=false</code>）。</p>
+<p>將完成您的提示詞的模型。\n\n如需其他詳細資訊，請參閱 [模型](https://ai.google.dev/gemini-api/docs/models)。
+agent AgentOption (選用) 用於產生互動的 `Agent` 名稱。
+<strong>若未提供 `model`，則為必填。</strong></p>
+<p>可能的值：</p>
+<ul>
+<li><code>antigravity-preview-05-2026</code></li>
+</ul>
+<p>我們的通用型自主代理
+  專為多步驟推理、程式設計、檔案操作與工具使用而設計。
+- <code>deep-research-preview-04-2026</code></p>
+<p>Gemini Deep Research Agent 專為自主、多步驟的網路研究和綜合分析而設計。</p>
+<p>要互動的代理程式。
+<code>input</code> <a href="../../reference/models/interactions-api.html#Resource:Content">Content</a> 或陣列（<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>）或陣列（<a href="../../reference/models/interactions-api.html#Resource:Step">Step</a>）或字串（必填）互動的輸入（Model 和 Agent 皆通用）。
+<code>system_instruction</code> 字串（選填）互動的系統指令。
+<code>tools</code> 陣列（<a href="../../reference/models/interactions-api.html#Resource:Tool">Tool</a>）（選填）模型在互動期間可呼叫的工具宣告清單。
+<code>response_format</code> <a href="../../reference/models/interactions-api.html#Resource:ResponseFormat">ResponseFormat</a> 或陣列（<a href="../../reference/models/interactions-api.html#Resource:ResponseFormat">ResponseFormat</a>）（選填）強制產生的回應是符合此欄位指定之 JSON 結構定義的 JSON 物件。
+<code>stream</code> 布林值（選填）僅限輸入。互動是否要以串流方式進行。
+<code>store</code> 布林值（選填）僅限輸入。是否要儲存請求和回應以供日後擷取。預設為 <code>true</code>；若為無狀態互動，請設為 <code>false</code>。
+<code>background</code> 布林值（選填）僅限輸入。是否要在背景執行模型互動。
+<code>generation_config</code> GenerationConfig（選填）<strong>模型設定</strong> 模型互動的設定參數。
+<em>替代 <code>agent_config</code>。僅適用於已設定 <code>model</code> 時。</em>
+模型互動的設定參數。</p>
+<h4 id="_3">欄位</h4>
+<p><code>temperature</code> 數字（選填）控制輸出的隨機性。
+<code>top_p</code> 數字（選填）取樣時要考慮的 token 最大累積機率。
+<code>seed</code> 整數（選填）解碼時使用的種子，以確保可重現性。
+<code>stop_sequences</code> 陣列（字串）（選填）將停止輸出互動的字元序列清單。
+<code>thinking_level</code> ThinkingLevel（選填）模型應產生的思考 token 層級。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>minimal</code></li>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+</ul>
+<p><br /></p>
+<p><code>thinking_summaries</code> ThinkingSummaries（選填）是否要在回應中包含思考摘要。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>auto</code></li>
+<li><code>none</code></li>
+</ul>
+<p><br /></p>
+<p>max_output_tokens integer（選用）回應中包含的 token 數量上限。
+speech_config SpeechConfig（選用）語音互動的設定。
+語音互動的設定。</p>
+<h4 id="_4">欄位</h4>
+<p>voice string（選用）說話者的聲音。
+language string（選用）語音的語言。
+speaker string（選用）說話者的名稱，應與提示詞中提供的說話者名稱相符。
+image_config ImageConfig（選用）圖片互動的設定。
+圖片互動的設定。</p>
+<h4 id="_5">欄位</h4>
+<p>aspect_ratio enum (string)（選用）未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>1:1</code></li>
+<li><code>2:3</code></li>
+<li><code>3:2</code></li>
+<li><code>3:4</code></li>
+<li><code>4:3</code></li>
+<li><code>4:5</code></li>
+<li><code>5:4</code></li>
+<li><code>9:16</code></li>
+<li><code>16:9</code></li>
+<li><code>21:9</code></li>
+<li><code>1:8</code></li>
+<li><code>8:1</code></li>
+<li><code>1:4</code></li>
+<li><code>4:1</code>
+image_size enum (string)（選用）未提供說明。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>1K</code></li>
+<li><code>2K</code></li>
+<li><code>4K</code></li>
+<li><code>512</code>
+tool_choice <a href="../../reference/models/interactions-api.html#Resource:ToolChoiceConfig">ToolChoiceConfig</a> 或 <a href="../../reference/models/interactions-api.html#Resource:ToolChoiceType">ToolChoiceType</a>（選用）工具選擇設定。
+agent_config object（選用）<strong>代理程式設定</strong>
+代理程式的設定。
+<em>替代 `generation_config`。僅在設定 `agent` 時適用。</em></li>
+</ul>
+<h4 id="_6">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+DynamicAgentConfig 動態代理程式的設定。
+type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"dynamic"</code>。
+previous_interaction_id string（選填）前一次互動的 ID（如有）。
+response_modalities ResponseModality（選填）所請求的回應模態（TEXT、IMAGE、AUDIO）。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<h3 id="_7">回應</h3>
+<p>傳回 <a href="../../reference/models/interactions-api.html#Resource:Interaction">Interaction</a> 資源，或 <a href="../../reference/models/interactions-api.html#Resource:InteractionSseEvent">InteractionSseEvent</a> 資源的伺服器傳送事件串流。</p>
+<h3 id="_8">簡單請求</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_d622e64f3cfa7c15f486c69e339afb5a92189d48b4701df263202bdac978da69.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h4 id="_9">範例回應</h4>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;u-sAauOtHceE6dgPnsup0Qo&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;created&quot;: &quot;2026-05-10T20:34:13Z&quot;,
+  &quot;updated&quot;: &quot;2026-05-10T20:34:13Z&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;content&quot;: [
+        {
+          &quot;text&quot;: &quot;[0.0:] Let the music lift you high\n[3.8:] Dancing under neon skies\n[7.5:] Feel the rhythm in your soul\n[11.3:] Lose yourself and lose control&quot;,
+          &quot;type&quot;: &quot;text&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;model_output&quot;
+    },
+    {
+      &quot;content&quot;: [
+        {
+          &quot;text&quot;: &quot;Caption: This is a quintessential example of high-energy, euphoric Progressive House, a subgenre of EDM defined by its massive scale and uplifting melodic content...&quot;,
+          &quot;type&quot;: &quot;text&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;model_output&quot;
+    },
+    {
+      &quot;content&quot;: [
+        {
+          &quot;mime_type&quot;: &quot;audio/mpeg&quot;,
+          &quot;data&quot;: &quot;&quot;,
+          &quot;type&quot;: &quot;audio&quot;
+        }
+      ],
+      &quot;type&quot;: &quot;model_output&quot;
+    }
+  ],
+  &quot;object&quot;: &quot;interaction&quot;,
+  &quot;model&quot;: &quot;lyria-3-clip-preview&quot;
+}
+</code></pre>
+<h3 id="_10">圖片輸入</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_3550e4510a1aaeffaecf51c497da357a1a00c14dfe1544d57f30adb787fec451.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h4 id="_11">範例回應</h4>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;created&quot;: &quot;2026-05-10T20:35:12Z&quot;,
+  &quot;updated&quot;: &quot;2026-05-10T20:35:12Z&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;[0.0:] High energy beats\n[3.8:] Matching the vibrant neon street&quot;
+        }
+      ]
+    },
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Caption: Inspired by the cyberpunk aesthetic of the image, this upbeat EDM track features heavy synthesizer bass and crisp percussion...&quot;
+        }
+      ]
+    },
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;audio&quot;,
+          &quot;mime_type&quot;: &quot;audio/mpeg&quot;,
+          &quot;data&quot;: &quot;&quot;
+        }
+      ]
+    }
+  ],
+  &quot;object&quot;: &quot;interaction&quot;,
+  &quot;model&quot;: &quot;lyria-3-clip-preview&quot;,
+  &quot;usage&quot;: {
+    &quot;input_tokens_by_modality&quot;: [
+      {
+        &quot;modality&quot;: &quot;text&quot;,
+        &quot;tokens&quot;: 10
+      },
+      {
+        &quot;modality&quot;: &quot;image&quot;,
+        &quot;tokens&quot;: 258
+      }
+    ],
+    &quot;total_cached_tokens&quot;: 0,
+    &quot;total_input_tokens&quot;: 268,
+    &quot;total_output_tokens&quot;: 45,
+    &quot;total_thought_tokens&quot;: 0,
+    &quot;total_tokens&quot;: 313,
+    &quot;total_tool_use_tokens&quot;: 0
+  }
+}
+</code></pre>
+<h3 id="_12">深度研究</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_02333a33abcfac8d52e26624dbe3df109d083158cb985b6175b5e39da544c8d5.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h4 id="_13">範例回應</h4>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;,
+  &quot;agent&quot;: &quot;deep-research-preview-04-2026&quot;,
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;object&quot;: &quot;interaction&quot;,
+  &quot;created&quot;: &quot;2025-11-26T12:22:47Z&quot;,
+  &quot;updated&quot;: &quot;2025-11-26T12:22:47Z&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Here is an investment memo about the luxury retail industry over the last 3 years...&quot;
+        }
+      ]
+    }
+  ],
+  &quot;usage&quot;: {
+    &quot;input_tokens_by_modality&quot;: [
+      {
+        &quot;modality&quot;: &quot;text&quot;,
+        &quot;tokens&quot;: 20
+      }
+    ],
+    &quot;total_cached_tokens&quot;: 0,
+    &quot;total_input_tokens&quot;: 20,
+    &quot;total_output_tokens&quot;: 1000,
+    &quot;total_thought_tokens&quot;: 500,
+    &quot;total_tokens&quot;: 1520,
+    &quot;total_tool_use_tokens&quot;: 0
+  }
+}
+</code></pre>
+<h2 id="_14">列出已建立的互動</h2>
+<p>get https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/interactions 擷取互動清單。
+- <a href="../../reference/models/interactions-api.html#listInteractions.PATH_PARAMETERS">路徑 / 查詢參數</a>
+- <a href="../../reference/models/interactions-api.html#listInteractions.response">回應</a></p>
+<h3 id="_15">路徑 / 查詢參數</h3>
+<p>page_size 整數 (選填) 每頁要傳回的互動數量上限。</p>
+<p><em>如未指定，預設為 10。允許的最大值為 500。</em>
+page_token 字串 (選填) 從先前的 <code>ListInteractions</code> 呼叫收到的頁面 token。</p>
+<h3 id="_16">回應</h3>
+<p>傳回包含 <a href="../../reference/models/interactions-api.html#Resource:InteractionMetadata">InteractionMetadata</a> 資源清單與 <code>next_page_token</code> 的回應。</p>
+<h3 id="_17">列出互動</h3>
+<pre><code>curl -X GET \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.googleapis.com/v1/projects/$PROJECT_ID/locations/global/interactions?page_size=10&amp;page_token=page-token-67890&quot;
+</code></pre>
+<h3 id="_18">回應</h3>
+<pre><code>{
+  &quot;interaction_metadatas&quot;: [
+    {
+      &quot;id&quot;: &quot;interaction-12345&quot;
+    }
+  ],
+  &quot;next_page_token&quot;: &quot;page-token-67890&quot;
+}
+</code></pre>
+<h2 id="_19">擷取互動</h2>
+<p>get https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/interactions/{id} 根據其 <code>Interaction.id</code> 擷取單一互動的完整詳細資料。
+- <a href="../../reference/models/interactions-api.html#getInteractionById.PATH_PARAMETERS">路徑 / 查詢參數</a>
+- <a href="../../reference/models/interactions-api.html#getInteractionById.response">回應</a></p>
+<h3 id="_20">路徑 / 查詢參數</h3>
+<p>id string (必填) 要擷取之互動的唯一識別碼。
+stream boolean (選用) 若設為 true，產生的內容將會以增量方式串流。</p>
+<p><em>預設為：<code>False</code></em>
+last_event_id string (選用) 選用。若設定，會從事件 ID 所標記事件後的下一個區塊繼續互動串流。僅能在 <code>stream</code> 為 true 時使用。</p>
+<h3 id="_21">回應</h3>
+<p>傳回 <a href="../../reference/models/interactions-api.html#Resource:Interaction">Interaction</a> 資源，或 <a href="../../reference/models/interactions-api.html#Resource:InteractionSseEvent">InteractionSseEvent</a> 資源的伺服器傳送事件串流。</p>
+<h3 id="interaction">取得 Interaction</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_1031fc0ec7d917d376c19c14e2653422f2e567fa23ed1c98738eb915b860039d.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h4 id="_22">範例回應</h4>
+<pre><code>event: interaction.created
+data: {
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;,
+    &quot;status&quot;: &quot;in_progress&quot;,
+    &quot;object&quot;: &quot;interaction&quot;
+  },
+  &quot;event_type&quot;: &quot;interaction.created&quot;
+}
+
+event: interaction.status_update
+data: {
+  &quot;interaction_id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;,
+  &quot;event_type&quot;: &quot;interaction.status_update&quot;
+}
+
+event: step.start
+data: {
+  &quot;index&quot;: 0,
+  &quot;step&quot;: {
+    &quot;type&quot;: &quot;model_output&quot;
+  },
+  &quot;event_type&quot;: &quot;step.start&quot;
+}
+
+event: step.delta
+data: {
+  &quot;index&quot;: 0,
+  &quot;delta&quot;: {
+    &quot;text&quot;: &quot;Hello! How can I help you today? If you have a question or need research on a specific topic, just let me know!&quot;,
+    &quot;type&quot;: &quot;text&quot;
+  },
+  &quot;event_type&quot;: &quot;step.delta&quot;
+}
+
+event: step.stop
+data: {
+  &quot;index&quot;: 0,
+  &quot;event_type&quot;: &quot;step.stop&quot;
+}
+
+event: interaction.completed
+data: {
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;usage&quot;: {
+      &quot;total_tokens&quot;: 790,
+      &quot;total_input_tokens&quot;: 533,
+      &quot;input_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 533
+        }
+      ],
+      &quot;total_output_tokens&quot;: 27,
+      &quot;output_tokens_by_modality&quot;: [
+        {
+          &quot;modality&quot;: &quot;text&quot;,
+          &quot;tokens&quot;: 27
+        }
+      ],
+      &quot;total_thought_tokens&quot;: 230
+    },
+    &quot;created&quot;: &quot;2026-05-10T22:14:16Z&quot;,
+    &quot;updated&quot;: &quot;2026-05-10T22:14:16Z&quot;,
+    &quot;object&quot;: &quot;interaction&quot;
+  },
+  &quot;event_type&quot;: &quot;interaction.completed&quot;
+}
+
+event: done
+data: [DONE]
+</code></pre>
+<h2 id="_23">取消互動</h2>
+<p>post https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/interactions/{id}/cancel 依 ID 取消互動。這僅適用於仍在進行中的背景互動。使用者仍須為已取消互動中部分產生的 tokens 付費。
+- <a href="../../reference/models/interactions-api.html#cancelInteractionById.PATH_PARAMETERS">路徑 / 查詢參數</a>
+- <a href="../../reference/models/interactions-api.html#cancelInteractionById.response">回應</a></p>
+<h3 id="_24">路徑 / 查詢參數</h3>
+<p>id string (required) 要取消之互動的唯一識別碼。</p>
+<h3 id="_25">回應</h3>
+<p>傳回 <a href="../../reference/models/interactions-api.html#Resource:Interaction">Interaction</a> 資源。</p>
+<h3 id="_26">取消互動</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_4fc81bcd761c4228c44463cb993ba7605c51381f2e2ffc141a73432a330bdf7d.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h4 id="_27">範例回應</h4>
+<pre><code class="language-json">{
+  &quot;id&quot;: &quot;v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg&quot;,
+  &quot;status&quot;: &quot;cancelled&quot;,
+  &quot;created&quot;: &quot;2026-08-17T18:00:00Z&quot;,
+  &quot;updated&quot;: &quot;2026-08-17T18:00:02Z&quot;,
+  &quot;object&quot;: &quot;interaction&quot;,
+  &quot;model&quot;: &quot;gemini-3.8-flash&quot;
+}
+</code></pre>
+<h2 id="_28">刪除互動</h2>
+<p>delete https://aiplatform.googleapis.com/v1/projects/{project}/locations/global/interactions/{id} 刪除互動。
+- <a href="../../reference/models/interactions-api.html#deleteInteraction.PATH_PARAMETERS">路徑參數</a>
+- <a href="../../reference/models/interactions-api.html#deleteInteraction.response">回應</a></p>
+<h3 id="_29">路徑參數</h3>
+<p>id string (required) 要刪除的互動的唯一識別碼。</p>
+<h3 id="_30">回應</h3>
+<p>成功時會傳回空回應。</p>
+<h3 id="interaction_1">刪除 Interaction</h3>
+<pre><code class="language-bash">curl -X DELETE \
+  -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
+  &quot;https://aiplatform.googleapis.com/v1/projects/$PROJECT_ID/locations/global/interactions/v1_ChdPU0F4YWFtNkFwS2kxZThQZ05lbXdROBIXT1NBeGFhbTZBcEtpMWU4UGdOZW13UTg&quot;
+</code></pre>
+<h2 id="_31">資源</h2>
+<h3 id="interactionmetadata">InteractionMetadata</h3>
+<p>互動的中繼資料。注意：目前僅支援 id 欄位；其他欄位尚未支援。</p>
+<h4 id="_32">欄位</h4>
+<p>id string (optional) 互動的唯一識別碼。</p>
+<h3 id="_33">互動</h3>
+<p>Interaction 資源。</p>
+<h4 id="_34">欄位</h4>
+<p>model ModelOption（選用）用於產生互動的 <code>Model</code> 名稱。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>gemini-4-hydrogen</code></li>
+</ul>
+<p>Google 的模型專為
+  速度與效率而打造，涵蓋日常程式設計與代理式工作流程、多模態
+  分析及工具使用。
+- <code>gemini-4-carbon</code></p>
+<p>Google 的前沿模型，擅長
+  在涵蓋程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中
+  進行深度工作。
+- <code>gemini-4-carbon-cyber-permissive</code></p>
+<p>網路安全變體
+  <code>gemini-4-carbon</code>，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
+- <code>gemini-4-argon</code></p>
+<p>Google 的前沿模型，擅長
+  在涵蓋程式設計、金融、法律、網路安全與科學等領域的複雜真實世界任務中
+  進行深度工作。
+- <code>gemini-4-argon-cyber-permissive</code></p>
+<p>網路安全變體
+  <code>gemini-4-argon</code>，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
+- <code>gemini-3.8-flash</code></p>
+<p>我們快速、高效能的
+  多模態模型，針對程式設計、推理、多模態理解，
+  以及代理式工作流程進行最佳化。
+- <code>gemini-3.7-flash</code></p>
+<p>我們快速、高效能的
+  多模態模型，針對程式設計、推理與代理式工作流程進行最佳化。
+  Interactions API 的預設模型。
+- <code>gemini-3.6-flash</code></p>
+<p>快速、高效能的多模態
+  模型，針對推理、多模態理解與
+  代理式工作流程進行最佳化。
+- <code>gemini-3.5-flash-lite</code></p>
+<p>輕量、具高成本效益的
+  多模態模型，針對高輸送量與低延遲的代理式工作進行最佳化。
+- <code>gemini-3.1-pro-preview</code></p>
+<p>我們功能最強大的多模態模型，
+  適用於複雜推理、程式設計與多步驟代理式工作。
+- <code>gemini-3.1-flash-lite</code></p>
+<p>具高成本效益、低延遲的
+  模型，適用於高頻率請求。
+- <code>gemini-omni-1.2-flash</code></p>
+<p>我們正式推出的多模態
+  模型，專為影片、圖像與文字工作而設計，並針對最長 15 秒的影片生成
+  與編輯、影片延長，以及獨立影片放大
+  連同文字回應進行最佳化。
+- <code>gemini-omni-1.1-flash-preview</code></p>
+<p>我們更新後的多模態模型，
+  專為影片、圖像與文字工作而設計，並針對影片生成
+  搭配文字回應進行最佳化。
+- <code>gemini-omni-flash-preview</code></p>
+<p>我們的高效能多模態
+  模型，專為快速、對話式影片生成、編輯與
+  電影級控制而設計。
+- <code>lyria-3-clip-preview</code></p>
+<p>我們的低延遲音樂生成
+  模型，針對高保真音訊片段與精確節奏控制進行最佳化。
+  僅提供於無狀態互動（<code>store=false</code>）。
+- <code>lyria-3-pro-preview</code></p>
+<p>我們先進的完整歌曲生成
+  模型，具備深入的作曲理解，並針對精確的結構
+  控制與跨多元音樂風格的複雜轉換進行最佳化。僅提供於
+  無狀態互動（<code>store=false</code>）。</p>
+<p>將完成提示詞的模型。\n\n如需更多詳細資訊，請參閱 [模型](https://ai.google.dev/gemini-api/docs/models)。
+agent AgentOption（選填）用於產生互動的 <code>Agent</code> 名稱。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>antigravity-preview-05-2026</code></li>
+</ul>
+<p>我們的通用型自主代理
+  專為多步驟推理、程式設計、檔案操作與工具使用而設計。
+- <code>deep-research-preview-04-2026</code></p>
+<p>Gemini Deep Research Agent 專為自主、多步驟的網路研究和綜合分析而設計。</p>
+<p>要與之互動的代理程式。
+id string (optional) 必填。僅限輸出。互動完成項的唯一識別碼。
+errors array (Error) (optional) 僅限輸出。記錄於互動的診斷故障 / 平台錯誤。
+來自互動的錯誤訊息。</p>
+<h4 id="_35">欄位</h4>
+<p>code string (選填) 用來識別錯誤類型的 URI。
+message string (選填) 人類可讀的錯誤訊息。
+status enum (string) (選填) 必填。僅供輸出。互動的狀態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>in_progress</code></li>
+<li><code>requires_action</code></li>
+<li><code>completed</code></li>
+<li><code>failed</code></li>
+<li><code>cancelled</code></li>
+<li><code>incomplete</code>
+created string (選用) 必要。僅供輸出。以 ISO 8601 格式表示的回應建立時間
+(YYYY-MM-DDThh:mm:ssZ)。
+updated string (選用) 必要。僅供輸出。以 ISO 8601 格式表示的回應上次更新時間
+(YYYY-MM-DDThh:mm:ssZ)。
+system_instruction string (選用) 互動的系統指令。
+tools array (<a href="../../reference/models/interactions-api.html#Resource:Tool">Tool</a>) (選用) 模型在互動期間可呼叫的工具宣告清單。
+usage Usage (選用) 僅供輸出。互動請求的 token 使用量統計資料。
+互動請求的 token 使用量統計資料。</li>
+</ul>
+<h4 id="_36">欄位</h4>
+<p>total_input_tokens integer (選用) 提示詞中的 token 數量（上下文）。
+input_tokens_by_modality ModalityTokens (選用) 依模態細分的輸入 token 使用量。
+單一回應模態的 token 數量。</p>
+<h4 id="_37">欄位</h4>
+<p>modality ResponseModality (選用) 與 token 數量相關聯的模態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<p>tokens integer (選用) 該模態的 token 數量。
+total_cached_tokens integer (選用) 提示詞快取部分（快取內容）中的 token 數量。
+cached_tokens_by_modality ModalityTokens (選用) 依模態細分的快取 token 使用量。
+單一回應模態的 token 數量。</p>
+<h4 id="_38">欄位</h4>
+<p>modality ResponseModality (選用) 與 token 數量相關聯的模態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<p>tokens integer (選用) 該模態的 token 數量。
+total_output_tokens integer (選用) 所有生成回應的 token 總數。
+output_tokens_by_modality ModalityTokens (選用) 依模態細分的輸出 token 使用量。
+單一回應模態的 token 數量。</p>
+<h4 id="_39">欄位</h4>
+<p>modality ResponseModality (選用) 與 token 數量相關聯的模態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<p>tokens integer (選用) 該模態的 token 數量。
+total_tool_use_tokens integer (選用) 工具使用提示詞中的 token 數量。
+tool_use_tokens_by_modality ModalityTokens (選用) 依模態細分的工具使用 token 使用量。
+單一回應模態的 token 數量。</p>
+<h4 id="_40">欄位</h4>
+<p>modality ResponseModality (選用) 與 token 數量相關聯的模態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<p>tokens integer（選用）模態的 token 數量。
+total_thought_tokens integer（選用）思考模型的思考內容 token 數量。
+total_tokens integer（選用）互動請求的 token 總數（提示詞 + 回應 + 其他
+內部 token）。
+grounding_tool_count GroundingToolCount（選用）接地工具計數。
+接地工具計數的數量。</p>
+<h4 id="_41">欄位</h4>
+<p>type enum (string)（選用）與計數相關聯的接地工具類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>google_search</code></li>
+<li><code>google_maps</code></li>
+<li><code>retrieval</code>
+count integer（選用）接地工具計數的數量。
+response_modalities ResponseModality（選用）回應所要求的模態（TEXT、IMAGE、AUDIO）。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>text</code></li>
+<li><code>image</code></li>
+<li><code>audio</code></li>
+<li><code>video</code></li>
+<li><code>document</code></li>
+</ul>
+<p><br /></p>
+<p>previous_interaction_id string（選用）先前的互動 ID（若有）。
+steps array (<a href="../../reference/models/interactions-api.html#Resource:Step">Step</a>)（選用）僅供輸出。組成互動的步驟。
+互動中的一個步驟。</p>
+<h4 id="_42">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UserInputStep 使用者提供的輸入。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"user_input"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>)（選用）未提供說明。
+ModelOutputStep 模型產生的輸出。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"model_output"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>) (選用) 未提供說明。
+ThoughtStep 一個思考步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"thought"</code>。
+signature string (選用) 用於後端驗證的簽章雜湊。
+summary ThoughtSummaryContent (選用) 思考的摘要。
+<br /></p>
+<h4 id="_43">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+TextContent 文字內容區塊。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 必填。文字內容。
+annotations Annotation (選用) 模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_44">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_45">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+ImageContent 圖片內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 圖片內容。
+uri string (選填) 圖片的 URI。
+mime_type enum (string) (選填) 圖片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>FunctionCallStep 函式工具呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"function_call"</code>。
+name string (必填) 必填。要呼叫的工具名稱。
+arguments object (必填) 必填。要傳遞給函式的引數。
+id string (必填) 必填。此特定工具呼叫的唯一 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+CodeExecutionCallStep 程式碼執行呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_call"</code>。
+arguments CodeExecutionCallStepArguments (必填) 必填。要傳遞給程式碼執行的引數。
+要傳遞給程式碼執行的引數。</p>
+<h4 id="_46">欄位</h4>
+<p>language enum (string) (optional) <code>code</code> 的程式語言。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>python</code>
+code string (optional) 要執行的程式碼。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextCallStep URL 上下文呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"url_context_call"</code>。
+arguments UrlContextCallStepArguments (required) 必填。要傳遞至 URL 上下文的引數。
+要傳遞至 URL 上下文的引數。</p>
+<h4 id="_47">欄位</h4>
+<p>urls array (string) (optional) 要擷取的 URL。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolCallStep MCPServer 工具呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_call"</code>。
+name string (required) 必填。所呼叫工具的名稱。
+server_name string (required) 必填。所使用 MCP 伺服器的名稱。
+arguments object (required) 必填。函式的引數 JSON 物件。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchCallStep Google 搜尋呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_search_call"</code>。
+arguments GoogleSearchCallStepArguments (required) 必填。要傳遞至 Google 搜尋的引數。
+要傳遞至 Google 搜尋的引數。</p>
+<h4 id="_48">欄位</h4>
+<p>queries array (string) (optional) 用於後續網路搜尋的網路搜尋查詢。
+search_type enum (string) (optional) 已啟用的搜尋接地類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>web_search</code></li>
+<li><code>image_search</code></li>
+<li><code>enterprise_web_search</code>
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FileSearchCallStep File Search 呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"file_search_call"</code>。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleMapsCallStep Google Maps 呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_call"</code>。
+arguments GoogleMapsCallStepArguments (optional) 要傳遞至 Google Maps 工具的引數。
+要傳遞至 Google Maps 工具的引數。</p>
+<h4 id="_49">欄位</h4>
+<p>queries array (string) (optional) 要執行的查詢。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FunctionResultStep 函式工具呼叫的結果。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"function_result"</code>。
+name string (optional) 所呼叫工具的名稱。
+is_error boolean (optional) 工具呼叫是否導致錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 相符的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (required) 工具呼叫的結果。
+CodeExecutionResultStep 程式碼執行結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_result"</code>。
+result string (required) 必填。程式碼執行的輸出。
+is_error boolean (optional) 程式碼執行是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextResultStep URL 上下文結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"url_context_result"</code>。
+result UrlContextResultItem (required) 必填。URL 上下文的結果。
+URL 上下文的結果。</p>
+<h4 id="_50">欄位</h4>
+<p>url string (optional) 擷取的 URL。
+status enum (string) (optional) URL 擷取的狀態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>success</code></li>
+<li><code>error</code></li>
+<li><code>paywall</code></li>
+<li><code>unsafe</code>
+is_error boolean (optional) URL 上下文是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchResultStep Google 搜尋結果步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"google_search_result"</code>。
+result GoogleSearchResultItem (required) 必填。Google 搜尋的結果。
+Google 搜尋的結果。</p>
+<h4 id="_51">欄位</h4>
+<p>search_suggestions string (optional) 可內嵌於網頁或應用程式 webview 的網頁內容片段。
+is_error boolean (optional) Google 搜尋是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolResultStep MCPServer 工具結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_result"</code>。
+name string (選填) 此特定工具呼叫所呼叫的工具名稱。
+server_name string (選填) 所使用的 MCP 伺服器名稱。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (必填) MCP 伺服器呼叫的輸出。可以是簡單文字或豐富內容。
+FileSearchResultStep File Search 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"file_search_result"</code>。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+GoogleMapsResultStep Google Maps 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_result"</code>。
+result GoogleMapsResultItem (必填) 未提供說明。
+Google Maps 的結果。</p>
+<h4 id="_52">欄位</h4>
+<p>places GoogleMapsResultPlaces (選填) 未提供說明。
+<br /></p>
+<h4 id="_53">欄位</h4>
+<p>place_id string (選填) 未提供說明。
+name string (選填) 未提供說明。
+url string (選填) 未提供說明。
+review_snippets ReviewSnippet (選填) 未提供說明。
+封裝一段使用者評論的摘錄，該評論回答了關於
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_54">欄位</h4>
+<p>title string (選填) 評論的標題。
+url string (選填) 對應 Google Maps 上使用者評論的連結。
+review_id string (選填) 評論摘錄的 ID。
+widget_context_token string (選填) 未提供說明。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+input <a href="../../reference/models/interactions-api.html#Resource:Content">Content</a> or array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>) or array (<a href="../../reference/models/interactions-api.html#Resource:Step">Step</a>) or string (選填) 互動的輸入。
+response_format <a href="../../reference/models/interactions-api.html#Resource:ResponseFormat">ResponseFormat</a> or array (<a href="../../reference/models/interactions-api.html#Resource:ResponseFormat">ResponseFormat</a>) (選填) 強制要求產生的回應為符合此欄位所指定 JSON schema 的 JSON 物件。
+agent_config object (選填) 代理程式互動的設定參數。</p>
+<h4 id="_55">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+DynamicAgentConfig 動態代理程式的設定。
+type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"dynamic"</code>。</p>
+<h3 id="_56">範例</h3>
+<h3 id="_57">範例</h3>
+<pre><code class="language-bash">{
+  &quot;created&quot;: &quot;2025-12-04T15:01:45Z&quot;,
+  &quot;id&quot;: &quot;v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg&quot;,
+  &quot;agent&quot;: &quot;deep-research-preview-04-2026&quot;,
+  &quot;object&quot;: &quot;interaction&quot;,
+  &quot;steps&quot;: [
+    {
+      &quot;type&quot;: &quot;model_output&quot;,
+      &quot;content&quot;: [
+        {
+          &quot;type&quot;: &quot;text&quot;,
+          &quot;text&quot;: &quot;Hello! I'm doing well, functioning as expected. Thank you for asking! How are you doing today?&quot;
+        }
+      ]
+    }
+  ],
+  &quot;status&quot;: &quot;completed&quot;,
+  &quot;updated&quot;: &quot;2025-12-04T15:01:45Z&quot;,
+  &quot;usage&quot;: {
+    &quot;input_tokens_by_modality&quot;: [
+      {
+        &quot;modality&quot;: &quot;text&quot;,
+        &quot;tokens&quot;: 7
+      }
+    ],
+    &quot;total_cached_tokens&quot;: 0,
+    &quot;total_input_tokens&quot;: 7,
+    &quot;total_output_tokens&quot;: 23,
+    &quot;total_thought_tokens&quot;: 49,
+    &quot;total_tokens&quot;: 79,
+    &quot;total_tool_use_tokens&quot;: 0
+  }
+}
+</code></pre>
+<h2 id="_58">資料模型</h2>
+<h3 id="content">Content</h3>
+<p>回應的內容。</p>
+<h3 id="_59">可能的類型</h3>
+<p>多型判別器：<code>type</code>
+TextContent 文字內容區塊。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 必填。文字內容。
+annotations Annotation (選用) 模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_60">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_61">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+ImageContent 圖片內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 圖片內容。
+uri string (選填) 圖片的 URI。
+mime_type enum (string) (選填) 圖片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>AudioContent 音訊內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"audio"</code>。
+data string (optional) 音訊內容。
+uri string (optional) 音訊的 URI。
+mime_type enum (string) (optional) 音訊的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>audio/wav</code></li>
+<li><code>audio/mp3</code></li>
+<li><code>audio/aiff</code></li>
+<li><code>audio/aac</code></li>
+<li><code>audio/ogg</code></li>
+<li><code>audio/flac</code></li>
+<li><code>audio/mpeg</code></li>
+<li><code>audio/m4a</code></li>
+<li><code>audio/l16</code></li>
+<li><code>audio/opus</code></li>
+<li><code>audio/alaw</code></li>
+<li><code>audio/mulaw</code>
+channels integer (optional) 音訊聲道數。
+sample_rate integer (optional) 音訊的取樣率。
+DocumentContent 文件內容區塊。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"document"</code>。
+data string (optional) 文件內容。
+uri string (optional) 文件的 URI。
+mime_type enum (string) (optional) 文件的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>application/pdf</code>
+VideoContent 影片內容區塊。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"video"</code>。
+data string (選用) 影片內容。
+uri string (選用) 影片的 URI。
+mime_type enum (string) (選用) 影片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>video/mp4</code></li>
+<li><code>video/mpeg</code></li>
+<li><code>video/mpg</code></li>
+<li><code>video/mov</code></li>
+<li><code>video/avi</code></li>
+<li><code>video/x-flv</code></li>
+<li><code>video/webm</code></li>
+<li><code>video/wmv</code></li>
+<li><code>video/3gpp</code>
+resolution MediaResolution (選用) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<h3 id="_62">範例</h3>
+<h3 id="_63">文字</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;text&quot;,
+  &quot;text&quot;: &quot;Hello, how are you?&quot;
+}
+</code></pre>
+<h3 id="_64">圖片</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;image&quot;,
+  &quot;data&quot;: &quot;BASE64_ENCODED_IMAGE&quot;,
+  &quot;mime_type&quot;: &quot;image/png&quot;
+}
+</code></pre>
+<h3 id="_65">音訊</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;audio&quot;,
+  &quot;data&quot;: &quot;BASE64_ENCODED_AUDIO&quot;,
+  &quot;mime_type&quot;: &quot;audio/wav&quot;
+}
+</code></pre>
+<h3 id="_66">文件</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;document&quot;,
+  &quot;data&quot;: &quot;BASE64_ENCODED_DOCUMENT&quot;,
+  &quot;mime_type&quot;: &quot;application/pdf&quot;
+}
+</code></pre>
+<h3 id="video">Video</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;video&quot;,
+  &quot;uri&quot;: &quot;https://www.youtube.com/watch?v=9hE5-98ZeCg&quot;
+}
+</code></pre>
+<h3 id="step">Step</h3>
+<p>互動中的一個步驟。</p>
+<h3 id="_67">可能的類型</h3>
+<p>多型判別器：<code>type</code>
+UserInputStep 使用者提供的輸入。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"user_input"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>)（選用）未提供說明。
+ModelOutputStep 模型產生的輸出。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"model_output"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>) (選用) 未提供說明。
+ThoughtStep 一個思考步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"thought"</code>。
+signature string (選用) 用於後端驗證的簽章雜湊。
+summary ThoughtSummaryContent (選用) 思考的摘要。
+<br /></p>
+<h4 id="_68">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+TextContent 文字內容區塊。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 必填。文字內容。
+annotations Annotation (選用) 模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_69">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_70">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+ImageContent 圖片內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 圖片內容。
+uri string (選填) 圖片的 URI。
+mime_type enum (string) (選填) 圖片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>FunctionCallStep 函式工具呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"function_call"</code>。
+name string (必填) 必填。要呼叫的工具名稱。
+arguments object (必填) 必填。要傳遞給函式的引數。
+id string (必填) 必填。此特定工具呼叫的唯一 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+CodeExecutionCallStep 程式碼執行呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_call"</code>。
+arguments CodeExecutionCallStepArguments (必填) 必填。要傳遞給程式碼執行的引數。
+要傳遞給程式碼執行的引數。</p>
+<h4 id="_71">欄位</h4>
+<p>language enum (string) (optional) <code>code</code> 的程式語言。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>python</code>
+code string (optional) 要執行的程式碼。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextCallStep URL 上下文呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"url_context_call"</code>。
+arguments UrlContextCallStepArguments (required) 必填。要傳遞至 URL 上下文的引數。
+要傳遞至 URL 上下文的引數。</p>
+<h4 id="_72">欄位</h4>
+<p>urls array (string) (optional) 要擷取的 URL。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolCallStep MCPServer 工具呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_call"</code>。
+name string (required) 必填。所呼叫工具的名稱。
+server_name string (required) 必填。所使用 MCP 伺服器的名稱。
+arguments object (required) 必填。函式的引數 JSON 物件。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchCallStep Google 搜尋呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_search_call"</code>。
+arguments GoogleSearchCallStepArguments (required) 必填。要傳遞至 Google 搜尋的引數。
+要傳遞至 Google 搜尋的引數。</p>
+<h4 id="_73">欄位</h4>
+<p>queries array (string) (optional) 用於後續網路搜尋的網路搜尋查詢。
+search_type enum (string) (optional) 已啟用的搜尋接地類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>web_search</code></li>
+<li><code>image_search</code></li>
+<li><code>enterprise_web_search</code>
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FileSearchCallStep File Search 呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"file_search_call"</code>。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleMapsCallStep Google Maps 呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_call"</code>。
+arguments GoogleMapsCallStepArguments (optional) 要傳遞至 Google Maps 工具的引數。
+要傳遞至 Google Maps 工具的引數。</p>
+<h4 id="_74">欄位</h4>
+<p>queries array (string) (optional) 要執行的查詢。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FunctionResultStep 函式工具呼叫的結果。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"function_result"</code>。
+name string (optional) 所呼叫工具的名稱。
+is_error boolean (optional) 工具呼叫是否導致錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 相符的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (required) 工具呼叫的結果。
+CodeExecutionResultStep 程式碼執行結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_result"</code>。
+result string (required) 必填。程式碼執行的輸出。
+is_error boolean (optional) 程式碼執行是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextResultStep URL 上下文結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"url_context_result"</code>。
+result UrlContextResultItem (required) 必填。URL 上下文的結果。
+URL 上下文的結果。</p>
+<h4 id="_75">欄位</h4>
+<p>url string (optional) 擷取的 URL。
+status enum (string) (optional) URL 擷取的狀態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>success</code></li>
+<li><code>error</code></li>
+<li><code>paywall</code></li>
+<li><code>unsafe</code>
+is_error boolean (optional) URL 上下文是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchResultStep Google 搜尋結果步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"google_search_result"</code>。
+result GoogleSearchResultItem (required) 必填。Google 搜尋的結果。
+Google 搜尋的結果。</p>
+<h4 id="_76">欄位</h4>
+<p>search_suggestions string (optional) 可內嵌於網頁或應用程式 webview 的網頁內容片段。
+is_error boolean (optional) Google 搜尋是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolResultStep MCPServer 工具結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_result"</code>。
+name string (選填) 此特定工具呼叫所呼叫的工具名稱。
+server_name string (選填) 所使用的 MCP 伺服器名稱。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (必填) MCP 伺服器呼叫的輸出。可以是簡單文字或豐富內容。
+FileSearchResultStep File Search 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"file_search_result"</code>。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+GoogleMapsResultStep Google Maps 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_result"</code>。
+result GoogleMapsResultItem (必填) 未提供說明。
+Google Maps 的結果。</p>
+<h4 id="_77">欄位</h4>
+<p>places GoogleMapsResultPlaces (選填) 未提供說明。
+<br /></p>
+<h4 id="_78">欄位</h4>
+<p>place_id string (選填) 未提供說明。
+name string (選填) 未提供說明。
+url string (選填) 未提供說明。
+review_snippets ReviewSnippet (選填) 未提供說明。
+封裝一段使用者評論的摘錄，該評論回答了關於
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_79">欄位</h4>
+<p>title string (選填) 評論的標題。
+url string (選填) 對應 Google Maps 上使用者評論的連結。
+review_id string (選填) 評論摘要的 ID。
+widget_context_token string (選填) 未提供說明。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。</p>
+<h3 id="_80">範例</h3>
+<h3 id="userinputstep">UserInputStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;user_input&quot;,
+  &quot;content&quot;: [
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;What is the capital of France?&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="modeloutputstep">ModelOutputStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;model_output&quot;,
+  &quot;content&quot;: [
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;The capital of France is Paris.&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="thoughtstep">ThoughtStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;thought&quot;,
+  &quot;signature&quot;: &quot;thought_sig_abcd1234&quot;,
+  &quot;summary&quot;: [
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;The model is searching Google for the capital of France.&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="functioncallstep">FunctionCallStep</h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;get_weather&quot;,
+  &quot;type&quot;: &quot;function_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;location&quot;: &quot;Boston, MA&quot;
+  },
+  &quot;id&quot;: &quot;call_98231&quot;
+}
+</code></pre>
+<h3 id="codeexecutioncallstep">CodeExecutionCallStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;code_execution_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;code&quot;: &quot;print(sum(range(1, 11)))&quot;
+  },
+  &quot;id&quot;: &quot;code_call_71021&quot;
+}
+</code></pre>
+<h3 id="urlcontextcallstep">UrlContextCallStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;url_context_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;urls&quot;: [
+      &quot;https://www.example.com&quot;
+    ]
+  },
+  &quot;id&quot;: &quot;url_call_10219&quot;
+}
+</code></pre>
+<h3 id="mcpservertoolcallstep">McpServerToolCallStep</h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;calculate_tax&quot;,
+  &quot;type&quot;: &quot;mcp_server_tool_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;income&quot;: 120000,
+    &quot;state&quot;: &quot;CA&quot;
+  },
+  &quot;id&quot;: &quot;mcp_call_29012&quot;,
+  &quot;server_name&quot;: &quot;financial_mcp_server&quot;
+}
+</code></pre>
+<h3 id="googlesearchcallstep">GoogleSearchCallStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;google_search_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;queries&quot;: [
+      &quot;Who won the men's 100m in Paris 2024?&quot;
+    ]
+  },
+  &quot;id&quot;: &quot;search_call_19201&quot;
+}
+</code></pre>
+<h3 id="filesearchcallstep">FileSearchCallStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;file_search_call&quot;,
+  &quot;id&quot;: &quot;file_call_88192&quot;
+}
+</code></pre>
+<h3 id="googlemapscallstep">GoogleMapsCallStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;google_maps_call&quot;,
+  &quot;arguments&quot;: {
+    &quot;queries&quot;: [
+      &quot;coffee shops near Golden Gate Park&quot;
+    ]
+  },
+  &quot;id&quot;: &quot;maps_call_39201&quot;
+}
+</code></pre>
+<h3 id="functionresultstep">FunctionResultStep</h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;get_weather&quot;,
+  &quot;type&quot;: &quot;function_result&quot;,
+  &quot;call_id&quot;: &quot;call_98231&quot;,
+  &quot;result&quot;: [
+    {
+      &quot;type&quot;: &quot;text&quot;,
+      &quot;text&quot;: &quot;{\&quot;weather\&quot;:\&quot;sunny\&quot;}&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="codeexecutionresultstep">CodeExecutionResultStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;code_execution_result&quot;,
+  &quot;call_id&quot;: &quot;code_call_71021&quot;,
+  &quot;result&quot;: &quot;55\n&quot;
+}
+</code></pre>
+<h3 id="urlcontextresultstep">UrlContextResultStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;url_context_result&quot;,
+  &quot;call_id&quot;: &quot;url_call_10219&quot;,
+  &quot;result&quot;: [
+    {
+      &quot;url&quot;: &quot;https://www.example.com&quot;,
+      &quot;status&quot;: &quot;success&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="googlesearchresultstep">GoogleSearchResultStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;google_search_result&quot;,
+  &quot;call_id&quot;: &quot;search_call_19201&quot;,
+  &quot;result&quot;: [
+    {
+      &quot;title&quot;: &quot;Paris 2024 Olympics: Noah Lyles wins men's 100m gold&quot;,
+      &quot;url&quot;: &quot;https://olympics.com/en/news/paris-2024-noah-lyles-wins-mens-100m-gold&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="mcpservertoolresultstep">McpServerToolResultStep</h3>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;calculate_tax&quot;,
+  &quot;server_name&quot;: &quot;financial_mcp_server&quot;,
+  &quot;type&quot;: &quot;mcp_server_tool_result&quot;,
+  &quot;call_id&quot;: &quot;mcp_call_29012&quot;,
+  &quot;result&quot;: {
+    &quot;tax_due&quot;: 32400
+  }
+}
+</code></pre>
+<h3 id="filesearchresultstep">FileSearchResultStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;file_search_result&quot;,
+  &quot;call_id&quot;: &quot;file_call_88192&quot;,
+  &quot;result&quot;: [
+    {
+      &quot;title&quot;: &quot;Project Overview&quot;,
+      &quot;text&quot;: &quot;Summary of the document content.&quot;,
+      &quot;file_search_store&quot;: &quot;projects/my-project/locations/global/fileSearchStores/my-store&quot;
+    }
+  ]
+}
+</code></pre>
+<h3 id="googlemapsresultstep">GoogleMapsResultStep</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;google_maps_result&quot;,
+  &quot;call_id&quot;: &quot;maps_call_39201&quot;,
+  &quot;result&quot;: [
+    {
+      &quot;places&quot;: [
+        {
+          &quot;name&quot;: &quot;Golden Gate Park&quot;,
+          &quot;place_id&quot;: &quot;ChIJIQBpAG2ahYAR9R7bNdTLg8M&quot;,
+          &quot;url&quot;: &quot;https://maps.google.com/?cid=14084699562006944757&quot;
+        }
+      ]
+    }
+  ]
+}
+</code></pre>
+<h3 id="tool">Tool</h3>
+<p>模型可使用的工具。</p>
+<h3 id="_81">可能的類型</h3>
+<p>多型判別器：<code>type</code>
+Function 模型可使用的工具。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"function"</code>。
+name string (optional) 函式的名稱。
+description string (optional) 函式的說明。
+parameters object (optional) 函式參數的 JSON Schema。
+CodeExecution 是模型可用來執行程式碼的工具。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"code_execution"</code>。
+UrlContext 是模型可用來擷取 URL 上下文的工具。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"url_context"</code>。
+ComputerUse 是模型可用來與電腦互動的工具。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"computer_use"</code>。
+environment enum (string) (optional) 運作所在的環境。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>browser</code>
+excluded_predefined_functions array (string) (optional) 從模型呼叫中排除的預先定義函式清單。
+McpServer MCPServer 是一種可由模型呼叫來執行動作的伺服器。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"mcp_server"</code>。
+name string (optional) MCPServer 的名稱。
+url string (optional) MCPServer 端點的完整 URL。
+範例："https://api.example.com/mcp"
+headers object (optional) 選填：如有需要，用於驗證標頭、逾時等的欄位。
+allowed_tools AllowedTools (optional) 允許的工具。
+允許工具的設定。</p>
+<h4 id="_82">欄位</h4>
+<p>mode ToolChoiceType (選用) 工具選擇的模式。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>auto</code></li>
+<li><code>any</code></li>
+<li><code>none</code></li>
+<li><code>validated</code></li>
+</ul>
+<p><br /></p>
+<p>tools array (string) (選用) 允許的工具名稱。
+GoogleSearch 模型可用來搜尋 Google 的工具。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"google_search"</code>。
+search_types array (enum (string)) (選用) 要啟用的搜尋接地類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>web_search</code></li>
+<li><code>image_search</code></li>
+<li><code>enterprise_web_search</code>
+GoogleMaps 模型可用來呼叫 Google Maps 的工具。
+type object (必填) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"google_maps"</code>。
+enable_widget boolean (選用) 是否在
+回應的工具呼叫結果中傳回 widget context token。
+latitude number (選用) 使用者位置的緯度。
+longitude number (選用) 使用者位置的經度。
+Retrieval 模型可用來擷取檔案的工具。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"retrieval"</code>。
+retrieval_types array (enum (string)) (optional) 要啟用的檔案檢索類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>vertex_ai_search</code>
+vertex_ai_search_config VertexAISearchConfig (optional) 用於指定 VertexAISearch 的設定。
+用於指定 VertexAISearch 的設定。</li>
+</ul>
+<h4 id="_83">欄位</h4>
+<p>engine string (optional) 選用。用於指定 Agent Platform Search 引擎。
+datastores array (string) (optional) 選用。用於指定 Agent Platform Search 資料儲存庫。</p>
+<h3 id="_84">範例</h3>
+<h3 id="function">Function</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_28f71b7fd29782b705131c39a62cea5bb731f9416538712d6db5708eb207d7d7.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="codeexecution">CodeExecution</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_e795d15b07ed7c9174df7822635cef47e872aadb0c71302e75565a7640108c27.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="urlcontext">UrlContext</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_6fc5140531fb31287e44ce2ad1813a86fca61d7d0a4c544248b726da8ea2d49c.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="computeruse">ComputerUse</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_ee1fdd33d738bdd751687788cbf2b588e287debb7cc90d82c8d6543d694ab825.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="mcpserver">McpServer</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_976056887c9dbec0a9cf86c7eef6677669b3474779c6937f684fa035be29cb8d.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="googlesearch">GoogleSearch</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_bd28374979a3789fbd9f74eed4e047ebc48e9ee96a3a41783c90f58665fb0de5.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="googlemaps">GoogleMaps</h3>
+<iframe src="https:///frame/gemini-enterprise-agent-platform/reference/models/interactions-api_65addf471df8860adc520b23c7d41dbd60224b8e769f0236bbf07a02c397be71.frame" class="framebox inherit-locale " allow="clipboard-write https://" allowfullscreen is-upgraded></iframe>
+
+<h3 id="retrieval">Retrieval</h3>
+<p>此類型沒有可用的範例。</p>
+<h3 id="interactionsseevent">InteractionSseEvent</h3>
+<p><br /></p>
+<h3 id="_85">可能的類型</h3>
+<p>多型判別器：<code>event_type</code>
+InteractionCreatedEvent <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"interaction.created"</code>。
+interaction <a href="../../reference/models/interactions-api.html#Resource:Interaction">Interaction</a>（必填） 未提供說明。
+event_id string（選填）要用來從
+此事件接續互動串流的 event_id token。
+InteractionCompletedEvent <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"interaction.completed"</code>。
+interaction <a href="../../reference/models/interactions-api.html#Resource:Interaction">Interaction</a>（必填） 必填。已完成的 interaction，其輸出為空，以縮小酬載大小。
+請使用先前的 ContentDelta 事件來取得實際輸出。
+event_id string（選填）要用來從
+此事件接續互動串流的 event_id token。
+InteractionStatusUpdate <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"interaction.status_update"</code>。
+interaction_id string (必填) 未提供說明。
+status enum (string) (必填) 未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>in_progress</code></li>
+<li><code>requires_action</code></li>
+<li><code>completed</code></li>
+<li><code>failed</code></li>
+<li><code>cancelled</code></li>
+<li><code>incomplete</code>
+event_id string (選填) 用來從
+此事件恢復互動串流的 event_id token。
+ErrorEvent <br /></li>
+</ul>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"error"</code>。
+error Error (選填) 未提供說明。
+來自互動的錯誤訊息。</p>
+<h4 id="_86">欄位</h4>
+<p>code string (選填) 用於識別錯誤類型的 URI。
+message string (選填) 人類可讀的錯誤訊息。
+event_id string (選填) 用來從
+此事件恢復互動串流的 event_id token。
+StepStart <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"step.start"</code>。
+index integer (必填) 未提供說明。
+step <a href="../../reference/models/interactions-api.html#Resource:Step">Step</a> (必填) 未提供說明。
+互動中的步驟。</p>
+<h4 id="_87">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UserInputStep 使用者提供的輸入。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"user_input"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>)（選用）未提供說明。
+ModelOutputStep 模型產生的輸出。
+type object（必填）未提供說明。</p>
+<p>一律設為 <code>"model_output"</code>。
+content array (<a href="../../reference/models/interactions-api.html#Resource:Content">Content</a>) (選用) 未提供說明。
+ThoughtStep 一個思考步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"thought"</code>。
+signature string (選用) 用於後端驗證的簽章雜湊。
+summary ThoughtSummaryContent (選用) 思考的摘要。
+<br /></p>
+<h4 id="_88">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+TextContent 文字內容區塊。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 必填。文字內容。
+annotations Annotation (選用) 模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_89">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_90">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+ImageContent 圖片內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 圖片內容。
+uri string (選填) 圖片的 URI。
+mime_type enum (string) (選填) 圖片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>FunctionCallStep 函式工具呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"function_call"</code>。
+name string (必填) 必填。要呼叫的工具名稱。
+arguments object (必填) 必填。要傳遞給函式的引數。
+id string (必填) 必填。此特定工具呼叫的唯一 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+CodeExecutionCallStep 程式碼執行呼叫步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_call"</code>。
+arguments CodeExecutionCallStepArguments (必填) 必填。要傳遞給程式碼執行的引數。
+要傳遞給程式碼執行的引數。</p>
+<h4 id="_91">欄位</h4>
+<p>language enum (string) (optional) <code>code</code> 的程式語言。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>python</code>
+code string (optional) 要執行的程式碼。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextCallStep URL 上下文呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"url_context_call"</code>。
+arguments UrlContextCallStepArguments (required) 必填。要傳遞至 URL 上下文的引數。
+要傳遞至 URL 上下文的引數。</p>
+<h4 id="_92">欄位</h4>
+<p>urls array (string) (optional) 要擷取的 URL。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolCallStep MCPServer 工具呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_call"</code>。
+name string (required) 必填。所呼叫工具的名稱。
+server_name string (required) 必填。所使用 MCP 伺服器的名稱。
+arguments object (required) 必填。函式的引數 JSON 物件。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchCallStep Google 搜尋呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_search_call"</code>。
+arguments GoogleSearchCallStepArguments (required) 必填。要傳遞至 Google 搜尋的引數。
+要傳遞至 Google 搜尋的引數。</p>
+<h4 id="_93">欄位</h4>
+<p>queries array (string) (optional) 用於後續網路搜尋的網路搜尋查詢。
+search_type enum (string) (optional) 已啟用的搜尋接地類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>web_search</code></li>
+<li><code>image_search</code></li>
+<li><code>enterprise_web_search</code>
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FileSearchCallStep File Search 呼叫步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"file_search_call"</code>。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleMapsCallStep Google Maps 呼叫步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_call"</code>。
+arguments GoogleMapsCallStepArguments (optional) 要傳遞至 Google Maps 工具的引數。
+要傳遞至 Google Maps 工具的引數。</p>
+<h4 id="_94">欄位</h4>
+<p>queries array (string) (optional) 要執行的查詢。
+id string (required) 必填。此特定工具呼叫的唯一 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+FunctionResultStep 函式工具呼叫的結果。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"function_result"</code>。
+name string (optional) 所呼叫工具的名稱。
+is_error boolean (optional) 工具呼叫是否導致錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 相符的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (required) 工具呼叫的結果。
+CodeExecutionResultStep 程式碼執行結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"code_execution_result"</code>。
+result string (required) 必填。程式碼執行的輸出。
+is_error boolean (optional) 程式碼執行是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+UrlContextResultStep URL 上下文結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"url_context_result"</code>。
+result UrlContextResultItem (required) 必填。URL 上下文的結果。
+URL 上下文的結果。</p>
+<h4 id="_95">欄位</h4>
+<p>url string (optional) 擷取的 URL。
+status enum (string) (optional) URL 擷取的狀態。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>success</code></li>
+<li><code>error</code></li>
+<li><code>paywall</code></li>
+<li><code>unsafe</code>
+is_error boolean (optional) URL 上下文是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+GoogleSearchResultStep Google 搜尋結果步驟。
+type object (required) 未提供說明。</li>
+</ul>
+<p>一律設為 <code>"google_search_result"</code>。
+result GoogleSearchResultItem (required) 必填。Google 搜尋的結果。
+Google 搜尋的結果。</p>
+<h4 id="_96">欄位</h4>
+<p>search_suggestions string (optional) 可內嵌於網頁或應用程式 webview 的網頁內容片段。
+is_error boolean (optional) Google 搜尋是否發生錯誤。
+call_id string (required) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (optional) 用於後端驗證的簽章雜湊。
+McpServerToolResultStep MCPServer 工具結果步驟。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"mcp_server_tool_result"</code>。
+name string (選填) 此特定工具呼叫所呼叫的工具名稱。
+server_name string (選填) 所使用的 MCP 伺服器名稱。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+result array (<a href="../../reference/models/interactions-api.html#Resource:FunctionResultSubcontent">FunctionResultSubcontent</a>) or string (必填) MCP 伺服器呼叫的輸出。可以是簡單文字或豐富內容。
+FileSearchResultStep File Search 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"file_search_result"</code>。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 比對的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+GoogleMapsResultStep Google Maps 結果步驟。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"google_maps_result"</code>。
+result GoogleMapsResultItem (必填) 未提供說明。
+Google Maps 的結果。</p>
+<h4 id="_97">欄位</h4>
+<p>places GoogleMapsResultPlaces (選填) 未提供說明。
+<br /></p>
+<h4 id="_98">欄位</h4>
+<p>place_id string (選填) 未提供說明。
+name string (選填) 未提供說明。
+url string (選填) 未提供說明。
+review_snippets ReviewSnippet (選填) 未提供說明。
+封裝一段使用者評論的摘錄，該評論回答了關於
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_99">欄位</h4>
+<p>title string (選填) 評論的標題。
+url string (選填) 對應 Google Maps 上使用者評論的連結。
+review_id string (選填) 評論摘要的 ID。
+widget_context_token string (選填) 未提供說明。
+call_id string (必填) 必填。用來與函式呼叫區塊中的 ID 相符的 ID。
+signature string (選填) 用於後端驗證的簽章雜湊。
+event_id string (選填) 用來從
+此事件恢復互動串流的 event_id token。
+StepDelta <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"step.delta"</code>。
+index integer (必填) 未提供說明。
+delta StepDeltaData (必填) 未提供說明。
+<br /></p>
+<h4 id="_100">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+TextDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 未提供說明。
+ImageDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 未提供說明。
+uri string (選填) 未提供說明。
+mime_type enum (string) (選填) 未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>AudioDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"audio"</code>。
+data string（選填）未提供說明。
+uri string（選填）未提供說明。
+mime_type enum (string)（選填）未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>audio/wav</code></li>
+<li><code>audio/mp3</code></li>
+<li><code>audio/aiff</code></li>
+<li><code>audio/aac</code></li>
+<li><code>audio/ogg</code></li>
+<li><code>audio/flac</code></li>
+<li><code>audio/mpeg</code></li>
+<li><code>audio/m4a</code></li>
+<li><code>audio/l16</code></li>
+<li><code>audio/opus</code></li>
+<li><code>audio/alaw</code></li>
+<li><code>audio/mulaw</code>
+rate integer（選填）已淘汰。請改用 sample_rate。此值會被忽略。
+sample_rate integer（選填）音訊的取樣率。
+channels integer（選填）音訊的聲道數。
+DocumentDelta <br /></li>
+</ul>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"document"</code>。
+data string（選填）未提供說明。
+uri string（選填）未提供說明。
+mime_type enum (string)（選填）未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>application/pdf</code>
+VideoDelta <br /></li>
+</ul>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"video"</code>。
+data string（選填）未提供說明。
+uri string（選填）未提供說明。
+mime_type enum (string)（選填）未提供說明。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>video/mp4</code></li>
+<li><code>video/mpeg</code></li>
+<li><code>video/mpg</code></li>
+<li><code>video/mov</code></li>
+<li><code>video/avi</code></li>
+<li><code>video/x-flv</code></li>
+<li><code>video/webm</code></li>
+<li><code>video/wmv</code></li>
+<li><code>video/3gpp</code>
+resolution MediaResolution (選用) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>ThoughtSummaryDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"thought_summary"</code>。
+content ThoughtSummaryContent（選用）要加入思考內容的新摘要項目。
+<br /></p>
+<h4 id="_101">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+TextContent 文字內容區塊。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text"</code>。
+text string (必填) 必填。文字內容。
+annotations Annotation (選用) 模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_102">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_103">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+ImageContent 圖片內容區塊。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"image"</code>。
+data string (選填) 圖片內容。
+uri string (選填) 圖片的 URI。
+mime_type enum (string) (選填) 圖片的 MIME 類型。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>image/png</code></li>
+<li><code>image/jpeg</code></li>
+<li><code>image/webp</code></li>
+<li><code>image/heic</code></li>
+<li><code>image/heif</code></li>
+<li><code>image/gif</code></li>
+<li><code>image/bmp</code></li>
+<li><code>image/tiff</code>
+resolution MediaResolution (選填) 媒體的解析度。</li>
+</ul>
+<p>可能的值：</p>
+<ul>
+<li><code>low</code></li>
+<li><code>medium</code></li>
+<li><code>high</code></li>
+<li><code>ultra_high</code></li>
+</ul>
+<p><br /></p>
+<p>ThoughtSignatureDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"thought_signature"</code>。
+signature string（選用）簽章，用來比對後端來源，以成為生成內容的一部分。
+TextAnnotationDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"text_annotation_delta"</code>。
+annotations Annotation（選用）模型生成內容的引用資訊。
+模型生成內容的引用資訊。</p>
+<h4 id="_104">可能的類型</h4>
+<p>多型判別器：<code>type</code>
+UrlCitation 一個 URL 引用註解。
+type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"url_citation"</code>。
+url string (選用) URL。
+title string (選用) URL 的標題。
+start_index integer (選用) 回應中歸因於此來源的區段起點。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+FileCitation 檔案引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"file_citation"</code>。
+document_uri string (optional) 檔案的 URI。
+file_name string (optional) 檔案的名稱。
+source string (optional) 文字某部分所歸屬的來源。
+custom_metadata object (optional) 使用者提供關於所擷取上下文的中繼資料。
+page_number integer (optional) 所引用文件的頁碼（如適用）。
+media_id string (optional) 若是圖片引用，則為 Media ID（如適用）。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer (optional) 歸屬區段的結尾（不含）。
+PlaceCitation 地點引用標註。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"place_citation"</code>。
+place_id string (optional) 地點的 ID，格式為 `places/{place_id}`。
+name string (optional) 地點的標題。
+url string (optional) 地點的 URI 參照。
+review_snippets ReviewSnippet (optional) 用來產生關於
+Google Maps 中指定地點功能的答案的評論摘要。
+封裝一段使用者評論摘要，該摘要會回答有關
+Google Maps 中特定地點功能的問題。</p>
+<h4 id="_105">欄位</h4>
+<p>title string (optional) 評論的標題。
+url string (optional) 對應到 Google Maps 上使用者評論的連結。
+review_id string (optional) 評論摘要的 ID。
+start_index integer (optional) 回應中歸屬於此來源的區段開頭。</p>
+<p>Index 表示區段的開頭，以位元組為單位。
+end_index integer（選用）所屬區段的結尾（不含）。
+ArgumentsDelta <br /></p>
+<p>type object (必填) 未提供說明。</p>
+<p>一律設為 <code>"arguments_delta"</code>。
+partial_arguments string（選用）未提供說明。
+event_id string（選用）要用來從
+此事件繼續互動串流的 event_id token。
+StepStop <br /></p>
+<p>event_type object（必填） 未提供說明。</p>
+<p>一律設為 <code>"step.stop"</code>。
+index integer (必填) 未提供說明。
+event_id string (選填) 要用來恢復互動串流的 event_id token，
+從此事件。</p>
+<h3 id="_106">範例</h3>
+<h3 id="_107">互動已建立</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;interaction.created&quot;,
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg&quot;,
+    &quot;agent&quot;: &quot;deep-research-preview-04-2026&quot;,
+    &quot;status&quot;: &quot;in_progress&quot;,
+    &quot;created&quot;: &quot;2025-12-04T15:01:45Z&quot;,
+    &quot;updated&quot;: &quot;2025-12-04T15:01:45Z&quot;
+  },
+  &quot;event_id&quot;: &quot;evt_123&quot;
+}
+</code></pre>
+<h3 id="_108">互動已完成</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;interaction.completed&quot;,
+  &quot;interaction&quot;: {
+    &quot;id&quot;: &quot;v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg&quot;,
+    &quot;agent&quot;: &quot;deep-research-preview-04-2026&quot;,
+    &quot;status&quot;: &quot;completed&quot;,
+    &quot;created&quot;: &quot;2025-12-04T15:01:45Z&quot;,
+    &quot;updated&quot;: &quot;2025-12-04T15:01:45Z&quot;
+  },
+  &quot;event_id&quot;: &quot;evt_123&quot;
+}
+</code></pre>
+<h3 id="_109">互動狀態更新</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;interaction.status_update&quot;,
+  &quot;interaction_id&quot;: &quot;v1_ChdTMjQ0YWJ5TUF1TzcxZThQdjRpcnFRcxIXUzI0NGFieU1BdU83MWU4UHY0aXJxUXM&quot;,
+  &quot;status&quot;: &quot;in_progress&quot;
+}
+</code></pre>
+<h3 id="_110">錯誤事件</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;error&quot;,
+  &quot;error&quot;: {
+    &quot;message&quot;: &quot;Failed to get completed interaction: Result not found.&quot;,
+    &quot;code&quot;: &quot;not_found&quot;
+  }
+}
+</code></pre>
+<h3 id="_111">步驟開始</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;step.start&quot;,
+  &quot;index&quot;: 0,
+  &quot;step&quot;: {
+    &quot;type&quot;: &quot;model_output&quot;
+  }
+}
+</code></pre>
+<h3 id="step-delta">Step Delta</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;step.delta&quot;,
+  &quot;index&quot;: 0,
+  &quot;delta&quot;: {
+    &quot;type&quot;: &quot;text&quot;,
+    &quot;text&quot;: &quot;Hello&quot;
+  }
+}
+</code></pre>
+<h3 id="step-stop">Step Stop</h3>
+<pre><code class="language-json">{
+  &quot;event_type&quot;: &quot;step.stop&quot;,
+  &quot;index&quot;: 0
+}
+</code></pre>
+<h3 id="responseformat">ResponseFormat</h3>
+<p><br /></p>
+<h3 id="_112">可能的類型</h3>
+<p>VideoResponseFormat 影片輸出格式的設定。
+aspect_ratio enum (string) (選用) 影片輸出的長寬比。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>16:9</code></li>
+</ul>
+<p>16:9 長寬比。
+- <code>9:16</code></p>
+<p>9:16 長寬比。
+delivery enum (string) (optional) 影片輸出的傳送模式。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>inline</code></li>
+</ul>
+<p>影片資料會以內嵌方式在回應中傳回。
+- <code>uri</code></p>
+<p>影片資料會以 URI 形式傳回。
+duration string (optional) 影片輸出的持續時間。
+gcs_uri string (optional) 用來儲存影片輸出的 Cloud Storage URI。Vertex 需要此欄位，若
+傳送模式為 URI。
+resolution enum (string) (optional) 影片輸出解析度。預設為 720p。</p>
+<p>可能的值：</p>
+<ul>
+<li><code>360p</code></li>
+</ul>
+<p>360p 解析度。
+- <code>720p</code></p>
+<p>720p 解析度。
+- <code>1080p</code></p>
+<p>1080p 解析度。
+- <code>4k</code></p>
+<p>4K 解析度。
+type object (required) 未提供說明。</p>
+<p>一律設為 <code>"video"</code>。</p>
+<h3 id="_113">範例</h3>
+<h3 id="_114">影片輸出</h3>
+<pre><code class="language-json">{
+  &quot;type&quot;: &quot;video&quot;,
+  &quot;aspect_ratio&quot;: &quot;16:9&quot;,
+  &quot;delivery&quot;: &quot;inline&quot;,
+  &quot;duration&quot;: &quot;8s&quot;
+}
+</code></pre></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api" target="_blank" rel="noopener">Interactions API</a>｜最後更新：2026-11-18</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">建立互動</a></li><li class="l3"><a href="#_2">請求主體</a></li><li class="l3"><a href="#_7">回應</a></li><li class="l3"><a href="#_8">簡單請求</a></li><li class="l3"><a href="#_10">圖片輸入</a></li><li class="l3"><a href="#_12">深度研究</a></li><li class="l2"><a href="#_14">列出已建立的互動</a></li><li class="l3"><a href="#_15">路徑 / 查詢參數</a></li><li class="l3"><a href="#_16">回應</a></li><li class="l3"><a href="#_17">列出互動</a></li><li class="l3"><a href="#_18">回應</a></li><li class="l2"><a href="#_19">擷取互動</a></li><li class="l3"><a href="#_20">路徑 / 查詢參數</a></li><li class="l3"><a href="#_21">回應</a></li><li class="l3"><a href="#interaction">取得 Interaction</a></li><li class="l2"><a href="#_23">取消互動</a></li><li class="l3"><a href="#_24">路徑 / 查詢參數</a></li><li class="l3"><a href="#_25">回應</a></li><li class="l3"><a href="#_26">取消互動</a></li><li class="l2"><a href="#_28">刪除互動</a></li><li class="l3"><a href="#_29">路徑參數</a></li><li class="l3"><a href="#_30">回應</a></li><li class="l3"><a href="#interaction_1">刪除 Interaction</a></li><li class="l2"><a href="#_31">資源</a></li><li class="l3"><a href="#interactionmetadata">InteractionMetadata</a></li><li class="l3"><a href="#_33">互動</a></li><li class="l3"><a href="#_56">範例</a></li><li class="l3"><a href="#_57">範例</a></li><li class="l2"><a href="#_58">資料模型</a></li><li class="l3"><a href="#content">Content</a></li><li class="l3"><a href="#_59">可能的類型</a></li><li class="l3"><a href="#_62">範例</a></li><li class="l3"><a href="#_63">文字</a></li><li class="l3"><a href="#_64">圖片</a></li><li class="l3"><a href="#_65">音訊</a></li><li class="l3"><a href="#_66">文件</a></li><li class="l3"><a href="#video">Video</a></li><li class="l3"><a href="#step">Step</a></li><li class="l3"><a href="#_67">可能的類型</a></li><li class="l3"><a href="#_80">範例</a></li><li class="l3"><a href="#userinputstep">UserInputStep</a></li><li class="l3"><a href="#modeloutputstep">ModelOutputStep</a></li><li class="l3"><a href="#thoughtstep">ThoughtStep</a></li><li class="l3"><a href="#functioncallstep">FunctionCallStep</a></li><li class="l3"><a href="#codeexecutioncallstep">CodeExecutionCallStep</a></li><li class="l3"><a href="#urlcontextcallstep">UrlContextCallStep</a></li><li class="l3"><a href="#mcpservertoolcallstep">McpServerToolCallStep</a></li><li class="l3"><a href="#googlesearchcallstep">GoogleSearchCallStep</a></li><li class="l3"><a href="#filesearchcallstep">FileSearchCallStep</a></li><li class="l3"><a href="#googlemapscallstep">GoogleMapsCallStep</a></li><li class="l3"><a href="#functionresultstep">FunctionResultStep</a></li><li class="l3"><a href="#codeexecutionresultstep">CodeExecutionResultStep</a></li><li class="l3"><a href="#urlcontextresultstep">UrlContextResultStep</a></li><li class="l3"><a href="#googlesearchresultstep">GoogleSearchResultStep</a></li><li class="l3"><a href="#mcpservertoolresultstep">McpServerToolResultStep</a></li><li class="l3"><a href="#filesearchresultstep">FileSearchResultStep</a></li><li class="l3"><a href="#googlemapsresultstep">GoogleMapsResultStep</a></li><li class="l3"><a href="#tool">Tool</a></li><li class="l3"><a href="#_81">可能的類型</a></li><li class="l3"><a href="#_84">範例</a></li><li class="l3"><a href="#function">Function</a></li><li class="l3"><a href="#codeexecution">CodeExecution</a></li><li class="l3"><a href="#urlcontext">UrlContext</a></li><li class="l3"><a href="#computeruse">ComputerUse</a></li><li class="l3"><a href="#mcpserver">McpServer</a></li><li class="l3"><a href="#googlesearch">GoogleSearch</a></li><li class="l3"><a href="#googlemaps">GoogleMaps</a></li><li class="l3"><a href="#retrieval">Retrieval</a></li><li class="l3"><a href="#interactionsseevent">InteractionSseEvent</a></li><li class="l3"><a href="#_85">可能的類型</a></li><li class="l3"><a href="#_106">範例</a></li><li class="l3"><a href="#_107">互動已建立</a></li><li class="l3"><a href="#_108">互動已完成</a></li><li class="l3"><a href="#_109">互動狀態更新</a></li><li class="l3"><a href="#_110">錯誤事件</a></li><li class="l3"><a href="#_111">步驟開始</a></li><li class="l3"><a href="#step-delta">Step Delta</a></li><li class="l3"><a href="#step-stop">Step Stop</a></li><li class="l3"><a href="#responseformat">ResponseFormat</a></li><li class="l3"><a href="#_112">可能的類型</a></li><li class="l3"><a href="#_113">範例</a></li><li class="l3"><a href="#_114">影片輸出</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
