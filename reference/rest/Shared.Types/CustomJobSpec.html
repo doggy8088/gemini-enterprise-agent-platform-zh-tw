@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CustomJobSpec | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/rest/Shared.Types/CustomJobSpec">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rest</a><span class="sep">›</span><a href="/catalog.html#reference">Shared.Types</a><span class="sep">›</span>CustomJobSpec</div>
+<article><h1>CustomJobSpec</h1>
+<p>代表 CustomJob 的規格。
+欄位 <code>persistentResourceId</code> <code>string</code> 選填。相同專案與位置內用來執行此作業的 PersistentResource 識別碼</p>
+<p>如果指定此欄位，作業會在 PersistentResource 持有的現有機器上執行，而非隨需短暫機器。作業上的網路與 CMEK 設定應與 PersistentResource 上的設定一致，否則作業會遭到拒絕。
+<code>workerPoolSpecs[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#WorkerPoolSpec`)</code> 必填。工作站集區的規格，包含機器類型與 Docker 映像檔。除第一個工作站集區外，其餘皆為選填，可提供空值略過。
+<code>scheduling</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#Scheduling`)</code> CustomJob 的排程選項。
+<code>serviceAccount</code> <code>string</code> 指定工作負載執行身分帳戶的服務帳戶。提交作業的使用者必須對此執行身分帳戶具備代理（act-as）權限。如果未指定，則使用 CustomJob 專案的 <a href="https://cloud.google.com/vertex-ai/docs/general/access-control#service-agents">Agent Platform Custom code service Agent</a>。
+<code>network</code> <code>string</code> 選填。作業應對接的 Compute Engine <a href="https://docs.cloud.google.com/compute/docs/networks-and-firewalls#networks">network</a> 完整名稱。例如 <code>projects/12345/global/networks/myVPC</code>。<a href="https://docs.cloud.google.com/compute/docs/reference/rest/v1/networks/insert">Format</a> 的格式為 <code>projects/{project}/global/networks/{network}</code>。其中 {project} 是專案編號，例如 <code>12345</code>，{network} 是網路名稱。</p>
+<p>若要指定此欄位，您必須已<a href="https://cloud.google.com/vertex-ai/docs/general/vpc-peering">為 Agent Platform 設定 VPC 網路對接</a>。</p>
+<p>如果未指定此欄位，作業不會與任何網路對接。
+<code>reservedIpRanges[]</code> <code>string</code> 選填。此作業可使用的 VPC 網路下已保留 IP 範圍名稱清單。</p>
+<p>如果設定此欄位，我們會將作業部署在提供的 IP 範圍內。否則，作業會部署到所提供 VPC 網路下的任何 IP 範圍。</p>
+<p>範例：['vertex-ai-ip-range']。
+<code>pscInterfaceConfig</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#PscInterfaceConfig`)</code> 選填。CustomJob 的 PSC-I 設定。
+<code>baseOutputDirectory</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#GcsDestination`)</code> 儲存此 CustomJob 或 HyperparameterTuningJob 輸出的 Cloud Storage 位置。就 HyperparameterTuningJob 而言，支援 Trial 的每個子 CustomJob 的 baseOutputDirectory 會設為其父 HyperparameterTuningJob 的 baseOutputDirectory 下一個子目錄，名稱為 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.studies.trials#Trial.FIELDS.id</code>。</p>
+<p>設定此欄位時，下列 Agent Platform 環境變數會傳遞給容器或 Python 模組：</p>
+<p>就 CustomJob 而言：</p>
+<ul>
+<li>AIP_MODEL_DIR = <code>&lt;baseOutputDirectory&gt;/model/</code></li>
+<li>AIP_CHECKPOINT_DIR = <code>&lt;baseOutputDirectory&gt;/checkpoints/</code></li>
+<li>AIP_TENSORBOARD_LOG_DIR = <code>&lt;baseOutputDirectory&gt;/logs/</code></li>
+</ul>
+<p>就支援 HyperparameterTuningJob 之 Trial 的 CustomJob 而言：</p>
+<ul>
+<li>AIP_MODEL_DIR = <code>&lt;baseOutputDirectory&gt;/&lt;trial_id&gt;/model/</code></li>
+<li>AIP_CHECKPOINT_DIR = <code>&lt;baseOutputDirectory&gt;/&lt;trial_id&gt;/checkpoints/</code></li>
+<li>AIP_TENSORBOARD_LOG_DIR = <code>&lt;baseOutputDirectory&gt;/&lt;trial_id&gt;/logs/</code>
+<code>protectedArtifactLocationId</code> <code>string</code> 儲存受保護構件的位置識別碼，例如 us-central1。只有在位置與 CustomJob 位置不同時才填寫。支援的位置清單：<a href="https://cloud.google.com/vertex-ai/docs/general/locations">https://cloud.google.com/vertex-ai/docs/general/locations</a>
+<code>tensorboard</code> <code>string</code> 選填。此 CustomJob 將上傳 Tensorboard 記錄檔的 Agent Platform <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tensorboards#Tensorboard</code> 資源名稱。格式：<code>projects/{project}/locations/{location}/tensorboards/{tensorboard}</code>
+<code>enableWebAccess</code> <code>boolean</code> 選填。是否要讓 Agent Platform 為訓練容器啟用<a href="https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell">互動式殼層存取</a>。</li>
+</ul>
+<p>如果設為 <code>true</code>，您可以透過 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.customJobs#CustomJob.FIELDS.web_access_uris</code> 或 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.studies.trials#Trial.FIELDS.web_access_uris</code>（位於 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs#HyperparameterTuningJob.FIELDS.trials</code> 內）所提供的 URI 存取互動式殼層。
+<code>enableDashboardAccess</code> <code>boolean</code> 選填。是否要讓 Agent Platform 啟用訓練主容器中自訂資訊主頁的存取權。</p>
+<p>如果設為 <code>true</code>，您可以透過 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.customJobs#CustomJob.FIELDS.web_access_uris</code> 或 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.studies.trials#Trial.FIELDS.web_access_uris</code>（位於 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.hyperparameterTuningJobs#HyperparameterTuningJob.FIELDS.trials</code> 內）所提供的 URI 存取資訊主頁。
+<code>experiment</code> <code>string</code> 選填。與此作業相關聯的實驗。格式：<code>projects/{project}/locations/{location}/metadataStores/{metadataStores}/contexts/{experiment-name}</code>
+<code>experimentRun</code> <code>string</code> 選填。與此作業相關聯的實驗執行。格式：<code>projects/{project}/locations/{location}/metadataStores/{metadataStores}/contexts/{experiment-name}-{experiment-run-name}</code>
+<code>models[]</code> <code>string</code> 選填。要為其產生構件 URI 對應的模型資源名稱。僅適用於部分 Google 提供的自訂作業。格式：<code>projects/{project}/locations/{location}/models/{model}</code></p>
+<p>若要擷取模型的特定版本，請一併提供版本識別碼或版本別名。範例：<code>projects/{project}/locations/{location}/models/{model}@2</code> 或 <code>projects/{project}/locations/{location}/models/{model}@golden</code>。如果未指定版本識別碼或別名，則會傳回 "default" 版本。"default" 版本別名是為模型的第一個版本建立的，之後可以移至其他版本。預設版本只會有一個。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "persistentResourceId": string, "workerPoolSpecs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#WorkerPoolSpec`) } ], "scheduling": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#Scheduling`) }, "serviceAccount": string, "network": string, "reservedIpRanges": [ string ], "pscInterfaceConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#PscInterfaceConfig`) }, "baseOutputDirectory": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#GcsDestination`) }, "protectedArtifactLocationId": string, "tensorboard": string, "enableWebAccess": boolean, "enableDashboardAccess": boolean, "experiment": string, "experimentRun": string, "models": [ string ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="workerpoolspec">WorkerPoolSpec</h2>
+<p>代表作業中工作站集區的規格。
+欄位 <code>machineSpec</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`)</code> 選填。不可變。單一機器的規格。
+<code>replicaCount</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 選填。此工作站集區要使用的工作站複本數量。
+<code>nfsMounts[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#NfsMount`)</code> 選填。NFS 掛接規格清單。
+<code>lustreMounts[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#LustreMount`)</code> 選填。Lustre 掛接清單。
+<code>diskSpec</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#DiskSpec`)</code> 磁碟規格。
+<code>task</code> <code>Union type</code> 要在此工作站集區中執行的自訂工作。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位：<code>containerSpec</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/ContainerSpec`)</code> 自訂容器工作。
+<code>pythonPackageSpec</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#PythonPackageSpec`)</code> Python 套件工作。
+互斥欄位結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "machineSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`) }, "replicaCount": string, "nfsMounts": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#NfsMount`) } ], "lustreMounts": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#LustreMount`) } ], "diskSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#DiskSpec`) }, // task "containerSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/ContainerSpec`) }, "pythonPackageSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#PythonPackageSpec`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pythonpackagespec">PythonPackageSpec</h2>
+<p>Python 套件程式碼的規格。
+欄位 <code>executorImageUri</code> <code>string</code> 必填。Artifact Registry 中將執行所提供 Python 套件的容器映像檔 URI。Agent Platform 提供多種預先安裝套件的執行器映像檔，以滿足使用者的各種使用案例。請參閱<a href="https://cloud.google.com/vertex-ai/docs/training/pre-built-containers">訓練用預先建置容器</a>清單。您必須使用此清單中的映像檔。
+<code>packageUris[]</code> <code>string</code> 必填。Python 套件檔案（即訓練程式及其相依套件）的 Google Cloud Storage 位置。套件 URI 數量上限為 100 個。
+<code>pythonModule</code> <code>string</code> 必填。安裝套件後要執行的 Python 模組名稱。
+<code>args[]</code> <code>string</code> 要傳遞給 Python 工作的命令列引數。
+<code>env[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/EnvVar`)</code> 要傳遞給 Python 模組的環境變數。上限為 100 個。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "executorImageUri": string, "packageUris": [ string ], "pythonModule": string, "args": [ string ], "env": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/EnvVar`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="machinespec">MachineSpec</h2>
+<p>單一機器的規格。
+欄位 <code>machineType</code> <code>string</code> 不可變。機器類型。</p>
+<p>請參閱<a href="https://cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute#machine-types">預測支援的機器類型清單</a></p>
+<p>請參閱<a href="https://cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute#machine-types">自訂訓練支援的機器類型清單</a>。</p>
+<p>就 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints#DeployedModel</code> 而言，此欄位為選填，預設值為 <code>n1-standard-2</code>。就 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob</code> 而言，或做為 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#WorkerPoolSpec</code> 的一部分時，此欄位為必填。
+<code>acceleratorType</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/AcceleratorType`)</code> 不可變。可依 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec.FIELDS.accelerator_count</code> 附加至機器的加速器類型。
+<code>acceleratorCount</code> <code>integer</code> 要附加至機器的加速器數量。</p>
+<p>就<a href="https://cloud.google.com/compute/docs/accelerator-optimized-machines">加速器最佳化機器類型</a>而言，配備 N 個 GPU 的機器可將 acceleratorCount 設為 1 到 N。如果 acceleratorCount 小於或等於 N / 2，Agent Platform 會將模型的複本共同排程至同一部 VM，以節省成本。</p>
+<p>例如，如果機器類型是 a3-highgpu-8g（配備 8 個 H100 GPU），可將 acceleratorCount 設為 1 到 8。如果 acceleratorCount 是 1、2、3 或 4，Agent Platform 會將模型的 8、4、2 或 2 個複本共同排程至同一部 VM，以節省成本。</p>
+<p>共同排程時，VM 上的 CPU、記憶體與儲存空間會分配給 VM 上的複本。例如，可以預期在 8 GPU 的 VM 中要求 2 個 GPU 的共同排程複本，會獲得該 VM 的 CPU、記憶體與儲存空間的 25%。</p>
+<p>請注意，此功能與 [multihostGpuNodeCount][]不相容。設定 multihostGpuNodeCount 時，不會啟用共同排程。
+<code>gpuPartitionSize</code> <code>string</code> 選填。不可變。Nvidia GPU 分割區大小。</p>
+<p>指定時，要求的加速器會分割為較小的 GPU 分割區。例如，如果要求 8 個 NVIDIA A100 GPU 單元，且 gpuPartitionSize="1g.10gb"，服務會建立 8 個 * 7 = 56 個分割的 MIG 執行個體。</p>
+<p>分割區大小必須是要求的加速器支援的值。可用分割區大小請參閱 <a href="https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions">Nvidia GPU Partitioning</a>。</p>
+<p>如果設定此欄位，應將 acceleratorCount 設為 1。
+<code>tpuTopology</code> <code>string</code> 不可變。TPU 的拓撲。對應 GKE 提供的 TPU 拓撲。（範例：tpuTopology: "2x2x1"）。
+<code>reservationAffinity</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#ReservationAffinity`)</code> 選填。不可變。控制此資源集區如何使用預留資源的設定。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "machineType": string, "acceleratorType": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/AcceleratorType`), "acceleratorCount": integer, "gpuPartitionSize": string, "tpuTopology": string, "reservationAffinity": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#ReservationAffinity`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="reservationaffinity">ReservationAffinity</h2>
+<p>ReservationAffinity 可用來設定 Agent Platform 資源（例如 DeployedModel），使其 Compute Engine 資源取自共用預留資源，或完全取自隨需容量。
+欄位 <code>reservationAffinityType</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Type`)</code> 必填。指定預留親和性類型。
+<code>key</code> <code>string</code> 選填。對應預留資源的標籤鍵。若要依名稱指定 SPECIFIC_RESERVATION，請使用 <code>compute.googleapis.com/reservation-name</code> 做為鍵，並將您的預留名稱指定為其值。
+<code>values[]</code> <code>string</code> 選填。對應預留資源的標籤值。必須是預留、預留區塊或預留子區塊的資源名稱。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "reservationAffinityType": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Type`), "key": string, "values": [ string ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="nfsmount">NfsMount</h2>
+<p>代表要掛接的網路檔案系統（NFS）掛接設定。
+欄位 <code>server</code> <code>string</code> 必填。NFS 伺服器的 IP 位址。
+<code>path</code> <code>string</code> 必填。從 NFS 伺服器匯出的來源路徑。必須以 '/' 開頭，與 IP 位址合併後，以 <code>server:path</code> 的形式表示來源掛接路徑。
+<code>mountPoint</code> <code>string</code> 必填。目的地掛接路徑。NFS 會為使用者掛接在 /mnt/nfs/ 下。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "server": string, "path": string, "mountPoint": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="lustremount">LustreMount</h2>
+<p>代表 Lustre 檔案系統的掛接設定。
+欄位 <code>instanceIp</code> <code>string</code> 必填。Lustre 執行個體的 IP 位址。
+<code>volumeHandle</code> <code>string</code> 必填。Lustre 磁碟區的唯一識別碼。
+<code>filesystem</code> <code>string</code> 必填。Lustre 檔案系統的名稱。
+<code>mountPoint</code> <code>string</code> 必填。目的地掛接路徑。Lustre 檔案系統會為使用者掛接在 /mnt/lustre/ 下。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "instanceIp": string, "volumeHandle": string, "filesystem": string, "mountPoint": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="diskspec">DiskSpec</h2>
+<p>代表磁碟選項的規格。
+欄位 <code>bootDiskType</code> <code>string</code> 開機磁碟的類型。非 A3U 機器預設值為 "pd-ssd"，A3U 機器預設值為 "hyperdisk-balanced"。有效值："pd-ssd"（Persistent Disk 固態硬碟）、"pd-standard"（Persistent Disk 傳統硬碟）或 "hyperdisk-balanced".
+<code>bootDiskSizeGb</code> <code>integer</code> 開機磁碟的大小，單位為 GB（預設為 100GB）。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "bootDiskType": string, "bootDiskSizeGb": integer }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="scheduling">Scheduling</h2>
+<p>與自訂作業排隊及排程相關的所有參數。
+欄位 <code>timeout</code> <code>string (`https://protobuf.dev/reference/protobuf/google.protobuf#duration` format)</code> 選填。作業的最長執行時間。預設為 7 天。</p>
+<p>以秒為單位的持續時間，最多九位小數，以 '<code>s</code>' 結尾。範例：<code>"3.5s"</code>.
+<code>restartJobOnWorkerRestart</code> <code>boolean</code> 選填。如果工作站重新啟動，會重新啟動整個 CustomJob。此功能可用於無法因應工作站離開與加入作業的分散式訓練作業。
+<code>strategy</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Strategy`)</code> 選填。決定要使用哪種排程策略。
+<code>disableRetries</code> <code>boolean</code> 選填。指出作業開始執行後，是否應針對內部錯誤重試。如果為 true，會覆寫 <code>Scheduling.restart_job_on_worker_restart</code> 為 false。
+<code>maxWaitDuration</code> <code>string (`https://protobuf.dev/reference/protobuf/google.protobuf#duration` format)</code> 選填。如果排程策略設為 [Strategy.DWS_FLEX_START]，這是作業等待要求資源佈建的最長持續時間。如果設為 0，作業會無限期等待。預設為 24 小時。</p>
+<p>以秒為單位的持續時間，最多九位小數，以 '<code>s</code>' 結尾。範例：<code>"3.5s"</code>.</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "timeout": string, "restartJobOnWorkerRestart": boolean, "strategy": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Strategy`), "disableRetries": boolean, "maxWaitDuration": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pscinterfaceconfig">PscInterfaceConfig</h2>
+<p>PSC-I 的設定。
+欄位 <code>networkAttachment</code> <code>string</code> 選填。要附加至區域與使用者專案內資源的 Compute Engine <a href="https://cloud.google.com/vpc/docs/about-network-attachments">network attachment</a> 名稱。若要指定此欄位，您必須已<a href="https://cloud.google.com/vpc/docs/create-manage-network-attachments#create-network-attachments">建立網路附加元件</a>。此欄位僅用於使用 PSC-I 的資源。
+<code>dnsPeeringConfigs[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#DnsPeeringConfig`)</code> 選填。DNS 對接設定。指定時，Agent Platform 會嘗試在租戶專案 VPC 中設定 DNS 對接區域，使用目標網路的 Cloud DNS 解析指定的網域。使用者必須在目標專案上將 dns.peer 角色授予 Agent Platform 服務代理。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "networkAttachment": string, "dnsPeeringConfigs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#DnsPeeringConfig`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="dnspeeringconfig">DnsPeeringConfig</h2>
+<p>DNS 對接設定。這些設定用於在 Vertex 租戶專案 VPC 中建立 DNS 對接區域，讓託管在目標網路 Cloud DNS 中、指定網域內的記錄可以解析。
+欄位 <code>domain</code> <code>string</code> 必填。要對接的區域之 DNS 名稱尾碼，例如 "my-internal-domain.corp."。必須以句點結尾。
+<code>targetProject</code> <code>string</code> 必填。託管包含 'domain' 之 Cloud DNS 代管區域的專案識別碼。Agent Platform 服務代理需要此專案上的 dns.peer 角色。
+<code>targetNetwork</code> <code>string</code> 必填。targetProject 中可看見 'domain' 所指定 DNS 區域的 VPC 網路名稱。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "domain": string, "targetProject": string, "targetNetwork": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gcsdestination">GcsDestination</h2>
+<p>要寫入輸出的 Google Cloud Storage 位置。
+欄位 <code>outputUriPrefix</code> <code>string</code> 必填。輸出目錄的 Google Cloud Storage URI。如果 URI 不是以 '/' 結尾，會自動附加 '/'。如果目錄不存在，會予以建立。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "outputUriPrefix": string }</code></td>
+</tr>
+</tbody>
+</table></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec" target="_blank" rel="noopener">CustomJobSpec</a>｜最後更新：2026-09-02</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#workerpoolspec">WorkerPoolSpec</a></li><li class="l2"><a href="#pythonpackagespec">PythonPackageSpec</a></li><li class="l2"><a href="#machinespec">MachineSpec</a></li><li class="l2"><a href="#reservationaffinity">ReservationAffinity</a></li><li class="l2"><a href="#nfsmount">NfsMount</a></li><li class="l2"><a href="#lustremount">LustreMount</a></li><li class="l2"><a href="#diskspec">DiskSpec</a></li><li class="l2"><a href="#scheduling">Scheduling</a></li><li class="l2"><a href="#pscinterfaceconfig">PscInterfaceConfig</a></li><li class="l2"><a href="#dnspeeringconfig">DnsPeeringConfig</a></li><li class="l2"><a href="#gcsdestination">GcsDestination</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
