@@ -7,7 +7,7 @@ lastmod: "2026-10-22T16:02:47+00:00"
 
 **完整名稱**：projects.locations.metadataStores.contexts.purge
 
-清除 Context。
+清除 Contexts。
 
 ### 端點
 

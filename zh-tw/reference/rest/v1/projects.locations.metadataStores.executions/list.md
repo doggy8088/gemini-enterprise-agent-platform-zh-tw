@@ -41,7 +41,7 @@ get `https://{service-endpoint}/v1/{parent}/executions`
 
 ### 回應主體
 
-`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.executions/list#google.cloud.aiplatform.v1.MetadataService.ListExecutions` 的回應訊息
+`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.executions/list#google.cloud.aiplatform.v1.MetadataService.ListExecutions` 的回應訊息。
 
 若成功，回應主體包含下列結構的資料：
 欄位 `executions[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.executions#Execution`)`` 從 MetadataStore 擷取的 Executions。

@@ -16,7 +16,7 @@ post `https://{service-endpoint}/v1/{name}:start`
 
 ### 路徑參數
 
-`name` `string` 必填。要啟動的 NotebookRuntime 資源名稱。若 spanner 中沒有這樣的 NotebookRuntime，請直接擲出 NotFound 例外，而不要檢查名稱是否為有效的 NotebookRuntime 資源名稱格式。
+`name` `string` 必填。要啟動的 NotebookRuntime 資源名稱。若 Spanner 中沒有這樣的 NotebookRuntime，請直接擲出 NotFound 例外，而不要檢查名稱是否為有效的 NotebookRuntime 資源名稱格式。
 
 ### 請求主體
 

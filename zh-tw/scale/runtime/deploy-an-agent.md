@@ -108,17 +108,19 @@ requirements = [
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本功能
+> This feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 ```python
 requirements = [
@@ -159,17 +161,19 @@ requirements = [
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本功能
+> This feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 
 下列說明適用於 LlamaIndex Query Pipeline：
@@ -356,17 +360,19 @@ env_vars = ["VARIABLE_1", "VARIABLE_2"]
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本功能
+> This feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 您可以為代理程式指定執行階段資源控制，例如應用程式執行個體的最小與最大數量、每個容器的資源限制，以及每個容器的並行數。如需部署參數的詳細資訊，請參閱 [`ReasoningEngineSpec`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ReasoningEngineSpec.md.txt#DeploymentSpec) REST 參考文件。
 
@@ -406,17 +412,19 @@ remote_agent = client.runtimes.create(
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本功能
+> This feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 依預設，閒置的 Agent Runtime 執行個體在 15 分鐘（`900` 秒）沒有有效請求後可以縮減。若您的代理程式會執行背景工作，或在回傳回應後維持溫熱的記憶體內狀態，您可以設定 `keep_alive_probe`（[`KeepAliveProbe`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ReasoningEngineSpec.md.txt#KeepAliveProbe)），輪詢容器上的 HTTP `GET` 端點，並在它回報忙碌時讓閒置執行個體保持運作，最多至最後一個請求完成後 `max_seconds`（`[900, 3600]` 秒，或最多 1 小時）。
 

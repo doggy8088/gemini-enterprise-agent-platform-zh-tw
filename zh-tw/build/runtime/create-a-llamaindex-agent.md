@@ -10,16 +10,16 @@ lastmod: "2026-11-20T00:25:16+00:00"
 > **Preview**
 >
 >
-> 這項功能
+> This feature is
 >
-> 受《一般服務條款》中「Pre-GA Offerings Terms」約束，見
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
 > [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1) 一節。
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 如需更多資訊，請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 Agent Runtime 讓您使用 LlamaIndex
 Query Pipelines 範本開發及部署代理程式。透過 `Agent Platform SDK` 中的 `LlamaIndexQueryPipelineAgent` 類別，您可以建立專為檢索增強生成（Retrieval-Augmented

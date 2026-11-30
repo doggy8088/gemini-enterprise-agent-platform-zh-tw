@@ -27,7 +27,7 @@ lastmod: "2026-11-20T00:25:38+00:00"
 > [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!NOTE]
-> **Note:** Semantic governance policy is a Generative AI Service that uses an LLM to implement natural language policies. LLMs are probabilistic and can make mistakes. Verdicts may not be accurate.
+> **注意：** 語意治理政策是一項生成式 AI 服務，使用 LLM 來實作自然語言政策。LLM 具有機率性質，可能會出錯，判定結果未必準確。
 
 代理程式可以透過 Model Context Protocol (MCP) 伺服器、企業 API 或自訂指令碼存取眾多工具。若一次讓代理程式接觸到數量龐大的工具說明，可能導致上下文膨脹，進而提高 token 成本與延遲，並可能降低 LLM 的推理效能。
 

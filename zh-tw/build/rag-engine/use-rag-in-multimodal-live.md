@@ -6,9 +6,13 @@ lastmod: "2026-10-15T20:51:49+00:00"
 ---
 
 > [!WARNING]
-> **實驗性**
+> **Experimental**
 >
-> 部分 RAG 功能為實驗性產品，須遵守 [Google Cloud 服務專屬條款](https://cloud.google.com/terms/service-terms)中的「Pre-GA 產品條款」。Pre-GA 產品與功能以「現況」提供，支援可能有限，且 Pre-GA 產品與功能的變更可能與其他 Pre-GA 版本不相容。如需更多資訊，請參閱[產品發布階段說明](https://cloud.google.com/products#product-launch-stages)。
+> Some of the RAG features are Experimental offerings, subject to the "Pre-GA Offerings Terms"
+> of the [Google Cloud Service Specific
+> Terms](https://cloud.google.com/terms/service-terms). Pre-GA products and features are available "as-is" and may have limited support, and
+> changes to Pre-GA products and features may not be compatible with other Pre-GA versions. For
+> more information, see the [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
 >
 Agent Platform RAG Engine 支援 [VPC-SC 安全控制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls) 與 CMEK。不支援資料落地（data residency）與 AXT 安全控制。
 

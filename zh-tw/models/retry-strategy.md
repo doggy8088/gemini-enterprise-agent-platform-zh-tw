@@ -42,7 +42,7 @@ Google Gen AI SDK 用戶端程式庫內建自動重試邏輯，採用指數退�
 如需更多資訊，請參閱 [API errors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/api-errors.md.txt)。
 
 > [!NOTE]
-> **Note:** Permanent errors (e.g., `401` Authorization, `400` Bad Request) indicate issues with the request itself and shouldn't be retried without changes. `499` (Client Closed Request) typically means the client closed the connection before the server could respond. Check logs and increase client-side timeout.
+> **注意：** 永久性錯誤（例如 `401` Authorization、`400` Bad Request）表示請求本身有問題，未做變更不應重試。`499`（Client Closed Request）通常表示用戶端在伺服器回應前就已關閉連線。請檢查記錄並提高用戶端逾時設定。
 
 ### 冪等性
 

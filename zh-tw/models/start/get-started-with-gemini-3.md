@@ -147,7 +147,7 @@ Gemini 3 引入了強大的 API 增強功能與新參數，旨在讓開發人員
 - `HIGH`：允許模型使用更多 tokens 進行思考，適合需要深度推理的複雜提示詞，例如多步驟規劃、經驗證的程式碼產生或進階函式呼叫情境。這是 Gemini 3 模型與 Gemini 3 Flash 的預設層級。當您要取代先前可能仰賴專門推理模型的任務時，請使用此設定。
 
 > [!NOTE]
-> **Note:** You cannot use both `thinking_level` and the legacy `thinking_budget` parameter in the same request. Doing so will return a `400` error. The `thinking_level` parameter is optional. If omitted, the model will use its default setting (`HIGH`).
+> **注意：** 您無法在同一個請求中同時使用 `thinking_level` 與舊版 `thinking_budget` 參數，否則會傳回 `400` 錯誤。`thinking_level` 參數為選填；若未指定，模型會使用其預設設定（`HIGH`）。
 
 #### Google Gen AI SDK 範例
 
@@ -231,7 +231,7 @@ Gemini 3 引入了使用 `media_resolution` 參數對多模態視覺處理的精
 | `low` | Image: 280 Video: 70 | 足以應付大多數任務。**注意：**對於影片，`low` 為每個影格最多 70 個 tokens。 |
 
 > [!NOTE]
-> **Note:** **Token counts for multimodal inputs (images, video. Audio, PDF)** are an estimation based on the chosen `media_resolution`. As such, the result from the `count_tokens` API call may not match the final consumed tokens. The accurate usage for billing is only available after execution within the response's `usage_metadata`. Because `media_resolution` directly impacts token count, you may need to lower the resolution (for example, to `LOW`) to fit very long inputs, such as long videos or extensive documents.
+> **注意：** **多模態輸入（圖片、影片、音訊、PDF）的 token 計數**是依據所選 `media_resolution` 估算的結果。因此，`count_tokens` API 呼叫的結果可能與最終消耗的 token 不符。計費用的準確用量，僅在執行後於回應的 `usage_metadata` 中提供。由於 `media_resolution` 會直接影響 token 計數，對於非常長的輸入（例如長影片或大量文件），您可能需要降低解析度（例如降至 `LOW`），以符合限制。
 
 #### 針對個別部分設定 `media_resolution`
 

@@ -65,7 +65,7 @@ GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/
 #### curl
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -79,7 +79,7 @@ curl -X GET \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -135,7 +135,7 @@ POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations
 #### curl
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -151,7 +151,7 @@ curl -X POST \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -221,7 +221,7 @@ GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/
 #### curl
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -235,7 +235,7 @@ curl -X GET \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -288,7 +288,7 @@ GET https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/
 #### curl
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：
@@ -302,7 +302,7 @@ curl -X GET \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** Ensure you have set the [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) environment variable to the path for your service account private key file.
+> **注意：** 請確認您已將 [`GOOGLE_APPLICATION_CREDENTIALS`](https://docs.cloud.google.com/docs/authentication/set-up-adc-local-dev-environment.md.txt#local-key) 環境變數設為服務帳戶私密金鑰檔案的路徑。
 
 
 執行下列指令：

@@ -7,19 +7,19 @@ lastmod: "2026-11-20T00:25:09+00:00"
 
 > [!NOTE]
 >
-> **實驗性功能**
+> **Experimental**
 >
 >
-> 本功能
+> This feature is
 >
-> 受《一般服務條款》中「Pre-GA Offerings Terms」的規範，詳見
-> [服務專屬
-> 條款](https://docs.cloud.google.com/terms/service-terms#1)。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!NOTE]
 > 如需查看邊界框偵測的範例，

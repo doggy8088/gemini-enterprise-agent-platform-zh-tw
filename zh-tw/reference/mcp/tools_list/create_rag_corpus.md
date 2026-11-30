@@ -59,7 +59,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `encryptionSpec` | `object (EncryptionSpec)`  選填。不可變更。用來加密與此 Corpus 相關靜態資料的 CMEK 金鑰名稱。僅適用於 Vector DB 的 RagManagedDb 選項。此欄位只能在建立語料庫時設定，無法更新或刪除。 |
 | `satisfiesPzs` | `boolean`  僅供輸出。保留供日後使用。 |
 | `satisfiesPzi` | `boolean`  僅供輸出。保留供日後使用。 |
-| 聯集欄位 `backend_config`。RagCorpus 的後端設定。可以是資料存放區及／或擷取引擎。`backend_config` 只能是下列其中一項： |  |
+| Union field `backend_config`。RagCorpus 的後端設定。可以是資料存放區及／或擷取引擎。`backend_config` 只能是下列其中一項： |  |
 | `vectorDbConfig` | `object (RagVectorDbConfig)`  選填。不可變更。Vector DB 的設定。 |
 | `vertexAiSearchConfig` | `object (VertexAiSearchConfig)`  選填。不可變更。Agent Platform Search 的設定。 |
 
@@ -73,7 +73,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | --- | --- |
 | `apiAuth` | `object (ApiAuth)`  所選 Vector DB 的驗證設定。 |
 | `ragEmbeddingModelConfig` | `object (RagEmbeddingModelConfig)`  選填。不可變更。Vector DB 的嵌入模型設定。 |
-| 聯集欄位 `vector_db`。Vector DB 的設定。`vector_db` 只能是下列其中一項： |  |
+| Union field `vector_db`。Vector DB 的設定。`vector_db` 只能是下列其中一項： |  |
 | `ragManagedDb` | `object (RagManagedDb)`  RAG 代管 Vector DB 的設定。 |
 | `pinecone` | `object (Pinecone)`  Pinecone 的設定。 |
 | `vertexVectorSearch` | `object (VertexVectorSearch)`  Vertex Vector Search 的設定。 |
@@ -86,7 +86,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `retrieval_strategy`。擷取策略的選擇。`retrieval_strategy` 只能是下列其中一項： |  |
+| Union field `retrieval_strategy`。擷取策略的選擇。`retrieval_strategy` 只能是下列其中一項： |  |
 | `knn` | `object (KNN)`  對 RagCorpus 執行 KNN 搜尋。若未指定，則為預設選項。 |
 | `ann` | `object (ANN)`  對 RagCorpus 執行 ANN 搜尋。如果 RagCorpus 中有大量檔案（> 10K）且想降低搜尋延遲，請使用此選項。 |
 
@@ -130,7 +130,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `auth_config`。驗證設定。`auth_config` 只能是下列其中一項： |  |
+| Union field `auth_config`。驗證設定。`auth_config` 只能是下列其中一項： |  |
 | `apiKeyConfig` | `object (ApiKeyConfig)`  API 密鑰。 |
 
 ### ApiKeyConfig
@@ -152,7 +152,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `model_config`。要使用的模型設定。`model_config` 只能是下列其中一項： |  |
+| Union field `model_config`。要使用的模型設定。`model_config` 只能是下列其中一項： |  |
 | `vertexPredictionEndpoint` | `object (VertexPredictionEndpoint)`  Agent Platform Prediction Endpoint，可參照發布者模型，或裝載 1P 微調文字嵌入模型的端點。目前不支援裝載非 1P 微調文字嵌入模型的端點。用於密集向量搜尋。 |
 
 ### VertexPredictionEndpoint
@@ -235,7 +235,7 @@ RagCorpus 的生命週期狀態。
 | `name` | `string`  伺服器指派的名稱，在原本傳回它的同一服務內才具有唯一性。若使用預設 HTTP 對應，`name` 應為以 `operations/{unique_id}` 結尾的資源名稱。 |
 | `metadata` | `object`  與作業相關的服務專屬中繼資料。通常包含進度資訊與常見中繼資料，例如建立時間。某些服務可能不會提供此類中繼資料。任何傳回長時間執行作業的方法都應記錄中繼資料類型（如果有的話）。含有任意類型欄位的物件。額外欄位 `"@type"` 含有可識別類型的 URI。範例：`{ "id": 1234, "@type": "types.example.com/standard/id" }`。 |
 | `done` | `boolean`  若值為 `false`，表示作業仍在進行中。若為 `true`，表示作業已完成，且 `error` 或 `response` 可用。 |
-| 聯集欄位 `result`。作業結果，可以是 `error` 或有效的 `response`。如果 `done` == `false`，`error` 與 `response` 皆未設定。如果 `done` == `true`，`error` 或 `response` 恰好只能設定其中一個。某些服務可能不會提供結果。`result` 只能是下列其中一項： |  |
+| Union field `result`。作業結果，可以是 `error` 或有效的 `response`。如果 `done` == `false`，`error` 與 `response` 皆未設定。如果 `done` == `true`，`error` 或 `response` 恰好只能設定其中一個。某些服務可能不會提供結果。`result` 只能是下列其中一項： |  |
 | `error` | `object (Status)`  作業在失敗或取消時的錯誤結果。 |
 | `response` | `object`  作業正常成功的回應。如果原始方法在成功時不傳回任何資料（例如 `Delete`），回應為 `google.protobuf.Empty`。如果原始方法是標準的 `Get`/`Create`/`Update`，回應應為該資源。對於其他方法，回應的類型應為 `XxxResponse`，其中 `Xxx` 為原始方法名稱。舉例來說，如果原始方法名稱為 `TakeSnapshot()`，推斷的回應類型為 `TakeSnapshotResponse`。含有任意類型欄位的物件。額外欄位 `"@type"` 含有可識別類型的 URI。範例：`{ "id": 1234, "@type": "types.example.com/standard/id" }`。 |
 

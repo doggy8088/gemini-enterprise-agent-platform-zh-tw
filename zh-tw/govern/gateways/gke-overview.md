@@ -7,18 +7,19 @@ lastmod: "2026-11-20T00:25:38+00:00"
 
 > [!WARNING]
 >
-> **預覽版**
+> **Preview**
 >
 >
-> 本產品或功能
+> This product or feature is
 >
-> 適用 [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+> of the [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 產品與功能以「現況」提供，支援可能有限。
+> Pre-GA products and features are available "as is" and might have limited support.
 >
-> 如需更多資訊，請參閱
-> [發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 當您在 Google Kubernetes Engine (GKE) 上部署自主 AI 代理程式時，這些工作負載會連線至外部資源，例如 Model Context Protocol (MCP) 伺服器、SaaS API 以及其他代理程式。
 

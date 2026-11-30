@@ -20,7 +20,7 @@ Agent Platform 特徵群組。
 
 標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許使用國際字元。
 
-詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一個 FeatureGroup 建立關聯（系統標籤除外）。系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
+詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一個 FeatureGroup 建立關聯（系統標籤除外）。" 系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
 `description` `string` 選填。FeatureGroup 的說明。
 `serviceAgentType` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureGroups#ServiceAgentType`)`` 選填。在 FeatureGroup 下的作業期間使用的服務代理類型。預設使用 Agent Platform 服務代理。使用 IAM 政策將此 FeatureGroup 隔離於專案內時，應將此欄位設為 `SERVICE_AGENT_TYPE_FEATURE_GROUP` 以佈建獨立的服務帳戶。如此將產生獨立的服務帳戶，以存取 BigQuery 來源資料表。
 `serviceAccountEmail` `string` 僅供輸出。此 FeatureGroup 專屬的服務帳戶。應將 bigquery.dataViewer 角色授予此服務帳戶，以便 Agent Platform 特徵存放區在執行此 FeatureGroup 下的作業時存取來源資料。

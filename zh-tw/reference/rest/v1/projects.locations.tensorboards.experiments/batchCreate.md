@@ -45,7 +45,7 @@ post `https://{service-endpoint}/v1/{parent}:batchCreate`
 
 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tensorboards.experiments.runs.timeSeries/create#google.cloud.aiplatform.v1.TensorboardService.CreateTensorboardTimeSeries` 的請求訊息。
 欄位 `parent` `string` 必填。要在其中建立 TensorboardTimeSeries 的 TensorboardRun 資源名稱。格式：`projects/{project}/locations/{location}/tensorboards/{tensorboard}/experiments/{experiment}/runs/{run}`
-`tensorboardTimeSeriesId` `string` 選用。使用者指定的唯一 ID，用於 TensorboardTimeSeries，此 ID 會成為 TensorboardTimeSeries 資源名稱的最後一個組成部分。此值應符合 "\[a-z0-9\]\[a-z0-9-\]{0, 127}"
+`tensorboardTimeSeriesId` `string` 選填。使用者指定的唯一 ID，用於 TensorboardTimeSeries，此 ID 會成為 TensorboardTimeSeries 資源名稱的最後一個組成部分。此值應符合 "\[a-z0-9\]\[a-z0-9-\]{0, 127}"
 `tensorboardTimeSeries` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.tensorboards.experiments.runs.timeSeries#TensorboardTimeSeries`)`` 必填。要建立的 TensorboardTimeSeries。
 
 | JSON 表示法 |

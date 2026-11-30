@@ -59,7 +59,7 @@ lastmod: "2026-09-02T20:34:10+00:00"
 ## WorkerPoolSpec
 
 代表作業中工作站集區的規格。
-欄位 `machineSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`)`` 選填。不可變。單一機器的規格。
+欄位 `machineSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`)`` 選填。不可變更。單一機器的規格。
 `replicaCount` `string (https://developers.google.com/discovery/v1/type-format format)` 選填。此工作站集區要使用的工作站複本數量。
 `nfsMounts[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#NfsMount`)`` 選填。NFS 掛接規格清單。
 `lustreMounts[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#LustreMount`)`` 選填。Lustre 掛接清單。
@@ -88,14 +88,14 @@ Python 套件程式碼的規格。
 ## MachineSpec
 
 單一機器的規格。
-欄位 `machineType` `string` 不可變。機器類型。
+欄位 `machineType` `string` 不可變更。機器類型。
 
 請參閱[預測支援的機器類型清單](https://cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute#machine-types)
 
 請參閱[自訂訓練支援的機器類型清單](https://cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/configure-compute#machine-types)。
 
 就 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.endpoints#DeployedModel` 而言，此欄位為選填，預設值為 `n1-standard-2`。就 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob` 而言，或做為 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#WorkerPoolSpec` 的一部分時，此欄位為必填。
-`acceleratorType` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/AcceleratorType`)`` 不可變。可依 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec.FIELDS.accelerator_count` 附加至機器的加速器類型。
+`acceleratorType` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/AcceleratorType`)`` 不可變更。可依 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec.FIELDS.accelerator_count` 附加至機器的加速器類型。
 `acceleratorCount` `integer` 要附加至機器的加速器數量。
 
 就[加速器最佳化機器類型](https://cloud.google.com/compute/docs/accelerator-optimized-machines)而言，配備 N 個 GPU 的機器可將 acceleratorCount 設為 1 到 N。如果 acceleratorCount 小於或等於 N / 2，Agent Platform 會將模型的複本共同排程至同一部 VM，以節省成本。
@@ -105,15 +105,15 @@ Python 套件程式碼的規格。
 共同排程時，VM 上的 CPU、記憶體與儲存空間會分配給 VM 上的複本。例如，可以預期在 8 GPU 的 VM 中要求 2 個 GPU 的共同排程複本，會獲得該 VM 的 CPU、記憶體與儲存空間的 25%。
 
 請注意，此功能與 \[multihostGpuNodeCount\]\[\]不相容。設定 multihostGpuNodeCount 時，不會啟用共同排程。
-`gpuPartitionSize` `string` 選填。不可變。Nvidia GPU 分割區大小。
+`gpuPartitionSize` `string` 選填。不可變更。Nvidia GPU 分割區大小。
 
 指定時，要求的加速器會分割為較小的 GPU 分割區。例如，如果要求 8 個 NVIDIA A100 GPU 單元，且 gpuPartitionSize="1g.10gb"，服務會建立 8 個 \* 7 = 56 個分割的 MIG 執行個體。
 
 分割區大小必須是要求的加速器支援的值。可用分割區大小請參閱 [Nvidia GPU Partitioning](https://cloud.google.com/kubernetes-engine/docs/how-to/gpus-multi#multi-instance_gpu_partitions)。
 
 如果設定此欄位，應將 acceleratorCount 設為 1。
-`tpuTopology` `string` 不可變。TPU 的拓撲。對應 GKE 提供的 TPU 拓撲。（範例：tpuTopology: "2x2x1"）。
-`reservationAffinity` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#ReservationAffinity`)`` 選填。不可變。控制此資源集區如何使用預留資源的設定。
+`tpuTopology` `string` 不可變更。TPU 的拓撲。對應 GKE 提供的 TPU 拓撲。（範例：tpuTopology: "2x2x1"）。
+`reservationAffinity` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#ReservationAffinity`)`` 選填。不可變更。控制此資源集區如何使用預留資源的設定。
 
 | JSON 表示法 |
 |---|

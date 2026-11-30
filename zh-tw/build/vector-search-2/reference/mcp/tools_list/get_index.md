@@ -54,10 +54,10 @@ lastmod: "2026-10-29T11:42:21+00:00"
 | `indexField` | `string` 必填。要建立索引的集合結構定義欄位。 |
 | `filterFields[]` | `string` 選填。要推送至索引以啟用快速 ANN 內嵌篩選的欄位。 |
 | `storeFields[]` | `string` 選填。要推送至索引以啟用內嵌資料擷取的欄位。 |
-| 聯集欄位 `infra_type`。索引的基礎架構類型。`infra_type` 只能是下列其中之一： ||
+| Union field `infra_type`。索引的基礎架構類型。`infra_type` 只能是下列其中之一： ||
 | `dedicatedInfrastructure` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_indexes#Output.Schema.DedicatedInfrastructure`)`` 選填。索引的專屬基礎架構。 |
 |   ||
-| 聯集欄位 `index_type`。索引的類型。`index_type` 只能是下列其中之一： ||
+| Union field `index_type`。索引的類型。`index_type` 只能是下列其中之一： ||
 | `denseScann` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_indexes#Output.Schema.DenseScannIndex`)`` 選填。密集 ScaNN 索引。 |
 |   ||
 
@@ -70,7 +70,7 @@ lastmod: "2026-10-29T11:42:21+00:00"
 | 欄位 ||
 |---|---|
 | `autoscalingSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_indexes#Output.Schema.AutoscalingSpec`)`` 選填。自動擴展規格。 |
-| 聯集欄位 `_mode`。`_mode` 只能是下列其中之一： ||
+| Union field `_mode`。`_mode` 只能是下列其中之一： ||
 | `mode` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_indexes#Output.Schema.Mode`)`` 選填。專屬基礎架構的模式。 |
 |   ||
 

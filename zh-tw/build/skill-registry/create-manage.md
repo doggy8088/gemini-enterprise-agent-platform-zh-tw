@@ -10,16 +10,16 @@ lastmod: "2026-11-20T00:25:09+00:00"
 > **Preview**
 >
 >
-> 本產品或功能
+> This product or feature is
 >
-> 須遵守《服務專屬條款》「一般服務條款」一節中的「Pre-GA Offerings Terms」
-> （[Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1)）。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+> of the [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 產品與功能以「現況」提供，支援可能有限。
+> Pre-GA products and features are available "as is" and might have limited support.
 >
-> 如需更多資訊，請參閱
-> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!NOTE]
 > **注意：** 您可以在 [Agent Registry](https://docs.cloud.google.com/agent-registry/overview.md.txt) 中集中管理與治理獨立技能。詳情請參閱 [Register skills](https://docs.cloud.google.com/agent-registry/register-skills.md.txt)。

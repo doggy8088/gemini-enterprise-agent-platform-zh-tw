@@ -46,7 +46,7 @@ CorroborateContent 的請求訊息。
 | `parent` | `string`  必填。要從中佐證文字的位置資源名稱。使用者必須具備在專案中進行呼叫的權限。格式：`projects/{project}/locations/{location}`。 |
 | `facts[]` | `object (Fact)`  選填。用於產生文字的事實，也可用於佐證該文字。 |
 | `parameters` | `object (Parameters)`  選填。可設定用來覆寫每個請求的預設設定的參數。 |
-| 聯集欄位 `_content`。  `_content` 只能是下列其中之一：| |
+| Union field `_content`。  `_content` 只能是下列其中之一：| |
 | `content` | `object (Content)`  選填。要佐證的輸入內容，目前僅支援文字格式。 |
 
 ### Content
@@ -72,7 +72,7 @@ CorroborateContent 的請求訊息。
 | `thoughtSignature` | `string (bytes format)`  選填。 思考的不透明簽章，可在後續請求中重複使用。Base64 編碼的字串。 |
 | `mediaResolution` | `object (MediaResolution)`  每個部分的媒體解析度。輸入媒體的媒體解析度。 |
 | `audioTranscription` | `object (AudioTranscription)`  選填。 音訊（輸入或輸出）轉錄文字。只有在這個 Part 包含音訊資料時才會設定此欄位。 |
-| 聯集欄位 `data`。  `data` 只能是下列其中之一： | |
+| Union field `data`。  `data` 只能是下列其中之一： | |
 | `text` | `string`  選填。 部分的文字內容。透過 VSCode Gemini Code Assist 擴充功能傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。例如 `@my-repo` 會由 IDE 代理程式轉換為 `**my-repo**` 後傳送。 |
 | `inlineData` | `object (Blob)`  選填。 部分的內嵌資料內容。可用於在請求中加入圖片、音訊或影片。 |
 | `fileData` | `object (FileData)`  選填。 部分的 URI 型資料。可用於加入 Google Cloud Storage 中的檔案。 |
@@ -80,7 +80,7 @@ CorroborateContent 的請求訊息。
 | `functionResponse` | `object (FunctionResponse)`  選填。 函式呼叫的結果。用於向模型提供其預測之函式呼叫的結果。 |
 | `executableCode` | `object (ExecutableCode)`  選填。 模型產生的程式碼，預計要加以執行。 |
 | `codeExecutionResult` | `object (CodeExecutionResult)`  選填。 執行 `ExecutableCode` 的結果。 |
-| 聯集欄位 `metadata`。  `metadata` 只能是下列其中之一： | |
+| Union field `metadata`。  `metadata` 只能是下列其中之一： | |
 | `videoMetadata` | `object (VideoMetadata)`  選填。 影片中繼資料。只有在影片資料以 inline\_data 或 file\_data 形式提供時，才應指定中繼資料。 |
 
 ### Blob
@@ -150,7 +150,7 @@ CorroborateContent 的請求訊息。
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `kind`。 值的種類。 `kind` 只能是下列其中之一： | |
+| Union field `kind`。 值的種類。 `kind` 只能是下列其中之一： | |
 | `nullValue` | `null`  代表 JSON `null`。 |
 | `numberValue` | `number`  代表 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。此類型也無法代表較大的 Int64 值，因為 JSON 格式通常不支援在其數字類型中使用這類值。 |
 | `stringValue` | `string`  代表 JSON 字串。 |
@@ -178,7 +178,7 @@ CorroborateContent 的請求訊息。
 | --- | --- |
 | `jsonPath` | `string`  必填。 串流傳輸中引數的 JSON Path（RFC 9535）。<https://datatracker.ietf.org/doc/html/rfc9535>。例如 "$.foo.bar[0].data". |
 | `willContinue` | `boolean`  選填。 這是否不是同一個 json\_path 的最後一部分。如果為 true，預期後面還會有目前 json\_path 的另一則 PartialArg 訊息。 |
-| 聯集欄位 `delta`。 串流傳輸中欄位值的差異量。 `delta` 只能是下列其中之一： | |
+| Union field `delta`。 串流傳輸中欄位值的差異量。 `delta` 只能是下列其中之一： | |
 | `nullValue` | `null`  選填。 代表 null 值。 |
 | `numberValue` | `number`  選填。 代表雙精度浮點數值。 |
 | `stringValue` | `string`  選填。 代表字串值。 |
@@ -205,7 +205,7 @@ CorroborateContent 的請求訊息。
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `data`。 函式回應部分的資料。 `data` 只能是下列其中之一： | |
+| Union field `data`。 函式回應部分的資料。 `data` 只能是下列其中之一： | |
 | `inlineData` | `object (FunctionResponseBlob)`  內嵌媒體位元組。 |
 | `fileData` | `object (FunctionResponseFileData)`  URI 型資料。 |
 
@@ -243,7 +243,7 @@ CorroborateContent 的請求訊息。
 | --- | --- |
 | `language` | `enum (Language)`  必填。 `code` 的程式設計語言。 |
 | `code` | `string`  必填。 要執行的程式碼。 |
-| 聯集欄位 `_id`。  `_id` 只能是下列其中之一： | |
+| Union field `_id`。  `_id` 只能是下列其中之一： | |
 | `id` | `string`  選填。 `ExecutableCode` 部分的專屬識別碼。伺服器會傳回具有相符 `id` 的 `CodeExecutionResult`。 |
 
 ### CodeExecutionResult
@@ -256,7 +256,7 @@ CorroborateContent 的請求訊息。
 | --- | --- |
 | `outcome` | `enum (Outcome)`  必填。 程式碼執行的結果。 |
 | `output` | `string`  選填。 程式碼執行成功時包含 stdout，否則包含 stderr 或其他說明。 |
-| 聯集欄位 `_id`。  `_id` 只能是下列其中之一： | |
+| Union field `_id`。  `_id` 只能是下列其中之一： | |
 | `id` | `string`  選填。 此結果所對應 `ExecutableCode` 部分的識別碼。只有在對應的 `ExecutableCode` 有 ID 時才會填入。 |
 
 ### VideoMetadata
@@ -290,7 +290,7 @@ CorroborateContent 的請求訊息。
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `value`。  `value` 只能是下列其中之一： | |
+| Union field `value`。  `value` 只能是下列其中之一： | |
 | `level` | `enum (Level)`  用於指定媒體的 tokenization 品質。 |
 
 ### AudioTranscription
@@ -325,19 +325,19 @@ CorroborateContent 的請求訊息。
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `_query`。  `_query` 只能是下列其中之一： | |
+| Union field `_query`。  `_query` 只能是下列其中之一： | |
 | `query` | `string`  用於擷取此事實的查詢。 |
-| 聯集欄位 `_title`。  `_title` 只能是下列其中之一： | |
+| Union field `_title`。  `_title` 只能是下列其中之一： | |
 | `title` | `string`  如果有提供，指的是此事實的標題。 |
-| 聯集欄位 `_uri`。  `_uri` 只能是下列其中之一： | |
+| Union field `_uri`。  `_uri` 只能是下列其中之一： | |
 | `uri` | `string`  如果有提供，此 URI 會連結至事實的來源。 |
-| 聯集欄位 `_summary`。  `_summary` 只能是下列其中之一： | |
+| Union field `_summary`。  `_summary` 只能是下列其中之一： | |
 | `summary` | `string`  如果有提供，指的是事實的摘要／片段。 |
-| 聯集欄位 `_vector_distance`。  `_vector_distance` 只能是下列其中之一： | |
+| Union field `_vector_distance`。  `_vector_distance` 只能是下列其中之一： | |
 | `vectorDistance (deprecated)` | `number`  此項目已淘汰！  如果有提供，指的是查詢向量與此事實向量之間的距離。 |
-| 聯集欄位 `_score`。  `_score` 只能是下列其中之一： | |
+| Union field `_score`。  `_score` 只能是下列其中之一： | |
 | `score` | `number`  如果有提供，根據底層向量資料庫與所選的度量類型，分數可以是查詢與事實之間的距離或相似度，其範圍取決於度量類型。例如，如果度量類型為 COSINE\_DISTANCE，分數代表查詢與事實之間的距離。距離越大，事實與查詢的相關性越低。範圍為 [0, 2]，0 表示最相關，2 表示最不相關。 |
-| 聯集欄位 `_chunk`。  `_chunk` 只能是下列其中之一： | |
+| Union field `_chunk`。  `_chunk` 只能是下列其中之一： | |
 | `chunk` | `object (RagChunk)`  如果有提供，指的是區塊屬性。 |
 
 ### RagChunk
@@ -349,7 +349,7 @@ CorroborateContent 的請求訊息。
 | 欄位 | |
 | --- | --- |
 | `text` | `string`  區塊的內容。 |
-| 聯集欄位 `_page_span`。  `_page_span` 只能是下列其中之一： | |
+| Union field `_page_span`。  `_page_span` 只能是下列其中之一： | |
 | `pageSpan` | `object (PageSpan)`  如果有填入，代表區塊在文件中的開始與結束位置。 |
 
 ### PageSpan
@@ -377,7 +377,7 @@ CorroborateContent 的請求訊息。
 
 代表 JSON `null`。
 
-`NullValue` 是一個哨兵值，使用只有一個值的列舉來代表 `Value` 類型聯集的 null 值。
+`NullValue` 是一個哨兵值，使用只有一個值的列舉來代表 `Value` Union type的 null 值。
 
 類型為 `NullValue` 的欄位若有 `0` 以外的任何值，都視為無效。大多數 ProtoJSON 序列化器會發出 `Value`，並將 `null_value` 設為 JSON `null`，無論整數值為何，因此往返後會得到 `0` 值。
 
@@ -430,7 +430,7 @@ CorroborateContent 的回應訊息。
 | 欄位 | |
 | --- | --- |
 | `claims[]` | `object (Claim)`  從輸入內容中擷取的主張，以及支持這些主張的事實。 |
-| 聯集欄位 `_corroboration_score`。  `_corroboration_score` 只能是下列其中之一：| |
+| Union field `_corroboration_score`。  `_corroboration_score` 只能是下列其中之一：| |
 | `corroborationScore` | `number`  佐證內容的信心分數。值介於 [0,1]，1 表示最有信心。 |
 
 ### Claim
@@ -442,11 +442,11 @@ CorroborateContent 的回應訊息。
 | 欄位 | |
 | --- | --- |
 | `factIndexes[]` | `integer`  支持此主張的事實索引。 |
-| 聯集欄位 `_start_index`。  `_start_index` 只能是下列其中之一：| |
+| Union field `_start_index`。  `_start_index` 只能是下列其中之一：| |
 | `startIndex` | `integer`  輸入文字中主張開始處的索引（包含該位置）。 |
-| 聯集欄位 `_end_index`。  `_end_index` 只能是下列其中之一：| |
+| Union field `_end_index`。  `_end_index` 只能是下列其中之一：| |
 | `endIndex` | `integer`  輸入文字中主張結束處的索引（不包含該位置）。 |
-| 聯集欄位 `_score`。  `_score` 只能是下列其中之一： | |
+| Union field `_score`。  `_score` 只能是下列其中之一： | |
 | `score` | `number`  此次佐證的信心分數。 |
 
 ### 工具註解

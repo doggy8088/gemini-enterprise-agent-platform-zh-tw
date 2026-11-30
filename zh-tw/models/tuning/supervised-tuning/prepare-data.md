@@ -76,7 +76,7 @@ models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tu
 | Parameters ||
 |---|---|
 | `contents` | Required: `Content` 目前與模型對話的內容。對於單輪查詢，這是單一執行個體。對於多輪查詢，這是包含對話記錄與最新請求的重複欄位。 |
-| `systemInstruction` | Optional: `Content` 請參閱 [Supported models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use.md.txt#supported_models)。用於引導模型達到更佳效能的指示。例如「Answer as concisely as possible」或「Don't use technical terms in your response」。`text` 字串會計入 token 限制。`systemInstruction` 的 `role` 欄位會被忽略，不影響模型的效能。 > [!NOTE] > **Note:** Only `text` should be used in `parts` and content in each `part` should be in a separate paragraph. |
+| `systemInstruction` | Optional: `Content` 請參閱 [Supported models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use.md.txt#supported_models)。用於引導模型達到更佳效能的指示。例如「Answer as concisely as possible」或「Don't use technical terms in your response」。`text` 字串會計入 token 限制。`systemInstruction` 的 `role` 欄位會被忽略，不影響模型的效能。 > [!NOTE] > **注意：** `parts` 中只應使用 `text`，且每個 `part` 中的內容應各自成段。 |
 | `tools` | Optional. 一段程式碼，讓系統能與外部系統互動，以執行模型知識與範圍之外的動作或一組動作。請參閱 [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/function-calling.md.txt)。 |
 
 ### Contents

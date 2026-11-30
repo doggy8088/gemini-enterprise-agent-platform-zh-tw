@@ -81,7 +81,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
    ```
 
    > [!NOTE]
-   > **Note:** This manifest uses a curl container to help you verify your configuration. Before deploying to production, replace the curl image with your AI agent's container image.
+   > **注意：** 本資訊清單使用 curl 容器協助您驗證設定。部署至正式環境之前，請將 curl 映像檔換成您的 AI 代理程式容器映像檔。
 
    請替換下列項目：
    - `KSA_NAME`：Kubernetes 服務帳戶的名稱。
@@ -92,7 +92,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
    - `ORG_ID`：您的 Google Cloud 機構 ID。
 
    > [!NOTE]
-   > **Note:** If your agent application code needs to call Google Cloud APIs directly by using bound tokens from the metadata server, or perform direct Agent-to-Agent (A2A) mTLS authentication, you must also add the `iam.gke.io/inject-podcertificates: "true"` annotation to your Pod template.
+   > **注意：** 如果您的代理程式應用程式程式碼需要使用來自中繼資料伺服器的繫結 token 直接呼叫 Google Cloud API，或執行直接的 Agent-to-Agent (A2A) mTLS 驗證，您也必須在 Pod 範本中加入 `iam.gke.io/inject-podcertificates: "true"` 註解。
 
 ## 啟用 GKE 環境 Proxy
 
@@ -136,7 +136,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
    - `NETWORK`：您的 VPC 網路名稱。
 
    > [!NOTE]
-   > **Note:** When you provision the Secure Web Proxy later in this guide, Google Cloud automatically creates a Cloud Router and Cloud NAT gateway to provide it with outbound internet access.
+   > **注意：** 當您在本指南後續步驟佈建 Secure Web Proxy 時，Google Cloud 會自動建立 Cloud Router 與 Cloud NAT 閘道，為其提供對外網際網路存取。
 
 2. 產生自我簽署憑證與私密金鑰：
 
@@ -237,7 +237,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
       - `PROJECT_NUMBER`：您的專案編號。
 
       > [!NOTE]
-      > **Note:** If you're using the Google Cloud console, you can create the TLS inspection policy without using a manifest.
+      > **注意：** 如果您使用 Google Cloud 控制台，可以不使用資訊清單直接建立 TLS 檢查政策。
 
 8. 從匯出的 CA 憑證產生 TrustConfig 並匯入：
 
@@ -291,7 +291,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
       ```
 
       > [!NOTE]
-      > **Note:** For testing, `SESSION_MATCHER` can be `true` and `APPLICATION_MATCHER` can be `request.method != ''` to match all requests.
+      > **注意：** 測試時，可將 `SESSION_MATCHER` 設為 `true`、`APPLICATION_MATCHER` 設為 `request.method != ''`，以比對所有請求。
 
 10. 建立用於 mTLS 的 Server TLS 政策。將下列內容儲存為 `server-tls.yaml`：
 
@@ -642,7 +642,7 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
 1. 將必要角色授予 Agent Gateway 服務帳戶或 Service Extensions 服務帳戶。
 
    > [!NOTE]
-   > **Note:** For self-managed Gateways, this account uses the format `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
+   > **注意：** 對於自我管理的 Gateway，此帳戶使用 `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com` 格式。
 
    ```bash
    gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \
@@ -707,7 +707,7 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
    - `GATEWAY_NAME`：您的 Agent Gateway 名稱。
    - `TEMPLATE_PROJECT_ID`、`REQUEST_TEMPLATE` 與 `RESPONSE_TEMPLATE`：您的 Model Armor 範本的詳細資料。範本必須在 `REGION` 中建立。如果該區域不存在範本，符合條件的請求會失敗並回傳 HTTP 404 "Not Found"。
 
-   **Note:** By default the binding fails closed (if Model Armor is unavailable, requests are blocked). The `--fail-open` flag allows traffic when the extension can't be reached.
+   **注意：** 依預設，繫結會失敗關閉（如果 Model Armor 無法使用，請求會遭到封鎖）。`--fail-open` 旗標可在無法連上擴充功能時允許流量通過。
 6. 若要驗證 Model Armor 是否正在篩選請求，請執行下列測試指令：
 
    ```bash

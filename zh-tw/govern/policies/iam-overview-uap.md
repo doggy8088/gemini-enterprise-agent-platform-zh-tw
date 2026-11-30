@@ -34,7 +34,7 @@ UAPs 控制一或多個代理程式主體是否能存取一或多個目的地資
 這些規則會指定應授予或拒絕使用者的權限。例如，如要控制輸出流量，您可以將 `iap.googleapis.com/resources.egressViaIAP` 權限加入 UAP 規則中。
 
 > [!NOTE]
-> **Note:** UAPs as a feature are in [Preview](https://cloud.google.com/products/#product-launch-stages). However, UAPs that include only the `iap.googleapis.com/resources.egressViaIAP` permission are in General Availability.
+> **注意：** UAP 功能目前處於 [Preview](https://cloud.google.com/products/#product-launch-stages) 階段。不過，僅包含 `iap.googleapis.com/resources.egressViaIAP` 權限的 UAP 已正式推出（GA）。
 
 規則也包含以 Common Expression Language (CEL) 表示的*條件*。條件是控制閘道後資源存取的主要機制。透過 Agent Gateway 與 IAP 強制執行 UAPs，可對部署在整個企業中的代理程式施加嚴格的行為控制。您可以在單一政策中呈現真實世界中精細的代理程式治理使用案例。
 

@@ -36,13 +36,13 @@ MoE 層，每個 token 都會啟用一個共用專家加上 128 個路由專家�
 MaaS 端點（`llama-4-maverick-17b-128e-instruct-maas`）以固定的 FP8 精確度提供
 指令微調模型。此模型以 200 種語言預先訓練，並透過訓練後管線針對聊天互動最佳化。
 
-Llama 4 Maverick 是多模態模型，脈絡長度為 100 萬個 token。它適合用於
+Llama 4 Maverick 是多模態模型，上下文長度為 100 萬個 token。它適合用於
 圖片說明、視覺分析、視覺問答、創意文字
 生成、通用 AI 助理，以及複雜的聊天應用程式。
 
 ### Llama 4 Scout
 
-Llama 4 Scout 是高效率的 MoE 模型，脈絡視窗為 1,000 萬個 token。
+Llama 4 Scout 是高效率的 MoE 模型，上下文視窗為 1,000 萬個 token。
 它在總計 1,090 億個參數中具有 170 億個有效參數，並有 16 個專家。從
 Model Garden 自行部署時，您可以部署預先訓練模型
 （`llama-4-scout-17b-16e`）或指令微調模型

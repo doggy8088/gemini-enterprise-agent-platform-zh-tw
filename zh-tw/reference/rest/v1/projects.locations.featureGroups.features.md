@@ -25,7 +25,7 @@ lastmod: "2026-06-09T17:56:36+00:00"
 
 標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許使用國際字元。
 
-詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一項特徵建立關聯（系統標籤除外）。系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
+詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一項特徵建立關聯（系統標籤除外）。" 系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
 `etag` `string` 用於執行一致的讀取-修改-寫入更新。若未設定，會發生盲目「覆寫」更新。
 `disableMonitoring` `boolean` 選填。僅適用於 Agent Platform 特徵存放區（舊版）。若未設定，使用為此特徵所屬 EntityType 定義的 monitoringConfig。只有類型為（`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureGroups.features#Feature.ValueType`）BOOL、STRING、DOUBLE 或 INT64 的特徵才能啟用監控。
 

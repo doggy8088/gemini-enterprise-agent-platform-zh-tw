@@ -492,7 +492,7 @@ Invoke-WebRequest `
 5. 在 **Model** 選單中，從可用選項中選取模型。
 
    > [!NOTE]
-   > **Note:** `veo-3.1-generate-preview` only returns 8 second videos when you use subject images.
+   > **注意：** 使用主體圖片時，`veo-3.1-generate-preview` 只會傳回 8 秒的影片。
 
 6. 在 **Subject Images** 區段中，按一下 **Add**。
 
@@ -700,7 +700,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### curl
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) , or by using [Cloud Shell](https://docs.cloud.google.com/shell/docs), which automatically logs you into the `gcloud` CLI . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -716,7 +716,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### PowerShell
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -772,7 +772,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### curl
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) , or by using [Cloud Shell](https://docs.cloud.google.com/shell/docs), which automatically logs you into the `gcloud` CLI . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -788,7 +788,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### PowerShell
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -970,7 +970,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### curl
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) , or by using [Cloud Shell](https://docs.cloud.google.com/shell/docs), which automatically logs you into the `gcloud` CLI . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -986,7 +986,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### PowerShell
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -1042,7 +1042,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### curl
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) , or by using [Cloud Shell](https://docs.cloud.google.com/shell/docs), which automatically logs you into the `gcloud` CLI . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：
@@ -1058,7 +1058,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
    #### PowerShell
 
    > [!NOTE]
-   > **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list).
+   > **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
    將請求主體儲存在名為 `request.json` 的檔案中，然後執行以下指令：

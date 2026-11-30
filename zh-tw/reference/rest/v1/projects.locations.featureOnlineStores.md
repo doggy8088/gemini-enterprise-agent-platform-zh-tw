@@ -20,7 +20,7 @@ Agent Platform 特徵線上存放區提供集中式存放庫，可低延遲地�
 
 標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許使用國際字元。
 
-詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一個 FeatureOnlineStore 建立關聯（系統標籤除外）。系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
+詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。最多可將 64 個使用者標籤與一個 FeatureOnlineStore 建立關聯（系統標籤除外）。" 系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。
 `state` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores#State`)`` 僅供輸出。featureOnlineStore 的狀態。
 `dedicatedServingEndpoint` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores#DedicatedServingEndpoint`)`` 選填。此 FeatureOnlineStore 的專用服務端點，與一般的 Vertex 服務端點不同。
 `encryptionSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec`)`` 選填。用於資料儲存的客戶管理加密金鑰規格。若已設定，線上存放區將由此金鑰保護。

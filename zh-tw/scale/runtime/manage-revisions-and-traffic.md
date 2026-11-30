@@ -6,13 +6,13 @@ lastmod: "2026-11-20T00:25:09+00:00"
 ---
 
 > [!WARNING]
-> **預覽**
+> **Preview**
 >
 >
-> 此功能受《服務專屬條款》「一般服務條款」一節中「Pre-GA 產品條款」的規範（[Service Specific Terms](https://cloud.google.com/terms/service-terms#1)）。Pre-GA 功能以「現況」提供，支援可能有限。詳情請參閱[產品發布階段說明](https://cloud.google.com/products#product-launch-stages)。
+> This feature is subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the [Service Specific Terms](https://cloud.google.com/terms/service-terms#1) Pre-GA features are available "as is" and might have limited support. For more information, see the [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
 >
 >
-> 當您搭配 AI Agents 使用此功能時，協議中適用於 AI Agents 的條款即適用。
+> When you use this feature with AI Agents, the terms applicable to AI Agents in the Agreement apply.
 
 在 Gemini Enterprise Agent Platform 中，您可以為代理程式建立不可變的版本，也就是*修訂版本*（revision）。接著，您可以在不同的使用中修訂版本之間分配流量。流量分配可讓您測試新的修訂版本並逐步提高其流量，也能基於其他目的在修訂版本之間分配流量。
 

@@ -8,7 +8,7 @@ lastmod: "2026-11-24T18:03:40+00:00"
 本頁說明如何使用 `countTokens` API 取得提示詞的 token 數量。
 
 > [!NOTE]
-> **Note:** Token counts for multimodal inputs (images, video, audio) are an estimation based on the chosen `media_resolution`. As such, the result from the `countTokens` API call may not match the final consumed tokens. The accurate usage for billing is only available after execution within the response's `usage_metadata`.
+> **注意：** 多模態輸入（圖片、影片、音訊）的 token 計數，是依據所選 `media_resolution` 估算的結果。因此，`countTokens` API 呼叫的結果可能與最終消耗的 token 不符。計費用的準確用量，僅在執行後於回應的 `usage_metadata` 中提供。
 
 > [!IMPORTANT]
 > **Important:** Instead of using the `countTokens` API, we recommend that you use the integrated tokenizer of the Agent Platform SDK for getting the token count. For details, see [List and count tokens](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/list-token.md.txt).
@@ -48,7 +48,7 @@ lastmod: "2026-11-24T18:03:40+00:00"
 - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
 
 > [!NOTE]
-> **Note:** [Agentic video understanding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding.md.txt#agentic-video-processing) isn't supported when using the `countTokens` API.
+> **注意：** 使用 `countTokens` API 時，不支援 [Agentic video understanding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding.md.txt#agentic-video-processing)。
 
 如要進一步瞭解模型版本，請參閱
 [Gemini 模型版本與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt#gemini-model-versions)。
@@ -331,7 +331,7 @@ POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations
 #### curl
 
 > [!NOTE]
-> **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) , or by using [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt), which automatically logs you into the `gcloud` CLI . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt).
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，
@@ -348,7 +348,7 @@ curl -X POST \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** The following command assumes that you have logged in to the `gcloud` CLI with your user account by running [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) or [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) . You can check the currently active account by running [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt).
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，

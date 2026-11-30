@@ -80,7 +80,7 @@ Gemini Enterprise Agent Platform 上的 Google 與合作夥伴模型及生成式
 [定價頁面](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)列出各模型所有型態 (文字、程式碼、圖片、語音等) 的費用。
 
 > [!NOTE]
-> **Note:** Gemini 2 and later models are priced per token for inputs and outputs.
+> **注意：** Gemini 2 與後續模型依輸入與輸出的 token 計價。
 
 ### 購買或變更 Provisioned Throughput 訂單
 

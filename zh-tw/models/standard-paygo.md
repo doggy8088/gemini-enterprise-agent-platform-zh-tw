@@ -38,7 +38,7 @@ Standard PayGo 提供下列級距：
 [系統速率限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt#multimodal-input-quotas)。
 
 > [!NOTE]
-> **Note:** For mission-critical workloads that require a strict Service Level Agreement (SLA) and can't tolerate performance variation or throttling, use [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt). Provisioned Throughput provides assured capacity with consistent performance and reliability.
+> **注意：** 對於需要嚴格服務等級協議（SLA）、且無法容忍效能變異或節流的關鍵任務工作負載，請使用 [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt)。Provisioned Throughput 提供有保證的容量，以及一致的效能與可靠性。
 
 ## 用量級距的運作方式
 

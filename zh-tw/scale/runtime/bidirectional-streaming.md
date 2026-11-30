@@ -7,17 +7,19 @@ lastmod: "2026-11-20T00:25:16+00:00"
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本產品或功能
+> This product or feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section
+> of the [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 產品與功能以「現況」提供，支援可能有限。
+> Pre-GA products and features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 Agent Runtime 上的雙向串流能在您的應用程式與代理程式之間建立持續的雙向通訊，超越傳統的請求與回應模式。本文說明如何開發、測試與部署雙向串流代理程式，用於音訊或視訊互動等即時使用情境。
 

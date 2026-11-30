@@ -6,23 +6,25 @@ lastmod: "2026-11-20T00:25:16+00:00"
 ---
 
 > [!WARNING]
-> **預覽版**
+> **Preview**
 >
 >
-> 本功能受《服務專屬條款》「一般服務條款」一節中的「Pre-GA 產品條款」規範，
-> 以及
-> [服務專屬條款](https://cloud.google.com/terms/service-terms#1)
-> 和
-> [Generative AI 服務專屬條款](https://cloud.google.com/terms/service-terms#20)，
-> 以及
-> [Generative AI 預覽版產品附加條款](https://cloud.google.com/trustedtester/aitos?e=48754805)。
+> This feature is subject to the "Pre-GA Offerings Terms" in the General Service
+> Terms section of the
+> [Service Specific Terms](https://cloud.google.com/terms/service-terms#1)
+> and the
+> [Generative AI Service Specific Terms](https://cloud.google.com/terms/service-terms#20),
+> as well as the
+> [Additional Terms
+> for Generative AI Preview Products](https://cloud.google.com/trustedtester/aitos?e=48754805).
 >
 >
-> 當您將本功能與 AI Agents 搭配使用時，合約中適用於 AI Agents 的條款即適用。
+> When you use this feature with AI Agents, the terms applicable to AI Agents in the Agreement apply.
 >
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。如需更多資訊，請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> Pre-GA features are available "as is" and might have limited support. For more
+> information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!NOTE]
 > **注意：** 語意治理政策是一項使用 LLM 來實作自然語言政策的 Generative AI 服務。LLM 具有機率性質，可能會出錯。判定結果未必準確。

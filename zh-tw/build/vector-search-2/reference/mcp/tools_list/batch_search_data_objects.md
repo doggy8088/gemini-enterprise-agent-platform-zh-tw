@@ -313,7 +313,7 @@ lastmod: "2026-10-29T11:42:25+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有一個值的 enum 來表示 `Value` 型別聯集的 null 值。
+`NullValue` 是哨兵值，使用只有一個值的 enum 來表示 `Value` Union type的 null 值。
 
 型別為 `NullValue` 的欄位若帶有 `0` 以外的值，會被視為無效。大多數 ProtoJSON 序列化器無論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返後會回到 `0` 值。
 
@@ -509,7 +509,7 @@ lastmod: "2026-10-29T11:42:25+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有一個值的 enum 來表示 `Value` 型別聯集的 null 值。
+`NullValue` 是哨兵值，使用只有一個值的 enum 來表示 `Value` Union type的 null 值。
 
 型別為 `NullValue` 的欄位若帶有 `0` 以外的值，會被視為無效。大多數 ProtoJSON 序列化器無論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返後會回到 `0` 值。
 

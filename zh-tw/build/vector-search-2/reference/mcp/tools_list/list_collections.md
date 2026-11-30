@@ -66,7 +66,7 @@ lastmod: "2026-10-29T11:41:51+00:00"
 | `labels` | `map (key: string, value: string)` 選填。以鍵值配對表示的標籤。一個包含 `"key": value` 配對清單的物件。範例： `{ "name": "wrench", "mass": "1.3kg", "count": "3" }`. |
 | `vectorSchema` | ``map (key: string, value: object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_collections#Output.Schema.VectorField`))`` 選填。向量欄位的結構定義。只有此結構定義中的向量欄位可供搜尋。欄位名稱只能包含英數字元、底線與連字號。一個包含 `"key": value` 配對清單的物件。範例： `{ "name": "wrench", "mass": "1.3kg", "count": "3" }`. |
 | `dataSchema` | ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。資料的 JSON Schema。欄位名稱只能包含英數字元、底線與連字號。此結構定義必須符合 [JSON Schema Draft 7](https://json-schema.org/draft-07/schema)。 |
-| `encryptionSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_collections#Output.Schema.EncryptionSpec`)`` 選填。不可變動。指定 Collection 的客戶自管加密金鑰規格。設定後，此 Collection 及其所有子資源都會由此金鑰保護。 |
+| `encryptionSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_collections#Output.Schema.EncryptionSpec`)`` 選填。不可變更。指定 Collection 的客戶自管加密金鑰規格。設定後，此 Collection 及其所有子資源都會由此金鑰保護。 |
 
 ### Timestamp
 
@@ -109,7 +109,7 @@ lastmod: "2026-10-29T11:41:51+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `vector_type_config`。向量類型設定。`vector_type_config` 只能是下列其中之一： ||
+| Union field `vector_type_config`。向量類型設定。`vector_type_config` 只能是下列其中之一： ||
 | `denseVector` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_collections#Output.Schema.DenseVectorField`)`` 密集向量欄位。 |
 | `sparseVector` | ``object (`SparseVectorField`)`` 稀疏向量欄位。 |
 |   ||
@@ -166,7 +166,7 @@ lastmod: "2026-10-29T11:41:51+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。`kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。`kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 表示 JSON `null`。 |
 | `numberValue` | `number` 表示 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。這也無法表示較大的 Int64 值，因為 JSON 格式的數字型別一般不支援。 |
 | `stringValue` | `string` 表示 JSON 字串。 |
@@ -215,7 +215,7 @@ lastmod: "2026-10-29T11:41:51+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` 型別聯集的空值。
+`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` Union type的空值。
 
 型別為 `NullValue` 的欄位若值不是 `0`，即視為無效。大多數 ProtoJSON 序列化器不論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返轉換後會回到 `0` 值。
 

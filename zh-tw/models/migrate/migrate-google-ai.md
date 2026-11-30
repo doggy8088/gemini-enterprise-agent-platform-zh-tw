@@ -77,7 +77,7 @@ API 程式碼遷移至 Gemini Enterprise Agent Platform 所需的步驟。這些
 3. 將提示詞從 Drive 下載到本機目錄。
 
    > [!NOTE]
-   > **Note:** Prompts downloaded from Drive are in the text (`txt`) format. Before you upload them to Agent Studio, change the file extensions from `.txt` to `.json` to convert them to JSON files.
+   > **注意：** 從 Drive 下載的提示詞為文字（`txt`）格式。將提示詞上傳至 Agent Studio 之前，請將副檔名從 `.txt` 改為 `.json`，把檔案轉換為 JSON 格式。
 
 4. 在 Google Cloud 控制台中開啟 [Agent Studio](https://console.cloud.google.com/agent-platform/generative)。
 

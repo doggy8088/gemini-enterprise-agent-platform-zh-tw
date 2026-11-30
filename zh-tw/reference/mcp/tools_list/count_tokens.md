@@ -34,9 +34,9 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `instances[]` | ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 選填。作為 token 計數呼叫輸入的執行個體。結構描述與基礎模型的預測結構描述相同。 |
 | `contents[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.Content`)`` 選填。輸入內容。 |
 | `tools[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.Tool`)`` 選填。模型可用來產生下一個回應的 `Tools` 清單。`Tool` 是一段程式碼，可讓系統與外部系統互動，以執行動作或一組動作，這些動作超出模型的知識與範圍。 |
-| 聯集欄位 `_system_instruction`。  `_system_instruction` 只能是下列其中之一：||
+| Union field `_system_instruction`。  `_system_instruction` 只能是下列其中之一：||
 | `systemInstruction` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.Content`)`` 選填。使用者為模型提供的系統指示。注意：各部分僅應使用文字，且每個部分的內容會放在各自的段落中。 |
-| 聯集欄位 `_generation_config`。  `_generation_config` 只能是下列其中之一：||
+| Union field `_generation_config`。  `_generation_config` 只能是下列其中之一：||
 | `generationConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.GenerationConfig`)`` 選填。模型將用來產生回應的生成設定。 |
 
 ### Value
@@ -47,7 +47,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。 值的種類。 `kind` 只能是下列其中之一：||
+| Union field `kind`。 值的種類。 `kind` 只能是下列其中之一：||
 | `nullValue` | `null` 代表 JSON `null`。 |
 | `numberValue` | `number` 代表 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。此外也無法表示較大的 Int64 值，因為 JSON 格式的數字類型通常不支援這些值。 |
 | `stringValue` | `string` 代表 JSON 字串。 |
@@ -108,7 +108,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `thought` | `boolean` 選填。表示 `part` 是否代表模型的思考過程或推理。 |
 | `thoughtSignature` | `string (https://developers.google.com/discovery/v1/type-format format)` 選填。思考內容的不透明簽名，可在後續請求中重複使用。Base64 編碼的字串。 |
 | `mediaResolution` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.MediaResolution`)`` 每個部分的媒體解析度。輸入媒體的媒體解析度。 |
-| 聯集欄位 `data`。  `data` 只能是下列其中之一：||
+| Union field `data`。  `data` 只能是下列其中之一：||
 | `text` | `string` 選填。此部分的文字內容。當從 VSCode Gemini Code Assist 擴充功能傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。例如 `@my-repo` 會由 IDE 代理程式轉換為 `**my-repo**` 並傳送。 |
 | `inlineData` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.Blob`)`` 選填。此部分的內嵌資料內容。可用來在請求中加入圖片、音訊或影片。 |
 | `fileData` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.FileData`)`` 選填。此部分的 URI 式資料。可用來加入來自 Google Cloud Storage 的檔案。 |
@@ -116,7 +116,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `functionResponse` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.FunctionResponse`)`` 選填。函式呼叫的結果。用於向模型提供其預測之函式呼叫的結果。 |
 | `executableCode` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ExecutableCode`)`` 選填。模型產生的程式碼，預計會被執行。 |
 | `codeExecutionResult` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.CodeExecutionResult`)`` 選填。執行 `ExecutableCode` 的結果。 |
-| 聯集欄位 `metadata`。  `metadata` 只能是下列其中之一：||
+| Union field `metadata`。  `metadata` 只能是下列其中之一：||
 | `videoMetadata` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.VideoMetadata`)`` 選填。影片中繼資料。只有在影片資料以 inline_data 或 file_data 形式呈現時，才應指定中繼資料。 |
 
 ### Blob
@@ -167,7 +167,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 |---|---|
 | `jsonPath` | `string` 必填。要串流之引數的 JSON Path (RFC 9535)。<https://datatracker.ietf.org/doc/html/rfc9535>。例如："$.foo.bar\[0\].data"。 |
 | `willContinue` | `boolean` 選填。此是否不是相同 json_path 的最後一部分。如果為 true，預期接著會有另一個針對目前 json_path 的 PartialArg 訊息。 |
-| 聯集欄位 `delta`。 串流傳輸中欄位值的差異量。 `delta` 只能是下列其中之一：||
+| Union field `delta`。 串流傳輸中欄位值的差異量。 `delta` 只能是下列其中之一：||
 | `nullValue` | `null` 選填。代表 Null 值。 |
 | `numberValue` | `number` 選填。代表雙精度浮點數值。 |
 | `stringValue` | `string` 選填。代表字串值。 |
@@ -194,7 +194,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `data`。 函式回應部分的資料。 `data` 只能是下列其中之一：||
+| Union field `data`。 函式回應部分的資料。 `data` 只能是下列其中之一：||
 | `inlineData` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.FunctionResponseBlob`)`` 內嵌媒體位元組。 |
 | `fileData` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.FunctionResponseFileData`)`` URI 式資料。 |
 
@@ -275,7 +275,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `value`。  `value` 只能是下列其中之一：||
+| Union field `value`。  `value` 只能是下列其中之一：||
 | `level` | ``enum (`Level`)`` 用於指定媒體的 token 化品質。 |
 
 ### Tool
@@ -376,7 +376,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `disableAttribution (deprecated)` | `boolean` > [!WARNING] > 此項目已淘汰！選填。已淘汰。此選項已不再支援。 |
-| 聯集欄位 `source`。 擷取的來源。 `source` 只能是下列其中之一：||
+| Union field `source`。 擷取的來源。 `source` 只能是下列其中之一：||
 | `vertexAiSearch` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.VertexAISearch`)`` 設為使用由 Agent Platform Search 提供支援的資料來源。 |
 | `vertexRagStore` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.VertexRagStore`)`` 設為使用由 Vertex RAG store 提供支援的資料來源。使用者資料是透過 VertexRagDataService 上傳。 |
 
@@ -417,9 +417,9 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `ragResources[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.RagResource`)`` 選填。RAG 來源的表示法。可用來僅指定語料庫或 ragfile。目前僅支援一個語料庫，或來自一個語料庫的多個檔案。日後我們可能會開放支援多個語料庫。 |
 | `ragRetrievalConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.RagRetrievalConfig`)`` 選填。RAG 查詢的擷取設定。 |
 | `storeContext` | `boolean` 選填。目前僅支援 Gemini Multimodal Live API。在 Gemini Multimodal Live API 中，如果指定了 `store_context` 布林值，Gemini 會利用它自動記住用戶端與 Gemini 之間的互動，並在需要時擷取上下文，以擴增回應生成，供使用者進行持續與未來的互動。 |
-| 聯集欄位 `_similarity_top_k`。  `_similarity_top_k` 只能是下列其中之一：||
+| Union field `_similarity_top_k`。  `_similarity_top_k` 只能是下列其中之一：||
 | `similarityTopK (deprecated)` | `integer` > [!WARNING] > 此項目已淘汰！選填。要從所選語料庫傳回的前 K 個結果數量。 |
-| 聯集欄位 `_vector_distance_threshold`。  `_vector_distance_threshold` 只能是下列其中之一：||
+| Union field `_vector_distance_threshold`。  `_vector_distance_threshold` 只能是下列其中之一：||
 | `vectorDistanceThreshold (deprecated)` | `number` > [!WARNING] > 此項目已淘汰！選填。僅傳回向量距離小於門檻的結果。 |
 
 ### RagResource
@@ -454,7 +454,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_alpha`。  `_alpha` 只能是下列其中之一：||
+| Union field `_alpha`。  `_alpha` 只能是下列其中之一：||
 | `alpha` | `number` 選填。Alpha 值控制密集向量與稀疏向量搜尋結果之間的權重。範圍為 \[0, 1\]，其中 0 表示僅使用稀疏向量搜尋，1 表示僅使用密集向量搜尋。預設值為 0.5，可均衡地平衡稀疏與密集向量搜尋。 |
 
 ### Filter
@@ -466,7 +466,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `metadataFilter` | `string` 選填。用於中繼資料篩選的字串。 |
-| 聯集欄位 `vector_db_threshold`。 根據向量距離或向量相似度，篩選從向量資料庫擷取的上下文。 `vector_db_threshold` 只能是下列其中之一：||
+| Union field `vector_db_threshold`。 根據向量距離或向量相似度，篩選從向量資料庫擷取的上下文。 `vector_db_threshold` 只能是下列其中之一：||
 | `vectorDistanceThreshold` | `number` 選填。僅傳回向量距離小於門檻的上下文。 |
 | `vectorSimilarityThreshold` | `number` 選填。僅傳回向量相似度大於門檻的上下文。 |
 
@@ -478,7 +478,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `ranking_config`。 排名的設定選項。目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一：||
+| Union field `ranking_config`。 排名的設定選項。目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一：||
 | `rankService` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.RankService`)`` 選填。Rank Service 的設定。 |
 | `llmRanker` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/generate_content#Input.Schema.LlmRanker`)`` 選填。LlmRanker 的設定。 |
 
@@ -490,7 +490,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_model_name`。  `_model_name` 只能是下列其中之一：||
+| Union field `_model_name`。  `_model_name` 只能是下列其中之一：||
 | `modelName` | `string` 選填。排名服務的模型名稱。格式：`semantic-ranker-512@latest` |
 
 ### LlmRanker
@@ -501,7 +501,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_model_name`。  `_model_name` 只能是下列其中之一：||
+| Union field `_model_name`。  `_model_name` 只能是下列其中之一：||
 | `modelName` | `string` 選填。用於排名的模型名稱。請參閱[支援的模型](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference#supported-models). |
 
 ### GoogleSearch
@@ -513,7 +513,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `excludeDomains[]` | `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。範例：\["amazon.com", "facebook.com"\]。 |
-| 聯集欄位 `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一：||
+| Union field `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一：||
 | `blockingConfidence` | ``enum (`PhishBlockThreshold`)`` 選填。信心水準等於或高於所選值的網站，將從搜尋結果中封鎖。 |
 
 ### GoogleSearchRetrieval
@@ -535,7 +535,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `mode` | ``enum (`Mode`)`` 要在動態擷取中使用的預測器模式。 |
-| 聯集欄位 `_dynamic_threshold`。  `_dynamic_threshold` 只能是下列其中之一：||
+| Union field `_dynamic_threshold`。  `_dynamic_threshold` 只能是下列其中之一：||
 | `dynamicThreshold` | `number` 選填。要在動態擷取中使用的門檻。如果未設定，系統會使用預設值。 |
 
 ### GoogleMaps
@@ -557,7 +557,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `excludeDomains[]` | `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。 |
-| 聯集欄位 `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一：||
+| Union field `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一：||
 | `blockingConfidence` | ``enum (`PhishBlockThreshold`)`` 選填。信心水準等於或高於所選值的網站，將從搜尋結果中封鎖。 |
 
 ### ComputerUse
@@ -584,41 +584,41 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `responseModalities[]` | ``enum (`Modality`)`` 選填。回應的模態。模型會產生包含所有指定模態的回應。例如，如果此欄位設為 `[TEXT, IMAGE]`，回應會同時包含文字和圖片。 |
 | `thinkingConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ThinkingConfig`)`` 選填。思考功能的設定。如果為不支援思考功能的模型設定此欄位，系統會傳回錯誤。 |
 | `modelConfig (deprecated)` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ModelConfig`)`` > [!WARNING] > 選填。`model_config` 欄位已淘汰，不再支援。請改用 `routing_config`。選填。模型選擇的設定。 |
-| 聯集欄位 `_temperature`。  `_temperature` 只能是下列其中之一：||
+| Union field `_temperature`。  `_temperature` 只能是下列其中之一：||
 | `temperature` | `number` 選填。控制輸出隨機性。較高的溫度會產生更有創意、更多樣化的回應，較低的溫度則會讓輸出更可預測、更聚焦。有效範圍為 (0.0, 2.0\]。 |
-| 聯集欄位 `_top_p`。  `_top_p` 只能是下列其中之一：||
+| Union field `_top_p`。  `_top_p` 只能是下列其中之一：||
 | `topP` | `number` 選填。指定核心取樣的門檻。模型只會考慮累積機率至少達到 `top_p` 的最小 token 集合。這有助於產生更多樣化、較不重複的回應。例如，`top_p` 為 0.9 表示模型會考慮 token，直到可選 token 的累積機率達到 0.9。建議調整溫度或 `top_p` 其中之一，但不要同時調整兩者。 |
-| 聯集欄位 `_top_k`。  `_top_k` 只能是下列其中之一：||
+| Union field `_top_k`。  `_top_k` 只能是下列其中之一：||
 | `topK` | `number` 選填。指定 top-k 取樣的門檻。模型只會考慮下一個 token 最可能的 k 個 token。這有助於產生更連貫、較不隨機的文字。例如，`top_k` 為 40 表示模型會從 40 個最可能的單字中選擇下一個單字。 |
-| 聯集欄位 `_candidate_count`。  `_candidate_count` 只能是下列其中之一：||
+| Union field `_candidate_count`。  `_candidate_count` 只能是下列其中之一：||
 | `candidateCount` | `integer` 選填。要產生的候選回應數量。較高的 `candidate_count` 可以提供更多選項，但也會消耗更多資源。這有助於產生多種回應並從中選擇最佳回應。 |
-| 聯集欄位 `_max_output_tokens`。  `_max_output_tokens` 只能是下列其中之一：||
+| Union field `_max_output_tokens`。  `_max_output_tokens` 只能是下列其中之一：||
 | `maxOutputTokens` | `integer` 選填。回應中要產生的最大 token 數量。一個 token 約為四個字元。預設值因模型而異。此參數可用來控制產生文字的長度，避免回應過長。 |
-| 聯集欄位 `_response_logprobs`。  `_response_logprobs` 只能是下列其中之一：||
+| Union field `_response_logprobs`。  `_response_logprobs` 只能是下列其中之一：||
 | `responseLogprobs` | `boolean` 選填。如果設為 true，系統會傳回輸出 token 的對數機率。對數機率是 token 出現在輸出中的機率的對數。對數機率越高，表示 token 越有可能被產生。這有助於分析模型對自身輸出的信心，並協助偵錯。 |
-| 聯集欄位 `_logprobs`。  `_logprobs` 只能是下列其中之一：||
+| Union field `_logprobs`。  `_logprobs` 只能是下列其中之一：||
 | `logprobs` | `integer` 選填。要為每個 token 傳回的前幾大對數機率數量。可用來查看在特定位置上，哪些其他 token 被視為可能的候選 token。較高的值會傳回更多選項，但也會增加回應的大小。 |
-| 聯集欄位 `_presence_penalty`。  `_presence_penalty` 只能是下列其中之一：||
+| Union field `_presence_penalty`。  `_presence_penalty` 只能是下列其中之一：||
 | `presencePenalty` | `number` 選填。對已出現在產生文字中的 token 進行懲罰。正值會鼓勵模型產生更多樣化、較不重複的文字。有效值範圍為 \[-2.0, 2.0\]。 |
-| 聯集欄位 `_frequency_penalty`。  `_frequency_penalty` 只能是下列其中之一：||
+| Union field `_frequency_penalty`。  `_frequency_penalty` 只能是下列其中之一：||
 | `frequencyPenalty` | `number` 選填。根據 token 在產生文字中出現的頻率進行懲罰。正值有助於減少單字與片語的重複。有效值範圍為 \[-2.0, 2.0\]。 |
-| 聯集欄位 `_seed`。  `_seed` 只能是下列其中之一：||
+| Union field `_seed`。  `_seed` 只能是下列其中之一：||
 | `seed` | `integer` 選填。隨機數產生器的種子。設定種子後，可以讓模型的輸出大致具有確定性。對於指定的提示詞與參數（例如 temperature、top_p 等），模型每次都會產生相同的回應。不過，這並不保證絕對確定的行為。這與 `temperature` 等參數不同，後者控制隨機性的*程度*。`seed` 可確保模型做出的「隨機」選擇在每次執行時都相同，因此對於測試與確保可重現的結果至關重要。 |
-| 聯集欄位 `_response_schema`。  `_response_schema` 只能是下列其中之一：||
+| Union field `_response_schema`。  `_response_schema` 只能是下列其中之一：||
 | `responseSchema` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.Schema`)`` 選填。讓您可以為模型的回應指定結構描述，確保輸出符合特定結構。這有助於產生結構化資料，例如 JSON。結構描述是 [OpenAPI 3.0 結構描述物件](https://spec.openapis.org/oas/v3.0.3#schema)物件的子集。設定此欄位時，您也必須將 `response_mime_type` 設為 `application/json`。 |
-| 聯集欄位 `_response_json_schema`。  `_response_json_schema` 只能是下列其中之一：||
+| Union field `_response_json_schema`。  `_response_json_schema` 只能是下列其中之一：||
 | `responseJsonSchema` | ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 選填。設定此欄位時，必須省略 `response_schema`，且必須將 `response_mime_type` 設為 `application/json`。 |
-| 聯集欄位 `_routing_config`。  `_routing_config` 只能是下列其中之一：||
+| Union field `_routing_config`。  `_routing_config` 只能是下列其中之一：||
 | `routingConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.RoutingConfig`)`` 選填。路由設定。 |
-| 聯集欄位 `_audio_timestamp`。  `_audio_timestamp` 只能是下列其中之一：||
+| Union field `_audio_timestamp`。  `_audio_timestamp` 只能是下列其中之一：||
 | `audioTimestamp` | `boolean` 選填。如果啟用，音訊時間戳記會包含在傳送給模型的請求中。這有助於將音訊與回應中的其他模態同步。 |
-| 聯集欄位 `_media_resolution`。  `_media_resolution` 只能是下列其中之一：||
+| Union field `_media_resolution`。  `_media_resolution` 只能是下列其中之一：||
 | `mediaResolution` | ``enum (`MediaResolution`)`` 選填。輸入媒體內容取樣的 token 解析度。用於控制回應品質與用來表示媒體的 token 數量之間的取捨。較高的解析度可讓模型感知更多細節，進而產生更細緻的回應，但也會使用更多 token。這不會影響傳送給模型的圖片尺寸。 |
-| 聯集欄位 `_speech_config`。  `_speech_config` 只能是下列其中之一：||
+| Union field `_speech_config`。  `_speech_config` 只能是下列其中之一：||
 | `speechConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.SpeechConfig`)`` 選填。語音生成設定。 |
-| 聯集欄位 `_enable_affective_dialog`。  `_enable_affective_dialog` 只能是下列其中之一：||
+| Union field `_enable_affective_dialog`。  `_enable_affective_dialog` 只能是下列其中之一：||
 | `enableAffectiveDialog` | `boolean` 選填。如果啟用，模型會偵測情緒並據此調整回應。例如，如果模型偵測到使用者感到沮喪，可能會提供更有同理心的回應。 |
-| 聯集欄位 `_image_config`。  `_image_config` 只能是下列其中之一：||
+| Union field `_image_config`。  `_image_config` 只能是下列其中之一：||
 | `imageConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ImageConfig`)`` 選填。圖片生成功能的設定。 |
 
 ### RoutingConfig
@@ -629,7 +629,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `routing_config`。 請求的路由模式。 `routing_config` 只能是下列其中之一：||
+| Union field `routing_config`。 請求的路由模式。 `routing_config` 只能是下列其中之一：||
 | `autoMode` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.AutoRoutingMode`)`` 在此模式下，模型會根據請求內容自動選定。 |
 | `manualMode` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ManualRoutingMode`)`` 在此模式下，模型由使用者手動指定。 |
 
@@ -641,7 +641,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_model_routing_preference`。  `_model_routing_preference` 只能是下列其中之一：||
+| Union field `_model_routing_preference`。  `_model_routing_preference` 只能是下列其中之一：||
 | `modelRoutingPreference` | ``enum (`ModelRoutingPreference`)`` 模型路由偏好設定。 |
 
 ### ManualRoutingMode
@@ -652,7 +652,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_model_name`。  `_model_name` 只能是下列其中之一：||
+| Union field `_model_name`。  `_model_name` 只能是下列其中之一：||
 | `modelName` | `string` 要使用的模型名稱。僅接受公開的 LLM 模型。 |
 
 ### SpeechConfig
@@ -675,7 +675,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `voice_config`。 要使用的說話者設定。 `voice_config` 只能是下列其中之一：||
+| Union field `voice_config`。 要使用的說話者設定。 `voice_config` 只能是下列其中之一：||
 | `prebuiltVoiceConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.PrebuiltVoiceConfig`)`` 預建語音的設定。 |
 | `replicatedVoiceConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ReplicatedVoiceConfig`)`` 選填。複製語音的設定。可讓使用者從音訊樣本複製語音。 |
 
@@ -687,7 +687,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_voice_name`。  `_voice_name` 只能是下列其中之一：||
+| Union field `_voice_name`。  `_voice_name` 只能是下列其中之一：||
 | `voiceName` | `string` 要使用的預建語音名稱。 |
 
 ### ReplicatedVoiceConfig
@@ -730,11 +730,11 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_include_thoughts`。  `_include_thoughts` 只能是下列其中之一：||
+| Union field `_include_thoughts`。  `_include_thoughts` 只能是下列其中之一：||
 | `includeThoughts` | `boolean` 選填。如果為 true，模型會在回應中包含其思考內容。「思考內容」是模型得出最終回應所採取的中間步驟。這些內容可以深入瞭解模型的推理過程，並協助偵錯。如果此值為 true，只有在可用時才會傳回思考內容。 |
-| 聯集欄位 `_thinking_budget`。  `_thinking_budget` 只能是下列其中之一：||
+| Union field `_thinking_budget`。  `_thinking_budget` 只能是下列其中之一：||
 | `thinkingBudget` | `integer` 選填。模型思考過程的 token 預算。模型會盡力維持在此預算內。可用來控制回應品質與延遲之間的取捨。 |
-| 聯集欄位 `_thinking_level`。  `_thinking_level` 只能是下列其中之一：||
+| Union field `_thinking_level`。  `_thinking_level` 只能是下列其中之一：||
 | `thinkingLevel` | ``enum (`ThinkingLevel`)`` 選填。模型應產生的思考 token 數量。 |
 
 ### ModelConfig
@@ -755,13 +755,13 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_image_output_options`。  `_image_output_options` 只能是下列其中之一：||
+| Union field `_image_output_options`。  `_image_output_options` 只能是下列其中之一：||
 | `imageOutputOptions` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/evaluate_instances#Input.Schema.ImageOutputOptions`)`` 選填。產生圖片的圖片輸出格式。 |
-| 聯集欄位 `_aspect_ratio`。  `_aspect_ratio` 只能是下列其中之一：||
+| Union field `_aspect_ratio`。  `_aspect_ratio` 只能是下列其中之一：||
 | `aspectRatio` | `string` 選填。產生圖片的期望長寬比。支援下列長寬比："1:1" "2:3"、"3:2" "3:4"、"4:3" "4:5"、"5:4" "9:16"、"16:9" "21:9" |
-| 聯集欄位 `_person_generation`。  `_person_generation` 只能是下列其中之一：||
+| Union field `_person_generation`。  `_person_generation` 只能是下列其中之一：||
 | `personGeneration` | ``enum (`PersonGeneration`)`` 選填。控制模型是否可以產生人物。 |
-| 聯集欄位 `_image_size`。  `_image_size` 只能是下列其中之一：||
+| Union field `_image_size`。  `_image_size` 只能是下列其中之一：||
 | `imageSize` | `string` 選填。指定產生圖片的大小。支援的值為 `1K`、`2K`、`4K`。如果未指定，模型會使用預設值 `1K`。 |
 
 ### ImageOutputOptions
@@ -772,9 +772,9 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_mime_type`。  `_mime_type` 只能是下列其中之一：||
+| Union field `_mime_type`。  `_mime_type` 只能是下列其中之一：||
 | `mimeType` | `string` 選填。輸出應儲存為的圖片格式。 |
-| 聯集欄位 `_compression_quality`。  `_compression_quality` 只能是下列其中之一：||
+| Union field `_compression_quality`。  `_compression_quality` 只能是下列其中之一：||
 | `compressionQuality` | `integer` 選填。輸出圖片的壓縮品質。 |
 
 ## 輸出結構描述

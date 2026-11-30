@@ -73,7 +73,7 @@ Interactions API 對請求酬載與多模態輸入設有下列限制：
 
 - **請求酬載限制**：同步與串流 `interactions.create` 請求的壓縮後 HTTP 請求酬載不得超過 256 MiB。當 `service_tier` 設定為 `deferred` 時（須同時將 `background` 與 `store` 設為 `true`），未壓縮的請求不得超過 9.75 MiB。
 - **Cloud Storage 檔案的 URI 限制**：標準 Gemini 模型互動請求每個請求最多支援 100 個不重複的 Cloud Storage（`gs://`）URI，包括透過 `previous_interaction_id` 從先前對話回合延續而來的 URI。託管代理程式互動、Gemini Omni 模型與 Lyria 3 模型不受此 100 個 URI 限制。權限與多回合 URI 處理方式，請參閱[存取已上傳的 Cloud Storage 檔案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt#access-storage-files)。
-- **多模態項目與 token 限制**：標準 Gemini 模型接受與 `generateContent` 相同的各模態項目數量（圖片與 PDF 合計最多 3,000 個、音訊檔案最多 1,000 個、影片最多 10 部，納入純文字檔案時多模態檔案合計最多 6,500 個），並受模型 1,048,576-token 脈絡視窗的限制。單一 Cloud Storage 檔案不得超過 2 GiB 減 500 KiB，公開 HTTP 或 HTTPS URL 不得超過 15 MiB。若要在單一請求中傳送超過 100 個檔案，請在請求酬載限制內以內嵌方式傳遞額外附件，或呼叫 [`generateContent`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt)。
+- **多模態項目與 token 限制**：標準 Gemini 模型接受與 `generateContent` 相同的各模態項目數量（圖片與 PDF 合計最多 3,000 個、音訊檔案最多 1,000 個、影片最多 10 部，納入純文字檔案時多模態檔案合計最多 6,500 個），並受模型 1,048,576-token 上下文視窗的限制。單一 Cloud Storage 檔案不得超過 2 GiB 減 500 KiB，公開 HTTP 或 HTTPS URL 不得超過 15 MiB。若要在單一請求中傳送超過 100 個檔案，請在請求酬載限制內以內嵌方式傳遞額外附件，或呼叫 [`generateContent`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt)。
 
 ### 支援的工具與接地
 

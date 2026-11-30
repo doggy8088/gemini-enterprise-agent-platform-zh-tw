@@ -100,10 +100,10 @@ Function calling Gemini Grounding Multimodal Prompting Thinking
 
 [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/batch-prediction/intro_batch_prediction.ipynb) Gemini
 
-### 長脈絡視窗
+### 長上下文視窗
 
 
-使用長脈絡視窗處理大量多模態資料。
+使用長上下文視窗處理大量多模態資料。
 
 [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/long-context/intro_long_context.ipynb) Gemini
 
@@ -261,7 +261,7 @@ Embeddings Vector search
 | Function calling Gemini | **使用 Gemini 進行函式呼叫** 使用函式呼叫將 Gemini 連接至外部工具。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/function-calling/intro_function_calling.ipynb) |
 | Gemini Grounding Rag Search | **使用 Gemini 進行接地** 將 Gemini 連接至來自 Google Search 或 Agent Platform Search 的真實世界資料，提升回應品質。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/grounding/intro-grounding-gemini.ipynb) |
 | Batch prediction Gemini | **使用 Gemini 進行批次預測** 使用批次預測對大量範例執行推論。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/batch-prediction/intro_batch_prediction.ipynb) |
-| Gemini | **長脈絡視窗** 使用長脈絡視窗處理大量多模態資料。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/long-context/intro_long_context.ipynb) |
+| Gemini | **長上下文視窗** 使用長上下文視窗處理大量多模態資料。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/long-context/intro_long_context.ipynb) |
 | Gemini | **脈絡快取簡介** 使用脈絡快取儲存經常使用的資料。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/context-caching/intro_context_caching.ipynb) |
 | Gemini | **使用 Gemini API 產生結構化輸出簡介** 瞭解如何控制 Gemini API 輸出格式，讓資料處理更輕鬆。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/controlled-generation/intro_controlled_generation.ipynb) |
 | Gemini | **使用 OpenAI 程式庫呼叫 Gemini** 瞭解如何使用 Chat Completions 呼叫 Gemini。 | [在 GitHub 上查看](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/chat-completions/intro_chat_completions_api.ipynb) |

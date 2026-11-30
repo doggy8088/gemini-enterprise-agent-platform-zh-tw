@@ -7,18 +7,19 @@ lastmod: "2026-11-20T00:25:24+00:00"
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 這項功能
+> This feature is
 >
-> 受[服務專屬
-> 條款](https://docs.cloud.google.com/terms/service-terms#1)中一般服務條款章節的「Pre-GA Offerings Terms」約束。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 如需更多資訊，請參閱
-> [推出階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 本指南說明如何使用 `ImportIndex` API，將索引資料從 BigQuery 匯入
 Vector Search，簡化

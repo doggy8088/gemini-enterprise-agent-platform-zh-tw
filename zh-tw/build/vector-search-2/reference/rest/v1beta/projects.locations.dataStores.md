@@ -21,7 +21,7 @@ lastmod: "2026-11-11T17:59:19+00:00"
 | `createTime` | ``string (`Timestamp` format)`` 僅供輸出。建立時間戳記，採用 RFC 3339 格式，產生的輸出永遠會正規化為 Z 格式，並使用 0、3、6 或 9 位小數位數。也接受「Z」以外的偏移值。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
 | `updateTime` | ``string (`Timestamp` format)`` 僅供輸出。更新時間戳記，採用 RFC 3339 格式，產生的輸出永遠會正規化為 Z 格式，並使用 0、3、6 或 9 位小數位數。也接受「Z」以外的偏移值。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
 | `labels` | `map (key: string, value: string)` 選填。以鍵值配對形式表示的標籤。包含一組 `"key": value` 配對清單的物件。範例：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
-| `documentType` | ``enum (`DocumentType`)`` 必填。不可變。此 DataStore 中所有 Documents 的不可變內容類型。 |
+| `documentType` | ``enum (`DocumentType`)`` 必填。不可變更。此 DataStore 中所有 Documents 的不可變內容類型。 |
 | `processingConfig` | ``object (`ProcessingConfig`)`` 選填。控管此 DataStore 中的 Documents 如何擷取（剖析、切分與嵌入）的設定。可用 dataStores.patch 變更。變更僅適用於其後處理的 Documents：已在 DataStore 中的 Documents 會保留既有區段，且重新匯入未變更的檔案不會重新處理該檔案。 |
 | `state` | ``enum (`State`)`` 僅供輸出。DataStore 的狀態。 |
 | `collectionName` | `string` 僅供輸出。作為此 DataStore 後端的 Collection 資源名稱，格式為 `projects/{project}/locations/{location}/collections/{collectionId}`。`collectionId` 為 `google-{dataStoreId}`；若該名稱會超過 63 個字元，則為 `google-` 後接 DataStore ID 的雜湊值。後端 Collection 建立完成後才會填入。 |

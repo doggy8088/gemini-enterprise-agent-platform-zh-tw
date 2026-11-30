@@ -110,7 +110,7 @@ Model Armor 會篩查請求與回應中的安全風險，例如間接提示詞�
 - **Interactions blocked**：若您將 Model Armor 設定為 [`INSPECT_AND_BLOCK`](https://docs.cloud.google.com/model-armor/manage-templates.md.txt#templates-metadata) 模式，則為被封鎖的互動次數。這些被封鎖的互動違反了下限設定或範本。
 
 > [!NOTE]
-> **Note:** When Model Armor is configured in `INSPECT_ONLY` mode, violations are logged, but requests proceed to the model. In this mode, you can check what actions Model Armor might take, and because requests aren't blocked, you can also check if the model refused the request independently. Check the `SanitizeOperationLogEntry` records in Cloud Logging and not just the response body.
+> **注意：** 當 Model Armor 設定為 `INSPECT_ONLY` 模式時，違規會被記錄下來，但請求仍會繼續送往模型。在此模式下，您可以查看 Model Armor 可能採取的動作；由於請求不會遭到封鎖，您也可以檢查模型是否自行拒絕了該請求。請查看 Cloud Logging 中的 `SanitizeOperationLogEntry` 記錄，而不只是回應主體。
 
 ## 監控內容安全違規
 
@@ -126,7 +126,7 @@ Model Armor 會篩查請求與回應中的安全風險，例如間接提示詞�
 - **Sensitive data**：涉及[機敏資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference.md.txt)或您自行定義的[自訂資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/creating-custom-infotypes)存在的內容違規。詳情請參閱 [Sensitive Data Protection](https://docs.cloud.google.com/model-armor/overview.md.txt#ma-sensitive-data-prot)。
 
   > [!NOTE]
-  > **Note:** Counts for sensitive data content violations are included in the total violations count but aren't displayed in a separate category.
+  > **注意：** 敏感資料內容違規的計數已包含在違規總數中，但不會另以獨立類別顯示。
 
 如需瞭解這些偵測器的更多資訊，請參閱 [Model Armor 篩選器](https://docs.cloud.google.com/model-armor/overview#ma-filters)。
 

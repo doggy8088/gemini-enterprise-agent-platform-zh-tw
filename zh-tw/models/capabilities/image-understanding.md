@@ -50,13 +50,13 @@ lastmod: "2026-11-24T18:10:13+00:00"
 Gemini 模型支援的語言清單，請參閱模型資訊 [Google 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt)。如需如何設計多模態提示詞的詳細資訊，請參閱[設計多模態提示詞](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/design-multimodal-prompts.md.txt)。
 如果您想直接從行動與 Web 應用程式使用 Gemini，請參閱適用於 Swift、Android、Web、Flutter 與 Unity 應用程式的 [Firebase AI Logic 用戶端 SDK](https://firebase.google.com/docs/ai-logic)。
 
-## API 端點與脈絡視窗限制
+## API 端點與上下文視窗限制
 
-標準 Gemini 3 及後續模型在 `generateContent` 與 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 兩者上，每個請求最多接受 3,000 張圖片與 PDF 合計、1,000 個音訊檔案或 10 部影片（納入純文字檔案時，多模態檔案合計最多 6,500 個）。未遷移的 Gemini 2.5 端點與 `gemini-3.1-pro-preview-customtools` 會強制執行舊版的檔案大小、PDF 頁數（1,000）與 HTTP 或 HTTPS URL 數量限制。實際的請求限制也取決於 API 端點、檔案來源與脈絡視窗：
+標準 Gemini 3 及後續模型在 `generateContent` 與 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 兩者上，每個請求最多接受 3,000 張圖片與 PDF 合計、1,000 個音訊檔案或 10 部影片（納入純文字檔案時，多模態檔案合計最多 6,500 個）。未遷移的 Gemini 2.5 端點與 `gemini-3.1-pro-preview-customtools` 會強制執行舊版的檔案大小、PDF 頁數（1,000）與 HTTP 或 HTTPS URL 數量限制。實際的請求限制也取決於 API 端點、檔案來源與上下文視窗：
 
 - **Interactions API 對 Cloud Storage 檔案的 URI 限制**：[Interactions API 請求](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt#access-storage-files)每個模型互動請求最多支援 100 個不重複的 Cloud Storage（`gs://`）URI，包括透過 `previous_interaction_id` 從先前對話回合延續而來的 URI。`generateContent` 請求支援的 `gs://` URI 數量以模型項目上限為準。
 - **檔案來源、內嵌部分與請求酬載限制**：從 Cloud Storage 參照的個別檔案不得超過 2 GiB 減 500 KiB，從公開 HTTP 或 HTTPS URL 參照的檔案不得超過 15 MiB。在 `generateContent` 與 `streamGenerateContent` 上，每個內嵌附件（`inline_data`）在標準 Gemini 3 及後續模型上不得超過 256 MB，壓縮後的 HTTP 或 gRPC 請求酬載總量不得超過 500 MiB（base64 編碼會增加約 33% 的大小開銷）。在 Interactions API 上，同步或串流請求的壓縮後 HTTP 請求酬載不得超過 256 MiB；當 `service_tier` 設定為 `deferred` 時（須同時將 `background` 與 `store` 設為 `true`），未壓縮的請求不得超過 9.75 MiB。
-- **脈絡視窗**：請求中所有多模態輸入與文字的 token 總數，不得超過模型的輸入 token 上限（標準 Gemini 3 及後續模型為 1,048,576 tokens）。對於標準 Gemini 3 及後續模型，在預設的高解析度下（每張圖片 1,120 tokens），1,048,576-token 的脈絡視窗最多可容納 936 張圖片，除非您將 `media_resolution` 設定為 `medium`（每張圖片 560 tokens）或 `low`（每張圖片 280 tokens）。
+- **上下文視窗**：請求中所有多模態輸入與文字的 token 總數，不得超過模型的輸入 token 上限（標準 Gemini 3 及後續模型為 1,048,576 tokens）。對於標準 Gemini 3 及後續模型，在預設的高解析度下（每張圖片 1,120 tokens），1,048,576-token 的上下文視窗最多可容納 936 張圖片，除非您將 `media_resolution` 設定為 `medium`（每張圖片 560 tokens）或 `low`（每張圖片 280 tokens）。
 
 ## 將圖片加入請求
 

@@ -125,18 +125,19 @@ agent = LanggraphAgent(
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 這項功能
+> This feature is
 >
-> 適用《服務專屬條款》中「Pre-GA Offerings Terms」一節，位於
-> [服務專屬條款](https://docs.cloud.google.com/terms/service-terms#1) 的 General Service Terms 區段。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 <br />
 

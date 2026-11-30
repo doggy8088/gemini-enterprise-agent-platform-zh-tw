@@ -22,7 +22,7 @@ patch `https://{service-endpoint}/v1/{artifact.name}`
 
 ### 查詢參數
 
-`updateMask` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#field-mask` format)`` 選用。指出應更新哪些欄位的 FieldMask。
+`updateMask` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#field-mask` format)`` 選填。指出應更新哪些欄位的 FieldMask。
 
 這是以逗號分隔的欄位完整名稱清單。範例：`"user.displayName,photo"`。
 `allowMissing` `boolean` 若設為 true，且找不到 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.artifacts#Artifact`，系統會建立新的 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.metadataStores.artifacts#Artifact`。

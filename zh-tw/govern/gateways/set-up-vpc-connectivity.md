@@ -236,7 +236,7 @@ Agent Gateway 僅支援最多單一傳遞躍點的[傳遞性 DNS 對等互連](h
      - `NETWORK_ATTACHMENT_NAME`：網路連結名稱。
 
      > [!NOTE]
-     > **Note:** The `networkAttachment` field is immutable once configured on both the connectivity template and the Agent Gateway. You can't change the network attachment of an existing gateway by switching to a different connectivity template.
+     > **注意：** `networkAttachment` 欄位在連線範本與 Agent Gateway 上設定後即不可變更。您無法透過改用不同的連線範本，來變更現有 Gateway 的網路連結。
 
    - `DOMAIN_NAME`：（選用）一或多個用於 DNS 對等互連的網域尾碼（例如 `corp.internal.`、`googleapis.com.` 或 `.`）。針對您要對等互連的每個網域尾碼，在 `domains` 下新增一個清單項目。每個值都必須以結尾的點（`.`）結束，且必須有對應的私人 Cloud DNS 代管區域已授權給目標網路使用。
 
@@ -255,8 +255,7 @@ Agent Gateway 僅支援最多單一傳遞躍點的[傳遞性 DNS 對等互連](h
      - 設為 `NO_ADDITIONAL_ROOTS`，只信任由 `trustConfig` 參數驗證的憑證。
 
      > [!NOTE]
-     > **Note:** The `trustConfig` field is immutable once configured on a connectivity template, and Agent Gateway doesn't automatically pick up in-place changes to `tlsConfig` (such as updating `additionalRoots`) while the connectivity template is attached to a gateway. To update TLS settings, see [Updating
-     > VPC egress settings](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-vpc-connectivity#updating-egress-settings).
+     > **注意：** `trustConfig` 欄位在連線範本上設定後即不可變更，且當連線範本已附加至 Gateway 時，Agent Gateway 不會自動套用 `tlsConfig` 的就地變更（例如更新 `additionalRoots`）。若要更新 TLS 設定，請參閱 [Updating VPC egress settings](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-vpc-connectivity#updating-egress-settings)。
 
 2. **建立連線範本**：
 

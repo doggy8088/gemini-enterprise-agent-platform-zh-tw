@@ -22,7 +22,7 @@ Agent Platform 特徵存放區提供集中式存放庫，用於組織、儲存�
 
 標籤鍵與值不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許國際字元。
 
-如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。一個 Featurestore 最多可關聯 64 個使用者標籤（系統標籤除外）。系統保留的標籤鍵會以 "aiplatform.googleapis.com/" 為前綴，且不可變更。
+如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。一個 Featurestore 最多可關聯 64 個使用者標籤（系統標籤除外）。" 系統保留的標籤鍵會以 "aiplatform.googleapis.com/" 為前綴，且不可變更。
 `onlineServingConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featurestores#OnlineServingConfig`)`` 選填。線上儲存資源的設定。此欄位不應與 `OnlineStoreReplicationConfig` 欄位共存。若此欄位與 OnlineStoreReplicationConfig 皆未設定，特徵存放區將沒有線上存放區，且無法用於線上服務。
 `state` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featurestores#State`)`` 僅供輸出。特徵存放區的狀態。
 `onlineStorageTtlDays` `integer` 選填。要儲存在線上服務儲存空間中的特徵值，以天為單位的 TTL。特徵存放區線上儲存空間會定期移除自特徵產生時間起，超過 `onlineStorageTtlDays` 的過時特徵值。請注意，對於特徵存放區下的每個 EntityType，`onlineStorageTtlDays` 應小於或等於 `offlineStorageTtlDays`。若未設定，預設為 4000 天

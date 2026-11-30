@@ -56,7 +56,7 @@ CodeMender 採用**本機優先的執行模型**：
 CodeMender CLI 執行檔託管於 Artifact Registry。請選擇您作業系統的分頁，下載並安裝 CLI。
 
 > [!NOTE]
-> **Note:** CodeMender is currently available to a limited set of customers in Public Preview. Contact your sales team to get access.
+> **注意：** CodeMender 目前僅向有限數量的客戶提供 Public Preview。如需取得存取權，請聯絡您的銷售團隊。
 
 ### Linux x86_64
 
@@ -276,7 +276,7 @@ cm init --verify
 ```
 
 > [!NOTE]
-> **Note:** If you encounter the message `Resource setup has just started. Please try again shortly.`, initial resource provisioning is underway and typically completes within a few minutes.
+> **注意：** 如果您看到 `Resource setup has just started. Please try again shortly.` 這則訊息，表示初始資源佈建正在進行，通常會在幾分鐘內完成。
 
 ### 檢查服務連線與權限
 
@@ -481,7 +481,7 @@ Google 提供 CodeMender 沙箱作為建議的安全功能。在沙箱環境之�
   ```
 
   > [!NOTE]
-  > **Note:** Granular allow-listing of specific domains or URL patterns (such as only allow-listing `npmjs.org`) is not yet supported; `permissive-open` grants full outbound access to the sandbox.
+  > **注意：** 目前尚不支援針對特定網域或 URL 模式的精細允許清單（例如僅允許 `npmjs.org`）；`permissive-open` 會授予沙箱完整的對外存取權。
 
 - **停用單次執行的沙箱**：以 `--sandbox=false` 旗標執行指令，停用該次執行的 OS 層級沙箱（包括網路隔離）。
 

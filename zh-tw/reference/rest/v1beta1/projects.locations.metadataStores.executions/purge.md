@@ -7,7 +7,7 @@ lastmod: "2026-10-22T16:02:32+00:00"
 
 **完整名稱**：projects.locations.metadataStores.executions.purge
 
-清除 Execution。
+清除 Executions。
 
 ### 端點
 

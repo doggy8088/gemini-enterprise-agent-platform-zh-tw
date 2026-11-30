@@ -8,7 +8,7 @@ lastmod: "2026-11-24T18:03:34+00:00"
 Gemini Enterprise Agent Platform 實作了 Google Cloud 安全性控制項，協助保護您的模型與訓練資料。
 
 > [!NOTE]
-> **Note:** Security controls are not supported for preview models.
+> **注意：** 預覽版模型不支援安全控制項。
 
 下表列出生成式 AI 功能可用的安全性控制項：
 

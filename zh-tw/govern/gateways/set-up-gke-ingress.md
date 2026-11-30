@@ -320,7 +320,7 @@ lastmod: "2026-11-20T00:25:16+00:00"
    ```
 
 > [!NOTE]
-> **Note:** Ensure you have granted the necessary IAM roles, such as `roles/modelarmor.calloutUser`, to your Gateway's service account. For instructions, see [Delegate content security to Model Armor](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#delegate-content-security-model-armor).
+> **注意：** 請確認您已將必要的 IAM 角色（例如 `roles/modelarmor.calloutUser`）授予 Gateway 的服務帳戶。操作說明請參閱 [將內容安全委派給 Model Armor](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#delegate-content-security-model-armor)。
 
 ## 將授權委派給自訂 IDP
 

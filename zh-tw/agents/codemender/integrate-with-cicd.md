@@ -795,7 +795,7 @@ cm find . \
 `payments-security`。
 
 > [!NOTE]
-> **Note:** Without `--since`, `cm stats --jsonl` summarizes the default 7-day (`168h`) window. On self-hosted runners or environments that reuse `$HOME` across runs, isolate each run with a temporary `CM_HOME` directory (for example, `export CM_HOME="$(mktemp -d)"`) or pass a run-scoped `--since` duration so previous runs aren't counted again.
+> **注意：** 若未指定 `--since`，`cm stats --jsonl` 會彙總預設的 7 天（`168h`）期間。在自我託管的執行器或跨執行重複使用 `$HOME` 的環境中，請以暫存的 `CM_HOME` 目錄隔離每次執行（例如 `export CM_HOME="$(mktemp -d)"`），或傳入該次執行專屬的 `--since` 期間，以免先前的執行被重複計入。
 
 `cm stats --jsonl` 行包含 `team_id`（或 `team_ids`）、`model`（或
 `models`）、token 總量（`input_tokens`、`output_tokens`、`cached_tokens`、

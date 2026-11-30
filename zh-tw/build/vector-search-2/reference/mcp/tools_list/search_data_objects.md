@@ -32,7 +32,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | `collectionId` | `string` 必填。要搜尋的 Collection ID。 |
 | `pageSize` | `integer` 選填。標準清單頁面大小。僅 KNN 支援。若未設定，最多會傳回 search_type.top_k 筆結果。最大值為 1000；超過 1000 的值會強制設為 1000。 |
 | `pageToken` | `string` 選填。前一次 `search_data_objects` 呼叫傳回的標準清單頁面 token。 |
-| 聯集欄位 `search_type`。要搜尋的查詢。`search_type` 只能是下列其中之一： ||
+| Union field `search_type`。要搜尋的查詢。`search_type` 只能是下列其中之一： ||
 | `vectorSearch` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.VectorSearch`)`` 向量搜尋操作。 |
 | `semanticSearch` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.SemanticSearch`)`` 語意搜尋操作。 |
 | `textSearch` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.TextSearch`)`` 選填。文字搜尋操作。 |
@@ -51,11 +51,11 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | `outputFields` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.OutputFields`)`` 選填。指定要傳回哪些欄位的遮罩。 |
 | `searchHint` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.SearchHint`)`` 選填。設定搜尋提示。若未指定策略，服務會在有可用索引時使用索引，否則改用預設的 KNN 搜尋。 |
 | `distanceMetric` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/list_indexes#Output.Schema.DistanceMetric`)`` 選填。KNN 搜尋要使用的距離度量。若未指定，預設使用 DOT_PRODUCT。 |
-| 聯集欄位 `vector_type`。指定查詢要使用的向量類型。`vector_type` 只能是下列其中之一： ||
+| Union field `vector_type`。指定查詢要使用的向量類型。`vector_type` 只能是下列其中之一： ||
 | `vector` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.DenseVector`)`` 查詢用的密集向量。 |
 | `sparseVector` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.SparseVector`)`` 查詢用的稀疏向量。 |
 |   ||
-| 聯集欄位 `_top_k`。`_top_k` 只能是下列其中之一： ||
+| Union field `_top_k`。`_top_k` 只能是下列其中之一： ||
 | `topK` | `integer` 選填。要傳回的最近鄰數量。 |
 |   ||
 
@@ -109,7 +109,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。`kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。`kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 表示 JSON `null`。 |
 | `numberValue` | `number` 表示 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。這也無法表示較大的 Int64 值，因為 JSON 格式的數字型別一般不支援。 |
 | `stringValue` | `string` 表示 JSON 字串。 |
@@ -148,7 +148,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `index_type`。要使用的索引類型。`index_type` 只能是下列其中之一： ||
+| Union field `index_type`。要使用的索引類型。`index_type` 只能是下列其中之一： ||
 | `knnHint` | ``object (`KnnHint`)`` 選填。若已設定，搜尋會使用系統預設的 K 近鄰（KNN）索引引擎。 |
 | `indexHint` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.IndexHint`)`` 選填。指定搜尋應使用特定的索引。 |
 |   ||
@@ -162,7 +162,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | 欄位 ||
 |---|---|
 | `name` | `string` 必填。搜尋要使用的索引資源名稱。該索引必須位於相同的專案、位置和集合中。格式：`projects/{project}/locations/{location}/collections/{collection}/indexes/{index}` |
-| 聯集欄位 `params`。索引的參數。`params` 只能是下列其中之一： ||
+| Union field `params`。索引的參數。`params` 只能是下列其中之一： ||
 | `denseScannParams` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.DenseScannParams`)`` 選填。Dense ScaNN 參數。 |
 |   ||
 
@@ -174,7 +174,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `_target_recall`。`_target_recall` 只能是下列其中之一： ||
+| Union field `_target_recall`。`_target_recall` 只能是下列其中之一： ||
 | `targetRecall` | `number` 選填。搜尋的目標召回率。必須是範圍 \[0, 1\] 內的 double 值。搜尋會以達到此召回率水準為目標，但不保證達成。 |
 |   ||
 
@@ -192,7 +192,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | `outputFields` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.OutputFields`)`` 選填。要在搜尋結果中傳回的欄位。 |
 | `filter` | ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。JSON 篩選運算式，例如 `{"genre": {"$eq": "sci-fi"}}`，以 `google.protobuf.Struct` 表示。空的篩選條件（`{}`）會比對所有資料物件。否則，篩選條件中的每個 JSON 物件必須恰好只有一個鍵：可以是對應到一個運算子的欄位名稱（`{"price": {"$lt": 100}}`），或邏輯運算子：帶有篩選條件清單的 `$and` 或 `$or`，或帶有一個篩選條件的 `$not`。欄位運算子及其值：`$eq` 與 `$ne` 接受字串、數字或布林值；`$lt`、`$lte`、`$gt` 與 `$gte` 接受數字；`$in`、`$nin` 與 `$all` 接受字串清單；`$exists` 接受布林值。同一個物件中包含多個鍵（隱含 AND）以及隱含相等（`{"genre": "sci-fi"}`）都會遭到拒絕；請改用 `$and` 與 `$eq`。邏輯運算子最多可巢狀 2 層，例如 `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`。更深層的篩選條件會以 `INVALID_ARGUMENT` 遭到拒絕。 哪些篩選條件會被接受，取決於搜尋的提供方式。若搜尋由近似最近鄰（ANN）索引提供（當 `search_field` 上有就緒的索引時為預設，或透過 `search_hint.index_hint` 選取索引時），每個受篩選的欄位都必須在建立索引時列於 `Index.filter_fields` 中，`$or` 與 `$all` 僅在篩選條件的最上層被接受，且不支援 `$not` 與 `$exists`。並非所有不支援的篩選條件都會遭到拒絕：大多數會產生 `INVALID_ARGUMENT`，但有些會被無聲忽略，因此不要依賴該錯誤。若 `search_field` 上沒有就緒的索引，或已設定 `search_hint.knn_hint`，搜尋會由 K 近鄰（KNN）搜尋提供，不受上述任何篩選限制。 |
 | `searchHint` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.SearchHint`)`` 選填。設定搜尋提示。若未指定策略，服務會在有可用索引時使用索引，否則改用 KNN 搜尋。 |
-| 聯集欄位 `_top_k`。`_top_k` 只能是下列其中之一： ||
+| Union field `_top_k`。`_top_k` 只能是下列其中之一： ||
 | `topK` | `integer` 選填。要傳回的資料物件數量。 |
 |   ||
 
@@ -208,7 +208,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | `dataFieldNames[]` | `string` 選填。要搜尋的資料欄位名稱。 |
 | `outputFields` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/search_data_objects#Input.Schema.OutputFields`)`` 選填。要在搜尋結果中傳回的欄位。 |
 | `filter` | ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。JSON 篩選運算式，例如 `{"genre": {"$eq": "sci-fi"}}`，以 `google.protobuf.Struct` 表示。空的篩選條件（`{}`）會比對所有資料物件。否則，篩選條件中的每個 JSON 物件必須恰好只有一個鍵：可以是對應到一個運算子的欄位名稱（`{"price": {"$lt": 100}}`），或邏輯運算子：帶有篩選條件清單的 `$and` 或 `$or`，或帶有一個篩選條件的 `$not`。欄位運算子及其值：`$eq` 與 `$ne` 接受字串、數字或布林值；`$lt`、`$lte`、`$gt` 與 `$gte` 接受數字；`$in`、`$nin` 與 `$all` 接受字串清單；`$exists` 接受布林值。同一個物件中包含多個鍵（隱含 AND）以及隱含相等（`{"genre": "sci-fi"}`）都會遭到拒絕；請改用 `$and` 與 `$eq`。邏輯運算子最多可巢狀 2 層，例如 `{"$and": [{"$or": [{"a": {"$eq": 1}}, {"b": {"$eq": 2}}]}]}`。更深層的篩選條件會以 `INVALID_ARGUMENT` 遭到拒絕。 |
-| 聯集欄位 `_top_k`。`_top_k` 只能是下列其中之一： ||
+| Union field `_top_k`。`_top_k` 只能是下列其中之一： ||
 | `topK` | `integer` 選填。要傳回的結果數量。 |
 |   ||
 
@@ -216,7 +216,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` 型別聯集的空值。
+`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` Union type的空值。
 
 型別為 `NullValue` 的欄位若值不是 `0`，即視為無效。大多數 ProtoJSON 序列化器不論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返轉換後會回到 `0` 值。
 
@@ -274,7 +274,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 | 欄位 ||
 |---|---|
 | `dataObject` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.DataObject`)`` 僅供輸出。符合的資料物件。 |
-| 聯集欄位 `_distance`。`_distance` 只能是下列其中之一： ||
+| Union field `_distance`。`_distance` 只能是下列其中之一： ||
 | `distance` | `number` 僅供輸出。BatchSearchDataObjects 傳回的相似度距離或排序器分數。 |
 |   ||
 
@@ -334,7 +334,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。`kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。`kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 表示 JSON `null`。 |
 | `numberValue` | `number` 表示 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。這也無法表示較大的 Int64 值，因為 JSON 格式的數字型別一般不支援。 |
 | `stringValue` | `string` 表示 JSON 字串。 |
@@ -372,7 +372,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `vector_type`。向量的類型。`vector_type` 只能是下列其中之一： ||
+| Union field `vector_type`。向量的類型。`vector_type` 只能是下列其中之一： ||
 | `dense` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.DenseVector`)`` 密集向量。 |
 | `sparse` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.SparseVector`)`` 稀疏向量。 |
 |   ||
@@ -402,7 +402,7 @@ lastmod: "2026-10-29T11:42:43+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` 型別聯集的空值。
+`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` Union type的空值。
 
 型別為 `NullValue` 的欄位若值不是 `0`，即視為無效。大多數 ProtoJSON 序列化器不論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返轉換後會回到 `0` 值。
 

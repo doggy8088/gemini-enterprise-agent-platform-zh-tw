@@ -26,7 +26,7 @@ Gemini Enterprise Agent Platform 上部署及查詢本模型。
 
 ## 硬體與部署需求
 
-由於 AlphaGenome 的深層架構與 1 MB 脈絡視窗，本
+由於 AlphaGenome 的深層架構與 1 MB 上下文視窗，本
 模型有嚴格的硬體與記憶體需求。本節涵蓋
 下列主題：
 
@@ -54,7 +54,7 @@ Agent Platform 端點。
 - **NVIDIA H100 Mega (80 GB)**：`a3-megagpu-8g`
 
 > [!NOTE]
-> **Note:** The 40 GB A100 `a2-highgpu` series isn't supported.
+> **注意：** 不支援 40 GB A100 `a2-highgpu` 系列。
 
 詳細規格請參閱[設定推論的運算資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute.md.txt#machine-types)。
 
@@ -170,7 +170,7 @@ dna_model = dna_client_http.create_http_client(
 使用 `predict_sequence` 預測原始 DNA 字串的基因組模態：
 
 > [!NOTE]
-> **Note:** The sequence must be padded to a supported context length (up to 1 MB).
+> **注意：** 序列必須填補至受支援的上下文長度（上限為 1 MB）。
 
 ```python
 # Pad a synthetic sequence to 1 MB using 'N' for unknown/padding bases
@@ -379,7 +379,7 @@ dna_model = dna_client_http.create_http_client(
 使用 `predict_sequence` 預測原始 DNA 字串的基因組模態：
 
 > [!NOTE]
-> **Note:** The sequence must be padded to exactly 1 MB.
+> **注意：** 序列必須精確填補至 1 MB。
 
 ```python
 # Pad a synthetic sequence to 1 MB using 'N' for unknown/padding bases

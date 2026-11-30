@@ -37,7 +37,7 @@ Gemini 3.8 Flash-Lite TTS（`gemini-3.8-flash-lite-tts`）是 Google 快速、
 [定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
 
 | 模型 ID | `gemini-3.8-flash-lite-tts` ||
-| 模態 | 文字 僅輸入 圖片 不支援 音訊 僅輸出 影片 不支援 ||
+| 模態 | 文字 僅輸入 圖片 不支援 音訊 僅供輸出 影片 不支援 ||
 | Token 限制 | 輸入 token 限制 | 8,192 |
 | Token 限制 | 輸出 token 限制 | 16,384 |
 | 功能 | - [單一講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#single-speaker) 支援 - [多講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#multi-speaker) 支援 - [串流](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#streaming) 支援 - [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) Preview 功能 支援 - [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) Preview 功能 支援 ||

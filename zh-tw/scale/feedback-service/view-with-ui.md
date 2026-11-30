@@ -10,16 +10,16 @@ lastmod: "2026-11-20T00:24:58+00:00"
 > **Preview**
 >
 >
-> 這項功能
+> This feature is
 >
-> 適用《服務專屬條款》「一般服務條款」一節中的「Pre-GA 產品條款」
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
 > [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1)。
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 如需詳細資訊，請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 本頁說明如何在 Google Cloud 主控台中查看收到的最終使用者意見回饋。
 

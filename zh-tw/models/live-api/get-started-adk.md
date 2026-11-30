@@ -114,8 +114,7 @@ lastmod: "2026-11-20T00:25:38+00:00"
    ```
 
    > [!NOTE]
-   > **Note:** If you use Windows and encounter a `NotImplementedError`, run `adk web
-   > --no-reload` instead.
+   > **注意：** 如果您使用 Windows 並遇到 `NotImplementedError`，請改為執行 `adk web --no-reload`。
 
 4. 開啟終端機中提供的網址，通常是 `http://localhost:8000` 或 `http://127.0.0.1:8000`。
 
@@ -145,7 +144,7 @@ lastmod: "2026-11-20T00:25:38+00:00"
 若要使用影片輸入，請重新載入網頁瀏覽器並點擊相機按鈕。提出像是「What do you see?」的問題，代理程式會描述影片輸入的內容。
 
 > [!NOTE]
-> **Note:** Click the microphone or camera button only once to start streaming. Clicking the buttons multiple times is not supported.
+> **注意：** 如要開始串流，麥克風或相機按鈕只需點按一次。多次點按這些按鈕不受支援。
 
 ## 停止開發 UI
 

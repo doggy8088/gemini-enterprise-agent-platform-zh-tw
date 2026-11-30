@@ -18541,7 +18541,7 @@ VAD 訊號的類型。
 
 | Fields ||
 |---|---|
-| `machine_spec` | `MachineSpec` 選填。不可變。單一機器的規格。 |
+| `machine_spec` | `MachineSpec` 選填。不可變更。單一機器的規格。 |
 | `replica_count` | `int64` 選填。此工作站集區要使用的工作站複本數量。 |
 | `nfs_mounts[]` | `NfsMount` 選填。NFS 掛接規格清單。 |
 | `lustre_mounts[]` | `LustreMount` 選填。Lustre 掛接清單。 |

@@ -60,9 +60,9 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 | `allowQueueing` | `boolean` 選填。當達到 max_concurrent_runs 上限時，是否可將新的排定執行排入佇列。若設為 true，新的執行會排入佇列，而不是略過。預設為 false。 |
 | `catchUp` | `boolean` 僅供輸出。當排程從 PAUSED 狀態恢復時，是否要回填錯過的執行。若設為 true，所有錯過的執行都會被排程。新的執行會在回填完成後排程。預設為 false。 |
 | `lastScheduledRunResponse` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/create_notebook_execution_schedule#Input.Schema.RunResponse`)`` 僅供輸出。最後一次排程執行的回應。這是啟動已排程請求的回應，而不是執行由這些請求建立的作業/工作（若適用）的回應。若尚未排程任何執行，則未設定。 |
-| 聯集欄位 `time_specification`。必填。用於啟動排程執行的時間規格。 `time_specification` 只能是下列其中之一： ||
+| Union field `time_specification`。必填。用於啟動排程執行的時間規格。 `time_specification` 只能是下列其中之一： ||
 | `cron` | `string` Cron 排程（<https://en.wikipedia.org/wiki/Cron>) 以啟動排程執行。若要明確設定 cron tab 的時區，請在 cron tab 中套用前置字串：「CRON_TZ=${IANA_TIME_ZONE}」或「TZ=${IANA_TIME_ZONE}」。${IANA_TIME_ZONE} 只能是來自 IANA 時區資料庫的有效字串。例如，「CRON_TZ=America/New_York 1 \* \* \* \*」，或「TZ=America/New_York 1 \* \* \* \*」。 |
-| 聯集欄位 `request`。必填。用於啟動排程執行的 API 請求範本。請求範本不支援使用者指定的 ID。 `request` 只能是下列其中之一： ||
+| Union field `request`。必填。用於啟動排程執行的 API 請求範本。請求範本不支援使用者指定的 ID。 `request` 只能是下列其中之一： ||
 | `createPipelineJobRequest` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/create_notebook_execution_schedule#Input.Schema.CreatePipelineJobRequest`)`` 的請求 `PipelineService.CreatePipelineJob`。CreatePipelineJobRequest.parent 欄位為必填（格式：projects/{project}/locations/{location}）。 |
 | `createNotebookExecutionJobRequest` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/notebook_execution_create_job#Input.Schema.CreateNotebookExecutionJobRequest`)`` 的請求 `NotebookService.CreateNotebookExecutionJob`. |
 
@@ -148,7 +148,7 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。 `kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。 `kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 代表 JSON `null`. |
 | `numberValue` | `number` 代表 JSON 數字。不得為 `NaN`, `Infinity` 或 `-Infinity`，因為 JSON 不支援這些項目。這也無法表示大型 Int64 值，因為 JSON 格式的數字類型通常不支援這些值。 |
 | `stringValue` | `string` 代表 JSON 字串。 |
@@ -240,7 +240,7 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `details`. `details` 只能是下列其中之一： ||
+| Union field `details`. `details` 只能是下列其中之一： ||
 | `containerDetail` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/create_notebook_execution_schedule#Input.Schema.ContainerDetail`)`` 僅供輸出。容器執行器的詳細資訊。 |
 | `customJobDetail` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/create_notebook_execution_schedule#Input.Schema.CustomJobDetail`)`` 僅供輸出。自訂作業執行器的詳細資訊。 |
 
@@ -442,7 +442,7 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `value`. `value` 只能是下列其中之一： ||
+| Union field `value`. `value` 只能是下列其中之一： ||
 | `intValue` | `string (https://developers.google.com/discovery/v1/type-format format)` 整數值。 |
 | `doubleValue` | `number` double 值。 |
 | `stringValue` | `string` 字串值。 |
@@ -477,7 +477,7 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`. `kind` 只能是下列其中之一： ||
+| Union field `kind`. `kind` 只能是下列其中之一： ||
 | `artifactId` | `string` 來自 MLMD 的 Artifact resource id。其為 artifact resource name 的最後一部分： `projects/{project}/locations/{location}/metadataStores/default/artifacts/{artifact_id}`。構件必須留在與 pipeline 相同的專案、位置和預設中繼資料存放區內。 |
 
 ### EncryptionSpec
@@ -554,19 +554,19 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 | `labels` | `map (key: string, value: string)` 用於組織 NotebookExecutionJobs 且含有使用者定義中繼資料的標籤。標籤鍵與值長度不得超過 64 個字元（Unicode 碼點），只能包含小寫字母、數字字元、底線與連字號。允許使用國際字元。請參閱 <https://goo.gl/xmQnxf> 如需更多資訊與標籤範例。系統保留的標籤鍵會加上「aiplatform.googleapis.com/」前置字串，且不可變更。一個物件，包含一份清單，內容為 `"key": value` 配對。範例： `{ "name": "wrench", "mass": "1.3kg", "count": "3" }`. |
 | `kernelName` | `string` 在 Notebook 執行期間要使用的核心名稱。若未設定，則使用預設核心。 |
 | `encryptionSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.EncryptionSpec`)`` notebook 執行工作的客戶管理加密金鑰規格。此欄位會自動填入，若 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/colab_enterprise_create_notebook_runtime_template#Input.Schema.NotebookRuntimeTemplate` 具有加密規格。 |
-| 聯集欄位 `notebook_source`。輸入筆記本。 `notebook_source` 只能是下列其中之一： ||
+| Union field `notebook_source`。輸入筆記本。 `notebook_source` 只能是下列其中之一： ||
 | `dataformRepositorySource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/notebook_execution_create_job#Input.Schema.DataformRepositorySource`)`` 指向單一檔案 Notebook 儲存庫的 Dataform Repository。 |
 | `gcsNotebookSource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/notebook_execution_create_job#Input.Schema.GcsNotebookSource`)`` 指向 ipynb 檔案的 Cloud Storage url。格式： `gs://bucket/notebook_file.ipynb` |
 | `directNotebookSource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/notebook_execution_create_job#Input.Schema.DirectNotebookSource`)`` 輸入 notebook 檔案的內容。 |
-| 聯集欄位 `environment_spec`。用於執行工作的運算設定。 `environment_spec` 只能是下列其中之一： ||
+| Union field `environment_spec`。用於執行工作的運算設定。 `environment_spec` 只能是下列其中之一： ||
 | `notebookRuntimeTemplateResourceName` | `string` 作為運算設定來源的 NotebookRuntimeTemplate。 |
 | `customEnvironmentSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/notebook_execution_create_job#Input.Schema.CustomEnvironmentSpec`)`` 執行作業的自訂運算設定。 |
-| 聯集欄位 `execution_sink`。儲存 Notebook 執行結果的位置。 `execution_sink` 只能是下列其中之一： ||
+| Union field `execution_sink`。儲存 Notebook 執行結果的位置。 `execution_sink` 只能是下列其中之一： ||
 | `gcsOutputUri` | `string` 要將結果上傳至的 Cloud Storage 位置。格式： `gs://bucket-name` |
-| 聯集欄位 `execution_identity`. 執行時要採用的身分。 `execution_identity` 只能是下列其中之一： ||
+| Union field `execution_identity`. 執行時要採用的身分。 `execution_identity` 只能是下列其中之一： ||
 | `executionUser` | `string` 用來執行 execution 的使用者電子郵件。僅支援 Colab 執行階段。|
 | `serviceAccount` | `string` 用來執行該執行作業的服務帳戶。 |
-| 聯集欄位 `runtime_environment`。筆記本執行作業的執行階段環境。若未指定，則使用 Colab 的預設執行階段。 `runtime_environment` 只能是下列其中之一： ||
+| Union field `runtime_environment`。筆記本執行作業的執行階段環境。若未指定，則使用 Colab 的預設執行階段。 `runtime_environment` 只能是下列其中之一： ||
 | `workbenchRuntime` | ``object (`WorkbenchRuntime`)`` 要用於 Notebook 執行作業的 Workbench 執行階段設定。 |
 
 ### DataformRepositorySource

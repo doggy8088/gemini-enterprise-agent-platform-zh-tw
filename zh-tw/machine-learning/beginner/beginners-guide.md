@@ -283,7 +283,7 @@ Agent Platform 在資料集匯入後，提供資料集的總覽。審查您匯�
 #### 我可以在 Agent Platform 中執行哪些分析？
 
 > [!NOTE]
-> **Note:** The following information applies to the classification objective only.
+> **注意：** 以下資訊僅適用於分類目標。
 
 在 Agent Platform 評估區段中，您可以使用模型在測試範例上的輸出，以及常見的機器學習指標，來評估自訂模型的效能。在本節中，我們將涵蓋這些概念各自的含義。
 
@@ -480,7 +480,7 @@ Agent Platform 會自動使用您 10% 的資料（或者，如果您自行選擇
 部署您的模型，使其可透過 REST API 用於推論請求。線上推論是同步的（即時的），意味著它會快速傳回推論，但每個 API 呼叫僅接受一個推論請求。如果您的模型是應用程式的一部分，且系統的某些部分依賴快速的推論周轉，線上推論就很有用。
 
 > [!NOTE]
-> **Note:** Online inference is not available for forecasting models.
+> **注意：** 預測模型不提供線上推論。
 
 ### Clean up
 

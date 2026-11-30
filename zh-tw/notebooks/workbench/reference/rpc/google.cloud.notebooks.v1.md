@@ -453,7 +453,7 @@ Cloud AI Platform Notebooks 的 API v1 服務。
 | `description` | `string` 這個環境的簡短說明。 |
 | `post_startup_script` | `string` Bash 指令碼的路徑，會在筆記本執行個體完全開機後自動執行。路徑必須是網址或 Cloud Storage 路徑。例如：`"gs://path-to-file/file-name"` |
 | `create_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 僅供輸出。這個環境建立的時間。 |
-| 聯集欄位 `image_type`。環境的類型；可以是 VM 映像或容器映像。`image_type` 只能是下列其中一項： ||
+| Union field `image_type`。環境的類型；可以是 VM 映像或容器映像。`image_type` 只能是下列其中一項： ||
 | `vm_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.VmImage` 使用 Compute Engine VM 映像啟動筆記本執行個體。 |
 | `container_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.ContainerImage` 使用容器映像啟動筆記本執行個體。 |
 
@@ -531,7 +531,7 @@ Cloud AI Platform Notebooks 的 API v1 服務。
 | `job_type` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.ExecutionTemplate.JobType` 這個執行作業要使用的工作類型。 |
 | `kernel_spec` | `string` 要使用的核心規格名稱。如果執行目標上的核心規格名稱與輸入筆記本檔案中的名稱不符，就必須指定。 |
 | `tensorboard` | `string` 這個執行作業將上傳 Tensorboard 記錄的 Vertex AI \[Tensorboard\] 資源名稱。格式：`projects/{project}/locations/{location}/tensorboards/{tensorboard}` |
-| 聯集欄位 `job_parameters`。執行類型的參數。注意：目前 VertexAI 工作沒有額外參數。`job_parameters` 只能是下列其中一項： ||
+| Union field `job_parameters`。執行類型的參數。注意：目前 VertexAI 工作沒有額外參數。`job_parameters` 只能是下列其中一項： ||
 | `dataproc_parameters` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.ExecutionTemplate.DataprocParameters` Dataproc JobType 執行作業使用的參數。 |
 | `vertex_ai_parameters` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.ExecutionTemplate.VertexAIParameters` Vertex AI JobType 執行作業使用的參數。 |
 
@@ -711,7 +711,7 @@ Vertex AI JobType 執行作業使用的參數。
 | `create_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 僅供輸出。執行個體建立時間。 |
 | `update_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 僅供輸出。執行個體更新時間。 |
 | `instance_migration_eligibility` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.InstanceMigrationEligibility` 僅供輸出。檢查從 UmN 移轉至 WbI 的可行性。 |
-| 聯集欄位 `environment`。環境的類型；可以是 VM 映像或容器映像。`environment` 只能是下列其中一項： ||
+| Union field `environment`。環境的類型；可以是 VM 映像或容器映像。`environment` 只能是下列其中一項： ||
 | `vm_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.VmImage` 使用 Compute Engine VM 映像啟動筆記本執行個體。 |
 | `container_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.ContainerImage` 使用容器映像啟動筆記本執行個體。 |
 | `migrated` | `bool` 僅供輸出。布林值，指出這台筆記本是否已移轉至 Workbench Instance |
@@ -1248,7 +1248,7 @@ MigrateInstance 的空白訊息回應類型。
 | `update_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 僅供輸出。Runtime 更新時間。 |
 | `labels` | `map<string, string>` 選填。要與這個受管理筆記本或 Runtime 建立關聯的標籤。標籤**鍵**必須包含 1 至 63 個字元，且必須符合 [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt)。標籤**值**可以為空，但如果存在，必須包含 1 至 63 個字元，且必須符合 [RFC 1035](https://www.ietf.org/rfc/rfc1035.txt)。與叢集建立關聯的標籤不得超過 32 個。 |
 | `runtime_migration_eligibility` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.RuntimeMigrationEligibility` 僅供輸出。檢查從 GmN 移轉至 WbI 的可行性。 |
-| 聯集欄位 `runtime_type`。執行階段的類型；目前僅支援 Compute Engine VM。`runtime_type` 只能是下列其中一項： ||
+| Union field `runtime_type`。執行階段的類型；目前僅支援 Compute Engine VM。`runtime_type` 只能是下列其中一項： ||
 | `virtual_machine` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v1#google.cloud.notebooks.v1.VirtualMachine` 使用 Compute Engine VM 映像啟動受管理筆記本執行個體。 |
 | `migrated` | `bool` 僅供輸出。布林值，指出這台筆記本是否已移轉至 Workbench Instance |
 
@@ -1646,6 +1646,6 @@ vNIC 驅動程式的類型。預設值應為 UNSPECIFIED_NIC_TYPE。
 | Fields ||
 |---|---|
 | `project` | `string` 必填。這個 VM 映像所屬的 Google Cloud 專案名稱。格式：`{project_id}` |
-| 聯集欄位 `image`。外部 Compute Engine VM 映像的參照。`image` 只能是下列其中一項： ||
+| Union field `image`。外部 Compute Engine VM 映像的參照。`image` 只能是下列其中一項： ||
 | `image_name` | `string` 使用 VM 映像名稱尋找映像。 |
 | `image_family` | `string` 使用這個 VM 映像系列尋找映像；將使用這個系列中最新的映像。 |

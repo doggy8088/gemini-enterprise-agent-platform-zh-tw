@@ -20,7 +20,7 @@ FeatureView 代表 FeatureOnlineStore 依據其 syncConfig 所提供的值。
 
 標籤鍵與值不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許國際字元。
 
-如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。 一個 FeatureOnlineStore 最多可關聯 64 個使用者標籤（系統標籤除外）。系統保留的標籤鍵以 "aiplatform.googleapis.com/" 為前綴，且不可變更。
+如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。 一個 FeatureOnlineStore 最多可關聯 64 個使用者標籤（系統標籤除外）。" 系統保留的標籤鍵以 "aiplatform.googleapis.com/" 為前綴，且不可變更。
 `syncConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews#SyncConfig`)`` 設定此 FeatureView 的資料同步／更新時機。同步結束時，此 FeatureView 各 entityId 的最新 featureValues 即可供線上提供服務。
 `indexConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews#IndexConfig`)`` 選填。 為向量搜尋準備索引的設定。其中包含從來源資料建立索引所需的設定，以便在線上提供服務期間執行近似最近鄰（亦即 ANN）演算法搜尋。
 `optimizedConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.featureOnlineStores.featureViews#OptimizedConfig`)`` 選填。 在 Optimized FeatureOnlineStore 下建立之 FeatureView 的設定。

@@ -50,7 +50,7 @@ get `https://{service-endpoint}/v1/{parent}/batchPredictionJobs`
 
 ### 回應主體
 
-`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs/list#google.cloud.aiplatform.v1.JobService.ListBatchPredictionJobs` 的回應訊息
+`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs/list#google.cloud.aiplatform.v1.JobService.ListBatchPredictionJobs` 的回應訊息。
 
 若成功，回應主體包含下列結構的資料：
 欄位 `batchPredictionJobs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.batchPredictionJobs#BatchPredictionJob`)`` 所要求頁面中的 BatchPredictionJobs 清單。

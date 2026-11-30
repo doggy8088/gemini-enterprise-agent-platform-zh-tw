@@ -7,19 +7,19 @@ lastmod: "2026-11-20T00:25:38+00:00"
 
 > [!WARNING]
 >
-> **預覽版**
+> **Preview**
 >
 >
-> 這項功能
+> This feature is
 >
-> 適用《服務專屬條款》「一般服務條款」一節中的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
 > [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1)。
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳細資訊請參閱
-> [推出階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 代管擷取管線會將資料存放區中的文件匯入 Agent Retrieval，轉換為您可以用文字查詢搜尋的 [Data Objects](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/data-objects/data-objects.md.txt) 與 [Collections](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/collections/collections.md.txt)，並自動為您處理剖析、切割、嵌入與索引建立。
 

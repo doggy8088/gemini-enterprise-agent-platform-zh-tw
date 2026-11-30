@@ -64,7 +64,7 @@ lastmod: "2026-10-29T11:42:23+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。`kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。`kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 表示 JSON `null`。 |
 | `numberValue` | `number` 表示 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。這也無法表示較大的 Int64 值，因為 JSON 格式的數字型別一般不支援。 |
 | `stringValue` | `string` 表示 JSON 字串。 |
@@ -99,7 +99,7 @@ lastmod: "2026-10-29T11:42:23+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` 型別聯集的空值。
+`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` Union type的空值。
 
 型別為 `NullValue` 的欄位若值不是 `0`，即視為無效。大多數 ProtoJSON 序列化器不論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返轉換後會回到 `0` 值。
 
@@ -178,7 +178,7 @@ lastmod: "2026-10-29T11:42:23+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。`kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。`kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 表示 JSON `null`。 |
 | `numberValue` | `number` 表示 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。這也無法表示較大的 Int64 值，因為 JSON 格式的數字型別一般不支援。 |
 | `stringValue` | `string` 表示 JSON 字串。 |
@@ -216,7 +216,7 @@ lastmod: "2026-10-29T11:42:23+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `vector_type`。向量的類型。`vector_type` 只能是下列其中之一： ||
+| Union field `vector_type`。向量的類型。`vector_type` 只能是下列其中之一： ||
 | `dense` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.DenseVector`)`` 密集向量。 |
 | `sparse` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/mcp/tools_list/get_data_object#Output.Schema.SparseVector`)`` 稀疏向量。 |
 |   ||
@@ -246,7 +246,7 @@ lastmod: "2026-10-29T11:42:23+00:00"
 
 表示 JSON `null`。
 
-`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` 型別聯集的空值。
+`NullValue` 是哨兵值，使用只有單一值的列舉來表示 `Value` Union type的空值。
 
 型別為 `NullValue` 的欄位若值不是 `0`，即視為無效。大多數 ProtoJSON 序列化器不論整數值為何，都會將設定了 `null_value` 的 `Value` 輸出為 JSON `null`，因此往返轉換後會回到 `0` 值。
 

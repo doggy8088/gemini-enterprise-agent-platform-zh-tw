@@ -7,17 +7,19 @@ lastmod: "2026-11-20T00:25:09+00:00"
 
 > [!WARNING]
 >
-> **預覽**
+> **Preview**
 >
 >
-> 本功能
+> This feature is
 >
-> 須遵守 [Service Specific Terms](https://docs.cloud.google.com/terms/service-terms#1) 中 General Service Terms 章節的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+> [Service Specific
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳情請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 ## 開始之前
 

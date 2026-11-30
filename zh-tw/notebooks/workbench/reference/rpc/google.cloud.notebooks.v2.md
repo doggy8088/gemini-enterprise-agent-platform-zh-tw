@@ -347,7 +347,7 @@ GPU 驅動程式設定
 | `gpu_driver_config` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.GPUDriverConfig` 選填。GPU 驅動程式設定。 |
 | `confidential_instance_config` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.ConfidentialInstanceConfig` 選填。機密執行個體設定。 |
 | `instance_id` | `string` 僅供輸出。Compute Engine 執行個體資源的專屬 ID。 |
-| 聯集欄位 `image`。映像的類型；可以是 VM 映像或容器映像。`image` 只能是下列其中一項： ||
+| Union field `image`。映像的類型；可以是 VM 映像或容器映像。`image` 只能是下列其中一項： ||
 | `vm_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.VmImage` 選填。使用 Compute Engine VM 映像啟動筆記本執行個體。 |
 | `container_image` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.ContainerImage` 選填。使用容器映像啟動筆記本執行個體。 |
 
@@ -415,7 +415,7 @@ ConfigImage 代表可用於建立 WbI 的映像版本
 | `enable_third_party_identity` | `bool` 選填。指出筆記本是否可透過第三方身分識別提供者存取的旗標。 |
 | `enable_managed_euc` | `bool` 選填。啟用這個執行個體的受管理終端使用者憑證的旗標。 |
 | `enable_deletion_protection` | `bool` 選填。如果為 true，這個 Workbench Instance 將啟用刪除保護。如果為 false，這個 Workbench Instance 將停用刪除保護。 |
-| 聯集欄位 `infrastructure`。筆記本執行個體的設定。`infrastructure` 只能是下列其中一項： ||
+| Union field `infrastructure`。筆記本執行個體的設定。`infrastructure` 只能是下列其中一項： ||
 | `gce_setup` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.GceSetup` 選填。筆記本的 Compute Engine 設定。使用筆記本定義的欄位。 |
 
 ## ListInstancesRequest
@@ -492,7 +492,7 @@ vNIC 驅動程式的類型。預設值應為 NIC_TYPE_UNSPECIFIED。
 | Fields ||
 |---|---|
 | `notebook_instance` | `string` 必填。格式：`projects/{project_id}/locations/{location}/instances/{instance_id}` 授權需要在指定資源 `notebookInstance` 上具備下列 [IAM](https://cloud.google.com/iam/docs/) 權限：- `notebooks.instances.update` |
-| 聯集欄位 `Disk`。可調整大小的磁碟類型：開機磁碟或資料磁碟 `Disk` 只能是下列其中一項： ||
+| Union field `Disk`。可調整大小的磁碟類型：開機磁碟或資料磁碟 `Disk` 只能是下列其中一項： ||
 | `boot_disk` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.BootDisk` 必填。要調整大小的開機磁碟。只會使用 disk_size_gb。 |
 | `data_disk` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.DataDisk` 必填。要調整大小的資料磁碟。只會使用 disk_size_gb。 |
 
@@ -503,7 +503,7 @@ vNIC 驅動程式的類型。預設值應為 NIC_TYPE_UNSPECIFIED。
 | Fields ||
 |---|---|
 | `name` | `string` 必填。格式：`projects/{project_id}/locations/{location}/instances/{instance_id}` 授權需要在指定資源 `name` 上具備下列 [IAM](https://cloud.google.com/iam/docs/) 權限：- `notebooks.instances.update` |
-| 聯集欄位 `Source`。要還原的來源。`Source` 只能是下列其中一項： ||
+| Union field `Source`。要還原的來源。`Source` 只能是下列其中一項： ||
 | `snapshot` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.Snapshot` 要用於還原的快照。 |
 
 ## RollbackInstanceRequest
@@ -610,7 +610,7 @@ VM 映像升級記錄的項目。
 | `framework` | `string` 選填。這個筆記本執行個體的架構。 |
 | `version` | `string` 選填。這次升級前筆記本執行個體的版本。 |
 | `state` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.UpgradeHistoryEntry.State` 僅供輸出。這個執行個體升級記錄項目的狀態。 |
-| `create_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 不可變動。這個執行個體升級記錄項目建立的時間。 |
+| `create_time` | `https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` 不可變更。這個執行個體升級記錄項目建立的時間。 |
 | `action` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rpc/google.cloud.notebooks.v2#google.cloud.notebooks.v2.UpgradeHistoryEntry.Action` 選填。動作。回復或升級。 |
 | `target_version` | `string` 選填。目標 VM 版本，例如 m63。 |
 
@@ -652,6 +652,6 @@ VM 映像升級記錄的項目。
 |---|---|
 | `project` | `string` 必填。這個 VM 映像所屬的 Google Cloud 專案名稱。格式：`{project_id}` |
 | `image_description` | `string` 僅供輸出。執行個體上執行之映像的人類可讀說明（例如 "Debian 11, Python 3.10"），於讀取時根據映像版本設定（可信來源）衍生。無法識別的開機磁碟映像會設為 "Custom"。 |
-| 聯集欄位 `image`。外部 Compute Engine VM 映像的參照。`image` 只能是下列其中一項： ||
+| Union field `image`。外部 Compute Engine VM 映像的參照。`image` 只能是下列其中一項： ||
 | `name` | `string` 選填。使用 VM 映像名稱尋找映像。 |
 | `family` | `string` 選填。使用這個 VM 映像系列尋找映像；將使用這個系列中最新的映像。 |

@@ -91,8 +91,7 @@ Agent Platform 執行時，通常是以 Google 為您的 Google Cloud 專案建�
 設定 Agent Platform 為某個資源使用特定服務帳戶的流程，稱為將服務帳戶[*附加*到資源](https://docs.cloud.google.com/iam/docs/attach-service-accounts#attaching-to-resources)。下列各節說明如何將[您在上一節建立的服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/custom-service-account#setup)附加到數個 Agent Platform 資源。
 
 > [!NOTE]
-> **Note:** To attach the service account, you must have the `iam.serviceAccounts.actAs` permission for the service account. If you successfully completed the previous section of this guide, then you likely already have this permission. If you don't have the permission, ask a project administrator to give you access by granting you the [Service Account User role
-> (`roles/iam.serviceAccountUser`)](https://docs.cloud.google.com/iam/docs/service-account-permissions#user-role) for the custom service account.
+> **注意：** 如要附加服務帳戶，您必須擁有該服務帳戶的 `iam.serviceAccounts.actAs` 權限。如果您已成功完成本指南前一節的步驟，您很可能已擁有此權限。如果您沒有此權限，請要求專案管理員將自訂服務帳戶的 [Service Account User 角色 (`roles/iam.serviceAccountUser`)](https://docs.cloud.google.com/iam/docs/service-account-permissions#user-role) 授予您，以提供存取權。
 
 #### 將服務帳戶附加到自訂訓練資源
 

@@ -64,7 +64,7 @@ lastmod: "2026-06-09T17:57:15+00:00"
 | `name` | `string` 伺服器指派的名稱，僅在最初傳回它的同一服務內唯一。若您使用預設 HTTP 對應，則 `name` 應為資源名稱，結尾為 `operations/{unique_id}`. |
 | `metadata` | `object` 與作業相關聯的服務專屬中繼資料。它通常包含進度資訊，以及建立時間等常見中繼資料。部分服務可能不會提供這類中繼資料。任何會傳回長時間執行作業的方法，都應記載中繼資料類型（若有）。包含任意類型欄位的物件。一個額外欄位 `"@type"` 包含可識別型別的 URI。範例： `{ "id": 1234, "@type": "types.example.com/standard/id" }`. |
 | `done` | `boolean` 若值為 `false`，表示作業仍在進行中。若 `true`，作業已完成，且任一 `error` 或 `response` 可用。 |
-| 聯集欄位 `result`。作業結果，可以是其中一個 `error` 或有效的 `response`。如果 `done` == `false`，既不是 `error` 亦非 `response` 已設定。如果 `done` == `true`，只能是下列其中之一 `error` 或 `response` 可以設定。部分服務可能不會提供結果。 `result` 只能是下列其中之一： ||
+| Union field `result`。作業結果，可以是其中一個 `error` 或有效的 `response`。如果 `done` == `false`，既不是 `error` 亦非 `response` 已設定。如果 `done` == `true`，只能是下列其中之一 `error` 或 `response` 可以設定。部分服務可能不會提供結果。 `result` 只能是下列其中之一： ||
 | `error` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/create_endpoint#Output.Schema.Status`)`` 作業失敗或取消時的錯誤結果。 |
 | `response` | `object` 作業的正常成功回應。如果原始方法在成功時未傳回任何資料，例如 `Delete`，回應為 `google.protobuf.Empty`。若原始方法為標準 `Get`/`Create`/`Update`，回應應為該資源。對於其他方法，回應應具有類型 `XxxResponse`，其中 `Xxx` 是原始方法名稱。例如，如果原始方法名稱為 `TakeSnapshot()`，推斷的回應型別為 `TakeSnapshotResponse`。包含任意類型欄位的物件。額外欄位 `"@type"` 包含可識別型別的 URI。範例： `{ "id": 1234, "@type": "types.example.com/standard/id" }`. |
 

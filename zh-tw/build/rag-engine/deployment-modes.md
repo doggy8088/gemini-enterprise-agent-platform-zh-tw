@@ -6,11 +6,17 @@ lastmod: "2026-11-20T00:25:16+00:00"
 ---
 
 > [!WARNING]
-> **預覽**
+> **Preview**
 >
-> 部分 RAG 功能為預覽供應項目，受 [Google Cloud 服務專屬條款](https://cloud.google.com/terms/service-terms) 的「Pre-GA 供應項目條款」約束。Pre-GA 產品與功能以「現況」提供，可能僅提供有限支援，且 Pre-GA 產品與功能的變更可能與其他 Pre-GA 版本不相容。詳情請參閱 [產品發布階段說明](https://cloud.google.com/products#product-launch-stages)。
+> Some of the RAG features are Preview offerings, subject to the "Pre-GA Offerings Terms"
+> of the [Google Cloud Service Specific
+> Terms](https://cloud.google.com/terms/service-terms). Pre-GA products and features are available "as-is" and may have limited support, and
+> changes to Pre-GA products and features may not be compatible with other Pre-GA versions. For
+> more information, see the [launch stage descriptions](https://cloud.google.com/products#product-launch-stages).
 >
-> 使用 Gemini Enterprise Agent Platform 上的 Gemini API，即表示您同意生成式 AI 預覽的 [條款與條件](https://cloud.google.com/trustedtester/aitos)（預覽條款）。
+> By using the Gemini API on Gemini Enterprise Agent Platform, you agree to the Generative AI Preview
+> [terms and conditions](https://cloud.google.com/trustedtester/aitos)(Preview
+> Terms).
 >
 > <br />
 >

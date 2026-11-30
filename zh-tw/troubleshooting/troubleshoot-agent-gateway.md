@@ -177,8 +177,7 @@ protoPayload.metadata.mcp_attributes.base_protocol_method="true"
 如果完全看不到相符的 IAP 記錄項目，閘道可能在 IAP 評估之前就已拒絕該請求。請繼續進行下一步。
 
 > [!NOTE]
-> **Note:** You can monitor authorization failures by using the built-in [observability
-> dashboard](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard).
+> **注意：** 您可以使用內建的 [observability dashboard](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard) 監控授權失敗。
 
 如果確實看到相符的記錄項目，請檢視下列欄位：
 
@@ -215,8 +214,7 @@ httpRequest.status=403
 由於閘道會精確比對主機名稱，如果您註冊了 `aiplatform.googleapis.com`，但代理程式呼叫的是 `us-central1-aiplatform.googleapis.com`，閘道會將其視為未註冊的資源並拒絕該請求。
 
 > [!NOTE]
-> **Note:** You can view logs for outbound traffic to unregistered destinations by using the built-in [observability
-> dashboard](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard).
+> **注意：** 您可以使用內建的 [observability dashboard](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway#observability-dashboard) 查看流向未註冊目的地的對外流量記錄。
 
 執行下列範例指令碼，依資源類型列出您的 Registry 項目，並檢查代理程式呼叫所使用的特定主機名稱項目：
 
@@ -273,12 +271,11 @@ Checking Agents...
 如果您打算使用逐資源或整個 Registry 的政策，請先將目的地註冊至 Agent Registry。如果您使用針對未註冊端點的政策，請繼續前往[驗證目的地資源上的 IAM 繫結](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#verify-iam-bindings)。
 
 > [!NOTE]
-> **Note:** In a production environment, you should authorize only the exact
-> endpoints needed by the agent. To do this:
+> **注意：** 在正式環境中，您應僅授權代理程式所需的確切端點。做法如下：
 >
-> 1. Run IAP in dry-run mode to record the endpoint combinations that the agent uses.
-> 2. Identify the endpoints in the gateway or IAP logs.
-> 3. Register those endpoints, authorize the agent to access them, and then enable IAP enforcement.
+> 1. 以試運行（dry-run）模式執行 IAP，記錄代理程式使用的端點組合。
+> 2. 在 Gateway 或 IAP 記錄中找出這些端點。
+> 3. 註冊這些端點、授權代理程式存取，然後啟用 IAP 強制執行。
 
 ### 驗證目的地資源上的 IAM 繫結
 
@@ -311,7 +308,7 @@ Checking Agents...
    ```
 
    > [!NOTE]
-   > **Note:** If you bound the policy using the project number instead of the project ID, also check `//cloudresourcemanager.googleapis.com/projects/<var>PROJECT_NUMBER</var>`.
+   > **注意：** 如果您使用專案編號（而非專案 ID）繫結政策，也請檢查 `//cloudresourcemanager.googleapis.com/projects/<var>PROJECT_NUMBER</var>`。
 
 2. 檢查每個已繫結的 UAP，驗證其主體、權限（`iap.googleapis.com/resources.egressViaIAP`），以及 Common Expression Language (CEL) 條件：
 
@@ -322,7 +319,7 @@ Checking Agents...
    ```
 
    > [!NOTE]
-   > **Note:** If the policy is defined at the organization level, pass `--organization=<var>ORGANIZATION_ID</var>` instead of `--project=<var>PROJECT_ID</var>`.
+   > **注意：** 如果政策定義在組織層級，請傳入 `--organization=<var>ORGANIZATION_ID</var>`，而非 `--project=<var>PROJECT_ID</var>`。
 
    請替換下列項目：
    - `PROJECT_ID`：部署 Agent Gateway 的專案 ID。

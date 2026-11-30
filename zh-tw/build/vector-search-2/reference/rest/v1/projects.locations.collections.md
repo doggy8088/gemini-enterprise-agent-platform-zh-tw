@@ -25,7 +25,7 @@ lastmod: "2026-06-09T17:56:36+00:00"
 | `labels` | `map (key: string, value: string)` 選填。以鍵值配對形式表示的標籤。包含一組 `"key": value` 配對清單的物件。範例：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
 | `vectorSchema` | ``map (key: string, value: object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/rest/v1/projects.locations.collections#VectorField`))`` 選填。向量欄位的結構定義。只有此結構定義中的向量欄位可供搜尋。欄位名稱只能包含英數字元、底線與連字號。包含一組 `"key": value` 配對清單的物件。範例：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
 | `dataSchema` | ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。資料的 JSON Schema。欄位名稱只能包含英數字元、底線與連字號。此結構定義必須符合 [JSON Schema Draft 7](https://json-schema.org/draft-07/schema)。 |
-| `encryptionSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/rest/v1/projects.locations.collections#EncryptionSpec`)`` 選填。不可變。指定 Collection 的客戶自行管理加密金鑰規格。設定後，此 Collection 及其所有子資源都會由此金鑰保護。 |
+| `encryptionSpec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/rest/v1/projects.locations.collections#EncryptionSpec`)`` 選填。不可變更。指定 Collection 的客戶自行管理加密金鑰規格。設定後，此 Collection 及其所有子資源都會由此金鑰保護。 |
 
 ## VectorField
 

@@ -6,21 +6,26 @@ lastmod: "2026-11-26T04:22:37+00:00"
 ---
 
 > [!WARNING]
-> **預覽版**
+> **Preview**
 >
 >
-> 本產品適用 [Service Specific Terms](https://cloud.google.com/terms/service-terms#1)「一般服務條款」一節中的「Pre-GA 產品條款」，
-> 以及
-> [生成式 AI 服務專屬條款](https://cloud.google.com/terms/service-terms#20)，
-> 還有
-> [生成式 AI 預覽版產品附加條款](https://cloud.google.com/trustedtester/aitos?e=48754805)。
+> This product is subject to the "Pre-GA Offerings Terms" in the General Service
+> Terms section of the
+> [Service Specific Terms](https://cloud.google.com/terms/service-terms#1)
+> and the
+> [Generative AI Service Specific Terms](https://cloud.google.com/terms/service-terms#20),
+> as well as the
+> [Additional Terms
+> for Generative AI Preview Products](https://cloud.google.com/trustedtester/aitos?e=48754805).
 >
 >
-> 當你將本產品與 AI Agent 搭配使用時，協議中適用於 AI Agent 的條款也一併適用。
+> When you use this product with AI Agents, the terms applicable to AI Agents in
+> the Agreement apply.
 >
 >
-> Pre-GA 產品以「現況」提供，支援可能有限。如需詳細資訊，請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> Pre-GA products are available "as is" and might have limited support. For more
+> information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!CAUTION]
 > **注意：**本產品僅開放給已核准的使用者，且使用者須在瀏覽器中以白名單中的電子郵件地址登入。如要申請使用本產品，請先閱讀本頁瞭解必要條件，並填寫本頁底部的表單。

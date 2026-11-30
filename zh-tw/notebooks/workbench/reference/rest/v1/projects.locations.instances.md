@@ -15,15 +15,15 @@ lastmod: "2026-10-05T21:31:02+00:00"
 
 | Fields ||
 |---|---|
-| `name` | `string` 僅輸出。 此筆記本執行個體的名稱。格式： `projects/{projectId}/locations/{location}/instances/{instanceId}` |
+| `name` | `string` 僅供輸出。 此筆記本執行個體的名稱。格式： `projects/{projectId}/locations/{location}/instances/{instanceId}` |
 | `postStartupScript` | `string` 指向 Bash 指令碼的路徑，該指令碼會在筆記本執行個體完全啟動後自動執行。路徑必須是網址或 Cloud Storage 路徑（`gs://path-to-file/file-name`）。 |
-| `proxyUri` | `string` 僅輸出。 用於存取 Jupyter 筆記本的 Proxy 端點。 |
+| `proxyUri` | `string` 僅供輸出。 用於存取 Jupyter 筆記本的 Proxy 端點。 |
 | `instanceOwners[]` | `string` 僅輸入。 建立後此執行個體的擁有者。格式：`alias@example.com`。目前僅支援一位擁有者。如未指定，VM 執行個體服務帳戶的所有服務帳戶使用者皆可使用此執行個體。 |
 | `serviceAccount` | `string` 此執行個體上的服務帳戶，可存取其他 Google Cloud 服務。您可以使用同一專案內的任何服務帳戶，但必須具備服務帳戶使用者權限才能使用此執行個體。如未指定，則使用 [Compute Engine 預設服務帳戶](https://cloud.google.com/compute/docs/access/service-accounts#default_service_account)。 |
 | `serviceAccountScopes[]` | `string` 選用。 要納入 Compute Engine 執行個體的服務帳戶範圍 URI。如未指定，則定義下列[範圍](https://cloud.google.com/compute/docs/access/service-accounts#accesscopesiam)：- <https://www.googleapis.com/auth/cloud-platform> - <https://www.googleapis.com/auth/userinfo.email> 如未使用預設範圍，您至少需要：<https://www.googleapis.com/auth/compute> |
 | `machineType` | `string` 必要。 此執行個體的 [Compute Engine 機器類型](https://cloud.google.com/compute/docs/machine-resource)。 |
 | `acceleratorConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#AcceleratorConfig`)`` 此執行個體使用的硬體加速器。如使用加速器，請確認您的設定具備[足夠的 vCPU 與記憶體，可支援您選取的 `machineType`](https://cloud.google.com/compute/docs/gpus/#gpus-list)。 |
-| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#State`)`` 僅輸出。 此執行個體的狀態。 |
+| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#State`)`` 僅供輸出。 此執行個體的狀態。 |
 | `installGpuDriver` | `boolean` 終端使用者是否授權 Google Cloud 在此執行個體上安裝 GPU 驅動程式。如這個欄位為空或設為 false，則不會安裝 GPU 驅動程式。僅適用於具備 GPU 的執行個體。 |
 | `customGpuDriverPath` | `string` 指定存放 GPU 驅動程式的自訂 Cloud Storage 路徑。如未指定，我們會自動從官方 GPU 驅動程式中選擇。 |
 | `bootDiskType` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#DiskType`)`` 僅輸入。 附加至此執行個體的開機磁碟類型，預設為標準持續性磁碟（`PD_STANDARD`）。 |
@@ -33,7 +33,7 @@ lastmod: "2026-10-05T21:31:02+00:00"
 | `noRemoveDataDisk` | `boolean` 僅輸入。 如為 true，刪除執行個體時不會自動刪除資料磁碟。 |
 | `diskEncryption` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#DiskEncryption`)`` 僅輸入。 開機磁碟與資料磁碟使用的磁碟加密方法，預設為 GMEK。 |
 | `kmsKey` | `string` 僅輸入。 用於加密磁碟的 KMS 金鑰，僅在 diskEncryption 為 CMEK 時適用。格式：`projects/{projectId}/locations/{location}/keyRings/{key_ring_id}/cryptoKeys/{key_id}`。進一步瞭解[使用自己的加密金鑰](https://docs.cloud.google.com/kms/docs/quickstart)。 |
-| `disks[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Disk`)`` 僅輸出。 附加至筆記本執行個體的磁碟。 |
+| `disks[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Disk`)`` 僅供輸出。 附加至筆記本執行個體的磁碟。 |
 | `shieldedInstanceConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#ShieldedInstanceConfig`)`` 選用。 Shielded VM 設定。[使用支援的 Shielded VM 功能的映像檔](https://cloud.google.com/compute/docs/instances/modifying-shielded-vm)。 |
 | `noPublicIp` | `boolean` 如為 true，不會為此執行個體指派外部 IP。 |
 | `noProxyAccess` | `boolean` 如為 true，筆記本執行個體將不會向 Proxy 註冊。 |
@@ -45,16 +45,16 @@ lastmod: "2026-10-05T21:31:02+00:00"
 | `upgradeHistory[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#UpgradeHistoryEntry`)`` 此執行個體的升級記錄。 |
 | `nicType` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#NicType`)`` 選用。 此介面要使用的 vNIC 類型。可能是 gVNIC 或 VirtioNet。 |
 | `reservationAffinity` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#ReservationAffinity`)`` 選用。 選用的預留親和性。設定這個欄位會將指定的[區域 Compute 預留容量](https://cloud.google.com/compute/docs/instances/reserving-zonal-resources)套用至此筆記本執行個體。 |
-| `creator` | `string` 僅輸出。 傳送原始 instances.create 請求的實體電子郵件地址。 |
+| `creator` | `string` 僅供輸出。 傳送原始 instances.create 請求的實體電子郵件地址。 |
 | `canIpForward` | `boolean` 選用。 是否啟用 IP 轉送的旗標，預設為 false/關閉。<https://cloud.google.com/vpc/docs/using-routes#canipforward> |
-| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅輸出。 執行個體建立時間。 使用 RFC 3339，產生的輸出一定會以 Z 為標準時間，並使用 0、3、6 或 9 位小數。除了「Z」以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`. |
-| `updateTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅輸出。 執行個體更新時間。 使用 RFC 3339，產生的輸出一定會以 Z 為標準時間，並使用 0、3、6 或 9 位小數。除了「Z」以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`. |
-| `instanceMigrationEligibility` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#InstanceMigrationEligibility`)`` 僅輸出。 檢查從 UmN 遷移至 WbI 的可行性。 |
+| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。 執行個體建立時間。 使用 RFC 3339，產生的輸出一定會以 Z 為標準時間，並使用 0、3、6 或 9 位小數。除了「Z」以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`. |
+| `updateTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。 執行個體更新時間。 使用 RFC 3339，產生的輸出一定會以 Z 為標準時間，並使用 0、3、6 或 9 位小數。除了「Z」以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`. |
+| `instanceMigrationEligibility` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#InstanceMigrationEligibility`)`` 僅供輸出。 檢查從 UmN 遷移至 WbI 的可行性。 |
 | 環境類型；可以是 VM 映像檔或容器映像檔。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： ||
 | `vmImage` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/VmImage`)`` 使用 Compute Engine VM 映像檔啟動筆記本執行個體。 |
 | `containerImage` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/ContainerImage`)`` 使用容器映像檔啟動筆記本執行個體。 |
 | 互斥欄位結束。 ||
-| `migrated` | `boolean` 僅輸出。 布林值，表示此筆記本是否已遷移至 Workbench 執行個體 |
+| `migrated` | `boolean` 僅供輸出。 布林值，表示此筆記本是否已遷移至 Workbench 執行個體 |
 
 ## AcceleratorConfig
 
@@ -269,8 +269,8 @@ InstanceMigrationEligibility 代表從 UmN 遷移至 WbI 的可行性資訊。
 
 | Fields ||
 |---|---|
-| `warnings[]` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Warning`)`` 僅輸出。 遷移期間，某些設定將採用預設值。 |
-| `errors[]` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Error`)`` 僅輸出。 某些設定會使 UmN 不符合自動遷移資格。需要手動遷移。 |
+| `warnings[]` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Warning`)`` 僅供輸出。 遷移期間，某些設定將採用預設值。 |
+| `errors[]` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v1/projects.locations.instances#Error`)`` 僅供輸出。 某些設定會使 UmN 不符合自動遷移資格。需要手動遷移。 |
 
 ## Warning
 

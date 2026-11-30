@@ -37,7 +37,7 @@ API 的運作方式、限制，以及如何申請存取權。
 API 會使用機器學習模型處理酬載，分析像素層級的人工痕跡、雜訊模式與頻譜異常。回應會彙整各模型的分析結果。
 
 > [!NOTE]
-> **Note:** Support for C2PA metadata detection is not included.
+> **注意：** 不支援 C2PA 中繼資料偵測。
 
 ### 資料保留
 

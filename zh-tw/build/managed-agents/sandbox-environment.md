@@ -6,9 +6,9 @@ lastmod: "2026-11-21T01:30:52+00:00"
 ---
 
 > [!WARNING]
-> 本產品為 Pre-GA 供應項目，受 [服務專屬條款](https://cloud.google.com/terms/service-terms#1)「一般服務條款」章節中的「Pre-GA 供應項目條款」、[服務專屬條款](https://cloud.google.com/terms/service-terms#1) 中的「代理式 AI 服務」條款，以及 [生成式 AI 預覽產品附加條款](https://cloud.google.com/trustedtester/aitos) 約束。Pre-GA 產品與功能可能僅提供有限支援，且 Pre-GA 產品與功能的變更可能與其他 Pre-GA 版本不相容。詳情請參閱 [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> This product is a Pre-GA offering, subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the [Service Specific Terms](https://cloud.google.com/terms/service-terms#1), the "Agentic AI Services" terms in the [Service Specific Terms](https://cloud.google.com/terms/service-terms#1), and the [Additional Terms for Generative AI Preview Products](https://cloud.google.com/trustedtester/aitos). Pre-GA products and features may have limited support, and changes to pre-GA products and features may not be compatible with other pre-GA versions. For more information, see the [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 >
-> 這些 Pre-GA 產品正處於內部測試與審查的各個階段。因此，**請勿將專有、敏感或其他機密資料用於這些產品**。這些產品僅供客戶進行有限的測試與評估，您不得將其用於商業或正式環境用途。
+> These Pre-GA products are in various stages of internal testing and review. As such, **do not use proprietary, sensitive, or other confidential data with these products**. These products are available to Customers solely for limited testing and evaluation, and you may not use them for commercial or production purposes.
 
 Agent Platform 上的 Managed Agents API 採用標準、隔離的 Linux 沙箱運作。在這個安全、全代管的執行容器中，自訂代理程式開箱即可進行推理、規劃工作流程、執行 bash 指令，以及讀寫檔案。
 

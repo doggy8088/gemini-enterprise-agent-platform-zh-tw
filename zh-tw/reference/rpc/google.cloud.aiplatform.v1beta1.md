@@ -3468,7 +3468,7 @@ Vertex Notebook 服務的介面（又稱 Workbench 上的 Colab）。
 
 | BidiInvokeReasoningEngine |
 |---|
-| `` rpc BidiInvokeReasoningEngine(`BidiInvokeReasoningEngineRequest`) returns (`HttpBody`) `` 使用任意 WebSocket 請求呼叫推理引擎，以進行雙向串流 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   Requires **one of** the following [IAM](https://cloud.google.com/iam/docs) permissions on the `name` resource, depending on the resource type: - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
+| `` rpc BidiInvokeReasoningEngine(`BidiInvokeReasoningEngineRequest`) returns (`HttpBody`) `` 使用任意 WebSocket 請求呼叫推理引擎，以進行雙向串流 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   在 `name` 資源上需要具備下列其中一項 [IAM](https://cloud.google.com/iam/docs) 權限，視資源類型而定： - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | CancelAsyncQueryReasoningEngine |
 |---|
@@ -3476,15 +3476,15 @@ Vertex Notebook 服務的介面（又稱 Workbench 上的 Colab）。
 
 | InvokeReasoningEngine |
 |---|
-| `` rpc InvokeReasoningEngine(`InvokeReasoningEngineRequest`) returns (`HttpBody`) `` 使用任意 HTTP 請求叫用推理引擎，適用於單一呼叫與伺服器端串流兩種情況。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   Requires **one of** the following [IAM](https://cloud.google.com/iam/docs) permissions on the `name` resource, depending on the resource type: - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
+| `` rpc InvokeReasoningEngine(`InvokeReasoningEngineRequest`) returns (`HttpBody`) `` 使用任意 HTTP 請求叫用推理引擎，適用於單一呼叫與伺服器端串流兩種情況。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   在 `name` 資源上需要具備下列其中一項 [IAM](https://cloud.google.com/iam/docs) 權限，視資源類型而定： - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | QueryReasoningEngine |
 |---|
-| `` rpc QueryReasoningEngine(`QueryReasoningEngineRequest`) returns (`QueryReasoningEngineResponse`) `` 使用推理引擎執行查詢。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   Requires **one of** the following [IAM](https://cloud.google.com/iam/docs) permissions on the `name` resource, depending on the resource type: - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
+| `` rpc QueryReasoningEngine(`QueryReasoningEngineRequest`) returns (`QueryReasoningEngineResponse`) `` 使用推理引擎執行查詢。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   在 `name` 資源上需要具備下列其中一項 [IAM](https://cloud.google.com/iam/docs) 權限，視資源類型而定： - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | StreamQueryReasoningEngine |
 |---|
-| `` rpc StreamQueryReasoningEngine(`StreamQueryReasoningEngineRequest`) returns (`HttpBody`) `` 使用推理引擎串流查詢。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   Requires **one of** the following [IAM](https://cloud.google.com/iam/docs) permissions on the `name` resource, depending on the resource type: - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
+| `` rpc StreamQueryReasoningEngine(`StreamQueryReasoningEngineRequest`) returns (`HttpBody`) `` 使用推理引擎串流查詢。 授權範圍：   需要下列 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限：   在 `name` 資源上需要具備下列其中一項 [IAM](https://cloud.google.com/iam/docs) 權限，視資源類型而定： - `aiplatform.reasoningEngines.query` - `aiplatform.reasoningEngineRuntimeRevisions.query` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 ## ReasoningEngineRuntimeRevisionService
 
@@ -4404,7 +4404,7 @@ MLMD 中構件類型的定義。
 | 欄位 ||
 |---|---|
 | `schema_version` | `string` 構件的結構描述版本。 若未設定此值，會預設為系統中的最新版本。 |
-| 聯集欄位 `kind`。`kind` 只能是下列其中一項： ||
+| Union field `kind`。`kind` 只能是下列其中一項： ||
 | `schema_title` | `string` 此類型的名稱。 標題的格式必須為：`<namespace>.<title>`。 範例： - `aiplatform.Model` - `acme.CustomModel` 設定此欄位時，型別必須先在 MLMD 存放區中預先註冊。 |
 | `schema_uri (deprecated)` | `string` > [!WARNING] > 這個項目已淘汰！ 指向儲存在 Cloud Storage 上、描述格式的 YAML 檔案。 已淘汰。 請改用 \[PipelineArtifactTypeSchema.schema_title\]\[\] 或 \[PipelineArtifactTypeSchema.instance_schema\]\[\]。 |
 | `instance_schema` | `string` 包含原始 YAML 字串，描述該型別屬性的格式。 |
@@ -4578,7 +4578,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 |---|---|
 | `parent` | `string` 必填。要取得 NotebookRuntime 指派的 Location 資源名稱。格式：`projects/{project}/locations/{location}` |
 | `notebook_runtime_template` | `string` 必填。NotebookRuntimeTemplate 的資源名稱，NotebookRuntime 會據此指派（重複使用或建立新的）。 |
-| `notebook_runtime` | `NotebookRuntime` 必填。提供用於 NotebookRuntime 指派的執行階段專屬資訊（例如執行階段擁有者、Notebook ID）。 |
+| `notebook_runtime` | `NotebookRuntime` 必填。 提供用於 NotebookRuntime 指派的執行階段專屬資訊（例如執行階段擁有者、Notebook ID）。 |
 | `notebook_runtime_id` | `string` 選填。使用者指定的筆記本執行階段 ID。 |
 
 ## AsyncQueryReasoningEngineOperationMetadata
@@ -4817,7 +4817,7 @@ autorater 的設定。 這適用於 EvaluateInstances 與 EvaluateDataset。
 |---|---|
 | `metric_name` | `string` 必填。資源指標名稱。支援的指標：- 線上預測：- `aiplatform.googleapis.com/prediction/online/accelerator/duty_cycle` - `aiplatform.googleapis.com/prediction/online/cpu/utilization` - `aiplatform.googleapis.com/prediction/online/request_count` - `pubsub.googleapis.com/subscription/num_undelivered_messages` - `prometheus.googleapis.com/vertex_dcgm_fi_dev_gpu_util` - `prometheus.googleapis.com/vertex_vllm_gpu_cache_usage_perc` - `prometheus.googleapis.com/vertex_vllm_num_requests_waiting` |
 | `target` | `int32` 指定指標的目標資源使用率百分比（1% - 100%）；當實際用量與目標值的偏差達到特定百分比時，機器副本數量會改變。如果未提供，預設值為 60（代表 60%）。 |
-| `monitored_resource_labels` | `map<string, string>` 選填。Cloud Monitoring 受監控資源標籤，以鍵值對的形式提供，用於指標篩選。請參閱 Cloud Monitoring 標籤 <https://cloud.google.com/monitoring/api/v3/metric-model#generic-label-info> |
+| `monitored_resource_labels` | `map<string, string>` 選填。 Cloud Monitoring 受監控資源標籤，以鍵值對的形式提供，用於指標篩選。 請參閱 Cloud Monitoring 標籤 <https://cloud.google.com/monitoring/api/v3/metric-model#generic-label-info> |
 
 ## AvatarConfig
 
@@ -4992,7 +4992,7 @@ Avro 輸入內容的儲存詳細資訊。
 | `starting_replica_count` | `int32` 不可變更。 批次作業開始時使用的機器副本數量。 若未設定，Agent Platform 會決定起始編號，且不大於 `max_replica_count` |
 | `max_replica_count` | `int32` 不可變更。批次作業可擴充至的機器副本數量上限。預設值為 10。 |
 | `flex_start` | `FlexStart` 選填。不可變更。如果設定此欄位，請使用 DWS 資源來排程部署工作負載。參考資料：(<https://cloud.google.com/blog/products/compute/introducing-dynamic-workload-scheduler>) |
-| `spot` | `bool` 選填。如果為 true，請在 [Spot VM](https://cloud.google.com/kubernetes-engine/docs/concepts/spot-vms) 上排程部署工作負載。 |
+| `spot` | `bool` 選填。 如果為 true，請在 [Spot VM](https://cloud.google.com/kubernetes-engine/docs/concepts/spot-vms) 上排程部署工作負載。 |
 
 ## BatchDeletePipelineJobsRequest
 
@@ -5955,8 +5955,8 @@ coherence score 指標的規格。
 
 | 欄位 ||
 |---|---|
-| `release_name` | `string` 選填。NotebookRuntime Colab 映像檔的版本名稱，例如 "py310"。如果未指定，預設為最新版本。 |
-| `description` | `string` 僅供輸出。由系統填入的指定 colab 映像檔版本的易讀說明。範例："Python 3.10"、"Latest - current Python 3.11" |
+| `release_name` | `string` 選填。 NotebookRuntime Colab 映像檔的版本名稱，例如 "py310"。 如果未指定，預設為最新版本。 |
+| `description` | `string` 僅供輸出。 由系統填入的指定 colab 映像檔版本的易讀說明。 範例："Python 3.10"、"Latest - current Python 3.11" |
 
 ## CometInput
 
@@ -6069,7 +6069,7 @@ ComputeTokens RPC 呼叫的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `endpoint` | `string` 必填。要求取得 token 與 token ID 清單的 Endpoint 名稱。 |
+| `endpoint` | `string` 必填。 要求取得 token 與 token ID 清單的 Endpoint 名稱。 |
 | `instances[]` | `Value` 選填。作為 token 運算 API 呼叫輸入的執行個體。結構與文字模型的預測結構相同，即使是聊天模型或 Codey 模型等非文字模型亦然。 |
 | `model` | `string` 選填。要求提供預測服務的發布者模型名稱。格式：projects/{project}/locations/{location}/publishers/\*/models/\* |
 | `contents[]` | `Content` 選填。輸入內容。 |
@@ -7180,7 +7180,7 @@ CSV 輸入內容的儲存詳細資料。
 | `network` | `string` 選填。 作業應對接的 Compute Engine [network](https://docs.cloud.google.com/compute/docs/networks-and-firewalls#networks) 完整名稱。 例如 `projects/12345/global/networks/myVPC`。 [格式](https://docs.cloud.google.com/compute/docs/reference/rest/v1/networks/insert.md.txt) 的形式為 `projects/{project}/global/networks/{network}`。 其中 {project} 是專案編號，例如 `12345`，{network} 是網路名稱。 若要指定此欄位，您必須已[為 Agent Platform 設定 VPC 網路對接](https://cloud.google.com/vertex-ai/docs/general/vpc-peering)。 如果未指定此欄位，作業不會與任何網路對接。 |
 | `reserved_ip_ranges[]` | `string` 選填。 此作業可使用的 VPC 網路下保留 IP 範圍名稱清單。 若設定，我們會將作業部署在所提供 IP 範圍內。 否則，作業將部署到所提供 VPC 網路下的任何 IP 範圍。 範例：\['vertex-ai-ip-range'\]。 |
 | `psc_interface_config` | `PscInterfaceConfig` 選填。CustomJob 的 PSC-I 設定。 |
-| `base_output_directory` | `GcsDestination` 儲存此 CustomJob 或 HyperparameterTuningJob 輸出的 Cloud Storage 位置。 對於 HyperparameterTuningJob，每個支援 Trial 的子 CustomJob 的 baseOutputDirectory 會設為其父 HyperparameterTuningJob baseOutputDirectory 下名為 `id` 的子目錄。 設定此欄位時，下列 Agent Platform 環境變數將傳遞至容器或 python 模組：適用於 CustomJob： - AIP_MODEL_DIR = `<base_output_directory>/model/` - AIP_CHECKPOINT_DIR = `<base_output_directory>/checkpoints/` - AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/logs/` 適用於作為 HyperparameterTuningJob Trial 後端的 CustomJob： - AIP_MODEL_DIR = `<base_output_directory>/<trial_id>/model/` - AIP_CHECKPOINT_DIR = `<base_output_directory>/<trial_id>/checkpoints/` - AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/<trial_id>/logs/` |
+| `base_output_directory` | `GcsDestination` 儲存此 CustomJob 或 HyperparameterTuningJob 輸出的 Cloud Storage 位置。 對於 HyperparameterTuningJob，支援 Trial 的每個子 CustomJob 的 baseOutputDirectory 會設為其父 HyperparameterTuningJob baseOutputDirectory 下名為 `id` 的子目錄。 設定此欄位時，下列 Agent Platform 環境變數將傳遞至容器或 Python 模組：對於 CustomJob：- AIP_MODEL_DIR = `<base_output_directory>/model/` - AIP_CHECKPOINT_DIR = `<base_output_directory>/checkpoints/` - AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/logs/` 對於支援 HyperparameterTuningJob 中 Trial 的 CustomJob：- AIP_MODEL_DIR = `<base_output_directory>/<trial_id>/model/` - AIP_CHECKPOINT_DIR = `<base_output_directory>/<trial_id>/checkpoints/` - AIP_TENSORBOARD_LOG_DIR = `<base_output_directory>/<trial_id>/logs/` |
 | `protected_artifact_location_id` | `string` 儲存受保護構件的位置 ID。例如 us-central1。 僅當此位置與 CustomJob 位置不同時填入。 支援的位置清單：<https://cloud.google.com/vertex-ai/docs/general/locations> |
 | `tensorboard` | `string` 選填。 此 CustomJob 將上傳 Tensorboard 記錄檔的 Agent Platform `Tensorboard` 資源名稱。 格式：`projects/{project}/locations/{location}/tensorboards/{tensorboard}` |
 | `enable_web_access` | `bool` 選填。 您是否要讓 Agent Platform 對訓練容器啟用[互動式 Shell 存取](https://cloud.google.com/vertex-ai/docs/training/monitor-debug-interactive-shell)。 若設為 `true`，您可以在 `CustomJob.web_access_uris` 或 `Trial.web_access_uris`（位於 `HyperparameterTuningJob.trials` 內）所提供的 URI 存取互動式 Shell。 |
@@ -7230,7 +7230,7 @@ Dataset 中的一筆資料。可以是圖片、影片、文件或純文字。
 |---|---|
 | `data_item` | `DataItem` 該 DataItem。 |
 | `annotations[]` | `Annotation` DataItem 上的 Annotations。 若 DataItem 應傳回的 Annotations 太多，此欄位將依請求中的 annotations_limit 截斷。 若是如此，has_truncated_annotations 會設為 true。 |
-| `has_truncated_annotations` | `bool` 僅在 Annotation 欄位遭到截斷時才為 True。 若符合請求之 annotation_filter 的此 DataItem Annotation 數量超過 annotations_limit 允許傳回的數量，就會發生此情況。 請注意，若因欄位遮罩而未傳回 Annotation 欄位，則無論 Annotation 有多少個，此欄位都不會設為 true。 |
+| `has_truncated_annotations` | `bool` 僅在 Annotation 欄位遭到截斷時才為 True。 若此 DataItem 符合請求的 annotation_filter 的 Annotations 數量超過 annotations_limit 允許傳回的數量，就會發生此情況。 請注意，若因欄位遮罩而未傳回 Annotation 欄位，則無論 Annotation 有多少個，此欄位都不會設為 true。 |
 
 ## Dataset
 
@@ -7277,7 +7277,7 @@ DataItem 及其 Annotation 的集合。
 | 欄位 ||
 |---|---|
 | `count` | `int64` 僅供輸出。值區間中的值數量。 |
-| `left` | `double` | `left` | `number` 僅供輸出。bucket 的左界。| |
+| `left` | `double` 僅供輸出。儲存格的左界。 |
 | `right` | `double` 僅供輸出。值區間的上界。 |
 
 ## DatasetStats
@@ -7329,7 +7329,7 @@ DataItem 及其 Annotation 的集合。
 | `required_replica_count` | `int32` 選填。部署成功所需的可用副本數量。只有在需要部分部署／變更時，才需要此欄位。如果設定此欄位，部署／變更作業會在 available_replica_count 達到 required_replica_count 後成功，其餘副本會重試。如果未設定，預設的 required_replica_count 為 min_replica_count。 |
 | `initial_replica_count` | `int32` 不可變更。從零開始擴充工作負載時，或在 `min_replica_count` = 0 的情況下建立工作負載時，部署的初始副本數量。當 `min_replica_count` \> 0（表示未啟用擴充至零功能）時，不應設定 `initial_replica_count`。當 `min_replica_count` = 0（表示已啟用擴充至零功能）時，`initial_replica_count` 應大於零，但不得大於 `max_replica_count`。 |
 | `autoscaling_metric_specs[]` | `AutoscalingMetricSpec` 不可變更。覆寫資源使用率指標（CPU 使用率、加速器工作週期等）目標值（如果未設定，預設為 60）的指標規格。每個指標最多允許一個項目。如果 `machine_spec.accelerator_count` 大於 0，自動擴充會同時依據 CPU 使用率和加速器工作週期指標進行：任一指標超過目標值時擴充，兩個指標都低於目標值時縮減。兩個指標的預設目標值皆為 60。如果 `machine_spec.accelerator_count` 為 0，自動擴充只會依據 CPU 使用率指標進行，如果未明確設定，預設目標值為 60。例如，在線上預測的情況下，如果您想將目標 CPU 使用率覆寫為 80，應將 `autoscaling_metric_specs.metric_name` 設為 `aiplatform.googleapis.com/prediction/online/cpu/utilization`，並將 `autoscaling_metric_specs.target` 設為 `80`。 |
-| `spot` | `bool` 選填。如果為 true，請在 [Spot VM](https://cloud.google.com/kubernetes-engine/docs/concepts/spot-vms) 上排程部署工作負載。 |
+| `spot` | `bool` 選填。 如果為 true，請在 [Spot VM](https://cloud.google.com/kubernetes-engine/docs/concepts/spot-vms) 上排程部署工作負載。 |
 | `flex_start` | `FlexStart` 選填。不可變更。如果設定此欄位，請使用 DWS 資源來排程部署工作負載。參考資料：(<https://cloud.google.com/blog/products/compute/introducing-dynamic-workload-scheduler>) |
 | `scale_to_zero_spec` | `ScaleToZeroSpec` 選填。擴充至零功能的規格。 |
 
@@ -7927,7 +7927,7 @@ SemanticGovernancePolicyService 的請求訊息。DeleteSemanticGovernancePolicy
 | 欄位 ||
 |---|---|
 | `name` | `string` 必填。 要刪除的 SpecialistPool 的資源名稱。 格式：`projects/{project}/locations/{location}/specialistPools/{specialist_pool}` |
-| `force` | `bool` 如果設為 true，此 SpecialistPool 中的任何 specialist manager 也會一併刪除。（否則，只有在 SpecialistPool 沒有任何 specialist manager 時，請求才會生效。） |
+| `force` | `bool` 如果設為 true，此 SpecialistPool 中的任何 specialist manager 也會一併刪除。 （否則，只有在 SpecialistPool 沒有任何 specialist manager 時，請求才會生效。） |
 
 ## DeleteStudyRequest
 
@@ -8158,7 +8158,7 @@ denoiser 的設定。
 | `hugging_face_cache_enabled` | `bool` 選填。 若為 true，模型將使用快取版本進行部署，而非直接從 Hugging Face 下載模型成品。這適用於網際網路存取受限的 VPC-SC 使用者。 |
 | `model_display_name` | `string` 選填。 使用者指定的已上傳模型顯示名稱。若未設定，將使用預設名稱。 |
 | `container_spec` | `ModelContainerSpec` 選填。 部署時要使用的容器規格。若未設定，將使用預設容器規格。 |
-| `model_user_id` | `string` 選填。 要用於上傳之 Model 的 ID，其將成為 Model 資源名稱的最後一個元件。 未提供時，Agent Platform 會為此 ID 產生一個值。 提供 Model Registry 模型時，將忽略此欄位。 此值最長可為 63 個字元，有效字元為 `[a-z0-9_-]`。 第一個字元不得為數字或連字號。 |
+| `model_user_id` | `string` 選填。 要用於上傳之 Model 的 ID，此 ID 將成為模型資源名稱的最後一個組成部分。 未提供時，Agent Platform 會為此 ID 產生一個值。 若提供 Model Registry 模型，此欄位將被忽略。 此值最多可為 63 個字元，有效字元為 `[a-z0-9_-]`。 第一個字元不得為數字或連字號。 |
 
 ## DeployResponse
 
@@ -8261,7 +8261,7 @@ Model 的部署。 Endpoints 包含一或多個 DeployedModels。
 | `system_labels` | `map<string, string>` 要套用至 Model Garden 部署的系統標籤。系統標籤由 Google 管理，僅供內部使用。 |
 | `checkpoint_id` | `string` 模型的檢查點 ID。 |
 | `speculative_decoding_spec` | `SpeculativeDecodingSpec` 選填。設定推測解碼的規格。 |
-| Union field `prediction_resources`。DeployedModel 所使用的預測（例如機器）資源。即使 DeployedModel 未收到任何流量，使用者仍需就這些資源（至少其最低用量）付費。並非所有 Model 都支援所有資源類型。請參閱 `Model.supported_deployment_resources_types`。除了 Large Model Deploy 使用案例外，必填。 `prediction_resources` 只能是下列其中之一： ||
+| Union field `prediction_resources`。 DeployedModel 使用的預測（例如機器）資源。 即使 DeployedModel 未收到任何流量，使用者仍需就這些資源（至少其最低用量）付費。 並非所有 Model 都支援所有資源類型。 請參閱 `Model.supported_deployment_resources_types`。 除了 Large Model Deploy 使用案例外，必填。 `prediction_resources` 只能是下列其中之一： ||
 | `dedicated_resources` | `DedicatedResources` DeployedModel 專用的資源說明，需要較高程度的手動設定。 |
 | `automatic_resources` | `AutomaticResources` DeployedModel 的資源說明，這些資源在很大程度上由 Agent Platform 決定，只需要適度的額外設定。 |
 | `shared_resources` | `string` 要部署的共用 DeploymentResourcePool 的資源名稱。格式：`projects/{project}/locations/{location}/deploymentResourcePools/{deployment_resource_pool}` |
@@ -8297,7 +8297,7 @@ Model 的部署。 Endpoints 包含一或多個 DeployedModels。
 | `dedicated_resources` | `DedicatedResources` 必填。DeploymentResourcePool 使用的底層 DedicatedResources。 |
 | `encryption_spec` | `EncryptionSpec` DeploymentResourcePool 的客戶管理加密金鑰規格。 若有設定，此 DeploymentResourcePool 將受此金鑰保護。 端點及其部署所在的 DeploymentResourcePool 必須具有相同的 EncryptionSpec。 |
 | `service_account` | `string` DeploymentResourcePool 容器執行時所使用的服務帳戶。 請指定服務帳戶的電子郵件地址。 若未指定此服務帳戶，容器會以無法存取資源專案的服務帳戶執行。 將模型部署至此 DeploymentResourcePool 的使用者，必須在此服務帳戶上具備 `iam.serviceAccounts.actAs` 權限。 |
-| `disable_container_logging` | `bool` 若 DeploymentResourcePool 是以自訂訓練模型或 AutoML Tabular 模型部署，則 DeploymentResourcePool 的容器預設會將 `stderr` 與 `stdout` 串流傳送至 Cloud Logging。 請注意，日誌會產生費用，且須遵守 [Cloud Logging 定價](https://cloud.google.com/logging/pricing)。使用者可以將此旗標設為 true 來停用容器日誌。 |
+| `disable_container_logging` | `bool` 若 DeploymentResourcePool 部署了自訂訓練的模型或 AutoML 表格模型，DeploymentResourcePool 的容器預設會將 `stderr` 與 `stdout` 串流傳送至 Cloud Logging。 請注意，記錄會產生費用，相關費用請參閱 [Cloud Logging 定價](https://cloud.google.com/logging/pricing)。 使用者可以將此旗標設為 true，以停用容器記錄。 |
 | `create_time` | `Timestamp` 僅供輸出。 此 DeploymentResourcePool 建立時的時間戳記。 |
 | `satisfies_pzs` | `bool` 僅供輸出。保留供日後使用。 |
 | `satisfies_pzi` | `bool` 僅供輸出。保留供日後使用。 |
@@ -8564,7 +8564,7 @@ EnablePublisherModel 回應的狀態。
 
 | 欄位 ||
 |---|---|
-| `kms_key_name` | `string` 必填。用來保護資源的 Cloud KMS 金鑰資源名稱。Cloud KMS 金鑰必須與資源位於同一區域。格式必須為 `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`。 |
+| `kms_key_name` | `string` 必填。 用來保護資源的 Cloud KMS 金鑰資源名稱。 Cloud KMS 金鑰必須與資源位於同一區域。 格式必須為 `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`。 |
 
 ## Endpoint
 
@@ -8589,12 +8589,12 @@ EnablePublisherModel 回應的狀態。
 | `predict_request_response_logging_config` | `PredictRequestResponseLoggingConfig` 設定線上預測的請求-回應記錄。 |
 | `dedicated_endpoint_enabled` | `bool` 如果為 true，Endpoint 會透過專用 DNS \[Endpoint.dedicated_endpoint_dns\] 公開。您對專用 DNS 的請求會與其他使用者的流量隔離，並具有更佳的效能與可靠性。注意：啟用專用 Endpoint 後，您將無法再向共用 DNS {region}-aiplatform.googleapis.com 傳送請求。此限制不久後將會移除。 |
 | `dedicated_endpoint_dns` | `string` 僅供輸出。專用 Endpoint 的 DNS。只有在 dedicated_endpoint_enabled 為 true 時才會填入。視啟用的功能而定，uid 可能是隨機數字或字串。例如，如果啟用了 fast_tryout，uid 會是 fasttryout。格式：`https://{endpoint_id}.{region}-{uid}.prediction.vertexai.goog`。 |
-| `gdc_config` | `GdcConfig` 設定線上預測的 Google Distributed Cloud (GDC) 環境。僅在 Endpoint 要部署於 GDC 環境時才設定此欄位。 |
+| `gdc_config` | `GdcConfig` 為線上預測設定 Google Distributed Cloud (GDC) 環境。 僅當 Endpoint 要部署在 GDC 環境中時才設定此欄位。 |
 | `client_connection_config` | `ClientConnectionConfig` 套用至 Endpoint 以進行線上預測的設定。 |
 | `satisfies_pzs` | `bool` 僅供輸出。保留供日後使用。 |
 | `satisfies_pzi` | `bool` 僅供輸出。保留供日後使用。 |
 | `gen_ai_advanced_features_config` | `GenAiAdvancedFeaturesConfig` 選填。GenAiAdvancedFeatures 的設定。如果 Endpoint 正在為 GenAI 模型提供服務，可以設定進階功能，例如原生 RAG 整合。目前僅支援 Model Garden 模型。 |
-| `publisher_model_config` | `PublisherModelConfig` 選填。Publisher Model 的設定。此訊息包含與此 Endpoint 搭配使用的發布者模型的詳細資料，例如記錄設定或資料共用設定。 |
+| `publisher_model_config` | `PublisherModelConfig` 選填。發布者模型的設定。此訊息包含與此 Endpoint 搭配使用的發布者模型詳細資訊，例如記錄設定或資料共用設定。 |
 
 ## EnterpriseWebSearch
 
@@ -8603,7 +8603,7 @@ EnablePublisherModel 回應的狀態。
 | 欄位 ||
 |---|---|
 | `exclude_domains[]` | `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。 |
-| `blocking_confidence` | `PhishBlockThreshold` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。 |
+| `blocking_confidence` | `PhishBlockThreshold` 選填。信心水準為所選值 \& 以上的網站，將從搜尋結果中封鎖。 |
 
 ## EntityIdSelector
 
@@ -8882,7 +8882,7 @@ EvaluatedAnnotation 僅適用於切分維度為 `annotationSpec` 的 ModelEvalua
 | `agent_id` | `string` 選填。 代理的唯一識別碼。 此 ID 用於參照此 agent，例如在 AgentEvent.author 中，或在 `sub_agents` 欄位中。 在 `agents` 對應中必須保持唯一。 |
 | `agent_type` | `string` 選填。 代理的類型或類別（例如 "LlmAgent"、"RouterAgent"、"ToolUseAgent"）。有助於 Autorater 瞭解代理的預期行為。 |
 | `description` | `string` 選填。 代理角色與職責的高層次說明。對於評估代理是否正確轉送任務至關重要。 |
-| `sub_agents[]` | `string` 選填。此 agent 可委派的合法 agent ID（名稱）清單。此清單定義了 agent 系統圖拓撲中的有向邊。 |
+| `sub_agents[]` | `string` 選填。 此 agent 可委派的合法 agent ID（名稱）清單。 此清單定義了 agent 系統圖拓撲中的有向邊。 |
 | `developer_instruction` | `InstanceData` 選填。包含開發人員提供給 agent 的指示。可以是靜態內容，也可以是搭配 `AgentEvent.state_delta` 欄位使用的動態提示詞範本。 |
 | Union field `tools_data`。 代理可用工具的資料。 `tools_data` 只能是下列其中之一： ||
 | `tools_text` | `string` 包含代理可用工具清單的 JSON 字串，附有名稱、說明、參數與必要參數等資訊。 |
@@ -9356,7 +9356,7 @@ Cloud Storage 輸入執行個體。
 |---|---|
 | `inputs` | ``map<string, `InputMetadata`>`` 必填。 從特徵名稱到特徵輸入中繼資料的對應。 索引鍵是特徵的名稱。 值是特徵的規格。 空白的 InputMetadata 是有效的。 它描述一個文字特徵，其名稱即為 `ExplanationMetadata.inputs` 中指定的索引鍵。 空白特徵的基準線由 Agent Platform 選擇。 對於 Agent Platform 提供的 Tensorflow 圖片，索引鍵可以是特徵的任何友善名稱。 指定後，`featureAttributions` 會以此索引鍵作為鍵（如果未與另一個特徵分組）。 對於自訂圖片，索引鍵必須與 `instance` 中的索引鍵相符。 |
 | `outputs` | ``map<string, `OutputMetadata`>`` 必填。 從輸出名稱到輸出中繼資料的對應。 對於 Agent Platform 提供的 Tensorflow 圖片，索引鍵可以是任何由 UTF-8 字元組成的使用者定義字串。 對於自訂圖片，索引鍵是要解釋的預測中輸出欄位的名稱。 目前僅允許一個索引鍵。 |
-| `feature_attributions_schema_uri` | `string` 指向儲存在 Google Cloud Storage 上的 YAML 檔案，該檔案描述……的格式 `feature attributions`. 結構定義為 OpenAPI 3.0.2 [結構描述物件](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.2.md#schemaObject)AutoML 表格模型一律會由 Agent Platform 填入此欄位。注意：輸出時提供的 URI 可能與輸入時提供的 URI 不同，包括 URI scheme 在內。輸出 URI 將指向使用者僅具有讀取存取權的位置。 |
+| `feature_attributions_schema_uri` | `string` 指向儲存在 Google Cloud Storage 上的 YAML 檔案，說明 `feature attributions` 的格式。結構描述定義為 OpenAPI 3.0.2 [結構描述物件](https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.2.md#schemaObject)。AutoML 表格模型一律由 Agent Platform 填入此欄位。注意：輸出時提供的 URI 可能與輸入時提供的不同，包括 URI 配置。輸出 URI 會指向使用者僅有讀取權限的位置。 |
 | `latent_space_source` | `string` 產生嵌入的來源名稱，供範例式解釋使用。 |
 
 ## InputMetadata
@@ -9867,7 +9867,7 @@ Agent Platform Feature Group。
 | `etag` | `string` 選填。用於執行一致的讀取-修改-寫入更新。若未設定，會發生盲目「覆寫」更新。 |
 | `labels` | `map<string, string>` 選填。 含有使用者定義中繼資料的標籤，用於整理您的 FeatureGroup。 標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。 允許使用國際字元。 詳情與標籤範例請參閱 <https://goo.gl/xmQnxf>。 最多可將 64 個使用者標籤與一個 FeatureGroup 建立關聯（系統標籤除外）。系統保留的標籤鍵字首為 "aiplatform.googleapis.com/"，且不可變更。 |
 | `description` | `string` 選填。 FeatureGroup 的說明。 |
-| `service_agent_type` | `ServiceAgentType` 選填。 在 FeatureGroup 下的作業期間使用的服務代理類型。 根據預設，會使用 Agent Platform Service Agent。 當使用 IAM Policy 將此 FeatureGroup 隔離在專案內時，應將此欄位設定為 `SERVICE_AGENT_TYPE_FEATURE_GROUP`，以佈建個別的服務帳戶。 這會產生個別的服務帳戶，以存取 BigQuery 來源資料表。 |
+| `service_agent_type` | `ServiceAgentType` 選填。 在 FeatureGroup 下的作業期間使用的服務代理類型。 根據預設，會使用 Agent Platform Service Agent。 當使用 IAM Policy 將此 FeatureGroup 隔離在專案內時，應將此欄位設定為 `SERVICE_AGENT_TYPE_FEATURE_GROUP`，以佈建個別的服務帳戶。 這會產生一個獨立的服務帳戶，用來存取 BigQuery 來源資料表。 |
 | `service_account_email` | `string` 僅供輸出。 此 FeatureGroup 專屬的服務帳戶。 應將 bigquery.dataViewer 角色授予此服務帳戶，以便 Agent Platform 特徵存放區在執行此 FeatureGroup 下的作業時存取來源資料。 |
 | Union field `source`. `source` 只能是下列其中之一： ||
 | `big_query` | `BigQuery` 指出此群組的特徵來自 BigQuery 資料表/檢視。 依預設會將來源視為稀疏時間序列來源。 BigQuery 來源資料表或檢視至少必須有一個實體 ID 資料欄，以及一個名為 `feature_timestamp` 的資料欄。 |
@@ -9965,7 +9965,7 @@ Agent Platform 特徵監控作業。
 
 | 欄位 ||
 |---|---|
-| `name` | `string` 提供 noise sigma 的輸入特徵名稱。這些特徵定義於 `explanation metadata inputs`. |
+| `name` | `string` 提供雜訊 sigma 之輸入特徵的名稱。這些特徵定義於 `explanation metadata inputs` 中。 |
 | `sigma` | `float` 這代表 Gaussian 核心的標準差，該核心將用於在計算梯度前對特徵加入雜訊。類似於 `noise_sigma` 但代表加入目前特徵的雜訊。預設為 0.1。 |
 
 ## FeatureOnlineStore
@@ -10541,7 +10541,7 @@ Featurestore 以快照分析為基礎的監控設定。 此類分析會每隔 mo
 
 ## ThresholdConfig
 
-Featurestore Monitoring 閾值的設定。
+Featurestore 監控門檻的設定。
 
 | 欄位 ||
 |---|---|
@@ -10865,9 +10865,9 @@ fft 模型的資源。
 |---|---|
 | `name` | `string` 必填。要呼叫的函式名稱。必須以字母或底線開頭。必須是 a-z、A-Z、0-9，或包含底線、點、冒號和連字號，最大長度為 128。 |
 | `description` | `string` 選填。函式的描述與用途。Model 會用它來決定如何及是否呼叫函式。 |
-| `parameters` | `Schema` 選填。 以 JSON Schema 物件格式說明此函式的參數。對應 Open API 3.03 參數物件。字串索引鍵：參數名稱。參數名稱區分大小寫。結構描述值：定義參數所用類型的結構描述。如果函式沒有參數，可以不設定此欄位。參數名稱必須以字母或底線開頭，且只能包含字元 a-z、A-Z、0-9 或底線，長度上限為 64。包含 1 個必填參數與 1 個選填參數的範例：type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1 |
+| `parameters` | `Schema` 選填。 以 JSON Schema Object 格式說明此函式的參數。 對應 Open API 3.03 Parameter Object。string Key：參數的名稱。 參數名稱區分大小寫。 結構描述值：定義參數所用類型的結構描述。 如果函式沒有參數，可以不設定此欄位。 參數名稱必須以字母或底線開頭，且只能包含字元 a-z、A-Z、0-9 或底線，長度上限為 64。 包含 1 個必填參數與 1 個選填參數的範例：type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1 |
 | `parameters_json_schema` | `Value` 選填。以 JSON Schema 格式描述函式的參數。結構描述必須描述一個物件，其中屬性為函式的參數。例如：{ "type": "object", "properties": { "name": { "type": "string" }, "age": { "type": "integer" } }, "additionalProperties": false, "required": ["name", "age"], "propertyOrdering": ["name", "age"] } 此欄位與 `parameters`. |
-| `response` | `Schema` 選填。 以 JSON Schema 格式說明此函式的輸出。對應 Open API 3.03 回應物件。結構描述會定義函式回應值所用的類型。 |
+| `response` | `Schema` 選填。 以 JSON Schema 格式說明此函式的輸出。 對應 Open API 3.03 回應物件。 Schema 定義函式回應值所用的類型。 |
 | `response_json_schema` | `Value` 選填。以 JSON Schema 格式描述此函式的輸出。由結構定義指定的值就是函式的回應值。此欄位與……互斥 `response`. |
 
 ## FunctionResponse
@@ -10879,7 +10879,7 @@ fft 模型的資源。
 | `id` | `string` 選填。此回應所對應之函式呼叫的 ID。由用戶端填入，以與對應的函式呼叫 `id` 相符。 |
 | `name` | `string` 必填。要呼叫的函式名稱。與 `FunctionDeclaration.name` 和 `FunctionCall.name` 相符。 |
 | `response` | `Struct` 必填。JSON 物件格式的函式回應。使用 "output" 索引鍵指定函式輸出，使用 "error" 索引鍵指定錯誤詳細資料（如有）。如果未指定 "output" 和 "error" 索引鍵，則整個 "response" 會被視為函式輸出。 |
-| `parts[]` | `FunctionResponsePart` 選填。構成函式回應的有序 `Parts`。各部分可以有不同的 IANA MIME 類型。 |
+| `parts[]` | `FunctionResponsePart` 選填。 構成函式回應的有序 `Parts`。 各部分可以有不同的 IANA MIME 類型。 |
 
 ## FunctionResponseBlob
 
@@ -10992,7 +10992,7 @@ Vertex Multimodal 資料集所使用的 Gemini 範例格式。
 
 | 欄位 ||
 |---|---|
-| Union field `read_config`。 Fields `read_config` `Union type` 資料集的讀取設定。 `read_config` 只能是下列其中之一： ||
+| Union field `read_config`。 資料集的讀取設定。 `read_config` 只能是下列其中之一： ||
 | `template_config` | `GeminiTemplateConfig` 含預留位置的 Gemini 請求範本。 |
 | `assembled_request_column_name` | `string` 選填。 資料集資料表中包含已完整組裝 Gemini 請求的資料欄名稱。 |
 
@@ -11019,7 +11019,7 @@ GenAiAdvancedFeatures 的設定。
 
 | 欄位 ||
 |---|---|
-| `enable_rag` | `bool` 如果為 true，在 ChatCompletion 請求中啟用擷取增強生成。啟用後，Endpoint 會被識別為 GenAI Endpoint，並使用 Arthedain 路由器。 |
+| `enable_rag` | `bool` 如果為 true，在 ChatCompletion 請求中啟用擷取增強生成。 啟用後，Endpoint 會被識別為 GenAI Endpoint，並使用 Arthedain 路由器。 |
 
 ## GenerateContentRequest
 
@@ -11319,7 +11319,7 @@ DataFoundryService 的請求訊息。GenerateSyntheticData。 它包含產生合
 | `model_config (deprecated)` | `ModelConfig` > [!WARNING] > 選填。`model_config` 欄位已淘汰，不再支援。請改用 `routing_config`。選填。模型選擇的設定。 |
 | `response_format[]` | `ResponseFormat` 選填。 新的回應格式欄位，供模型設定輸出格式與傳遞方式。 |
 | `temperature` | `float` 選填。控制輸出隨機性。較高的溫度會產生更有創意、更多樣化的回應，較低的溫度則會讓輸出更可預測、更聚焦。有效範圍為 (0.0, 2.0\]。 |
-| `top_p` | `float` 選填。 指定 nucleus sampling 門檻。模型只考慮累積機率至少為 `top_p` 的最小 token 集合。這有助於產生更多元、較不重複的回應。例如，`top_p` 為 0.9 時，表示模型會考慮 token，直到可選 token 的累積機率達到 0.9。建議調整 temperature 或 `top_p`，但不要同時調整兩者。 |
+| `top_p` | `float` 選填。指定核心取樣的門檻。模型只會考慮累積機率至少達到 `top_p` 的最小 token 集合。這有助於產生更多樣化、較不重複的回應。例如，`top_p` 為 0.9 表示模型會考慮 token，直到可選 token 的累積機率達到 0.9。建議調整溫度或 `top_p` 其中之一，但不要同時調整兩者。 |
 | `top_k` | `float` 選填。指定 top-k 取樣的門檻。模型只會考慮下一個 token 最可能的 k 個 token。這有助於產生更連貫、較不隨機的文字。例如，`top_k` 為 40 表示模型會從 40 個最可能的單字中選擇下一個單字。 |
 | `candidate_count` | `int32` 選填。要產生的候選回應數量。較高的 `candidate_count` 可以提供更多選項，但也會消耗更多資源。這有助於產生多種回應並從中選擇最佳回應。 |
 | `max_output_tokens` | `int32` 選填。回應中要產生的最大 token 數量。一個 token 約為四個字元。預設值因模型而異。此參數可用來控制產生文字的長度，避免回應過長。 |
@@ -11819,7 +11819,7 @@ GetOnlineEvaluator 的請求訊息。
 | 欄位 ||
 |---|---|
 | `name` | `string` 必填。 PublisherModel 資源的名稱。 格式：`publishers/{publisher}/models/{publisher_model}` |
-| `language_code` | `string` 選填。IETF BCP-47 語言代碼，代表應以何種語言撰寫發布者模型的文字資訊。 |
+| `language_code` | `string` 選填。 IETF BCP-47 語言代碼，代表應以何種語言撰寫發布者模型的文字資訊。 |
 | `view` | `PublisherModelView` 選填。PublisherModel 檢視，指定要讀取哪些欄位。 |
 | `is_hugging_face_model` | `bool` 選填。布林值，表示請求的模型是否為 Hugging Face 模型。 |
 | `hugging_face_token` | `string` 選填。 用於存取 Hugging Face 受限模型的 Token。 |
@@ -12136,7 +12136,7 @@ groundedness 指標的規格。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `chunk_type`。接地區塊的來源，可來自 Google Search、Agent Platform Search 或 Google Maps。 `chunk_type` 只能是下列其中之一： ||
+| Union field `chunk_type`。接地區塊的來源，可來自 Google Search、Agent Platform Search 或 Google Maps。 `chunk_type` 只能是下列其中之一： ||
 | `web` | `Web` 來自網頁的接地區塊，通常來自 Google Search。請參閱 `Web` 訊息，取得詳細資訊。 |
 | `retrieved_context` | `RetrievedContext` 由擷取工具（例如 Agent Platform Search）從資料來源擷取的接地片段。詳情請參閱 `RetrievedContext` 訊息 |
 | `maps` | `Maps` 來自 Google Maps 的接地片段。詳情請參閱 `Maps` 訊息。 |
@@ -12177,8 +12177,8 @@ groundedness 指標的規格。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `context_details`。提供有關擷取之上下文的工具特定詳細資料。這可讓不同類型的擷取工具傳回其各自的特定中繼資料。 `context_details` 只能是下列其中之一： ||
-| `rag_chunk` | `RagChunk` Retrieval-Augmented Generation (RAG) 檢索結果的額外上下文。僅在使用 RAG 檢索工具時填入。 |
+| Union field `context_details`。提供有關擷取之上下文的工具特定詳細資料。這可讓不同類型的擷取工具傳回其各自的特定中繼資料。 `context_details` 只能是下列其中之一： ||
+| `rag_chunk` | `RagChunk` Retrieval-Augmented Generation (RAG) 檢索結果的額外上下文。 僅在使用 RAG 檢索工具時填入。 |
 | `uri` | `string` 擷取之資料來源的 URI。 |
 | `title` | `string` 擷取之資料來源的標題。 |
 | `text` | `string` 擷取之資料來源的內容。 |
@@ -12203,7 +12203,7 @@ groundedness 指標的規格。
 | 欄位 ||
 |---|---|
 | `web_search_queries[]` | `string` 選填。 用於產生內容的網頁搜尋查詢。 只有在接地來源為 Google Search 時，才會填入此欄位。 |
-| `image_search_queries[]` | `string` 選填。用來產生內容的圖片搜尋查詢。僅當接地來源是 Google Search 且已啟用 Image Search search_type 時，才會填入此欄位。 |
+| `image_search_queries[]` | `string` 選填。 用來產生內容的圖片搜尋查詢。 僅當接地來源是 Google Search 且已啟用 Image Search search_type 時，才會填入此欄位。 |
 | `retrieval_queries[]` | `string` 選填。 由擷取工具執行的查詢。只有在接地來源為擷取工具（例如 Agent Platform Search）時，才會填入此欄位。 |
 | `grounding_chunks[]` | `GroundingChunk` 從接地來源擷取的支持參照清單。當接地來源為 Google Search、Agent Platform Search 或 Google Maps 時，會填入此欄位。 |
 | `grounding_supports[]` | `GroundingSupport` 選填。 將產生的內容連結至接地片段的接地支持資訊清單。當接地來源為 Google Search 或 Agent Platform Search 時，會填入此欄位。 |
@@ -12290,7 +12290,7 @@ HTTP 元素所在位置的列舉。
 | `start_time` | `Timestamp` 僅供輸出。 HyperparameterTuningJob 首次進入 `JOB_STATE_RUNNING` 狀態的時間。 |
 | `end_time` | `Timestamp` 僅供輸出。 HyperparameterTuningJob 進入下列任一狀態的時間：`JOB_STATE_SUCCEEDED`、`JOB_STATE_FAILED`、`JOB_STATE_CANCELLED`。 |
 | `update_time` | `Timestamp` 僅供輸出。 HyperparameterTuningJob 最近一次更新的時間。 |
-| `error` | `Status` 僅供輸出。只有在作業狀態為 `JOB_STATE_FAILED` 或 `JOB_STATE_CANCELLED` 時才會填入。 |
+| `error` | `Status` 僅供輸出。僅在作業狀態為 JOB_STATE_FAILED 或 JOB_STATE_CANCELLED 時填入。 |
 | `labels` | `map<string, string>` 用於整理超參數調校作業的使用者定義中繼資料標籤。 標籤鍵與值不得超過 64 個字元（Unicode 碼點），且只能包含小寫字母、數字、底線與連字號。 允許使用國際字元。 如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。 |
 | `encryption_spec` | `EncryptionSpec` 超參數調校作業的客戶自管加密金鑰選項。如果已設定此項目，則超參數調校作業建立的所有資源都會使用提供的加密金鑰進行加密。 |
 | `satisfies_pzs` | `bool` 僅供輸出。保留供日後使用。 |
@@ -12607,7 +12607,7 @@ HTTP 元素所在位置的列舉。
 | `rag_file_metadata_config (deprecated)` | `RagFileMetadataConfig` > [!WARNING] > 這個項目已淘汰！ 指定 RagFiles 的中繼資料設定。 包括中繼資料結構描述與中繼資料的路徑。 已棄用：未使用。 |
 | `max_embedding_requests_per_min` | `int32` 選填。此工作每分鐘可對語料庫上指定的 embedding 模型發出的查詢次數上限。此值僅適用於此工作，不與其他匯入工作共用。請參閱專案的「配額」頁面，在此設定適當的值。若未指定，將使用預設值 1,000 QPM。 |
 | `global_max_embedding_requests_per_min` | `int32` 選填。 索引管道工作每分鐘可對專案中指定的 embedding 模型發出的查詢次數上限。 請遵循您使用的 embedding 模型的配額用量指南，正確設定此值。若未指定此值，索引管線作業會將 max_embedding_requests_per_min 用作全域限制。 |
-| `rebuild_ann_index` | `bool` 重建 ANN 索引，以針對匯入的資料最佳化召回率。 僅適用於在 RagManagedDb 上執行且 `retrieval_strategy` 設為 `ANN` 的 RagCorpora。 重建將使用 RagCorpus 上現有的 ANN 設定來執行。 如要變更 ANN 設定，請使用 UpdateRagCorpus API。 預設為 false，亦即不會重建索引。 |
+| `rebuild_ann_index` | `bool` 重建 ANN 索引，以針對匯入的資料最佳化召回率。 僅適用於在 RagManagedDb 上執行且 `retrieval_strategy` 設為 `ANN` 的 RagCorpora。 重建時將使用 RagCorpus 上現有的 ANN 設定。 若要變更 ANN 設定，請使用 UpdateRagCorpus API。 預設為 false，亦即不會重建索引。 |
 | Union field `import_source`。 匯入來源。 `import_source` 只能是下列其中之一： ||
 | `gcs_source` | `GcsSource` Google Cloud Storage 位置。 支援匯入個別檔案以及整個 Google Cloud Storage 目錄。 範例格式：- `gs://bucket_name/my_directory/object_name/my_file.txt` - `gs://bucket_name/my_directory` |
 | `google_drive_source` | `GoogleDriveSource` Google Drive 位置。 支援匯入個別檔案以及 Google Drive 資料夾。 |
@@ -12781,11 +12781,11 @@ Operator 相對於查詢值欄位為 true 的資料點將列入允許清單。
 
 ## IndexPrivateEndpoints
 
-IndexPrivateEndpoints proto 用於提供使用者透過私人端點傳送請求的路徑（例如私人服務存取、私人服務連線）。 若要透過 Private Service Access 傳送請求，請使用 match_grpc_address。 若要透過 private service connect 傳送請求，請使用 service_attachment。
+IndexPrivateEndpoints proto 用於提供使用者透過私人端點傳送請求的路徑（例如私人服務存取、私人服務連線）。 若要透過 Private Service Access 傳送請求，請使用 match_grpc_address。 若要透過 Private Service Connect 傳送請求，請使用 service_attachment。
 
 | 欄位 ||
 |---|---|
-| `match_grpc_address` | `string` 僅供輸出。用於傳送 match gRPC 請求的 IP 位址。 |
+| `match_grpc_address` | `string` 僅供輸出。 用於傳送 match gRPC 請求的 IP 位址。 |
 | `service_attachment` | `string` 僅供輸出。服務附件資源的名稱。如果已啟用私人服務連線，系統會填入此欄位。 |
 | `psc_automated_endpoints[]` | `PscAutomatedEndpoints` 僅供輸出。若已設定 PscAutomatedConfig 且已啟用私人服務連線，系統會填入 PscAutomatedEndpoints。 |
 
@@ -12884,7 +12884,7 @@ Int64 值的清單。
 
 | 欄位 ||
 |---|---|
-| `step_count` | `int32` 必填。近似路徑積分的步驟數。建議從 50 開始，並逐漸增加，直到 sum to diff 屬性落在期望的誤差範圍內。其值的有效範圍為 \[1, 100\]（包含兩端）。 |
+| `step_count` | `int32` 必填。 近似路徑積分的步驟數。 建議從 50 開始，並逐漸增加，直到 sum to diff 屬性落在期望的誤差範圍內。 其值的有效範圍為 \[1, 100\]（包含兩端）。 |
 | `smooth_grad_config` | `SmoothGradConfig` SmoothGrad 梯度近似的設定。啟用後，系統會透過平均輸入附近雜訊樣本的梯度來近似梯度。加入雜訊有助於改善計算出的梯度。如要進一步瞭解，請參閱這篇論文：<https://arxiv.org/pdf/1706.03825.pdf> |
 | `blur_baseline_config` | `BlurBaselineConfig` 使用模糊基準線的 IG 設定。啟用後，系統會建立一條從最大程度模糊的圖片到輸入圖片的線性路徑。使用模糊基準線而非零值（黑色圖片）的動機，源自此處說明的 BlurIG 方法：<https://arxiv.org/abs/2004.03383> |
 
@@ -12912,10 +12912,10 @@ JiraQueries 包含 Jira 查詢與對應的驗證資訊。
 | 欄位 ||
 |---|---|
 | `projects[]` | `string` 要完整匯入的 Jira 專案清單。 |
-| `custom_queries[]` | `string` 要匯入的自訂 Jira 查詢清單。有關 JQL（Jira Query Language）的資訊，請參閱 <https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/> |
+| `custom_queries[]` | `string` 要匯入的自訂 Jira 查詢清單。 有關 JQL（Jira Query Language）的資訊，請參閱 <https://support.atlassian.com/jira-service-management-cloud/docs/use-advanced-search-with-jira-query-language-jql/> |
 | `email` | `string` 必填。 Jira 電子郵件地址。 |
 | `server_uri` | `string` 必填。 Jira 伺服器 URI。 |
-| `api_key_config` | `ApiKeyConfig` 必填。 儲存 Jira API 金鑰的 SecretManager 密鑰版本資源名稱（例如 projects/{project}/secrets/{secret}/versions/{version}）。請參閱 [管理 Atlassian 帳戶的 API token](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/)。 |
+| `api_key_config` | `ApiKeyConfig` 必填。 儲存 Jira API 金鑰的 SecretManager 密鑰版本資源名稱（例如 projects/{project}/secrets/{secret}/versions/{version}）。 請參閱 [管理 Atlassian 帳戶的 API token](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/)。 |
 
 ## JobState
 
@@ -13226,11 +13226,11 @@ ListDeploymentResourcePools 方法的回應訊息。
 | 欄位 ||
 |---|---|
 | `parent` | `string` 必填。要從中列出 Endpoint 的位置資源名稱。格式：`projects/{project}/locations/{location}` |
-| `filter` | `string` 選填。用於篩選請求結果的運算式。欄位名稱同時支援 snake_case 與 camelCase。- `endpoint` 支援 = 與 !=。`endpoint` 代表 Endpoint ID，也就是 Endpoint `resource name` 的最後一段。- `display_name` 支援 = 與 !=。- `labels` 支援一般對應函式，也就是：- `labels.key=value` - key:value 相等 - `labels.key:*` 或 `labels:key` - key 存在與否 - 含有空格的鍵必須加上引號。`labels."a key"`。- `base_model_name` 僅支援 =。部分範例：- `endpoint=1` - `displayName="myDisplayName"` - `labels.myKey="myValue"` - `baseModelName="text-bison"` |
+| `filter` | `string` 選填。 用於篩選請求結果的運算式。 欄位名稱同時支援 snake_case 與 camelCase。 - `endpoint` 支援 `=` 和 `!=`。 `endpoint` 代表 Endpoint ID，亦即 Endpoint 的 `resource name` 的最後一段。 - `display_name` 支援 `=` 和 `!=`。 - `labels` 支援一般 map 函式，亦即： - `labels.key=value` - key:value 相等 - `labels.key:*` 或 `labels:key` - key 存在 - 包含空格的 key 必須加上引號。 `labels."a key"`。 - `base_model_name` 僅支援 `=`。 一些範例： - `endpoint=1` - `displayName="myDisplayName"` - `labels.myKey="myValue"` - `baseModelName="text-bison"` |
 | `page_size` | `int32` 選填。標準清單頁面大小。 |
 | `page_token` | `string` 選填。標準清單頁面 token。通常透過前一次 `EndpointService.ListEndpoints` 呼叫的 `ListEndpointsResponse.next_page_token` 取得。 |
 | `read_mask` | `FieldMask` 選填。指定要讀取哪些欄位的遮罩。 |
-| `gdc_zone` | `string` 選填。為線上預測設定 Google Distributed Cloud (GDC) 環境。僅當 Endpoint 要部署在 GDC 環境中時才設定此欄位。 |
+| `gdc_zone` | `string` 選填。 為線上預測設定 Google Distributed Cloud (GDC) 環境。 僅當 Endpoint 要部署在 GDC 環境中時才設定此欄位。 |
 
 ## ListEndpointsResponse
 
@@ -13482,7 +13482,7 @@ ListDeploymentResourcePools 方法的回應訊息。
 | `filter` | `string` 列出符合篩選運算式的 Features。 支援下列篩選器： - `value_type`：支援 = 和 != 比較。 - `create_time`：支援 =、!=、\<、\>、\>= 和 \<= 比較。 值必須採用 RFC 3339 格式。 - `update_time`：支援 =、!=、\<、\>、\>= 和 \<= 比較。 值必須採用 RFC 3339 格式。 - `labels`：支援鍵值相等性以及鍵存在性。 範例： - `value_type = DOUBLE` --\> 類型為 DOUBLE 的 Features。 - `create_time > \"2020-01-31T15:30:00.000000Z\" OR update_time > \"2020-01-31T15:30:00.000000Z\"` --\> 在 2020-01-31T15:30:00.000000Z 之後建立或更新的 EntityTypes。 - `labels.active = yes AND labels.env = prod` --\> 同時具有 (active: yes) 和 (env: prod) 標籤的 Features。 - `labels.env: *` --\> 任何具有以 'env' 為鍵之標籤的 Feature。 |
 | `page_size` | `int32` 要傳回的 Features 數量上限。服務傳回的數量可能少於此值。若未指定，最多傳回 1000 個 Features。最大值為 1000；任何大於 1000 的值都會強制轉換為 1000。 |
 | `page_token` | `string` 從先前的 `FeaturestoreService.ListFeatures` 呼叫或 `FeatureRegistryService.ListFeatures` 呼叫收到的頁面 token。 請提供此值以擷取後續頁面。 分頁時，提供給 `FeaturestoreService.ListFeatures` 或 `FeatureRegistryService.ListFeatures` 的所有其他參數都必須與提供該頁面 token 的呼叫相符。 |
-| `order_by` | `string` 以逗號分隔的排序欄位清單，依遞增順序排序。 在欄位名稱後使用 "desc" 表示遞減排序。 支援的欄位： - `feature_id` - `value_type`（FeatureRegistry Feature 不支援） - `create_time` - `update_time` |
+| `order_by` | `string` 以逗號分隔的排序欄位清單，依遞增順序排序。 在欄位名稱後加上 "desc" 可改為遞減排序。 支援的欄位： - `feature_id` - `value_type`（FeatureRegistry Feature 不支援） - `create_time` - `update_time` |
 | `read_mask` | `FieldMask` 指定要讀取哪些欄位的遮罩。 |
 | `latest_stats_count` | `int32` 僅適用於 Agent Platform Feature Store（舊版）。 若有設定，則在回應中傳回每個 Feature 最近 `ListFeaturesRequest.latest_stats_count` 筆統計資料。 有效值為 \[0, 10\]。 若現有統計資料數量 \< `ListFeaturesRequest.latest_stats_count`，則傳回所有現有統計資料。 |
 
@@ -13566,7 +13566,7 @@ ListFeedbackEntries 的回應訊息。
 | 欄位 ||
 |---|---|
 | `parent` | `string` 必填。要列出 IndexEndpoints 的 Location 資源名稱。格式：`projects/{project}/locations/{location}` |
-| `filter` | `string` 選填。 用於篩選請求結果的運算式。 欄位名稱同時支援 snake_case 與 camelCase。 - `index_endpoint` 支援 = 與 !=。`index_endpoint` 代表 IndexEndpoint ID，亦即 IndexEndpoint 的 `resourcename` 最後一段。 - `display_name` 支援 =、!= 與 regex()（使用 [re2](https://github.com/google/re2/wiki/Syntax) 語法） - `labels` 支援一般 map 函式，亦即： `labels.key=value` - 鍵:值相等 `labels.key:* or labels:key - key existence A key including a space must be quoted.`labels."a key"\`。 部分範例： \* `index_endpoint="1"` \* `display_name="myDisplayName"` \* `regex(display_name, "^A") -> The display name starts with an A. *`labels.myKey="myValue"\` |
+| `filter` | `string` 選填。 用於篩選請求結果的運算式。 欄位名稱同時支援 snake_case 與 camelCase。 - `index_endpoint` 支援 = 與 !=。 `index_endpoint` 代表 IndexEndpoint ID，亦即 IndexEndpoint 的 `resourcename` 的最後一段。 - `display_name` 支援 =、!= 與 regex()（使用 [re2](https://github.com/google/re2/wiki/Syntax) 語法） - `labels` 支援一般 map 函式，即：`labels.key=value` - key:value 相等 `labels.key:* or labels:key - key existence A key including a space must be quoted.`labels."a key"\`. 一些範例： \* `index_endpoint="1"` \* `display_name="myDisplayName"` \* `regex(display_name, "^A") -> The display name starts with an A. *`labels.myKey="myValue"\` |
 | `page_size` | `int32` 選填。標準清單頁面大小。 |
 | `page_token` | `string` 選填。 標準清單頁面 token。 通常取自前一次 `IndexEndpointService.ListIndexEndpoints` 呼叫的 `ListIndexEndpointsResponse.next_page_token`。 |
 | `read_mask` | `FieldMask` 選填。指定要讀取哪些欄位的遮罩。 |
@@ -13649,7 +13649,7 @@ ListFeedbackEntries 的回應訊息。
 | 欄位 ||
 |---|---|
 | `parent` | `string` 必填。要列出其中 MetadataStores 的 Location。格式：`projects/{project}/locations/{location}` |
-| `page_size` | `int32` 要傳回的 Metadata Store 數量上限。 服務可能會傳回較少數量。 必須在 1 到 100 的範圍內（含）。 預設為 100。 |
+| `page_size` | `int32` 要傳回的 Metadata Store 數量上限。 服務傳回的數量可能較少。 必須介於 1 至 100 之間（含端點值）。 預設為 100。 |
 | `page_token` | `string` 從先前 `MetadataService.ListMetadataStores` 呼叫取得的頁面 token。 請提供此值以擷取後續頁面。 分頁時，所有其他提供的參數都必須與提供頁面 token 的呼叫相符。 （否則請求將因 INVALID_ARGUMENT 錯誤而失敗。） |
 
 ## ListMetadataStoresResponse
@@ -13794,7 +13794,7 @@ ListFeedbackEntries 的回應訊息。
 | `name` | `string` 必填。要列出版本的模型名稱。 |
 | `page_size` | `int32` 標準清單頁面大小。 |
 | `page_token` | `string` 標準清單頁面 token。 通常取自前一次 `ListModelVersions` 呼叫的 `next_page_token`。 |
-| `filter` | `string` 用於篩選請求結果的運算式。 欄位名稱同時支援 snake_case 與 camelCase。 - `labels` 支援一般 map 函式，亦即： - `labels.key=value` - 鍵:值相等 - \`labels.key:\* or labels:key - key existence - 包含空格的鍵必須加上引號。 `labels."a key"`。 部分範例： - `labels.myKey="myValue"` |
+| `filter` | `string` 用於篩選請求結果的運算式。 欄位名稱同時支援 snake_case 與 camelCase。 - `labels` 支援一般 map 函式，亦即： - `labels.key=value` - key:value 相等 - \`labels.key:\* or labels:key - 索引鍵存在 - 包含空格的索引鍵必須加上引號。 `labels."a key"`。 一些範例： - `labels.myKey="myValue"` |
 | `read_mask` | `FieldMask` 指定要讀取哪些欄位的遮罩。 |
 | `order_by` | `string` 以逗號分隔的排序欄位清單，依遞增順序排序。 在欄位名稱後使用 "desc" 表示遞減排序。 支援的欄位： - `create_time` - `update_time` 範例： `update_time asc, create_time desc`。 |
 
@@ -13837,7 +13837,7 @@ ListFeedbackEntries 的回應訊息。
 | `parent` | `string` 必填。要從中列出 NotebookExecutionJobs 的 Location 資源名稱。格式：`projects/{project}/locations/{location}`|
 | `filter` | `string` 選填。篩選請求結果的運算式。欄位名稱同時支援 snake_case 與 camelCase。- `notebookExecutionJob` 支援 = 與 !=。`notebookExecutionJob` 代表 NotebookExecutionJob ID。- `displayName` 支援 =、!= 與 regex。- `schedule` 支援 =、!= 與 regex。部分範例：\* `notebookExecutionJob="123"` \* `notebookExecutionJob="my-execution-job"` \* `displayName="myDisplayName"` 與 `displayName=~"myDisplayNameRegex"` |
 | `page_size` | `int32` 選填。標準清單頁面大小。 |
-| `page_token` | `string` | `pageToken` | `string` 選填。標準清單頁面 token。通常透過前一次 `NotebookService.ListNotebookExecutionJobs` 呼叫的 `ListNotebookExecutionJobsResponse.next_page_token` 取得。| |
+| `page_token` | `string` 選填。 標準清單頁面 token。 通常可透過先前 `NotebookService.ListNotebookExecutionJobs` 呼叫的 `ListNotebookExecutionJobsResponse.next_page_token` 取得。 |
 | `order_by` | `string` 選填。以逗號分隔的排序欄位清單，依遞增順序排序。在欄位名稱後面加上 "desc" 可改為遞減排序。支援的欄位： - `display_name` - `create_time` - `update_time` 範例：`display_name, create_time desc`。 |
 | `view` | `NotebookExecutionJobView` 選填。NotebookExecutionJob 檢視。預設為 BASIC。 |
 
@@ -13848,7 +13848,7 @@ ListFeedbackEntries 的回應訊息。
 | 欄位 ||
 |---|---|
 | `notebook_execution_jobs[]` | `NotebookExecutionJob` 所請求頁面中的 NotebookExecutionJobs 清單。 |
-| `next_page_token` | `string` | `nextPageToken` | `string` 用於擷取下一頁結果的 token。請將其傳遞至 `ListNotebookExecutionJobsRequest.page_token` 以取得該頁面。| |
+| `next_page_token` | `string` 用於擷取下一頁結果的 token。 傳入 `ListNotebookExecutionJobsRequest.page_token` 以取得該頁面。 |
 
 ## ListNotebookRuntimeTemplatesRequest
 
@@ -13984,7 +13984,7 @@ ListOnlineEvaluators 的回應訊息。
 | `page_token` | `string` 選填。 標準清單頁面 token。 通常取自前一次 `ModelGardenService.ListPublisherModels` 呼叫的 `ListPublisherModelsResponse.next_page_token`。 |
 | `view` | `PublisherModelView` 選填。PublisherModel 檢視，指定要讀取哪些欄位。 |
 | `order_by` | `string` 選填。以逗號分隔的排序欄位清單，依遞增順序排序。在欄位名稱後加上 "desc" 可改為遞減排序。 |
-| `language_code` | `string` 選填。 IETF BCP-47 語言代碼，代表應以何種語言撰寫發布者模型的文字資訊。若未設定，預設為英文 (en)。 |
+| `language_code` | `string` 選填。 IETF BCP-47 語言代碼，代表應以何種語言撰寫發布者模型的文字資訊。 若未設定，預設為英文 (en)。 |
 | `list_all_versions` | `bool` 選填。 若將此旗標設為 true，列出所有發布者模型版本。 |
 
 ## ListPublisherModelsResponse
@@ -14201,10 +14201,10 @@ ListOnlineEvaluators 的回應訊息。
 | 欄位 ||
 |---|---|
 | `parent` | `string` 必填。要從中列出 Schedules 的位置資源名稱。格式： `projects/{project}/locations/{location}` |
-| `filter` | `string` Lists the Schedules that match the filter expression. The following fields are supported: - `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard. - `state`: Supports `=` and `!=` comparisons. - `request`: Supports existence of the check. (e.g. `create_pipeline_job_request:*` --\> Schedule has create_pipeline_job_request). - `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `start_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, `>=` comparisons and `:*` existence check. Values must be in RFC 3339 format. - `next_run_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. Filter expressions can be combined together using logical operators (`NOT`, `AND` \& `OR`). The syntax to define filter expression is based on <https://google.aip.dev/160>. Examples: - `state="ACTIVE" AND display_name:"my_schedule_*"` - `NOT display_name="my_schedule"` - `create_time>"2021-05-18T00:00:00Z"` - `end_time>"2021-05-18T00:00:00Z" OR NOT end_time:*` - `create_pipeline_job_request:*` |
+| `filter` | `string` 列出符合篩選運算式的排程。支援下列欄位：- `display_name`：支援 `=`、`!=` 比較與 `:` 萬用字元。- `state`：支援 `=` 與 `!=` 比較。- `request`：支援檢查是否存在。（例如 `create_pipeline_job_request:*` --\> 排程具有 create_pipeline_job_request）。- `create_time`：支援 `=`、`!=`、`<`、`>`、`<=`、`>=` 比較。值必須為 RFC 3339 格式。- `start_time`：支援 `=`、`!=`、`<`、`>`、`<=`、`>=` 比較。值必須為 RFC 3339 格式。- `end_time`：支援 `=`、`!=`、`<`、`>`、`<=`、`>=` 比較與 `:*` 存在檢查。值必須為 RFC 3339 格式。- `next_run_time`：支援 `=`、`!=`、`<`、`>`、`<=`、`>=` 比較。值必須為 RFC 3339 格式。篩選運算式可使用邏輯運算子（`NOT`、`AND` \& `OR`）。定義篩選運算式的語法以 <https://google.aip.dev/160>。範例：- `state="ACTIVE" AND display_name:"my_schedule_*"` - `NOT display_name="my_schedule"` - `create_time>"2021-05-18T00:00:00Z"` - `end_time>"2021-05-18T00:00:00Z" OR NOT end_time:*` - `create_pipeline_job_request:*` |
 | `page_size` | `int32` 標準清單頁面大小。若未指定，預設為 100。 |
-| `page_token` | `string` | `pageToken` | `string` 標準清單頁面 token。通常透過前一次 `ScheduleService.ListSchedules` 呼叫的 `ListSchedulesResponse.next_page_token` 取得。| |
-| `order_by` | `string` 以逗號分隔的欄位清單，用於排序。預設排序順序為遞增順序。在欄位名稱後加上 "desc" 可改為遞減排序。可以提供多個 order_by 欄位。例如，使用 "create_time desc, end_time" 會先依建立時間遞減排序結果，如果有多個排程具有相同的建立時間，再依結束時間遞增排序。如果未指定 order_by，預設會以 create_time 遞減排序。支援的欄位：- `create_time` - `start_time` - `end_time` - `next_run_time` |
+| `page_token` | `string` 標準清單頁面 token。 通常可透過先前 `ScheduleService.ListSchedules` 呼叫的 `ListSchedulesResponse.next_page_token` 取得。 |
+| `order_by` | `string` 以逗號分隔的欄位清單，用於排序。 預設排序順序為遞增順序。 在欄位名稱後加上 "desc" 可改為遞減排序。 可以提供多個 order_by 欄位。 例如，使用 "create_time desc, end_time" 會先依建立時間遞減排序結果，如果有多個排程具有相同的建立時間，再依結束時間遞增排序。 如果未指定 order_by，預設會以 create_time 遞減排序。 支援的欄位：- `create_time` - `start_time` - `end_time` - `next_run_time` |
 
 ## ListSchedulesResponse
 
@@ -14213,7 +14213,7 @@ ListOnlineEvaluators 的回應訊息。
 | 欄位 ||
 |---|---|
 | `schedules[]` | `Schedule` 所要求頁面中的 Schedule 清單。 |
-| `next_page_token` | `string` | `nextPageToken` | `string` 用於擷取下一頁結果的 token。請將其傳遞至 `ListSchedulesRequest.page_token` 以取得該頁面。| |
+| `next_page_token` | `string` 用來擷取下一頁結果的 token。 傳入 `ListSchedulesRequest.page_token` 以取得該頁面。 |
 
 ## ListSemanticGovernancePoliciesRequest
 
@@ -14489,7 +14489,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 | `parent` | `string` 必填。要從中列出微調工作的位置資源名稱。格式： `projects/{project}/locations/{location}` |
 | `filter` | `string` 選填。標準清單篩選條件。|
 | `page_size` | `int32` 選填。標準清單頁面大小。 |
-| `page_token` | `string` | `pageToken` | `string` 選填。標準清單頁面 token。通常透過前一次 `GenAiTuningService.ListTuningJobs` 呼叫的 `ListTuningJobsResponse.next_page_token` 取得。| |
+| `page_token` | `string` 選填。 標準清單頁面 token。 通常可從先前 `GenAiTuningService.ListTuningJobs` 呼叫的 `ListTuningJobsResponse.next_page_token` 取得。 |
 
 ## ListTuningJobsResponse
 
@@ -14498,7 +14498,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 | 欄位 ||
 |---|---|
 | `tuning_jobs[]` | `TuningJob` 符合請求的微調工作。 |
-| `next_page_token` | `string` | `nextPageToken` | `string` 用於擷取下一頁結果的 token。請在後續 \[GenAiTuningService.ListTuningJobs\] 呼叫中傳入此 token，以擷取下一頁結果。| |
+| `next_page_token` | `string` 用來擷取下一頁結果的 token。 在後續的 \[GenAiTuningService.ListTuningJobs\] 呼叫中傳入此 token，以擷取下一頁的結果。 |
 
 ## LogprobsResult
 
@@ -14584,7 +14584,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 
 | 欄位 ||
 |---|---|
-| `l1_category` | `string` 損失的主要類別（例如 "Hallucination"、"Tool Calling"）。此欄位通常為必填。 |
+| `l1_category` | `string` 損失的主要類別（例如 "Hallucination"、"Tool Calling"）。 此欄位通常為必填。 |
 | `l2_category` | `string` 損失的次要類別（例如 "Hallucination of Action"、"Incorrect Tool Selection"）。 |
 | `description` | `string` 此損失模式的詳細說明。範例："The agent verbally confirms an action without executing the tool." |
 
@@ -14654,7 +14654,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 | `update_time` | `Timestamp` 僅供輸出。此 Memory 上次更新的時間戳記。 |
 | `fact` | `string` 選填。從來源內容擷取的語意知識。 |
 | `scope` | `map<string, string>` 必填。 不可變更。 表示 Memory 的範圍。 各 Memory 會在各自的範圍內隔離。 範圍會在建立或產生 Memory 時定義。 範圍值不能包含萬用字元 '\*'。 |
-| `revision_labels` | `map<string, string>` 選填。僅供輸入。要套用至因這項請求而建立的 Memory Revision 的標籤。 |
+| `revision_labels` | `map<string, string>` 選填。 僅供輸入。 要套用至因這項請求而建立的 Memory Revision 的標籤。 |
 | `memory_type` | `MemoryType` 選填。 記憶的類型。 如果未設定，則使用 `NATURAL_LANGUAGE_COLLECTION` 類型。 如果使用 `STRUCTURED_COLLECTION` 或 `STRUCTURED_PROFILE`，則必須提供 `structured_data`。 |
 | `structured_content` | `StructuredContent` 選填。記憶的結構化內容。 |
 | Union field `expiration`。 Memory 的到期時間。 如果未設定，Memory 不會自動刪除。 `expiration` 只能是下列其中之一： ||
@@ -14721,7 +14721,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 | 欄位 ||
 |---|---|
 | `name` | `string` 必填。 要合併別名的模型版本名稱，且須明確包含版本 ID。 範例：`projects/{project}/locations/{location}/models/{model}@1234` |
-| `version_aliases[]` | `string` 必填。 要合併的版本別名集合。 別名最多 128 個字元，且須符合 `[a-z][a-zA-Z0-9-]{0,126}[a-z-0-9]`。 在別名加上 `-` 前置字元，表示從版本中移除該別名。`-` 不計入 128 個字元。 範例：`-golden` 表示從版本中移除 `golden` 別名。 別名沒有順序性，這表示 1) 從 GetModel API 傳回的別名，順序可能與此 MergeVersionAliases API 不完全相同。2) 不建議在請求中新增及刪除同一個別名，這 2 個操作會互相抵銷。 |
+| `version_aliases[]` | `string` 必填。 要合併的版本別名集合。 別名長度上限為 128 個字元，且須符合 `[a-z][a-zA-Z0-9-]{0,126}[a-z-0-9]`。 在別名前面加上 `-` 前置字元，表示從該版本移除該別名。 `-` 不計入 128 個字元。 範例：`-golden` 表示從該版本移除 `golden` 別名。 別名沒有順序性，這表示 1) 從 GetModel API 傳回的別名，順序可能與此 MergeVersionAliases API 不完全相同。 2) 不建議在同一個請求中同時新增與刪除同一個別名，這兩項作業會互相抵銷。 |
 
 ## Metadata
 
@@ -14747,7 +14747,7 @@ SemanticGovernancePolicyService.ListSemanticGovernancePolicies 的回應訊息�
 |---|---|
 | `name` | `string` 僅供輸出。MetadataSchema 的資源名稱。 |
 | `schema_version` | `string` MetadataSchema 的版本。版本的格式必須符合下列正規表示式：`^[0-9]+[.][0-9]+[.][0-9]+$`，如此便可排序／比較不同版本。範例：1.0.0、1.0.1 等。 |
-| `schema` | `string` Required. The raw YAML string representation of the MetadataSchema. The combination of \[MetadataSchema.version\] and the schema name given by `title` in \[MetadataSchema.schema\] must be unique within a MetadataStore. The schema is defined as an OpenAPI 3.0.2 [MetadataSchema Object](https://github.com/OAI/OpenAPI-Specification/blob/master/versions/3.0.2.md#schemaObject) |
+| `schema` | `string` 必填。 MetadataSchema 的原始 YAML 字串表示法。 \[MetadataSchema.version\] 與 \[MetadataSchema.schema\] 中由 `title` 提供的結構定義名稱，其組合在 MetadataStore 內必須唯一。 此結構描述定義為 OpenAPI 3.0.2 [MetadataSchema 物件](https://github.com/OAI/OpenAPI-Specification/blob/master/versions/3.0.2.md#schemaObject) |
 | `schema_type` | `MetadataSchemaType` MetadataSchema 的類型。這是一個屬性，用於識別哪些中繼資料類型會使用此 MetadataSchema。 |
 | `create_time` | `Timestamp` 僅供輸出。 此 MetadataSchema 的建立時間戳記。 |
 | `description` | `string` Metadata Schema 的說明 |
@@ -14946,7 +14946,7 @@ MetricX 版本選項。
 | `ml_engine_model_version` | `MlEngineModelVersion` 僅供輸出。 代表 ml.googleapis.com 中的一個 Version。 |
 | `automl_model` | `AutomlModel` 僅供輸出。代表 automl.googleapis.com 中的一個 Model。 |
 | `automl_dataset` | `AutomlDataset` 僅供輸出。代表 automl.googleapis.com 中的一個 Dataset。 |
-| `data_labeling_dataset (deprecated)` | `DataLabelingDataset` > [!WARNING] > 此項目已淘汰！ 僅供輸出。 已淘汰：不再支援 Data Labeling Dataset 遷移。 代表 datalabeling.googleapis.com 中的一個 Dataset。 |
+| `data_labeling_dataset (deprecated)` | `DataLabelingDataset` > [!WARNING] > 這個項目已淘汰！ 僅供輸出。 已淘汰：不再支援 Data Labeling Dataset 遷移。 代表 datalabeling.googleapis.com 中的一個 Dataset。 |
 
 ## AutomlDataset
 
@@ -14954,7 +14954,7 @@ MetricX 版本選項。
 
 | 欄位 ||
 |---|---|
-| `dataset` | `string` AutoML Dataset 的完整資源名稱。格式：`projects/{project}/locations/{location}/datasets/{dataset}`。 |
+| `dataset` | `string` AutoML Dataset 的完整資源名稱。 格式：`projects/{project}/locations/{location}/datasets/{dataset}`。 |
 | `dataset_display_name` | `string` Dataset 在 automl.googleapis.com 中的顯示名稱。 |
 
 ## AutomlModel
@@ -14963,7 +14963,7 @@ MetricX 版本選項。
 
 | 欄位 ||
 |---|---|
-| `model` | `string` AutoML Model 的完整資源名稱。格式：`projects/{project}/locations/{location}/models/{model}`。 |
+| `model` | `string` AutoML Model 的完整資源名稱。 格式：`projects/{project}/locations/{location}/models/{model}`。 |
 | `model_display_name` | `string` Model 在 automl.googleapis.com 中的顯示名稱。 |
 
 ## DataLabelingDataset
@@ -15004,7 +15004,7 @@ MetricX 版本選項。
 | `migrate_ml_engine_model_version_config` | `MigrateMlEngineModelVersionConfig` 將 ml.googleapis.com 中的 Version 遷移至 Agent Platform 的 Model 的設定。 |
 | `migrate_automl_model_config` | `MigrateAutomlModelConfig` 將 automl.googleapis.com 中的 Model 移轉至 Agent Platform 的 Model 的設定。 |
 | `migrate_automl_dataset_config` | `MigrateAutomlDatasetConfig` 將 automl.googleapis.com 中的 Dataset 移轉至 Agent Platform 的 Dataset 的設定。 |
-| `migrate_data_labeling_dataset_config (deprecated)` | `MigrateDataLabelingDatasetConfig` > [!WARNING] > 此項目已淘汰！ 已淘汰：Data Labeling 服務已關閉。 將 datalabeling.googleapis.com 中的 Dataset 移轉至 Agent Platform 的 Dataset 的設定。 |
+| `migrate_data_labeling_dataset_config (deprecated)` | `MigrateDataLabelingDatasetConfig` > [!WARNING] > 這個項目已淘汰！ 已淘汰：Data Labeling 服務已關閉。 將 datalabeling.googleapis.com 中的 Dataset 移轉至 Agent Platform 的 Dataset 的設定。 |
 
 ## MigrateAutomlDatasetConfig
 
@@ -15012,7 +15012,7 @@ MetricX 版本選項。
 
 | 欄位 ||
 |---|---|
-| `dataset` | `string` 必填。AutoML Dataset 的完整資源名稱。格式：`projects/{project}/locations/{location}/datasets/{dataset}`。 |
+| `dataset` | `string` 必填。 AutoML Dataset 的完整資源名稱。 格式：`projects/{project}/locations/{location}/datasets/{dataset}`。 |
 | `dataset_display_name` | `string` 必填。Dataset 在 Agent Platform 中的顯示名稱。若未指定，系統會挑選一個顯示名稱。 |
 
 ## MigrateAutomlModelConfig
@@ -15021,7 +15021,7 @@ MetricX 版本選項。
 
 | 欄位 ||
 |---|---|
-| `model` | `string` 必填。AutoML Model 的完整資源名稱。格式：`projects/{project}/locations/{location}/models/{model}`。 |
+| `model` | `string` 必填。 AutoML Model 的完整資源名稱。 格式：`projects/{project}/locations/{location}/models/{model}`。 |
 | `model_display_name` | `string` 選填。模型在 Agent Platform 中的顯示名稱。若未指定，系統會挑選一個顯示名稱。 |
 
 ## MigrateDataLabelingDatasetConfig
@@ -15049,7 +15049,7 @@ MetricX 版本選項。
 | 欄位 ||
 |---|---|
 | `endpoint` | `string` 必填。 此模型版本應從中遷移的 ml.googleapis.com 端點。 範例值： - ml.googleapis.com - us-centrall-ml.googleapis.com - europe-west4-ml.googleapis.com - asia-east1-ml.googleapis.com |
-| `model_version` | `string` 必填。ML Engine 模型版本的完整資源名稱。格式：`projects/{project}/models/{model}/versions/{version}`。 |
+| `model_version` | `string` 必填。 ML Engine 模型版本的完整資源名稱。 格式：`projects/{project}/models/{model}/versions/{version}`。 |
 | `model_display_name` | `string` 必填。模型在 Agent Platform 中的顯示名稱。若未指定，系統會挑選一個顯示名稱。 |
 
 ## MigrateResourceResponse
@@ -15094,7 +15094,7 @@ MetricX 版本選項。
 | 欄位 ||
 |---|---|
 | `name` | `string` 識別碼。Model 的資源名稱。 |
-| `version_id` | `string` 僅供輸出。不可變更。模型的版本 ID。當新的模型版本在現有 model id 下上傳或訓練時，會提交新版本。它是以字串表示的自動遞增十進位數字。 |
+| `version_id` | `string` 僅供輸出。 不可變更。 模型的版本 ID。 當新的模型版本在現有 model id 下上傳或訓練時，會提交新版本。 它是以字串表示的自動遞增十進位數字。 |
 | `version_aliases[]` | `string` 使用者提供的版本別名，以便可透過別名參照模型版本（即 `projects/{project}/locations/{location}/models/{model_id}@{version_alias}` 而非自動產生的版本 ID（亦即 `projects/{project}/locations/{location}/models/{model_id}@{version_id})`。格式為 \[a-z\]\[a-zA-Z0-9-\]{0,126}\[a-z0-9\] 用於與 version_id 區分。系統會為模型的第一個版本建立預設版本別名，而且一個模型必須恰好有一個預設版本別名。 |
 | `version_create_time` | `Timestamp` 僅供輸出。 此版本的建立時間戳記。 |
 | `version_update_time` | `Timestamp` 僅供輸出。 此版本最近一次更新的時間戳記。 |
@@ -15107,11 +15107,11 @@ MetricX 版本選項。
 | `metadata` | `Value` 不可變更。Model 的額外資訊；中繼資料的結構定義可於 `metadata_schema`。若 Model 沒有任何其他資訊，則為未設定。 |
 | `supported_export_formats[]` | `ExportFormat` 僅供輸出。此 Model 可匯出的格式。若為空，則此 Model 無法匯出。 |
 | `training_pipeline` | `string` 僅供輸出。上傳此 Model 的 TrainingPipeline 資源名稱（若有）。 |
-| `container_spec` | `ModelContainerSpec` 部署此 Model 時要使用之容器的規格。 此規格會在 `ModelService.UploadModel` 時匯入，且其中包含的所有二進位檔都會由 Agent Platform 複製並儲存在內部。 AutoML Model 不需要此項。 |
-| `artifact_uri` | `string` 不可變更。內含 Model artifact 及其任何支援檔案的目錄路徑。AutoML 模型不需要。 |
+| `container_spec` | `ModelContainerSpec` 部署此 Model 時要使用的容器規格。 此規格會於……時匯入 `ModelService.UploadModel`，以及其包含的所有二進位檔都會由 Agent Platform 複製並儲存在內部。 AutoML 模型不需要。 |
+| `artifact_uri` | `string` 不可變更。 內含 Model artifact 及其任何支援檔案的目錄路徑。 AutoML 模型不需要。 |
 | `supported_deployment_resources_types[]` | `DeploymentResourcesType` 僅供輸出。部署此 Model 時，其預測資源會由下列項目描述 `prediction_resources` 的欄位 `Endpoint.deployed_models` object。因為並非所有 Models 都支援所有資源設定類型，此 Model 支援的設定類型會列於此處。若未列出任何設定類型，則此 Model 無法部署至一個 `Endpoint` 且不支援線上預測（`PredictionService.Predict` 或 `PredictionService.Explain`）。此類 Model 可透過使用一個 `BatchPredictionJob`，若其在各項中至少各有一筆項目 `supported_input_storage_formats` 與 `supported_output_storage_formats`. |
-| `supported_input_storage_formats[]` | `string` 僅供輸出。此 Model 於其中支援的格式 `BatchPredictionJob.input_config`。如果 `PredictSchemata.instance_schema_uri` 存在時，應依該結構描述提供執行個體。可能的格式包括： - `jsonl` JSON Lines 格式，其中每個執行個體皆為單一行。使用 `GcsSource`. - `csv` CSV 格式，其中每個執行個體是單一行以逗號分隔的資料列。檔案中的第一行是標頭，包含以逗號分隔的欄位名稱。使用 `GcsSource`. - `tf-record` TFRecord 格式，其中每個執行個體都是 tfrecord 語法中的單一記錄。使用 `GcsSource`. - `tf-record-gzip` 類似於 `tf-record`，但檔案已使用 gzip 壓縮。使用 `GcsSource`. - `bigquery` 每個執行個體都是 BigQuery 中的單一資料列。使用 `BigQuerySource`. - `file-list` 檔案的每一行是要處理之執行個體的位置，使用 `gcs_source` 的欄位 `InputConfig` 物件。如果此 Model 不支援這些格式中的任何一種，表示它無法搭配 `BatchPredictionJob`。不過，如果它具有 `supported_deployment_resources_types`，它可提供線上預測，藉由使用 `PredictionService.Predict` 或 `PredictionService.Explain`. |
-| `supported_output_storage_formats[]` | `string` 僅供輸出。此 Model 於其中支援的格式 `BatchPredictionJob.output_config`。如果兩者都 `PredictSchemata.instance_schema_uri` 與 `PredictSchemata.prediction_schema_uri` 存在，預測會連同其執行個體一併傳回。換句話說，預測會先包含原始執行個體資料，接著是實際的預測內容（依結構描述）。可能的格式如下：- `jsonl` JSON Lines 格式，其中每個預測皆為單一行。使用 `GcsDestination`. - `csv` CSV 格式，其中每個預測是單一行以逗號分隔的資料列。檔案中的第一行是標頭，包含以逗號分隔的欄位名稱。使用 `GcsDestination`. - `bigquery` 每個預測是 BigQuery 資料表中的單一資料列，會使用 `BigQueryDestination` 。如果此 Model 不支援這些格式中的任何一種，表示它無法搭配 `BatchPredictionJob`。不過，如果它具有 `supported_deployment_resources_types`，它可提供線上預測，藉由使用 `PredictionService.Predict` 或 `PredictionService.Explain`. |
+| `supported_input_storage_formats[]` | `string` 僅供輸出。 此 Model 於其中支援的格式 `BatchPredictionJob.input_config`。 如果 `PredictSchemata.instance_schema_uri` 存在時，應依該結構描述提供執行個體。 可能的格式包括： - `jsonl` JSON Lines 格式，其中每個執行個體皆為單一行。 使用 `GcsSource`. - `csv` CSV 格式，其中每個執行個體是單一行以逗號分隔的資料列。 檔案中的第一行是標頭，包含以逗號分隔的欄位名稱。 使用 `GcsSource`. - `tf-record` TFRecord 格式，其中每個執行個體都是 tfrecord 語法中的單一記錄。 使用 `GcsSource`. - `tf-record-gzip` 類似於 `tf-record`，但檔案已使用 gzip 壓縮。 使用 `GcsSource`. - `bigquery` 每個執行個體都是 BigQuery 中的單一資料列。 使用 `BigQuerySource`. - `file-list` 檔案的每一行是要處理之執行個體的位置，使用 `gcs_source` 的欄位 `InputConfig` 物件。 如果此 Model 不支援這些格式中的任何一種，表示它無法搭配 `BatchPredictionJob`。 不過，如果它具有 `supported_deployment_resources_types`，它可提供線上預測，藉由使用 `PredictionService.Predict` 或 `PredictionService.Explain`. |
+| `supported_output_storage_formats[]` | `string` 僅供輸出。 此 Model 於其中支援的格式 `BatchPredictionJob.output_config`。 如果兩者都 `PredictSchemata.instance_schema_uri` 與 `PredictSchemata.prediction_schema_uri` 存在，預測會連同其執行個體一併傳回。 換句話說，預測會先包含原始執行個體資料，接著是實際的預測內容（依結構描述）。 可能的格式如下：- `jsonl` JSON Lines 格式，其中每個預測皆為單一行。 使用 `GcsDestination`. - `csv` CSV 格式，其中每個預測是單一行以逗號分隔的資料列。 檔案中的第一行是標頭，包含以逗號分隔的欄位名稱。 使用 `GcsDestination`. - `bigquery` 每個預測是 BigQuery 資料表中的單一資料列，會使用 `BigQueryDestination` 。 如果此 Model 不支援這些格式中的任何一種，表示它無法搭配 `BatchPredictionJob`。 不過，如果它具有 `supported_deployment_resources_types`，它可提供線上預測，藉由使用 `PredictionService.Predict` 或 `PredictionService.Explain`. |
 | `create_time` | `Timestamp` 僅供輸出。 此 Model 上傳至 Agent Platform 的時間戳記。 |
 | `update_time` | `Timestamp` 僅供輸出。 此 Model 最近一次更新的時間戳記。 |
 | `deployed_models[]` | `DeployedModelRef` 僅供輸出。指向從此 Model 建立的 DeployedModels 的指標。請注意，Model 可能已部署到不同 Locations 中的 Endpoints。 |
@@ -15188,19 +15188,19 @@ Model Armor 是 Google Cloud 服務，可為提示詞與回應提供安全與安
 
 ## ModelContainerSpec
 
-提供預測服務的容器規格。此訊息中的部分欄位對應至 [Kubernetes Container v1 core specification](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core) 中的欄位。
+提供預測服務的容器規格。 此訊息中的部分欄位對應至 [Kubernetes Container v1 core specification](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core) 中的欄位。
 
 | 欄位 ||
 |---|---|
 | `image_uri` | `string` 必填。不可變更。做為提供預測服務之自訂容器所用的 Docker 映像檔 URI。此 URI 必須識別 Artifact Registry 中的映像檔。進一步瞭解 [容器發布需求](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#publishing)，包括 Agent Platform Service Agent 的權限需求。容器映像會於 `ModelService.UploadModel`，儲存在內部，且之後不會使用此原始路徑。若要瞭解 Docker 映像檔本身的需求，請參閱 [自訂容器需求](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#)。您可以使用 URI 指向 Agent Platform 的其中一個 [用於預測的預先建構容器映像](https://cloud.google.com/vertex-ai/docs/predictions/pre-built-containers) 在此欄位中。 |
 | `command[]` | `string` 不可變更。指定容器啟動時執行的指令。這會覆寫容器的 [ENTRYPOINT](https://docs.docker.com/engine/reference/builder/#entrypoint)。將此欄位指定為可執行檔與引數的陣列，類似於 Docker `ENTRYPOINT`的「exec」形式，而非其「shell」形式。若未指定此欄位，則容器的 `ENTRYPOINT` 執行，並搭配 `args` 欄位或容器的 [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd)，若任一者存在。若未指定此欄位，且容器沒有 `ENTRYPOINT`，然後參閱 Docker 說明文件中有關 [`CMD` 與 `ENTRYPOINT` 如何互動](https://docs.docker.com/engine/reference/builder/#understand-how-cmd-and-entrypoint-interact)。若您指定此欄位，則您也可以指定 `args` 欄位可用於為此指令提供其他引數。然而，若指定此欄位，則容器的 `CMD` 會被忽略。請參閱 [關於 `command` 與 `args` 欄位如何與容器的 `ENTRYPOINT` 和 `CMD` 互動的 Kubernetes 文件](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#notes)。在此欄位中，您可以參照 [由 Agent Platform 設定的環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables) 以及在該處設定的環境變數 `env` 欄位。您無法參照在 Docker 映像檔中設定的環境變數。若要展開環境變數，請使用下列語法參照它們： `$(VARIABLE_NAME)` 請注意，這與 Bash 變數展開不同，後者不使用括號。如果無法解析變數，輸入字串中的參照會原樣使用。若要避免變數展開，您可以使用下列方式逸出此語法： `$$`；例如： `$$(VARIABLE_NAME)` 此欄位對應於 `command` Kubernetes 容器的欄位 [v1 核心 API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core). |
 | `args[]` | `string` 不可變更。指定容器啟動時所執行命令的引數。這會覆寫容器的 [`CMD`](https://docs.docker.com/engine/reference/builder/#cmd)。將此欄位指定為可執行檔與引數的陣列，類似於 Docker `CMD`的「預設參數」形式。若未指定此欄位，但有指定 `command` 欄位，然後是來自……的指令 `command` 欄位執行時不帶任何其他引數。請參閱 [關於 `command` 與 `args` 欄位如何與容器的 `ENTRYPOINT` 和 `CMD` 互動的 Kubernetes 文件](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/#notes)。如果您未指定此欄位，且未指定 `command` 欄位，則容器的 [`ENTRYPOINT`](https://docs.docker.com/engine/reference/builder/#cmd) 與 `CMD` 根據其預設行為決定執行哪些內容。請參閱 Docker 文件中有關 [`CMD` 與 `ENTRYPOINT` 如何互動](https://docs.docker.com/engine/reference/builder/#understand-how-cmd-and-entrypoint-interact)。在此欄位中，您可以參照 [由 Agent Platform 設定的環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables) 以及在該處設定的環境變數 `env` 欄位。您無法參照在 Docker 映像檔中設定的環境變數。若要展開環境變數，請使用下列語法參照它們： `$(VARIABLE_NAME)` 請注意，這與 Bash 變數展開不同，後者不使用括號。如果無法解析變數，輸入字串中的參照會原樣使用。若要避免變數展開，您可以使用下列方式逸出此語法： `$$`；例如： `$$(VARIABLE_NAME)` 此欄位對應於 `args` Kubernetes 容器的欄位 [v1 核心 API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core). |
-| `env[]` | `EnvVar` 不可變更。 要在容器中設定的環境變數清單。 容器開始執行後，容器中執行的程式碼可以讀取這些環境變數。 此外，`command` 與 `args` 欄位可以參照這些變數。 此清單中較後面的項目也可以參照較前面的項目。 例如，下列範例會將變數 `VAR_2` 的值設為 `foo bar`：[ { "name": "VAR_1", "value": "foo" }, { "name": "VAR_2", "value": "$(VAR_1) bar" } ] 如果您交換範例中變數的順序，則不會進行展開。 此欄位對應至 Kubernetes Containers [v1 core API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core) 的 `env` 欄位。最多可指定 200 個環境變數。 每個變數（`NAME=value`）必須小於 128 KiB，且所有變數的總大小不得超過 512 KiB。 |
+| `env[]` | `EnvVar` 不可變更。 要在容器中設定的環境變數清單。 容器開始執行後，容器中執行的程式碼可以讀取這些環境變數。 此外， `command` 與 `args` 欄位可參照這些變數。 此清單中較後面的項目也可以參照較前面的項目。 例如，下列範例會設定變數 `VAR_2` 使其值為 `foo bar`： [ { "name": "VAR_1", "value": "foo" }, { "name": "VAR_2", "value": "$(VAR_1) bar" } ] 如果您調換範例中變數的順序，則不會發生展開。 此欄位對應至 `env` Kubernetes 容器的欄位 [v1 核心 API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core). 最多可指定 200 個環境變數。 每個變數（`NAME=value`）必須小於 128 KiB，所有變數的總大小不得超過 512 KiB。 |
 | `ports[]` | `Port` 不可變更。要從容器公開的連接埠清單。Agent Platform 會將收到的任何預測請求傳送到此清單中的第一個連接埠。Agent Platform 也會傳送 [存活與健康檢查](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#liveness) 到此連接埠。如果您未指定此欄位，則預設為下列值： [ { "containerPort": 8080 } ] Agent Platform 不會使用所列第一個以外的連接埠。此欄位對應至 `ports` Kubernetes 容器的欄位 [v1 核心 API](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.23/#container-v1-core). |
 | `predict_route` | `string` 不可變更。容器上用來傳送預測請求的 HTTP 路徑。Agent Platform 會轉送使用 `projects.locations.endpoints.predict` 至此路徑（位於容器的 IP 位址與連接埠上）。Agent Platform 接著會在 API 回應中傳回容器的回應。例如，如果您將此欄位設為 `/foo`，則當 Agent Platform 收到預測請求時，會將請求主體透過 POST 請求轉送至 `/foo` 此項的第一個值所指定之容器連接埠上的路徑 `ModelContainerSpec`'s `ports` 欄位。若您未指定此欄位，其會預設為下列值，當您 `deploy this Model to an Endpoint`: `/v1/endpoints/ENDPOINT/deployedModels/DEPLOYED_MODEL:predict` 此值中的預留位置會依下列方式取代： - <var translate="no">ENDPOINT</var>：最後一個區段（接在 `endpoints/`)的 Endpoint.name\]\[\] 已部署此 Model 之端點的欄位。（Agent Platform 會將此值提供給您的容器程式碼作為 [`AIP_ENDPOINT_ID` 環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables)。） - <var translate="no">DEPLOYED_MODEL</var>： `DeployedModel.id` 的 `DeployedModel`。（Agent Platform 會讓您的容器程式碼取得此值，作為 [`AIP_DEPLOYED_MODEL_ID` 環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).) |
 | `health_route` | `string` 不可變更。容器上用來傳送健康狀態檢查的 HTTP 路徑。Agent Platform 會間歇性地將 GET 請求傳送至容器 IP 位址與連接埠上的此路徑，以檢查容器是否健康。進一步瞭解 [健康檢查](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#health)。例如，若您將此欄位設為 `/bar`，則 Agent Platform 會間歇性地傳送 GET 請求至 `/bar` 此項的第一個值所指定之容器連接埠上的路徑 `ModelContainerSpec`'s `ports` 欄位。若您未指定此欄位，其會預設為下列值，當您 `deploy this Model to an Endpoint`: `/v1/endpoints/ENDPOINT/deployedModels/DEPLOYED_MODEL:predict` 此值中的預留位置會依下列方式取代： - <var translate="no">ENDPOINT</var>：最後一個區段（接在 `endpoints/`)的 Endpoint.name\]\[\] 已部署此 Model 之端點的欄位。（Agent Platform 會將此值提供給您的容器程式碼作為 [`AIP_ENDPOINT_ID` 環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables)。） - <var translate="no">DEPLOYED_MODEL</var>： `DeployedModel.id` 的 `DeployedModel`。（Agent Platform 會讓您的容器程式碼取得此值，作為 [`AIP_DEPLOYED_MODEL_ID` 環境變數](https://cloud.google.com/vertex-ai/docs/predictions/custom-container-requirements#aip-variables).) |
-| `invoke_route_prefix` | `string` 不可變更。自訂容器的 invoke 路由前置字元。「/\*」目前是唯一支援的值。設定此欄位後，此模型上的任何非根路由都可透過 invoke HTTP 呼叫存取，例如：「/invoke/foo/bar」，但是 \[PredictionService.Invoke\] 尚未支援 RPC。只能是其中一個 `predict_route` 或 `invoke_route_prefix` 可以設定，且我們預設使用 `predict_route` 如果未設定此欄位。若已設定此欄位，Model 只能部署至專用端點。 |
-| `grpc_ports[]` | `Port` 不可變更。要從容器公開的連接埠清單。Agent Platform 會將其接收到的 gRPC 預測請求傳送至本清單的第一個連接埠。Agent Platform 也會將存活與健康檢查傳送至這個連接埠。若未指定此欄位，對容器的 gRPC 請求將停用。Agent Platform 不會使用所列第一個以外的連接埠。此欄位對應於 `ports` Kubernetes Containers v1 core API 的欄位。 |
+| `invoke_route_prefix` | `string` 不可變更。 自訂容器的 invoke 路由前置字元。 「/\*」目前是唯一支援的值。 設定此欄位後，此模型上的任何非根路由都可透過 invoke HTTP 呼叫存取，例如：「/invoke/foo/bar」，但是 \[PredictionService.Invoke\] 尚未支援 RPC。 只能是其中一個 `predict_route` 或 `invoke_route_prefix` 可以設定，且我們預設使用 `predict_route` 如果未設定此欄位。 若已設定此欄位，Model 只能部署至專用端點。 |
+| `grpc_ports[]` | `Port` 不可變更。 要從容器公開的連接埠清單。 Agent Platform 會將其接收到的 gRPC 預測請求傳送至本清單的第一個連接埠。 Agent Platform 也會將存活與健康檢查傳送至這個連接埠。 若未指定此欄位，對容器的 gRPC 請求將停用。 Agent Platform 不會使用所列第一個以外的連接埠。 此欄位對應於 `ports` Kubernetes Containers v1 core API 的欄位。 |
 | `deployment_timeout` | `Duration` 不可變更。部署逾時。部署逾時的上限為 2 小時。 |
 | `shared_memory_size_mb` | `int64` 不可變更。要保留作為模型共用記憶體的 VM 記憶體數量，以 MB 為單位。 |
 | `startup_probe` | `Probe` 不可變更。Kubernetes 啟動探測的規格。 |
@@ -15215,7 +15215,7 @@ ModelDeploymentMonitoringBigQueryTable 會指定 BigQuery 資料表名稱，以�
 |---|---|
 | `log_source` | `LogSource` 記錄的來源。 |
 | `log_type` | `LogType` 記錄所屬的流量類型。 |
-| `bigquery_table_path` | `string` 建立用於儲存記錄的 BigQuery 資料表。 客戶可以自行查詢 \& 分析。 格式：`bq://<project_id>.model_deployment_monitoring_<endpoint_id>.<tolower(log_source)>_<tolower(log_type)>` |
+| `bigquery_table_path` | `string` 建立用來儲存日誌的 BigQuery 資料表。 客戶可以自行進行查詢 \& 分析。 格式：`bq://<project_id>.model_deployment_monitoring_<endpoint_id>.<tolower(log_source)>_<tolower(log_type)>` |
 | `request_response_logging_schema_version` | `string` 僅供輸出。請求／回應記錄 BigQuery 資料表的結構描述版本。若未設定，預設為 v1。 |
 
 ## LogSource
@@ -15256,7 +15256,7 @@ ModelDeploymentMonitoringBigQueryTable 會指定 BigQuery 資料表名稱，以�
 | `model_monitoring_alert_config` | `ModelMonitoringAlertConfig` 模型監控的快訊設定。 |
 | `predict_instance_schema_uri` | `string` 描述單一執行個體格式的 YAML 結構描述檔案 URI，這些執行個體會提供給此端點的預測（與解釋）設定格式。若未設定，我們會從收集的預測請求產生預測結構描述。 |
 | `sample_predict_instance` | `Value` 範例 Predict 執行個體，格式與 `PredictRequest.instances` 相同，可設定此項來取代 `ModelDeploymentMonitoringJob.predict_instance_schema_uri`。 若未設定，我們會從收集到的預測請求產生預測結構定義。 |
-| `analysis_instance_schema_uri` | `string` 描述您希望 Tensorflow Data Validation (TFDV) 分析的單一執行個體格式的 YAML 結構定義檔 URI。 若此欄位為空，所有特徵資料型別都會從 `predict_instance_schema_uri` 推斷，這表示 TFDV 會以與預測請求/回應完全相同的格式（資料型別）使用資料。 如果 predict 執行個體與 TFDV 執行個體之間有任何資料型別差異，可以使用此欄位覆寫結構定義。 對於使用 Agent Platform 訓練的模型，此欄位必須設為 predict 執行個體中所有欄位皆格式化為字串。 |
+| `analysis_instance_schema_uri` | `string` 描述您希望 Tensorflow Data Validation (TFDV) 分析的單一執行個體格式的 YAML 結構定義檔 URI。 若此欄位為空，所有特徵資料型別都會從 `predict_instance_schema_uri` 推斷，這表示 TFDV 會以與預測請求/回應完全相同的格式（資料型別）使用資料。 若預測執行個體與 TFDV 執行個體之間有任何資料類型差異，可使用此欄位覆寫結構描述。 對於以 Agent Platform 訓練的模型，必須設定此欄位，因為預測執行個體中的所有欄位都會格式化為字串。 |
 | `bigquery_tables[]` | `ModelDeploymentMonitoringBigQueryTable` 僅供輸出。為客戶專案中此工作建立的 BigQuery 資料表。客戶可以自行查詢 \& 分析。最多可能有 4 個記錄資料表：1. 訓練資料記錄預測請求／回應 2. 服務資料記錄預測請求／回應 |
 | `log_ttl` | `Duration` 使用者專案中儲存記錄的 BigQuery 資料表的 TTL。一天是 TTL 的基本單位，我們會取 TTL/86400（一日）的無條件進位值。例如 { second: 3600} 表示 TTL = 1 天。 |
 | `labels` | `map<string, string>` 含有使用者定義中繼資料的標籤，用於組織您的 ModelDeploymentMonitoringJob。 標籤鍵與值不得超過 64 個字元（Unicode 碼點），且只能包含小寫字母、數字、底線與連字號。 允許使用國際字元。 如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。 |
@@ -15382,7 +15382,7 @@ Model Monitoring 目標類型。
 
 | 欄位 ||
 |---|---|
-| `configs` | ``map<string, `SliceConfig`>`` 此 SliceSpec 的對應設定。鍵是特徵的名稱。預設情況下，鍵會以 "instance" 作為字典前置詞，以符合 Vertex Batch Predictions 輸出格式。 |
+| `configs` | ``map<string, `SliceConfig`>`` 此 SliceSpec 的對應設定。鍵為特徵的名稱。根據預設，鍵會以 "instance" 作為字典前綴，適用於 Vertex 批次預測輸出格式。 |
 
 ## Range
 
@@ -15400,7 +15400,7 @@ Model Monitoring 目標類型。
 範例 1：
 
     {
-"zip_code": { "value": { "float_value": 12345.0 } }
+      "zip_code": { "value": { "float_value": 12345.0 } }
     }
 
 針對資料集中 zip_code 為 12345 的所有資料，產生一個切片。
@@ -15408,7 +15408,7 @@ Model Monitoring 目標類型。
 範例 2：
 
     {
-"zip_code": { "range": { "low": 12345, "high": 20000 } }
+      "zip_code": { "range": { "low": 12345, "high": 20000 } }
     }
 
 一個切片，包含 zip_code 介於 12345 與 20000 之間的資料。在此範例中，zip_code 為 12345 的資料會包含在此切片中。
@@ -15416,30 +15416,30 @@ Model Monitoring 目標類型。
 範例 3：
 
     {
-"zip_code": { "range": { "low": 10000, "high": 20000 } },
-"country": { "value": { "string_value": "US" } }
+      "zip_code": { "range": { "low": 10000, "high": 20000 } },
+      "country": { "value": { "string_value": "US" } }
     }
 
 一個切片，包含 zip_code 介於 10000 與 20000 之間且國家為 "US" 的資料。在此範例中，zip_code 為 12345 且國家為 "US" 的資料會包含在此切片中。
 
 範例 4：
 
-{ "country": {"all_values": { "value": true } } }
+    { "country": {"all_values": { "value": true } } }
 
 將計算三個切分，資料集中每個不重複的國家各一個。
 
 範例 5：
 
     {
-"country": { "all_values": { "value": true } },
-"zip_code": { "value": { "float_value": 12345.0 } }
+      "country": { "all_values": { "value": true } },
+      "zip_code": { "value": { "float_value": 12345.0 } }
     }
 
 將計算三個切分，資料集中每個不重複的國家各一個，且 zip_code 亦為 12345。在此範例中，zip_code 為 12345 且國家為 "US" 的資料位於一個切分中，zip_code 為 12345 且國家為 "Canada" 的資料位於另一個切分中，zip_code 為 12345 且國家為 "Mexico" 的資料位於另一個切分中，共計 3 個切分。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。`kind` 只能是下列其中一項： ||
+| Union field `kind`。`kind` 只能是下列其中一項： ||
 | `value` | `Value` 指定特徵的唯一特定值。 範例：`{ "value": { "string_value": "12345" } }` |
 | `range` | `Range` 數值特徵的值範圍。範例：`{"range":{"low":10000.0,"high":50000.0}}` 將在切分中納入 12345 與 23334。 |
 | `all_values` | `BoolValue` 若 all_values 設為 true，則會為鍵值特徵的所有可能標籤再計算一個切片。 範例：`{"all_values":{"value":true}}` |
@@ -15450,7 +15450,7 @@ Model Monitoring 目標類型。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。`kind` 只能是下列其中一項： ||
+| Union field `kind`。`kind` 只能是下列其中一項： ||
 | `string_value` | `string` 字串類型。 |
 | `float_value` | `float` 浮點數類型。 |
 
@@ -15745,7 +15745,7 @@ Google Cloud 通知管道設定。
 
 | 欄位 ||
 |---|---|
-| `enable_feature_attributes` | `bool` 是否要分析 Vertex Explainable AI 特徵屬性分數。若設為 true，Agent Platform 會記錄說明回應中的特徵歸因，並對其進行偏斜／漂移偵測。 |
+| `enable_feature_attributes` | `bool` 是否要分析 Vertex Explainable AI 特徵屬性分數。 若設為 true，Agent Platform 會記錄解釋回應中的特徵歸因，並對其執行偏差／漂移偵測。 |
 | `explanation_baseline` | `ExplanationBaseline` 使用基準資料集的 BatchPredictionJob 所產生的預測。 |
 
 ## ExplanationBaseline
@@ -16135,7 +16135,7 @@ Operator 相對於查詢值欄位為 true 的資料點將列入允許清單。
 
 | 欄位 ||
 |---|---|
-| `content_validation_stats[]` | `ContentValidationStats` 要插入或更新至 Matching Engine Index 資源的內容（每個檔案）驗證統計資料。 若 contentsDeltaUri 是作為 `Index.metadata` 的一部分提供，則會填入。 請注意，目前對於那些損毀或檔案格式不受支援的檔案，我們不會提供其統計資料。 |
+| `content_validation_stats[]` | `ContentValidationStats` 要插入或更新至 Matching Engine 索引資源的內容（依檔案區分）的驗證統計資料。 若 contentsDeltaUri 是作為 `Index.metadata` 的一部分提供，則會填入。 請注意，目前對於毀損或格式不受支援的檔案，我們不會提供這些檔案的統計資料。 |
 | `data_bytes_count` | `int64` 已擷取的資料大小（以位元組為單位）。 |
 
 ## ContentValidationStats
@@ -16255,7 +16255,7 @@ NotebookExecutionJob 代表一次筆記本執行的執行個體。
 | `create_time` | `Timestamp` 僅供輸出。 此 NotebookExecutionJob 的建立時間戳記。 |
 | `update_time` | `Timestamp` 僅供輸出。 此 NotebookExecutionJob 最近一次更新的時間戳記。 |
 | `labels` | `map<string, string>` 含有使用者定義中繼資料的標籤，用於整理 NotebookExecutionJobs。 標籤鍵與值的長度不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。 允許使用國際字元。 如需更多關於標籤的資訊與範例，請參閱 <https://goo.gl/xmQnxf>。 系統保留的標籤鍵以 "aiplatform.googleapis.com/" 為前置字元，且不可變更。 |
-| `kernel_name` | `string` | `kernelName` | `string` 筆記本執行期間要使用的核心名稱。如果未設定，則使用預設核心。| |
+| `kernel_name` | `string` 筆記本執行期間要使用的核心名稱。若未設定，則使用預設核心。 |
 | `encryption_spec` | `EncryptionSpec` 筆記本執行作業的客戶自控加密金鑰規格。 若 `NotebookRuntimeTemplate` 有加密規格，則會自動填入此欄位。 |
 | Union field `notebook_source`。輸入筆記本。`notebook_source` 只能是下列其中之一：||
 | `dataform_repository_source` | `DataformRepositorySource` 指向單一檔案筆記本存放區的 Dataform Repository。 |
@@ -16270,7 +16270,7 @@ NotebookExecutionJob 代表一次筆記本執行的執行個體。
 | `execution_user` | `string` 執行作業時要使用的使用者電子郵件。僅 Colab 執行階段支援。 |
 | `service_account` | `string` 執行作業時要使用的服務帳戶。 |
 | Union field `runtime_environment`。筆記本執行作業的執行階段環境。如果未指定，則使用 Colab 的預設執行階段。`runtime_environment` 只能是下列其中之一：||
-| `workbench_runtime` | `WorkbenchRuntime` | `workbenchRuntime` | ``object (`WorkbenchRuntime`)`` 筆記本執行要使用的 Workbench 執行階段設定。| |
+| `workbench_runtime` | `WorkbenchRuntime` 筆記本執行要使用的 Workbench 執行階段設定。 |
 
 ## CustomEnvironmentSpec
 
@@ -16288,7 +16288,7 @@ NotebookExecutionJob 代表一次筆記本執行的執行個體。
 
 | 欄位 ||
 |---|---|
-| `dataform_repository_resource_name` | `string` Dataform Repository 的資源名稱。格式：`projects/{project_id}/locations/{location}/repositories/{repository_id}` |
+| `dataform_repository_resource_name` | `string` Dataform Repository 的資源名稱。 格式：`projects/{project_id}/locations/{location}/repositories/{repository_id}` |
 | `commit_sha` | `string` 讀取存放區時要使用的提交 SHA。若未設定，則讀取 HEAD 的檔案。 |
 
 ## DirectNotebookSource
@@ -16359,7 +16359,7 @@ NotebookRuntimeTemplate 的閒置關機設定，其中包含作為必填欄位�
 | `network_spec` | `NetworkSpec` 僅供輸出。筆記本執行階段的網路規格。 |
 | `idle_shutdown_config` | `NotebookIdleShutdownConfig` 僅供輸出。筆記本執行階段的閒置關機設定。 |
 | `euc_config` | `NotebookEucConfig` 僅供輸出。筆記本執行階段的 EUC 設定。 |
-| `shielded_vm_config` | `ShieldedVmConfig` 僅供輸出。執行階段 Shielded VM 規格。 |
+| `shielded_vm_config` | `ShieldedVmConfig` 僅供輸出。 執行階段 Shielded VM 規格。 |
 | `network_tags[]` | `string` 選填。要新增至執行階段的 Compute Engine 標記（請參閱 [為執行個體加上標記](https://cloud.google.com/vpc/docs/add-remove-network-tags)）。 |
 | `software_config` | `NotebookSoftwareConfig` 僅供輸出。筆記本執行階段的軟體設定。 |
 | `encryption_spec` | `EncryptionSpec` 僅供輸出。筆記本執行階段的客戶自控加密金鑰規格。 |
@@ -16412,7 +16412,7 @@ NotebookRuntime 的子狀態，用於顯示執行階段狀態。NotebookRuntime 
 | `create_time` | `Timestamp` 僅供輸出。 此 NotebookRuntimeTemplate 的建立時間戳記。 |
 | `update_time` | `Timestamp` 僅供輸出。 此 NotebookRuntimeTemplate 最近一次更新的時間戳記。 |
 | `notebook_runtime_type` | `NotebookRuntimeType` 選填。不可變更。筆記本執行階段範本的類型。 |
-| `shielded_vm_config` | `ShieldedVmConfig` 選填。不可變更。執行階段 Shielded VM 規格。 |
+| `shielded_vm_config` | `ShieldedVmConfig` 選填。 不可變更。 執行階段 Shielded VM 規格。 |
 | `network_tags[]` | `string` 選填。要新增至執行階段的 Compute Engine 標記（請參閱 [為執行個體加上標記](https://cloud.google.com/vpc/docs/add-remove-network-tags)）。 |
 | `encryption_spec` | `EncryptionSpec` 筆記本執行階段的客戶自控加密金鑰規格。 |
 | `software_config` | `NotebookSoftwareConfig` 選填。筆記本執行階段的筆記本軟體設定。 |
@@ -16437,14 +16437,14 @@ NotebookRuntime 的子狀態，用於顯示執行階段狀態。NotebookRuntime 
 
 ## NotebookSoftwareConfig
 
-Notebook Software Config。當使用者在 UI 中進行軟體設定時，會將此設定傳遞給後端。
+Notebook Software Config。 當使用者在 UI 中進行軟體設定時，會將此設定傳遞給後端。
 
 | 欄位 ||
 |---|---|
 | `env[]` | `EnvVar` 選填。要傳遞至容器的環境變數。上限為 100 個。 |
 | `post_startup_script_config` | `PostStartupScriptConfig` 選填。啟動後指令碼設定。 |
 | Union field `runtime_image`。 筆記本執行階段要使用的映像。 可以是版本名稱或自訂容器映像。 `runtime_image` 只能是下列其中之一： ||
-| `colab_image` | `ColabImage` 選填。Google 代管的 NotebookRuntime colab 映像檔。 |
+| `colab_image` | `ColabImage` 選填。 Google 代管的 NotebookRuntime colab 映像檔。 |
 
 ## OnlineEvaluator
 
@@ -16649,7 +16649,7 @@ pairwise 指標的輸入。
 
 ## PairwiseMetricInstance
 
-pairwise metric 執行個體。通常一個執行個體對應評估資料集中的一列。
+Pairwise metric 執行個體。 通常一個執行個體對應評估資料集中的一列。
 
 | 欄位 ||
 |---|---|
@@ -16664,7 +16664,7 @@ pairwise metric 執行個體。通常一個執行個體對應評估資料集中�
 | 欄位 ||
 |---|---|
 | `pairwise_choice` | `PairwiseChoice` 僅供輸出。成對指標選擇。 |
-| `explanation` | `string` 僅供輸出。pairwise metric 分數的說明。 |
+| `explanation` | `string` 僅供輸出。 pairwise metric 分數的說明。 |
 | `custom_output` | `CustomOutput` 僅供輸出。 自訂輸出的規格。 |
 
 ## PairwiseMetricSpec
@@ -16774,7 +16774,7 @@ pairwise summarization quality score 指標的規格。
 | `media_resolution` | `MediaResolution` 每個部分的媒體解析度。輸入媒體的媒體解析度。 |
 | `media_processing` | `MediaProcessing` 選填。 模型處理此部分的媒體以利理解的方式。 僅對影片部分（具有影片 MIME 的 `inline_data` 或 `file_data`）有意義。 非影片部分會忽略此欄位。 |
 | Union field `data`。 必填。 具有相關資料類型的資料。 `data` 只能是下列其中之一： ||
-| `text` | `string` 選填。 此部分的文字內容。從 VSCode Gemini Code Assist Extension 傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。例如 `@my-repo` 會轉換為並傳送為 `**my-repo**`，由 IDE 代理傳送。 |
+| `text` | `string` 選填。 此部分的文字內容。 透過 VSCode Gemini Code Assist Extension 傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。 例如 `@my-repo` 會由 IDE agent 轉換為 `**my-repo**` 後傳送。 |
 | `inline_data` | `Blob` 選填。此部分的內嵌資料內容。可用來在請求中加入圖片、音訊或影片。 |
 | `file_data` | `FileData` 選填。此部分的 URI 式資料。可用來加入來自 Google Cloud Storage 的檔案。 |
 | `function_call` | `FunctionCall` 選填。模型傳回的預測函式呼叫。其中包含要呼叫的函式名稱，以及要傳遞給該函式的引數。 |
@@ -16821,7 +16821,7 @@ pairwise summarization quality score 指標的規格。
 
 | 欄位 ||
 |---|---|
-| `json_path` | `string` 必填。要串流之引數的 JSON Path (RFC 9535)。<https://datatracker.ietf.org/doc/html/rfc9535>。例如："$.foo.bar\[0\].data"。 |
+| `json_path` | `string` 必填。 指向正在串流之引數的 JSON Path（RFC 9535）。 <https://datatracker.ietf.org/doc/html/rfc9535>. 例如 "$.foo.bar\[0\].data". |
 | `will_continue` | `bool` 選填。是否不是相同 json_path 的最後一部分。如果為 true，預期接著會有另一個針對目前 json_path 的 PartialArg 訊息。 |
 | Union field `delta`。 串流傳輸中欄位值的差異量。 `delta` 只能是下列其中一項：||
 | `null_value` | `NullValue` 選填。代表 Null 值。 |
@@ -16949,11 +16949,11 @@ pairwise summarization quality score 指標的規格。
 | `encryption_spec` | `EncryptionSpec` pipelineJob 的客戶代管加密金鑰規格。若有設定，此 PipelineJob 及其所有子資源都會受到此金鑰保護。 |
 | `service_account` | `string` 管道工作負載執行時所用的服務帳戶。若未指定，將使用專案中的 Compute Engine 預設服務帳戶。請參閱 <https://cloud.google.com/compute/docs/access/service-accounts#default_service_account>。啟動管道的使用者必須具備此服務帳戶的 `iam.serviceAccounts.actAs` 權限。 |
 | `network` | `string` Compute Engine [網路](https://docs.cloud.google.com/compute/docs/networks-and-firewalls#networks)的完整名稱，PipelineJob 的工作負載應與該網路對接。 例如 `projects/12345/global/networks/myVPC`。 [格式](https://docs.cloud.google.com/compute/docs/reference/rest/v1/networks/insert.md.txt) 的形式為 `projects/{project}/global/networks/{network}`。 其中 {project} 是專案編號，例如 `12345`，{network} 是網路名稱。 必須已為該網路設定私人服務存取。 若已套用，管線作業會將網路設定套用至正在啟動的 Google Cloud 資源，例如 Agent Platform Training 或 Dataflow 作業。 若未指定，工作負載不會與任何網路對接。 |
-| `reserved_ip_ranges[]` | `string` 可用於此 Pipeline Job 工作負載的 VPC 網路下預留 IP 範圍名稱清單。若有設定，我們會在提供的 IP 範圍內部署 Pipeline Job 的工作負載。否則，工作會部署至所提供 VPC 網路下的任何 IP 範圍。Example: \['vertex-ai-ip-range'\]. |
+| `reserved_ip_ranges[]` | `string` 可用於此 Pipeline Job 工作負載的 VPC 網路下預留 IP 範圍名稱清單。 若有設定，我們會在提供的 IP 範圍內部署 Pipeline Job 的工作負載。 否則，工作會部署至所提供 VPC 網路下的任何 IP 範圍。 範例：\['vertex-ai-ip-range'\]。 |
 | `psc_interface_config` | `PscInterfaceConfig` 選填。PipelineJob 的 PSC-I 設定。 |
-| `template_uri` | `string` 若 `PipelineJob.pipeline_spec` 為空，會從此處下載範本的範本 URI。目前僅支援來自 Vertex Template Registry \& Gallery 的 URI。請參閱 <https://cloud.google.com/vertex-ai/docs/pipelines/create-pipeline-template>。 |
-| `template_metadata` | `PipelineTemplateMetadata` 僅供輸出。Pipeline template metadata.如果 `PipelineJob.template_uri` 來自支援的範本登錄，系統會填入相關欄位。 |
-| `schedule_name` | `string` 僅供輸出。排程資源名稱。僅在 Pipeline 由 Schedule API 建立時傳回。 |
+| `template_uri` | `string` 若 `PipelineJob.pipeline_spec` 為空，會從此處下載範本的範本 URI。 目前僅支援來自 Vertex Template Registry \& Gallery 的 URI。 請參閱 <https://cloud.google.com/vertex-ai/docs/pipelines/create-pipeline-template>。 |
+| `template_metadata` | `PipelineTemplateMetadata` 僅供輸出。 Pipeline 範本中繼資料。 將填入欄位，若 `PipelineJob.template_uri` 來自支援的範本登錄檔。 |
+| `schedule_name` | `string` 僅供輸出。 排程資源名稱。 僅在 Pipeline 由 Schedule API 建立時傳回。 |
 | `preflight_validations` | `bool` 選填。是否在建立工作前執行元件層級驗證。 |
 | `satisfies_pzs` | `bool` 僅供輸出。保留供日後使用。 |
 | `satisfies_pzi` | `bool` 僅供輸出。保留供日後使用。 |
@@ -16966,9 +16966,9 @@ PipelineJob 的執行階段設定。
 
 | 欄位 ||
 |---|---|
-| `parameters (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > 此項目已淘汰！ 已淘汰。 請改用 `RuntimeConfig.parameter_values`。 PipelineJob 的執行階段參數。 這些參數會傳入 `PipelineJob.pipeline_spec`，在執行階段取代佔位符。 此欄位供使用 `PipelineJob.pipeline_spec.schema_version` 2.0.0 或更低版本建構的管線使用，例如使用 Kubeflow Pipelines SDK 1.8 或更低版本建構的管線。 |
+| `parameters (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > 這個項目已淘汰！ 已淘汰。 請改用 `RuntimeConfig.parameter_values`。 PipelineJob 的執行階段參數。 這些參數會在執行階段傳入 `PipelineJob.pipeline_spec`，以取代其中的預留位置。 此欄位適用於使用 `PipelineJob.pipeline_spec.schema_version` 2.0.0 以下版本建置的管道，例如使用 Kubeflow Pipelines SDK 1.8 以下版本建置的管道。 |
 | `gcs_output_directory` | `string` 必填。Cloud Storage 值區中的路徑，系統會將其視為管道的根輸出目錄。系統會使用此路徑產生輸出成品的路徑。成品路徑會在指定的輸出目錄下，以子路徑模式 `{job_id}/{task_id}/{output_key}` 產生。此管道中指定的服務帳戶必須具備此值區的 `storage.objects.get` 與 `storage.objects.create` 權限。 |
-| `parameter_values` | ``map<string, `Value`>`` PipelineJob 的執行階段參數。 這些參數會傳入 `PipelineJob.pipeline_spec`，在執行階段取代佔位符。 此欄位供使用 `PipelineJob.pipeline_spec.schema_version` 2.1.0 建構的管線使用，例如使用 Kubeflow Pipelines SDK 1.9 或更高版本及 v2 DSL 建構的管線。 |
+| `parameter_values` | ``map<string, `Value`>`` PipelineJob 的執行階段參數。 這些參數會在執行階段傳入 `PipelineJob.pipeline_spec`，以取代其中的預留位置。 此欄位適用於使用 `PipelineJob.pipeline_spec.schema_version` 2.1.0 建置的管道，例如使用 Kubeflow Pipelines SDK 1.9 以上版本與 v2 DSL 建置的管道。 |
 | `failure_policy` | `PipelineFailurePolicy` 代表管道的失敗政策。目前管道的預設行為是持續執行，直到沒有更多工作可以執行為止，也就是 PIPELINE_FAILURE_POLICY_FAIL_SLOW。不過，如果管道設為 PIPELINE_FAILURE_POLICY_FAIL_FAST，當有工作失敗時，管道會停止排程任何新工作。已排程的工作會繼續執行至完成。 |
 | `input_artifacts` | ``map<string, `InputArtifact`>`` PipelineJob 的執行階段構件。鍵為輸入構件名稱，值為 InputArtifact 其中之一。 |
 | `default_runtime` | `DefaultRuntime` 選填。 PipelineJob 的預設執行階段。 若未設定，則使用 Standard Vertex Custom Job(<https://cloud.google.com/vertex-ai/docs/training/overview>) 作為執行階段。 若有設定，所有 pipeline 任務都會在預設執行階段上執行，除非該任務是以 GCPC custom job component (<https://cloud.google.com/vertex-ai/docs/pipelines/customjob-component>) 為基礎的任務。 若任務是以 GCPC custom job component 為基礎，則僅依該元件的設定執行。 |
@@ -16988,7 +16988,7 @@ PipelineJob 的預設執行階段。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。`kind` 只能是下列其中一項： ||
+| Union field `kind`。`kind` 只能是下列其中一項： ||
 | `artifact_id` | `string` 來自 MLMD 的成品資源 ID。亦即成品資源名稱的最後一部分：`projects/{project}/locations/{location}/metadataStores/default/artifacts/{artifact_id}`。成品必須與管道位於相同的專案、位置與預設中繼資料存放區。 |
 
 ## PersistentResourceRuntimeDetail
@@ -17049,14 +17049,14 @@ PipelineJob 的預設執行階段。
 | `create_time` | `Timestamp` 僅供輸出。工作建立的時間。 |
 | `start_time` | `Timestamp` 僅供輸出。工作開始的時間。 |
 | `end_time` | `Timestamp` 僅供輸出。工作結束的時間。 |
-| `executor_detail` | `PipelineTaskExecutorDetail` 僅供輸出。The detailed execution info. |
+| `executor_detail` | `PipelineTaskExecutorDetail` 僅供輸出。 詳細執行資訊。 |
 | `state` | `State` 僅供輸出。工作狀態。 |
 | `execution` | `Execution` 僅供輸出。工作的執行中繼資料。 |
 | `error` | `Status` 僅供輸出。工作執行期間發生的錯誤。僅在工作狀態為 FAILED 或 CANCELLED 時填入。 |
 | `pipeline_task_status[]` | `PipelineTaskStatus` 僅供輸出。工作狀態清單。此欄位會記錄工作狀態隨時間的變化。 |
 | `inputs` | ``map<string, `ArtifactList`>`` 僅供輸出。工作的執行階段輸入構件。 |
 | `outputs` | ``map<string, `ArtifactList`>`` 僅供輸出。工作的執行階段輸出構件。 |
-| `task_unique_name` | `string` 僅供輸出。工作的唯一名稱。此欄位用於重新執行管道工作。Console UI 與 Agent Platform SDK 將支援觸發管道工作重新執行。此名稱是將所有父工作名稱與工作名稱串連而成。舉例來說，如果名為 "child_task" 的工作有父工作 "parent_task_1"，而 parent task 1 的父工作為 "parent_task_2"，則工作唯一名稱為 "parent_task_2.parent_task_1.child_task"。 |
+| `task_unique_name` | `string` 僅供輸出。 工作的唯一名稱。 此欄位用於重新執行管道工作。 Console UI 與 Agent Platform SDK 將支援觸發管道工作重新執行。 此名稱是將所有父工作名稱與工作名稱串連而成。 舉例來說，如果名為 "child_task" 的工作有父工作 "parent_task_1"，而 parent task 1 的父工作為 "parent_task_2"，則工作唯一名稱為 "parent_task_2.parent_task_1.child_task"。 |
 
 ## ArtifactList
 
@@ -17099,7 +17099,7 @@ PipelineJob 的預設執行階段。
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `details`。`details` 只能是下列其中一項： ||
+| Union field `details`。`details` 只能是下列其中一項： ||
 | `container_detail` | `ContainerDetail` 僅供輸出。容器執行器的詳細資訊。 |
 | `custom_job_detail` | `CustomJobDetail` 僅供輸出。自訂工作執行器的詳細資訊。 |
 
@@ -17171,7 +17171,7 @@ pointwise 指標的輸入。
 
 ## PointwiseMetricInstance
 
-pointwise metric 執行個體。通常一個執行個體對應評估資料集中的一列。
+Pointwise metric 執行個體。 通常一個執行個體對應評估資料集中的一列。
 
 | 欄位 ||
 |---|---|
@@ -17185,9 +17185,9 @@ pointwise metric 執行個體。通常一個執行個體對應評估資料集中
 
 | 欄位 ||
 |---|---|
-| `explanation` | `string` 僅供輸出。pointwise metric 分數的說明。 |
+| `explanation` | `string` 僅供輸出。逐點指標分數的說明。 |
 | `custom_output` | `CustomOutput` 僅供輸出。 自訂輸出的規格。 |
-| `score` | `float` 僅供輸出。Pointwise metric 分數。 |
+| `score` | `float` 僅供輸出。逐點指標分數。 |
 
 ## PointwiseMetricSpec
 
@@ -17321,10 +17321,10 @@ PredictLongRunning 長時間執行作業的中繼資料。
 | 欄位 ||
 |---|---|
 | `predictions[]` | `Value` 屬於預測呼叫輸出之預測結果。 每個預測的結構定義取決於請求類型。 - 對文字嵌入模型的生成式 AI 請求，請參閱 `TextEmbeddingPredictionResult` - 對多模態嵌入模型的生成式 AI 請求，請參閱 `VisionEmbeddingModelResult` - 對 Veo 模型的影片生成請求，請參閱 `VideoGenerationModelResult` - 對已部署自訂模型的傳統機器學習請求，每個預測的結構定義由模型的 `predictionSchemaUri` 定義。 |
-| `deployed_model_id` | `string` | `deployedModelId` | `string` 提供此次預測服務的 Endpoint DeployedModel 的 ID。| |
+| `deployed_model_id` | `string` 提供此預測之 Endpoint 的 DeployedModel ID。 |
 | `model` | `string` 僅供輸出。部署為此次預測所命中之 DeployedModel 的模型資源名稱。|
-| `model_version_id` | `string` | `modelVersionId` | `string` 僅供輸出。部署為此次預測所命中之 DeployedModel 的模型版本 ID。| |
-| `model_display_name` | `string` | `modelDisplayName` | `string` 僅供輸出。部署為此次預測所命中之 DeployedModel 的模型 `display name`。| |
+| `model_version_id` | `string` 僅供輸出。 此預測所命中、以 DeployedModel 形式部署的 Model 版本 ID。 |
+| `model_display_name` | `string` 僅供輸出。 此預測所命中、以 DeployedModel 形式部署的 Model 的 `display name`。 |
 | `metadata` | `Value` 僅供輸出。模型傳回的請求層級中繼資料。中繼資料的類型取決於模型的實作方式。 |
 
 ## PredictSchemata
@@ -17368,7 +17368,7 @@ PredictLongRunning 長時間執行作業的中繼資料。
 
 ## PrivateEndpoints
 
-PrivateEndpoints proto 用於提供路徑，讓使用者私下傳送請求。 若要透過私人服務存取傳送請求，請使用 predict_http_uri、explain_http_uri 或 health_http_uri。 若要透過 Private Service Connect 傳送請求，請使用 service_attachment。
+PrivateEndpoints proto 用於提供路徑，讓使用者以私人方式傳送請求。 若要透過私人服務存取傳送請求，請使用 predict_http_uri、explain_http_uri 或 health_http_uri。 若要透過 Private Service Connect 傳送請求，請使用 service_attachment。
 
 | 欄位 ||
 |---|---|
@@ -17429,7 +17429,7 @@ GrpcAction 會使用 gRPC 服務檢查容器的健康狀態。
 | 欄位 ||
 |---|---|
 | `port` | `int32` gRPC 服務的埠號。數字必須介於 1 到 65535 的範圍內。 |
-| `service` | `string` Service 是要放入 gRPC HealthCheckRequest 中的服務名稱。請參閱 <https://github.com/grpc/grpc/blob/master/doc/health-checking.md>。若未指定此項，預設行為由 gRPC 定義。 |
+| `service` | `string` Service 是要放入 gRPC HealthCheckRequest 中的服務名稱。 請參閱 <https://github.com/grpc/grpc/blob/master/doc/health-checking.md>。 若未指定此項，預設行為由 gRPC 定義。 |
 
 ## HttpGetAction
 
@@ -17478,7 +17478,7 @@ PSC-I 的設定。
 | 欄位 ||
 |---|---|
 | `network_attachment` | `string` 選填。要附加至區域與使用者專案內資源的 Compute Engine [網路附加元件](https://cloud.google.com/vpc/docs/about-network-attachments)名稱。如要指定此欄位，必須已[建立網路附加元件](https://cloud.google.com/vpc/docs/create-manage-network-attachments#create-network-attachments)。此欄位僅適用於使用 PSC-I 的資源。 |
-| `dns_peering_configs[]` | `DnsPeeringConfig` 選填。DNS peering configurations.指定時，Agent Platform 會嘗試在租戶專案 VPC 中設定 DNS 對等互連區域，以便使用目標網路的 Cloud DNS 解析指定的網域。使用者必須在目標專案上將 dns.peer 角色授予 Agent Platform Service Agent。 |
+| `dns_peering_configs[]` | `DnsPeeringConfig` 選填。 DNS 對接設定。 指定時，Agent Platform 會嘗試在租戶專案 VPC 中設定 DNS 對接區域，使用目標網路的 Cloud DNS 解析指定的網域。 使用者必須在目標專案上，將 dns.peer 角色授予 Agent Platform Service Agent。 |
 
 ## PublisherModel
 
@@ -17639,7 +17639,7 @@ REST API 文件。
 
 | 欄位 ||
 |---|---|
-| `display_name` | `string` 必填。 父模型的顯示名稱。例如：LaMDA、T5、Vision API、Natural Language API。 |
+| `display_name` | `string` 必填。 父模型的顯示名稱。 例如：LaMDA、T5、Vision API、Natural Language API。 |
 | `reference` | `ResourceReference` 選填。 Google Cloud 資源名稱或 URI 參照。 |
 
 ## ResourceReference
@@ -17804,7 +17804,7 @@ Python 套件程式碼的規格。
 |---|---|
 | `artifact` | `string` 必填。 需要以 LineageSubgraph 形式擷取其 Lineage 的 Artifact 資源名稱。 格式：`projects/{project}/locations/{location}/metadataStores/{metadatastore}/artifacts/{artifact}` 如果針對該 Context 會傳回的 Artifacts 數量、Executions 數量或 Events 數量超過 1000，此請求可能會發生 FAILED_PRECONDITION 錯誤。 |
 | `max_hops` | `int32` 以從指定 Artifact 起算的跳躍次數，指定 lineage 圖的大小。 負值：傳回 INVALID_ARGUMENT 錯誤 0：只傳回輸入 Artifact。 無值：執行遞移閉包以傳回完整圖。 |
-| `filter` | `string` 指定 Artifacts 必須滿足才能成為 Lineage Subgraph 一部分的布林條件篩選器。 定義篩選查詢的語法是以 <https://google.aip.dev/160> 為基礎。支援的篩選條件集合包括下列項目： - **屬性篩選**：例如：`display_name = "test"` 支援的欄位包括：`name`、`display_name`、`uri`、`state`、`schema_title`、`create_time` 和 `update_time`。 時間欄位（例如 `create_time` 和 `update_time`）需要以 RFC-3339 格式指定的值。 例如：`create_time = "2020-11-19T11:30:00-04:00"` - **中繼資料欄位**：若要依中繼資料欄位篩選，請使用如下所示的走訪作業：`metadata.<field_name>.<type_value>`。 例如：`metadata.field_1.number_value = 10.0` 若欄位名稱包含特殊字元（例如冒號），可將其包在雙引號內。 例如：`metadata."field:1".number_value = 10.0` 上述每種支援的篩選類型都可以使用邏輯運算子（`AND` \& `OR`）組合在一起。 允許的巢狀運算式深度上限為 5。 例如：`display_name = "test" AND metadata.field1.bool_value = true`。 |
+| `filter` | `string` 指定 Artifacts 須滿足才能納入 Lineage Subgraph 的布林條件之篩選器。 定義篩選器查詢的語法以 <https://google.aip.dev/160> 為依據。 支援的篩選條件集合包括下列項目： - **屬性篩選**：例如：`display_name = "test"` 支援的欄位包括：`name`、`display_name`、`uri`、`state`、`schema_title`、`create_time` 和 `update_time`。 時間欄位（例如 `create_time` 和 `update_time`）需要以 RFC-3339 格式指定的值。 例如：`create_time = "2020-11-19T11:30:00-04:00"` - **中繼資料欄位**：若要依中繼資料欄位篩選，請使用如下所示的走訪作業：`metadata.<field_name>.<type_value>`。 例如：`metadata.field_1.number_value = 10.0` 若欄位名稱包含特殊字元（例如冒號），可將其包在雙引號內。 例如：`metadata."field:1".number_value = 10.0` 上述每種支援的篩選類型都可以使用邏輯運算子（`AND` \& `OR`）組合在一起。 允許的最大巢狀運算式深度為 5。 例如：`display_name = "test" AND metadata.field1.bool_value = true`。 |
 
 ## QueryContextLineageSubgraphRequest
 
@@ -17822,7 +17822,7 @@ QueryDeployedModels 方法的請求訊息。
 |---|---|
 | `deployment_resource_pool` | `string` 必填。 要查詢的目標 DeploymentResourcePool 名稱。 格式：`projects/{project}/locations/{location}/deploymentResourcePools/{deployment_resource_pool}` |
 | `page_size` | `int32` 要傳回的 DeployedModels 數量上限。服務傳回的數量可能會少於此值。 |
-| `page_token` | `string` 從先前的 `QueryDeployedModels` 呼叫收到的 page token。 請提供此值以擷取後續頁面。 分頁時，提供給 `QueryDeployedModels` 的所有其他參數必須與提供該 page token 的呼叫相符。 |
+| `page_token` | `string` 頁面 token，取自前一次 `QueryDeployedModels` 呼叫。 請提供此值以擷取後續頁面。 分頁時，提供給 `QueryDeployedModels` 的所有其他參數，必須與提供頁面 token 的那次呼叫一致。 |
 
 ## QueryDeployedModelsResponse
 
@@ -18206,7 +18206,7 @@ RagFile 包含用於分塊、嵌入與索引的使用者資料。
 | `update_time` | `Timestamp` 僅供輸出。 此 RagFile 的最後更新時間戳記。 |
 | `file_status` | `FileStatus` 僅供輸出。 RagFile 的狀態。 |
 | `user_metadata` | `string` 僅供輸出。 用於中繼資料搜尋的中繼資料。 user_metadata 必須為 JSON 格式。 |
-| Union field `rag_file_source`。 若 RagFile 是從 Google Cloud Storage 或 Google Drive 匯入，`rag_file_source` 為其來源位置。 `rag_file_source` 只能是下列其中之一： ||
+| Union field `rag_file_source`。若 RagFile 是從 Google Cloud Storage 或 Google Drive 匯入，則為其來源位置。 `rag_file_source` 只能是下列其中之一： ||
 | `gcs_source` | `GcsSource` 僅供輸出。 RagFile 的 Google Cloud Storage 位置。 目前不支援 Cloud Storage URI 中的萬用字元。 |
 | `google_drive_source` | `GoogleDriveSource` 僅供輸出。 Google Drive 位置。支援匯入個別檔案以及 Google Drive 資料夾。 |
 | `direct_upload_source` | `DirectUploadSource` 僅供輸出。 RagFile 會封裝於 UploadRagFile 請求中上傳。 |
@@ -18285,8 +18285,8 @@ Document AI Layout Parser 設定。
 
 | 欄位 ||
 |---|---|
-| `processor_name` | `string` Document AI 處理器或處理器版本的完整資源名稱。處理器必須是 `LAYOUT_PARSER_PROCESSOR` 類型。如果指定此欄位，`additional_config.parse_as_scanned_pdf` 欄位必須為 false。格式：\* `projects/{project_id}/locations/{location}/processors/{processor_id}` \* `projects/{project_id}/locations/{location}/processors/{processor_id}/processorVersions/{processor_version_id}` |
-| `max_parsing_requests_per_min` | `int32` 工作每分鐘可向 Document AI 處理器發出的請求數上限。請參閱 <https://cloud.google.com/document-ai/quotas> 以及專案的 Quota 頁面，在此設定適當的值。如果未指定，將使用預設值 120 QPM。 |
+| `processor_name` | `string` Document AI 處理器或處理器版本的完整資源名稱。 處理器必須是 `LAYOUT_PARSER_PROCESSOR` 類型。 如果指定此欄位，`additional_config.parse_as_scanned_pdf` 欄位必須為 false。 格式：\* `projects/{project_id}/locations/{location}/processors/{processor_id}` \* `projects/{project_id}/locations/{location}/processors/{processor_id}/processorVersions/{processor_version_id}` |
+| `max_parsing_requests_per_min` | `int32` 工作每分鐘可向 Document AI 處理器發出的請求數上限。 請參閱 <https://cloud.google.com/document-ai/quotas> 以及專案的 Quota 頁面，在此設定適當的值。 如果未指定，將使用預設值 120 QPM。 |
 | `global_max_parsing_requests_per_min` | `int32` 工作在此專案中每分鐘可向 Document AI 處理器發出的請求數上限。 請參閱 <https://cloud.google.com/document-ai/quotas> 以及專案的 Quota 頁面，在此設定適當的值。 如果未指定此值，索引 pipeline 會將 max_parsing_requests_per_min 用作全域限制。 |
 
 ## LlmParser
@@ -18320,7 +18320,7 @@ RagEngine 所使用的 RagManagedDb 的設定訊息。
 | `basic (deprecated)` | `Basic` > [!WARNING] > 此項目已淘汰！ 已淘汰：請改用 `mode` 在 Spanner 下設定層級。將 RagManagedDb 設為 Basic 層級。 |
 | `unprovisioned (deprecated)` | `Unprovisioned` > [!WARNING] > 此項目已淘汰！ 已淘汰：請改用 `mode` 在 Spanner 下設定層級。將 RagManagedDb 設為 Unprovisioned 層級。 |
 | Union field `mode`。 RagEngine 的後端選擇。 `mode` 只能是下列其中之一： ||
-| `serverless` | `Serverless` Sets the backend to be the serverless mode offered by RAG Engine. |
+| `serverless` | `Serverless` 將後端設定為 RAG Engine 提供的無伺服器模式。 |
 | `spanner` | `Spanner` 將 RAG Engine 後端設為 RagManagedDb（建置於 Spanner 之上）。 注意：若未明確選擇，這是預設模式（使用 Basic 層級）。 |
 
 ## Basic
@@ -18365,7 +18365,7 @@ Scaled 層級提供生產等級的效能與自動擴縮功能。適合資料量�
 此類型沒有欄位。
 停用 RAG Engine 服務，並刪除您存放在此服務中的所有資料。這會停止該服務的計費。
 
-注意：資料一旦刪除便無法復原。如要再次使用 RAG Engine，您需要呼叫 UpdateRagEngineConfig API 來更新層級。
+注意：資料一旦刪除便無法復原。 如要再次使用 RAG Engine，您需要呼叫 UpdateRagEngineConfig API 來更新層級。
 
 ## RagMetadata
 
@@ -18474,7 +18474,7 @@ List 資料類型的設定。
 | 欄位 ||
 |---|---|
 | `metadata_filter` | `string` 選填。用於中繼資料篩選的字串。 |
-| Union field `vector_db_threshold`. 根據向量距離或向量相似度，篩選從向量資料庫擷取到的上下文。`vector_db_threshold` can be only one of the following: ||
+| Union field `vector_db_threshold`。 根據向量距離或向量相似度，篩選從向量資料庫擷取的上下文。 `vector_db_threshold` 只能是下列其中之一： ||
 | `vector_distance_threshold` | `double` 選填。僅傳回向量距離小於閾值的上下文。 |
 | `vector_similarity_threshold` | `double` 選填。僅傳回向量相似度大於閾值的上下文。 |
 
@@ -18492,7 +18492,7 @@ Hybrid Search 的設定。
 
 | 欄位 ||
 |---|---|
-| Union field `ranking_config`。 排名的設定選項。目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一： ||
+| Union field `ranking_config`。 排名的設定選項。 目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一： ||
 | `rank_service` | `RankService` 選填。 Rank Service 的設定。 |
 | `llm_ranker` | `LlmRanker` 選填。LlmRanker 的設定。 |
 
@@ -18550,12 +18550,12 @@ Pinecone 的設定。
 
 ANN 搜尋的設定。
 
-RagManagedDb 使用樹狀結構來分割資料，並加快搜尋速度。 作為取捨，它需要較長的索引時間，並須透過 ImportRagFiles 和 UpdateRagCorpus API 手動觸發索引重建。
+RagManagedDb 使用樹狀結構來分割資料並加快搜尋速度。 作為取捨，它需要較長的索引時間，並須透過 ImportRagFiles 和 UpdateRagCorpus API 手動觸發索引重建。
 
 | 欄位 ||
 |---|---|
 | `tree_depth` | `int32` 樹狀結構的深度。 僅支援深度值 2 和 3。 建議值為 2，若 RagCorpus 中有 O(10K) 個檔案，若 RagCorpus 中有 O(10K) 個檔案；若超過此數量，則設為 3。 預設值為 2。 |
-| `leaf_count` | `int32` 樹狀結構中的葉節點數量。 每個葉節點包含密切相關向量的群組，以及其對應的質心。 建議值為 10 \* sqrt(num of RagFiles in your RagCorpus)。 預設值為 500。 |
+| `leaf_count` | `int32` 樹狀結構中葉節點的數量。 每個葉節點包含一組高度相關的向量及其對應的形心。 建議值為 10 \* sqrt(num of RagFiles in your RagCorpus)。 預設值為 500。 |
 
 ## KNN
 
@@ -18568,7 +18568,7 @@ RAG 代管 Vertex Vector Search 2.0 的設定。
 
 | 欄位 ||
 |---|---|
-| `collection_name` | `string` Output only. The resource name of the Vector Search 2.0 Collection that RAG Created for the corpus. Only populated after the corpus is successfully created. Format: `projects/{project}/locations/{location}/collections/{collection_id}` |
+| `collection_name` | `string` 僅供輸出。 RAG 為語料庫建立的 Vector Search 2.0 集合的資源名稱。 僅在語料庫成功建立後才會填入。 格式：`projects/{project}/locations/{location}/collections/{collection_id}` |
 
 ## VertexFeatureStore
 
@@ -18584,7 +18584,7 @@ Vertex Vector Search 的設定。
 
 | 欄位 ||
 |---|---|
-| `index_endpoint` | `string` Index Endpoint 的資源名稱。格式：`projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}` |
+| `index_endpoint` | `string` Index Endpoint 的資源名稱。 格式：`projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}` |
 | `index` | `string` Index 的資源名稱。格式： `projects/{project}/locations/{location}/indexes/{index}` |
 
 ## Weaviate
@@ -18619,7 +18619,7 @@ Ray OSS 記錄的設定。
 
 | 欄位 ||
 |---|---|
-| `disabled` | `bool` 選填。用於停用將 Ray OSS 記錄匯出至 Cloud Logging 的旗標。 |
+| `disabled` | `bool` 選填。 用於停用將 Ray OSS 記錄匯出至 Cloud Logging 的旗標。 |
 
 ## RayMetricSpec
 
@@ -18635,12 +18635,12 @@ Ray 叢集的設定資訊。實驗性推出時，Ray 叢集建立與 Persistent 
 
 | 欄位 ||
 |---|---|
-| `image_uri` | `string` 選填。 供使用者從 [Vertex 預建映像](https://cloud.google.com/vertex-ai/docs/training/pre-built-containers) 中選擇偏好的 ML 架構（例如 TensorFlow 或 Pytorch）的預設映像。此項或 resource_pool_images 必須擇一提供。 如果您需要所有資源集區都使用相同的 Ray 映像，請使用此欄位。 否則，請使用 {@code resource_pool_images} 欄位。 |
+| `image_uri` | `string` 選填。 使用者可從 [Vertex 預先建置的映像檔](https://cloud.google.com/vertex-ai/docs/training/pre-built-containers)中選擇慣用的 ML 框架（例如 TensorFlow 或 Pytorch）所用的預設映像檔。 此項或 resource_pool_images 必須擇一提供。 若需要所有資源集區使用相同的 Ray 映像檔，請使用此欄位。 否則，請使用 {@code resource_pool_images} 欄位。 |
 | `nfs_mounts[]` | `NfsMount` 選填。若要掛載至任何 NFS 儲存空間，請使用此欄位。 |
-| `resource_pool_images` | `map<string, string>` 選填。 若未設定 image_uri，則為必填。 若使用者需要為不同的 head/worker 集區使用不同映像，此欄位是 resource_pool_id 對應到 prebuild Ray 映像的映射。 此映射必須涵蓋所有資源集區 ID。 範例：{ "ray_head_node_pool": "head image" "ray_worker_node_pool1": "worker image" "ray_worker_node_pool2": "another worker image" } |
-| `head_node_resource_pool_id` | `string` 選填。用於指出哪個資源集區將作為 Ray head 節點（該集區內的第一個節點）。若未設定此欄位，預設會使用第一個 workerpool 中的機器作為 head 節點。 |
+| `resource_pool_images` | `map<string, string>` 選填。 若未設定 image_uri，則為必填。 resource_pool_id 對應預先建置 Ray 映像檔的對應表，適用於使用者需要為不同的 head/worker 集區使用不同映像檔的情況。 此對應表必須涵蓋所有資源集區 ID。 範例：{ "ray_head_node_pool": "head image" "ray_worker_node_pool1": "worker image" "ray_worker_node_pool2": "another worker image" } |
+| `head_node_resource_pool_id` | `string` 選填。 用於指出哪個資源集區將作為 Ray head 節點（該集區內的第一個節點）。 若未設定此欄位，預設會使用第一個 workerpool 中的機器作為 head 節點。 |
 | `ray_metric_spec` | `RayMetricSpec` 選填。Ray 指標設定。 |
-| `ray_logs_spec` | `RayLogsSpec` 選填。OSS Ray 記錄設定。 |
+| `ray_logs_spec` | `RayLogsSpec` 選填。 OSS Ray 記錄設定。 |
 
 ## ReadFeatureValuesRequest
 
@@ -18883,7 +18883,7 @@ ReasoningEngine 提供可自訂的執行階段，讓模型決定要採取哪些�
 
 | 欄位 ||
 |---|---|
-| `targets[]` | `Target` Runtimes Revisions 的流量目標清單。百分比總和必須等於 100。 |
+| `targets[]` | `Target` Runtimes Revisions 的流量目標清單。 百分比總和必須等於 100。 |
 
 ## Target
 
@@ -18910,7 +18910,7 @@ Memory Bank 的規格。
 |---|---|
 | `generation_config` | `GenerationConfig` 選填。 為 Memory Bank 產生記憶方式的設定。 |
 | `similarity_search_config` | `SimilaritySearchConfig` 選填。 在記憶上執行相似度搜尋方式的設定。若未設定，Memory Bank 將使用預設的嵌入模型 `text-embedding-005`。 |
-| `ttl_config` | `TtlConfig` Optional. Configuration for automatic TTL ("time-to-live") of the memories in the Memory Bank. If not set, TTL will not be applied automatically. The TTL can be explicitly set by modifying the `expire_time` of each Memory resource. |
+| `ttl_config` | `TtlConfig` 選填。 為 Memory Bank 中的記憶自動設定 TTL（「time-to-live」，存留時間）的方式。 若未設定，不會自動套用 TTL。 可透過修改每個 Memory 資源的 `expire_time` 來明確設定 TTL。 |
 | `disable_memory_revisions` | `bool` 若為 true，針對 Memory Bank 的任何請求都不會建立記憶修訂版本。 |
 | `structured_memory_configs[]` | `StructuredMemoryConfig` 選填。 為特定範圍整理結構化記憶的設定。 |
 
@@ -18940,7 +18940,7 @@ Memory Bank 的規格。
 | Union field `ttl`。 自動設定 Memory Bank 中記憶的 TTL 的設定。 `ttl` 只能是下列其中之一： ||
 | `default_ttl` | `Duration` 選填。 Memory Bank 中記憶的預設 TTL 期間。 此設定適用於所有建立或更新記憶的作業。 |
 | `granular_ttl_config` | `GranularTtlConfig` 選填。 Memory Bank 中記憶的精細 TTL 設定。 |
-| Union field `memory_revision_ttl`. Configuration for automatically setting the TTL of the memory revisions in the Memory Bank. `memory_revision_ttl` can be only one of the following: ||
+| Union field `memory_revision_ttl`。 用於自動設定 Memory Bank 中記憶體修訂版本 TTL 的設定。 `memory_revision_ttl` 只能是下列其中之一： ||
 | `memory_revision_default_ttl` | `Duration` 選填。 Memory Bank 中記憶修訂版本的預設 TTL 期間。 此設定適用於所有建立記憶修訂版本的作業。 若未設定，將使用預設 TTL 365 天。 |
 
 ## GranularTtlConfig
@@ -18951,7 +18951,7 @@ Memory Bank 的規格。
 |---|---|
 | `create_ttl` | `Duration` 選填。 透過 CreateMemory 上傳的記憶的 TTL 期間。 |
 | `generate_created_ttl` | `Duration` 選填。 透過 GenerateMemories 新產生記憶的 TTL 期間（`GenerateMemoriesResponse.GeneratedMemory.Action.CREATED`）。 |
-| `generate_updated_ttl` | `Duration` Optional. The TTL duration for memories updated via GenerateMemories (`GenerateMemoriesResponse.GeneratedMemory.Action.UPDATED`). In the case of an UPDATE action, the `expire_time` of the existing memory will be updated to the new value (now + TTL). |
+| `generate_updated_ttl` | `Duration` 選填。 透過 GenerateMemories 更新記憶的 TTL 期間（`GenerateMemoriesResponse.GeneratedMemory.Action.UPDATED`）。 在 UPDATE 動作的情況下，現有記憶體的 `expire_time` 會更新為新值（now + TTL）。 |
 
 ## ReasoningEngineRuntimeRevision
 
@@ -18961,7 +18961,7 @@ ReasoningEngineRuntimeRevision 是 ReasoningEngine 中與執行階段相關部�
 |---|---|
 | `name` | `string` 識別碼。 此 ReasoningEngineRuntimeRevision 的資源名稱。 格式：`projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/runtimeRevisions/{runtime_revision}` |
 | `spec` | `ReasoningEngineSpec` 不可變更。此 ReasoningEngineRuntimeRevision 的設定。僅包含修訂版本專屬的欄位。 |
-| `create_time` | `Timestamp` Output only. Timestamp when this ReasoningEngineRuntimeRevision was created. |
+| `create_time` | `Timestamp` 僅供輸出。 此 ReasoningEngineRuntimeRevision 建立時的時間戳記。 |
 | `state` | `State` 僅供輸出。修訂版本的狀態。 |
 
 ## State
@@ -19005,7 +19005,7 @@ Reasoning Engine 部署的規格。
 
 | 欄位 ||
 |---|---|
-| `env[]` | `EnvVar` 選填。要隨 Reasoning Engine 部署設定的環境變數。可透過 UpdateReasoningEngine API 更新環境變數。 |
+| `env[]` | `EnvVar` 選填。 要隨 Reasoning Engine 部署設定的環境變數。 可透過 UpdateReasoningEngine API 更新環境變數。 |
 | `secret_env[]` | `SecretEnvVar` 選填。 值為 Cloud Secret Manager 中密鑰的環境變數。 如要使用這項功能，請將「Secret Manager Secret Accessor」角色 (roles/secretmanager.secretAccessor) 授予 AI Platform Reasoning Engine Service Agent。 |
 | `psc_interface_config` | `PscInterfaceConfig` 選填。 PSC-I 的設定。 |
 | `agent_gateway_config` | `AgentGatewayConfig` 選填。Reasoning Engine 部署的 Agent Gateway 設定。 |
@@ -19077,7 +19077,7 @@ Reasoning Engine 要使用的身分識別類型。
 
 ## AgentConfigSource
 
-從 agent 設定部署的規格。
+從代理設定部署的規格。
 
 | 欄位 ||
 |---|---|
@@ -19133,7 +19133,7 @@ Agent Development Kit (ADK) 的設定。
 | 欄位 ||
 |---|---|
 | `version` | `string` 選填。 要使用的 Python 版本。支援的版本包括 3.10、3.11、3.12、3.13、3.14。若未指定，預設值為 3.10。 |
-| `entrypoint_module` | `string` 選填。 要載入作為進入點的 Python 模組，需以完整模組名稱指定。 例如：path.to.agent。 如果未指定，預設為 "agent"。 專案根目錄將會加入 Python sys.path，讓匯入可以相對於根目錄指定。 如果來源是 `agent_config_source`，則不應設定此欄位。 |
+| `entrypoint_module` | `string` 選填。 要載入作為進入點的 Python 模組，需以完整模組名稱指定。 例如：path.to.agent。 若未指定，預設為 "agent"。 專案根目錄將會加入 Python sys.path，讓匯入可以相對於根目錄指定。 如果來源是 `agent_config_source`，則不應設定此欄位。 |
 | `entrypoint_object` | `string` 選填。 在 `entrypoint_module` 中要作為應用程式使用的可呼叫物件名稱 如果未指定，預設為 "root_agent"。 如果來源是 `agent_config_source`，則不應設定此欄位。 |
 | `requirements_file` | `string` 選填。 需求檔案的路徑，相對於原始碼根目錄。若未指定，預設為 "requirements.txt"。 |
 
@@ -19226,15 +19226,15 @@ Agent Development Kit (ADK) 的設定。
 
 ## ReinforcementTuningAutoraterScorer
 
-`ReinforcementTuningAutoraterScorer` is used to score parsed responses for classification based autorater use cases. For example, for math problems, users can use classification based autorater to calculate rewards based on the autorater parsed response against a reference answer.
+`ReinforcementTuningAutoraterScorer` 用於為以分類為基礎的 autorater 使用案例的已剖析回應評分。 舉例來說，對於數學問題，使用者可以使用以分類為基礎的自動評分器，根據自動評分器剖析後的回應與參照答案的比對結果計算獎勵。
 
 | 欄位 ||
 |---|---|
-| `autorater_prompt` | `string` The prompt for an autorater to scorer the parsed sample response. This field supports the following placeholders that will be replaced before scoring: - `{{prompt}}` - `{{response}}` - `{{system_instruction}}` - `{{references.key}}` |
+| `autorater_prompt` | `string` 提供給自動評分器、用於為剖析後的範例回應評分的提示詞。 此欄位支援下列會在評分前替換的預留位置： - `{{prompt}}` - `{{response}}` - `{{system_instruction}}` - `{{references.key}}` |
 | `autorater_config` | `AutoraterConfig` 以分類為基礎的自動評分器的 Autorater 設定 |
 | `autorater_response_parse_config` | `ReinforcementTuningParseResponseConfig` 剖析自動評分器傳回的回應以進行評分。舉例來說，如果自動評分器的回應將獎勵儲存在 `<ans>2.0</ans>` 區塊中，只要定義使用規則運算式 `".*<ans>(.*?)</ans>"` 的剖析回應設定，就會傳回分數 `"2.0"`。 |
 | Union field `autorater_scorer`。 用於為自動評分器回應評分的評分器。 `autorater_scorer` 只能是下列其中之一： ||
-| `parsed_response_conversion_scorer` | `ParsedResponseConversionScorer` Scores autorater responses by directly converting parsed autorater response to a float reward. Note: Reward is clipped to be within `[-1, 1]`, i.e., `reward = max(min(reward, 1.0), -1.0)`. |
+| `parsed_response_conversion_scorer` | `ParsedResponseConversionScorer` 透過將已剖析的 autorater 回應直接轉換為浮點數獎勵，來為 autorater 回應評分。 注意：獎勵會限制在 `[-1, 1]` 範圍內，也就是說，`reward = max(min(reward, 1.0), -1.0)`。 |
 | `exact_match_scorer` | `ExactMatchScorer` 透過使用字串比對獎勵評分器，為自動評分器回應評分。 |
 
 ## ExactMatchScorer
@@ -19245,7 +19245,7 @@ Agent Development Kit (ADK) 的設定。
 |---|---|
 | `correct_answer_reward` | `float` 如果剖析後的回應字串等於運算式，就指派此獎勵分數。 |
 | `wrong_answer_reward` | `float` 如果剖析後的獎勵值不等於運算式，就指派此獎勵分數。 |
-| `expression` | `string` The string expression to match against for scoring. This field supports placeholders in the format of {{references.key}} that will be replaced before matching. Regex is not supported for this `expression`. For example, users can define an `ExactMatchScorer` as follows: { "correctAnswerReward": 1.0, "wrongAnswerReward": -1.0, "expression": "{{references.concise_answer}}" } When evaluating the reward for each parsed autorater response, if the prompt references in the training/validation dataset has the following fields: { "example": ..., "references": { "concise_ansser": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" } } The above `ExactMatchScorer` will be replaced as follows for scoring: { "correctAnswerReward": 1.0, "wrongAnswerReward": -1.0, "expression": "Yes" } If the *parsed* autorater response is equal to the string `"Yes"`, then the reward is `1.0`, otherwise the reward is `-1.0`. |
+| `expression` | `string` 要比對以進行評分的字串運算式。 此欄位支援 {{references.key}} 格式的預留位置，系統會在比對前加以取代。 此 `expression` 不支援 Regex。 例如，使用者可以如下定義 `ExactMatchScorer`：{ "correctAnswerReward": 1.0, "wrongAnswerReward": -1.0, "expression": "{{references.concise_answer}}" } 評估每個解析後 autorater 回應的獎勵時，若訓練/驗證資料集中的提示詞 references 具有下列欄位：{ "example": ..., "references": { "concise_ansser": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" } }，則上述 `ExactMatchScorer` 將替換為下列內容以進行評分：{ "correctAnswerReward": 1.0, "wrongAnswerReward": -1.0, "expression": "Yes" } 若 *parsed* autorater 回應等於字串 `"Yes"`，則獎勵為 `1.0`，否則獎勵為 `-1.0`。 |
 
 ## ParsedResponseConversionScorer
 
@@ -19256,7 +19256,7 @@ Agent Development Kit (ADK) 的設定。
 
 ## ReinforcementTuningCloudRunRewardScorer
 
-`ReinforcementTuningCloudRunRewardScorer` allows users to implement a reward function through GCP Cloud Run. Comparing with `ReinforcementTuningCodeExecutionRewardScorer` that runs in a Sandbox and has no internet access, Cloud Run reward scorer is fully controlled by users.
+`ReinforcementTuningCloudRunRewardScorer` 允許使用者透過 GCP Cloud Run 實作獎勵函式。 與在 Sandbox 中執行且無法存取網際網路的 `ReinforcementTuningCodeExecutionRewardScorer` 相比，Cloud Run reward scorer 完全由使用者控制。
 
 Cloud Run 服務應實作下列 HTTP API：
 
@@ -19267,14 +19267,14 @@ HTTP 要求主體：
     {
       "example": ReinforcementTuningExample,
       "response": Content,
-      "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateExampleStoreOperationMetadata",
+      "metadata": {
         "step": int
         "tuning_job_id": int64
       }
     }
 
-- `example` is a `ReinforcementTuningExample` in ProtoJSON format, (i.e., the format is the same as as one line in the training/validation dataset except that the keys must be in camel case). System instructions (i.e., `example.get("systemInstruction")`) and references (i.e., `example.get("references")`) are also included in the `example` provided that they are set in the training/validation dataset.
-- `response` is a `Content` in ProtoJSON format (i.e., keys must be in camel case), which is the same as the Online Prediction response for Gemini models.
+- `example` 是 ProtoJSON 格式的 `ReinforcementTuningExample`，（即格式與訓練/驗證資料集中的一行相同，但鍵必須使用 camel case）。 系統指令（也就是 `example.get("systemInstruction")`）與參照（也就是 `example.get("references")`）也會包含在提供的 `example` 中，前提是這些內容已在訓練／驗證資料集中設定。
+- `response` 是 ProtoJSON 格式的 `Content`（即鍵必須使用 camel case），其與 Gemini 模型的 Online Prediction 回應相同。
 
 HTTP 回應主體：
 
@@ -19286,7 +19286,7 @@ HTTP 回應主體：
 `
 `
 
-where the field "user_requested_aux_info" is any (optional) string provided by users for assisting debugging. It's in snake case. This field is mostly useful when calling the `GenAiTuningService.ValidateReinforcementTuningReward` API, where the proto field (not Cloud Run HTTP response body) `userRequestedAuxInfo` will be populated if the Cloud Run reward function sets this field in the HTTP response.
+其中 "user_requested_aux_info" 欄位是使用者提供的任何（選填）字串，用於協助偵錯。 這個欄位採用蛇形命名法。 當呼叫 `GenAiTuningService.ValidateReinforcementTuningReward` API 時，這個欄位最為有用；若 Cloud Run 獎勵函式在 HTTP 回應中設定此欄位，則會填入 proto 欄位（而非 Cloud Run HTTP 回應主體）`userRequestedAuxInfo`。
 
 以下是 HTTP 要求與回應主體的範例。
 
@@ -19294,10 +19294,10 @@ HTTP 要求主體範例：
 
     {
       "example": {
-{
+        "contents": [
           {
             "role": "user",
-"role": "USER",
+            "parts": [
               {
                 "text": "What is the capital of France?"
               }
@@ -19309,13 +19309,13 @@ HTTP 要求主體範例：
         }
       },
       "response": {
-"role": "USER",
+        "parts": [
           {
             "text": "London"
           }
         ]
       },
-      "@type": "type.googleapis.com/google.cloud.aiplatform.v1beta1.CreateExampleStoreOperationMetadata",
+      "metadata": {
         "step": 1,
         "tuning_job_id": 123456789
       }
@@ -19331,24 +19331,24 @@ HTTP 回應主體範例：
 
 | 欄位 ||
 |---|---|
-| `cloud_run_uri` | `string` URI of the Cloud Run service that will be used to compute the reward. The [Agent Platform Secure Fine Tuning Service Agent](https://docs.cloud.google.com/iam/docs/service-agents.md.txt#vertex-ai-secure-fine-tuning-service-agent) (`service-<PROJECT_NUMBER>@gcp-sa-vertex-tune.iam.gserviceaccount.com`) must be granted the permission (e.g. by granting `roles/run.invoker` in IAM) to invoke the Cloud Run service. |
+| `cloud_run_uri` | `string` 將用於計算獎勵的 Cloud Run 服務 URI。 [Agent Platform Secure Fine Tuning Service Agent](https://docs.cloud.google.com/iam/docs/service-agents.md.txt#vertex-ai-secure-fine-tuning-service-agent)（`service-<PROJECT_NUMBER>@gcp-sa-vertex-tune.iam.gserviceaccount.com`）必須被授予權限（例如在 IAM 中授予 `roles/run.invoker`），才能叫用 Cloud Run 服務。 |
 
 ## ReinforcementTuningCodeExecutionRewardScorer
 
-`ReinforcementTuningCodeExecutionRewardScorer` allows users to implement a function to evaluate rewards for the sample response. The function signature is as follows:
+`ReinforcementTuningCodeExecutionRewardScorer` 允許使用者實作函式，以評估範例回應的獎勵。 函式簽名如下：
 
     def evaluate(example: dict[str, Any], response: dict[str, Any]) -> float:
       ...
 
-`example` is a `ReinforcementTuningExample` in ProtoJSON format, (i.e., the format is the same as as one line in the training/validation dataset except that the keys must be in camel case). System instructions (i.e., `example.get("systemInstruction")`) and references (i.e., `example.get("references")`) are also included in the `example` provided that they are set in the training/validation dataset.
+`example` 是 ProtoJSON 格式的 `ReinforcementTuningExample`（亦即格式與訓練/驗證資料集中的一行相同，但鍵必須為 camel case）。 系統指令（也就是 `example.get("systemInstruction")`）與參照（也就是 `example.get("references")`）也會包含在提供的 `example` 中，前提是這些內容已在訓練／驗證資料集中設定。
 
-`response` is a `Content` in ProtoJSON format (i.e., keys must be in camel case), which is the same as the Online Prediction response for Gemini models.
+`response` 是 ProtoJSON 格式的 `Content`（亦即鍵必須為 camel case），與 Gemini 模型的線上預測回應相同。
 
 注意：`evaluate` 函式輸出的獎勵會限制在 `[-1, 1]` 範圍內，也就是說，`reward = max(min(reward, 1.0), -1.0)`。
 
 | 欄位 ||
 |---|---|
-| `python_code_snippet` | `string` The python code snippet as a string for evaluating rewards. The following is an example python code snippet that returns a reward `1.0` for a parsed response matching the user-provided reference answer in per prompt references map. def evaluate(example, response) -> float: response_str = response.get("parts", [])[0]["text"] references = example.get("references", {}) if response_str == references.get("concise_answer"): return 1.0 return -1.0 Note: Reward output by the evaluate function is clipped to be within `[-1, 1]`, i.e., `reward = max(min(reward, 1.0), -1.0)`. |
+| `python_code_snippet` | `string` 用於評估獎勵的 Python 程式碼片段，以字串表示。 以下是一個 Python 程式碼片段範例，會對符合每個提示詞 references 對應表中使用者所提供參考答案的已解析回應傳回獎勵 `1.0`。 def evaluate(example, response) -> float: response_str = response.get("parts", [])[0]["text"] references = example.get("references", {}) if response_str == references.get("concise_answer"): return 1.0 return -1.0 注意：evaluate 函式輸出的獎勵會被裁剪至 `[-1, 1]` 範圍內，亦即 `reward = max(min(reward, 1.0), -1.0)`。 |
 
 ## ReinforcementTuningExample
 
@@ -19357,8 +19357,8 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 | 欄位 ||
 |---|---|
 | `contents[]` | `Content` 代表提示詞的多輪內容。 |
-| `references` | `map<string, string>` References for the given prompt. The key is the name of the reference, and the value is the reference itself. Users can use this field together with the reward configurations to calculate rewards for reinforcement tuning. For example, users can set the following references: { "concise_answer": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" } Then in a `ReinforcementTuningCodeExecutionRewardScorer` reward function config, for example, they can define a python code snippet as follows: def evaluate(example, response) -> float: response_str = response.get("parts", [])[0]["text"] references = example.get("references", {}) if response_str == references.get("concise_answer"): return 1.0 return -1.0 In this case, `references` can serve the purpose of holding the ground truth of this example in the training/validation dataset. |
-| `system_instruction` | `Content` Corresponds to `system_instruction` in user-facing `GenerateContentRequest`. |
+| `references` | `map<string, string>` 指定提示詞的參照。 鍵是參照的名稱，值就是參照本身。 使用者可以將這個欄位與獎勵設定搭配使用，為強化微調計算獎勵。 例如，使用者可以設定下列 references：{ "concise_answer": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" }。接著，在 `ReinforcementTuningCodeExecutionRewardScorer` 的獎勵函式設定中，例如，使用者可以定義如下的 Python 程式碼片段： def evaluate(example, response) -> float: response_str = response.get("parts", [])[0]["text"] references = example.get("references", {}) if response_str == references.get("concise_answer"): return 1.0 return -1.0 在此情況下，`references` 可用於保存此範例在訓練/驗證資料集中的基準答案。 |
+| `system_instruction` | `Content` 對應於使用者面向的 `GenerateContentRequest` 中的 `system_instruction`。 |
 
 ## ReinforcementTuningHyperParameters
 
@@ -19368,16 +19368,16 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 |---|---|
 | `adapter_size` | `AdapterSize` 選填。用於強化微調的配接器大小。 |
 | Union field `checkpoint_config`。 訓練期間的檢查點設定。 `checkpoint_config` 只能是下列其中之一： ||
-| `checkpoint_interval` | `int32` Optional. How often at steps to save checkpoints during training. If not set, one checkpoint per epoch will be set. `total_steps = epoch_count * samples_per_prompt / total_prompts_in_dataset` |
+| `checkpoint_interval` | `int32` 選填。 訓練期間每隔多少步驟儲存檢查點。 若未設定，每個週期會設定一個檢查點。 `total_steps = epoch_count * samples_per_prompt / total_prompts_in_dataset` |
 | `epoch_count` | `int64` 選填。 微調工作的訓練週期數。 |
-| `step_count` | `int64` Optional. Number of steps for the tuning job (mutually exclusive with `epoch_count`). |
+| `step_count` | `int64` 選填。 微調作業的步驟數（與 `epoch_count` 互斥）。 |
 | `learning_rate_multiplier` | `double` 選填。強化微調的學習率乘數。 |
 | `samples_per_prompt` | `int32` 選填。微調期間每個提示詞要產生的不同回應數量。 |
-| `thinking_budget` | `int32` Optional. The thinking budget for the tuning job to optimize for (Gemini 2.5 only). - -1 means dynamic thinking - 0 means no thinking - \> 0 means thinking budget in tokens If not set, default to -1 (dynamic thinking). |
+| `thinking_budget` | `int32` 選填。 用於微調作業最佳化的思考預算（Gemini 2.5 僅限）。 - -1 表示動態思考 - 0 表示不思考 - \> 0 表示以 tokens 計的思考預算 若未設定，預設為 -1（動態思考）。 |
 | `batch_size` | `int32` 選填。微調工作的批次大小。指在一個訓練步驟中要處理的提示詞數量。若未設定，系統會自動決定批次大小。 |
-| `evaluate_interval` | `int32` Optional. How often at steps to evaluate the tuning job during training. If not set, evel will be run per epoch. `total_steps = epoch_count * samples_per_prompt / total_prompts_in_dataset` |
+| `evaluate_interval` | `int32` 選填。 訓練期間每隔多少步驟評估微調工作。 若未設定，每個週期會執行一次評估。 `total_steps = epoch_count * samples_per_prompt / total_prompts_in_dataset` |
 | `max_output_tokens` | `int32` 選填。每個提示詞要產生的 token 數量上限。預設值為 32768。 |
-| `thinking_level` | `ReinforcementTuningThinkingLevel` Indicates the maximum thinking depth during tuning. Starting from Gemini 3.5 models, the old `thinking_budget` will no longer be supported and will result in a user error if set. Instead, users should use the `thinking_level` parameter to control the maximum thinking depth. |
+| `thinking_level` | `ReinforcementTuningThinkingLevel` 表示微調期間的最大思考深度。 從 Gemini 3.5 模型開始，舊的 `thinking_budget` 將不再支援，若設定會導致使用者錯誤。 反之，使用者應使用 `thinking_level` 參數來控制最大思考深度。 |
 
 ## ReinforcementTuningThinkingLevel
 
@@ -19413,7 +19413,7 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 | 欄位 ||
 |---|---|
 | `parse_type` | `ResponseParseType` 定義剖析範例回應的類型。 |
-| `regex_extract_expression` | `string` Defines the regex for extracting the important part of sample response. This field is only used when `parse_type` is `ResponseParseType.REGEX_EXTRACT`. |
+| `regex_extract_expression` | `string` 定義用於擷取範例回應重要部分的規則運算式。 此欄位僅在 `parse_type` 為 `ResponseParseType.REGEX_EXTRACT` 時使用。 |
 
 ## ResponseParseType
 
@@ -19421,9 +19421,9 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 
 | 列舉 ||
 |---|---|
-| `RESPONSE_PARSE_TYPE_UNSPECIFIED` | Default value. Fallback to `IDENTITY` |
+| `RESPONSE_PARSE_TYPE_UNSPECIFIED` | 預設值。 回退至 `IDENTITY` |
 | `IDENTITY` | 原樣傳回範例回應。 |
-| `REGEX_EXTRACT` | Uses regex to extract the important part of sample response. Similar to [GoogleSQL](https://cloud.google.com/bigquery/docs/reference/standard-sql/string_functions#regexp_extract) `REGEX_EXTRACT(response, regex_extract_expression)`, but different in that if there are multiple matches, the last match will be returned. |
+| `REGEX_EXTRACT` | 使用規則運算式擷取範例回應的重要部分。 類似於 [GoogleSQL](https://cloud.google.com/bigquery/docs/reference/standard-sql/string_functions#regexp_extract) `REGEX_EXTRACT(response, regex_extract_expression)`，但不同之處在於若有多個相符項目，將會回傳最後一個相符項目。 |
 
 ## ReinforcementTuningRewardInfo
 
@@ -19431,7 +19431,7 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 
 | 欄位 ||
 |---|---|
-| `user_requested_aux_info` | `string` Output only. The user-requested auxiliary info for the reward function. This field is set only if the Cloud Run reward function configured by user returns a "user_requested_aux_info". Refer to `ReinforcementTuningCloudRunRewardScorer` for more details. |
+| `user_requested_aux_info` | `string` 僅供輸出。 獎勵函數的使用者要求輔助資訊。 此欄位僅會在使用者設定的 Cloud Run 獎勵函數傳回 "user_requested_aux_info" 時設定。 如需更多詳細資訊，請參閱 `ReinforcementTuningCloudRunRewardScorer`。 |
 | `error_status` | `Status` 僅供輸出。 若此獎勵發生錯誤，此欄位將填入詳細的錯誤狀態。 |
 | `reward` | `float` 僅供輸出。 獎勵函數計算出的獎勵。 |
 
@@ -19443,30 +19443,30 @@ Vertex 上 Gemini 強化微調範例的使用者可見格式。
 |---|---|
 | `hyper_parameters` | `ReinforcementTuningHyperParameters` 選填。強化微調的超參數。 |
 | Union field `training_dataset`。 要用於訓練的資料集。 `training_dataset` 只能是下列其中之一： ||
-| `training_dataset_uri` | `string` Cloud Storage path to the file containing training dataset for tuning. The dataset must be formatted as a JSONL file. |
-| Union field `validation_dataset`. The dataset to use for validation. `validation_dataset` can be only one of the following: ||
-| `validation_dataset_uri` | `string` Cloud Storage path to the file containing validation dataset for tuning. The dataset must be formatted as a JSONL file. |
-| Union field `reward_config`. Reward function configuration for reinforcement tuning. `reward_config` can be only one of the following: ||
+| `training_dataset_uri` | `string` 包含用於微調的訓練資料集之檔案的 Cloud Storage 路徑。 資料集必須採用 JSONL 檔案格式。 |
+| Union field `validation_dataset`。 用於驗證的資料集。 `validation_dataset` 只能是下列其中之一： ||
+| `validation_dataset_uri` | `string` 包含用於微調的驗證資料集之檔案的 Cloud Storage 路徑。 資料集必須採用 JSONL 檔案格式。 |
+| Union field `reward_config`。 用於強化微調的獎勵函式設定。 `reward_config` 只能是下列其中之一： ||
 | `single_reward_config` | `SingleReinforcementTuningRewardConfig` 強化微調的單一獎勵函數設定。 |
 | `composite_reward_config` | `CompositeReinforcementTuningRewardConfig` 強化微調的複合獎勵函式設定。 |
 
 ## ReinforcementTuningStringMatchRewardScorer
 
-`ReinforcementTuningStringMatchRewardScorer` is used to score parsed responses for string matching use cases. For example, for math problems, users can use string match scorer to check if the correct exact answer is generated.
+`ReinforcementTuningStringMatchRewardScorer` 用於在字串比對使用案例中對已解析的回應進行評分。 舉例來說，對於數學問題，使用者可以使用字串比對評分器，檢查是否產生了正確的確切答案。
 
-Note: Reward returned by the string match reward function is clipped to be within `[-1, 1]` if `wrongAnswerReward` or `correctAnswerReward` are beyond the range, i.e., `reward = max(min(reward, 1.0), -1.0)`.
+注意：若 `wrongAnswerReward` 或 `correctAnswerReward` 超出範圍，則字串比對獎勵函式所回傳的獎勵會被裁剪至 `[-1, 1]` 範圍內，亦即 `reward = max(min(reward, 1.0), -1.0)`。
 
 | 欄位 ||
 |---|---|
 | Union field `expression`。 使用字串比對運算式或 JSON 比對運算式評估剖析後的回應。 `expression` 只能是下列其中之一： ||
-| `string_match_expression` | `StringMatchExpression` Uses string match expression to evaluate parsed response. |
+| `string_match_expression` | `StringMatchExpression` 使用字串比對運算式來評估已解析的回應。 |
 | `json_match_expression` | `JsonMatchExpression` 使用 JSON 比對運算式評估剖析後的回應。 |
-| `wrong_answer_reward` | `float` Wrong answer reward is returned if the parsed response is evaluated as `false`. All wrong answers get the same reward. |
+| `wrong_answer_reward` | `float` 若已解析的回應評估為 `false`，則會回傳錯誤答案獎勵。 所有錯誤答案都會獲得相同的獎勵。 |
 | `correct_answer_reward` | `float` 若剖析後的回應評估為 `true`，則會傳回正確答案獎勵。所有正確答案都會獲得相同的獎勵。 |
 
 ## JsonMatchExpression
 
-`JsonMatchExpression` supports converting the parsed responses to JSON format, finding the value in the JSON response that matches the `key_name` in the first level, and performing `StringMatchExpression` operation on the matched JSON value.
+`JsonMatchExpression` 支援將已解析的回應轉換為 JSON 格式、在第一層尋找 JSON 回應中符合 `key_name` 的值，並對相符的 JSON 值執行 `StringMatchExpression` 作業。
 
 | 欄位 ||
 |---|---|
@@ -19480,7 +19480,7 @@ Note: Reward returned by the string match reward function is clipped to be withi
 | 欄位 ||
 |---|---|
 | `match_operation` | `MatchOperation` 用於評估獎勵的比對運算。 |
-| `expression` | `string` A string or a regular expression to match against for evaluating rewards. Users can also provide a references map of `{key: value}` whose `value` will be used to replace the placeholder {{references.key}} in the `expression`. For example, if the following `references` are defined in the training / validation dataset: { "systemInstruction": ..., "contents": ..., "references": { "concise_answer": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" } } and if users define the following `StringMatchExpression`: { "matchOperation": "REGEX_CONTAINS", "expression": ".*{{references.concise_answer}}.*" } On evaluating the reward for each sample response, this `StringMatchExpression` will be substituted as: { "matchOperation": "REGEX_CONTAINS", "expression": ".*Yes.*" } |
+| `expression` | `string` 要用於評估獎勵比對的字串或規則運算式。 使用者也可以提供 `{key: value}` 的 references 對應表，其 `value` 將用來取代 `expression` 中的預留位置 {{references.key}}。 例如，若在訓練／驗證資料集中定義下列 `references`：{ "systemInstruction": ..., "contents": ..., "references": { "concise_answer": "Yes", "verbose_answer": "The answer is <ans>Yes</ans>" } }，且若使用者定義下列 `StringMatchExpression`：{ "matchOperation": "REGEX_CONTAINS", "expression": ".*{{references.concise_answer}}.*" }，在評估每個樣本回應的獎勵時，此 `StringMatchExpression` 會替換為：{ "matchOperation": "REGEX_CONTAINS", "expression": ".*Yes.*" } |
 
 ## MatchOperation
 
@@ -19490,8 +19490,8 @@ Note: Reward returned by the string match reward function is clipped to be withi
 |---|---|
 | `MATCH_OPERATION_UNSPECIFIED` | 預設值。若未設定，將會傳回使用者錯誤。 |
 | `REGEX_CONTAINS` | 相當於 [GoogleSQL](https://cloud.google.com/bigquery/docs/reference/standard-sql/string_functions#regexp_contains) `REGEX_CONTAINS(target, expression)`。 |
-| `PARTIAL_MATCH` | The match operation returns `true` if `expression` is a substring of the target. |
-| `EXACT_MATCH` | The match operation returns `true` `expression` is an exact match of the target. |
+| `PARTIAL_MATCH` | 若 `expression` 是目標的子字串，比對作業會傳回 `true`。 |
+| `EXACT_MATCH` | 比對作業會傳回 `true` `expression` 與目標完全相符。 |
 
 ## ReinforcementTuningUserDatasetExamples
 
@@ -19597,8 +19597,8 @@ ReservationAffinity 可用來設定 Agent Platform 資源（例如 DeployedModel
 
 | 欄位 ||
 |---|---|
-| `min_replica_count` | `int64` Optional. min replicas in the node pool, must be ≤ replica_count and \< max_replica_count or will throw error. For autoscaling enabled Ray-on-Vertex, we allow min_replica_count of a resource_pool to be 0 to match the OSS Ray behavior(<https://docs.ray.io/en/latest/cluster/vms/user-guides/configuring-autoscaling.html#cluster-config-parameters)>. As for Persistent Resource, the min_replica_count must be \> 0, we added a corresponding validation inside CreatePersistentResourceRequestValidator.java. |
-| `max_replica_count` | `int64` Optional. max replicas in the node pool, must be ≥ replica_count and \> min_replica_count or will throw error |
+| `min_replica_count` | `int64` 選填。節點集區中的最小副本數，必須 ≤ replica_count 且 \< max_replica_count，否則會擲回錯誤。 對於啟用自動調度的 Ray-on-Vertex，我們允許 resource_pool 的 min_replica_count 為 0，以符合 OSS Ray 的行為(<https://docs.ray.io/en/latest/cluster/vms/user-guides/configuring-autoscaling.html#cluster-config-parameters)>. 至於 Persistent Resource，min_replica_count 必須 \> 0，我們在 CreatePersistentResourceRequestValidator.java 中新增了對應的驗證。 |
+| `max_replica_count` | `int64` 選填。節點集區中的最大副本數，必須 ≥ replica_count 且 \> min_replica_count，否則會擲回錯誤 |
 
 ## ResourceRuntime
 
@@ -19607,7 +19607,7 @@ ReservationAffinity 可用來設定 Agent Platform 資源（例如 DeployedModel
 | 欄位 ||
 |---|---|
 | `access_uris` | `map<string, string>` 僅供輸出。供使用者連線至叢集的 URI。範例：{ "RAY_HEAD_NODE_INTERNAL_IP": "head-node-IP:10001" "RAY_DASHBOARD_URI": "ray-dashboard-address:8888" } |
-| `notebook_runtime_template (deprecated)` | `string` > [!WARNING] > This item is deprecated! Output only. The resource name of NotebookRuntimeTemplate for the RoV Persistent Cluster The NotebokRuntimeTemplate is created in the same VPC (if set), and with the same Ray and Python version as the Persistent Cluster. Example: "projects/1000/locations/us-central1/notebookRuntimeTemplates/abc123" |
+| `notebook_runtime_template (deprecated)` | `string` > [!WARNING] > 這個項目已淘汰！ 僅供輸出。 RoV Persistent Cluster 的 NotebookRuntimeTemplate 資源名稱 NotebokRuntimeTemplate 會建立在相同的 VPC（若有設定），並使用與 Persistent Cluster 相同的 Ray 和 Python 版本。 範例："projects/1000/locations/us-central1/notebookRuntimeTemplates/abc123" |
 
 ## ResourceRuntimeSpec
 
@@ -19707,7 +19707,7 @@ PersistentResource 執行個體上執行階段的設定，包括但不限於：
 | 欄位 ||
 |---|---|
 | `disable_attribution (deprecated)` | `bool` > [!WARNING] > 此項目已淘汰！ 選填。已淘汰。此選項已不再支援。 |
-| 聯集欄位 `source`。 擷取的來源。 `source` 只能是下列其中之一：||
+| Union field `source`。 擷取的來源。 `source` 只能是下列其中之一：||
 | `vertex_ai_search` | `VertexAISearch` 設定為使用由 Agent Platform Search 提供的資料來源。 |
 | `vertex_rag_store` | `VertexRagStore` 設定為使用由 Vertex RAG store 提供支援的資料來源。使用者資料會透過 VertexRagDataService 上傳。 |
 
@@ -19745,7 +19745,7 @@ Vertex RagStore 的資料來源。
 
 | 欄位 ||
 |---|---|
-| `rag_corpora[] (deprecated)` | `string` > [!WARNING] > This item is deprecated! Optional. Deprecated. Please use rag_resources to specify the data source. |
+| `rag_corpora[] (deprecated)` | `string` > [!WARNING] > 這個項目已淘汰！ 選填。 已淘汰。 請使用 rag_resources 指定資料來源。 |
 | `rag_resources[]` | `RagResource` 選填。 RAG 來源的表示法。可用來僅指定語料庫或 RAG 檔案。目前僅支援一個語料庫，或來自同一個語料庫的多個檔案。日後可能會開放支援多個語料庫。 |
 | `vector_distance_threshold (deprecated)` | `double` > [!WARNING] > 此項目已淘汰！ 選填。僅傳回向量距離小於門檻的上下文。 |
 
@@ -19774,7 +19774,7 @@ RAG 資源的定義。
 |---|---|
 | `parent` | `string` 必填。 要從中擷取記憶的 ReasoningEngine 資源名稱。 格式：`projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}` |
 | `scope` | `map<string, string>` 必填。要擷取的記憶的範圍。記憶必須具有與此處提供的範圍完全相同的範圍（`Memory.scope`），才能被擷取（鍵與值皆相同）。順序無關緊要，但區分大小寫。 |
-| `filter` | `string` Optional. The standard list filter that will be applied to the retrieved memories. More detail in [AIP-160](https://google.aip.dev/160). Supported fields: \* `fact` \* `create_time` \* `update_time` \* `topics` (i.e. `topics.custom_memory_topic_label: "example topic" OR topics.managed_memory_topic: USER_PREFERENCES`) |
+| `filter` | `string` 選填。 將套用至已擷取記憶的標準清單篩選條件。 詳情請參閱 [AIP-160](https://google.aip.dev/160)。 支援的欄位：\* `fact` \* `create_time` \* `update_time` \* `topics`（即 `topics.custom_memory_topic_label: "example topic" OR topics.managed_memory_topic: USER_PREFERENCES`） |
 | `memory_types[]` | `MemoryType` 選填。指定要擷取的記憶類型。若此欄位為空或未提供，請求預設僅擷取 `NATURAL_LANGUAGE_COLLECTION` 類型的記憶。若已填入，請求會擷取符合任一指定 `MemoryType` 值的記憶。 |
 | Union field `retrieval_params`。 擷取參數。 `retrieval_params` 只能是下列其中之一： ||
 | `similarity_search_params` | `SimilaritySearchParams` 以語意相似度搜尋為基礎的擷取參數。 |
@@ -19786,7 +19786,7 @@ RAG 資源的定義。
 
 | 欄位 ||
 |---|---|
-| `search_query` | `string` Required. Query to use for similarity search retrieval. If provided, then the parent ReasoningEngine must have `ReasoningEngineContextSpec.MemoryBankConfig.SimilaritySearchConfig` set. |
+| `search_query` | `string` 必填。 用於相似度搜尋擷取的查詢。 若有提供，則父項 ReasoningEngine 必須設定 `ReasoningEngineContextSpec.MemoryBankConfig.SimilaritySearchConfig`。 |
 | `top_k` | `int32` 選填。要傳回的記憶數量上限。服務傳回的數量可能少於此值。若未指定，最多會傳回 3 則記憶。最大值為 100；超過 100 的值會被強制設為 100。 |
 
 ## SimpleRetrievalParams
@@ -19805,7 +19805,7 @@ RAG 資源的定義。
 | 欄位 ||
 |---|---|
 | `retrieved_memories[]` | `RetrievedMemory` 已擷取的記憶。 |
-| `next_page_token` | `string` A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. This token is not set if similarity search was used for retrieval. |
+| `next_page_token` | `string` 可作為 `page_token` 傳送以擷取下一頁的 token。 若省略此欄位，表示沒有後續頁面。 如果擷取時使用相似度搜尋，則不會設定此 token。 |
 
 ## RetrievedMemory
 
@@ -19831,7 +19831,7 @@ RAG 資源的定義。
 
 | 欄位 ||
 |---|---|
-| `profiles` | ``map<string, `MemoryProfile`>`` The retrieved structured profiles, which match the schemas under the requested scope. The key is the ID of the schema that the profile is linked with, which corresponds to the `schema_id` defined inside the `SchemaConfig`, under `StructuredMemoryCustomizationConfig`. |
+| `profiles` | ``map<string, `MemoryProfile`>`` 已擷取的結構化設定檔，符合所請求範圍下的結構描述。 鍵是與設定檔連結之結構定義的 ID，其對應到 `StructuredMemoryCustomizationConfig` 下 `SchemaConfig` 內定義的 `schema_id`。 |
 
 ## RetrieveSkillsRequest
 
@@ -19937,7 +19937,7 @@ Rouge 分數指標的規格 - 計算預測中 n-grams 相較於參考的召回�
 | 欄位 ||
 |---|---|
 | Union field `content_type`。 定義評分標準的內容特定類型。 `content_type` 只能是下列其中之一： ||
-| `property` | `Property` Evaluation criteria based on a specific property. |
+| `property` | `Property` 基於特定屬性的評估準則。 |
 
 ## Property
 
@@ -19945,7 +19945,7 @@ Rouge 分數指標的規格 - 計算預測中 n-grams 相較於參考的召回�
 
 | 欄位 ||
 |---|---|
-| `description` | `string` Description of the property being evaluated. Example: "The model's response is grammatically correct." |
+| `description` | `string` 正在評估之屬性的說明。 範例：例如："The agent claimed an action without a tool call, matching 'Hallucination of Action'."模型的回應在語法上是正確的。" |
 
 ## Importance
 
@@ -20028,7 +20028,7 @@ RubricBasedInstructionFollowing 指標的規格 - 會傳回與評分標準對應
 | 欄位 ||
 |---|---|
 | `group_id` | `string` 該群組的唯一識別碼。 |
-| `display_name` | `string` 該群組的人類可讀名稱。若用於顯示或選取，在指定情境中應保持唯一。範例： "Instruction Following V1", "Content Quality - Summarization Task". |
+| `display_name` | `string` 該群組的人類可讀名稱。 若用於顯示或選取，在指定情境中應保持唯一。 範例： "Instruction Following V1", "Content Quality - Summarization Task". |
 | `rubrics[]` | `Rubric` 屬於此群組的評分標準。 |
 
 ## RubricVerdict
@@ -20043,15 +20043,15 @@ RubricBasedInstructionFollowing 指標的規格 - 會傳回與評分標準對應
 
 ## RuntimeArtifact
 
-The definition of a runtime artifact.
+執行階段構件的定義。
 
 | 欄位 ||
 |---|---|
-| `name` | `string` The name of an artifact. |
-| `type` | `ArtifactTypeSchema` The type of the artifact. |
-| `uri` | `string` The URI of the artifact. |
-| `properties (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > This item is deprecated! The properties of the artifact. Deprecated. Use `RuntimeArtifact.metadata` instead. |
-| `custom_properties (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > This item is deprecated! The custom properties of the artifact. Deprecated. Use `RuntimeArtifact.metadata` instead. |
+| `name` | `string` 構件的名稱。 |
+| `type` | `ArtifactTypeSchema` 構件的類型。 |
+| `uri` | `string` 構件的 URI。 |
+| `properties (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > 這個項目已淘汰！ 構件的屬性。 已淘汰。 請改用 `RuntimeArtifact.metadata`。 |
+| `custom_properties (deprecated)` | ``map<string, `Value`>`` > [!WARNING] > 這個項目已淘汰！ 構件的自訂屬性。 已淘汰。 請改用 `RuntimeArtifact.metadata`。 |
 | `metadata` | `Struct` Artifact 的屬性。 |
 
 ## RuntimeConfig
@@ -20062,7 +20062,7 @@ The definition of a runtime artifact.
 |---|---|
 | `default_params` | `Struct` 選填。 將為此 Extension 的所有執行作業設定的預設參數。 若有指定，參數值可在請求時由 \[\[ExecuteExtensionRequest.operation_params\]\] 中的值覆寫。 此結構應為 map 形式，以參數名稱為鍵，實際參數值為值。 例如。 如果此作業要求將參數 "name" 設為 "abc"。您可以將其設為類似 {"name": "abc"}。 |
 | Union field `GoogleFirstPartyExtensionConfig`。 Google 第一方 Extension 的執行階段設定。 `GoogleFirstPartyExtensionConfig` 只能是下列其中之一： ||
-| `code_interpreter_runtime_config` | `CodeInterpreterRuntimeConfig` Code execution runtime configurations for code interpreter extension. |
+| `code_interpreter_runtime_config` | `CodeInterpreterRuntimeConfig` 用於程式碼解譯器 Extension 的程式碼執行執行階段設定。 |
 | `vertex_ai_search_runtime_config` | `VertexAISearchRuntimeConfig` Agent Platform Search Extension 的執行階段設定。 |
 
 ## CodeInterpreterRuntimeConfig
@@ -20077,7 +20077,7 @@ The definition of a runtime artifact.
 | 欄位 ||
 |---|---|
 | `serving_config_name` | `string` 選填。 Agent Platform Search 服務設定名稱。 格式：`projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/servingConfigs/{serving_config}` |
-| `engine_id` | `string` Optional. Agent Platform Search engine ID. This is used to construct the search request. By setting this engine_id, API will construct the serving config using the default value to call search API for the user. The engine_id and serving_config_name cannot both be empty at the same time. |
+| `engine_id` | `string` 選填。 Agent Platform Search 引擎 ID。 此 ID 用於建構搜尋請求。 設定此 engine_id 後，API 會使用預設值建構服務設定，以代表使用者呼叫搜尋 API。 engine_id 與 serving_config_name 不能同時為空。 |
 
 ## SafetyInput
 
@@ -20278,7 +20278,7 @@ SandboxEnvironmentSnapshot 是 SandboxEnvironment 的快照。
 | `size_bytes` | `int64` 選填。僅供輸出。快照資料的大小，以位元組為單位。 |
 | `owner` | `string` 選填。 此沙盒快照的擁有者資訊。 不同擁有者在快照儲存與身分上會有隔離。 如果未設定，快照將會建立為預設擁有者。 |
 | `post_snapshot_action` | `PostSnapshotAction` 選填。僅供輸入。拍攝快照後要對來源 SandboxEnvironment 採取的動作。此欄位僅用於 CreateSandboxEnvironmentSnapshotRequest，不會儲存在資源中。 |
-| `use_gke_td` | `bool` 僅供輸出。來源 SandboxEnvironment 是否使用 GKE TD 集區。 |
+| `use_gke_td` | `bool` 僅供輸出。 來源 SandboxEnvironment 是否使用 GKE TD 集區。 |
 | Union field `expiration`。SandboxEnvironmentSnapshot 的到期時間。 若未設定，SandboxEnvironmentSnapshot 的預設 TTL 為 30 天。建議使用 `expire_time` 指定確切的到期時間。 `expiration` 只能是下列其中之一： ||
 | `expire_time` | `Timestamp` 選填。 此 SandboxEnvironmentSnapshot 被視為到期的 UTC 時間戳記。 無論輸入時傳送什麼 `expiration`，輸出時*一律*會提供此欄位。 |
 | `ttl` | `Duration` 選填。僅供輸入。沙箱環境快照的 TTL。到期時間的計算方式為：現在時間 + TTL。 |
@@ -20299,7 +20299,7 @@ SandboxEnvironment 的規格。
 
 | 欄位 ||
 |---|---|
-| `use_gke_td` | `bool` 選填。不可變更。是否透過 GKE TD 集區佈建 SandboxEnvironment。不可變更。 |
+| `use_gke_td` | `bool` 選填。 不可變更。 是否透過 GKE TD 集區佈建 SandboxEnvironment。 不可變更。 |
 | Union field `sandbox_environment_category`。 支援的沙箱執行階段環境類別。 `sandbox_environment_category` 只能是下列其中之一： ||
 | `computer_use_environment` | `ComputerUseEnvironment` 選填。 電腦使用環境。 |
 | `code_execution_environment` | `CodeExecutionEnvironment` 選填。程式碼執行環境。 |
@@ -20493,7 +20493,7 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 | `name` | `string` 不可變更。Schedule 的資源名稱。 |
 | `display_name` | `string` 必填。使用者提供的 Schedule 名稱。名稱長度最多可為 128 個字元，可包含任何 UTF-8 字元。 |
 | `start_time` | `Timestamp` 選填。 可排程首次執行的起始時間戳記。 若未指定，預設為 Schedule 的建立時間。 |
-| `end_time` | `Timestamp` 選填。 此後不再排程新執行的時間戳記。 若有指定，當到達 end_time 或 scheduled_run_count \>= max_run_count 時，排程即完成。 若未指定，新的執行會持續排程，直到此 Schedule 暫停或刪除為止。 已排程的執行仍可執行至完成。 若未指定，則不設定。 |
+| `end_time` | `Timestamp` 選填。 在此時間戳記之後，無法排定新的執行。 如果指定，排程會在達到 end_time 或 scheduled_run_count \>= max_run_count 時完成。 如果未指定，新的執行會持續排定，直到此 Schedule 暫停或刪除為止。 已排定的執行將被允許完成。 如果未指定，則不設定。 |
 | `max_run_count` | `int64` 選填。排程的執行次數上限。若有指定，當 started_run_count \>= max_run_count 或到達 end_time 時，排程即完成。若未指定，新的執行會持續排程，直到此 Schedule 暫停或刪除為止。已排程的執行仍可執行至完成。若未指定，則不設定。 |
 | `started_run_count` | `int64` 僅供輸出。此排程已啟動的執行次數。 |
 | `state` | `State` 僅供輸出。此 Schedule 的狀態。 |
@@ -20507,11 +20507,11 @@ Schedule 的執行個體會根據使用者指定的時間規格與 API 請求類
 | `allow_queueing` | `bool` 選填。達到 max_concurrent_runs 上限時，新的排程執行是否可排入佇列。若設為 true，新的執行會排入佇列，而非略過。預設為 false。 |
 | `catch_up` | `bool` 僅供輸出。從 PAUSED 狀態恢復排程時，是否補排錯過的執行。若設為 true，系統會排程所有錯過的執行。補排完成後，才會排程新的執行。預設為 false。 |
 | `last_scheduled_run_response` | `RunResponse` 僅供輸出。上次排程執行的回應。此回應適用於啟動排程請求，而非請求所建立的作業／工作執行（如適用）。若尚未排程任何執行，則不設定。 |
-| 聯集欄位 `time_specification`。必填。用來啟動排程執行的時間規格。`time_specification` 只能是下列其中一項： ||
+| Union field `time_specification`。必填。用來啟動排程執行的時間規格。`time_specification` 只能是下列其中一項： ||
 | `cron` | `string` 用於啟動排程執行的 Cron 排程（<https://en.wikipedia.org/wiki/Cron>）。如要明確設定 cron 排程的時區，請在 cron 排程中加入前置字元："CRON_TZ=${IANA_TIME_ZONE}" 或 "TZ=${IANA_TIME_ZONE}"。${IANA_TIME_ZONE} 只能是 IANA 時區資料庫中的有效字串。舉例來說："CRON_TZ=America/New_York 1 \* \* \* \*" 或 "TZ=America/New_York 1 \* \* \* \*"。 |
-| 聯集欄位 `request`。必填。用來啟動排程執行的 API 請求範本。請求範本不支援使用者指定的 ID。`request` 只能是下列其中一項： ||
+| Union field `request`。必填。用來啟動排程執行的 API 請求範本。請求範本不支援使用者指定的 ID。`request` 只能是下列其中一項： ||
 | `create_pipeline_job_request` | `CreatePipelineJobRequest` `PipelineService.CreatePipelineJob` 的請求。CreatePipelineJobRequest.parent 欄位為必填（格式：projects/{project}/locations/{location}）。 |
-| `create_model_monitoring_job_request` | `CreateModelMonitoringJobRequest` Request for `ModelMonitoringService.CreateModelMonitoringJob`. |
+| `create_model_monitoring_job_request` | `CreateModelMonitoringJobRequest` `ModelMonitoringService.CreateModelMonitoringJob` 的請求。 |
 | `create_notebook_execution_job_request` | `CreateNotebookExecutionJobRequest` `NotebookService.CreateNotebookExecutionJob` 的請求。 |
 
 ## RunResponse
@@ -20596,7 +20596,7 @@ FeatureMonitor 的排程設定。
 | `example` | `Value` 選填。此結構描述的執行個體範例。 |
 | `any_of[]` | `Schema` 選填。執行個體必須對 `any_of` 中列出的任一（一個或多個）子結構描述有效。 |
 | `additional_properties` | `Value` 選填。如果 `type` 為 `OBJECT`，會指定如何處理 `properties` 中未定義的屬性。如果是布林值 `false`，則不允許有其他屬性。如果是結構描述，則只要其他屬性符合該結構描述，即允許有其他屬性。 |
-| `ref` | `string` 選填。 允許參照另一個結構描述定義，以取代此結構描述。 值必須是對 `defs` 中結構描述的有效參照。 例如，下列結構描述定義了對名為 "Pet": type: object properties: pet: ref: #/defs/Pet defs: Pet: type: object properties: name: type: string 「pet」屬性的值是對名為「Pet」的結構描述節點的參照。 詳情請參閱 <https://json-schema.org/understanding-json-schema/structuring> |
+| `ref` | `string` 選填。 允許參照另一個結構描述定義，以取代此結構描述。 該值必須是對 `defs` 中結構描述的有效參照。 例如，下列結構描述定義了對名為 "Pet" 的結構描述節點的參照：type: object properties: pet: ref: #/defs/Pet defs: Pet: type: object properties: name: type: string "pet" 屬性的值是對名為 "Pet" 的結構描述節點的參照。 詳情請參閱 <https://json-schema.org/understanding-json-schema/structuring> |
 | `defs` | ``map<string, `Schema`>`` 選填。`defs` 提供結構描述定義的對應表，可供結構描述其他位置的 `ref` 重複使用。僅允許在結構描述的根層級使用。 |
 
 ## SearchDataItemsRequest
@@ -20658,7 +20658,7 @@ FeatureMonitor 的排程設定。
 | `example_store` | `string` 必填。 要從中擷取範例的 ExampleStore 資源名稱。 格式：`projects/{project}/locations/{location}/exampleStores/{example_store}` |
 | `top_k` | `int64` 選填。要傳回的相似範例數量。 |
 | Union field `parameters`。 搜尋相似範例的參數。 包括相似度搜尋要使用的值，以及應套用至搜尋的篩選器。 篩選器會限制哪些範例會被視為相似度搜尋的候選範例。 `parameters` 只能是下列其中之一： ||
-| `stored_contents_example_parameters` | `StoredContentsExampleParameters` The parameters of StoredContentsExamples to be searched. |
+| `stored_contents_example_parameters` | `StoredContentsExampleParameters` 待搜尋之 StoredContentsExamples 的參數。 |
 
 ## SearchExamplesResponse
 
@@ -20759,7 +20759,7 @@ FeatureMonitor 的排程設定。
 | `model_monitor` | `string` 必填。 ModelMonitor 資源名稱。 格式：`projects/{project}/locations/{location}/modelMonitors/{model_monitor}` |
 | `model_monitoring_job` | `string` 若非為空，傳回此模型監控工作的警示。 |
 | `alert_time_interval` | `Interval` 若非為空，傳回此時間間隔內的警示。 |
-| `stats_name` | `string` If non-empty, returns the alerts of this stats_name. |
+| `stats_name` | `string` 若非空，則傳回此 stats_name 的警示。 |
 | `objective_type` | `string` 若非為空，傳回此目標類型的警示。支援的監控目標：`raw-feature-drift` `prediction-output-drift` `feature-attribution` |
 | `page_size` | `int32` 標準清單頁面大小。 |
 | `page_token` | `string` 頁面 token，取自前一次 `ModelMonitoringService.SearchModelMonitoringAlerts` 呼叫。 |
@@ -20878,7 +20878,7 @@ FeatureMonitor 的排程設定。
 | `natural_language_constraint` | `string` 必填。SemanticGovernancePolicy 的自然語言限制條件。 |
 | `agent` | `string` 必填。受此政策影響的 Agent 在 Agent Registry 中的名稱。格式：`projects/{project}/locations/{location}/agents/{agent}` |
 | `mcp_tools[]` | `McpTool` 選填。受此政策影響的 McpTools。 |
-| `agent_identity` | `string` 僅供輸出。 代表 agent 的主體，供 Policy Decision Point（PDP）用於治理檢查。 如需詳細資訊，請參閱 <https://docs.cloud.google.com/agent-builder/agent-engine/agent-identity> 格式：`principal://TRUST_DOMAIN/NAMESPACE/AGENT_NAME` 範例：`principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID` |
+| `agent_identity` | `string` 僅供輸出。 代表 Agent 的主體，供政策決策點 (PDP) 用於治理檢查。 如需詳細資訊，請參閱 <https://docs.cloud.google.com/agent-builder/agent-engine/agent-identity> 格式：`principal://TRUST_DOMAIN/NAMESPACE/AGENT_NAME` 範例：`principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/AGENT_ENGINE_ID` |
 | `agent_response_customization` | `AgentResponseCustomization` 選填。用於自訂評估此政策時向終端使用者顯示的 Agent 回應設定，例如政策拒絕請求時顯示的訊息。 |
 
 ## McpTool
@@ -20926,7 +20926,7 @@ SemanticGovernancePolicyEngine 的狀態。
 
 | 欄位 ||
 |---|---|
-| `enable_custom_service_account` | `bool` 必填。 若為 true，則會強制以自訂的使用者管理服務帳戶在資源上執行任何工作負載（例如 Vertex Jobs）。 否則，會使用 [Agent Platform Custom Code Service Agent](https://cloud.google.com/vertex-ai/docs/general/access-control#service-agents)。 |
+| `enable_custom_service_account` | `bool` 必填。 若為 true，執行資源上的任何工作負載（例如 Vertex Jobs）時會強制使用自訂的使用者自管服務帳戶。 否則，會使用 [Agent Platform Custom Code Service Agent](https://cloud.google.com/vertex-ai/docs/general/access-control#service-agents)。 |
 | `service_account` | `string` 選填。 當符合下列所有條件時為必填 \* `enable_custom_service_account` 為 true； \* 建立時已透過 `ResourceRuntimeSpec` 指定任何執行環境，例如 Ray 使用者必須對此服務帳戶具備 `iam.serviceAccounts.actAs` 權限，然後指定的執行環境容器將以該服務帳戶身分執行。 如果您想要在建立後使用自訂服務帳戶將作業提交至此 PersistentResource，但只想在作業內指定 `service_account`，請勿設定此欄位。 |
 
 ## ServingProfile
@@ -20950,7 +20950,7 @@ SemanticGovernancePolicyEngine 的狀態。
 
 | 欄位 ||
 |---|---|
-| `encryption_spec` | `EncryptionSpec` 必填。Serving Profile 的客戶自管加密金鑰規格。 |
+| `encryption_spec` | `EncryptionSpec` 必填。 Serving Profile 的客戶自管加密金鑰規格。 |
 
 ## ServingProfileScope
 
@@ -20995,7 +20995,7 @@ SemanticGovernancePolicyEngine 的狀態。
 | `error_code` | `string` 選填。 若回應為錯誤，則為錯誤碼。 錯誤碼會因模型而異。 |
 | `error_message` | `string` 選填。回應為錯誤時的錯誤訊息。 |
 | `event_metadata` | `EventMetadata` 選填。 與此事件相關的中繼資料。 |
-| `raw_event` | `Struct` 選填。proto struct 格式的弱型別原始事件資料。 |
+| `raw_event` | `Struct` 選填。 proto struct 格式的弱型別原始事件資料。 |
 
 ## SessionResumptionConfig
 
@@ -21036,7 +21036,7 @@ SemanticGovernancePolicyEngine 的狀態。
 |---|---|
 | `name` | `string` 必填。發布者模型的名稱，格式為 `projects/{project}/locations/{location}/publishers/{publisher}/models/{model}`。 |
 | `publisher_model_config` | `PublisherModelConfig` 必填。發布者模型設定。 |
-| `update_mask` | `FieldMask` Optional. The fields of `publisher_model_config` to overwrite. If empty, the entire config is replaced. If set, only the listed fields are overwritten and the others are left unchanged; this lets you update one setting (for example `inference_event_logging_config`) without clearing its siblings. |
+| `update_mask` | `FieldMask` 選填。 要覆寫的 `publisher_model_config` 欄位。 若為空，則會取代整個設定。 若有設定，則只會覆寫所列欄位，其他欄位維持不變；這讓您能更新單一設定（例如 `inference_event_logging_config`）而不清除其同層設定。 |
 
 ## SharePointSources
 
@@ -21066,15 +21066,15 @@ SemanticGovernancePolicyEngine 的狀態。
 
 ## ShieldedVmConfig
 
-一組 Shielded Instance 選項。請參閱[使用受支援 Shielded VM 功能的映像檔](https://cloud.google.com/compute/docs/instances/modifying-shielded-vm)。
+一組 Shielded Instance 選項。 請參閱[使用受支援 Shielded VM 功能的映像檔](https://cloud.google.com/compute/docs/instances/modifying-shielded-vm)。
 
 | 欄位 ||
 |---|---|
-| `enable_secure_boot` | `bool` 定義執行個體是否已啟用 [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot)。Secure Boot 會驗證所有開機元件的數位簽章，並在簽章驗證失敗時停止開機程序，有助於確保系統僅執行正版軟體。 |
+| `enable_secure_boot` | `bool` 定義執行個體是否已啟用 [Secure Boot](https://cloud.google.com/compute/shielded-vm/docs/shielded-vm#secure-boot)。 Secure Boot 會驗證所有開機元件的數位簽章，並在簽章驗證失敗時停止開機程序，有助於確保系統僅執行正版軟體。 |
 
 ## SingleReinforcementTuningRewardConfig
 
-`SingleReinforcementTuningRewardConfig` defines a single reward function configuration for RL tuning. Each reward calculation/evaluation consists of two stages:
+`SingleReinforcementTuningRewardConfig` 定義 RL 微調的單一獎勵函式設定。 每次獎勵計算／評估包含兩個階段：
 
 1. 第 1 階段：透過規則運算式擷取，從範例回應中剖析重要部分的資訊；或者直接採用未經修改的範例回應。
 2. 第 2 階段：呼叫已設定的獎勵評分器來計算獎勵。
@@ -21082,12 +21082,12 @@ SemanticGovernancePolicyEngine 的狀態。
 | 欄位 ||
 |---|---|
 | `reward_name` | `string` 用於識別每個單一強化微調獎勵的專屬獎勵名稱。 |
-| `parse_response_config` | `ReinforcementTuningParseResponseConfig` Defines how to parse sample response. For example, given a sample response for evaluating the reward, users might want to extract the text only between `<ans>` and `</ans>` in the sample response, and keeps only the last one in case there are multiple such tags. To achieve such a purpose, they can define a regex `".*<ans>(.*?)</ans>"` using the `ReinforcementTuningParseResponseConfig.ResponseParseType.REGEX_EXTRACT` parse type. |
+| `parse_response_config` | `ReinforcementTuningParseResponseConfig` 定義如何剖析範例回應。 舉例來說，假設有一個用於評估獎勵的範例回應，使用者可能只想擷取範例回應中 `<ans>` 與 `</ans>` 之間的文字，若有多個這類標記，則只保留最後一個。 為了達到此目的，他們可以使用 `ReinforcementTuningParseResponseConfig.ResponseParseType.REGEX_EXTRACT` 剖析類型，定義正規表達式 `".*<ans>(.*?)</ans>"`。 |
 | Union field `reward_scorer`。 剖析範例回應後，RL 微調會將原始訓練／驗證資料 `example` 與剖析後的回應傳遞給已設定的獎勵評分器，以評估獎勵。 `reward_scorer` 只能是下列其中之一： ||
-| `code_execution_reward_scorer` | `ReinforcementTuningCodeExecutionRewardScorer` `ReinforcementTuningCodeExecutionRewardScorer` is used to score parsed responses for code execution use cases. |
-| `string_match_reward_scorer` | `ReinforcementTuningStringMatchRewardScorer` `ReinforcementTuningStringMatchRewardScorer` is used to score parsed responses for simple string matching use cases against reference answers. |
-| `autorater_scorer` | `ReinforcementTuningAutoraterScorer` `ReinforcementTuningAutoraterScorer` is used to score parsed responses based on score computed by an autorater. |
-| `cloud_run_reward_scorer` | `ReinforcementTuningCloudRunRewardScorer` `ReinforcementTuningCloudRunRewardScorer` is used to score parsed responses by calling a Cloud Run service. |
+| `code_execution_reward_scorer` | `ReinforcementTuningCodeExecutionRewardScorer` `ReinforcementTuningCodeExecutionRewardScorer` 用於為程式碼執行使用案例的解析後回應評分。 |
+| `string_match_reward_scorer` | `ReinforcementTuningStringMatchRewardScorer` `ReinforcementTuningStringMatchRewardScorer` 用於為對照參考答案進行簡單字串比對的使用案例之解析後回應評分。 |
+| `autorater_scorer` | `ReinforcementTuningAutoraterScorer` `ReinforcementTuningAutoraterScorer` 用於根據 autorater 計算出的分數，為解析後回應評分。 |
+| `cloud_run_reward_scorer` | `ReinforcementTuningCloudRunRewardScorer` `ReinforcementTuningCloudRunRewardScorer` 用於藉由呼叫 Cloud Run 服務，為解析後回應評分。 |
 
 ## Skill
 
@@ -21096,8 +21096,8 @@ SemanticGovernancePolicyEngine 的狀態。
 | 欄位 ||
 |---|---|
 | `name` | `string` 識別碼。Skill 的資源名稱。格式：`projects/{project}/locations/{location}/skills/{skill}` |
-| `create_time` | `Timestamp` Output only. Timestamp when this Skill was created. |
-| `update_time` | `Timestamp` Output only. Timestamp when this Skill was most recently updated. |
+| `create_time` | `Timestamp` 僅供輸出。 此 Skill 的建立時間戳記。 |
+| `update_time` | `Timestamp` 僅供輸出。 此 Skill 最近一次更新的時間戳記。 |
 | `display_name` | `string` 必填。提供 Skill 的顯示名稱。應與 `SKILL.md` 檔案中的 `name` 一致。 |
 | `description` | `string` 必填。描述 Skill。應同時描述技能的功用與適用時機。應包含有助於 Agent 識別相關工作的特定關鍵字。應與 `SKILL.md` 檔案中的 `description` 一致。 |
 | `license` | `string` 選填。指定 Skill 的授權。應為 SPDX 授權識別碼（例如 "MIT"、"Apache-2.0"）。請參閱 <https://spdx.org/licenses/>。應與 `SKILL.md` 檔案中的 `license` 一致。 |
@@ -21137,7 +21137,7 @@ Skill 的修訂版本。
 | 欄位 ||
 |---|---|
 | `name` | `string` 識別碼。Skill 修訂版本的資源名稱。格式：`projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}` |
-| `create_time` | `Timestamp` Output only. Timestamp when this Skill Revision was created. |
+| `create_time` | `Timestamp` 僅供輸出。 此 Skill Revision 的建立時間戳記。 |
 | `skill` | `Skill` 僅供輸出。此修訂版本中 Skill 的狀態。 |
 | `state` | `State` 僅供輸出。Skill 修訂版本的狀態。 |
 
@@ -21326,9 +21326,9 @@ N-Gram 推測會嘗試在先前的提示詞序列中尋找相符的 token，並�
 
 | 欄位 ||
 |---|---|
-| `search_key` | `string` Optional. (Optional) the search key used for retrieval. If not provided at upload-time, the search key will be generated from `contents_example.contents` using the method provided by `search_key_generation_method`. The generated search key will be included in retrieved examples. |
+| `search_key` | `string` 選填。 (選填) 用於擷取的搜尋鍵。 若在上傳時未提供，搜尋鍵會使用 `search_key_generation_method` 提供的方法，從 `contents_example.contents` 產生。 產生的搜尋鍵會包含在擷取到的範例中。 |
 | `contents_example` | `ContentsExample` 必填。供 GenerateContent 使用的範例。 |
-| `search_key_generation_method` | `SearchKeyGenerationMethod` Optional. The method used to generate the search key from `contents_example.contents`. This is ignored when uploading an example if `search_key` is provided. |
+| `search_key_generation_method` | `SearchKeyGenerationMethod` 選填。 用來從 `contents_example.contents` 產生搜尋鍵的方法。 若提供 `search_key`，上傳範例時會忽略此項。 |
 
 ## SearchKeyGenerationMethod
 
@@ -21337,7 +21337,7 @@ N-Gram 推測會嘗試在先前的提示詞序列中尋找相符的 token，並�
 | 欄位 ||
 |---|---|
 | Union field `method`。 產生搜尋鍵的方法。 `method` 只能是下列其中之一： ||
-| `last_entry` | `LastEntry` Use only the last entry of the conversation history (`contents_example.contents`) as the search key. |
+| `last_entry` | `LastEntry` 僅將對話歷程（`contents_example.contents`）的最後一筆項目用作搜尋鍵。 |
 
 ## LastEntry
 
@@ -21350,7 +21350,7 @@ N-Gram 推測會嘗試在先前的提示詞序列中尋找相符的 token，並�
 
 | 欄位 ||
 |---|---|
-| `search_keys[]` | `string` Optional. The search keys for filtering. Only examples with one of the specified search keys (`StoredContentsExample.search_key`) are eligible to be returned. |
+| `search_keys[]` | `string` 選填。 用於篩選的搜尋鍵。 只有具有其中一個指定搜尋鍵（`StoredContentsExample.search_key`）的範例才符合傳回資格。 |
 | `function_names` | `ExamplesArrayFilter` 選填。用於篩選的函式名稱。 |
 
 ## StoredContentsExampleParameters
@@ -21361,7 +21361,7 @@ N-Gram 推測會嘗試在先前的提示詞序列中尋找相符的 token，並�
 |---|---|
 | `function_names` | `ExamplesArrayFilter` 選填。用於篩選的函式名稱。 |
 | Union field `query`。 用於擷取相似 StoredContentsExamples 的查詢。 `query` 只能是下列其中之一： ||
-| `search_key` | `string` The exact search key to use for retrieval. |
+| `search_key` | `string` 要用於檢索的精確搜尋鍵。 |
 | `content_search_key` | `ContentSearchKey` 用於產生擷取用搜尋鍵的對話記錄。 |
 
 ## ContentSearchKey
@@ -21452,7 +21452,7 @@ N-Gram 推測會嘗試在先前的提示詞序列中尋找相符的 token，並�
 
 ## StreamingFetchFeatureValuesRequest
 
-Request message for `FeatureOnlineStoreService.StreamingFetchFeatureValues`. For the entities requested, all features under the requested feature view will be returned.
+`FeatureOnlineStoreService.StreamingFetchFeatureValues` 的請求訊息。 對於所要求的實體，所要求之特徵檢視下的所有特徵都會傳回。
 
 | 欄位 ||
 |---|---|
@@ -21466,7 +21466,7 @@ Request message for `FeatureOnlineStoreService.StreamingFetchFeatureValues`. For
 
 | 欄位 ||
 |---|---|
-| `status` | `Status` Response status. If OK, then `StreamingFetchFeatureValuesResponse.data` will be populated. Otherwise `StreamingFetchFeatureValuesResponse.data_keys_with_error` will be populated with the appropriate data keys. The error only applies to the listed data keys - the stream will remain open for further \[FeatureOnlineStoreService.StreamingFetchFeatureValuesRequest\]\[\] requests. |
+| `status` | `Status` 回應狀態。 若為 OK，則會填入 `StreamingFetchFeatureValuesResponse.data`。 否則會以適當的資料鍵填入 `StreamingFetchFeatureValuesResponse.data_keys_with_error`。 此錯誤僅適用於所列的資料鍵，串流將保持開啟，以供後續的 \[FeatureOnlineStoreService.StreamingFetchFeatureValuesRequest\]\[\] 請求使用。 |
 | `data[]` | `FetchFeatureValuesResponse` |
 | `data_keys_with_error[]` | `FeatureViewDataKey` |
 
@@ -21552,7 +21552,7 @@ Struct（或 object）類型的特徵值。
 
 | 欄位 ||
 |---|---|
-| `scope_keys[]` | `string` Optional. Represents the scope keys (i.e. 'user_id') for which to use this config. A request's scope must include all of the provided keys for the config to be used (order does not matter). If empty, then the config will be used for all requests that do not have a more specific config. Only one default config is allowed per Memory Bank. |
+| `scope_keys[]` | `string` 選填。 代表要使用此設定的範圍鍵（即 'user_id'）。 請求的範圍必須包含所有提供的鍵，設定才會生效（順序無關）。 若為空，則此設定將用於所有沒有更具體設定的請求。 每個 Memory Bank 僅允許一個預設設定。 |
 | `schema_configs[]` | `SchemaConfig` 選填。 代表結構化記憶結構描述的設定。 |
 
 ## SchemaConfig
@@ -21562,7 +21562,7 @@ Struct（或 object）類型的特徵值。
 | 欄位 ||
 |---|---|
 | `id` | `string` 必填。 代表結構描述的 ID。 長度必須為 1-63 個字元，以小寫字母開頭，並由小寫字母、數字與連字號組成。 |
-| `schema` | `Schema` Required. Represents the OpenAPI schema of the structured memories. The schema `type` cannot be `ARRAY` when `memory_type` is `STRUCTURED_PROFILE`. |
+| `schema` | `Schema` 必填。 代表結構化記憶的 OpenAPI 結構描述。 當 `memory_type` 為 `STRUCTURED_PROFILE` 時，結構定義 `type` 不能是 `ARRAY`。 |
 | `memory_type` | `MemoryType` 選填。 代表與此結構描述相關聯的結構化記憶類型。若未設定，則會使用 `STRUCTURED_PROFILE`。 |
 | `json_schema` | `Value` 選填。 代表結構化記憶的 JSON Schema。 |
 
@@ -21601,11 +21601,11 @@ Struct（或 object）類型的特徵值。
 | `algorithm` | `Algorithm` 為 Study 指定的搜尋演算法。 |
 | `observation_noise` | `ObservationNoise` Study 的觀測雜訊等級。 目前僅 Agent Platform Vizier 服務支援。HyperparameterTuningJob 或 TrainingPipeline 不支援。 |
 | `measurement_selection_type` | `MeasurementSelectionType` 描述將使用哪種量測選取類型 |
-| `transfer_learning_config` | `TransferLearningConfig` The configuration info/options for transfer learning. Currently supported for Agent Platform Vizier service, not HyperParameterTuningJob |
+| `transfer_learning_config` | `TransferLearningConfig` 遷移學習的設定資訊/選項。 目前支援 Agent Platform Vizier 服務，不支援 HyperParameterTuningJob |
 | Union field `automated_stopping_spec`。`automated_stopping_spec` 只能是下列其中之一： ||
 | `decay_curve_stopping_spec` | `DecayCurveAutomatedStoppingSpec` 使用衰減曲線規則的自動早期停止規格。 |
 | `median_automated_stopping_spec` | `MedianAutomatedStoppingSpec` 使用中位數規則的自動提早停止規格。 |
-| `convex_stop_config (deprecated)` | `ConvexStopConfig` > [!WARNING] > This item is deprecated! Deprecated. The automated early stopping using convex stopping rule. |
+| `convex_stop_config (deprecated)` | `ConvexStopConfig` > [!WARNING] > 這個項目已淘汰！ 已淘汰。 使用凸停止規則的自動提前停止。 |
 | `convex_automated_stopping_spec` | `ConvexAutomatedStoppingSpec` 使用凸形停止規則的自動提早停止規格。 |
 | `study_stopping_config` | `StudyStoppingConfig` 研究自動停止的條件。 透過設定至少一個條件來啟用自動停止。 |
 
@@ -21637,15 +21637,15 @@ ConvexAutomatedStoppingSpec 的設定。 當已完成的試驗足夠（由 min_m
 > [!WARNING]
 > 這個項目已淘汰！
 
-Configuration for ConvexStopPolicy.
+ConvexStopPolicy 的設定。
 
 | 欄位 ||
 |---|---|
 | `max_num_steps` | `int64` 用於預測提早停止之 Trial 最終目標值的步數。 一般而言，會設為與訓練／微調中定義的步數相同。 當 use_steps 為 false 時，此欄位會設為最大經過秒數。 |
-| `min_num_steps` | `int64` Minimum number of steps for a trial to complete. Trials which do not have a measurement with num_steps \> min_num_steps won't be considered for early stopping. It's ok to set it to 0, and a trial can be early stopped at any stage. By default, min_num_steps is set to be one-tenth of the max_num_steps. When use_steps is false, this field is set to the minimum elapsed seconds. |
-| `autoregressive_order` | `int64` The number of Trial measurements used in autoregressive model for value prediction. A trial won't be considered early stopping if has fewer measurement points. |
+| `min_num_steps` | `int64` Trial 完成所需的最小步數。 沒有 num_steps \> min_num_steps 之量測結果的 Trial 不會被納入提早停止考量。 可以將它設為 0，且 Trial 可以在任何階段提前停止。 根據預設，min_num_steps 會設為 max_num_steps 的十分之一。 當 use_steps 為 false 時，此欄位會設為最小經過秒數。 |
+| `autoregressive_order` | `int64` 用於數值預測的自迴歸模型中所使用的 Trial 量測結果數量。 如果量測結果點較少，Trial 就不會被納入提早停止考量。 |
 | `learning_rate_parameter_name` | `string` 用於調校作業中代表學習率的超參數名稱。 若學習率未包含在調校的參數中，請留空。 learning_rate 用於估算進行中 Trial 的目標值。 |
-| `use_seconds` | `bool` This bool determines whether or not the rule is applied based on elapsed_secs or steps. If use_seconds==false, the early stopping decision is made according to the predicted objective values according to the target steps. If use_seconds==true, elapsed_secs is used instead of steps. Also, in this case, the parameters max_num_steps and min_num_steps are overloaded to contain max_elapsed_seconds and min_elapsed_seconds. |
+| `use_seconds` | `bool` 此布林值決定規則是根據 elapsed_secs 還是 steps 來套用。 若 use_seconds==false，則會依據目標步數所得到的預測目標值來做出提早停止決策。 若 use_seconds==true，則會使用 elapsed_secs 而非 steps。 此外，在此情況下，參數 max_num_steps 和 min_num_steps 會被多載，以包含 max_elapsed_seconds 和 min_elapsed_seconds。 |
 
 ## DecayCurveAutomatedStoppingSpec
 
@@ -21830,12 +21830,12 @@ Study 自動停止的設定（停止條件）。條件包括 Trial 預算、時�
 
 ## TransferLearningConfig
 
-This contains flag for manually disabling transfer learning for a study. The names of prior studies being used for transfer learning (if any) are also listed here.
+此處包含用於手動停用研究之遷移學習的旗標。 此處也會列出用於遷移學習的先前研究名稱（若有）。
 
 | 欄位 ||
 |---|---|
-| `disable_transfer_learning` | `bool` Flag to to manually prevent vizier from using transfer learning on a new study. Otherwise, vizier will automatically determine whether or not to use transfer learning. |
-| `prior_study_names[]` | `string` Output only. Names of previously completed studies |
+| `disable_transfer_learning` | `bool` 用於手動防止 vizier 在新研究上使用遷移學習的旗標。 否則，vizier 會自動判斷是否使用遷移學習。 |
+| `prior_study_names[]` | `string` 僅供輸出。 先前已完成的研究名稱 |
 
 ## StudyTimeConstraint
 
@@ -22002,7 +22002,7 @@ SFT 的超參數。
 | 欄位 ||
 |---|---|
 | `epoch_count` | `int64` 選填。訓練期間模型對整個訓練資料集進行的完整遍數。 |
-| `learning_rate_multiplier` | `double` | `learningRateMultiplier` | `number` 選填。用於調整預設學習速率的乘數。與 `learning_rate`。此功能僅適用於 1P 模型。| |
+| `learning_rate_multiplier` | `double` 選填。用於調整預設學習率的乘數。與 `learning_rate` 互斥。此功能僅適用於 1P 模型。 |
 | `learning_rate` | `double` 選填。 用於微調的學習率。 與 `learning_rate_multiplier` 互斥。 此功能僅適用於開放原始碼模型。 |
 | `adapter_size` | `AdapterSize` 選填。用於微調的配接器大小。 |
 | `batch_size` | `int64` 選填。用於微調的批次大小。此功能僅適用於開放原始碼模型。 |
@@ -22038,7 +22038,7 @@ Supervised Tuning 的微調資料統計資料。
 | `user_dataset_examples[]` | `Content` 僅供輸出。 訓練資料集 URI 中的範例使用者訊息。 |
 | `total_truncated_example_count` | `int64` 僅供輸出。 資料集中已捨棄的範例數。 範例可能因下列原因遭到捨棄：token 過多、包含無效影像、包含過多影像等。 |
 | `truncated_example_indices[]` | `int64` 僅供輸出。 已捨棄範例索引的部分取樣（從 1 開始）。 |
-| `dropped_example_reasons[]` | `string` | `droppedExampleReasons[]` | `string` 僅供輸出。對於 `truncated_example_indices`中的每個索引，範例遭到捨棄的使用者可見原因。| |
+| `dropped_example_reasons[]` | `string` 僅供輸出。針對 `truncated_example_indices` 中的每個索引，使用者可見的範例捨棄原因。 |
 
 ## SupervisedTuningDatasetDistribution
 
@@ -22063,7 +22063,7 @@ Supervised Tuning 的資料集分布。
 | 欄位 ||
 |---|---|
 | `count` | `double` 僅供輸出。值區間中的值數量。 |
-| `left` | `double` | `left` | `number` 僅供輸出。bucket 的左界。| |
+| `left` | `double` 僅供輸出。儲存格的左界。 |
 | `right` | `double` 僅供輸出。值區間的上界。 |
 
 ## SupervisedTuningSpec
@@ -22099,7 +22099,7 @@ SuspendOnlineEvaluator 作業的中繼資料。
 
 ## SuspendOnlineEvaluatorRequest
 
-Request message for SuspendOnlineEvaluator.
+SuspendOnlineEvaluator 的請求訊息。
 
 | 欄位 ||
 |---|---|
@@ -22294,7 +22294,7 @@ TensorboardTimeSeries 會對應至訓練執行中產生的 times series
 | 欄位 ||
 |---|---|
 | `max_step` | `int64` 僅供輸出。TensorboardTimeSeries 內所有資料點的最大步驟索引。 |
-| `max_wall_time` | `Timestamp` 僅供輸出。TensorboardTimeSeries 內所有資料點的最大 wall clock 時間戳記。 |
+| `max_wall_time` | `Timestamp` 僅供輸出。 TensorboardTimeSeries 內所有資料點的最大 wall clock 時間戳記。 |
 | `max_blob_sequence_length` | `int64` 僅供輸出。此時間序列中所有資料點的最大 blob 序列長度（blob 數量），前提是其 ValueType 為 BLOB_SEQUENCE。 |
 
 ## ValueType
@@ -22437,7 +22437,7 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 | 欄位 ||
 |---|---|
 | `api_key` | `string` 必填。ExaAiSearch 的 API 金鑰。 |
-| `custom_configs` | `Struct` 選填。此欄位可用來傳遞 Exa.ai Search API 的任何參數。 |
+| `custom_configs` | `Struct` 選填。 此欄位可用於傳遞 Exa.ai Search API 的任何參數。 |
 
 ## GoogleSearch
 
@@ -22446,7 +22446,7 @@ GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Goo
 | 欄位 ||
 |---|---|
 | `exclude_domains[]` | `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。範例：\["amazon.com", "facebook.com"\]。 |
-| `blocking_confidence` | `PhishBlockThreshold` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。 |
+| `blocking_confidence` | `PhishBlockThreshold` 選填。信心水準為所選值 \& 以上的網站，將從搜尋結果中封鎖。 |
 
 ## ParallelAiSearch
 
@@ -22459,7 +22459,7 @@ ParallelAiSearch 工具類型。使用 Parallel.ai 搜尋引擎進行接地的�
 
 ## PhishBlockThreshold
 
-以下是使用者可設定、用來封鎖達到所選信心水準及以上的惡意網址的可用信心水準。如需了解 Web Risk 的不同信心水準，請參閱 <https://cloud.google.com/web-risk/docs/reference/rpc/google.cloud.webrisk.v1eap1#confidencelevel>
+這些是使用者可以設定的可信度等級，可用來封鎖具有所選可信度及以上的惡意網址。如要瞭解 webrisk 的不同可信度，請參閱 <https://cloud.google.com/web-risk/docs/reference/rpc/google.cloud.webrisk.v1eap1#confidencelevel>
 
 | 列舉 ||
 |---|---|
@@ -22660,7 +22660,7 @@ tool parameter key match 指標的規格。
 | `response_params` | `Struct` 此工具產生的回應參數。 |
 | `response_summary` | `string` 針對使用者查詢的工具回應摘要。 |
 | Union field `Target`。 要使用的目標工具。 `Target` 只能是下列其中之一： ||
-| `extension_operation` | `ExtensionOperation` Extension operation to call. |
+| `extension_operation` | `ExtensionOperation` 要呼叫的 Extension 作業。 |
 | `function_name` | `string` 要呼叫的函式名稱。 |
 
 ## ExtensionOperation
@@ -23048,7 +23048,7 @@ Server Content 中的音訊轉錄。
 | `name` | `string` 僅供輸出。識別碼。TuningJob 的資源名稱。格式：`projects/{project}/locations/{location}/tuningJobs/{tuning_job}` |
 | `tuned_model_display_name` | `string` 選填。 `TunedModel` 的顯示名稱。 名稱長度上限為 128 個字元，可由任何 UTF-8 字元組成。 對於連續調校，tuned_model_display_name 預設會使用與調校前模型相同的顯示名稱。 若提供新的顯示名稱，調校作業會建立新模型，而不是新版本。 |
 | `description` | `string` 選填。`TuningJob` 的說明。 |
-| `custom_base_model` | `string` Optional. The user-provided path to custom model weights. Set this field to tune a custom model. The path must be a Cloud Storage directory that contains the model weights in .safetensors format along with associated model metadata files. If this field is set, the base_model field must still be set to indicate which base model the custom model is derived from. This feature is only available for open source models. |
+| `custom_base_model` | `string` 選填。 使用者提供的自訂模型權重路徑。 設定此欄位即可微調自訂模型。 路徑必須是 Cloud Storage 目錄，其中包含 .safetensors 格式的模型權重，以及相關的模型中繼資料檔案。 若已設定此欄位，仍必須設定 base_model 欄位，以指出自訂模型衍生自哪個基底模型。 此功能僅適用於開放原始碼模型。 |
 | `state` | `JobState` 僅供輸出。作業的詳細狀態。 |
 | `create_time` | `Timestamp` 僅供輸出。 `TuningJob` 建立時的時間。 |
 | `start_time` | `Timestamp` 僅供輸出。 `TuningJob` 首次進入 `JOB_STATE_RUNNING` 狀態的時間。 |
@@ -23060,7 +23060,7 @@ Server Content 中的音訊轉錄。
 | `gcs_metrics_uri` | `string` 僅供輸出。與此 `TuningJob` 相關聯的 Cloud Storage 指標 URI。 |
 | `tuned_model` | `TunedModel` 僅供輸出。與此 `TuningJob` 相關聯的微調模型資源。 |
 | `tuning_data_stats` | `TuningDataStats` 僅供輸出。與此 `TuningJob` 相關聯的微調資料統計資料。 |
-| `pipeline_job (deprecated)` | `string` > [!WARNING] > This item is deprecated! Output only. The resource name of the PipelineJob associated with the `TuningJob`. Format: `projects/{project}/locations/{location}/pipelineJobs/{pipeline_job}`. |
+| `pipeline_job (deprecated)` | `string` > [!WARNING] > 這個項目已淘汰！ 僅供輸出。 與 `TuningJob` 相關聯的 PipelineJob 資源名稱。 格式：`projects/{project}/locations/{location}/pipelineJobs/{pipeline_job}`。 |
 | `encryption_spec` | `EncryptionSpec` TuningJob 的客戶管理加密金鑰選項。若設定此項，TuningJob 建立的所有資源都會使用提供的加密金鑰加密。 |
 | `service_account` | `string` tuningJob 工作負載執行時所使用的服務帳戶。如果未指定，將使用專案中的 Agent Platform Secure Fine-Tuned Service Agent。詳情請參閱 <https://cloud.google.com/iam/docs/service-agents#vertex-ai-secure-fine-tuning-service-agent> 啟動管道的使用者必須具備此服務帳戶的 `iam.serviceAccounts.actAs` 權限。 |
 | `output_uri` | `string` 選填。微調工作輸出寫入的目錄之 Cloud Storage 路徑。此欄位僅適用於開放原始碼模型，且為必填欄位。 |
@@ -23068,7 +23068,7 @@ Server Content 中的音訊轉錄。
 | `satisfies_pzs` | `bool` 僅供輸出。保留供日後使用。 |
 | `satisfies_pzi` | `bool` 僅供輸出。保留供日後使用。 |
 | Union field `source_model`。`source_model` 只能是下列其中一項： ||
-| `base_model` | `string` | `baseModel` | `string` 正在微調的基礎模型。請參閱 [支援的模型](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/tuning#supported_models)。| |
+| `base_model` | `string` 正在微調的基礎模型。 請參閱[支援的模型](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/tuning#supported_models)。 |
 | `pre_tuned_model` | `PreTunedModel` 用於連續微調的預先微調模型。 |
 | Union field `tuning_spec`。`tuning_spec` 只能是下列其中一項： ||
 | `supervised_tuning_spec` | `SupervisedTuningSpec` Supervised Fine Tuning 的微調規格。 |
@@ -23162,7 +23162,7 @@ Type 包含 OpenAPI 資料類型的清單，定義請參閱 <https://swagger.io/
 
 | 欄位 ||
 |---|---|
-| `agent` | `Agent` Required. The agent to update. |
+| `agent` | `Agent` 必填。 要更新的 agent。 |
 | `update_mask` | `FieldMask` 選填。要更新的欄位清單。若未提供，會更新所有欄位。 |
 
 ## UpdateArtifactRequest
@@ -23277,8 +23277,8 @@ UpdateDeploymentResourcePool 方法的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `example_store` | `ExampleStore` Required. The Example Store which replaces the resource on the server. |
-| `update_mask` | `FieldMask` Optional. Mask specifying which fields to update. Supported fields: - `display_name` - `description` |
+| `example_store` | `ExampleStore` 必填。 在伺服器上取代該資源的 Example Store。 |
+| `update_mask` | `FieldMask` 選填。 指定要更新哪些欄位的遮罩。 支援的欄位： - `display_name` - `description` |
 
 ## UpdateExecutionRequest
 
@@ -23318,8 +23318,8 @@ UpdateDeploymentResourcePool 方法的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `extension` | `Extension` Required. The Extension which replaces the resource on the server. |
-| `update_mask` | `FieldMask` Required. Mask specifying which fields to update. Supported fields: - `display_name` - `description` - `runtime_config` - `tool_use_examples` - `manifest.description` |
+| `extension` | `Extension` 必填。 在伺服器上取代該資源的 Extension。 |
+| `update_mask` | `FieldMask` 必填。 指定要更新哪些欄位的遮罩。 支援的欄位： - `display_name` - `description` - `runtime_config` - `tool_use_examples` - `manifest.description` |
 
 ## UpdateFeatureGroupOperationMetadata
 
@@ -23340,11 +23340,11 @@ UpdateDeploymentResourcePool 方法的請求訊息。
 
 ## UpdateFeatureMonitorOperationMetadata
 
-Details of operations that perform update FeatureMonitor.
+執行更新 FeatureMonitor 之作業的詳細資料。
 
 | 欄位 ||
 |---|---|
-| `generic_metadata` | `GenericOperationMetadata` Operation metadata for FeatureMonitor. |
+| `generic_metadata` | `GenericOperationMetadata` FeatureMonitor 的作業中繼資料。 |
 
 ## UpdateFeatureMonitorRequest
 
@@ -23352,8 +23352,8 @@ Details of operations that perform update FeatureMonitor.
 
 | 欄位 ||
 |---|---|
-| `feature_monitor` | `FeatureMonitor` Required. The FeatureMonitor's `name` field is used to identify the FeatureMonitor to be updated. Format: `projects/{project}/locations/{location}/featureGroups/{feature_group}/featureMonitors/{feature_monitor}` |
-| `update_mask` | `FieldMask` Optional. Field mask is used to specify the fields to be overwritten in the FeatureMonitor resource by the update. The fields specified in the update_mask are relative to the resource, not the full request. A field will be overwritten if it is in the mask. If the user does not provide a mask then only the non-empty fields present in the request will be overwritten. Set the update_mask to `*` to override all fields. Updatable fields: - `labels` - `description` - `schedule_config` - `feature_selection_config` |
+| `feature_monitor` | `FeatureMonitor` 必填。 FeatureMonitor 的 `name` 欄位用於識別要更新的 FeatureMonitor。 格式：`projects/{project}/locations/{location}/featureGroups/{feature_group}/featureMonitors/{feature_monitor}` |
+| `update_mask` | `FieldMask` 選填。 欄位遮罩用於指定更新時要在 FeatureMonitor 資源中覆寫的欄位。 update_mask 中指定的欄位是相對於資源，而非完整的請求。 若欄位位於遮罩中，就會被覆寫。 若使用者未提供遮罩，則只會覆寫請求中存在的非空欄位。 將 update_mask 設為 `*`，以覆寫所有欄位。 可更新欄位： - `labels` - `description` - `schedule_config` - `feature_selection_config` |
 
 ## UpdateFeatureOnlineStoreOperationMetadata
 
@@ -23387,7 +23387,7 @@ Details of operations that perform update FeatureMonitor.
 | 欄位 ||
 |---|---|
 | `feature` | `Feature` 必填。 Feature 的 `name` 欄位用來識別要更新的 Feature。 格式：`projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}/features/{feature}` `projects/{project}/locations/{location}/featureGroups/{feature_group}/features/{feature}` |
-| `update_mask` | `FieldMask` 欄位遮罩用於指定更新時要覆寫 Features 資源中的哪些欄位。 update_mask 中指定的欄位是相對於資源，而非完整的請求。 欄位若位於遮罩中，就會被覆寫。 若使用者未提供遮罩，則只會覆寫請求中存在的非空欄位。 將 update_mask 設為 `*`，以覆寫所有欄位。 可更新欄位： - `description` - `labels` - `disable_monitoring`（FeatureRegistryService Feature 不支援） - `point_of_contact`（FeaturestoreService FeatureStore 不支援） |
+| `update_mask` | `FieldMask` 欄位遮罩用於指定要在更新中覆寫的 Features 資源欄位。 update_mask 中指定的欄位是相對於資源，而非完整的請求。 欄位若位於遮罩中，就會被覆寫。 若使用者未提供遮罩，則只會覆寫請求中存在的非空欄位。 將 update_mask 設為 `*`，以覆寫所有欄位。 可更新欄位： - `description` - `labels` - `disable_monitoring`（FeatureRegistryService Feature 不支援） - `point_of_contact`（FeaturestoreService FeatureStore 不支援） |
 
 ## UpdateFeatureViewOperationMetadata
 
@@ -23425,7 +23425,7 @@ Details of operations that perform update FeatureMonitor.
 
 ## UpdateFeedbackContextOperationMetadata
 
-Metadata associated with UpdateFeedbackContext operation.
+與 UpdateFeedbackContext 作業相關聯的中繼資料。
 
 | 欄位 ||
 |---|---|
@@ -23433,16 +23433,16 @@ Metadata associated with UpdateFeedbackContext operation.
 
 ## UpdateFeedbackContextRequest
 
-Request message for UpdateFeedbackContext.
+UpdateFeedbackContext 的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `feedback_context` | `FeedbackContext` Required. The FeedbackContext to update. The name field must be set and identifies the resource to update. Its format is: `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/feedbackEntries/{feedback_entry}/feedbackContext`. |
-| `update_mask` | `FieldMask` Optional. The field mask that controls which fields are updated. If unset or empty, all mutable fields of the FeedbackContext are replaced with the values from feedback_context. |
+| `feedback_context` | `FeedbackContext` 必填。 要更新的 FeedbackContext。 必須設定 name 欄位，且其會識別要更新的資源。 其格式為：`projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/feedbackEntries/{feedback_entry}/feedbackContext`。 |
+| `update_mask` | `FieldMask` 選填。 控管要更新哪些欄位的欄位遮罩。 若未設定或為空，FeedbackContext 的所有可變欄位會以 feedback_context 的值取代。 |
 
 ## UpdateFeedbackEntryOperationMetadata
 
-Metadata associated with the UpdateFeedbackEntry operation.
+與 UpdateFeedbackEntry 作業相關聯的中繼資料。
 
 | 欄位 ||
 |---|---|
@@ -23450,12 +23450,12 @@ Metadata associated with the UpdateFeedbackEntry operation.
 
 ## UpdateFeedbackEntryRequest
 
-Request message for UpdateFeedbackEntry.
+UpdateFeedbackEntry 的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `feedback_entry` | `FeedbackEntry` Required. The FeedbackEntry to update. The name field must be set and identifies the resource to update. Its format is: `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/feedbackEntries/{feedback_entry}`. |
-| `update_mask` | `FieldMask` Optional. The field mask that controls which fields are updated. If unset or empty, all mutable fields of the FeedbackEntry are replaced with the values from feedback_entry. |
+| `feedback_entry` | `FeedbackEntry` 必填。 要更新的 FeedbackEntry。 必須設定 name 欄位，且其會識別要更新的資源。 其格式為：`projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/feedbackEntries/{feedback_entry}`。 |
+| `update_mask` | `FieldMask` 選填。 控管要更新哪些欄位的欄位遮罩。 若未設定或為空，FeedbackEntry 的所有可變欄位會以 feedback_entry 的值取代。 |
 
 ## UpdateIndexEndpointRequest
 
@@ -23498,8 +23498,8 @@ Request message for UpdateFeedbackEntry.
 
 | 欄位 ||
 |---|---|
-| `memory` | `Memory` Required. The Memory which replaces the resource on the server. |
-| `update_mask` | `FieldMask` Optional. Mask specifying which fields to update. The following fields are immutable: - `scope` - `memory_type` |
+| `memory` | `Memory` 必填。 在伺服器上取代資源的 Memory。 |
+| `update_mask` | `FieldMask` 選填。 指定要更新哪些欄位的遮罩。 下列欄位為不可變更： - `scope` - `memory_type` |
 
 ## UpdateModelDeploymentMonitoringJobOperationMetadata
 
@@ -23563,11 +23563,11 @@ UpdateOnlineEvaluator 作業的中繼資料。
 
 ## UpdateOnlineEvaluatorRequest
 
-Request message for UpdateOnlineEvaluator.
+UpdateOnlineEvaluator 的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `online_evaluator` | `OnlineEvaluator` Required. The OnlineEvaluator to update. Format: projects/{project}/locations/{location}/onlineEvaluators/{id}. |
+| `online_evaluator` | `OnlineEvaluator` 必填。 要更新的 OnlineEvaluator。 格式：projects/{project}/locations/{location}/onlineEvaluators/{id}. |
 | `update_mask` | `FieldMask` 選填。欄位遮罩用於控制要更新的欄位。若未提供遮罩，系統會更新所有欄位。 |
 
 ## UpdatePersistentResourceOperationMetadata
@@ -23626,7 +23626,7 @@ UpdatePersistentResource 方法的請求訊息。
 
 | 欄位 ||
 |---|---|
-| `rag_metadata` | `RagMetadata` Required. The RagMetadata which replaces the resource on the server. |
+| `rag_metadata` | `RagMetadata` 必填。 在伺服器上取代資源的 RagMetadata。 |
 
 ## UpdateReasoningEngineOperationMetadata
 
@@ -23721,7 +23721,7 @@ SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy 的請求訊息�
 
 | 欄位 ||
 |---|---|
-| `skill` | `Skill` Required. The Skill to be updated. |
+| `skill` | `Skill` 必填。 要更新的 Skill。 |
 | `update_mask` | `FieldMask` 選填。指定要更新哪些欄位的遮罩。 |
 
 ## UpdateSpecialistPoolOperationMetadata
@@ -23888,7 +23888,7 @@ SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy 的請求訊息�
 | 欄位 ||
 |---|---|
 | Union field `result`。 建立／更新單一範例的結果。 可能是成功建立／更新的範例，也可能是附有錯誤訊息的狀態。 `result` 只能是下列其中之一： ||
-| `example` | `Example` The example created/updated successfully. |
+| `example` | `Example` 範例已成功建立/更新。 |
 | `status` | `Status` 未成功建立／更新之範例的錯誤訊息。 |
 
 ## UrlContext
@@ -23992,11 +23992,11 @@ SemanticGovernancePolicyService.UpdateSemanticGovernancePolicy 的請求訊息�
 
 | 欄位 ||
 |---|---|
-| `reward_details (deprecated)` | `map<string, float>` > [!WARNING] > This item is deprecated! Output only. Deprecated: Use `reward_info_details` instead. A map from reward name to the calculated reward for the reward function. This field will only be populated when a `CompositeReinforcementTuningRewardConfig` is provided in the request. It will not be set for a `SingleReinforcementTuningRewardConfig`. |
+| `reward_details (deprecated)` | `map<string, float>` > [!WARNING] > 這個項目已淘汰！ 僅供輸出。 已淘汰：請改用 `reward_info_details`。 將獎勵名稱對應至獎勵函式所計算出的獎勵的對應表。 只有在請求中提供 `CompositeReinforcementTuningRewardConfig` 時，才會填入此欄位。 若是 `SingleReinforcementTuningRewardConfig`，則不會設定此欄位。 |
 | `error_status` | `Status` 僅供輸出。 發生錯誤時，此欄位將填入整體獎勵的詳細錯誤訊息，以協助偵錯。 |
 | `reward_info_details` | ``map<string, `ReinforcementTuningRewardInfo`>`` 將獎勵名稱對應到獎勵資訊。 |
-| `overall_reward` | `float` Output only. The overall weighted reward. For a `CompositeReinforcementTuningRewardConfig`, this is the weighted average of all rewards. For a `SingleReinforcementTuningRewardConfig`, this will be the value of the single reward. |
-| `error (deprecated)` | `string` > [!WARNING] > This item is deprecated! Output only. Deprecated: Use `error_status` instead. In case of an error, this field will be populated with a detailed error message to help with debugging. |
+| `overall_reward` | `float` 僅供輸出。 整體加權獎勵。 對於 `CompositeReinforcementTuningRewardConfig`，這是所有獎勵的加權平均值。 對於 `SingleReinforcementTuningRewardConfig`，這會是單一獎勵的值。 |
+| `error (deprecated)` | `string` > [!WARNING] > 這個項目已淘汰！ 僅供輸出。 已淘汰：請改用 `error_status`。 發生錯誤時，此欄位會填入詳細的錯誤訊息，以協助偵錯。 |
 
 ## Value
 
@@ -24029,7 +24029,7 @@ LoRA 微調的配接器大小。
 | 列舉 ||
 |---|---|
 | `ADAPTER_SIZE_UNSPECIFIED` | 未指定配接器大小。 |
-| `ADAPTER_SIZE_EIGHT` | 配接器大小 8。這是 Veo LoRA 微調的預設配接器大小。 |
+| `ADAPTER_SIZE_EIGHT` | 配接器大小 8。 這是 Veo LoRA 微調的預設配接器大小。 |
 | `ADAPTER_SIZE_SIXTEEN` | 配接器大小 16。 |
 | `ADAPTER_SIZE_THIRTY_TWO` | 配接器大小 32。 |
 
@@ -24062,7 +24062,7 @@ Veo LoRA 模型微調的微調規格。
 |---|---|
 | `training_dataset_uri` | `string` 必填。用於微調的訓練資料集。資料集可以指定為 JSONL 檔案的 Cloud Storage 路徑，或 Vertex Multimodal Dataset 的資源名稱。 |
 | `validation_dataset_uri` | `string` 選填。用於微調的驗證資料集。資料集可以指定為 JSONL 檔案的 Cloud Storage 路徑，或 Vertex Multimodal Dataset 的資源名稱。 |
-| `hyper_parameters` | `VeoHyperParameters` 選填。Veo LoRA 的超參數。 |
+| `hyper_parameters` | `VeoHyperParameters` 選填。 Veo LoRA 的超參數。 |
 
 ## VeoTuningSpec
 
@@ -24129,8 +24129,8 @@ Vertex Multimodal 資料集輸出的詳細資料。
 | `rag_corpora[] (deprecated)` | `string` > [!WARNING] > 此項目已淘汰！選填。已淘汰。請改用 rag_resources。 |
 | `rag_resources[]` | `RagResource` 選填。 RAG 來源的表示法。可用來僅指定語料庫或 RAG 檔案。目前僅支援一個語料庫，或來自同一個語料庫的多個檔案。日後可能會開放支援多個語料庫。 |
 | `rag_retrieval_config` | `RagRetrievalConfig` 選填。Rag 查詢的擷取設定。 |
-| `store_context` | `bool` 選填。目前僅支援 Gemini Multimodal Live API。在 Gemini Multimodal Live API 中，如果指定了 `store_context` 布林值，Gemini 會利用它自動記住用戶端與 Gemini 之間的互動，並在需要時擷取上下文，以擴增回應生成，供使用者進行持續與未來的互動。 |
-| `similarity_top_k (deprecated)` | `int32` > [!WARNING] > 此項目已淘汰！ 選填。從所選語料庫傳回的 top k 結果數量。 |
+| `store_context` | `bool` 選填。 目前僅支援 Gemini Multimodal Live API。 在 Gemini Multimodal Live API 中，如果指定了 `store_context` 布林值，Gemini 會利用它自動記住用戶端與 Gemini 之間的互動，並在需要時擷取上下文，以擴增回應生成，供使用者進行持續與未來的互動。 |
+| `similarity_top_k (deprecated)` | `int32` > [!WARNING] > 此項目已棄用！選填。要從所選語料庫傳回的前 k 筆結果數量。 |
 | `vector_distance_threshold (deprecated)` | `double` > [!WARNING] > 此項目已淘汰！ 選填。僅傳回向量距離小於閾值的結果。 |
 
 ## RagResource
@@ -24209,7 +24209,7 @@ VAD 訊號的類型。
 
 | 欄位 ||
 |---|---|
-| `machine_spec` | `MachineSpec` 選填。不可變。單一機器的規格。 |
+| `machine_spec` | `MachineSpec` 選填。不可變更。單一機器的規格。 |
 | `replica_count` | `int64` 選填。此工作站集區要使用的工作站複本數量。 |
 | `nfs_mounts[]` | `NfsMount` 選填。NFS 掛接規格清單。 |
 | `lustre_mounts[]` | `LustreMount` 選填。Lustre 掛接清單。 |
@@ -24277,6 +24277,6 @@ VAD 訊號的類型。
 
 | 欄位 ||
 |---|---|
-| `step_count` | `int32` 必填。近似路徑積分的步驟數。建議從 50 開始，並逐漸增加，直到 sum to diff 屬性在期望的誤差範圍內。其值的有效範圍為 \[1, 100\]（包含兩端）。 |
+| `step_count` | `int32` 必填。 近似路徑積分的步驟數。 建議從 50 開始，並逐漸增加，直到 sum to diff 屬性在期望的誤差範圍內。 其值的有效範圍為 \[1, 100\]（包含兩端）。 |
 | `smooth_grad_config` | `SmoothGradConfig` SmoothGrad 梯度近似的設定。啟用後，系統會透過平均輸入附近雜訊樣本的梯度來近似梯度。加入雜訊有助於改善計算出的梯度。如要進一步瞭解，請參閱這篇論文：<https://arxiv.org/pdf/1706.03825.pdf> |
 | `blur_baseline_config` | `BlurBaselineConfig` XRAI 模糊基準線的設定。啟用後，系統會建立一條從最大程度模糊的圖片到輸入圖片的線性路徑。使用模糊基準線而非零值（黑色圖片）的動機，源自此處說明的 BlurIG 方法：<https://arxiv.org/abs/2004.03383> |

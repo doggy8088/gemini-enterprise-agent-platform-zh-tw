@@ -6,7 +6,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 ---
 
 > [!NOTE]
-> **Note:** For the most updated pairwise model-based evaluation features, see [Define your metrics](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/determine-eval.md.txt).
+> **注意：** 如需最新版的成對模型評估功能，請參閱 [Define your metrics](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/determine-eval.md.txt)。
 
 本頁介紹如何使用 AutoSxS 執行成對模型評測；AutoSxS 是一項透過評測 pipeline 服務執行的工具。我們將說明如何透過 Agent Platform API、Agent Platform SDK for Python 或 Google Cloud 控制台使用 AutoSxS。
 

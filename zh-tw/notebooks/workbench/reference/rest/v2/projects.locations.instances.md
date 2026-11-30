@@ -15,22 +15,22 @@ lastmod: "2026-10-05T21:30:54+00:00"
 
 | Fields ||
 |---|---|
-| `name` | `string` 僅輸出。 識別碼。這個筆記本執行個體的名稱。格式：`projects/{projectId}/locations/{location}/instances/{instanceId}` |
-| `proxyUri` | `string` 僅輸出。 用來存取 Jupyter 筆記本的 Proxy 端點。 |
+| `name` | `string` 僅供輸出。 識別碼。這個筆記本執行個體的名稱。格式：`projects/{projectId}/locations/{location}/instances/{instanceId}` |
+| `proxyUri` | `string` 僅供輸出。 用來存取 Jupyter 筆記本的 Proxy 端點。 |
 | `instanceOwners[]` | `string` 選用。 建立後這個執行個體的擁有者。格式：`alias@example.com` 目前僅支援一位擁有者。如未指定，您的 VM 執行個體服務帳戶的所有服務帳戶使用者都可以使用這個執行個體。 |
-| `creator` | `string` 僅輸出。 傳送原始 instances.create 請求的實體電子郵件地址。 |
-| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#State`)`` 僅輸出。 這個執行個體的狀態。 |
-| `upgradeHistory[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#UpgradeHistoryEntry`)`` 僅輸出。 這個執行個體的升級記錄。 |
-| `id` | `string` 僅輸出。 資源的唯一 ID。 |
-| `healthState` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#HealthState`)`` 僅輸出。 執行個體的健康狀態。 |
-| `healthInfo` | `map (key: string, value: string)` 僅輸出。 有關執行個體健康狀態的其他資訊。範例：healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterlab_api_status": "-1", "jupyterlab_status": "-1", "updated": "2020-10-18 09:40:03.573409" } 包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
-| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅輸出。 執行個體建立時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
-| `updateTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅輸出。 執行個體更新時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
+| `creator` | `string` 僅供輸出。 傳送原始 instances.create 請求的實體電子郵件地址。 |
+| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#State`)`` 僅供輸出。 這個執行個體的狀態。 |
+| `upgradeHistory[]` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#UpgradeHistoryEntry`)`` 僅供輸出。 這個執行個體的升級記錄。 |
+| `id` | `string` 僅供輸出。 資源的唯一 ID。 |
+| `healthState` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#HealthState`)`` 僅供輸出。 執行個體的健康狀態。 |
+| `healthInfo` | `map (key: string, value: string)` 僅供輸出。 有關執行個體健康狀態的其他資訊。範例：healthInfo": { "docker_proxy_agent_status": "1", "docker_status": "1", "jupyterlab_api_status": "-1", "jupyterlab_status": "-1", "updated": "2020-10-18 09:40:03.573409" } 包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
+| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。 執行個體建立時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
+| `updateTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。 執行個體更新時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
 | `disableProxyAccess` | `boolean` 選用。 如果為 true，筆記本執行個體將不會向 Proxy 註冊。 |
 | `labels` | `map (key: string, value: string)` 選用。 要套用至這個執行個體的標籤。這些標籤之後可透過 instances.patch 方法修改。包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
-| `thirdPartyProxyUrl` | `string` 僅輸出。 用來存取 Jupyter 筆記本的 workforce pools Proxy 端點。 |
-| `satisfiesPzs` | `boolean` 僅輸出。 保留供日後用於區域分隔 (Zone Separation)。 |
-| `satisfiesPzi` | `boolean` 僅輸出。 保留供日後用於區域隔離 (Zone Isolation)。 |
+| `thirdPartyProxyUrl` | `string` 僅供輸出。 用來存取 Jupyter 筆記本的 workforce pools Proxy 端點。 |
+| `satisfiesPzs` | `boolean` 僅供輸出。 保留供日後用於區域分隔 (Zone Separation)。 |
+| `satisfiesPzi` | `boolean` 僅供輸出。 保留供日後用於區域隔離 (Zone Isolation)。 |
 | `enableThirdPartyIdentity` | `boolean` 選用。 指定筆記本可透過第三方身分識別提供者存取的旗標。 |
 | `enableManagedEuc` | `boolean` 選用。 用來為執行個體啟用受管終端使用者憑證的旗標。 |
 | `enableDeletionProtection` | `boolean` 選用。 如果為 true，將為這個 Workbench 執行個體啟用刪除保護。如果為 false，將停用這個 Workbench 執行個體的刪除保護。 |
@@ -59,11 +59,11 @@ lastmod: "2026-10-05T21:30:54+00:00"
 | `disablePublicIp` | `boolean` 選用。 如果為 true，不會為這個 VM 執行個體指派外部 IP。 |
 | `tags[]` | `string` 選用。 要加入執行階段的 Compute Engine 網路標記（請參閱[新增網路標記](https://cloud.google.com/vpc/docs/add-remove-network-tags)）。 |
 | `metadata` | `map (key: string, value: string)` 選用。 要套用至這個執行個體的自訂中繼資料。包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
-| `systemMetadata` | `map (key: string, value: string)` 僅輸出。 代表這個執行個體的系統管理中繼資料：`metadata` 中鍵為 Workbench 系統辨識的鍵的子集。包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
+| `systemMetadata` | `map (key: string, value: string)` 僅供輸出。 代表這個執行個體的系統管理中繼資料：`metadata` 中鍵為 Workbench 系統辨識的鍵的子集。包含 `"key": value` 配對清單的物件。例如：`{ "name": "wrench", "mass": "1.3kg", "count": "3" }`。 |
 | `enableIpForwarding` | `boolean` 選用。 是否啟用 IP 轉送的旗標，預設為 false／關閉。<https://cloud.google.com/vpc/docs/using-routes#canipforward> |
 | `gpuDriverConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#GPUDriverConfig`)`` 選用。 GPU 驅動程式設定。 |
 | `confidentialInstanceConfig` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#ConfidentialInstanceConfig`)`` 選用。 機密執行個體設定。 |
-| `instanceId` | `string` 僅輸出。 Compute Engine 執行個體資源的唯一 ID。 |
+| `instanceId` | `string` 僅供輸出。 Compute Engine 執行個體資源的唯一 ID。 |
 | 映像檔類型：可以是 VM 映像檔或容器映像檔。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： ||
 | `vmImage` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#VmImage`)`` 選用。 使用 Compute Engine VM 映像檔啟動筆記本執行個體。 |
 | `containerImage` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#ContainerImage`)`` 選用。 使用容器映像檔啟動筆記本執行個體。 |
@@ -116,7 +116,7 @@ VM 執行個體的加速器設定。硬體加速器的定義。請注意，`type
 | Fields ||
 |---|---|
 | `email` | `string` 選用。 服務帳戶的電子郵件地址。 |
-| `scopes[]` | `string` 僅輸出。 要提供給這個服務帳戶的範圍清單。由 CLH 設定為 <https://www.googleapis.com/auth/cloud-platform> |
+| `scopes[]` | `string` 僅供輸出。 要提供給這個服務帳戶的範圍清單。由 CLH 設定為 <https://www.googleapis.com/auth/cloud-platform> |
 
 ## VmImage
 
@@ -129,7 +129,7 @@ VM 執行個體的加速器設定。硬體加速器的定義。請注意，`type
 | Fields ||
 |---|---|
 | `project` | `string` 必要。 這個 VM 映像檔所屬的 Google Cloud 專案名稱。格式：`{projectId}` |
-| `imageDescription` | `string` 僅輸出。 執行個體上執行的映像檔的人類可讀描述（例如 "Debian 11, Python 3.10"），於讀取時根據映像檔發布設定（來源依據）衍生。無法辨識的開機磁碟映像檔會設為 "Custom"。 |
+| `imageDescription` | `string` 僅供輸出。 執行個體上執行的映像檔的人類可讀描述（例如 "Debian 11, Python 3.10"），於讀取時根據映像檔發布設定（來源依據）衍生。無法辨識的開機磁碟映像檔會設為 "Custom"。 |
 | 外部 Compute Engine VM 映像檔的參照。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： ||
 | `name` | `string` 選用。 使用 VM 映像檔名稱尋找映像檔。 |
 | `family` | `string` 選用。 使用這個 VM 映像檔系列尋找映像檔；將使用此系列中最新的映像檔。 |
@@ -326,8 +326,8 @@ VM 映像檔升級記錄的項目。
 | `containerImage` | `string` 選用。 這次執行個體升級前的容器映像檔。 |
 | `framework` | `string` 選用。 這個筆記本執行個體的架構。 |
 | `version` | `string` 選用。 這次升級前筆記本執行個體的版本。 |
-| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#State_1`)`` 僅輸出。 這個執行個體升級記錄項目的狀態。 |
-| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 不可變。 建立這個執行個體升級記錄項目的時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
+| `state` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#State_1`)`` 僅供輸出。 這個執行個體升級記錄項目的狀態。 |
+| `createTime` | ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 不可變更。 建立這個執行個體升級記錄項目的時間。 使用 RFC 3339，產生的輸出一定會以 Z 正規化，並使用 0、3、6 或 9 位小數位數。也接受 "Z" 以外的偏移量。範例：`"2014-10-02T15:01:23Z"`、`"2014-10-02T15:01:23.045123456Z"` 或 `"2014-10-02T15:01:23+05:30"`。 |
 | `action` | ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances#Action`)`` 選用。 動作。Rolloback 或 Upgrade。 |
 | `targetVersion` | `string` 選用。 目標 VM 版本，例如 m63。 |
 

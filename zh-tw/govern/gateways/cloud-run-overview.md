@@ -7,18 +7,21 @@ lastmod: "2026-11-20T00:25:09+00:00"
 
 > [!WARNING]
 >
-> **Cloud Run 上的 Agent Gateway 有限預覽**
+> **Limited Preview for Agent Gateway on
+> Cloud Run**
 >
 >
-> 這項功能適用《一般服務條款》中「Pre-GA Offerings Terms」一節的
-> [服務專屬條款](https://cloud.google.com/terms/service-terms#1)。
-> Pre-GA 功能以「現況」提供，支援可能有限。如需
-> 更多資訊，請參閱
-> [產品發布階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> This feature is subject to the "Pre-GA Offerings Terms" in the General
+> Service Terms section of the
+> [Service Specific Terms](https://cloud.google.com/terms/service-terms#1).
+> Pre-GA features are available "as is" and might have limited support. For
+> more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 >
 >
-> 這項功能處於有限預覽階段，僅開放給許可清單上的專案。如要申請搶先體驗，
-> [請在此註冊預覽](https://docs.google.com/forms/d/e/1FAIpQLSeUpnNRtYQjLRblii-KoUbJJ7DjEV6fvQAfO21IAXgVSqFjpw/viewform)。
+> This feature is in Limited Preview and is available only to projects on an
+> allowlist. To request early access,
+> [sign up here for the preview](https://docs.google.com/forms/d/e/1FAIpQLSeUpnNRtYQjLRblii-KoUbJJ7DjEV6fvQAfO21IAXgVSqFjpw/viewform).
 
 Agent Gateway 將 Gemini Enterprise Agent Platform
 的治理能力延伸至您在 Cloud Run 上建構與部署的 AI 代理程式。只要

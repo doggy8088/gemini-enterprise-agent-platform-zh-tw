@@ -37,7 +37,7 @@ Gemini Embedding 2 導入了多項功能，以最佳化
 [定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
 
 | 模型 ID | `gemini-embedding-2` ||
-| 模態 | 文字 僅輸入 圖片 僅輸入 音訊 僅輸入 影片 僅輸入 嵌入 僅輸出 ||
+| 模態 | 文字 僅輸入 圖片 僅輸入 音訊 僅輸入 影片 僅輸入 嵌入 僅供輸出 ||
 | Token 限制 | 輸入 token 上限 | 8,192 |
 | Token 限制 | 輸出 token 上限 | N/A |
 | 輸出維度 | 最多 3,072（支援 MRL） ||

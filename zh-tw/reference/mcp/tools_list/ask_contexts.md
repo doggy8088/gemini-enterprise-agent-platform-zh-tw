@@ -58,7 +58,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | `similarityTopK (deprecated)` | `integer`  此項目已淘汰！  選填。 要擷取的上下文數量。 |
 | `ranking (deprecated)` | `object (Ranking)`  此項目已淘汰！  選填。 混合式搜尋結果排名的設定。 |
 | `ragRetrievalConfig` | `object (RagRetrievalConfig)`  選填。 查詢的擷取設定。 |
-| 聯集欄位 `query`。 要擷取上下文的查詢。目前僅支援文字查詢。 `query` 只能是下列其中之一： | |
+| Union field `query`。 要擷取上下文的查詢。目前僅支援文字查詢。 `query` 只能是下列其中之一： | |
 | `text` | `string`  選填。 用於取得相關上下文的文字格式查詢。 |
 
 ### Ranking
@@ -69,7 +69,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `_alpha`。  `_alpha` 只能是下列其中之一： | |
+| Union field `_alpha`。  `_alpha` 只能是下列其中之一： | |
 | `alpha` | `number`  選填。 Alpha 值可控制密集向量搜尋結果與稀疏向量搜尋結果之間的權重。範圍為 [0, 1]，0 表示僅使用稀疏向量搜尋，1 表示僅使用密集向量搜尋。預設值為 0.5，可讓稀疏與密集向量搜尋取得同等平衡。 |
 
 ### RagRetrievalConfig
@@ -93,7 +93,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `_alpha`。  `_alpha` 只能是下列其中之一： | |
+| Union field `_alpha`。  `_alpha` 只能是下列其中之一： | |
 | `alpha` | `number`  選填。 Alpha 值可控制密集向量搜尋結果與稀疏向量搜尋結果之間的權重。範圍為 [0, 1]，0 表示僅使用稀疏向量搜尋，1 表示僅使用密集向量搜尋。預設值為 0.5，可讓稀疏與密集向量搜尋取得同等平衡。 |
 
 ### Filter
@@ -105,7 +105,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | 欄位 | |
 | --- | --- |
 | `metadataFilter` | `string`  選填。 用於中繼資料篩選的字串。 |
-| 聯集欄位 `vector_db_threshold`。 根據向量距離或向量相似度，篩選從向量資料庫擷取的上下文。 `vector_db_threshold` 只能是下列其中之一： | |
+| Union field `vector_db_threshold`。 根據向量距離或向量相似度，篩選從向量資料庫擷取的上下文。 `vector_db_threshold` 只能是下列其中之一： | |
 | `vectorDistanceThreshold` | `number`  選填。 僅傳回向量距離小於門檻的上下文。 |
 | `vectorSimilarityThreshold` | `number`  選填。 僅傳回向量相似度大於門檻的上下文。 |
 
@@ -117,7 +117,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `ranking_config`。 排名的設定選項。目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一： | |
+| Union field `ranking_config`。 排名的設定選項。目前僅支援 Rank Service。 `ranking_config` 只能是下列其中之一： | |
 | `rankService` | `object (RankService)`  選填。 Rank Service 的設定。 |
 | `llmRanker` | `object (LlmRanker)`  選填。 LlmRanker 的設定。 |
 
@@ -129,7 +129,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `_model_name`。  `_model_name` 只能是下列其中之一： | |
+| Union field `_model_name`。  `_model_name` 只能是下列其中之一： | |
 | `modelName` | `string`  選填。 排名服務的模型名稱。格式：`semantic-ranker-512@latest` |
 
 ### LlmRanker
@@ -140,7 +140,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `_model_name`。  `_model_name` 只能是下列其中之一： | |
+| Union field `_model_name`。  `_model_name` 只能是下列其中之一： | |
 | `modelName` | `string`  選填。 用於排名的模型名稱。請參閱[支援的模型](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/inference#supported-models)。 |
 
 ### Tool
@@ -219,7 +219,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 
 | 欄位 | |
 | --- | --- |
-| 聯集欄位 `kind`。 值的種類。 `kind` 只能是下列其中之一： | |
+| Union field `kind`。 值的種類。 `kind` 只能是下列其中之一： | |
 | `nullValue` | `null`  代表 JSON `null`。 |
 | `numberValue` | `number`  代表 JSON 數字。不得為 `NaN`、`Infinity` 或 `-Infinity`，因為 JSON 不支援這些值。此類型也無法代表較大的 Int64 值，因為 JSON 格式通常不支援在其數字類型中使用這類值。 |
 | `stringValue` | `string`  代表 JSON 字串。 |
@@ -289,7 +289,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | 欄位 | |
 | --- | --- |
 | `disableAttribution (deprecated)` | `boolean`  此項目已淘汰！  選填。 已淘汰。此選項已不再支援。 |
-| 聯集欄位 `source`。 擷取的來源。 `source` 只能是下列其中之一： | |
+| Union field `source`。 擷取的來源。 `source` 只能是下列其中之一： | |
 | `vertexAiSearch` | `object (VertexAISearch)`  設為使用由 Agent Platform Search 提供支援的資料來源。 |
 | `vertexRagStore` | `object (VertexRagStore)`  設為使用由 Vertex RAG store 提供支援的資料來源。使用者資料是透過 VertexRagDataService 上傳。 |
 
@@ -330,9 +330,9 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | `ragResources[]` | `object (RagResource)`  選填。 RAG 來源的表示法。可用來僅指定語料庫或 RAG 檔案。目前僅支援一個語料庫，或來自同一個語料庫的多個檔案。日後可能會開放支援多個語料庫。 |
 | `ragRetrievalConfig` | `object (RagRetrievalConfig)`  選填。 RAG 查詢的擷取設定。 |
 | `storeContext` | `boolean`  選填。 目前僅支援 Gemini Multimodal Live API。在 Gemini Multimodal Live API 中，如果指定了 `store_context` 布林值，Gemini 會利用它自動記住用戶端與 Gemini 之間的互動，並在需要時擷取上下文，以擴增回應生成，供使用者進行目前與未來的互動使用。 |
-| 聯集欄位 `_similarity_top_k`。  `_similarity_top_k` 只能是下列其中之一： | |
+| Union field `_similarity_top_k`。  `_similarity_top_k` 只能是下列其中之一： | |
 | `similarityTopK (deprecated)` | `integer`  此項目已淘汰！  選填。 要從所選語料庫傳回的前 k 名結果數量。 |
-| 聯集欄位 `_vector_distance_threshold`。  `_vector_distance_threshold` 只能是下列其中之一： | |
+| Union field `_vector_distance_threshold`。  `_vector_distance_threshold` 只能是下列其中之一： | |
 | `vectorDistanceThreshold (deprecated)` | `number`  此項目已淘汰！  選填。 僅傳回向量距離小於門檻的結果。 |
 
 ### RagResource
@@ -355,7 +355,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | 欄位 | |
 | --- | --- |
 | `excludeDomains[]` | `string`  選填。 要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。 範例：["amazon.com", "facebook.com"]. |
-| 聯集欄位 `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一： | |
+| Union field `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一： | |
 | `blockingConfidence` | `enum (PhishBlockThreshold)`  選填。 可信度等級達到所選值及以上的網站，將會從搜尋結果中遭到封鎖。 |
 
 ### GoogleSearchRetrieval
@@ -377,7 +377,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | 欄位 | |
 | --- | --- |
 | `mode` | `enum (Mode)`  動態擷取中要使用的預測器模式。 |
-| 聯集欄位 `_dynamic_threshold`。  `_dynamic_threshold` 只能是下列其中之一： | |
+| Union field `_dynamic_threshold`。  `_dynamic_threshold` 只能是下列其中之一： | |
 | `dynamicThreshold` | `number`  選填。 動態擷取中要使用的門檻。如果未設定，系統會使用預設值。 |
 
 ### GoogleMaps
@@ -411,7 +411,7 @@ RAG 代理式擷取詢問 API。`VertexRagService.AskContexts` 的請求訊息�
 | 欄位 | |
 | --- | --- |
 | `excludeDomains[]` | `string`  選填。 要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。 |
-| 聯集欄位 `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一： | |
+| Union field `_blocking_confidence`。  `_blocking_confidence` 只能是下列其中之一： | |
 | `blockingConfidence` | `enum (PhishBlockThreshold)`  選填。 可信度等級達到所選值及以上的網站，將會從搜尋結果中遭到封鎖。 |
 
 ### ParallelAiSearch
@@ -455,7 +455,7 @@ Type 包含 OpenAPI 資料類型的清單，定義請參閱 <https://swagger.io/
 
 代表 JSON `null`。
 
-`NullValue` 是一個哨兵值，使用只有一個值的列舉來代表 `Value` 類型聯集的 null 值。
+`NullValue` 是一個哨兵值，使用只有一個值的列舉來代表 `Value` Union type的 null 值。
 
 類型為 `NullValue` 的欄位若有 `0` 以外的任何值，都視為無效。大多數 ProtoJSON 序列化器會發出 `Value`，並將 `null_value` 設為 JSON `null`，無論整數值為何，因此往返後會得到 `0` 值。
 
@@ -534,7 +534,7 @@ Type 包含 OpenAPI 資料類型的清單，定義請參閱 <https://swagger.io/
 | `distance (deprecated)` | `number`  此項目已淘汰！  查詢密集嵌入向量與上下文文字向量之間的距離。 |
 | `sparseDistance (deprecated)` | `number`  此項目已淘汰！  查詢稀疏嵌入向量與上下文文字向量之間的距離。 |
 | `chunk` | `object (RagChunk)`  擷取區塊的上下文。 |
-| 聯集欄位 `_score`。  `_score` 只能是下列其中之一： | |
+| Union field `_score`。  `_score` 只能是下列其中之一： | |
 | `score` | `number`  根據底層向量資料庫與所選的度量類型，分數可以是查詢與上下文之間的距離或相似度，其範圍取決於度量類型。例如，如果度量類型為 COSINE\_DISTANCE，分數代表查詢與上下文之間的距離。距離越大，上下文與查詢的相關性越低。範圍為 [0, 2]，0 表示最相關，2 表示最不相關。 |
 
 ### RagChunk
@@ -548,7 +548,7 @@ Type 包含 OpenAPI 資料類型的清單，定義請參閱 <https://swagger.io/
 | `text` | `string`  區塊的內容。 |
 | `fileId` | `string`  區塊所屬檔案的 ID。 |
 | `chunkId` | `string`  區塊的 ID。 |
-| 聯集欄位 `_page_span`。  `_page_span` 只能是下列其中之一： | |
+| Union field `_page_span`。  `_page_span` 只能是下列其中之一： | |
 | `pageSpan` | `object (PageSpan)`  如果有填入，代表區塊在文件中的開始與結束位置。 |
 
 ### PageSpan

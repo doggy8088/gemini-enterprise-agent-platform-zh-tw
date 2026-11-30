@@ -20,7 +20,7 @@ delete `https://{service-endpoint}/v1/{name}`
 
 ### 查詢參數
 
-`etag` `string` 選用。要刪除的 Artifact 的 etag。若提供此值，必須與伺服器的 etag 相符。否則，請求將失敗並傳回 FAILED_PRECONDITION。
+`etag` `string` 選填。要刪除的 Artifact 的 etag。若提供此值，必須與伺服器的 etag 相符。否則，請求將失敗並傳回 FAILED_PRECONDITION。
 
 ### 請求主體
 

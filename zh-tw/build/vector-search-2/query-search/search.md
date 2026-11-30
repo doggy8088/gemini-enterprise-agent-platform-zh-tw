@@ -1144,20 +1144,20 @@ Agent Retrieval 文字搜尋 API 讓您能透過包含一或多個*子查詢*的
 
 > [!WARNING]
 >
-> **預覽版
-> --- 排序合併結果**
+> **Preview
+> --- Sorting combined results**
 >
 >
-> 這項功能
+> This feature is
 >
-> 適用《服務專屬條款》「一般服務條款」一節中的「Pre-GA Offerings Terms」。
+> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
 > [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1)。
+> Terms](https://docs.cloud.google.com/terms/service-terms#1).
 >
-> Pre-GA 功能以「現況」提供，支援可能有限。
+> Pre-GA features are available "as is" and might have limited support.
 >
-> 詳細資訊請參閱
-> [推出階段說明](https://cloud.google.com/products/#product-launch-stages)。
+> For more information, see the
+> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 使用 `combine.sorts`，依 Collection 資料結構定義中的欄位，重新排序 `batch_search_data_objects` 請求的合併結果，例如價格遞增、年份遞減，或狀態旗標。`combine.sorts` 可在 v1beta [`batchSearch`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/reference/rest/v1beta/projects.locations.collections.dataObjects/batchSearch.md.txt) 方法中使用。
 

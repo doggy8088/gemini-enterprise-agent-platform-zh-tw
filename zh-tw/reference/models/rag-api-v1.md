@@ -31,8 +31,8 @@ RAG Engine 是 Gemini Enterprise Agent Platform 平台的元件，可促進檢�
 |---|---|
 | `display_name` | 必填： `string` RAG 語料庫的顯示名稱。 |
 | `description` | 選填： `string` RAG 語料庫的說明。 |
-| `encryption_spec` | 選填：不可變： `string` CMEK 金鑰名稱用於加密與 RAG 語料庫相關的靜態資料。此金鑰名稱僅適用於 `RagManaged` 向量資料庫的選項。建立語料庫時，可以設定此欄位，且無法更新或刪除。格式： `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key_name}` |
-| `vector_db_config` | 選填：不可變： `vectorDbConfig` 向量資料庫的設定。 |
+| `encryption_spec` | 選填：不可變更： `string` CMEK 金鑰名稱用於加密與 RAG 語料庫相關的靜態資料。此金鑰名稱僅適用於 `RagManaged` 向量資料庫的選項。建立語料庫時，可以設定此欄位，且無法更新或刪除。格式： `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{key_name}` |
+| `vector_db_config` | 選填：不可變更： `vectorDbConfig` 向量資料庫的設定。 |
 | `vertex_ai_search_config.serving_config` | 選填： `string` Agent Search 的設定。格式： `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}/servingConfigs/{serving_config}` 或 `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/servingConfigs/{serving_config}` |
 
 ##### `vectorDbConfig`
@@ -46,7 +46,7 @@ RAG Engine 是 Gemini Enterprise Agent Platform 平台的元件，可促進檢�
 | `vertex_vector_search.index` | `string` 這是與 RAG 語料庫搭配使用的 Vector Search 索引資源名稱。格式： `projects/{project}/locations/{location}/indexEndpoints/{index_endpoint}` 此值設定後即無法變更。您可以在 `CreateRagCorpus` API 呼叫中將它留空，並以非空值將它設定於後續的 `UpdateRagCorpus` API 呼叫。 |
 | `vertex_vector_search.index_endpoint` | `string` 這是與 RAG 語料庫搭配使用的 Vector Search 索引端點資源名稱。格式： `projects/{project}/locations/{location}/indexes/{index}` 此值設定後即無法變更。您可以在 `CreateRagCorpus` API 呼叫中將它留空，並以非空值將它設定於後續的 `UpdateRagCorpus` API 呼叫。 |
 | `api_auth.api_key_config.api_key_secret_version` | `string` 這是儲存在 Secret Manager 中、包含您 Pinecone API 金鑰的密鑰完整資源名稱。格式： `projects/{PROJECT_NUMBER}/secrets/{SECRET_ID}/versions/{VERSION_ID}` 您可以在 `CreateRagCorpus` API 呼叫中將它留空，並以非空值將它設定於後續的 `UpdateRagCorpus` API 呼叫。 |
-| `rag_embedding_model_config.vertex_prediction_endpoint.endpoint` | 選填：不可變： `string` 要用於 RAG 語料庫的嵌入模型。此值設定後即無法變更。若您留空，我們會使用 [text-embedding-005](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api.md.txt) 作為嵌入模型。 |
+| `rag_embedding_model_config.vertex_prediction_endpoint.endpoint` | 選填：不可變更： `string` 要用於 RAG 語料庫的嵌入模型。此值設定後即無法變更。若您留空，我們會使用 [text-embedding-005](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api.md.txt) 作為嵌入模型。 |
 
 #### 更新 RAG 語料庫
 

@@ -406,7 +406,7 @@ Colab 筆記本範例包括：
 - `--tokenizer_mode`：tokenizer 模式。可能的選項為 `["auto", "slow"]`。預設值為 `"auto"`。如果設為 `"auto"`，可用時會使用快速 tokenizer。慢速 tokenizer 以 Python 撰寫，由 Transformers 程式庫提供；提供效能改善的快速 tokenizer 以 Rust 撰寫，由 Tokenizers 程式庫提供。如要進一步瞭解，請參閱 [Hugging Face documentation](https://huggingface.co/learn/nlp-course/chapter6/3)。
 - `--trust_remote_code`：是否允許 Hugging Face 模型存放庫中定義的遠端程式碼檔案。預設值為 `False`。
 - `--load_format`：要載入的模型檢查點格式。可能的選項為 `["auto", "dummy"]`。預設值為 `"auto"`。如果設為 `"auto"`，模型權重會以 safetensors 格式載入。如果設為 `"dummy"`，模型權重會隨機初始化。將其設為 `"dummy"` 對實驗很有用。
-- `--max_model_len`：要為模型提供的最大脈絡長度（輸入長度加上輸出長度）。預設值讀取自 Hugging Face 格式的模型設定檔：`config.json`。較大的最大脈絡長度需要更多 TPU 記憶體。
+- `--max_model_len`：要為模型提供的最大上下文長度（輸入長度加上輸出長度）。預設值讀取自 Hugging Face 格式的模型設定檔：`config.json`。較大的最大上下文長度需要更多 TPU 記憶體。
 - `--sliding_window`：如果設定，此引數會覆寫模型用於[滑動視窗注意力](https://arxiv.org/abs/2004.05150)的視窗大小。將此引數設為較大的值，會讓注意力機制包含更多 token，並接近標準自我注意力的效果。此引數僅供實驗使用。一般使用情境下，建議使用模型原始的視窗大小。
 - `--seed`：用於初始化所有隨機數產生器的種子。變更此引數可能會透過改變取樣為下一個 token 的 token，影響相同提示詞的生成輸出。預設值為 `0`。
 
@@ -426,7 +426,7 @@ Colab 筆記本範例包括：
 - `--decode_seqs_padding`：伺服器將解碼批次大小填補為此值的倍數。預設值為 `8`。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求流量。
 - `--decode_blocks_padding`：伺服器在解碼期間，將序列的 Key-Value 快取（KV cache）所使用的記憶體區塊數量填補為此值的倍數。預設值為 `128`。增加此值可減少模型重新編譯時間，但會增加浪費的運算與推論額外負擔。最佳設定取決於請求的資料分布。
 - `--enable_prefix_cache_hbm`：是否在 HBM 中啟用[前置詞快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/use-hex-llm.md.txt#prefix-caching)。預設值為 `False`。設定此引數可透過重複使用先前請求共用前置詞的運算來改善效能。
-- `--enable_chunked_prefill`：是否啟用[分塊預填](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/use-hex-llm.md.txt#chunked-prefill)。預設值為 `False`。設定此引數可支援更長的脈絡長度並改善效能。
+- `--enable_chunked_prefill`：是否啟用[分塊預填](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/use-hex-llm.md.txt#chunked-prefill)。預設值為 `False`。設定此引數可支援更長的上下文長度並改善效能。
 
 *Memory management*
 
@@ -457,7 +457,7 @@ TPU 記憶體使用量越高，因此需要更大的記憶體
 1. 決定感興趣的模型系列與模型變體。例如，Llama 3.1 8B Instruct。
 2. 根據模型大小與精確度估計所需 TPU 記憶體的下限：`model_size * (num_bits / 8)`。對於 8B 模型與 bfloat16 精確度，所需 TPU 記憶體的下限為 `8 * (16 / 8) = 16 GB`。
 3. 估計所需的 TPU v5e 晶片數量，其中每個 v5e 晶片提供 16GB：`tpu_memory / 16`。對於 8B 模型與 bfloat16 精確度，您需要超過 1 個晶片。在 [1 晶片、4 晶片與 8 晶片設定](https://docs.cloud.google.com/vertex-ai/docs/predictions/use-tpu#deploy_a_model)中，提供超過 1 個晶片的最小設定是 4 晶片設定：`ct5lp-hightpu-4t`。您接著可以設定 `--tensor_parallel_size=4`。
-4. 決定預期使用情境的最大脈絡長度（輸入長度 + 輸出長度）。例如，4096。您接著可以設定 `--max_model_len=4096`。
+4. 決定預期使用情境的最大上下文長度（輸入長度 + 輸出長度）。例如，4096。您接著可以設定 `--max_model_len=4096`。
 5. 將分配給 KV 快取的可用 TPU 記憶體量調整為在給定模型、硬體與伺服器設定下可達到的最大值（`--hbm_utilization_factor`）。從 `0.95` 開始。部署 Hex-LLM 伺服器，並以長提示詞與高並行度測試伺服器。如果伺服器發生記憶體不足，請相應降低利用率係數。
 
 部署 Llama 3.1 8B Instruct 的範例引數組如下：

@@ -272,8 +272,7 @@ POST https://HOST/v1/projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_I
 | `num_seeds` | `integer` | `null` | **選用。** 推論要使用的隨機種子數量。一般而言，你應該在 `instances.modelSeeds` 欄位內設定種子，以確保可重現性。取捨請參閱[最佳做法一節](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/alphafold-3.md.txt#best-practices)。 |
 
 > [!NOTE]
-> **Note:** When specifying `output_dir`, ensure that the Agent Platform Service Agent (`service-PROJECT_ID@gcp-sa-aiplatform.iam.gserviceaccount.com)` has the `roles/storage.objectUser` role to access the Cloud Storage bucket. Without this role binding, prediction uploads to Cloud Storage fail with an `HTTP
-> 403` error.
+> **注意：** 指定 `output_dir` 時，請確認 Agent Platform Service Agent（`service-PROJECT_ID@gcp-sa-aiplatform.iam.gserviceaccount.com`）擁有 `roles/storage.objectUser` 角色，可存取 Cloud Storage 值區。若未繫結此角色，預測結果上傳至 Cloud Storage 時會失敗，並傳回 `HTTP 403` 錯誤。
 
 ### 回應（輸出）
 
@@ -364,7 +363,7 @@ API 回應中的輸出結構可能有所不同：
   至指定的 Cloud Storage 值區。
 
   > [!NOTE]
-  > **Note:** The `pae` matrix scales quadratically with sequence length N. For large sequences or complex assemblies, returning the full N x N PAE matrix inline generates large JSON payloads that cause HTTP serialization delays or trigger gateway payload size errors. For large sequences, `parameters.output_dir` must be specified.
+  > **注意：** `pae` 矩陣會隨序列長度 N 呈二次方成長。對於長序列或複雜組裝體，將完整的 N x N PAE 矩陣內嵌傳回會產生龐大的 JSON 酬載，導致 HTTP 序列化延遲或觸發閘道酬載大小錯誤。對於長序列，必須指定 `parameters.output_dir`。
 
 - **儲存在 Cloud Storage 值區的成品**：指定輸出目錄
   （`parameters.output_dir`）時，完整的預測結果
@@ -601,8 +600,7 @@ print(response.predictions)
 ```
 
 > [!NOTE]
-> **Note:** When specifying `STORAGE_OUTPUT_DIR`, ensure that the Agent Platform Service Agent (`service-PROJECT_ID@gcp-sa-aiplatform.iam.gserviceaccount.com)` has the `roles/storage.objectUser` role to access the Cloud Storage bucket. Without this role binding, prediction uploads to Cloud Storage fail with an `HTTP
-> 403` error.
+> **注意：** 指定 `STORAGE_OUTPUT_DIR` 時，請確認 Agent Platform Service Agent（`service-PROJECT_ID@gcp-sa-aiplatform.iam.gserviceaccount.com`）擁有 `roles/storage.objectUser` 角色，可存取 Cloud Storage 值區。若未繫結此角色，預測結果上傳至 Cloud Storage 時會失敗，並傳回 `HTTP 403` 錯誤。
 
 ### 不使用 MSA 與範本執行
 

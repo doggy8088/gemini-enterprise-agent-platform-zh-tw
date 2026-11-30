@@ -110,7 +110,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `kind`。值的種類。 `kind` 只能是下列其中之一： ||
+| Union field `kind`。值的種類。 `kind` 只能是下列其中之一： ||
 | `nullValue` | `null` 代表 JSON `null`. |
 | `numberValue` | `number` 代表 JSON 數字。不得為 `NaN`, `Infinity` 或 `-Infinity`，因為 JSON 不支援這些項目。這也無法表示大型 Int64 值，因為 JSON 格式的數字類型通常不支援這些值。 |
 | `stringValue` | `string` 代表 JSON 字串。 |
@@ -228,7 +228,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | `failureThreshold` | `integer` 探測被視為失敗前的連續失敗次數。預設為 3。最小值為 1。對應至 Kubernetes 探測引數 'failureThreshold'。 |
 | `successThreshold` | `integer` 探測被視為成功前的連續成功次數。預設為 1。最小值為 1。對應至 Kubernetes 探測引數 'successThreshold'。 |
 | `initialDelaySeconds` | `integer` 啟動探測前要等待的秒數。預設為 0。最小值為 0。對應至 Kubernetes 探測引數 'initialDelaySeconds'。 |
-| 聯集欄位 `probe_type`. `probe_type` 只能是下列其中之一： ||
+| Union field `probe_type`. `probe_type` 只能是下列其中之一： ||
 | `exec` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.ExecAction`)`` ExecAction 會透過執行命令來探查容器的健康狀態。 |
 | `httpGet` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.HttpGetAction`)`` HttpGetAction 會透過傳送 HTTP GET 請求來探查容器的健康狀態。|
 | `grpc` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.GrpcAction`)`` GrpcAction 會傳送 gRPC 請求來探查容器的健康狀態。 |
@@ -324,7 +324,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 |---|---|
 | `topK` | `integer` 若有填入，會傳回輸出前 K 個索引的歸因（預設為 1）。僅適用於預測多個輸出的 Models（例如多類別 Models）。設為 -1 時，會傳回所有輸出的說明。 |
 | `outputIndices` | ``array (`https://protobuf.dev/reference/protobuf/google.protobuf#list-value` format)`` 若有填值，僅傳回具有……的歸因 `output_index` 包含於 output_indices。它必須是整數的 ndarray，且形狀與其正在解釋的輸出相同。若未填入，則傳回歸因，針對 `top_k` 輸出的索引。若 top_k 與 output_indices 皆未填入，則傳回輸出的 argmax 索引。僅適用於會預測多個輸出的 Model（例如：會預測多個類別的多類別 Model）。 |
-| 聯集欄位 `method`. `method` 只能是下列其中之一： ||
+| Union field `method`. `method` 只能是下列其中之一： ||
 | `sampledShapleyAttribution` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.SampledShapleyAttribution`)`` 一種歸因方法，會針對有助於預測標籤的特徵近似 Shapley values。會使用取樣策略來近似該值，而不是考慮所有特徵子集。如需模型詳細資訊，請參閱這篇論文：<https://arxiv.org/abs/1306.4265>. |
 | `integratedGradientsAttribution` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.IntegratedGradientsAttribution`)`` 一種歸因方法，會利用模型完全可微的結構來計算 Aumann-Shapley 值。詳情請參閱此論文：<https://arxiv.org/abs/1703.01365> |
 | `xraiAttribution` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.XraiAttribution`)`` 一種歸因方法，會將 Integrated Gradients 歸因重新分配到分割區域，並利用模型完全可微的結構。如需更多詳細資訊，請參閱這篇論文：<https://arxiv.org/abs/1906.02825> XRAI 目前在自然影像上的表現較好，例如房屋或動物的圖片。若影像是在人工環境中拍攝，例如實驗室或生產線，或來自診斷設備，例如 X 光或品質控制攝影機，請改用 Integrated Gradients。 |
@@ -361,7 +361,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `noisySampleCount` | `integer` 要用於近似計算的梯度樣本數。此數值越高，梯度越準確，但執行階段複雜度也會依此因數增加。其值的有效範圍為 \[1, 50\]。預設為 3。 |
-| 聯集欄位 `GradientNoiseSigma`。代表高斯核的標準差，此標準差將用於在計算梯度之前對插值輸入加入雜訊。 `GradientNoiseSigma` 只能是下列其中之一： ||
+| Union field `GradientNoiseSigma`。代表高斯核的標準差，此標準差將用於在計算梯度之前對插值輸入加入雜訊。 `GradientNoiseSigma` 只能是下列其中之一： ||
 | `noiseSigma` | `number` 這是單一 float 值，會用來將雜訊加入所有特徵。當所有特徵都正規化為具有相同分佈時，請使用此欄位：縮放至範圍 \[0, 1\], \[-1, 1\] 或 z-scoring，其中特徵會經過正規化，使其平均值為 0、變異數為 1。進一步瞭解 [正規化](https://developers.google.com/machine-learning/data-prep/transform/normalization)。為獲得最佳結果，建議值約為輸入特徵標準差的 10% - 20%。請參閱 SmoothGrad 論文第 3.2 節：<https://arxiv.org/pdf/1706.03825.pdf>。預設為 0.1。如果各特徵的分布不同，請設定 `feature_noise_sigma` 改為針對每個特徵。 |
 | `featureNoiseSigma` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.FeatureNoiseSigma`)`` 這類似於 `noise_sigma`，但提供額外的彈性。可為每個特徵提供個別的 noise sigma，這在其分佈不同時很有用。未設定的特徵不會加入雜訊。如果此欄位未設定， `noise_sigma` 將用於所有功能。 |
 
@@ -417,9 +417,9 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `neighborCount` | `integer` 查詢範例時要傳回的鄰近項目數量。 |
-| 聯集欄位 `source`. `source` 只能是下列其中之一： ||
+| Union field `source`. `source` 只能是下列其中之一： ||
 | `exampleGcsSource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.ExampleGcsSource`)`` Cloud Storage 輸入執行個體。 |
-| 聯集欄位 `config`. `config` 只能是下列其中之一： ||
+| Union field `config`. `config` 只能是下列其中之一： ||
 | `nearestNeighborSearchConfig` | ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 所產生索引的完整設定，其語意等同於 `metadata` 且應符合 [NearestNeighborSearchConfig](https://cloud.google.com/vertex-ai/docs/explainable-ai/configuring-explanations-example-based#nearest-neighbor-search-config). |
 | `presets` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.Presets`)`` 簡化的預設配置，會根據所需的查詢速度與精確度取捨及模態，自動設定配置值。 |
 
@@ -453,7 +453,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `modality` | ``enum (`Modality`)`` 所上傳模型的模態，會自動為底層的範例索引與查詢設定距離量測與特徵正規化。若您的模型未完全符合其中一種類型，可以選擇最接近的類型。 |
-| 聯集欄位 `_query`. `_query` 只能是下列其中之一： ||
+| Union field `_query`. `_query` 只能是下列其中之一： ||
 | `query` | ``enum (`Query`)`` 預設選項，用於控制查詢範例時速度與精確度取捨的參數。若省略，預設為 `PRECISE`. |
 
 ### ExplanationMetadata
@@ -549,7 +549,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 | 欄位 ||
 |---|---|
 | `outputTensorName` | `string` 輸出張量的名稱。必填，且僅適用於 Agent Platform 提供的 TensorFlow 映像。 |
-| 聯集欄位 `display_name_mapping`。定義如何對應 `Attribution.output_index` 至 `Attribution.output_display_name`。若這些欄位皆未指定， `Attribution.output_display_name` 不會填入。 `display_name_mapping` 只能是下列其中之一： ||
+| Union field `display_name_mapping`。定義如何對應 `Attribution.output_index` 至 `Attribution.output_display_name`。若這些欄位皆未指定， `Attribution.output_display_name` 不會填入。 `display_name_mapping` 只能是下列其中之一： ||
 | `indexDisplayNameMapping` | ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 索引與顯示名稱之間的靜態對應。若輸出是確定性的 n 維陣列，例如多分類 Model 中依預先定義順序排列的所有類別分數清單，請使用此項。若輸出為非確定性，例如 Model 產生 top-k 類別，或依值排序輸出，則不可行。值的形狀必須是字串的 n 維陣列。維度數量必須與要說明的輸出之維度數量相符。此 `Attribution.output_display_name` 會藉由在對應中定位來填入，使用 `Attribution.output_index`. |
 | `displayNameMappingKey` | `string` 在 prediction 中指定欄位名稱，以尋找顯示名稱。若 prediction 包含 outputs 的顯示名稱，請使用此項。prediction 中的顯示名稱必須與 outputs 具有相同的形狀，以便可由 `Attribution.output_index` 用於特定輸出。 |
 
@@ -618,7 +618,7 @@ lastmod: "2026-07-30T18:17:57+00:00"
 
 | 欄位 ||
 |---|---|
-| 聯集欄位 `source`. `source` 只能是下列其中之一： ||
+| Union field `source`. `source` 只能是下列其中之一： ||
 | `modelGardenSource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.ModelGardenSource`)`` Model Garden 模型的來源資訊。 |
 | `genieSource` | ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/mcp/tools_list/upload_model#Input.Schema.GenieSource`)`` Genie 模型基礎模型的相關資訊。 |
 
