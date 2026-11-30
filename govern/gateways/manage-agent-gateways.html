@@ -153,7 +153,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><strong>Gemini Enterprise 應用程式</strong>：在應用程式的 <strong>Security &gt; Configuration</strong> 設定中更新 Gateway 資源名稱。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy">透過 Agent Gateway 路由 Gemini Enterprise 流量</a>。</li>
 <li><strong>Agent Runtime 代理程式</strong>：在單一專案與區域內，所有 Agent Runtime 代理程式都必須綁定至同一個 Gateway。不支援從一個 Gateway 直接就地更新至另一個 Gateway。如要遷移您的代理程式：<ol>
 <li>確認每個已綁定的代理程式都將 100% 流量路由至其最新修訂版本 (<code>trafficConfig.trafficSplitAlwaysLatest</code>)。</li>
-<li>使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines/patch.md.txt"><code>reasoningEngines.patch</code></a> 將 <code>spec.deploymentSpec.agentGatewayConfig</code> 設為 <code>{}</code>，<a href="../../govern/gateways/manage-agent-gateways.html#disassociate-agent-runtime">解除該專案與區域中所有代理程式與先前 Gateway 的關聯</a>，並等待每個更新作業完成。</li>
+<li>使用 <a href="../../reference/rest/v1/projects.locations.reasoningEngines/patch.html"><code>reasoningEngines.patch</code></a> 將 <code>spec.deploymentSpec.agentGatewayConfig</code> 設為 <code>{}</code>，<a href="../../govern/gateways/manage-agent-gateways.html#disassociate-agent-runtime">解除該專案與區域中所有代理程式與先前 Gateway 的關聯</a>，並等待每個更新作業完成。</li>
 <li>對每個代理程式呼叫 <code>reasoningEngines.patch</code>，將 <code>spec.deploymentSpec.agentGatewayConfig</code> 設為替代 Gateway 的資源名稱。請求範例請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy#route-traffic">透過 Agent Gateway 路由 Agent Runtime 流量</a>。</li>
 <li>所有工作負載不再參照先前的 Gateway 後，請按照<a href="../../govern/gateways/manage-agent-gateways.html#delete-gateway">刪除 Agent Gateway</a>中的步驟，拆除先前的 Gateway。</li>
 </ol>
@@ -325,7 +325,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </ol>
 <p>解除 Agent Gateway 的關聯後，應用程式的輸出流量將不再透過 Gateway 路由。已匯入的代理程式與 Model Context Protocol (MCP) 伺服器仍會保留在 Agent Registry 中註冊，但應用程式在您重新連結 Gateway 之前將無法存取它們。請注意，新 Gateway 必須參照相同的 Agent Registry。</p>
 <h3 id="agent-runtime">解除 Agent Runtime 代理程式的關聯</h3>
-<p>Google Cloud 主控台與 gcloud CLI 不支援修改 Agent Runtime 的 Gateway 綁定。如要在讓代理程式持續運行的同時，解除 Agent Gateway 與已部署 Agent Runtime 代理程式的關聯，您可以呼叫 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines/patch.md.txt"><code>reasoningEngines.patch</code></a> REST API 方法，清除 <code>spec.deploymentSpec.agentGatewayConfig</code>：</p>
+<p>Google Cloud 主控台與 gcloud CLI 不支援修改 Agent Runtime 的 Gateway 綁定。如要在讓代理程式持續運行的同時，解除 Agent Gateway 與已部署 Agent Runtime 代理程式的關聯，您可以呼叫 <a href="../../reference/rest/v1/projects.locations.reasoningEngines/patch.html"><code>reasoningEngines.patch</code></a> REST API 方法，清除 <code>spec.deploymentSpec.agentGatewayConfig</code>：</p>
 <ol>
 <li>
 <p>確認代理程式將所有流量路由至最新修訂版本（<code>trafficConfig.trafficSplitAlwaysLatest</code> 設為 <code>true</code>，或未設定手動 <code>trafficConfig</code> 分流）。如果手動修訂版本流量分流正在作用中，清除或變更 Gateway 綁定將失敗，並會不可逆地封存所有先前的修訂版本。詳情請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-revisions-and-traffic#agent-gateway">Agent Gateway 與修訂版本</a>。</p>
