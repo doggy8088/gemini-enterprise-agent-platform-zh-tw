@@ -1,0 +1,27 @@
+---
+title: "方法：projects.fetchPublisherModelConfig"
+original_title: "Method: projects.fetchPublisherModelConfig"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects/fetchPublisherModelConfig"
+lastmod: "2026-06-29T20:19:22+00:00"
+---
+
+**完整名稱**：projects.fetchPublisherModelConfig
+
+取得發布者模型的設定。
+
+### 端點
+
+get `https://{service-endpoint}/v1beta1/{name}:fetchPublisherModelConfig`   
+其中 `{service-endpoint}` 是其中一個[支援的服務端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints)。
+
+### 路徑參數
+
+`name` `string` 必填。發布者模型的名稱，格式為 `projects/{project}/locations/{location}/publishers/{publisher}/models/{model}`。
+
+### 請求主體
+
+請求主體必須為空。
+
+### 回應主體
+
+若成功，回應主體包含 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.endpoints#PublisherModelConfig` 的執行個體。
