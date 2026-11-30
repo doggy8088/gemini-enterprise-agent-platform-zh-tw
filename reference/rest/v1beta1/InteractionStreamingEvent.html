@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InteractionStreamingEvent | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/rest/v1beta1/InteractionStreamingEvent">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rest</a><span class="sep">›</span><a href="/catalog.html#reference">V1Beta1</a><span class="sep">›</span>InteractionStreamingEvent</div>
+<article><h1>InteractionStreamingEvent</h1>
+<p>欄位 <code>eventId</code> <code>string</code> 用於從此事件繼續互動串流的 eventId token。
+<code>event_type</code> <code>Union type</code> 事件資料。 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>interactionStartEvent
+(deprecated)</code> <code>object (`InteractionStartEvent`)</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>互動資料，用於 interaction.start 事件。舊版事件，在停用步驟時使用。
+<code>interactionCompleteEvent
+(deprecated)</code> <code>object (`InteractionCompleteEvent`)</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>互動資料，用於 interaction.complete 事件。舊版事件，在停用步驟時使用。
+<code>interactionCreatedEvent</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionCreatedSseEvent`)</code> 互動資料，用於 interaction.created 事件。在啟用步驟時使用。
+<code>interactionCompletedEvent</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionCompletedSseEvent`)</code> 互動資料，用於 interaction.completed 事件。在啟用步驟時使用。
+<code>interactionStatusUpdate</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionStatusUpdate`)</code> 互動狀態資料，用於 interaction.status_update 事件。
+<code>contentStart
+(deprecated)</code> <code>object (`ContentStart`)</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>內容區塊開始資料，用於 content.start 事件。舊版以內容為基礎的串流事件，在停用步驟時使用。
+<code>contentDelta
+(deprecated)</code> <code>object (`ContentDelta`)</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>內容區塊差異資料，用於 content.delta 事件。舊版以內容為基礎的串流事件，在停用步驟時使用。
+<code>contentStop
+(deprecated)</code> <code>object (`ContentStop`)</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>內容區塊停止資料，用於 content.stop 事件。舊版以內容為基礎的串流事件，在停用步驟時使用。
+<code>errorEvent</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ErrorEvent`)</code> 錯誤事件資料，用於錯誤事件。
+<code>stepStart</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepStart`)</code> 步驟開始資料，用於 step.start 事件。以步驟為基礎的串流事件，在啟用步驟時使用。
+<code>stepDelta</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepDelta`)</code> 步驟差異資料，用於 step.delta 事件。以步驟為基礎的串流事件，在啟用步驟時使用。
+<code>stepStop</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepStop`)</code> 步驟停止資料，用於 step.stop 事件。以步驟為基礎的串流事件，在啟用步驟時使用。
+互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "eventId": string, // event_type "interactionStartEvent": { object (`InteractionStartEvent`) }, "interactionCompleteEvent": { object (`InteractionCompleteEvent`) }, "interactionCreatedEvent": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionCreatedSseEvent`) }, "interactionCompletedEvent": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionCompletedSseEvent`) }, "interactionStatusUpdate": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#InteractionStatusUpdate`) }, "contentStart": { object (`ContentStart`) }, "contentDelta": { object (`ContentDelta`) }, "contentStop": { object (`ContentStop`) }, "errorEvent": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ErrorEvent`) }, "stepStart": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepStart`) }, "stepDelta": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepDelta`) }, "stepStop": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepStop`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="interactioncreatedsseevent">InteractionCreatedSseEvent</h2>
+<p>確認已建立新互動的伺服器回應。
+欄位 <code>interaction</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Interaction`)</code> 必填。在串流建立時發出的部分互動資源。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "interaction": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Interaction`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="interactioncompletedsseevent">InteractionCompletedSseEvent</h2>
+<p>表示 Interaction 已完成。在 Interaction 收到 Complete／Cancel 或自然終止時傳送。此後無法再向 Interaction 傳送輸入。
+欄位 <code>interaction</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Interaction`)</code> 必填。在串流結束時發出的部分已完成互動資源。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "interaction": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Interaction`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="interactionstatusupdate">InteractionStatusUpdate</h2>
+<p>欄位 <code>interactionId</code> <code>string</code> <code>status</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Status`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "interactionId": string, "status": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Status`) }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="contentdeltadata">ContentDeltaData</h2>
+<p>內容區塊的差異內容資料。
+欄位 <code>type</code> <code>Union type</code> 差異內容的類型。 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>text</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextDelta`)</code> <code>image</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ImageDelta`)</code> <code>audio</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#AudioDelta`)</code> <code>document</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#DocumentDelta`)</code> <code>video</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#VideoDelta`)</code> <code>thoughtSummary</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSummaryDelta`)</code> <code>thoughtSignature</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSignatureDelta`)</code> <code>toolCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ToolCallDelta`)</code> <code>toolResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ToolResultDelta`)</code> <code>textAnnotation</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextAnnotationDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ // type "text": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextDelta`) }, "image": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ImageDelta`) }, "audio": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#AudioDelta`) }, "document": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#DocumentDelta`) }, "video": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#VideoDelta`) }, "thoughtSummary": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSummaryDelta`) }, "thoughtSignature": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSignatureDelta`) }, "toolCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ToolCallDelta`) }, "toolResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ToolResultDelta`) }, "textAnnotation": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextAnnotationDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="textdelta">TextDelta</h2>
+<p>欄位 <code>text</code> <code>string</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "text": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="imagedelta">ImageDelta</h2>
+<p>欄位 <code>mimeType</code> <code>enum (`MimeType`)</code> <code>resolution</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MediaResolution`)</code> 媒體的解析度。
+<code>data_or_uri</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>data</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> Base64 編碼的字串。
+<code>uri</code> <code>string</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "mimeType": enum (`MimeType`), "resolution": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MediaResolution`), // data_or_uri "data": string, "uri": string // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="audiodelta">AudioDelta</h2>
+<p>Fields <code>mimeType</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MimeType`)</code> <code>rate
+(deprecated)</code> <code>integer</code></p>
+<blockquote>
+<p>[!WARNING]
+This item is deprecated!</p>
+</blockquote>
+<p>已淘汰。請改用 sampleRate。此值會被忽略。
+<code>sampleRate</code> <code>integer</code> 音訊的取樣率。
+<code>channels</code> <code>integer</code> 音訊聲道的數量。
+<code>data_or_uri</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>data</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> Base64 編碼的字串。
+<code>uri</code> <code>string</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "mimeType": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MimeType`), "rate": integer, "sampleRate": integer, "channels": integer, // data_or_uri "data": string, "uri": string // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="documentdelta">DocumentDelta</h2>
+<p>欄位 <code>mimeType</code> <code>enum (`MimeType`)</code> <code>data_or_uri</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>data</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> Base64 編碼的字串。
+<code>uri</code> <code>string</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "mimeType": enum (`MimeType`), // data_or_uri "data": string, "uri": string // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="videodelta">VideoDelta</h2>
+<p>欄位 <code>mimeType</code> <code>enum (`MimeType`)</code> <code>resolution</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MediaResolution`)</code> 媒體的解析度。
+<code>data_or_uri</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>data</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> Base64 編碼的字串。
+<code>uri</code> <code>string</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "mimeType": enum (`MimeType`), "resolution": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/MediaResolution`), // data_or_uri "data": string, "uri": string // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="thoughtsummarydelta">ThoughtSummaryDelta</h2>
+<p>欄位 <code>content</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Content`)</code> 要加入思考的新摘要項目。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "content": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Content`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="thoughtsignaturedelta">ThoughtSignatureDelta</h2>
+<p>欄位 <code>signature</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 用於比對後端來源以納入產生的簽章。</p>
+<p>Base64 編碼的字串。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "signature": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="toolcalldelta">ToolCallDelta</h2>
+<p>欄位 <code>id</code> <code>string</code> 必填。此特定工具呼叫的唯一 ID。
+<code>signature</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 用於後端驗證的簽章雜湊。</p>
+<p>Base64 編碼的字串。
+<code>type</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>functionCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionCallDelta`)</code> <code>codeExecutionCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionCallDelta`)</code> <code>urlContextCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextCallDelta`)</code> <code>googleSearchCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchCallDelta`)</code> <code>mcpServerToolCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolCallDelta`)</code> <code>fileSearchCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchCallDelta`)</code> <code>googleMapsCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsCallDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "id": string, "signature": string, // type "functionCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionCallDelta`) }, "codeExecutionCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionCallDelta`) }, "urlContextCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextCallDelta`) }, "googleSearchCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchCallDelta`) }, "mcpServerToolCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolCallDelta`) }, "fileSearchCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchCallDelta`) }, "googleMapsCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsCallDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="functioncalldelta">FunctionCallDelta</h2>
+<p>欄位 <code>name</code> <code>string</code> <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Struct`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "name": string, "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Struct`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="codeexecutioncalldelta">CodeExecutionCallDelta</h2>
+<p>Fields <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/CodeExecutionCallArguments`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/CodeExecutionCallArguments`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="urlcontextcalldelta">UrlContextCallDelta</h2>
+<p>Fields <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/UrlContextCallArguments`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/UrlContextCallArguments`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="googlesearchcalldelta">GoogleSearchCallDelta</h2>
+<p>Fields <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleSearchCallArguments`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleSearchCallArguments`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcpservertoolcalldelta">McpServerToolCallDelta</h2>
+<p>Fields <code>name</code> <code>string</code> <code>serverName</code> <code>string</code> <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Struct`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "name": string, "serverName": string, "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Struct`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="filesearchcalldelta">FileSearchCallDelta</h2>
+<p>此型別沒有任何欄位。</p>
+<h2 id="googlemapscalldelta">GoogleMapsCallDelta</h2>
+<p>欄位 <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleMapsCallArguments`)</code> 要傳遞給 Google Maps 工具的引數。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleMapsCallArguments`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="toolresultdelta">ToolResultDelta</h2>
+<p>欄位 <code>callId</code> <code>string</code> 必填。與函式呼叫區塊中的 ID 相符的 ID。
+<code>signature</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 用於後端驗證的簽章雜湊。</p>
+<p>Base64 編碼的字串。
+<code>type</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>functionResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionResultDelta`)</code> <code>codeExecutionResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionResultDelta`)</code> <code>urlContextResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextResultDelta`)</code> <code>googleSearchResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchResultDelta`)</code> <code>mcpServerToolResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolResultDelta`)</code> <code>fileSearchResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchResultDelta`)</code> <code>googleMapsResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsResultDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "callId": string, "signature": string, // type "functionResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionResultDelta`) }, "codeExecutionResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionResultDelta`) }, "urlContextResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextResultDelta`) }, "googleSearchResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchResultDelta`) }, "mcpServerToolResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolResultDelta`) }, "fileSearchResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchResultDelta`) }, "googleMapsResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsResultDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="functionresultdelta">FunctionResultDelta</h2>
+<p>欄位 <code>name</code> <code>string</code> <code>isError</code> <code>boolean</code> <code>result</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Value`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "name": string, "isError": boolean, "result": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Value`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="codeexecutionresultdelta">CodeExecutionResultDelta</h2>
+<p>欄位 <code>result</code> <code>string</code> <code>isError</code> <code>boolean</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "result": string, "isError": boolean }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="urlcontextresultdelta">UrlContextResultDelta</h2>
+<p>Fields <code>result[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/UrlContextResult`)</code> <code>isError</code> <code>boolean</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "result": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/UrlContextResult`) } ], "isError": boolean }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="googlesearchresultdelta">GoogleSearchResultDelta</h2>
+<p>Fields <code>result[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleSearchResult`)</code> <code>isError</code> <code>boolean</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "result": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleSearchResult`) } ], "isError": boolean }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="mcpservertoolresultdelta">McpServerToolResultDelta</h2>
+<p>Fields <code>name</code> <code>string</code> <code>serverName</code> <code>string</code> <code>result</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Value`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "name": string, "serverName": string, "result": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Value`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="filesearchresultdelta">FileSearchResultDelta</h2>
+<p>Fields <code>result[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/FileSearchResult`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "result": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/FileSearchResult`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="googlemapsresultdelta">GoogleMapsResultDelta</h2>
+<p>欄位 <code>result[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleMapsResult`)</code> Google Maps 的結果。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "result": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/GoogleMapsResult`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="textannotationdelta">TextAnnotationDelta</h2>
+<p>欄位 <code>annotations[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Annotation`)</code> 模型產生內容的引用資訊。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "annotations": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Annotation`) } ] }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="errorevent">ErrorEvent</h2>
+<p>欄位 <code>error</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Error`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "error": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Error`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="stepstart">StepStart</h2>
+<p>欄位 <code>index</code> <code>integer</code> <code>step</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Step`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "index": integer, "step": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Step`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="stepdelta">StepDelta</h2>
+<p>欄位 <code>index</code> <code>integer</code> <code>delta</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepDeltaData`)</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "index": integer, "delta": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#StepDeltaData`) } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="stepdeltadata">StepDeltaData</h2>
+<p>欄位 <code>type</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>text</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextDelta`)</code> <code>image</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ImageDelta`)</code> <code>audio</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#AudioDelta`)</code> <code>document</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#DocumentDelta`)</code> <code>video</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#VideoDelta`)</code> <code>thoughtSummary</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSummaryDelta`)</code> <code>thoughtSignature</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSignatureDelta`)</code> <code>textAnnotationDelta</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextAnnotationDelta`)</code> <code>argumentsDelta</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ArgumentsDelta`)</code> <code>serverToolCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ServerToolCallDelta`)</code> <code>serverToolResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ServerToolResultDelta`)</code> <code>functionResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionResultDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ // type "text": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextDelta`) }, "image": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ImageDelta`) }, "audio": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#AudioDelta`) }, "document": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#DocumentDelta`) }, "video": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#VideoDelta`) }, "thoughtSummary": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSummaryDelta`) }, "thoughtSignature": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ThoughtSignatureDelta`) }, "textAnnotationDelta": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#TextAnnotationDelta`) }, "argumentsDelta": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ArgumentsDelta`) }, "serverToolCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ServerToolCallDelta`) }, "serverToolResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#ServerToolResultDelta`) }, "functionResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FunctionResultDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="argumentsdelta">ArgumentsDelta</h2>
+<p>欄位 <code>arguments</code> <code>string</code></p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": string }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="servertoolcalldelta">ServerToolCallDelta</h2>
+<p>欄位 <code>signature</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 用於後端驗證的簽章雜湊。</p>
+<p>Base64 編碼的字串。
+<code>type</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>codeExecutionCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionCallDelta`)</code> <code>urlContextCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextCallDelta`)</code> <code>googleSearchCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchCallDelta`)</code> <code>mcpServerToolCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolCallDelta`)</code> <code>fileSearchCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchCallDelta`)</code> <code>googleMapsCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsCallDelta`)</code> <code>retrievalCall</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#RetrievalCallDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "signature": string, // type "codeExecutionCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionCallDelta`) }, "urlContextCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextCallDelta`) }, "googleSearchCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchCallDelta`) }, "mcpServerToolCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolCallDelta`) }, "fileSearchCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchCallDelta`) }, "googleMapsCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsCallDelta`) }, "retrievalCall": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#RetrievalCallDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="retrievalcalldelta">RetrievalCallDelta</h2>
+<p>供 Vertex Retrieval 工具使用，例如 Parallel AI、Exa AI、Agent Platform Search 等。RetrievalType 決定使用哪個工具。
+欄位 <code>arguments</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/RetrievalStepArguments`)</code> 必填。要傳遞給 Retrieval 工具的引數。
+<code>retrievalType</code> <code>enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/RetrievalType`)</code> 檢索工具的類型。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "arguments": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/RetrievalStepArguments`) }, "retrievalType": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/RetrievalType`) }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="servertoolresultdelta">ServerToolResultDelta</h2>
+<p>欄位 <code>signature</code> <code>string (https://developers.google.com/discovery/v1/type-format format)</code> 用於後端驗證的簽章雜湊。</p>
+<p>Base64 編碼的字串。
+<code>type</code> <code>Union type</code> 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>codeExecutionResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionResultDelta`)</code> <code>urlContextResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextResultDelta`)</code> <code>googleSearchResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchResultDelta`)</code> <code>mcpServerToolResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolResultDelta`)</code> <code>fileSearchResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchResultDelta`)</code> <code>googleMapsResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsResultDelta`)</code> <code>retrievalResult</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#RetrievalResultDelta`)</code> 互斥欄位清單結束。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "signature": string, // type "codeExecutionResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#CodeExecutionResultDelta`) }, "urlContextResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#UrlContextResultDelta`) }, "googleSearchResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleSearchResultDelta`) }, "mcpServerToolResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#McpServerToolResultDelta`) }, "fileSearchResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#FileSearchResultDelta`) }, "googleMapsResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#GoogleMapsResultDelta`) }, "retrievalResult": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent#RetrievalResultDelta`) } // Union type }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="retrievalresultdelta">RetrievalResultDelta</h2>
+<p>供 Vertex Retrieval 工具使用，例如 Parallel AI、Exa AI、Agent Platform Search 等。ToolResultDelta.type
+欄位 <code>isError</code> <code>boolean</code> 檢索是否發生錯誤。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "isError": boolean }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="stepstop">StepStop</h2>
+<p>欄位 <code>index</code> <code>integer</code> <code>usage</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Usage`)</code> 從工作階段開始累計的模型用量統計資料。
+<code>stepUsage</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Usage`)</code> 此特定步驟的模型用量統計資料。</p>
+<table>
+<thead>
+<tr>
+<th>JSON 表示法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "index": integer, "usage": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Usage`) }, "stepUsage": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Usage`) } }</code></td>
+</tr>
+</tbody>
+</table></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/InteractionStreamingEvent" target="_blank" rel="noopener">InteractionStreamingEvent</a>｜最後更新：2026-09-26</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#interactioncreatedsseevent">InteractionCreatedSseEvent</a></li><li class="l2"><a href="#interactioncompletedsseevent">InteractionCompletedSseEvent</a></li><li class="l2"><a href="#interactionstatusupdate">InteractionStatusUpdate</a></li><li class="l2"><a href="#contentdeltadata">ContentDeltaData</a></li><li class="l2"><a href="#textdelta">TextDelta</a></li><li class="l2"><a href="#imagedelta">ImageDelta</a></li><li class="l2"><a href="#audiodelta">AudioDelta</a></li><li class="l2"><a href="#documentdelta">DocumentDelta</a></li><li class="l2"><a href="#videodelta">VideoDelta</a></li><li class="l2"><a href="#thoughtsummarydelta">ThoughtSummaryDelta</a></li><li class="l2"><a href="#thoughtsignaturedelta">ThoughtSignatureDelta</a></li><li class="l2"><a href="#toolcalldelta">ToolCallDelta</a></li><li class="l2"><a href="#functioncalldelta">FunctionCallDelta</a></li><li class="l2"><a href="#codeexecutioncalldelta">CodeExecutionCallDelta</a></li><li class="l2"><a href="#urlcontextcalldelta">UrlContextCallDelta</a></li><li class="l2"><a href="#googlesearchcalldelta">GoogleSearchCallDelta</a></li><li class="l2"><a href="#mcpservertoolcalldelta">McpServerToolCallDelta</a></li><li class="l2"><a href="#filesearchcalldelta">FileSearchCallDelta</a></li><li class="l2"><a href="#googlemapscalldelta">GoogleMapsCallDelta</a></li><li class="l2"><a href="#toolresultdelta">ToolResultDelta</a></li><li class="l2"><a href="#functionresultdelta">FunctionResultDelta</a></li><li class="l2"><a href="#codeexecutionresultdelta">CodeExecutionResultDelta</a></li><li class="l2"><a href="#urlcontextresultdelta">UrlContextResultDelta</a></li><li class="l2"><a href="#googlesearchresultdelta">GoogleSearchResultDelta</a></li><li class="l2"><a href="#mcpservertoolresultdelta">McpServerToolResultDelta</a></li><li class="l2"><a href="#filesearchresultdelta">FileSearchResultDelta</a></li><li class="l2"><a href="#googlemapsresultdelta">GoogleMapsResultDelta</a></li><li class="l2"><a href="#textannotationdelta">TextAnnotationDelta</a></li><li class="l2"><a href="#errorevent">ErrorEvent</a></li><li class="l2"><a href="#stepstart">StepStart</a></li><li class="l2"><a href="#stepdelta">StepDelta</a></li><li class="l2"><a href="#stepdeltadata">StepDeltaData</a></li><li class="l2"><a href="#argumentsdelta">ArgumentsDelta</a></li><li class="l2"><a href="#servertoolcalldelta">ServerToolCallDelta</a></li><li class="l2"><a href="#retrievalcalldelta">RetrievalCallDelta</a></li><li class="l2"><a href="#servertoolresultdelta">ServerToolResultDelta</a></li><li class="l2"><a href="#retrievalresultdelta">RetrievalResultDelta</a></li><li class="l2"><a href="#stepstop">StepStop</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
