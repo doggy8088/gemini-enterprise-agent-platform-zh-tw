@@ -90,7 +90,7 @@ Agent Platform 提供下列類型的稽核記錄：
 - 稽核記錄資料，是保存在記錄條目 `protoPayload` 欄位中的
   [`AuditLog`](https://docs.cloud.google.com/logging/docs/reference/audit/auditlog/rest/Shared.Types/AuditLog.md.txt) 物件。
 
-  - `@type` 欄位設定為 `\"type.googleapis.com/google.cloud.audit.AuditLog\"`。
+  - `@type` 欄位設定為 `"type.googleapis.com/google.cloud.audit.AuditLog"`。
   - `serviceName` 欄位標示寫入稽核記錄的服務。此欄位的格式因服務而異。
 - 選用的服務專屬稽核資訊，是服務專屬的
   物件。在較早的整合中，此物件保存在 `AuditLog` 物件的 `serviceData`

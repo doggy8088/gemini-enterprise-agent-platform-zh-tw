@@ -87,7 +87,7 @@ Memory Bank 包含以下功能：
 
 4. **(Memory Bank)** 產生或建立記憶：
 
-   - **`GenerateMemories`**：在指定的間隔（例如每個工作階段結束時或每個回合結束時），代理程式可觸發使用對話歷史記錄來產生記憶。有關使用者的事實會自動從對話歷史記錄中擷取，以便在目前或未來的工��階段中使用。
+   - **`GenerateMemories`**：在指定的間隔（例如每個工作階段結束時或每個回合結束時），代理程式可觸發使用對話歷史記錄來產生記憶。有關使用者的事實會自動從對話歷史記錄中擷取，以便在目前或未來的工作階段中使用。
 
    - **`CreateMemory`**：您的代理程式可以直接將記憶寫入 Memory Bank。舉例來說，代理程式可以決定何時應寫入記憶，以及應儲存哪些資訊（將記憶作為工具）。當您希望代理程式對擷取哪些事實有更多控制權時，請使用 `CreateMemory`。
 
@@ -107,7 +107,7 @@ Memory Bank 包含以下功能：
 
 ### 提示詞注入的安全風險
 
-除了 [Agent Platform 共用責任](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/shared-responsibility)所列的安全責任外，使用長期記憶時，還須考量可能影響代理程式的提示詞注入與記憶汙染風險。記憶汙染是指錯誤資訊被儲存到 Memory Bank 中，代理程式之後可能在未來的工��階段中依據這些錯誤或惡意資訊運作。
+除了 [Agent Platform 共用責任](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/shared-responsibility)所列的安全責任外，使用長期記憶時，還須考量可能影響代理程式的提示詞注入與記憶汙染風險。記憶汙染是指錯誤資訊被儲存到 Memory Bank 中，代理程式之後可能在未來的工作階段中依據這些錯誤或惡意資訊運作。
 
 若要降低記憶汙染的風險，您可以採取以下做法：
 
