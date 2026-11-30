@@ -1,0 +1,56 @@
+---
+title: "REST 資源：projects.locations.featurestores.entityTypes"
+original_title: "REST Resource: projects.locations.featurestores.entityTypes"
+source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes"
+lastmod: "2026-06-09T17:57:15+00:00"
+---
+
+# REST 資源：projects.locations.featurestores.entityTypes
+
+## 資源：EntityType
+
+實體類型是系統中需要建模並儲存相關資訊的物件類型。例如，driver 是一種實體類型，而 driver0 是實體類型 driver 的一個執行個體。
+欄位 `name` `string` 不可變更。EntityType 的名稱。格式：`projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entityType}`
+
+最後一部分 entityType 由用戶端指定。entityType 長度最多可為 64 個字元，且只能由 ASCII 拉丁字母 A-Z 和 a-z、底線 (_)，以及以字母開頭的 ASCII 數字 0-9 組成。在指定的特徵存放區下，此值是唯一的。
+`description` `string` 選填。EntityType 的說明。
+`createTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。此 EntityType 建立的時間戳記。
+
+使用 RFC 3339，產生的輸出一定會經過 Z 正規化，並使用 0、3、6 或 9 位小數。除了 "Z" 以外的位移也接受。範例："2014-10-02T15:01:23Z"、"2014-10-02T15:01:23.045123456Z" 或 "2014-10-02T15:01:23+05:30"。
+`updateTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。此 EntityType 最近一次更新的時間戳記。
+
+使用 RFC 3339，產生的輸出一定會經過 Z 正規化，並使用 0、3、6 或 9 位小數。除了 "Z" 以外的位移也接受。範例："2014-10-02T15:01:23Z"、"2014-10-02T15:01:23.045123456Z" 或 "2014-10-02T15:01:23+05:30"。
+`labels` `map (key: string, value: string)` 選填。用於組織 EntityType 的使用者定義中繼資料標籤。
+
+標籤鍵與值不得超過 64 個字元（Unicode 碼位），只能包含小寫字母、數字字元、底線與連字號。允許國際字元。
+
+如需更多資訊與標籤範例，請參閱 <https://goo.gl/xmQnxf>。一個 EntityType 最多可關聯 64 個使用者標籤（系統標籤除外）。" 系統保留的標籤鍵會以 "aiplatform.googleapis.com/" 為前綴，且不可變更。
+`etag` `string` 選填。用於執行一致的讀取-修改-寫入更新。若未設定，則會執行盲目「overwrite」更新。
+`monitoringConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/FeaturestoreMonitoringConfig`)`` 選填。此 EntityType 下所有值類型為（`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featureGroups.features#Feature.ValueType`）BOOL、STRING、DOUBLE 或 INT64 的特徵的預設監控設定。
+
+若此項目已填入並指定 \[FeaturestoreMonitoringConfig.monitoring_interval\]，則會啟用快照分析監控。否則會停用快照分析監控。
+`offlineStorageTtlDays` `integer` 選填。離線儲存空間中資料保留政策的設定。要儲存在離線儲存空間中的特徵值，以天為單位的 TTL。特徵存放區離線儲存空間會定期移除自特徵產生時間起，超過 `offlineStorageTtlDays` 的過時特徵值。若未設定（或明確設為 0），預設為 4000 天 TTL。
+`satisfiesPzs` `boolean` 僅供輸出。保留供日後使用。
+`satisfiesPzi` `boolean` 僅供輸出。保留供日後使用。
+
+| JSON 表示法 |
+|---|
+| ``` { "name": string, "description": string, "createTime": string, "updateTime": string, "labels": { string: string, ... }, "etag": string, "monitoringConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/FeaturestoreMonitoringConfig`) }, "offlineStorageTtlDays": integer, "satisfiesPzs": boolean, "satisfiesPzi": boolean } ``` |
+
+
+| ## 方法 ||
+|---|---|
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/create` | 在指定的 Featurestore 中建立新的 EntityType。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/delete` | 刪除單一 EntityType。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/deleteFeatureValues` | 從 Featurestore 刪除特徵值。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/exportFeatureValues` | 從目標 EntityType 的所有實體匯出特徵值。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/get` | 取得單一 EntityType 的詳細資料。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/getIamPolicy` | 取得資源的存取控制政策。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/importFeatureValues` | 從來源儲存空間將特徵值匯入 Featurestore。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/list` | 列出指定 Featurestore 中的 EntityType。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/patch` | 更新單一 EntityType 的參數。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/readFeatureValues` | 讀取 EntityType 中特定實體的特徵值。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/setIamPolicy` | 設定指定資源的存取控制政策。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/streamingReadFeatureValues` | 讀取多個實體的特徵值。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/testIamPermissions` | 傳回呼叫者在指定資源上擁有的權限。 |
+| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.featurestores.entityTypes/writeFeatureValues` | 寫入 EntityType 中一或多個實體的特徵值。 |
