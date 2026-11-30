@@ -121,7 +121,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table>
-<p>如要使用預設的資料分割，請在 Google Cloud 主控台中接受預設值，或在 API 中將 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#inputdataconfig">split</a> 欄位留空。</p>
+<p>如要使用預設的資料分割，請在 Google Cloud 主控台中接受預設值，或在 API 中將 <a href="../../reference/rest/v1/projects.locations.trainingPipelines.html#inputdataconfig">split</a> 欄位留空。</p>
 <p>如果您想控制資料如何分割成各個集合，可以使用下列選項：</p>
 <ul>
 <li><a href="../../machine-learning/general/ml-use.html#ml-use-unstructured">手動分割</a></li>
@@ -144,7 +144,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>上傳資料後，您可以在 Google Cloud 主控台的清單檢視中選取一或多個項目，並使用 <strong>Assign ML use</strong> 下拉式選單，為特定資料項目設定或更新 <code>ml_use</code> 值。</p>
 <p>如果您再次上傳資料檔案，即使 ml_use 值已變更，也不會更新 <code>ml_use</code> 值。您無法在匯入後使用 Agent Platform API 更新 <code>ml_use</code> 值。</p>
 <h3 id="ml_use_4">使用 ml_use 標籤</h3>
-<p>訓練模型時，請在 Google Cloud 主控台中為資料分割指定 <strong>Manual (Advanced)</strong>。如果您使用 Agent Platform API 進行訓練，請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#filtersplit">FilterSplit</a> 物件，將訓練篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=training</code>，驗證篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=validation</code>，測試篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=test</code>。例如：</p>
+<p>訓練模型時，請在 Google Cloud 主控台中為資料分割指定 <strong>Manual (Advanced)</strong>。如果您使用 Agent Platform API 進行訓練，請使用 <a href="../../reference/rest/v1/projects.locations.trainingPipelines.html#filtersplit">FilterSplit</a> 物件，將訓練篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=training</code>，驗證篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=validation</code>，測試篩選器指定為 <code>labels.aiplatform.googleapis.com/ml_use=test</code>。例如：</p>
 <pre><code class="language-python">model = job.run(
 dataset=dataset,
 model_display_name=_name,
@@ -154,14 +154,14 @@ test_filter_split=&quot;labels.aiplatform.googleapis.com/ml_use=test&quot;)
 </code></pre>
 <p>任何具有 <code>ml_use</code> 值的資料項目，都會被指派到指定的集合。未設定 <code>ml_use</code> 的資料項目，則會被排除在訓練程序之外。</p>
 <h2 id="_2">資料篩選分割</h2>
-<p>您可以使用其他標籤（ml-use 以外）與其他欄位，透過 Agent Platform API 中的 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#filtersplit">FilterSplit</a> 物件來分割資料。例如，您可以將 <code>trainingFilter</code> 設為 <code>labels.flower=rose</code>，<code>validationFilter</code> 設為 <code>labels.flower=daisy</code>，<code>testFilter</code> 設為 <code>labels.flower=dahlia</code>。此設定會將所有標記為 <code>rose</code> 的資料加入訓練集，所有標記為 <code>daisy</code> 的資料加入驗證集，所有標記為 <code>dahlia</code> 的資料加入測試集。</p>
+<p>您可以使用其他標籤（ml-use 以外）與其他欄位，透過 Agent Platform API 中的 <a href="../../reference/rest/v1/projects.locations.trainingPipelines.html#filtersplit">FilterSplit</a> 物件來分割資料。例如，您可以將 <code>trainingFilter</code> 設為 <code>labels.flower=rose</code>，<code>validationFilter</code> 設為 <code>labels.flower=daisy</code>，<code>testFilter</code> 設為 <code>labels.flower=dahlia</code>。此設定會將所有標記為 <code>rose</code> 的資料加入訓練集，所有標記為 <code>daisy</code> 的資料加入驗證集，所有標記為 <code>dahlia</code> 的資料加入測試集。</p>
 <p>如果您依多個欄位篩選，一個資料項目可能符合多個篩選器。在這種情況下，訓練集優先，其次是驗證集，再其次是測試集。換句話說，一個項目只有在符合測試集篩選器、但不符合訓練或驗證篩選器時，才會被放入測試集。如果一個項目不符合任何集合的篩選器，它會被排除在訓練之外。</p>
 <p>請勿使用與模型將要預測的內容相關的類別來進行資料分割；您的每個集合都必須反映模型用來進行預測的資料範圍。（例如，對於預期依花卉類型分類圖片的模型，請勿使用先前所述的篩選器。）</p>
 <p>如果您不想讓某個篩選器符合任何項目，請將其設為 "<code>-</code>"（減號）。</p>
 <h2 id="_3">數學分割</h2>
 <p>數學分割也稱為「比例分割」。</p>
 <p>依預設，您的資料會依您的資料類型的預設百分比，隨機分割成各個集合。您可以將百分比變更為任何總和為 100 的值（對於 Agent Platform API，請使用總和為 1.0 的比例）。</p>
-<p>如要變更百分比（比例），請使用 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines.md.txt#FractionSplit">FractionSplit</a> 物件來定義您的比例。對於圖片資料類型，您也可以在訓練模型時，使用 Google Cloud 主控台更新分割百分比。</p></article>
+<p>如要變更百分比（比例），請使用 <a href="../../reference/rest/v1/projects.locations.trainingPipelines.html#FractionSplit">FractionSplit</a> 物件來定義您的比例。對於圖片資料類型，您也可以在訓練模型時，使用 Google Cloud 主控台更新分割百分比。</p></article>
 <div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/ml-use" target="_blank" rel="noopener">ML Use</a>｜最後更新：2026-11-20</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">非結構化資料的手動分割</a></li><li class="l3"><a href="#ml_use">為 ml_use 標籤設定值</a></li><li class="l3"><a href="#ml_use_4">使用 ml_use 標籤</a></li><li class="l2"><a href="#_2">資料篩選分割</a></li><li class="l2"><a href="#_3">數學分割</a></li></ul></aside>
