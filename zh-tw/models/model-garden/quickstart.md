@@ -83,7 +83,7 @@ Playground 由預先部署的 Gemini Enterprise Agent Platform [線上預測端�
 ## 試用 Spaces
 
 > [!NOTE]
-> **Note:** Spaces 僅適用於不受組織管轄的專案。如要瞭解如何建立沒有組織的專案，請參閱[建立專案](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#creating_a_project)。
+> **注意：** Spaces 僅適用於不受組織管轄的專案。如要瞭解如何建立沒有組織的專案，請參閱[建立專案](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#creating_a_project)。
 
 如要啟動模型，請開啟支援模型的模型卡，並在 **Try out Spaces** 面板中按一下要啟動的 Space。部署所使用的機器以及代管應用程式的 Cloud Run 執行個體都會產生費用。
 

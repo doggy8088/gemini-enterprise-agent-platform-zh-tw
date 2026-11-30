@@ -166,7 +166,7 @@ Destination resource type Attribute Details
 `destination.unregistered.host` Value type String Supported values Hostname (for example, `'google.com'`, `'example.com'`) Supported operations `==`, `!=`, `in`, `.startsWith()`, `.endsWith()`, `.contains()` `destination.unregistered.path` Value type String Supported values Request path (for example, `'/admin'`, `'/api/v1'`) Supported operations `==`, `!=`, `in`, `.startsWith()`, `.endsWith()`, `.contains()` `destination.unregistered.method` Value type String Supported values HTTP method (for example, `'get'`, `'post'`, `'put'`, `'delete'`) Supported operations `==`, `!=`, `in`
 
 > [!NOTE]
-> **Note:** The `startsWith()`, `endsWith()`,
+> **注意：** The `startsWith()`, `endsWith()`,
 > and `contains()` functions (or `STARTS_WITH`,
 > `ENDS_WITH`, and `CONTAINS`) are supported only for the
 > `destination.unregistered.host` and

@@ -49,7 +49,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 對於縮小規模的模型，與原始基準模型相比，您也可以減少擴增與正則化的量。
 
 > [!NOTE]
-> **Note:** 如果縮小規模的模型帶來延遲提升，那麼在放大模型規模時，*可能*會轉化為準確度提升。這是因為延遲提升讓您有更多*餘裕*在保持相同最終延遲的情況下放大模型規模。
+> **注意：** 如果縮小規模的模型帶來延遲提升，那麼在放大模型規模時，*可能*會轉化為準確度提升。這是因為延遲提升讓您有更多*餘裕*在保持相同最終延遲的情況下放大模型規模。
 
 #### 縮小規模的模型範例
 
@@ -64,7 +64,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 [Spinenet 搜尋](https://arxiv.org/abs/1912.05027)是另一個將模型縮放與 Agent Platform Neural Architecture Search 搭配使用的範例。在第一階段搜尋中，它縮小了通道數量與影像大小。
 
 > [!NOTE]
-> **Note:** 對於您的應用程式，縮小模型規模的規則可能有所不同。
+> **注意：** 對於您的應用程式，縮小模型規模的規則可能有所不同。
 
 ### 以組合為基礎的代理任務
 
@@ -105,7 +105,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 ![學習率。](https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/machine-learning/training/neural-architecture-search/images/learning_rates.png)
 
 > [!NOTE]
-> **Note:** 如果您的訓練大約為三到四個 epoch，請根據步驟而非 epoch 使用學習率衰減率。
+> **注意：** 如果您的訓練大約為三到四個 epoch，請根據步驟而非 epoch 使用學習率衰減率。
 
 #### 額外平滑處理
 
@@ -435,7 +435,7 @@ gcloud storage cat gs://<path to 'model_selection_dir'>/MODEL_SELECTION_STATE.js
 請注意，如果第一次反覆中有超過 20% 的試驗失敗，請取消模型選擇工作並找出失敗的根本原因。這可能是[搜尋空間或批次大小與學習率設定的問題](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/proxy-task-design#oom_error)。
 
 > [!NOTE]
-> **Note:** 如果您取消父模型選擇控制器（Custom 分頁）工作，則也必須手動取消子 NAS 工作（NAS 分頁）。
+> **注意：** 如果您取消父模型選擇控制器（Custom 分頁）工作，則也必須手動取消子 NAS 工作（NAS 分頁）。
 
 #### 使用內部部署延遲裝置進行模型選擇
 
@@ -772,7 +772,7 @@ gcloud storage cp gs://<path to 'search_controller_dir'>/* /your/local/dir
 - \[選用\] 在訓練結束時執行一次驗證分數評估，這可以節省多次評估成本。
 
 > [!NOTE]
-> **Note:** 如果您取消父代理任務搜尋控制器（Custom 分頁）工作，則也應手動取消子代理任務 NAS 工作（NAS 分頁）。
+> **注意：** 如果您取消父代理任務搜尋控制器（Custom 分頁）工作，則也應手動取消子代理任務 NAS 工作（NAS 分頁）。
 
 #### 使用內部部署延遲裝置進行代理任務搜尋
 

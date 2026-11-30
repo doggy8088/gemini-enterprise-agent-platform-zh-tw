@@ -74,7 +74,7 @@ Gemini Enterprise Agent Platform 上的 RAG Engine 可讓您根據
   資料刪除後即無法復原。若要再次開始使用 RAG Engine，您必須呼叫 `UpdateRagEngineConfig` API 來更新層級。
 
 > [!NOTE]
-> **Note:** `v1beta1` 版本的 Enterprise 層級已更名為 Scaled 層級。
+> **注意：** `v1beta1` 版本的 Enterprise 層級已更名為 Scaled 層級。
 
 ## 取得專案設定
 

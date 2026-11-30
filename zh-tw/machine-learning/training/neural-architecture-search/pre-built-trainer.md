@@ -30,7 +30,7 @@ Agent Platform Neural Architecture Search 預先建置訓練器要求您的資�
 如要轉換自訂資料，請使用隨[您下載的範例程式碼與公用程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/environment-setup.md.txt#download-samples)附帶的剖析指令碼。如要自訂資料剖析，請修改 [tf_vision/dataloaders/\*_input.py](https://github.com/google/vertex-ai-nas/blob/main/tf_vision/dataloaders/retinanet_input.py) 檔案。
 
 > [!NOTE]
-> **Note:** 對於影像分類與物件偵測，類別總數包含一個索引值為 0 的背景類別。
+> **注意：** 對於影像分類與物件偵測，類別總數包含一個索引值為 0 的背景類別。
 
 進一步瞭解 [`TFRecord` 與 `tf.train.Example`](https://www.tensorflow.org/tutorials/load_data/tfrecord)。
 

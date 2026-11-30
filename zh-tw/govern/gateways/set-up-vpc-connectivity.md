@@ -383,7 +383,7 @@ Agent Gateway 僅支援最多單一傳遞躍點的[傳遞性 DNS 對等互連](h
 1. **建立安全群組**：[在 Google Admin 控制台](https://knowledge.workspace.google.com/admin/groups/control-access-to-sensitive-data-with-security-groups)中，或執行 [`gcloud identity groups create`](https://docs.cloud.google.com/sdk/gcloud/reference/identity/groups/create) 指令，[建立安全群組](https://docs.cloud.google.com/identity/docs/how-to/update-group-to-security-group)。
 
    > [!NOTE]
-   > **Note:** To add [service
+   > **注意：** To add [service
    > agents](https://docs.cloud.google.com/iam/docs/service-account-types#service-agents) to a Google group, you must turn on the [external
    > members](https://support.google.com/a/answer/167097#zippy=%2Ccan-external-users-participate-in-groups) option for the group.
 

@@ -10,7 +10,7 @@ lastmod: "2026-11-20T00:25:16+00:00"
 <br />
 
 > [!NOTE]
-> **Note:** Agent Platform 與 Google Cloud 主控台有時會將來源發行版稱為「package」（套件），這是 ["distribution package"（發行套件）](https://packaging.python.org/glossary/#term-Distribution-Package) 的簡稱。每個來源發行版可以包含一或多個 ["import package"（匯入套件）](https://packaging.python.org/glossary/#term-Import-Package)。本文件使用「package」一詞來指匯入套件。
+> **注意：** Agent Platform 與 Google Cloud 主控台有時會將來源發行版稱為「package」（套件），這是 ["distribution package"（發行套件）](https://packaging.python.org/glossary/#term-Distribution-Package) 的簡稱。每個來源發行版可以包含一或多個 ["import package"（匯入套件）](https://packaging.python.org/glossary/#term-Import-Package)。本文件使用「package」一詞來指匯入套件。
 
 ## 建立來源發行版的替代方案
 

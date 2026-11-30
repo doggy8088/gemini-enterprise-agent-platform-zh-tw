@@ -48,7 +48,7 @@ Google 不支援將 [Private Service Connect 後端](https://docs.cloud.google.c
 ### ServiceAttachment 重用
 
 > [!NOTE]
-> **Note:** 本節說明網路資源重用，這與[模型共同託管](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/model-co-hosting.md.txt)不同，後者說明使用 `DeploymentResourcePool` 的運算資源重用。
+> **注意：** 本節說明網路資源重用，這與[模型共同託管](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/model-co-hosting.md.txt)不同，後者說明使用 `DeploymentResourcePool` 的運算資源重用。
 
 當多個 Gemini Enterprise Agent Platform 預測端點設定為使用 Private Service Connect，且具有相同的專案允許清單時，它們可能會共用同一個 `ServiceAttachment` 資源。這可讓允許清單中的消費者專案，透過同一個 `ServiceAttachment` 連線至這些預測端點。此重用並不保證一定發生。
 

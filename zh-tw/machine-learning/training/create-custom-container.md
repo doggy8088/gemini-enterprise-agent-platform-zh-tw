@@ -15,7 +15,7 @@ lastmod: "2026-11-20T00:25:30+00:00"
 2. 將容器映像檔推送至 Artifact Registry。
 
 > [!NOTE]
-> **Note:** Agent Platform 支援在 Artifact Registry 或 Docker Hub 上使用容器映像檔進行 Gemini Enterprise Agent Platform 無伺服器訓練。本指南著重於在 Agent Platform 上使用 Artifact Registry。
+> **注意：** Agent Platform 支援在 Artifact Registry 或 Docker Hub 上使用容器映像檔進行 Gemini Enterprise Agent Platform 無伺服器訓練。本指南著重於在 Agent Platform 上使用 Artifact Registry。
 
 ## 開始之前
 

@@ -31,7 +31,7 @@ lastmod: "2026-11-20T00:25:16+00:00"
    您必須具備這些權限，才能使用 Gemini Enterprise Agent Platform Pipelines 執行管線。
 
    > [!NOTE]
-   > **Note:** 如果這是您第一次使用 Gemini Enterprise Agent Platform Pipelines 在專案中建立管線執行作業，請確認您也具備 `**aiplatform.metadataStores.create**` 權限。
+   > **注意：** 如果這是您第一次使用 Gemini Enterprise Agent Platform Pipelines 在專案中建立管線執行作業，請確認您也具備 `**aiplatform.metadataStores.create**` 權限。
 
 ## 執行 ML 模型訓練管線
 

@@ -76,7 +76,7 @@ lastmod: "2026-11-20T00:25:09+00:00"
 
   <br />
 
-  **Note** : 如果您使用 Agent Platform SDK for Python，可以省略 `base_output_dir` 屬性。在這種情況下，Gemini Enterprise Agent Platform 會將模型構件輸出至暫存目錄中具備時間戳記的目錄。如需詳細資訊，請參閱：
+  **注意：** 如果您使用 Agent Platform SDK for Python，可以省略 `base_output_dir` 屬性。在這種情況下，Gemini Enterprise Agent Platform 會將模型構件輸出至暫存目錄中具備時間戳記的目錄。如需詳細資訊，請參閱：
 
   <br />
 
@@ -185,7 +185,7 @@ lastmod: "2026-11-20T00:25:09+00:00"
 
 使用下列程式碼範例，透過 [`trainingPipeline` 資源的 `create` 方法](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.trainingPipelines/create.md.txt)建立訓練管道。
 
-**Note:** 如果您想將此管道設定為建立新的模型「版本」，可以在 `trainingPipeline` 欄位中選擇性地加入 `PARENT_MODEL`。
+**注意：** 如果您想將此管道設定為建立新的模型「版本」，可以在 `trainingPipeline` 欄位中選擇性地加入 `PARENT_MODEL`。
 
 如需進一步瞭解，請參閱[使用 Gemini Enterprise Agent Platform Model Registry 進行模型版本管理](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/model-registry/versioning.md.txt)。
 
@@ -341,7 +341,7 @@ POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locati
 #### curl
 
 > [!NOTE]
-> **Note:** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)，Cloud Shell 會自動讓您登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
+> **注意：** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)，Cloud Shell 會自動讓您登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
 
 
 將要求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：
@@ -357,7 +357,7 @@ curl -X POST \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
+> **注意：** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
 
 
 將要求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：
@@ -990,7 +990,7 @@ POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locati
 #### curl
 
 > [!NOTE]
-> **Note:** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)，Cloud Shell 會自動讓您登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
+> **注意：** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)，Cloud Shell 會自動讓您登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
 
 
 將要求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：
@@ -1006,7 +1006,7 @@ curl -X POST \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
+> **注意：** 下列指令假設您已執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt)，以使用者帳戶登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前使用中的帳戶。
 
 
 將要求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：

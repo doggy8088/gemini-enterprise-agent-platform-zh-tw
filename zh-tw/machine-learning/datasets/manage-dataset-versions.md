@@ -22,7 +22,7 @@ lastmod: "2026-11-20T00:25:30+00:00"
 > [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 > [!NOTE]
-> **Note:** 這項功能僅適用於圖片資料集，且只能透過 Gemini Enterprise Agent Platform REST API 存取。它是為需要以程式化方式管理版本，以利譜系追蹤與重現性的進階使用者所設計。
+> **注意：** 這項功能僅適用於圖片資料集，且只能透過 Gemini Enterprise Agent Platform REST API 存取。它是為需要以程式化方式管理版本，以利譜系追蹤與重現性的進階使用者所設計。
 
 Gemini Enterprise Agent Platform 可讓您為資料集建立版本。這項功能有助於重現性、追溯性與資料集譜系管理。
 

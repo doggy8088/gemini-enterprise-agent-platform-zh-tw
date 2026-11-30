@@ -23,7 +23,7 @@ Agent Retrieval（原 Vector Search 2.0）支援使用 ETag（entity tag）的**
    - 若**不相符**，操作會被阻擋，伺服器會傳回 `ABORTED` 錯誤（HTTP **409 Conflict**）。
 
 > [!NOTE]
-> **Note:** 若您的請求省略 ETag，Agent Retrieval 會直接覆寫現有資料，不檢查衝突。
+> **注意：** 若您的請求省略 ETag，Agent Retrieval 會直接覆寫現有資料，不檢查衝突。
 
 ## 擷取 ETag
 
@@ -38,7 +38,7 @@ ETag 可透過下列方式擷取：
   `{ "id": "movie-789", "etag": "a3b8c1d9-e4f2-4a1b-9c8d-0e6f7a8b9c0d"}`
 
   > [!NOTE]
-  > **Note:** 匯入工作期間發生的任何錯誤，都會寫入必要欄位 `error_uri` 所指定 URI 前置字元處的檔案。
+  > **注意：** 匯入工作期間發生的任何錯誤，都會寫入必要欄位 `error_uri` 所指定 URI 前置字元處的檔案。
 
 - **Export API（`ExportDataObjects`）**：當您將資料從 Agent Retrieval 匯出至 Cloud Storage 時，產生的標準 JSONL 資料檔案會包含所有已匯出 Data Object 的 ETag。
 

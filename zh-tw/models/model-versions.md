@@ -14,7 +14,7 @@ lastmod: "2026-11-24T18:09:53+00:00"
 下表列出正式發布 (GA) 的模型及其淘汰日期。淘汰時程可能會延長，但不會提前至所列日期之前。
 
 > [!NOTE]
-> **Note:** 這些表格未包含 Preview 模型。每個 Preview 模型的文件頁面都會列出其版本 ID 與發布日期。如需可用 Preview 模型的詳細資訊，請參閱 [Google 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt)頁面的 Preview 部分。
+> **注意：** 這些表格未包含 Preview 模型。每個 Preview 模型的文件頁面都會列出其版本 ID 與發布日期。如需可用 Preview 模型的詳細資訊，請參閱 [Google 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt)頁面的 Preview 部分。
 
 ### 發布後至少可用 12 個月的模型
 

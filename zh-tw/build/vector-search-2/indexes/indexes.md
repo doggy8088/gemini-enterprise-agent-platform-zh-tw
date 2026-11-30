@@ -25,7 +25,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 | Dense ScaNN | 否 | 是 | 使用效能最佳化基礎架構時，dense 向量欄位的特徵正規化設定。 |
 
 > [!NOTE]
-> **Note:** 服務會指派唯讀欄位 `name`、`create_time` 與 `update_time`。
+> **注意：** 服務會指派唯讀欄位 `name`、`create_time` 與 `update_time`。
 
 ### 專用基礎架構
 
@@ -97,7 +97,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 | Unit L2 | `UNIT_L2_NORM` | 將向量正規化為單位 L2 範數。 |
 
 > [!NOTE]
-> **Note:** 若基礎架構模式為儲存空間最佳化，請勿指定特徵正規化。
+> **注意：** 若基礎架構模式為儲存空間最佳化，請勿指定特徵正規化。
 
 ## 建立 ANN Index
 
@@ -106,7 +106,7 @@ Data Object 的字串、數值與布林欄位會下推至 Index，以支援行�
 為了最佳化運算成本，您可以精確指定哪些欄位應可篩選（`filter_fields`），哪些欄位僅應作為酬載儲存（`store_fields`）。
 
 > [!NOTE]
-> **Note:** Index 一律參照您在 Collection 向量結構定義中宣告的單一向量欄位。請先建立 Collection 及其向量結構定義，再針對其向量欄位建立 Index。
+> **注意：** Index 一律參照您在 Collection 向量結構定義中宣告的單一向量欄位。請先建立 Collection 及其向量結構定義，再針對其向量欄位建立 Index。
 
 下列範例示範如何 在 ID 為 `COLLECTION_ID` 的 Collection 中建立 Index `INDEX_ID`。
 
@@ -149,7 +149,7 @@ POST https://vectorsearch.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATI
 #### curl (Linux, macOS, or Cloud Shell)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：
@@ -165,7 +165,7 @@ curl -X POST \
 #### PowerShell (Windows)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，並執行下列指令：
@@ -217,7 +217,7 @@ Invoke-WebRequest `
 #### Linux, macOS, or Cloud Shell
 
 > [!NOTE]
-> **Note:** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
 
 ```bash
 gcloud vector-search collections indexes create INDEX_ID \
@@ -232,7 +232,7 @@ gcloud vector-search collections indexes create INDEX_ID \
 #### Windows (PowerShell)
 
 > [!NOTE]
-> **Note:** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
 
 ```bash
 gcloud vector-search collections indexes create INDEX_ID `
@@ -247,7 +247,7 @@ gcloud vector-search collections indexes create INDEX_ID `
 #### Windows (cmd.exe)
 
 > [!NOTE]
-> **Note:** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init) 初始化 Google Cloud CLI 的驗證與專案；或執行 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)。
 
 ```bash
 gcloud vector-search collections indexes create INDEX_ID ^
@@ -323,7 +323,7 @@ GET https://vectorsearch.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATIO
 #### curl (Linux, macOS, or Cloud Shell)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：
@@ -337,7 +337,7 @@ curl -X GET \
 #### PowerShell (Windows)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：
@@ -476,7 +476,7 @@ GET https://vectorsearch.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATIO
 #### curl (Linux, macOS, or Cloud Shell)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：
@@ -490,7 +490,7 @@ curl -X GET \
 #### PowerShell (Windows)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：
@@ -635,7 +635,7 @@ DELETE https://vectorsearch.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
 #### curl (Linux, macOS, or Cloud Shell)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI，或使用會自動為您登入 `gcloud` CLI 的 [Cloud Shell](https://docs.cloud.google.com/shell/docs.md.txt)。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：
@@ -649,7 +649,7 @@ curl -X DELETE \
 #### PowerShell (Windows)
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 以您的使用者帳號登入 `gcloud` CLI。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list.md.txt) 檢查目前有效的帳號。
 
 
 執行下列指令：

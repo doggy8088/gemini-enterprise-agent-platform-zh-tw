@@ -10,7 +10,7 @@ lastmod: "2026-11-20T00:25:30+00:00"
 ## 支援的 Gemini Enterprise 嵌入模型
 
 > [!NOTE]
-> **Note:** 嵌入模型的支援受 Gemini Enterprise 版本管理與生命週期規範約束。詳情（包括淘汰日期）請參閱[模型版本與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt)。
+> **注意：** 嵌入模型的支援受 Gemini Enterprise 版本管理與生命週期規範約束。詳情（包括淘汰日期）請參閱[模型版本與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt)。
 
 Agent Retrieval（原 Vector Search 2.0）支援下列嵌入模型：
 
@@ -19,7 +19,7 @@ Agent Retrieval（原 Vector Search 2.0）支援下列嵌入模型：
 - Text --- 專精於（僅英文與多語言）及原始碼資料。
 
 > [!NOTE]
-> **Note:** 多模態嵌入（`multimodalembedding@001`）的支援即將推出。
+> **注意：** 多模態嵌入（`multimodalembedding@001`）的支援即將推出。
 
 下表提供每個支援模型的詳細資訊。
 
@@ -33,7 +33,7 @@ Agent Retrieval（原 Vector Search 2.0）支援下列嵌入模型：
 | `text-multilingual-embedding-002` | 專精於多語言任務。 | 768 | 2048 | [支援的文字語言](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api.md.txt#supported_text_languages) | [API 限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings.md.txt#api_limits) |
 
 > [!NOTE]
-> **Note:** 如需 `gemini-embedding-001` 的技術詳細資訊，請前往 [Gemini Embedding: Generalizable Embeddings from Gemini](https://deepmind.google/research/publications/157741/)。
+> **注意：** 如需 `gemini-embedding-001` 的技術詳細資訊，請前往 [Gemini Embedding: Generalizable Embeddings from Gemini](https://deepmind.google/research/publications/157741/)。
 
 ## 建立具有自動產生嵌入的 Collection
 

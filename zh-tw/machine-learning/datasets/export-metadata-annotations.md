@@ -234,7 +234,7 @@ Invoke-WebRequest `
 匯出檔案的格式與您可用來[將資料匯入 Agent Platform](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/classification/create-dataset.md.txt#import-data) 的 JSON Lines 匯入檔案格式相同。此格式取決於資料類型（圖片或表格）與目標（例如物件追蹤、實體擷取或分類）。例如，如果您匯出用於單一標籤圖片分類的註解集，則每個 JSON Lines 檔案的每一行都會依照 [`gs://google-cloud-aiplatform/schema/dataset/ioformat/image_classification_single_label_io_format_1.0.0.yaml` schema 檔案](https://storage.cloud.google.com/google-cloud-aiplatform/schema/dataset/ioformat/image_classification_single_label_io_format_1.0.0.yaml) 的格式編排，如[準備圖片資料](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/image-data/classification/prepare-data.md.txt)所述。
 
 > [!NOTE]
-> **Note:** 如果您匯出的資料集*沒有*任何註解，在嘗試為特定目標匯入資料之前，請先確認匯出所建立的欄位。例如，如果您匯出沒有註解的圖片資料集，匯出的 JSON Lines 檔案會包含一個空的 `classificationAnnotations` 陣列。此欄位僅適用於特定目標及其對應的 YAML schema 檔案。如要進一步瞭解，請參閱[準備訓練資料頁面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training-overview.md.txt)。
+> **注意：** 如果您匯出的資料集*沒有*任何註解，在嘗試為特定目標匯入資料之前，請先確認匯出所建立的欄位。例如，如果您匯出沒有註解的圖片資料集，匯出的 JSON Lines 檔案會包含一個空的 `classificationAnnotations` 陣列。此欄位僅適用於特定目標及其對應的 YAML schema 檔案。如要進一步瞭解，請參閱[準備訓練資料頁面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training-overview.md.txt)。
 
 ## 後續步驟
 

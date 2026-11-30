@@ -408,7 +408,7 @@ TPU 配額請參閱「申請配額」一節。
 
     # @markdown 接著填寫一些請求參數：
 
-    # @markdown **Note**：對於 Hex-LLM，前置字首快取僅對超過特定長度的提示詞生效（預設為 512 tokens，可使用 [prefill_len_padding](http://cloud/gemini-enterprise-agent-platform/models/open-models/use-hex-llm#config-server) 設定）。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
+    # @markdown **注意**：對於 Hex-LLM，前置字首快取僅對超過特定長度的提示詞生效（預設為 512 tokens，可使用 [prefill_len_padding](http://cloud/gemini-enterprise-agent-platform/models/open-models/use-hex-llm#config-server) 設定）。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
 
     user_message = "Summarize: [LONG TEXT PLACEHOLDER]"  # @param {type: "string"}
     # @markdown 如果您遇到類似 `ServiceUnavailable: 503 Took too long to respond when processing` 的問題，可以減少輸出 token 的數量上限，例如將 `max_tokens` 設為 20。
@@ -417,7 +417,7 @@ TPU 配額請參閱「申請配額」一節。
 
     # @markdown 現在我們可以傳送請求。之後，您可以查看回應中 `usage.prompt_tokens_details` 的 `cached_tokens` 欄位，瞭解有多少提示詞 token 命中快取。
 
-    # @markdown **Note**：第一次執行時不會命中快取。請使用相同的 `user_message` 再次執行，應該就會命中快取。
+    # @markdown **注意**：第一次執行時不會命中快取。請使用相同的 `user_message` 再次執行，應該就會命中快取。
 
     import google.auth
     import openai
@@ -461,7 +461,7 @@ TPU 配額請參閱「申請配額」一節。
     import matplotlib.pyplot as plt
     import numpy as np
 
-    # @markdown **Note**：對於 Hex-LLM，前置字首快取僅對超過特定長度的提示詞生效（預設為 512 tokens，可使用 [prefill_len_padding](http://cloud/gemini-enterprise-agent-platform/models/open-models/use-hex-llm#config-server) 設定）。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
+    # @markdown **注意**：對於 Hex-LLM，前置字首快取僅對超過特定長度的提示詞生效（預設為 512 tokens，可使用 [prefill_len_padding](http://cloud/gemini-enterprise-agent-platform/models/open-models/use-hex-llm#config-server) 設定）。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
     prompt = "Summarize: [LONG TEXT PLACEHOLDER]"  # @param {type: "string"}
 
     # Warm up the prefix cache
@@ -752,7 +752,7 @@ Vertex Model Garden 的預先建置 vLLM 還支援將前置字首 kv 快取在 V
 
     # @markdown 接著填寫一些請求參數：
 
-    # @markdown **Note**：對於 vLLM，快取命中的最小單位是 token 區塊，預設為 32 tokens。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
+    # @markdown **注意**：對於 vLLM，快取命中的最小單位是 token 區塊，預設為 32 tokens。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
 
     user_message = "Summarize: [LONG TEXT PLACEHOLDER]"  # @param {type: "string"}
     # @markdown 如果您遇到類似 `ServiceUnavailable: 503 Took too long to respond when processing` 的問題，可以減少輸出 token 的數量上限，例如將 `max_tokens` 設為 20。
@@ -761,7 +761,7 @@ Vertex Model Garden 的預先建置 vLLM 還支援將前置字首 kv 快取在 V
 
     # @markdown 現在您可以傳送請求。之後，您可以查看回應中 `usage.prompt_tokens_details` 的 `cached_tokens` 欄位，瞭解有多少提示詞 token 命中快取。
 
-    # @markdown **Note**：第一次執行時不會命中快取。請使用相同的 `user_message` 再次執行，應該就會命中快取。請注意，在 GPU 記憶體或主機記憶體中命中都會計為快取命中。
+    # @markdown **注意**：第一次執行時不會命中快取。請使用相同的 `user_message` 再次執行，應該就會命中快取。請注意，在 GPU 記憶體或主機記憶體中命中都會計為快取命中。
 
     import google.auth
     import openai
@@ -805,7 +805,7 @@ Vertex Model Garden 的預先建置 vLLM 還支援將前置字首 kv 快取在 V
     import matplotlib.pyplot as plt
     import numpy as np
 
-    # @markdown **Note**：前置字首快取的效益對長提示詞更為明顯。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
+    # @markdown **注意**：前置字首快取的效益對長提示詞更為明顯。因此，請嘗試收集一些長文（例如莎士比亞的《哈姆雷特》），並替換下方的預留位置。
     prompt = "Summarize: [LONG TEXT PLACEHOLDER]"  # @param {type: "string"}
 
     # Warm up the prefix cache

@@ -160,7 +160,7 @@ Agent Retrieval 會直接執行內建的關鍵字比對。
 ## Datasets
 
 > [!NOTE]
-> **Note:** 資料集由 [Mercari](https://www.mercari.com/) 提供，Mercari 是在美國和日本都很受歡迎的線上交易市集。
+> **注意：** 資料集由 [Mercari](https://www.mercari.com/) 提供，Mercari 是在美國和日本都很受歡迎的線上交易市集。
 
 | Dataset | Description | Embedding Model | Embedding Task Type |
 |---|---|---|---|

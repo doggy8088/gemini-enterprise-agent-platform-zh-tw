@@ -41,7 +41,7 @@ lastmod: "2026-11-20T00:25:30+00:00"
    - **建立專案**：建立專案需要 Project Creator 角色（`roles/resourcemanager.projectCreator`），該角色包含 `resourcemanager.projects.create` 權限。[瞭解如何授予角色](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access).
 
    > [!NOTE]
-   > **Note**: 如果您不打算保留在此程序中建立的資源，請建立專案，而不要選取現有專案。完成這些步驟後，您可以刪除該專案，移除與專案相關的所有資源。
+   > **注意：** 如果您不打算保留在此程序中建立的資源，請建立專案，而不要選取現有專案。完成這些步驟後，您可以刪除該專案，移除與專案相關的所有資源。
 
 3.
    [確認已為您的 Google Cloud 專案啟用帳單](https://docs.cloud.google.com/billing/docs/how-to/verify-billing-enabled.md.txt#confirm_billing_is_enabled_on_a_project).

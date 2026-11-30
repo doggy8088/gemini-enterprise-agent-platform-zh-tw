@@ -204,7 +204,7 @@ POST https://ENDPOINT_PREFIXaiplatform.googleapis.com/v1/projects/PROJECT_ID/loc
 #### curl
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，
@@ -221,7 +221,7 @@ curl -X POST \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
 將請求主體儲存在名為 `request.json` 的檔案中，
@@ -310,7 +310,7 @@ GET https://ENDPOINT_PREFIXaiplatform.googleapis.com/v1/projects/PROJECT_ID/loca
 #### curl
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI ，或使用 [Cloud Shell](https://docs.cloud.google.com/shell/docs)（會自動為您登入 `gcloud` CLI）。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
 執行下列指令：
@@ -324,7 +324,7 @@ curl -X GET \
 #### PowerShell
 
 > [!NOTE]
-> **Note:** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
+> **注意：** 下列指令假設您已透過執行 [`gcloud init`](https://docs.cloud.google.com/sdk/gcloud/reference/init) 或 [`gcloud auth login`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login) ，以您的使用者帳戶登入 `gcloud` CLI 。您可以執行 [`gcloud auth list`](https://docs.cloud.google.com/sdk/gcloud/reference/auth/list) 查看目前使用中的帳戶。
 
 
 執行下列指令：
@@ -475,4 +475,4 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 BigQuery 資料表輸出作為新工作的輸入。
 
 > [!NOTE]
-> **Note:** 在極少數情況下，如果使用者在繼續前修改了工作的輸出檔案，系統會從修改後的輸出檔案繼續。系統不會驗證輸出檔案是否曾被修改。
+> **注意：** 在極少數情況下，如果使用者在繼續前修改了工作的輸出檔案，系統會從修改後的輸出檔案繼續。系統不會驗證輸出檔案是否曾被修改。

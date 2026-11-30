@@ -55,7 +55,7 @@ publishers/PUBLISHER/models/MODEL_NAME:ACTION
 也稱為*模型 ID*。若要查詢模型的模型 ID，請前往 Model Garden 中該模型的模型卡。如需模型卡連結，請參閱 [在 Model Garden 中探索 AI 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-garden/explore-models.md.txt) 中的模型清單。
 
 > [!NOTE]
-> **Note:** 部分端點使用專屬的發布者模型 ID，這類 ID 在 Model Garden 中沒有可見的模型卡。舉例來說，計算 Anthropic Claude 模型的 token 數量時，就會使用專屬的發布者模型 ID。如果您使用 `vertexai.allowedModels` 限制條件設定允許清單，除了目標 Claude 模型之外，還要將 `publishers/anthropic/models/count-tokens:predict` 加入允許值。詳情請參閱 [計算 Claude 模型的 token 數量](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/count-tokens.md.txt)。
+> **注意：** 部分端點使用專屬的發布者模型 ID，這類 ID 在 Model Garden 中沒有可見的模型卡。舉例來說，計算 Anthropic Claude 模型的 token 數量時，就會使用專屬的發布者模型 ID。如果您使用 `vertexai.allowedModels` 限制條件設定允許清單，除了目標 Claude 模型之外，還要將 `publishers/anthropic/models/count-tokens:predict` 加入允許值。詳情請參閱 [計算 Claude 模型的 token 數量](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/count-tokens.md.txt)。
 
 ### 模型動作
 

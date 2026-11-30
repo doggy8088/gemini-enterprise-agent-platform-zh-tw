@@ -42,7 +42,7 @@ Agent Platform 僅會擷取對模型端點的 API 呼叫所產生的儀表板指
 1. 在儀表板中的 Model observability 下方，按一下 **Show all metrics**，在 Google Cloud Observability 主控台中查看模型可觀測性儀表板。
 
 > [!NOTE]
-> **Note:** 只有在您或其他使用者曾對專案中的 MaaS 模型發出 API 呼叫時，才會顯示可觀測性部分。
+> **注意：** 只有在您或其他使用者曾對專案中的 MaaS 模型發出 API 呼叫時，才會顯示可觀測性部分。
 
 1. 如要查看特定模型或特定位置的指標，請在儀表板頁面頂端設定一或多個篩選器。
 
@@ -55,7 +55,7 @@ Agent Platform 僅會擷取對模型端點的 API 呼叫所產生的儀表板指
 1 秒選項需要專案開啟推論請求中繼資料記錄功能，並將 `_Default` 記錄值區升級至 Observability Analytics。如要開啟記錄功能，請參閱[啟用推論請求中繼資料記錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging.md.txt#enable)。
 
 > [!NOTE]
-> **Note:** 推論請求中繼資料記錄功能涵蓋 Gemini 與 Claude 模型，適用於 Provisioned Throughput 以及記錄所支援的所有隨用隨付選項。系統會收取 Cloud Logging 費用。
+> **注意：** 推論請求中繼資料記錄功能涵蓋 Gemini 與 Claude 模型，適用於 Provisioned Throughput 以及記錄所支援的所有隨用隨付選項。系統會收取 Cloud Logging 費用。
 
 如要查看這些選項，請按一下 **Show all metrics** 開啟模型可觀測性儀表板。支援 1 秒解析度的圖表，其標題列中會有下拉式選單：Model requests per second (QPS)、Token count by model、Model invocations by response code、Model invocations error rate (%)，以及 Tokens 部分中的圖表。每個下拉式選單都保留既有的 **1-minute resolution from metrics** 選項作為預設值，並新增 **1-second resolution from logs** 選項。選取 1 秒選項並將時間範圍設為 200 秒以下，即可看到每秒一個資料點；在較長的時間範圍下，每個資料點是其值區內每秒的平均值。在記錄功能開啟之前，1 秒選項會在圖表圖例中顯示「No inference request logs in this window. Turn on logging to see 1-second data.」，而 1 分鐘選項則照常運作。
 ![已選取 1 秒解析度選項的模型可觀測性圖表](https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/images/model-observability-1-second-option.png) A model observability chart with its drop-down set to a 1-second resolution from logs option.

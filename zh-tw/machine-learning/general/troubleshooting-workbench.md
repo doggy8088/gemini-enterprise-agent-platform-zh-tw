@@ -644,7 +644,7 @@ sudo systemctl start notebooks-collection-agent.service
 ### 修改 Notebooks Collection Agent 指令碼
 
 > [!NOTE]
-> **Note:** 除非有必要排解或解決執行個體的問題，否則請勿修改 Notebooks Collection Agent 指令碼。
+> **注意：** 除非有必要排解或解決執行個體的問題，否則請勿修改 Notebooks Collection Agent 指令碼。
 
 如要存取並編輯指令碼，請在您的執行個體中開啟終端機，或[使用 ssh
 連線至您的 Agent Platform Workbench 執行個體](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#ssh-connect)，
@@ -688,7 +688,7 @@ nano /opt/deeplearning/bin/notebooks_collection_agent.py
 儲存在 Cloud Storage 中，請完成下列步驟。
 
 > [!NOTE]
-> **Note:** 您必須擁有執行個體的終端機存取權限。終端機存取權限是在建立執行個體時手動設定的。終端機存取設定在執行個體建立後無法變更。
+> **注意：** 您必須擁有執行個體的終端機存取權限。終端機存取權限是在建立執行個體時手動設定的。終端機存取設定在執行個體建立後無法變更。
 
 #### 建立 Cloud Storage 值區（選用）
 
@@ -729,7 +729,7 @@ Cloud Storage 值區來儲存您的使用者資料。
 ### 使用 gcpdiag 調查卡在佈建狀態的執行個體
 
 > [!NOTE]
-> **Note:** 搭配 Private Google Access 使用 Agent Platform 來存取 Google Cloud API，以及使用 Web Proxy 進行向外存取時，執行個體必須設定為針對 [Private Google Access](https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt) 文件所列網域中的任何主機名稱，繞過任何 Web Proxy 或其他網路流量檢查或篩選裝置（例如次世代防火牆）。
+> **注意：** 搭配 Private Google Access 使用 Agent Platform 來存取 Google Cloud API，以及使用 Web Proxy 進行向外存取時，執行個體必須設定為針對 [Private Google Access](https://docs.cloud.google.com/vpc/docs/configure-private-google-access.md.txt) 文件所列網域中的任何主機名稱，繞過任何 Web Proxy 或其他網路流量檢查或篩選裝置（例如次世代防火牆）。
 
 [`gcpdiag`](https://gcpdiag.dev)
 是一套開放原始碼工具。它不是官方支援的 Google Cloud 產品。

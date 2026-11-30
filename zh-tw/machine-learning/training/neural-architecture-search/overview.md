@@ -134,7 +134,7 @@ lastmod: "2026-11-20T00:25:16+00:00"
 下表彙整了不同使用案例的一些數據點，以及相關的效能與成本。
 
 > [!NOTE]
-> **Note:** 此處顯示的部分數據點是針對非常大的模型，其完整訓練接近 10 天且使用多張 GPU。成本與效能會因您的資料與模型大小而異。請參閱[使用您的搜尋空間與訓練器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/overview.md.txt#custom_run)來判斷平均成本。
+> **注意：** 此處顯示的部分數據點是針對非常大的模型，其完整訓練接近 10 天且使用多張 GPU。成本與效能會因您的資料與模型大小而異。請參閱[使用您的搜尋空間與訓練器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/overview.md.txt#custom_run)來判斷平均成本。
 
 ![摘要。](https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/machine-learning/training/neural-architecture-search/machine-learning/training/neural-architecture-search/images/performance_summary.png)
 

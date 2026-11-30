@@ -71,7 +71,7 @@ Agent Platform 資源可以在專案的所有使用者之間共用，您可以�
 ```
 
 > [!NOTE]
-> **Note:** 專案編號是您專案的唯一識別碼。請參閱[尋找專案名稱、編號與
+> **注意：** 專案編號是您專案的唯一識別碼。請參閱[尋找專案名稱、編號與
 > ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)。
 
 以這種方式設定專案，能讓團隊更容易協作

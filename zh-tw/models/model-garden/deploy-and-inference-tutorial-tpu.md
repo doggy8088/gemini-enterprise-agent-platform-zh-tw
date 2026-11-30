@@ -67,7 +67,7 @@ lastmod: "2026-11-27T14:56:06+00:00"
    如需更多資訊，請參閱 [gcloud CLI 驗證設定與 ADC 設定](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc.md.txt#gcloud-credentials)。
 
 > [!NOTE]
-> **Note:** 如要避免向 Google Cloud CLI 提供專案 ID 與區域，您可以使用 [`gcloud config set`](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt) 指令設定預設專案與區域。
+> **注意：** 如要避免向 Google Cloud CLI 提供專案 ID 與區域，您可以使用 [`gcloud config set`](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt) 指令設定預設專案與區域。
 
 ### 為您的程式語言設定 SDK
 
@@ -578,7 +578,7 @@ func predictTPU(w io.Writer, client PredictionsClient, projectID, location, endp
 使用下列其中一種方法取消部署模型並刪除端點。
 
 > [!NOTE]
-> **Note:** 只有在所有模型都已從端點取消部署後，您才能刪除該端點。
+> **注意：** 只有在所有模型都已從端點取消部署後，您才能刪除該端點。
 
 ### Console
 

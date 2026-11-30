@@ -41,7 +41,7 @@ Model Garden 可協助您向提供專有模型自行部署選項的合作夥伴�
 - **端點類型：** 這類部署僅支援[共用公開端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/choose-endpoint-type.md.txt)類型。
 
 > [!NOTE]
-> **Note:** 模型專屬問題的支援由合作夥伴直接提供。如要就模型效能或其他相關問題聯絡合作夥伴，請使用其 Model Garden 模型資訊卡「Support」部分所列的聯絡資訊。
+> **注意：** 模型專屬問題的支援由合作夥伴直接提供。如要就模型效能或其他相關問題聯絡合作夥伴，請使用其 Model Garden 模型資訊卡「Support」部分所列的聯絡資訊。
 
 ## 進一步了解 Gemini Enterprise Agent Platform 中的自行部署模型
 

@@ -70,7 +70,7 @@ Gemini](https://cloud.google.com/blog/products/ai-machine-learning/supervised-fi
 監督式微調不是 Covered Service，且不在任何服務等級協議的 SLO 涵蓋範圍內。
 
 > [!NOTE]
-> **Note:** 全域區域不支援客戶管理的加密金鑰（CMEK），也不支援資料駐留區（DRZ）。由於 Cloud Storage 不提供全域值區位置，全域模型的微調模型產物（adapter）會儲存在 US 區域。
+> **注意：** 全域區域不支援客戶管理的加密金鑰（CMEK），也不支援資料駐留區（DRZ）。由於 Cloud Storage 不提供全域值區位置，全域模型的微調模型產物（adapter）會儲存在 US 區域。
 
 下表顯示監督式微調資料集的限制：
 

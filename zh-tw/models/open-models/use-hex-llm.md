@@ -50,7 +50,7 @@ Hex-LLM 支援各式各樣的密集與稀疏 LLM：
 - Qwen-2.5 0.5B, 1.5B, 7B, 14B and 32B
 
 > [!NOTE]
-> **Note:** Hex-LLM 可以全精確度或量化（int8、int4）精確度提供 70B 模型。
+> **注意：** Hex-LLM 可以全精確度或量化（int8、int4）精確度提供 70B 模型。
 
 Hex-LLM 也提供多種功能，例如下列各項：
 
