@@ -6,9 +6,8 @@ lastmod: "2026-11-20T00:25:30+00:00"
 ---
 
 > [!NOTE]
-> To learn more,
-> run the "Deploy a T5x base model on inferences using the optimized TensorFlow runtime" notebook in one of the following
-> environments:
+> 如需瞭解詳情，
+> 請在下列任一環境中執行「Deploy a T5x base model on inferences using the optimized TensorFlow runtime」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/vertex_endpoints/optimized_tensorflow_runtime/t5x_base_optimized_online_prediction.ipynb)
 >

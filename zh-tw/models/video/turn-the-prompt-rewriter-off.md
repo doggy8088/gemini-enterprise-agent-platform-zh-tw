@@ -10,7 +10,7 @@ Veo 提供以 LLM 為基礎的提示詞增強工具，也稱為提示詞重寫�
 如果您停用提示詞增強功能，影片的品質以及輸出與您所提供提示詞的相符程度可能會受到影響。這項功能在 `veo-2.0-generate-001` 中預設為啟用。
 
 > [!IMPORTANT]
-> **Important:** You can't disable the prompt rewriter when using Veo 3 and 3.1 models.
+> **重要：** 使用 Veo 3 和 3.1 模型時，您無法停用提示詞重寫工具。
 
 只有當原始提示詞少於 30 個字時，重寫後的提示詞才會透過 API 回應傳回。
 

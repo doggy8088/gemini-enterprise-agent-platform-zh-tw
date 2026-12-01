@@ -143,8 +143,8 @@ Agent Platform 支援評估下列模型類型：
 ### AutoML：表格
 
 > [!NOTE]
-> To learn more,
-> run the following notebooks in the environment of your choice:
+> 如需瞭解詳情，
+> 請在您選擇的環境中執行下列筆記本：
 >
 > - ": Evaluating batch prediction results from an AutoML Tabular classification model":
 >
@@ -188,8 +188,8 @@ Agent Platform 支援評估下列模型類型：
 ### 自訂訓練：表格
 
 > [!NOTE]
-> To learn more,
-> run the following notebooks in the environment of your choice:
+> 如需瞭解詳情，
+> 請在您選擇的環境中執行下列筆記本：
 >
 > - " Pipelines: Evaluating BatchPrediction results from a Custom Tabular classification model":
 >
@@ -233,9 +233,8 @@ Agent Platform 支援評估下列模型類型：
 ### Gemini Enterprise Agent Platform Model Registry
 
 > [!NOTE]
-> To learn more,
-> run the "Get started with importing a custom model evaluation to the " notebook in one of the following
-> environments:
+> 如需瞭解詳情，
+> 請在下列任一環境中執行「Get started with importing a custom model evaluation to the 」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_evaluation/get_started_with_custom_model_evaluation_import.ipynb)
 >

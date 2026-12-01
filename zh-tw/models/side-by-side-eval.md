@@ -497,9 +497,8 @@ AutoSxS 使用[判定表](https://docs.cloud.google.com/gemini-enterprise-agent-
 ### 人類偏好對齊指標
 
 > [!NOTE]
-> To see an example of benchmarking AutoSxS against human preference data,
-> run the "AutoSxS: Check autorater alignment against a human-preference dataset" notebook in one of the following
-> environments:
+> 如需查看以人類偏好資料為 AutoSxS 進行基準測試的範例，
+> 請在下列任一環境中執行「AutoSxS: Check autorater alignment against a human-preference dataset」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/model_evaluation/model_based_llm_evaluation/autosxs_check_alignment_against_human_preference_data.ipynb)
 >

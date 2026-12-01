@@ -6,9 +6,8 @@ lastmod: "2026-11-20T00:25:24+00:00"
 ---
 
 > [!NOTE]
-> To learn more,
-> run the " Endpoint and shared VM" notebook in one of the following
-> environments:
+> 如需瞭解詳情，
+> 請在下列任一環境中執行「 Endpoint and shared VM」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/ml_ops/stage5/get_started_with_vertex_endpoint_and_shared_vm.ipynb)
 >

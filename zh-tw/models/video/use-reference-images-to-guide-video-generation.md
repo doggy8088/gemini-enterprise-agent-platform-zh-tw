@@ -888,7 +888,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
      <br />
 
      > [!IMPORTANT]
-     > **Important:** Veo 3.1 models don't support `referenceImages.style`. Use `veo-2.0-generate-exp` when using style images.
+     > **重要：** Veo 3.1 模型不支援 `referenceImages.style`。使用樣式圖片時，請使用 `veo-2.0-generate-exp`。
 
    - `TEXT_PROMPT`：用來引導影片生成的文字提示詞。
    - `BASE64_ENCODED_IMAGE`：以 base64 位元組編碼的風格圖片。

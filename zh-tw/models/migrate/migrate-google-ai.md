@@ -114,8 +114,8 @@ API 程式碼遷移至 Gemini Enterprise Agent Platform 所需的步驟。這些
    刪除 API 金鑰需要幾分鐘才能生效。生效完成後，任何使用已刪除 API 金鑰的流量都會遭到拒絕。
 
 > [!IMPORTANT]
-> **Important:** If you delete a key that's still used in production and need to recover it, see [`gcloud beta services api-keys
-> undelete`](https://docs.cloud.google.com/sdk/gcloud/reference/beta/services/api-keys/undelete).
+> **重要：** 如果您刪除了仍在正式環境中使用的金鑰並需要復原，請參閱 [`gcloud beta services api-keys
+> undelete`](https://docs.cloud.google.com/sdk/gcloud/reference/beta/services/api-keys/undelete)。
 
 ## 後續步驟
 

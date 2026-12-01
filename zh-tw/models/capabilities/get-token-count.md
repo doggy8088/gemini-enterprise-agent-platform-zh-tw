@@ -11,7 +11,7 @@ lastmod: "2026-11-24T18:03:40+00:00"
 > **注意：** 多模態輸入（圖片、影片、音訊）的 token 計數，是依據所選 `media_resolution` 估算的結果。因此，`countTokens` API 呼叫的結果可能與最終消耗的 token 不符。計費用的準確用量，僅在執行後於回應的 `usage_metadata` 中提供。
 
 > [!IMPORTANT]
-> **Important:** Instead of using the `countTokens` API, we recommend that you use the integrated tokenizer of the Agent Platform SDK for getting the token count. For details, see [List and count tokens](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/list-token.md.txt).
+> **重要：** 建議您使用 Agent Platform SDK 內建的 tokenizer 取得 token 數量，而非使用 `countTokens` API。詳情請參閱 [List and count tokens](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/list-token.md.txt)。
 
 ## 支援的模型
 
@@ -58,7 +58,7 @@ lastmod: "2026-11-24T18:03:40+00:00"
 您可以使用 Agent Platform API 取得提示詞的 token 數量估計值。
 
 > [!IMPORTANT]
-> **Important:** The input format for `CountTokens` depends on the model you use. Each input format is the same as the `Predict` input format.
+> **重要：** `CountTokens` 的輸入格式取決於您使用的模型。每種輸入格式都與 `Predict` 輸入格式相同。
 
 ### Console
 

@@ -22,8 +22,8 @@ IAP 也與 Context-Aware Access 整合，[提供端對端的代理程式身分�
 我們建議您先在預備環境中以試運行模式（`iamEnforcementMode: "DRY_RUN"`，或 Google Cloud console 中的 **Audit-only**）設定 Agent Gateway，以確認您的政策如預期運作。
 
 > [!IMPORTANT]
-> **Important:** In dry-run mode, IAP logs disallowed agentic communications to Cloud Audit Logs (`protoPayload.metadata.dryRun=true` and `protoPayload.authorizationInfo.granted=false`) but doesn't block them. To query dry-run violations across controls, see [Audit dry-run policy violations across
-> controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report).
+> **重要：** 在試運行模式下，IAP 會將不允許的代理程式通訊記錄到 Cloud Audit Logs（`protoPayload.metadata.dryRun=true` 與 `protoPayload.authorizationInfo.granted=false`），但不會加以封鎖。如要查詢跨控制項的試運行違規情形，請參閱 [Audit dry-run policy violations across
+> controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report)。
 
 當您確認政策運作正確後，您可以選取 Google Cloud console 中的 **Enforce policies** 來啟用主動強制執行（建立閘道時會寫入 `iamEnforcementMode: "ENFORCED"`，更新現有閘道時則會移除 `iamEnforcementMode`），或從您的授權擴充功能中繼資料中移除 `iamEnforcementMode`。在主動強制執行模式下，違反政策的代理程式通訊會被禁止，且與該資源的通訊會被封鎖。
 
@@ -65,7 +65,7 @@ UAPs 包含一或多條規則。規則具有下列元件：
 在您的 IAM UAPs 中，您會定義一或多個代理程式主體。代理程式主體是您授予存取權的成員。您透過代理程式身分來指定代理程式，也就是發起與資源通訊的代理程式身分。如需瞭解不同類型的代理程式如何取得身分，請參閱 [Agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)。代理程式身分以[主體識別碼](https://docs.cloud.google.com/iam/docs/principal-identifiers.md.txt)表示，其中包含代理程式的 SPIFFE 格式身分（例如 `principal://agents.global.org-...`）。
 
 > [!IMPORTANT]
-> **Important:** Agent identifiers in URN format, such as `urn:agent:...`, are used solely for inventory and catalog lookup and are not used in IAM policy bindings.
+> **重要：** URN 格式的代理程式識別碼（例如 `urn:agent:...`）僅用於資產清單與目錄查詢，不會用於 IAM 政策綁定。
 
 您可以指定個別代理程式身分的陣列，或主體集合的陣列。
 
@@ -166,12 +166,12 @@ Destination resource type Attribute Details
 `destination.unregistered.host` Value type String Supported values Hostname (for example, `'google.com'`, `'example.com'`) Supported operations `==`, `!=`, `in`, `.startsWith()`, `.endsWith()`, `.contains()` `destination.unregistered.path` Value type String Supported values Request path (for example, `'/admin'`, `'/api/v1'`) Supported operations `==`, `!=`, `in`, `.startsWith()`, `.endsWith()`, `.contains()` `destination.unregistered.method` Value type String Supported values HTTP method (for example, `'get'`, `'post'`, `'put'`, `'delete'`) Supported operations `==`, `!=`, `in`
 
 > [!NOTE]
-> **注意：** The `startsWith()`, `endsWith()`,
-> and `contains()` functions (or `STARTS_WITH`,
-> `ENDS_WITH`, and `CONTAINS`) are supported only for the
-> `destination.unregistered.host` and
-> `destination.unregistered.path` attributes. Other attributes don't
-> support these string functions.
+> **注意：** `startsWith()`、`endsWith()`
+> 和 `contains()` 函式（或 `STARTS_WITH`、
+> `ENDS_WITH` 和 `CONTAINS`）僅支援
+> `destination.unregistered.host` 和
+> `destination.unregistered.path` 屬性。其他屬性不
+> 支援這些字串函式。
 
 ## 後續步驟
 

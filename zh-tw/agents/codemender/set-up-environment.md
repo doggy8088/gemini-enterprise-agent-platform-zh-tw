@@ -432,7 +432,7 @@ CodeMender 在執行 Shell 指令
   - **為何這是預設值：**豐富的終端機樣式與狀態圖示，讓互動式掃描與匯出的報告更容易瀏覽。若是 CI/CD 記錄、螢幕閱讀器或極簡終端機，請將 `plain` 設為 `true`。優先順序規則與旗標覆寫請參閱[設定純文字輸出](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#plain-text-output)。
 
 > [!NOTE]
-> **Summary:** Treat `config.yaml` and `command_policy.yaml` as your agent policy documents. In local development, keep the built-in sandbox enabled (`sandbox.enabled: true` or the `--sandbox` flag) and keep `tools.confirm_commands: true` and `tools.confirm_writes: true` to safeguard your environment. Only disable these protections when running inside isolated, disposable virtual machines or CI/CD pipelines.
+> **摘要：** 請將 `config.yaml` 和 `command_policy.yaml` 視為您的代理程式政策文件。在本機開發時，請保持內建沙箱啟用（`sandbox.enabled: true` 或 `--sandbox` 旗標），並保持 `tools.confirm_commands: true` 和 `tools.confirm_writes: true`，以保護您的環境。只有在隔離的拋棄式虛擬機器或 CI/CD 管線中執行時，才停用這些保護措施。
 
 ## 執行沙箱
 

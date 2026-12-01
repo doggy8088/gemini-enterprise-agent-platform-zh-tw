@@ -14,9 +14,9 @@ lastmod: "2026-11-20T00:25:24+00:00"
 離子的 3D 結構與交互作用。本文件說明如何使用 Gemini Enterprise Agent Platform 上的 Model Garden 部署及使用 AlphaFold 3 模型。
 
 > [!IMPORTANT]
-> **Important:** AlphaFold 3 is generally available (GA), but access is restricted to an allowlist. To get commercial access for AlphaFold 3, complete the [request
-> form](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/alphafold3-request) and work with your Google Cloud account team to get a commercial subscription and be added to the allowlist. For [non-commercial academic
-> research](https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md), you can access the weights directly on [GitHub](https://github.com/google-deepmind/alphafold3).
+> **重要：** AlphaFold 3 已正式推出 (GA)，但存取權僅限允許清單內的對象。如需取得 AlphaFold 3 的商業存取權，請填寫 [request
+> form](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/alphafold3-request)，並與您的 Google Cloud 客戶團隊合作，取得商業訂閱並加入允許清單。如為 [non-commercial academic
+> research](https://github.com/google-deepmind/alphafold3/blob/main/WEIGHTS_TERMS_OF_USE.md)，您可以直接在 [GitHub](https://github.com/google-deepmind/alphafold3) 上存取權重。
 
 ## 主要功能
 
@@ -128,7 +128,7 @@ Google Cloud 專用端點，或
 才能準備好進行推論，視你的 GPU 可用性而定。
 
 > [!IMPORTANT]
-> **Important:** We recommend that you deploy the model programmatically and explicitly update the inference timeout to 3,600 seconds. If you use the Google Cloud console to deploy the model, then the Google Cloud console enforces a strict 600-second inference timeout. You can resolve this by programmatically extending the inference timeout to 3,600 seconds.
+> **重要：** 建議您以程式化方式部署模型，並明確將推論逾時更新為 3,600 秒。如果您使用 Google Cloud console 部署模型，Google Cloud console 會強制執行嚴格的 600 秒推論逾時。您可以透過程式化方式將推論逾時延長至 3,600 秒，來解決此問題。
 
 以下是一個範例 Python 程式碼片段，示範如何在 Google Cloud 專案中部署模型，
 包括延長推論逾時：

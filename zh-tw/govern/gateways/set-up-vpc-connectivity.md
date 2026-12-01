@@ -132,7 +132,7 @@ the host project.
 ## 設定 VPC 連線
 
 > [!IMPORTANT]
-> **Important:** If you have an existing Agent Gateway that was created without an Agent Gateway connectivity template, you must delete the gateway and recreate it with a new connectivity template.
+> **重要：** 如果您現有的 Agent Gateway 在建立時未使用 Agent Gateway 連線範本，您必須刪除該閘道，並使用新的連線範本重新建立。
 
 若要以連線範本部署 Agent Gateway，請完成下列各節中的步驟。
 
@@ -383,9 +383,9 @@ Agent Gateway 僅支援最多單一傳遞躍點的[傳遞性 DNS 對等互連](h
 1. **建立安全群組**：[在 Google Admin 控制台](https://knowledge.workspace.google.com/admin/groups/control-access-to-sensitive-data-with-security-groups)中，或執行 [`gcloud identity groups create`](https://docs.cloud.google.com/sdk/gcloud/reference/identity/groups/create) 指令，[建立安全群組](https://docs.cloud.google.com/identity/docs/how-to/update-group-to-security-group)。
 
    > [!NOTE]
-   > **注意：** To add [service
-   > agents](https://docs.cloud.google.com/iam/docs/service-account-types#service-agents) to a Google group, you must turn on the [external
-   > members](https://support.google.com/a/answer/167097#zippy=%2Ccan-external-users-participate-in-groups) option for the group.
+   > **注意：** 如要將 [service
+   > agents](https://docs.cloud.google.com/iam/docs/service-account-types#service-agents) 加入 Google 群組，您必須為該群組開啟 [external
+   > members](https://support.google.com/a/answer/167097#zippy=%2Ccan-external-users-participate-in-groups) 選項。
 
 2. **授予群組 Agent Gateway 主專案的存取權**：將群組綁定至 `AGENT_GATEWAY_PROJECT_ID` 上的 Network Services Viewer 角色（`roles/networkservices.viewer`）：
 

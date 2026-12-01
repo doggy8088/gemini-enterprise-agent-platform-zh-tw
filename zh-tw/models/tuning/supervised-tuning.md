@@ -6,9 +6,8 @@ lastmod: "2026-11-24T18:09:58+00:00"
 ---
 
 > [!NOTE]
-> To see an example of supervised fine tuning,
-> run the "Supervised Fine Tuning with Gemini 2.0 Flash for Article Summarization" notebook in one of the following
-> environments:
+> 如需查看監督式微調的範例，
+> 請在下列任一環境中執行「Supervised Fine Tuning with Gemini 2.0 Flash for Article Summarization」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/tuning/sft_gemini_summarization.ipynb)
 >

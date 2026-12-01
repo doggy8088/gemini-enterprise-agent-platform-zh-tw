@@ -175,9 +175,8 @@ Gemini Enterprise Agent Platform 會依據時程支援每個架構版本，以�
 ## 筆記本
 
 > [!NOTE]
-> To learn more,
-> run the "Serving PyTorch image models with prebuilt containers on " notebook in one of the following
-> environments:
+> 如需瞭解詳情，
+> 請在下列任一環境中執行「Serving PyTorch image models with prebuilt containers on 」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/official/prediction/pytorch_image_classification_with_prebuilt_serving_containers.ipynb)
 >

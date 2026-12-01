@@ -472,7 +472,7 @@ GitHub 會將略過的工作回報為成功，因此即使您將此檢查設為�
 ### 審查並合併修復程式
 
 > [!IMPORTANT]
-> **Important:** CodeMender fixes are AI-generated. Always review each commit and verify that your tests pass before you merge the fix pull request.
+> **重要：** CodeMender 的修復內容是由 AI 產生的。在合併修復 pull request 之前，請務必審查每個 commit，並確認您的測試通過。
 
 GitHub 不會自動為工作流程以 `GITHUB_TOKEN` 建立的提取要求執行工作流程。如要掃描修復提取要求，具備存放庫寫入權限的使用者可在修復提取要求中按一下 **Approve workflows to run**。
 

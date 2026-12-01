@@ -6,9 +6,8 @@ lastmod: "2026-11-20T00:25:24+00:00"
 ---
 
 > [!NOTE]
-> To see an example of Gemini 3 Pro,
-> run the "Intro to Gemini 3.1 Pro" notebook in one of the following
-> environments:
+> 如需查看 Gemini 3 Pro 的範例，
+> 請在下列任一環境中執行「Intro to Gemini 3.1 Pro」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_3_1_pro.ipynb)
 >
