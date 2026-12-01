@@ -112,7 +112,7 @@ CodeMender 在公開預覽階段僅開放給有限的客戶群。
 
 請要求您的管理員將下列 IAM 角色授予 CI/CD 服務帳號：
 
-**Important:** You must grant these roles to the CI/CD service account, *not* to your user account. Failure to grant the roles to the correct principal might result in permission errors.
+**重要：** 您必須將這些角色授予 CI/CD 服務帳號，*而不是*您的使用者帳號。若未將角色授予正確的主體，可能會導致權限錯誤。
 
 - 在您的專案上授予 [Agent Platform User](https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user)（`roles/aiplatform.user`）
 - 寫入 Cloud Build 建置記錄：[Logs Writer](https://docs.cloud.google.com/iam/docs/roles-permissions/logging.md.txt#logging.logWriter)（`roles/logging.logWriter`），在您的專案上授予
