@@ -10,7 +10,7 @@ lastmod: "2026-11-20T00:25:16+00:00"
 ## 判斷 Agent Platform Neural Architecture Search 是否最適合我
 
 > [!IMPORTANT]
-> **Important:** 請仔細閱讀本節，以判斷 Agent Platform Neural Architecture Search 是否適合您：
+> **重要：** 請仔細閱讀本節，以判斷 Agent Platform Neural Architecture Search 是否適合您：
 
 - Agent Platform Neural Architecture Search 是一種高階最佳化工具，用於找出在準確度方面最理想的神經架構，並可加上延遲、記憶體或自訂指標等限制條件。可能的神經架構選擇搜尋空間可高達 10\^20。它所依據的技術在過去幾年已成功產生數個最先進的電腦視覺模型，包括 [Nasnet](https://ai.googleblog.com/2017/11/automl-for-large-scale-image.html)、[MNasnet](https://ai.googleblog.com/2018/08/mnasnet-towards-automating-design-of.html)、[EfficientNet](https://ai.googleblog.com/2019/05/efficientnet-improving-accuracy-and.html)、[NAS-FPN](https://arxiv.org/abs/1904.07392) 與 [SpineNet](https://arxiv.org/abs/1912.05027)。
 - Agent Platform Neural Architecture Search 並不是一種只要帶入資料就能期待得到好結果、不必實驗的解決方案。它是一種實驗工具。

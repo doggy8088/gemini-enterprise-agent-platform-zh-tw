@@ -362,7 +362,7 @@ Agent Gateway 僅支援最多單一傳遞躍點的[傳遞性 DNS 對等互連](h
   - **以私人轉送區域進行全域根對等互連**：在連線範本的 `domains` 欄位中加入 `"."`，並在您的 VPC 網路中為根網域（`.`）設定 Cloud DNS **私人轉送區域**，指向的上游遞迴解析器（例如 `8.8.8.8` 或內部企業解析器）。您 VPC 中更具體的私人區域會依最長尾碼相符優先比對，未相符的公開查詢則透過上游轉送器解析。
 
     > [!CAUTION]
-    > **Caution:** Avoid configuring an *authoritative* private zone for the root domain (`.`). An authoritative root zone only resolves records defined within it and returns `NXDOMAIN` for all other domains, which can prevent external SaaS endpoints and Google Cloud APIs from resolving.
+    > **警告：** 請勿為根網域（`.`）設定*權威*私人區域。權威根區域只會解析其中定義的記錄，對所有其他網域傳回 `NXDOMAIN`，這可能導致外部 SaaS 端點與 Google Cloud API 無法解析。
 
 ### 跨專案 DNS 區域與對等互連需求
 

@@ -161,7 +161,7 @@ Could not resolve host: notebooks.googleapis.com
 **解決方法**
 
 > [!TIP]
-> **Tip:** 您可以[使用 `gcpdiag` 調查卡在佈建狀態的執行個體](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#provisioning-stuck-gcpdiag)。
+> **提示：** 您可以[使用 `gcpdiag` 調查卡在佈建狀態的執行個體](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#provisioning-stuck-gcpdiag)。
 
 請依照[執行個體記錄顯示連線或逾時錯誤
 一節](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/troubleshooting-workbench#connection-errors-instances)中的步驟操作。
@@ -193,7 +193,7 @@ Compute Network User 角色（`roles/compute.networkUser`）
 IAM 角色授予 Notebooks 服務帳戶。
 
 
-**Important:** 您必須將這個角色授予 Notebooks 服務帳戶，*而不是*您的使用者帳戶。未能將角色授予正確的主體，可能導致權限錯誤。詳情請參閱[管理專案、資料夾與機構的存取權限](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt)。
+**重要：** 您必須將這個角色授予 Notebooks 服務帳戶，*而不是*您的使用者帳戶。未能將角色授予正確的主體，可能導致權限錯誤。詳情請參閱[管理專案、資料夾與機構的存取權限](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt)。
 
 <br />
 
@@ -499,7 +499,7 @@ gcloud compute ssh --project PROJECT_ID \
 Compute Engine 詳細資料頁面，然後點按 **SSH** 按鈕，來連線至您的執行個體。
 
 > [!TIP]
-> **Tip:** 如果您無法使用 ssh 連線至執行個體，您可以[使用 `gcpdiag` 排解這個
+> **提示：** 如果您無法使用 ssh 連線至執行個體，您可以[使用 `gcpdiag` 排解這個
 > 問題](https://docs.cloud.google.com/compute/docs/troubleshooting/troubleshooting-ssh-errors#debug_ssh_issues_with_gcpdiag)
 
 ### 向 Inverting Proxy 伺服器重新註冊

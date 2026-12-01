@@ -163,7 +163,7 @@ lastmod: "2026-06-09T17:56:32+00:00"
 | 欄位 ||
 |---|---|
 | Union field `source`。 輸入的來源。 目前僅支援 BigQuery 做為來源。 `source` 只能是下列其中之一： ||
-| `bigquery_source` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema#google.cloud.aiplatform.v1beta1.schema.MultimodalDatasetMetadata.BigQuerySource` BigQuery source table. |
+| `bigquery_source` | `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema#google.cloud.aiplatform.v1beta1.schema.MultimodalDatasetMetadata.BigQuerySource` BigQuery 來源資料表。 |
 
 ## PredictionResult
 

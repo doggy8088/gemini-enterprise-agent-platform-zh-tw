@@ -192,7 +192,7 @@ gcloud auth application-default login --impersonate-service-account=SERVICE_ACCT
       - `ROLE`：要授予的角色
 
       > [!NOTE]
-      > **Note** : The `--role` flag affects which resources the service account can access in your project. You can revoke these roles or grant additional roles later. In production environments, do not grant the Owner, Editor, or Viewer roles. Instead, grant a [predefined role](https://docs.cloud.google.com/iam/docs/understanding-roles#predefined_roles) or [custom role](https://docs.cloud.google.com/iam/docs/understanding-custom-roles) that meets your needs.
+      > **注意：** `--role` 旗標會影響服務帳戶在您的專案中可存取的資源。您可以稍後撤銷這些角色或授予其他角色。在正式環境中，請勿授予 Owner、Editor 或 Viewer 角色。請改為授予符合您需求的[預先定義的角色](https://docs.cloud.google.com/iam/docs/understanding-roles#predefined_roles)或[自訂角色](https://docs.cloud.google.com/iam/docs/understanding-custom-roles)。
 
    4. 如要將另一個角色授予服務帳戶，請比照前一步驟執行指令。
    5.

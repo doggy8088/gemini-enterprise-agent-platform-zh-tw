@@ -123,7 +123,7 @@ Online Monitors 在排程的評估迴圈上執行，通常每 10 分鐘一次。
 ## 疑難排解線上 monitors
 
 > [!WARNING]
-> **Warning：** 您在專案中建立的第一個 Online Monitor 可能會暫時顯示 **Failed** 狀態，並附帶「permission denied」訊息。這是因為專案層級服務帳戶（P4SA）的權限需要幾分鐘才能傳播。無需採取任何行動：monitor 會繼續依排程執行，並在一次成功的評估執行後自動回到 **Active**。若 30 分鐘後狀態仍為 **Failed**，請確認服務帳戶的 IAM 角色。
+> **警告：** 您在專案中建立的第一個 Online Monitor 可能會暫時顯示 **Failed** 狀態，並附帶「permission denied」訊息。這是因為專案層級服務帳戶（P4SA）的權限需要幾分鐘才能傳播。無需採取任何行動：monitor 會繼續依排程執行，並在一次成功的評估執行後自動回到 **Active**。若 30 分鐘後狀態仍為 **Failed**，請確認服務帳戶的 IAM 角色。
 
 若您的 Online Monitor 已啟用，但資訊主頁中沒有出現任何結果：
 

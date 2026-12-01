@@ -92,7 +92,7 @@ Gemini Enterprise Agent Platform 上的 Vector Search 會逐筆記錄自動偵�
 ```
 
 > [!IMPORTANT]
-> **Important:** ETag 僅在使用**標準 Agent Retrieval JSONL 格式**時才受支援。舊版 Vector Search 1.0 輸入格式不支援 `etag` 欄位。
+> **重要：** ETag 僅在使用**標準 Agent Retrieval JSONL 格式**時才受支援。舊版 Vector Search 1.0 輸入格式不支援 `etag` 欄位。
 
 ## 處理並行錯誤
 

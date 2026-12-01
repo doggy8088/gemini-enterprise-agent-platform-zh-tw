@@ -676,7 +676,7 @@ gcloud builds triggers create github \
 [從 GitHub 建置存放庫](https://docs.cloud.google.com/build/docs/automating-builds/github/build-repos-from-github)。
 
 > [!CAUTION]
-> **Caution:** The build runs the pull request's version of `cloudbuild.yaml` with the trigger's service account. Before you comment `/gcbrun` on a pull request, review its changes, including any changes to `cloudbuild.yaml`.
+> **警告：** 建置會使用觸發條件的服務帳戶，執行提取要求版本的 `cloudbuild.yaml`。在提取要求上留言 `/gcbrun` 之前，請先審查其變更，包括對 `cloudbuild.yaml` 的任何變更。
 
 如要在 GitHub 中顯示建置記錄，請在建立觸發條件時加上 `--include-logs-with-status`，並授予服務帳號 Logs Viewer 角色
 （`roles/logging.viewer`）。如此一來，任何能在 GitHub 中查看該檢查的人都能讀取
@@ -818,7 +818,7 @@ fi
 ```
 
 > [!CAUTION]
-> **Caution:** Avoid printing raw session log files with `cat`. Unfiltered session logs also include `finding` records (unpatched vulnerability titles and severities), `command_start` arguments and working directories, and `tool_call` or `session_error` text, which might expose vulnerability details to anyone with log-read access in a shared project. Note that `session_metadata` also includes the scan `target` path; omit `"session_metadata"` from the `jq` filter if you want only token and poll counters.
+> **警告：** 請勿使用 `cat` 輸出原始工作階段記錄檔。未經過濾的工作階段記錄還包含 `finding` 記錄（未修補的弱點標題與嚴重程度）、`command_start` 引數與工作目錄，以及 `tool_call` 或 `session_error` 文字，可能讓共用專案中任何具有記錄讀取權限的人接觸到弱點詳情。請注意，`session_metadata` 也包含掃描的 `target` 路徑；如果您只需要 token 與輪詢計數器，請從 `jq` 篩選器中省略 `"session_metadata"`。
 
 如需 `cm stats` 旗標的詳細資訊，請參閱[追蹤 token
 使用量](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/manage-sessions#track-token-usage)。

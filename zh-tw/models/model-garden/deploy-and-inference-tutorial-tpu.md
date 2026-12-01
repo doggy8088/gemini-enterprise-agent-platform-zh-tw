@@ -550,7 +550,7 @@ func predictTPU(w io.Writer, client PredictionsClient, projectID, location, endp
 ### 刪除專案
 
 > [!CAUTION]
-> **Caution**：刪除專案會產生下列影響：
+> **警告：**刪除專案會產生下列影響：
 >
 > - **專案中的所有內容都會被刪除。** 如果您將現有專案用於本文中的工作，刪除專案時也會刪除您在該專案中完成的其他任何工作。
 > - **自訂專案 ID 會遺失。** 建立此專案時，您可能建立了日後想使用的自訂專案 ID。如要保留使用該專案 ID 的 URL（例如 `appspot.com` URL），請刪除專案內的選定資源，而不要刪除整個專案。

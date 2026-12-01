@@ -147,7 +147,7 @@ alias gcurl='curl -H "Authorization: Bearer $(gcloud auth print-access-token)" -
 ### 動作 2：將主機回報為故障
 
 > [!CAUTION]
-> **Caution:** This is a pre-GA feature. Before reporting a host, thoroughly investigate the issue to identify the root cause. Only use this action if you have no other alternatives. Consult the report [faulty host documentation report](https://docs.cloud.google.com/ai-hypercomputer/docs/manage/report-faulty-host.md.txt) and the Google Cloud support team before proceeding.
+> **警告：** 這是 pre-GA 功能。回報主機之前，請先徹底調查問題，找出根本原因。只有在別無其他選擇時才使用這個動作。繼續操作之前，請先參閱[回報故障主機說明文件](https://docs.cloud.google.com/ai-hypercomputer/docs/manage/report-faulty-host.md.txt)，並諮詢 Google Cloud 支援團隊。
 
 若您懷疑發生硬體故障，可以將 GPU 節點的實體主機回報為故障。
 

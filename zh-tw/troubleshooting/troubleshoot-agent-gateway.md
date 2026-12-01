@@ -282,13 +282,7 @@ Checking Agents...
 請確認代理程式身分或其主體集，在目的地資源上具備 `iap.googleapis.com/resources.egressViaIAP` 權限（在舊版 V1 允許政策中為 `iap.resources.egressViaIAP`）。
 
 > [!CAUTION]
-> **Caution:** Check the `iapPolicyVersion` setting
-> on your gateway's authorization extension ([Inspect the authorization policy and
-> extension](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#inspect-auth-policy)). When `iapPolicyVersion` is set to `V2`
-> (recommended), IAP evaluates only UAPs
-> bound to your project or organization---neither project-wide IAM
-> allow bindings nor endpoint-level V1 `roles/iap.egressor` bindings
-> open traffic under `V2`.
+> **警告：** 請檢查閘道授權擴充功能上的 `iapPolicyVersion` 設定（[檢查授權政策與擴充功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#inspect-auth-policy)）。當 `iapPolicyVersion` 設為 `V2`（建議）時，IAP 只會評估綁定至您專案或組織的 UAP——專案層級的 IAM 允許綁定與端點層級的 V1 `roles/iap.egressor` 綁定都不會在 `V2` 下開放流量。
 
 您可以在三個範圍內設定政策繫結：
 

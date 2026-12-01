@@ -402,19 +402,13 @@ CodeMender 在執行 Shell 指令
 該指令或寫入該檔案。
 
 > [!CAUTION]
-> **Caution:** When you turn off confirmation prompts,
-> CodeMender runs commands and changes files without anyone reviewing
-> them first. The agent's actions come from an AI model. They can be wrong, and
-> untrusted text in the code that the agent reads, such as instructions hidden
-> in comments or files, can steer them. In the worst case:
+> **警告：** 關閉確認提示後，CodeMender 會在無人預先審查的情況下執行指令並變更檔案。代理程式的行動來自 AI 模型，可能出錯；代理程式讀取的程式碼中不受信任的文字（例如隱藏在註解或檔案中的指令）也可能操縱這些行動。最壞的情況如下：
 >
-> - **Inside the sandbox**, the agent can delete, overwrite, or corrupt files in your workspace, including source code and uncommitted changes.
-> - **Without the sandbox**, the agent's commands run with your account's access. They can delete or change files outside your workspace, run destructive commands, and use your credentials, for example to modify or delete cloud resources.
-> - **With network access** (the sandbox turned off, or the `permissive-open` network profile), the agent can send source code or other data to external destinations.
+> - **在沙箱內**，代理程式可以刪除、覆寫或損毀工作區中的檔案，包括原始碼和未提交的變更。
+> - **沒有沙箱時**，代理程式的指令會以您帳戶的存取權執行。它們可以刪除或變更工作區外的檔案、執行破壞性指令，並使用您的憑證，例如修改或刪除雲端資源。
+> - **具備網路存取權時**（沙箱已關閉，或使用 `permissive-open` 網路設定檔），代理程式可以將原始碼或其他資料傳送至外部目的地。
 >
-> Turn off confirmation prompts only in an isolated, disposable environment
-> with least-privilege credentials, keep the sandbox on where you can, and review
-> every change before you merge it.
+> 只有在隔離、可拋棄的環境中才應關閉確認提示，並使用最低權限憑證、盡可能保持沙箱開啟，且在合併之前審查每一項變更。
 
 除了這些提示之外，CLI 也會警告您代理程式可以在您的系統上修改檔案
 並執行指令，並要求您確認該警告。`-y`

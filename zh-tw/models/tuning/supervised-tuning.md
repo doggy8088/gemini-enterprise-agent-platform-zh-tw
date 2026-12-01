@@ -63,7 +63,7 @@ Gemini](https://cloud.google.com/blog/products/ai-machine-learning/supervised-fi
 - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
 
 > [!IMPORTANT]
-> **Important:** 對於支援[思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt)的模型，請將思考預算設為 `0`（Gemini 2.5 與更早的模型），或將思考等級設為 `MINIMAL`（Gemini 3 與更新的模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會從訓練資料中學習，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 `HIGH` 思考等級微調多步驟推理能力，請使用[強化學習微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt)。
+> **重要：** 對於支援[思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt)的模型，請將思考預算設為 `0`（Gemini 2.5 與更早的模型），或將思考等級設為 `MINIMAL`（Gemini 3 與更新的模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會從訓練資料中學習，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 `HIGH` 思考等級微調多步驟推理能力，請使用[強化學習微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt)。
 
 ## Limitations
 

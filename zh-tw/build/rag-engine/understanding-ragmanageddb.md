@@ -14,7 +14,7 @@ CMEK，但不支援資料駐留與 AXT 安全控制。
 RAG Engine 資料的指示，刪除後即停止計費。
 
 > [!IMPORTANT]
-> **Important:** `RagManagedDb` 預設即會使用，並採用 Spanner。客戶將依使用 Google 代管的 Spanner 執行個體付費；該執行個體佈建於 Google 租用戶專案中，採用標準 Spanner SKU。
+> **重要：** `RagManagedDb` 預設即會使用，並採用 Spanner。客戶將依使用 Google 代管的 Spanner 執行個體付費；該執行個體佈建於 Google 租用戶專案中，採用標準 Spanner SKU。
 
 ## 總覽
 

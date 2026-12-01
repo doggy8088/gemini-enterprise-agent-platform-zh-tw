@@ -394,9 +394,7 @@ curl -X PATCH \
 ## 刪除政策與政策綁定
 
 > [!CAUTION]
-> **Caution:** Before you can delete a
-> UAP, you must first delete all policy bindings that
-> reference it.
+> **警告：** 刪除 UAP 之前，您必須先刪除所有參照該 UAP 的政策綁定。
 
 ### Delete a policy binding
 

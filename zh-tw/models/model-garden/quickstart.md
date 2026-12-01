@@ -49,7 +49,7 @@ Playground 由預先部署的 Gemini Enterprise Agent Platform [線上預測端�
 
 如要確保 Compute Engine 預設服務帳戶具備啟動 Spaces 所需的權限，請要求您的管理員在您的 Google Cloud 專案上，將下列 IAM 角色授予 Compute Engine 預設服務帳戶：
 
-**Important:** 您必須將這些角色授予 Compute Engine 預設服務帳戶，*而非*您的使用者帳戶。若未將角色授予正確的主體，可能會導致權限錯誤。
+**重要：** 您必須將這些角色授予 Compute Engine 預設服務帳戶，*而非*您的使用者帳戶。若未將角色授予正確的主體，可能會導致權限錯誤。
 
 - [Vertex AI Service Agent](https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.serviceAgent) (`roles/aiplatform.serviceAgent`)
 - [Cloud Build Service Account](https://docs.cloud.google.com/iam/docs/roles-permissions/cloudbuild.md.txt#cloudbuild.builds.builder) (`roles/cloudbuild.builds.builder`)
@@ -104,7 +104,7 @@ Playground 由預先部署的 Gemini Enterprise Agent Platform [線上預測端�
    1. 您可以選擇 **Require authentication**（透過 [Identity Aware Proxy](https://docs.cloud.google.com/iap/docs/enabling-cloud-run)）或 **Allow public access**。如需更多資訊，請參閱[為首次部署啟用 API 並授予權限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio/deploy-vais-prompt#enable_apis_for_the_first_deployment_and_grant_permissions)。
 
    > [!IMPORTANT]
-   > **Important:** 使用應用程式時，請勿在提示詞中包含敏感或可識別個人身分的資訊。
+   > **重要：** 使用應用程式時，請勿在提示詞中包含敏感或可識別個人身分的資訊。
 
    1. 按一下 **Create new service** 開始部署。您可以從模型卡監控部署狀態。
 4. Spaces 狀態變更為 **Ready** 後，按一下它以查看部署的詳細資訊。
@@ -150,7 +150,7 @@ Playground 由預先部署的 Gemini Enterprise Agent Platform [線上預測端�
 如要刪除專案：
 
 > [!CAUTION]
-> **Caution**：刪除專案會產生下列影響：
+> **警告：**刪除專案會產生下列影響：
 >
 > - **專案中的所有內容都會被刪除。** 如果您將現有專案用於本文中的工作，刪除專案時也會刪除您在該專案中完成的其他任何工作。
 > - **自訂專案 ID 會遺失。** 建立此專案時，您可能建立了日後想使用的自訂專案 ID。如要保留使用該專案 ID 的 URL（例如 `appspot.com` URL），請刪除專案內的選定資源，而不要刪除整個專案。

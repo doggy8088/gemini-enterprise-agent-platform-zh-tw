@@ -63,7 +63,7 @@ Vertex AI SDK 切換至目前的 Google Gen AI SDK。如需該資訊，請參閱
 請及早取得資訊安全 (InfoSec)、風險與合規團隊的核准。涵蓋任何特定的風險與合規規則，特別是在醫療保健與金融等受監管產業中。
 
 > [!CAUTION]
-> **Caution:** Security control support varies by model. For details on each Gemini model's support level, see the [security controls guide](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt).
+> **警告：** 安全性控制的支援程度因模型而異。各 Gemini 模型的支援等級詳情，請參閱[安全性控制指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt)。
 
 ### 地點可用性
 
