@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預測執行個體 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rpc</a><span class="sep">›</span><a href="/catalog.html#reference">Google.Cloud.Aiplatform.V1Beta1</a><span class="sep">›</span><a href="/catalog.html#reference">Schema</a><span class="sep">›</span>預測執行個體</div>
+<article><h1>預測執行個體</h1>
+<h2 id="_1">索引</h2>
+<ul>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.ImageClassificationPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.ImageObjectDetectionPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.ImageSegmentationPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextClassificationPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextEmbeddingPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextEmbeddingPredictionInstance.TaskType</code> （列舉）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextExtractionPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextSentimentPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoActionRecognitionPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoClassificationPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Image</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Mask</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.ReferenceImage</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Video</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoObjectTrackingPredictionInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.PersonImage</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImageConfig</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImageConfig.MaskMode</code> （列舉）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Image</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Video</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Video.VideoSegmentConfig</code> （訊息）</li>
+</ul>
+<h2 id="imageclassificationpredictioninstance">ImageClassificationPredictionInstance</h2>
+<p>圖片分類的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的圖片位元組或 Cloud Storage URI。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片內容的 MIME 類型。僅支援下列 MIME 類型的圖片。- image/jpeg - image/gif - image/png - image/webp - image/bmp - image/tiff - image/vnd.microsoft.icon</td>
+</tr>
+</tbody>
+</table>
+<h2 id="imageobjectdetectionpredictioninstance">ImageObjectDetectionPredictionInstance</h2>
+<p>圖片物件偵測的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的圖片位元組或 Cloud Storage URI。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片內容的 MIME 類型。僅支援下列 MIME 類型的圖片。- image/jpeg - image/gif - image/png - image/webp - image/bmp - image/tiff - image/vnd.microsoft.icon</td>
+</tr>
+</tbody>
+</table>
+<h2 id="imagesegmentationpredictioninstance">ImageSegmentationPredictionInstance</h2>
+<p>圖片分割的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的圖片位元組。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片內容的 MIME 類型。僅支援下列 MIME 類型的圖片。- image/jpeg - image/png</td>
+</tr>
+</tbody>
+</table>
+<h2 id="textclassificationpredictioninstance">TextClassificationPredictionInstance</h2>
+<p>文字分類的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的文字片段。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 文字片段的 MIME 類型。支援的 MIME 類型如下。- text/plain</td>
+</tr>
+</tbody>
+</table>
+<h2 id="textembeddingpredictioninstance">TextEmbeddingPredictionInstance</h2>
+<p>文字嵌入的預測輸入格式。嵌入是文字的數值表示法（浮點數向量），可捕捉文字的語意，適用於語意搜尋、分類與叢集等工作。LINT.IfChange</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於生成嵌入的文字段落，可以是詞組、句子或文件。</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td><code>string</code> <code>content</code> 欄位中文字段落的標題。如果您要為 <code>RETRIEVAL_DOCUMENT</code> 工作類型嵌入文件，提供標題可以提升嵌入的品質。</td>
+</tr>
+<tr>
+<td><code>task_type</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.TextEmbeddingPredictionInstance.TaskType</code> 生成的嵌入將用於的工作。模型會使用此提示，生成針對您的使用情境最佳化的嵌入。如果未設定，系統會使用預設的工作類型。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tasktype">TaskType</h2>
+<p>代表嵌入將用於的下游工作。指定工作類型有助於模型生成針對您的使用情境最佳化的嵌入。日後可能會新增工作類型。</p>
+<table>
+<thead>
+<tr>
+<th>Enums</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DEFAULT</code></td>
+<td>未指定工作類型。模型會使用適合語意相似度與擷取的預設值。</td>
+</tr>
+<tr>
+<td><code>RETRIEVAL_QUERY</code></td>
+<td>指定提供的文字是搜尋／擷取情境中的查詢。請針對要用於搜尋文件語料庫的嵌入使用此工作類型。</td>
+</tr>
+<tr>
+<td><code>RETRIEVAL_DOCUMENT</code></td>
+<td>指定提供的文字是受搜尋語料庫中的文件。請針對屬於將受搜尋語料庫一部分的文字使用此工作類型。</td>
+</tr>
+<tr>
+<td><code>SEMANTIC_SIMILARITY</code></td>
+<td>請針對語意文字相似度 (STS) 使用此工作類型。這些嵌入會彼此比較，以衡量語意相似度。</td>
+</tr>
+<tr>
+<td><code>CLASSIFICATION</code></td>
+<td>指定提供的文字將接受分類。請使用此工作類型生成嵌入，做為分類模型的輸入內容（例如將文字歸類為垃圾訊息或非垃圾訊息）。</td>
+</tr>
+<tr>
+<td><code>CLUSTERING</code></td>
+<td>指定嵌入將用於叢集。請使用此工作類型生成嵌入，以將相似的文字歸為一組。</td>
+</tr>
+<tr>
+<td><code>QUESTION_ANSWERING</code></td>
+<td>指定嵌入將用於問答。請使用此工作類型，為屬於問答系統一部分的文字生成嵌入。</td>
+</tr>
+<tr>
+<td><code>FACT_VERIFICATION</code></td>
+<td>指定嵌入將用於事實查核。請使用此工作類型，為屬於事實查核系統一部分的文字生成嵌入。</td>
+</tr>
+<tr>
+<td><code>CODE_RETRIEVAL_QUERY</code></td>
+<td>指定嵌入將用於程式碼擷取。請針對要用於搜尋程式碼語料庫的嵌入使用此工作類型。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="textextractionpredictioninstance">TextExtractionPredictionInstance</h2>
+<p>文字擷取的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的文字片段。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 文字片段的 MIME 類型。支援的 MIME 類型如下。- text/plain</td>
+</tr>
+<tr>
+<td><code>key</code></td>
+<td><code>string</code> 此欄位僅用於批次預測。如果提供了金鑰，批次預測結果會對應至此金鑰。如果省略，批次預測結果會包含整個輸入執行個體。Agent Platform 不會檢查請求中的金鑰是否重複，因此呼叫者須自行確保金鑰的唯一性。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="textsentimentpredictioninstance">TextSentimentPredictionInstance</h2>
+<p>文字情感的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要用於進行預測的文字片段。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 文字片段的 MIME 類型。支援的 MIME 類型如下。- text/plain</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoactionrecognitionpredictioninstance">VideoActionRecognitionPredictionInstance</h2>
+<p>影片動作辨識的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要進行預測的影片所在的 Google Cloud Storage 位置。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 影片內容的 MIME 類型。僅支援下列類型：video/mp4 video/avi video/quicktime</td>
+</tr>
+<tr>
+<td><code>time_segment_start</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的開始時間（含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒。</td>
+</tr>
+<tr>
+<td><code>time_segment_end</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的結束時間（不含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒；也允許使用 "inf" 或 "Infinity"，表示影片結尾。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoclassificationpredictioninstance">VideoClassificationPredictionInstance</h2>
+<p>影片分類的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要進行預測的影片所在的 Google Cloud Storage 位置。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 影片內容的 MIME 類型。僅支援下列類型：video/mp4 video/avi video/quicktime</td>
+</tr>
+<tr>
+<td><code>time_segment_start</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的開始時間（含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒。</td>
+</tr>
+<tr>
+<td><code>time_segment_end</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的結束時間（不含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒；也允許使用 "inf" 或 "Infinity"，表示影片結尾。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videogenerationmodelinstance">VideoGenerationModelInstance</h2>
+<p>影片生成預測請求的執行個體。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prompt</code></td>
+<td><code>string</code> 描述您要生成的影片的文字。提示詞應指明主題、風格，以及應出現在影片中的任何特定元素或動作。</td>
+</tr>
+<tr>
+<td><code>image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Image</code> 選填的圖片，用做影片生成的起點，即生成影片的第一個影格。如果提供了 <code>image</code>，就無法使用 <code>video</code> 和 <code>reference_images</code>。</td>
+</tr>
+<tr>
+<td><code>video</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Video</code> 選填的輸入影片，用做影片生成的起點。如果提供了 <code>video</code>，就無法使用 <code>image</code> 和 <code>reference_images</code>。如果同時提供了 <code>mask</code>，輸入影片會根據遮罩進行編輯。如果未提供 <code>mask</code>，輸入影片的長度會獲得延長。</td>
+</tr>
+<tr>
+<td><code>last_frame</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Image</code> 用做生成影片最後一個影格的圖片。只有同時提供 <code>image</code> 時，才能使用此欄位。</td>
+</tr>
+<tr>
+<td><code>camera_control</code></td>
+<td><code>string</code> 要套用至生成影片的攝影機動作。只有同時提供 <code>image</code> 時，才能使用此欄位。支援的值：- <code>fixed</code>：無攝影機動作。- <code>pan_left</code>：將攝影機向左平移。- <code>pan_right</code>：將攝影機向右平移。- <code>tilt_up</code>：將攝影機向上傾斜。- <code>tilt_down</code>：將攝影機向下傾斜。- <code>truck_left</code>：將攝影機向左移動。- <code>truck_right</code>：將攝影機向右移動。- <code>pedestal_up</code>：將攝影機向上移動。- <code>pedestal_down</code>：將攝影機向下移動。- <code>push_in</code>：將攝影機移近主體。- <code>pull_out</code>：將攝影機移離主體。</td>
+</tr>
+<tr>
+<td><code>mask</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Mask</code> 選填的遮罩，可套用至輸入 <code>video</code>，用於插入或移除物件或向外擴展畫面等影片編輯工作。</td>
+</tr>
+<tr>
+<td><code>reference_images[]</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.ReferenceImage</code> 選填的參考圖片，用於引導影片生成。如果提供了 <code>reference_images</code>，也必須提供 <code>prompt</code>，且無法使用 <code>image</code>、<code>video</code> 和 <code>last_frame</code>。最多可以提供 3 張 <code>asset</code> 圖片或 1 張 <code>style</code> 圖片。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="image">Image</h2>
+<p>定義輸入圖片格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片的 MIME 類型。支援的 MIME 類型：- image/jpeg - image/png</td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。圖片資料。圖片可以 base64 編碼位元組或 Google Cloud Storage URI 的形式提供。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 以 base64 編碼的圖片位元組。</td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 指向圖片檔案的 Google Cloud Storage URI。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="mask">Mask</h2>
+<p>定義用於影片編輯的輸入遮罩格式。遮罩可指定影片或圖片中要修改或保留的區域。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 遮罩的 MIME 類型。支援的 MIME 類型：- image/png - image/jpeg - image/webp - video/mov - video/mpeg - video/mp4 - video/mpg - video/avi - video/wmv - video/mpegps - video/flv</td>
+</tr>
+<tr>
+<td><code>mask_mode</code></td>
+<td><code>string</code> 指定遮罩套用至輸入影片進行編輯的方式。對於 <code>insert</code>、<code>remove</code> 和 <code>remove_static</code> 模式，遮罩的長寬比必須與輸入影片相同。對於 <code>outpaint</code> 模式，遮罩可以是 9:16 或 16:9。支援的值：- <code>insert</code>：遮罩會在輸入影片的第一個影格中定義矩形區域。<code>prompt</code> 中描述的物件會插入此區域，並出現在後續影格中。- <code>remove</code>：遮罩會識別第一個影格中的物件，以便追蹤並從影片中移除。- <code>remove_static</code>：遮罩會識別影片中的靜態區域，以便從中移除物件。- <code>outpaint</code>：遮罩會定義放置輸入影片的區域。此區域以外的範圍會根據 <code>prompt</code> 生成。向外擴展畫面時不支援影片遮罩。</td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。遮罩資料。遮罩可以 base64 編碼位元組或 Google Cloud Storage URI 的形式提供。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 以 base64 編碼的遮罩位元組。</td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 指向遮罩檔案的 Google Cloud Storage URI。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="referenceimage">ReferenceImage</h2>
+<p>定義輸入參考圖片格式。參考圖片可提供額外背景資訊來引導影片生成，例如風格或素材。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VideoGenerationModelInstance.Image</code> 參考圖片的圖片資料。</td>
+</tr>
+<tr>
+<td><code>reference_type</code></td>
+<td><code>string</code> 參考圖片的類型，決定其如何影響影片生成。支援的值：- <code>asset</code>：參考圖片可為生成的影片提供素材，例如場景、物件或角色。- <code>style</code>：參考圖片的美學特質（例如色彩、光線、質感）可用於定義生成影片的風格，例如「anime」、「photography」或「origami」。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="video">Video</h2>
+<p>定義輸入影片格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 影片的 MIME 類型。支援的 MIME 類型：- video/mov - video/mpeg - video/mp4 - video/mpg - video/avi - video/wmv - video/mpegps - video/flv</td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。影片資料。影片可以 base64 編碼位元組或 Google Cloud Storage URI 的形式提供。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 指向影片檔案的 Google Cloud Storage URI。</td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 以 base64 編碼的影片位元組。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoobjecttrackingpredictioninstance">VideoObjectTrackingPredictionInstance</h2>
+<p>影片物件追蹤的預測輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>content</code></td>
+<td><code>string</code> 要進行預測的影片所在的 Google Cloud Storage 位置。</td>
+</tr>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 影片內容的 MIME 類型。僅支援下列類型：video/mp4 video/avi video/quicktime</td>
+</tr>
+<tr>
+<td><code>time_segment_start</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的開始時間（含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒。</td>
+</tr>
+<tr>
+<td><code>time_segment_end</code></td>
+<td><code>string</code> 要進行預測的影片時間片段的結束時間（不含）。以自影片開始起算的秒數表示，結尾附加 "s"。允許使用小數，精確度最高可達微秒；也允許使用 "inf" 或 "Infinity"，表示影片結尾。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="virtualtryonmodelinstance">VirtualTryOnModelInstance</h2>
+<p>虛擬試穿模型的媒體生成輸入格式。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prompt</code></td>
+<td><code>string</code> 描述所需圖片的文字提示詞。</td>
+</tr>
+<tr>
+<td><code>product_images[]</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage</code> 必填。要在人物身上試穿的單一產品圖片。</td>
+</tr>
+<tr>
+<td><code>person_image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.PersonImage</code> 要虛擬試穿服裝的人物圖片。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="image_1">Image</h2>
+<p>代表虛擬試穿的輸入圖片與中繼資料。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片的 MIME 類型。支援下列值：- image/jpeg - image/png</td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。虛擬試穿的圖片內容。支援下列值：- 以 <code>bytesBase64</code> 編碼的字串，可對圖片進行編碼。- 指向 Google Cloud Storage 值區位置的 <code>gcsUri</code> 字串 URI。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 圖片的 base64 編碼位元組。</td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 圖片的 Google Cloud Storage URI。URI 必須採用 <code>gs://</code> 格式。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="personimage">PersonImage</h2>
+<p>人物圖片。模型會根據提供的人物圖片，生成該人物穿著 <code>product_images</code> 中服裝的虛擬試穿圖片。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image</code> 必填。要試穿服裝產品的人物圖片。支援下列值：- 以 <code>bytesBase64</code> 編碼的字串，可對圖片進行編碼。- 指向 Google Cloud Storage 值區位置的 <code>gcsUri</code> 字串 URI。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="productimage">ProductImage</h2>
+<p>ProductImage 可用於提供產品圖片及其相關設定選項，供虛擬試穿使用。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image</code> 必填。要讓人物虛擬試穿的產品圖片。支援下列值：- 以 <code>bytesBase64</code> 編碼的字串，可對圖片進行編碼。- 指向 Google Cloud Storage 值區位置的 <code>gcsUri</code> 字串 URI。</td>
+</tr>
+<tr>
+<td><code>mask_image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image</code> （選填）與此產品相關聯的遮罩圖片。如果提供，遮罩圖片可用於引導圖片編輯。</td>
+</tr>
+<tr>
+<td><code>product_image_config</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImageConfig</code> 產品圖片的設定。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="productimageconfig">ProductImageConfig</h2>
+<p>產品圖片的設定。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mask_mode</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImageConfig.MaskMode</code> 用於控制分割邏輯的模式。</td>
+</tr>
+<tr>
+<td><code>dilation</code></td>
+<td><code>float</code> （選填）用於擴張遮罩的係數。有效值介於 [0.0, 1.0] 之間。如果未設定，擴張預設為 <code>0</code>。</td>
+</tr>
+<tr>
+<td><code>product_description</code></td>
+<td><code>string</code> （選填）產品的文字描述。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="maskmode">MaskMode</h2>
+<p>如果未提供 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.FIELDS.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.mask_image</code>，產生產品圖片遮罩的模式。遮罩是一種圖片，可指定要穿著的服裝區域。</p>
+<table>
+<thead>
+<tr>
+<th>Enums</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MASK_MODE_DEFAULT</code></td>
+<td>如果未指定，服務會使用預設的遮罩生成模式。</td>
+</tr>
+<tr>
+<td><code>MASK_MODE_USER_PROVIDED</code></td>
+<td>使用 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.FIELDS.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.mask_image</code> 中提供的遮罩。不會執行遮罩生成。</td>
+</tr>
+<tr>
+<td><code>MASK_MODE_DETECTION_BOX</code></td>
+<td>根據 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.FIELDS.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.image</code>.</td>
+</tr>
+<tr>
+<td><code>MASK_MODE_CLOTHING_AREA</code></td>
+<td>透過分割 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.FIELDS.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.image</code>.</td>
+</tr>
+<tr>
+<td><code>MASK_MODE_PARSED_PERSON</code></td>
+<td>透過分割 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.FIELDS.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.Image.google.cloud.aiplatform.v1beta1.schema.predict.instance.VirtualTryOnModelInstance.ProductImage.image</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="visionembeddingmodelinstance">VisionEmbeddingModelInstance</h2>
+<p>向視覺模型請求嵌入的輸入格式。嵌入是由數字組成的清單，代表文字、圖片或影片的語意。嵌入可用於許多應用，例如搜尋相似圖片或取得推薦內容。每個執行個體必須確切指定 <code>text</code>、<code>image</code> 或 <code>video</code> 欄位其中之一。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>image</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Image</code> 要用於生成嵌入的圖片。</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td><code>string</code> 要用於生成嵌入的文字。</td>
+</tr>
+<tr>
+<td><code>video</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Video</code> 要用於生成嵌入的影片。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="image_2">Image</h2>
+<p>代表用於生成嵌入的圖片輸入內容。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 圖片的 MIME 類型。支援的 MIME 類型：- <code>image/jpeg</code> - <code>image/png</code></td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 圖片的 base64 編碼位元組。</td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 指向圖片檔案的 Cloud Storage URI。格式：<code>gs://bucket/object</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="video_1">Video</h2>
+<p>代表用於生成嵌入的影片輸入內容。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>video_segment_config</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance#google.cloud.aiplatform.v1beta1.schema.predict.instance.VisionEmbeddingModelInstance.Video.VideoSegmentConfig</code> 處理影片片段的設定。如果指定，系統會針對該片段生成嵌入。如果未指定，系統會針對整部影片生成嵌入。</td>
+</tr>
+<tr>
+<td>Union field <code>data</code>。<code>data</code> 只能是下列其中之一：</td>
+<td></td>
+</tr>
+<tr>
+<td><code>bytes_base64_encoded</code></td>
+<td><code>string</code> 影片的 base64 編碼位元組。</td>
+</tr>
+<tr>
+<td><code>gcs_uri</code></td>
+<td><code>string</code> 指向影片檔案的 Cloud Storage URI。格式：<code>gs://bucket/object</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="videosegmentconfig">VideoSegmentConfig</h2>
+<p>處理影片片段的設定。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>start_offset_sec</code></td>
+<td><code>int32</code> 影片片段的開始偏移量，單位為秒。</td>
+</tr>
+<tr>
+<td><code>end_offset_sec</code></td>
+<td><code>int32</code> 影片片段的結束偏移量，單位為秒。</td>
+</tr>
+<tr>
+<td><code>interval_sec</code></td>
+<td><code>int32</code> 要生成嵌入的影片間隔。<code>interval_sec</code> 的最小值為 4。如果間隔小於 4，系統會傳回 <code>InvalidArgumentError</code>。間隔的最大值沒有限制。不過，如果間隔大於 <code>min(video_length, 120s)</code>，可能會影響生成嵌入的品質。</td>
+</tr>
+</tbody>
+</table></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.instance" target="_blank" rel="noopener">Predict Instance</a>｜最後更新：2026-07-22</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">索引</a></li><li class="l2"><a href="#imageclassificationpredictioninstance">ImageClassificationPredictionInstance</a></li><li class="l2"><a href="#imageobjectdetectionpredictioninstance">ImageObjectDetectionPredictionInstance</a></li><li class="l2"><a href="#imagesegmentationpredictioninstance">ImageSegmentationPredictionInstance</a></li><li class="l2"><a href="#textclassificationpredictioninstance">TextClassificationPredictionInstance</a></li><li class="l2"><a href="#textembeddingpredictioninstance">TextEmbeddingPredictionInstance</a></li><li class="l2"><a href="#tasktype">TaskType</a></li><li class="l2"><a href="#textextractionpredictioninstance">TextExtractionPredictionInstance</a></li><li class="l2"><a href="#textsentimentpredictioninstance">TextSentimentPredictionInstance</a></li><li class="l2"><a href="#videoactionrecognitionpredictioninstance">VideoActionRecognitionPredictionInstance</a></li><li class="l2"><a href="#videoclassificationpredictioninstance">VideoClassificationPredictionInstance</a></li><li class="l2"><a href="#videogenerationmodelinstance">VideoGenerationModelInstance</a></li><li class="l2"><a href="#image">Image</a></li><li class="l2"><a href="#mask">Mask</a></li><li class="l2"><a href="#referenceimage">ReferenceImage</a></li><li class="l2"><a href="#video">Video</a></li><li class="l2"><a href="#videoobjecttrackingpredictioninstance">VideoObjectTrackingPredictionInstance</a></li><li class="l2"><a href="#virtualtryonmodelinstance">VirtualTryOnModelInstance</a></li><li class="l2"><a href="#image_1">Image</a></li><li class="l2"><a href="#personimage">PersonImage</a></li><li class="l2"><a href="#productimage">ProductImage</a></li><li class="l2"><a href="#productimageconfig">ProductImageConfig</a></li><li class="l2"><a href="#maskmode">MaskMode</a></li><li class="l2"><a href="#visionembeddingmodelinstance">VisionEmbeddingModelInstance</a></li><li class="l2"><a href="#image_2">Image</a></li><li class="l2"><a href="#video_1">Video</a></li><li class="l2"><a href="#videosegmentconfig">VideoSegmentConfig</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

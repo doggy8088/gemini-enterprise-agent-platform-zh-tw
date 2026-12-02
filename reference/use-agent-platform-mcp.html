@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用 Agent Platform MCP | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/use-agent-platform-mcp">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span>使用 Agent Platform MCP</div>
+<article><h1>使用 Agent Platform MCP</h1>
+<p><br /></p>
+<p>本文件說明如何使用 Gemini Enterprise Agent Platform 遠端模型情境協定 (MCP) 伺服器，連線至 Antigravity、ChatGPT、Claude 等 AI 應用程式，以及您正在開發的自訂應用程式。Agent Platform 遠端 MCP 伺服器可讓您透過 AI 應用程式管理 Agent Platform 資源。啟用 Gemini Enterprise Agent Platform API 後，即會啟用 Gemini Enterprise Agent Platform 遠端 MCP 伺服器。</p>
+<p><a href="https://modelcontextprotocol.io/docs/getting-started/intro">模型情境協定</a> (MCP) 可讓大型語言模型 (LLM) 與 AI 應用程式或代理連線至外部資料來源的方式標準化。MCP 伺服器可讓您使用其工具、資源與提示詞，採取動作並從其後端服務取得最新資料。</p>
+<h2 id="mcp">本機與遠端 MCP 伺服器有何不同？</h2>
+<p>本機 MCP 伺服器
+:   通常會在本機上執行，並使用標準輸入與輸出串流 (stdio)，讓同一裝置上的服務彼此通訊。</p>
+<p>遠端 MCP 伺服器
+:   會在服務的基礎架構上執行，並提供 HTTP 端點給 AI 應用程式，讓 AI MCP 用戶端與 MCP 伺服器彼此通訊。如需進一步瞭解 MCP 架構，請參閱 <a href="https://modelcontextprotocol.io/docs/learn/architecture">MCP 架構</a>。</p>
+<h2 id="_1">無狀態核心</h2>
+<p>在 <a href="https://modelcontextprotocol.io/specification/2026-07-28">MCP 2026-07-28 版</a>中，MCP 從雙向、有狀態的通訊協定改為無狀態通訊協定。每個 MCP 請求都是自我描述的，可以透過標頭進行轉送。由於每個請求會在 HTTP 標頭或 <code>_meta</code> 參數中包含所有必要的資訊，因此不需要 <code>initialize</code>/<code>initialized</code> 交握或 <code>Mcp-Session-Id</code>。MCP 伺服器可以透過 <a href="https://modelcontextprotocol.io/specification/latest/basic/patterns/mrtr">多輪往返請求 (MRTR)</a>，要求工具所需的額外資訊。</p>
+<p>為協助在不剖析請求主體的情況下轉送及處理請求，必須提供部分 MCP 標頭，包括下列項目：</p>
+<ul>
+<li>MCP 規格規定的標頭，例如 <a href="https://modelcontextprotocol.io/specification/latest/basic/transports/streamable-http#protocol-version-header">通訊協定版本標頭</a>與 <a href="https://modelcontextprotocol.io/specification/latest/basic/transports/streamable-http#standard-request-headers">標準請求標頭</a>。</li>
+<li>由 MCP 伺服器定義的 <a href="https://modelcontextprotocol.io/specification/latest/basic/transports/streamable-http#custom-headers-from-tool-parameters">自訂標頭</a>。這些標頭會使用 <code>x-mcp-header</code> 屬性，從工具的輸入結構描述對應至 HTTP 標頭。例如，MCP 伺服器可能會定義自訂標頭來指定 Google Cloud 區域或專案 ID。</li>
+</ul>
+<p>如需進一步瞭解 MCP 架構，請參閱 MCP 2026-07-28 版 <a href="https://modelcontextprotocol.io/specification/2026-07-28">規格</a>與 <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">主要變更</a>。</p>
+<h2 id="google-google-cloud-mcp">Google 與 Google Cloud 遠端 MCP 伺服器</h2>
+<p>Google 與 Google Cloud 遠端 MCP 伺服器具有下列功能與優點：</p>
+<p><br /></p>
+<ul>
+<li>簡化、集中化的探索功能</li>
+<li>受管理的全球或區域 HTTP 端點</li>
+<li>精細授權</li>
+<li>選用的提示詞與回應安全性，具備 Model Armor 保護</li>
+<li>集中式稽核記錄</li>
+</ul>
+<p>如需瞭解其他 MCP 伺服器，以及適用於 Google Cloud MCP 伺服器的安全性與治理控制措施，請參閱 <a href="https://docs.cloud.google.com/mcp/overview.md.txt">Google Cloud MCP 伺服器總覽</a>。</p>
+<h2 id="_2">開始之前</h2>
+<p><br /></p>
+<h3 id="_3">必要的角色</h3>
+<p>如要取得使用 Gemini Enterprise Agent Platform MCP 伺服器所需的權限，請要求管理員在您要使用 Gemini Enterprise Agent Platform MCP 伺服器的專案上，授予您下列 IAM 角色：</p>
+<ul>
+<li>進行 MCP 工具呼叫：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/mcp.md.txt#mcp.toolUser">MCP 工具使用者</a> (<code>roles/mcp.toolUser</code>)</li>
+<li>管理 Agent Platform 資源：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.user">Agent Platform 使用者</a> (<code>roles/aiplatform.user</code>)</li>
+</ul>
+<p>如需進一步瞭解如何授予角色，請參閱 <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p>您或許也可以透過 <a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他 <a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預定義角色</a>取得所需的權限。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> Agent Platform 中的特定工作除了需要使用 Agent Platform，還需要使用其他 Google Cloud 產品。例如，建立自訂訓練管線時，通常必須使用 Cloud Storage 與 Artifact Registry。您可能需要執行額外的設定工作，才能使用其他 Google Cloud 產品。</p>
+</blockquote>
+<h2 id="_4">驗證與授權</h2>
+<p>Gemini Enterprise Agent Platform 遠端 MCP 伺服器會使用 <a href="https://developers.google.com/identity/protocols/oauth2">OAuth 2.0</a> 通訊協定搭配 <a href="https://docs.cloud.google.com/iam/docs/overview.md.txt">Identity and Access Management (IAM)</a> 進行驗證與授權。向 MCP 伺服器進行驗證時，支援所有 <a href="https://docs.cloud.google.com/docs/authentication/identity-products.md.txt">Google Cloud 身分</a>。</p>
+<p>Agent Platform 接受 API 金鑰進行驗證。您可以搭配 <a href="../models/start/express-mode/overview.html">快速模式</a>使用 API 金鑰搭配 Agent Platform 進行快速原型設計，或在標準專案中使用 <a href="https://docs.cloud.google.com/docs/authentication/api-keys.md.txt#bound-keys">繫結至服務帳戶的 API 金鑰</a>。未繫結至服務帳戶的標準 API 金鑰不受支援，因為這類金鑰無法為 Identity and Access Management (IAM) 控制提供主體。</p>
+<p>建議您為使用 MCP 工具的代理建立獨立的身分，以便控制及監控資源存取權。如需進一步瞭解驗證，請參閱 <a href="https://docs.cloud.google.com/mcp/authenticate-mcp.md.txt">向 MCP 伺服器進行驗證</a>。</p>
+<h2 id="agent-platform-mcp-oauth">Agent Platform MCP OAuth 範圍</h2>
+<p>OAuth 2.0 會使用範圍與憑證，判斷通過驗證的主體是否有權對資源採取特定動作。如需進一步瞭解 Google 的 OAuth 2.0 範圍，請參閱 <a href="https://developers.google.com/identity/protocols/oauth2">使用 OAuth 2.0 存取 Google API</a>。</p>
+<p>Agent Platform 需要 OAuth 範圍，才能授權存取其資源。請根據所需的存取層級使用下列範圍：</p>
+<table>
+<thead>
+<tr>
+<th>範圍 URI</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>https://www.googleapis.com/auth/aiplatform</code></td>
+<td>授予完整的控制層存取權，可查看、編輯、設定及刪除 Agent Platform 資源與資料。</td>
+</tr>
+<tr>
+<td><code>https://www.googleapis.com/auth/cloud-platform</code></td>
+<td>授予對所有 Google Cloud 服務的廣泛存取權，包括所有 Agent Platform 功能。</td>
+</tr>
+</tbody>
+</table>
+<p>在工具呼叫期間存取的資源上，可能還需要其他範圍。如要查看 Agent Platform 所需的範圍清單，請參閱 <a href="https://developers.google.com/identity/protocols/oauth2/scopes#aiplatform">Gemini Enterprise Agent Platform API，v1</a>。</p>
+<h2 id="mcp-gemini-enterprise-agent-platform-mcp">設定 MCP 用戶端以使用 Gemini Enterprise Agent Platform MCP 伺服器</h2>
+<p>Claude 或 Antigravity 等 AI 應用程式與代理可以建立 MCP 用戶端，連線至單一 MCP 伺服器。一個 AI 應用程式可以有多個用戶端，分別連線至不同的 MCP 伺服器。如果您的應用程式未列於 <a href="https://docs.cloud.google.com/mcp/configure-mcp-ai-application.md.txt#client-specific-guidance">用戶端專屬指引</a>中，您可以使用下列資訊，從大多數應用程式進行連線。</p>
+<p>在您的 AI 應用程式中，找出新增或連線至遠端 MCP 伺服器的方法。對於 Gemini Enterprise Agent Platform MCP 伺服器，請視需要輸入下列資訊：</p>
+<ul>
+<li>
+<p><strong>伺服器名稱</strong>：Gemini Enterprise Agent Platform MCP server</p>
+</li>
+<li>
+<p><strong>伺服器網址</strong>或<strong>端點</strong>：
+  <code>https://aiplatform.googleapis.com/TOOLSET_ENDPOINT</code></p>
+</li>
+</ul>
+<p>請將 <var translate="no">TOOLSET_ENDPOINT</var> 替換為工具集端點，例如：
+  <code>/mcp/generate</code>。請參閱 <a href="../reference/mcp.html#toolsetsSection">工具集</a>。
+- <strong>傳輸方式</strong>：<a href="https://modelcontextprotocol.io/specification/latest/basic/transports/streamable-http">Streamable HTTP</a></p>
+<ul>
+<li>
+<p><strong>驗證詳細資料</strong>：您可以根據要採用的驗證方式，輸入 Google Cloud 憑證、OAuth 用戶端 ID 與密鑰，或代理身分與憑證。如需進一步瞭解驗證，請參閱 <a href="https://docs.cloud.google.com/mcp/authenticate-mcp.md.txt">向 MCP 伺服器進行驗證</a>。</p>
+</li>
+<li>
+<p><strong>OAuth 範圍</strong>：連線至 Gemini Enterprise Agent Platform MCP 伺服器時，要使用的 <a href="https://developers.google.com/identity/protocols/oauth2/scopes">OAuth 2.0 範圍</a>。</p>
+</li>
+</ul>
+<p>如需瞭解特定應用程式的 MCP 伺服器設定與連線指引，請參閱 <a href="https://docs.cloud.google.com/mcp/configure-mcp-ai-application.md.txt#client-specific-guidance">用戶端專屬指引</a>。</p>
+<p>如需更一般的指引，請參閱下列資源：</p>
+<ul>
+<li><a href="https://modelcontextprotocol.io/docs/develop/connect-remote-servers">連線至遠端 MCP 伺服器</a>。</li>
+<li><a href="https://docs.cloud.google.com/mcp/configure-mcp-ai-application.md.txt">在 AI 應用程式中設定 MCP</a>。</li>
+</ul>
+<h2 id="_5">可用的工具</h2>
+<p>如要查看 Gemini Enterprise Agent Platform MCP 伺服器可用的 MCP 工具及其說明，請參閱 <a href="../reference/mcp.html">Gemini Enterprise Agent Platform MCP 參考資料</a>。</p>
+<h3 id="_6">列出工具</h3>
+<p>請使用 <a href="https://modelcontextprotocol.io/docs/tools/inspector">MCP 檢查器</a>列出工具，或直接向 Gemini Enterprise Agent Platform 遠端 MCP 伺服器傳送 <code>tools/list</code> HTTP 請求。<code>tools/list</code> 方法不需要驗證。</p>
+<pre><code>curl -X POST https://aiplatform.googleapis.com/TOOLSET_ENDPOINT \
+    -H 'Content-Type: application/json' \
+    -H 'Accept: application/json' \
+    -H 'MCP-Protocol-Version: MCP_PROTOCOL_VERSION' \
+    -H 'Mcp-Method: tools/list' \
+    -d '{
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/list",
+      "params": {
+        "_meta": {
+          "io.modelcontextprotocol/protocolVersion": "MCP_PROTOCOL_VERSION",
+          "io.modelcontextprotocol/clientCapabilities": {
+            "extensions": {
+              "io.modelcontextprotocol/ui": {
+                "mimeTypes": ["text/html;profile=mcp-app"]
+              }
+            }
+          }
+        }
+      }
+    }'
+</code></pre>
+<p>請替換下列內容：</p>
+<ul>
+<li><var translate="no"><code>TOOLSET_ENDPOINT</code></var>：服務名稱之後的 MCP 端點其餘部分。例如，對於 Gemini Enterprise Agent Platform，這可能是 <code>mcp/toolset-name</code>。</li>
+<li><var translate="no"><code>MCP_PROTOCOL_VERSION</code></var>：MCP 通訊協定版本。例如 <code>2026-07-28</code>。</li>
+</ul>
+<h2 id="_7">選用的安全性與安全防護設定</h2>
+<p>由於 MCP 工具可執行的動作種類繁多，MCP 帶來了新的安全性風險與考量。為盡可能降低並管理這些風險，Google Cloud 提供預設設定與可自訂的政策，用於控制 Google Cloud 機構或專案中 MCP 工具的使用方式。</p>
+<p>如需進一步瞭解 MCP 安全性與治理，請參閱 <a href="https://docs.cloud.google.com/mcp/ai-security-safety.md.txt">AI 安全性與安全防護</a>。</p>
+<h3 id="model-armor">使用 Model Armor</h3>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><br /></p>
+<p><a href="https://docs.cloud.google.com/model-armor/overview.md.txt">Model Armor</a> 是一項 Google Cloud 服務，旨在提升 AI 應用程式的安全性與安全防護。其運作方式是主動篩查 LLM 提示詞與回應，以防範各種風險並支援負責任的 AI 做法。無論您是在雲端環境中部署 AI，還是在外部雲端供應商上部署，Model Armor 都能協助您防範惡意輸入、驗證內容安全性、保護敏感資料、維持法規遵循，並在多元的 AI 環境中一致地執行 AI 安全性與安全防護政策。</p>
+<p>啟用 Model Armor 並 <a href="https://docs.cloud.google.com/model-armor/configure-logging.md.txt">啟用記錄功能</a>後，Model Armor 會記錄整個酬載。這可能會使記錄中暴露敏感資訊。</p>
+<h4 id="mcp-model-armor">將 MCP 請求轉送至 Model Armor</h4>
+<p>Gemini Enterprise Agent Platform MCP 伺服器會根據您使用的端點類型，採取不同的轉送行為。轉送至 Model Armor 的行為如下：</p>
+<p><br /></p>
+<p><br /></p>
+<ul>
+<li><strong>全球端點</strong>：Gemini Enterprise Agent Platform MCP 伺服器會使用 <a href="https://docs.cloud.google.com/mcp/model-armor-supported-products.md.txt#jurisdictional-routing">管轄區路由</a>。啟用 Model Armor 後，如果 MCP 伺服器在 Model Armor 可用的管轄區中傳送請求，MCP 伺服器會將請求傳送至 Model Armor 進行篩查。如果 MCP 伺服器在 Model Armor 無法使用的管轄區中傳送請求，MCP 伺服器不會將請求傳送至 Model Armor 進行篩查。略過 Model Armor 篩查時，MCP 伺服器不會寫入任何記錄或錯誤。</li>
+<li><strong>多區域端點</strong>：Gemini Enterprise Agent Platform MCP 伺服器會使用具備 <a href="https://docs.cloud.google.com/mcp/model-armor-supported-products.md.txt#drz-compliant">符合資料落地規範的路由</a> 的多區域端點。啟用 Model Armor 後，MCP 伺服器會將所有請求傳送至 Model Armor，因為 Gemini Enterprise Agent Platform MCP 伺服器僅在 Model Armor 可用的管轄區中提供服務。</li>
+<li><strong>區域端點</strong>：Gemini Enterprise Agent Platform MCP 伺服器會使用具備 <a href="https://docs.cloud.google.com/mcp/model-armor-supported-products.md.txt#drz-compliant">符合資料落地規範的路由</a> 的區域端點。在 Model Armor 可用的管轄區中為 MCP 伺服器啟用 Model Armor 後，MCP 伺服器會將所有請求傳送至 Model Armor 進行篩查。</li>
+</ul>
+<p><br /></p>
+<p>在 Model Armor 無法使用的管轄區中啟用 Model Armor 後，MCP 伺服器不會將請求傳送至 Model Armor 進行篩查。略過 Model Armor 篩查時，MCP 伺服器不會寫入任何記錄或錯誤。
+- <strong>位置端點</strong>：Gemini Enterprise Agent Platform MCP 伺服器會使用 <a href="https://docs.cloud.google.com/mcp/model-armor-supported-products.md.txt#jurisdictional-routing">管轄區路由</a>。啟用 Model Armor 後，如果 MCP 伺服器在 Model Armor 可用的管轄區中傳送請求，MCP 伺服器會將請求傳送至 Model Armor 進行篩查。如果 MCP 伺服器在 Model Armor 無法使用的管轄區中傳送請求，MCP 伺服器不會將請求傳送至 Model Armor 進行篩查。略過 Model Armor 篩查時，MCP 伺服器不會寫入任何記錄或錯誤。</p>
+<p>如需進一步瞭解其他 MCP 伺服器的行為，請參閱 <a href="https://docs.cloud.google.com/mcp/model-armor-supported-products.md.txt">Model Armor 支援的產品</a>。</p>
+<p><br /></p>
+<h4 id="model-armor_1">啟用 Model Armor</h4>
+<p>您必須先啟用 Model Armor API，才能使用 Model Armor。</p>
+<h3 id="_8">控制台</h3>
+<p>1.</p>
+<p>啟用 Model Armor API（如果尚未啟用）。</p>
+<p><strong>啟用 API 所需的角色</strong></p>
+<p>如要啟用 API，您需要 <code>serviceusage.services.enable</code> 權限。如果您建立了該專案，可能是透過 Owner 角色 (<code>roles/owner</code>) 已取得這項權限。否則，您可以透過 Service Usage Admin 角色 (<code>roles/serviceusage.serviceUsageAdmin</code>) 取得這項權限。
+   <a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">瞭解如何授予角色</a>。</p>
+<p><a href="https://console.cloud.google.com/apis/enableflow?apiid=modelarmor.googleapis.com">啟用 API</a></p>
+<p><br /></p>
+<ol start="2">
+<li>選取您要啟用 Model Armor 的專案。</li>
+</ol>
+<h3 id="gcloud">gcloud</h3>
+<p>開始之前，請使用 Google Cloud CLI 搭配 Model Armor API 執行下列步驟：</p>
+<p>1.</p>
+<p>在 Google Cloud 控制台中，啟用 Cloud Shell。</p>
+<p><a href="https://console.cloud.google.com/?cloudshell=true">啟用 Cloud Shell</a></p>
+<p>在 Google Cloud 控制台底部，<a href="https://docs.cloud.google.com/shell/docs/how-cloud-shell-works.md.txt">Cloud Shell</a> 工作階段會啟動並顯示命令列提示。Cloud Shell 是殼層環境，已預先安裝 Google Cloud CLI，並已為您目前的專案設定好相關值。工作階段可能需要幾秒鐘才能完成初始化。</p>
+<p><br /></p>
+<p>2.</p>
+<p>執行下列指令，為 Model Armor 服務設定 API 端點。</p>
+<p><code>bash
+   gcloud config set api_endpoint_overrides/modelarmor "https://modelarmor.LOCATION.rep.googleapis.com/"</code></p>
+<p>請將 <code>LOCATION</code> 替換為您要使用 Model Armor 的區域。</p>
+<p><br /></p>
+<h4 id="google-google-cloud-mcp_1">為 Google 與 Google Cloud 遠端 MCP 伺服器設定保護措施</h4>
+<p>為協助保護 MCP 工具呼叫與回應，您可以使用 Model Armor 基準設定。基準設定會定義適用於整個專案的最低安全性篩選器。此設定會針對專案內的所有 MCP 工具呼叫與回應，套用一組一致的篩選器。</p>
+<blockquote>
+<p>[!TIP]
+<strong>提示：</strong> 除非 MCP 流量包含自然語言資料，否則請勿啟用提示詞注入與越獄篩選器。</p>
+</blockquote>
+<p>請設定已啟用 MCP 清理功能的 Model Armor 基準設定。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/model-armor/configure-floor-settings">設定 Model Armor 基準設定</a>。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果代理與 MCP 伺服器位於不同的專案，您可以在兩個專案（用戶端專案與資源專案）中建立基準設定。在這種情況下，Model Armor 會呼叫兩次，每個專案各一次。</p>
+</blockquote>
+<p>請參閱下列範例指令：</p>
+<pre><code class="language-bash">gcloud model-armor floorsettings update \
+--full-uri='projects/PROJECT_ID/locations/global/floorSetting' \
+--enable-floor-setting-enforcement=TRUE \
+--add-integrated-services=GOOGLE_MCP_SERVER \
+--google-mcp-server-enforcement-type=INSPECT_AND_BLOCK \
+--enable-google-mcp-server-cloud-logging \
+--malicious-uri-filter-settings-enforcement=ENABLED \
+--add-rai-settings-filters='[{&quot;confidenceLevel&quot;: &quot;MEDIUM_AND_ABOVE&quot;, &quot;filterType&quot;: &quot;DANGEROUS&quot;}]'
+</code></pre>
+<p>請將 <code>PROJECT_ID</code> 替換為您的 Google Cloud 專案 ID。</p>
+<p>請注意下列設定：</p>
+<ul>
+<li><var translate="no"><code>INSPECT_AND_BLOCK</code></var>：針對 Google MCP 伺服器檢查內容，並封鎖符合篩選器的提示詞與回應的強制執行類型。</li>
+<li><var translate="no"><code>ENABLED</code></var>：啟用篩選器或強制執行的設定。</li>
+<li><var translate="no"><code>MEDIUM_AND_ABOVE</code></var>：Responsible AI - Dangerous 篩選器設定的信心水準。您可以修改此設定，但較低的值可能會導致更多誤判。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/model-armor/overview.md.txt#ma-confidence-levels">Model Armor 信心水準</a>。</li>
+</ul>
+<h4 id="model-armor-mcp">停用 Model Armor 掃描 MCP 流量</h4>
+<p>如要停止 Model Armor 根據專案的基準設定，自動掃描往返 Google MCP 伺服器的流量，請執行下列指令：</p>
+<pre><code class="language-bash">gcloud model-armor floorsettings update \
+  --full-uri='projects/PROJECT_ID/locations/global/floorSetting' \
+  --remove-integrated-services=GOOGLE_MCP_SERVER
+</code></pre>
+<p>請將 <code>PROJECT_ID</code> 替換為 Google Cloud 專案 ID。Model Armor 不會自動將此專案基準設定中定義的規則套用至任何 Google MCP 伺服器流量。</p>
+<p>Model Armor 基準設定與一般設定造成的影響不只限於 MCP。由於 Model Armor 會與 Vertex AI 等服務整合，您對基準設定所做的任何變更，都可能影響所有整合服務的流量掃描與安全行為，而不只是 MCP。</p>
+<h3 id="iam-mcp">使用 IAM 政策控制 MCP 的使用方式</h3>
+<p>Identity and Access Management (IAM) <a href="https://docs.cloud.google.com/iam/docs/deny-overview.md.txt">拒絕政策</a>與 <a href="https://docs.cloud.google.com/iam/docs/allow-policies.md.txt">允許政策</a>可協助您保護 Google Cloud 與 Google MCP 伺服器。</p>
+<p>您可以結合多項條件，根據下列項目允許或拒絕存取權，藉此建立自訂的安全性與治理政策：</p>
+<ul>
+<li>主體。</li>
+<li>工具屬性，例如唯讀屬性。</li>
+<li>服務名稱或工具名稱。</li>
+<li>應用程式的 OAuth 用戶端 ID。</li>
+</ul>
+<p>如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/mcp/control-mcp-use-iam.md.txt">使用 Identity and Access Management 控制 MCP 的使用方式</a>。</p>
+<h2 id="_9">後續步驟</h2>
+<ul>
+<li>閱讀 <a href="../reference/mcp.html">Gemini Enterprise Agent Platform MCP 參考文件</a>。</li>
+<li>進一步瞭解 <a href="https://docs.cloud.google.com/mcp/overview.md.txt">Google Cloud MCP 伺服器</a>。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/use-agent-platform-mcp" target="_blank" rel="noopener">Use Agent Platform MCP</a>｜最後更新：2026-11-20</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#mcp">本機與遠端 MCP 伺服器有何不同？</a></li><li class="l2"><a href="#_1">無狀態核心</a></li><li class="l2"><a href="#google-google-cloud-mcp">Google 與 Google Cloud 遠端 MCP 伺服器</a></li><li class="l2"><a href="#_2">開始之前</a></li><li class="l3"><a href="#_3">必要的角色</a></li><li class="l2"><a href="#_4">驗證與授權</a></li><li class="l2"><a href="#agent-platform-mcp-oauth">Agent Platform MCP OAuth 範圍</a></li><li class="l2"><a href="#mcp-gemini-enterprise-agent-platform-mcp">設定 MCP 用戶端以使用 Gemini Enterprise Agent Platform MCP 伺服器</a></li><li class="l2"><a href="#_5">可用的工具</a></li><li class="l3"><a href="#_6">列出工具</a></li><li class="l2"><a href="#_7">選用的安全性與安全防護設定</a></li><li class="l3"><a href="#model-armor">使用 Model Armor</a></li><li class="l3"><a href="#_8">控制台</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#iam-mcp">使用 IAM 政策控制 MCP 的使用方式</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>預測參數 | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rpc</a><span class="sep">›</span><a href="/catalog.html#reference">Google.Cloud.Aiplatform.V1Beta1</a><span class="sep">›</span><a href="/catalog.html#reference">Schema</a><span class="sep">›</span>預測參數</div>
+<article><h1>預測參數</h1>
+<h2 id="_1">索引</h2>
+<ul>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.ImageClassificationPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.ImageObjectDetectionPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.ImageSegmentationPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.OutputOptions</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.TextEmbeddingPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VideoActionRecognitionPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VideoClassificationPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VideoGenerationModelParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VideoObjectTrackingPredictionParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VirtualTryOnModelParams</code> （訊息）</li>
+<li><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VisionEmbeddingModelParams</code> （訊息）</li>
+</ul>
+<h2 id="imageclassificationpredictionparams">ImageClassificationPredictionParams</h2>
+<p>圖片分類的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 模型只會傳回信心分數至少達到此值的預測結果。預設值為 0.0</td>
+</tr>
+<tr>
+<td><code>max_predictions</code></td>
+<td><code>int32</code> 模型每個執行個體最多只會傳回這麼多個依信心分數排序在前的預測結果。如果此數字非常大，模型傳回的預測結果可能會較少。預設值為 10。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="imageobjectdetectionpredictionparams">ImageObjectDetectionPredictionParams</h2>
+<p>圖片物件偵測的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 模型只會傳回信心分數至少達到此值的預測結果。預設值為 0.0</td>
+</tr>
+<tr>
+<td><code>max_predictions</code></td>
+<td><code>int32</code> 模型每個執行個體最多只會傳回這麼多個依信心分數排序在前的預測結果。請注意，傳回的預測結果數量也會受到中繼資料 predictionsLimit 的限制。預設值為 10。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="imagesegmentationpredictionparams">ImageSegmentationPredictionParams</h2>
+<p>圖片分割的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 當模型預測圖片像素的類別時，只會針對其信心至少達到此程度的像素提供預測結果。所有其他像素都會歸類為背景。預設值為 0.5。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="outputoptions">OutputOptions</h2>
+<p>輸出圖片的設定選項。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mime_type</code></td>
+<td><code>string</code> 輸出圖片的 MIME 類型。支援下列值：- <code>image/jpeg</code> - <code>image/png</code> 如果未設定，預設為 <code>image/png</code>。</td>
+</tr>
+<tr>
+<td><code>compression_quality</code></td>
+<td><code>int32</code> 指定 JPEG 圖片的壓縮品質。可接受的值介於 [0, 100] 之間。如果未設定，預設為 <code>75</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="textembeddingpredictionparams">TextEmbeddingPredictionParams</h2>
+<p>文字嵌入的預測模型參數。文字嵌入是文字的數值表示法，可捕捉語意，適用於語意搜尋、分類與叢集等工作。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto_truncate</code></td>
+<td><code>bool</code> 選填。是否以無訊息方式截斷超過輸入 token 上限的輸入內容。此行為預設為啟用。如果將此選項設為 false，超過上限的輸入內容會導致 INVALID_ARGUMENT 錯誤。</td>
+</tr>
+<tr>
+<td><code>output_dimensionality</code></td>
+<td><code>int32</code> 用於降低輸出嵌入維度的參數。部分模型支援此特徵，可降低儲存與運算成本。如果指定此參數，必須使用模型支援的值。如果模型不支援此參數，或指定了不支援的維度，請求會失敗並傳回 <code>INVALID_ARGUMENT</code> 錯誤。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoactionrecognitionpredictionparams">VideoActionRecognitionPredictionParams</h2>
+<p>影片動作辨識的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 模型只會傳回信心分數至少達到此值的預測結果。預設值為 0.0</td>
+</tr>
+<tr>
+<td><code>max_predictions</code></td>
+<td><code>int32</code> 模型每個影片影格最多只會傳回這麼多個依信心分數排序在前的預測結果。如果此數字非常大，模型每個影格傳回的預測結果可能會較少。預設值為 50。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoclassificationpredictionparams">VideoClassificationPredictionParams</h2>
+<p>影片分類的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 模型只會傳回信心分數至少達到此值的預測結果。預設值為 0.0</td>
+</tr>
+<tr>
+<td><code>max_predictions</code></td>
+<td><code>int32</code> 模型每個執行個體最多只會傳回這麼多個依信心分數排序在前的預測結果。如果此數字非常大，模型傳回的預測結果可能會較少。預設值為 10,000。</td>
+</tr>
+<tr>
+<td><code>segment_classification</code></td>
+<td><code>bool</code> 設為 true 可請求片段層級分類。Agent Platform 會針對使用者在輸入執行個體中指定的影片整個時間片段，傳回標籤及其信心分數。預設值為 true</td>
+</tr>
+<tr>
+<td><code>shot_classification</code></td>
+<td><code>bool</code> 設為 true 可請求鏡頭層級分類。Agent Platform 會判斷使用者在輸入執行個體中指定的影片整個時間片段內，每個攝影機鏡頭的邊界。接著，Agent Platform 會針對每個偵測到的鏡頭，傳回標籤及其信心分數，以及該鏡頭的開始與結束時間。警告：此分類類型不會進行模型評估，其品質取決於訓練資料，且未提供任何指標來描述該品質。預設值為 false</td>
+</tr>
+<tr>
+<td><code>one_sec_interval_classification</code></td>
+<td><code>bool</code> 設為 true 可請求以一秒為間隔對影片進行分類。Agent Platform 會針對使用者在輸入內容中指定的影片整個時間片段的每一秒，傳回標籤及其信心分數。警告：此分類類型不會進行模型評估，其品質取決於訓練資料，且未提供任何指標來描述該品質。預設值為 false</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videogenerationmodelparams">VideoGenerationModelParams</h2>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sample_count</code></td>
+<td><code>int32</code> 要生成的影片數量。如果未指定，則生成 1 部影片。</td>
+</tr>
+<tr>
+<td><code>storage_uri</code></td>
+<td><code>string</code> 用於儲存生成影片的 Google Cloud Storage URI。URI 必須以 <code>gs://</code> 開頭，並指向值區或資料夾。如果指定此欄位，生成的影片會上傳至指定位置。</td>
+</tr>
+<tr>
+<td><code>fps</code></td>
+<td><code>int32</code> 生成影片的影格率，單位為每秒影格數 (fps)。此值會影響影片中動作的流暢度。如果未指定，系統會使用適合該模型的預設值。</td>
+</tr>
+<tr>
+<td><code>duration_seconds</code></td>
+<td><code>double</code> 生成影片的目標長度，單位為秒。生成影片的實際長度可能會略有差異。如果未指定，系統會使用適合該模型的預設值。</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>int32</code> 隨機數字生成的種子。使用相同的種子搭配相同的輸入參數，會產生一致的影片生成結果。如果未指定，系統會使用隨機種子，每次生成的影片都會不同。如果 <code>sample_count</code> 大於 1，即使提供了 <code>seed</code>，每部生成的影片仍會使用不同的隨機種子。</td>
+</tr>
+<tr>
+<td><code>aspect_ratio</code></td>
+<td><code>string</code> 生成影片的長寬比。支援的值：* <code>16:9</code>（橫向）* <code>9:16</code>（直向）</td>
+</tr>
+<tr>
+<td><code>resolution</code></td>
+<td><code>string</code> 生成影片的解析度。支援的值：* <code>720p</code> * <code>1080p</code></td>
+</tr>
+<tr>
+<td><code>person_generation</code></td>
+<td><code>string</code> 根據外觀年齡，控制是否可以生成包含人物的影片。支援的值：* <code>dont_allow</code>：禁止生成包含人物的影片。* <code>allow_adult</code>：允許生成包含外觀為成人的影片。* <code>allow_all</code>：允許生成包含各年齡層人物的影片。如果未指定，則使用 <code>allow_adult</code>。</td>
+</tr>
+<tr>
+<td><code>pubsub_topic</code></td>
+<td><code>string</code> 用於發布影片生成進度的 Cloud Pub/Sub 主題。如果指定此欄位，系統會將詳述影片生成進度的訊息發布至該主題。主題格式必須為 <code>projects/{project}/topics/{topic}</code>。</td>
+</tr>
+<tr>
+<td><code>negative_prompt</code></td>
+<td><code>string</code> 不應出現在生成影片中的內容。例如："low quality"、"ugly"、"deformed"。</td>
+</tr>
+<tr>
+<td><code>enable_prompt_rewriting (deprecated)</code></td>
+<td><code>bool</code> &gt; [!WARNING] &gt; 此項目已淘汰！ 已淘汰：此欄位已淘汰，不具任何作用。請改用 <code>enhance_prompt</code>。</td>
+</tr>
+<tr>
+<td><code>enhance_prompt</code></td>
+<td><code>bool</code> 是否在生成影片前自動加強提示詞。如果為 true，系統會改善提示詞以生成品質更高的影片。如果已啟用提示詞加強功能，提供 <code>seed</code> 不保證能產生一致的結果。預設為 true。</td>
+</tr>
+<tr>
+<td><code>generate_audio</code></td>
+<td><code>bool</code> 是否隨影片一併生成音訊。如果為 true，系統會為影片生成音軌。預設為 true。</td>
+</tr>
+<tr>
+<td><code>compression_quality</code></td>
+<td><code>string</code> 生成影片的壓縮品質。品質較低可能會使檔案較小，品質較高則可能使影片外觀較佳。支援的值：* <code>optimized</code>：（預設值）針對品質與檔案大小進行最佳化。* <code>lossless</code>：最高品質，檔案較大。</td>
+</tr>
+<tr>
+<td><code>task</code></td>
+<td><code>string</code> 要執行的任務。如果未指定，系統會根據其他輸入欄位推斷任務。支援的值：* <code>text_to_video</code>：根據文字提示詞生成影片。* <code>image_to_video</code>：根據起始影格、選填的結束影格及文字提示詞生成影片。* <code>reference_to_video</code>：根據一至三張參考圖片、選填的參考音訊及文字提示詞生成影片。* <code>edit</code>：根據遮罩與文字提示詞編輯影片。* <code>extend</code>：根據文字提示詞延長影片。* <code>upscale</code>：將影片放大至較高解析度。</td>
+</tr>
+<tr>
+<td><code>resize_mode</code></td>
+<td><code>string</code> 生成影片的調整大小模式。支援的值：* <code>pad</code>：將影片填補至指定的長寬比。* <code>crop</code>：將影片裁剪至指定的長寬比。如果未指定，則使用 <code>pad</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="videoobjecttrackingpredictionparams">VideoObjectTrackingPredictionParams</h2>
+<p>影片物件追蹤的預測模型參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>confidence_threshold</code></td>
+<td><code>float</code> 模型只會傳回信心分數至少達到此值的預測結果。預設值為 0.0</td>
+</tr>
+<tr>
+<td><code>max_predictions</code></td>
+<td><code>int32</code> 模型每個影片影格最多只會傳回這麼多個依信心分數排序在前的預測結果。如果此數字非常大，模型每個影格傳回的預測結果可能會較少。預設值為 50。</td>
+</tr>
+<tr>
+<td><code>min_bounding_box_size</code></td>
+<td><code>float</code> 只會傳回最短邊至少達到此長度（以影片影格大小的相對值表示）的邊界框。預設值為 0.0。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="virtualtryonmodelparams">VirtualTryOnModelParams</h2>
+<p>代表虛擬試穿預測請求的參數。</p>
+<table>
+<thead>
+<tr>
+<th>Fields</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>output_options</code></td>
+<td><code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.OutputOptions</code> 設定輸出圖片格式的選項。</td>
+</tr>
+<tr>
+<td><code>sample_count</code></td>
+<td><code>int32</code> 要生成的圖片數量。可接受的值介於 [1,4] 之間。如果未設定，預設為 <code>1</code>。</td>
+</tr>
+<tr>
+<td><code>storage_uri</code></td>
+<td><code>string</code> 儲存生成圖片的 Google Cloud Storage 位置。</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>int32</code> 圖片生成的隨機種子。此種子可避免生成輸出圖片時的隨機性。如果已提供 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VirtualTryOnModelParams.FIELDS.int32.google.cloud.aiplatform.v1beta1.schema.predict.params.VirtualTryOnModelParams.seed</code> 值，<code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params#google.cloud.aiplatform.v1beta1.schema.predict.params.VirtualTryOnModelParams.FIELDS.bool.google.cloud.aiplatform.v1beta1.schema.predict.params.VirtualTryOnModelParams.add_watermark</code> 必須設為 <code>false</code>。</td>
+</tr>
+<tr>
+<td><code>base_steps</code></td>
+<td><code>int32</code> 要執行的擴散步驟數。步驟數越高，生成圖片的品質越高，但延遲也越大。如果未設定，預設為 <code>32</code>。</td>
+</tr>
+<tr>
+<td><code>safety_setting</code></td>
+<td><code>string</code> 生成圖片的安全篩選等級。此篩選器會封鎖含有令人反感內容的圖片。支援下列值：- <code>block-low-and-above</code>：最強的篩選等級，封鎖最為嚴格。- <code>block-medium-and-above</code>：封鎖部分有問題的內容提示詞與回應。- <code>block-only-high</code>：減少因安全篩選器而遭封鎖的請求數量。可能會增加生成圖片中令人反感的內容。- <code>block-none</code>：僅封鎖極少數有問題的提示詞與回應。此功能的使用權限受到限制。如果未設定，預設為 <code>block_medium_and_above</code>。</td>
+</tr>
+<tr>
+<td><code>person_generation</code></td>
+<td><code>string</code> 控制生成圖片中是否包含臉部或人物。支援下列值：- <code>dont-allow</code>：禁止在生成圖片中加入臉部或人物。- <code>allow-adult</code>：僅允許生成成人。- <code>allow-all</code>：允許生成各年齡層的人物。如果未設定，預設為 <code>allow-adult</code>。</td>
+</tr>
+<tr>
+<td><code>add_watermark</code></td>
+<td><code>bool</code> 是否在生成圖片中加入浮水印。如果未設定，預設為 <code>true</code>。</td>
+</tr>
+<tr>
+<td><code>enhance_prompt</code></td>
+<td><code>bool</code> 是否針對支援此功能的模型，在內部加強使用者提供的提示詞。如果未設定，預設為 <code>true</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="visionembeddingmodelparams">VisionEmbeddingModelParams</h2>
+<p>此類型沒有欄位。
+大型視覺模型嵌入 API 的參數格式。</p></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1/schema/predict.params" target="_blank" rel="noopener">Predict Params</a>｜最後更新：2026-07-22</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">索引</a></li><li class="l2"><a href="#imageclassificationpredictionparams">ImageClassificationPredictionParams</a></li><li class="l2"><a href="#imageobjectdetectionpredictionparams">ImageObjectDetectionPredictionParams</a></li><li class="l2"><a href="#imagesegmentationpredictionparams">ImageSegmentationPredictionParams</a></li><li class="l2"><a href="#outputoptions">OutputOptions</a></li><li class="l2"><a href="#textembeddingpredictionparams">TextEmbeddingPredictionParams</a></li><li class="l2"><a href="#videoactionrecognitionpredictionparams">VideoActionRecognitionPredictionParams</a></li><li class="l2"><a href="#videoclassificationpredictionparams">VideoClassificationPredictionParams</a></li><li class="l2"><a href="#videogenerationmodelparams">VideoGenerationModelParams</a></li><li class="l2"><a href="#videoobjecttrackingpredictionparams">VideoObjectTrackingPredictionParams</a></li><li class="l2"><a href="#virtualtryonmodelparams">VirtualTryOnModelParams</a></li><li class="l2"><a href="#visionembeddingmodelparams">VisionEmbeddingModelParams</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>
