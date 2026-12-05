@@ -2,26 +2,10 @@
 title: "使用 Antigravity CLI"
 original_title: "Use the Antigravity CLI"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/antigravity-cli"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 # 使用 Antigravity CLI
-
-> [!WARNING]
->
-> **Preview**
->
->
-> This feature is
->
-> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
-> [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1).
->
-> Pre-GA features are available "as is" and might have limited support.
->
-> For more information, see the
-> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 本頁說明如何在 Gemini Enterprise Agent Platform Workbench 執行個體中使用 Antigravity 命令列介面 (CLI)。
 

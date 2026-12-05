@@ -187,8 +187,8 @@ available only for the following models:
 
 | Model | Latest supported model version |
 |---|---|
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) | `gemini-4-neon` |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) | `gemini-4-neon-cyber-permissive` |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | `gemini-4-neon` |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) | `gemini-4-neon-cyber-permissive` |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | `gemini-4-hydrogen` |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | `gemini-4-carbon` |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) | `gemini-4-carbon-cyber-permissive` |
@@ -225,8 +225,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | Global (global) |
 |---|---|
 | Gemini models ||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |
@@ -283,8 +283,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | United States multi-region (us) | European Union multi-region (eu) |
 |---|---|---|
 | Gemini models |||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |
@@ -341,8 +341,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | Oregon (us-west1) | Las Vegas (us-west4) | Iowa (us-central1) | South Carolina (us-east1) | N. Virginia (us-east4) | Columbus (us-east5) | Dallas (us-south1) |
 |---|---|---|---|---|---|---|---|
 | Gemini models ||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |
@@ -399,8 +399,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | Montréal (northamerica-northeast1) | São Paulo (southamerica-east1) |
 |---|---|---|
 | Gemini models |||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |
@@ -457,8 +457,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | London (europe-west2) | Belgium (europe-west1) | Netherlands (europe-west4) | Zürich (europe-west6) | Frankfurt (europe-west3) | Finland (europe-north1) | Warsaw (europe-central2) | Milan (europe-west8) | Madrid (europe-southwest1) | Paris (europe-west9) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Gemini models |||||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
@@ -515,8 +515,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | Mumbai (asia-south1) | Singapore (asia-southeast1) | Hong Kong (asia-east2) | Taiwan (asia-east1) | Tokyo (asia-northeast1) | Sydney (australia-southeast1) | Seoul (asia-northeast3) |
 |---|---|---|---|---|---|---|---|
 | Gemini models ||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |
@@ -573,8 +573,8 @@ Google models in Agent Platform are available for the following endpoints:
 |   | Tel Aviv (me-west1) | Doha (me-central1) | Dammam (me-central2) |
 |---|---|---|---|
 | Gemini models ||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |

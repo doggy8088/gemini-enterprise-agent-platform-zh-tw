@@ -2,7 +2,7 @@
 title: "從 BigQuery 建立新的批次工作"
 original_title: "New Job from BigQuery"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference/new-job-from-bigquery"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T06:09:26+00:00"
 ---
 
 本頁說明如何使用 BigQuery 取得批次推論。
@@ -239,7 +239,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     job = client.batches.create(
         # To use a tuned model, set the model param to your tuned model using the following format:
         # model="projects/{PROJECT_ID}/locations/{LOCATION}/models/{MODEL_ID}
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         src="bq://storage-samples.generative_ai.batch_requests_for_multimodal_input",
         config=CreateBatchJobConfig(dest=output_uri),
     )

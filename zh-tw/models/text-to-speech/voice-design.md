@@ -2,7 +2,7 @@
 title: "語音設計"
 original_title: "Voice design"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 > [!WARNING]
@@ -81,7 +81,7 @@ lastmod: "2026-11-20T00:24:58+00:00"
 回應包含下列欄位：
 
 - `id`：新語音的 ID。
-- `sample_audio`：語音範例。`data` 欄位存放以 base64 編碼的音訊，`mime_type` 欄位則標示其編碼格式。例如 `audio/l16; rate=24000; channels=1` 表示無標頭的 16 位元 PCM、24 kHz、單聲道。
+- `sample_audio`：語音範例。`data` 欄位存放以 base64 編碼的音訊，`mime_type` 欄位則標示其編碼格式。預設情況下，範例是完整的 WAV 檔案（`audio/wav`），帶有 RIFF 標頭：16 位元 PCM、24 kHz、單聲道。有些語音可能會改為傳回無標頭的 16 位元 PCM（`audio/l16; rate=24000; channels=1`），因此請在儲存音訊前先檢查 `mime_type`。
 - `usage`：該請求使用的 token 數量。詳情請參閱
   [定價](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt#pricing)。
 
@@ -115,7 +115,9 @@ voice = client.voices.create(
 print(f"Created voice ID: {voice.id}")
 
 # Save the voice sample. The SDK returns sample_audio.data as a base64
-# string. Raw 16-bit PCM (audio/l16) needs a WAV header.
+# string. By default, it's a complete WAV file (audio/wav). For
+# compatibility, add a WAV header if the sample is raw 16-bit PCM
+# (audio/l16).
 sample = base64.b64decode(voice.sample_audio.data)
 if voice.sample_audio.mime_type.lower().startswith("audio/l16"):
     with wave.open("voice_sample.wav", "wb") as wf:
@@ -152,13 +154,12 @@ curl -X POST \
 jq -r '.id, .sample_audio.mime_type' created_voice.json
 
 # Decode the voice sample.
-jq -r '.sample_audio.data' created_voice.json | base64 --decode > voice_sample.pcm
+jq -r '.sample_audio.data' created_voice.json | base64 --decode > voice_sample.wav
 ```
 
-如果 `sample_audio.mime_type` 為 `audio/l16`，`voice_sample.pcm` 檔案
-包含的是無標頭的 16 位元 PCM 音訊（24 kHz、單聲道）。
+預設情況下，`sample_audio.mime_type` 為 `audio/wav`，`voice_sample.wav` 檔案是完整的 WAV 檔案。如果 `mime_type` 為 `audio/l16`，檔案包含的是無標頭的 16 位元 PCM 音訊（24 kHz、單聲道），大多數播放器需要先加上 WAV 標頭才能開啟。
 
-如要以你自己的文字試聽這個語音，請依下一節的說明用它來生成語音。
+如要以你自己的文字試聽這個語音，請依下一節的說明用它來生成語音。如要之後在不重新描述的情況下變更語音的某些特徵，請使用[語音重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)來重混它。
 
 ## 使用設計語音生成語音
 
@@ -223,13 +224,15 @@ curl -X POST \
 
 ## 管理已儲存的語音
 
-你可以列出、取得及刪除儲存在專案中的語音，包括設計語音和
+你可以列出、取得及刪除儲存在專案中的語音，包括設計語音、
+[重混語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)，以及
 [已儲存的複製語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt#create-stored)。
 `list` 方法會先傳回儲存在你專案中的語音，接著傳回預建語音和
 [Extended Voice Library](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library)
 語音。如要只列出儲存在專案中的語音，請將 `type` 篩選條件設為
-`prompted` 和 `replicated`，如下列範例所示。`get` 方法也會在
-`sample_audio` 欄位中傳回設計語音的範例。
+`prompted` 和 `replicated`，如下列範例所示。`prompted`
+類型同時包含設計語音與重混語音。`get` 方法也會在
+`sample_audio` 欄位中傳回設計語音或重混語音的範例。
 
 ### Python
 
@@ -271,7 +274,7 @@ curl -X DELETE \
 
 ### 限制
 
-- 已儲存的語音會在最後一次使用的一年後到期。使用語音生成語音會重新起算這段期間，因此經常使用的語音不會到期。請刪除不再需要的語音。
+- 已儲存的語音會在最後一次使用的一年後到期。使用語音生成語音，或將其作為[重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)的基礎語音，會重新起算這段期間，因此經常使用的語音不會到期。請刪除不再需要的語音。
 - 語音建立請求受每專案每分鐘配額限制。超過配額時，`create` 方法會傳回 `RESOURCE_EXHAUSTED` 錯誤，請稍候再重試。詳情請參閱 [配額與系統限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt)。
 
 ## 定價
@@ -296,5 +299,6 @@ token 費率請參閱
 
 ## 後續步驟
 
+- 使用 [語音重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt) 編輯設計語音或預建語音。
 - 使用 [語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) 複製現有說話者的聲音。
 - 在 [使用 Gemini TTS 生成語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt) 中瞭解輪次層級的風格設定、行內標記和多說話者對話。

@@ -108,7 +108,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     ]
 
     content_cache = client.caches.create(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         config=CreateCachedContentConfig(
             contents=contents,
             system_instruction=system_instruction,
@@ -158,17 +158,17 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     )
 
     // createContentCache shows how to create a content cache with an expiration parameter.
-    func createContentCache(w io.Writer) (string, error) {
+    func createContentCache(w io.Writer) error {
     	ctx := context.Background()
 
     	client, err := genai.NewClient(ctx, &genai.ClientConfig{
     		HTTPOptions: genai.HTTPOptions{APIVersion: "v1"},
     	})
     	if err != nil {
-    		return "", fmt.Errorf("failed to create genai client: %w", err)
+    		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
 
     	systemInstruction := "You are an expert researcher. You always stick to the facts " +
     		"in the sources provided, and never make up new facts. " +
@@ -202,12 +202,12 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     	res, err := client.Caches.Create(ctx, modelName, config)
     	if err != nil {
-    		return "", fmt.Errorf("failed to create content cache: %w", err)
+    		return fmt.Errorf("failed to create content cache: %w", err)
     	}
 
     	cachedContent, err := json.MarshalIndent(res, "", "  ")
     	if err != nil {
-    		return "", fmt.Errorf("failed to marshal cache info: %w", err)
+    		return fmt.Errorf("failed to marshal cache info: %w", err)
     	}
 
     	// See the documentation: https://pkg.go.dev/google.golang.org/genai#CachedContent
@@ -217,7 +217,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	// {
     	//   "name": "projects/111111111111/locations/us-central1/cachedContents/1111111111111111111",
     	//   "displayName": "example-cache",
-    	//   "model": "projects/111111111111/locations/us-central1/publishers/google/models/gemini-2.5-flash",
+    	//   "model": "projects/111111111111/locations/us-central1/publishers/google/models/gemini-3.8-flash",
     	//   "createTime": "2025-02-18T15:05:08.29468Z",
     	//   "updateTime": "2025-02-18T15:05:08.29468Z",
     	//   "expireTime": "2025-02-19T15:05:08.280828Z",
@@ -228,7 +228,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	//   }
     	// }
 
-    	return res.Name, nil
+    	return nil
     }
 
 ### Java
@@ -389,7 +389,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       ];
 
       const contentCache = await client.caches.create({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         config: {
           contents: contents,
           systemInstruction: systemInstruction,

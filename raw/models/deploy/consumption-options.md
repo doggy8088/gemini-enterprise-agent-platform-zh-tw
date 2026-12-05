@@ -10,15 +10,16 @@ availability, and cost.
 
 ## Consumption options
 
-Gemini Enterprise Agent Platform provides five consumption options tailored to different traffic
+Gemini Enterprise Agent Platform provides six consumption options tailored to different traffic
 patterns and business needs:
 
 | Consumption option || Description | Ideal for | Pricing |
 |---|---|---|---|---|
 | [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) || Provides guaranteed throughput for a commitment period | Critical, steady-state, always-on workloads where an SLA is needed | Commitment-based (available in 1-week, 1-month, 3-month, and 1-year plans) |
-| PayGo | [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) | Flexible, pay-per-use option with no upfront commitment | Default option for everyday use cases with flexibility for variable traffic demand | Per-token (standard rate) |
+| PayGo | [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) | Flexible, pay-per-use option with no upfront commitment. Spend-based [usage tiers](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput) apply only to the `global` endpoint; `us` and `eu` multi-region endpoints and single-region endpoints operate without usage tiers. | Default option for everyday use cases with flexibility for variable traffic demand | Per-token (standard rate) |
 | PayGo | [Priority](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo.md.txt) | Delivers higher reliability through priority processing while maintaining PayGo flexibility | Important workloads that require higher reliability and limits than Standard PayGo | Per-token (premium rate) |
 | PayGo | [Flex](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo.md.txt) | Cost-effective option for latency-tolerant workloads | Tasks that can tolerate slower response times and higher throttling in exchange for lower pricing | Per-token (discounted rate) |
+| [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) || Stateful, asynchronous execution on the Interactions API | Multi-turn custom and third-party agent loops that tolerate up to a 24-hour turnaround | Per-token (discounted rate) |
 | [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) || Cost-optimized for high-volume, asynchronous processing | Large-scale jobs where results are needed within a longer timeframe | Per-token (discounted rate) |
 
 For information on pricing, see the [pricing
@@ -60,6 +61,16 @@ requests that don't require immediate execution. This option is useful for use
 cases such as offline analysis, data annotation, product catalog building, or
 translation.
 
+### Asynchronous, multi-turn agentic workloads
+
+Choose the [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) when custom or
+third-party agents run multi-step workflows that tolerate up to 24 hours
+of turnaround time. Unlike batch inference, this tier doesn't require input
+files, and it supports `previous_interaction_id` state chaining on the
+[Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt). Unlike
+Flex PayGo, it supports Gemini 4 models. For
+billing details, see [Pricing and billing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt#pricing).
+
 ## Optimization strategies
 
 Once you have selected your consumption model, use the following strategies to
@@ -94,7 +105,7 @@ To optimize for availability:
 - **Implement retry logic**: Implement exponential backoff for 429 errors, particularly when using Standard PayGo.
 - **Use a hybrid implementation** : As detailed in [Choose the right option for your workload](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt#hybrid-strategy), don't rely solely on PayGo for critical production apps. Combining Provisioned Throughput and PayGo provides the highest assurance against resource exhaustion (429 errors).
 - **Manage your Provisioned Throughput quota** : Regularly monitor your TPM consumption and increase PT GSUs before anticipated traffic events (such as product launches). You can use an [alert policy](https://docs.cloud.google.com/monitoring/alerts.md.txt) to automate monitoring.
-- **Use the global endpoint** : Use the [global endpoint](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint) to utilize Google's global capacity pool to minimize throttling due to regional capacity constraints.
+- **Use the global endpoint** : Use the [global endpoint](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint) to access Google's global capacity pool and minimize throttling from regional capacity constraints. Spend-based [Standard PayGo usage tiers](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput) also apply only to the `global` endpoint.
 - **Smooth your traffic to reduce spikes whenever possible**: Higher PayGo traffic rates (TPM) tend to be associated with higher throttling rates.
 - **Shift traffic to off-peak hours**: Model usage in aggregate generally follows a diurnal pattern. Time-shifting your workload to off-peak hours or weekends can significantly improve availability.
 
@@ -106,6 +117,7 @@ To optimize for cost:
 - **Purchase longer-term Provisioned Throughput**: A 1-year PT commitment is priced at a 26% discount compared to 1-month PT, leading to significant cost savings. You can always change the model associated with your purchased Provisioned Throughput GSUs to take advantage of our latest model capabilities.
 - **Use Flex PayGo**: Identify any part of your pipeline that is not latency sensitive (e.g., background summarization, data extraction) and move it to Flex PayGo to cut costs by \~50%.
 - **Use batch processing**: For asynchronous jobs such as processing large datasets, batch processing is significantly cheaper (50%) than processing requests sequentially using Standard PayGo.
+- **Use the Deferred tier** : Route asynchronous, multi-turn agent and background calls to the [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) to reduce token costs without preparing batch input files.
 - **Use context caching** : [Context
   caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview) helps reduce the cost and latency of requests that contain repeated content. Increase cache hit rates by placing large and common content at the beginning of your prompt, and sending requests with a similar prefix in a short amount of time.
 - **Select a lower-priced model**: If your use case allows for it, use one of our smaller models like Gemini Flash-Lite, which has a lower per-token price point than our heavy-duty, full-featured models.

@@ -2,7 +2,7 @@
 title: "模型版本"
 original_title: "Model versions"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions"
-lastmod: "2026-11-24T18:09:53+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 本文件定義與 Google Cloud Gemini Enterprise Agent Platform 上正式發布的 Gemini 與嵌入模型之生命週期階段及重要日期相關的關鍵術語，同時提供這些模型的建議升級版本，並指引可用的遷移路徑。
@@ -92,13 +92,15 @@ lastmod: "2026-11-24T18:09:53+00:00"
 
 | Model ID | Release date | Retirement date | Replacement model ID |
 |---|---|---|---|
+| [`gemini-4-neon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | November 18, 2026 | No retirement date announced |   |
+| [`gemini-4-neon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) | November 23, 2026 | No retirement date announced |   |
 | [`gemini-4-hydrogen`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | November 12, 2026 | No retirement date announced |   |
 | [`gemini-4-carbon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | November 10, 2026 | No retirement date announced |   |
 | [`gemini-4-carbon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) | November 10, 2026 | No retirement date announced |   |
 | [`gemini-4-argon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber) | October 13, 2026 | No retirement date announced |   |
 | [`gemini-3.8-flash-cyber`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt) | September 16, 2026 | No retirement date announced |   |
-| [`gemini-3.7-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | August 13, 2026 | January 28, 2027 | [`gemini-3.8-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) |
-| [`gemini-3.6-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | July 21, 2026 | November 19, 2026 | [`gemini-3.8-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) |
+| [`gemini-3.7-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | August 13, 2026 | January 28, 2027 | [`gemini-4-hydrogen`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) |
+| [`gemini-3.6-flash`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | July 21, 2026 | January 28, 2027 | [`gemini-4-hydrogen`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) |
 | [`gemini-nano-banana-2.1`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt) | October 6, 2026 | No retirement date announced |   |
 
 <br />

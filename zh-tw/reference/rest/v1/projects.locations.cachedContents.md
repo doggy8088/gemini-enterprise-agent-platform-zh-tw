@@ -1,8 +1,8 @@
 ---
 title: "CachedContent"
 original_title: "CachedContent"
-source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents"
-lastmod: "2026-11-03T20:07:38+00:00"
+source_url: "projects.locations.cachedContents"
+lastmod: "2026-12-02T17:02:43+00:00"
 ---
 
 ## 資源：CachedContent
@@ -13,62 +13,62 @@ lastmod: "2026-11-03T20:07:38+00:00"
 `model` `string` 不可變更。快取內容要使用的 `Model` 名稱。目前僅支援已發布的 Gemini 基礎模型，格式為 projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}
 `systemInstruction` ``object (`Content`)`` 選填。僅供輸入。不可變更。開發人員設定的系統指令。目前僅支援文字
 `contents[]` ``object (`Content`)`` 選填。僅供輸入。不可變更。要快取的內容
-`tools[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Tool`)`` 選填。僅供輸入。不可變更。模型可用來產生下一個回應的 `Tools` 清單
-`toolConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ToolConfig`)`` 選填。僅供輸入。不可變更。工具設定。此設定適用於所有工具
-`createTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。快取項目的建立時間。
+`tools[]` ``object (`Tool`)`` 選填。僅供輸入。不可變更。模型可用來產生下一個回應的 `Tools` 清單
+`toolConfig` ``object (`ToolConfig`)`` 選填。僅供輸入。不可變更。工具設定。此設定適用於所有工具
+`createTime` ``string (`Timestamp` format)`` 僅供輸出。快取項目的建立時間。
 
 使用 RFC 3339，產生的輸出一定會以 Z 為準進行正規化，並使用 0、3、6 或 9 位小數位數。除了 "Z" 以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`updateTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 僅供輸出。快取項目上次更新的時間（UTC 時間）。
+`updateTime` ``string (`Timestamp` format)`` 僅供輸出。快取項目上次更新的時間（UTC 時間）。
 
 使用 RFC 3339，產生的輸出一定會以 Z 為準進行正規化，並使用 0、3、6 或 9 位小數位數。除了 "Z" 以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`usageMetadata` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UsageMetadata`)`` 僅供輸出。快取內容的使用情形中繼資料。
-`encryptionSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec`)`` 僅供輸入。不可變更。`CachedContent` 的客戶自控加密金鑰規格。如果已設定，這個 `CachedContent` 及其所有子資源都將由這個金鑰保護。
-`expiration` `Union type` 快取內容的到期時間。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `expireTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` 此資源視為到期的時間戳記。無論輸入傳送了什麼內容，輸出時*一律*會提供此欄位。
+`usageMetadata` ``object (`UsageMetadata`)`` 僅供輸出。快取內容的使用情形中繼資料。
+`encryptionSpec` ``object (`EncryptionSpec`)`` 僅供輸入。不可變更。`CachedContent` 的客戶自控加密金鑰規格。如果已設定，這個 `CachedContent` 及其所有子資源都將由這個金鑰保護。
+`expiration` `Union type` 快取內容的到期時間。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `expireTime` ``string (`Timestamp` format)`` 此資源視為到期的時間戳記。無論輸入傳送了什麼內容，輸出時*一律*會提供此欄位。
 
 使用 RFC 3339，產生的輸出一定會以 Z 為準進行正規化，並使用 0、3、6 或 9 位小數位數。除了 "Z" 以外的偏移量也可以接受。範例：`"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`ttl` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#duration` format)`` 僅供輸入。此資源的 TTL。到期時間的計算方式為：現在時間 + TTL。
+`ttl` ``string (`Duration` format)`` 僅供輸入。此資源的 TTL。到期時間的計算方式為：現在時間 + TTL。
 
 以秒為單位的持續時間，最多九位小數位數，以 '`s`' 結尾。範例：`"3.5s"`.
 互斥欄位結束。
 
 | JSON 表示法 |
 |---|
-| ``` { "name": string, "displayName": string, "model": string, "systemInstruction": { object (`Content`) }, "contents": [ { object (`Content`) } ], "tools": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Tool`) } ], "toolConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ToolConfig`) }, "createTime": string, "updateTime": string, "usageMetadata": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UsageMetadata`) }, "encryptionSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec`) }, // expiration "expireTime": string, "ttl": string // Union type } ``` |
+| ``` { "name": string, "displayName": string, "model": string, "systemInstruction": { object (`Content`) }, "contents": [ { object (`Content`) } ], "tools": [ { object (`Tool`) } ], "toolConfig": { object (`ToolConfig`) }, "createTime": string, "updateTime": string, "usageMetadata": { object (`UsageMetadata`) }, "encryptionSpec": { object (`EncryptionSpec`) }, // expiration "expireTime": string, "ttl": string // Union type } ``` |
 
 ## Tool
 
 模型可用來產生回應的工具詳細資訊。
 
 `Tool` 是一段程式碼，可讓系統與外部系統互動，以執行動作或一組動作，這些動作超出模型的知識與範圍。Tool 物件應只包含一種 Tool 類型（例如 FunctionDeclaration、Retrieval 或 GoogleSearchRetrieval）。
-欄位 `functionDeclarations[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration`)`` 選填。函式工具類型。要隨目前的使用者查詢一起傳遞給模型的一或多個函式宣告。模型可能會在回應中填入 `FunctionCall`，藉此決定要呼叫其中一部分函式。使用者應在下一個回合中，為每次函式呼叫提供 `FunctionResponse`。模型會根據函式回應，產生最終回應給使用者。最多可提供 512 個函式宣告。
-`retrieval` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Retrieval`)`` 選填。擷取工具類型。系統一律會執行提供的擷取工具，以取得外部知識來回答提示詞。擷取結果會提供給模型以進行生成。
-`googleSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearch`)`` 選填。GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Google 提供技術支援。
+欄位 `functionDeclarations[]` ``object (`FunctionDeclaration`)`` 選填。函式工具類型。要隨目前的使用者查詢一起傳遞給模型的一或多個函式宣告。模型可能會在回應中填入 `FunctionCall`，藉此決定要呼叫其中一部分函式。使用者應在下一個回合中，為每次函式呼叫提供 `FunctionResponse`。模型會根據函式回應，產生最終回應給使用者。最多可提供 512 個函式宣告。
+`retrieval` ``object (`Retrieval`)`` 選填。擷取工具類型。系統一律會執行提供的擷取工具，以取得外部知識來回答提示詞。擷取結果會提供給模型以進行生成。
+`googleSearch` ``object (`GoogleSearch`)`` 選填。GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Google 提供技術支援。
 `googleSearchRetrieval
-(deprecated)` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearchRetrieval`)``
+(deprecated)` ``object (`GoogleSearchRetrieval`)``
 
 > [!WARNING]
 > 選填。`google_search_retrieval` 欄位已淘汰。請改用 `google_search`。此欄位適用於 Gemini 1.5 模型；`google_search` 適用於 Gemini 2.0 及更新的模型。
 
 選填。由 Google 搜尋提供技術支援的專門擷取工具。
-`googleMaps` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleMaps`)`` 選填。GoogleMaps 工具類型。在 Model 中支援 Google 地圖的工具。
-`enterpriseWebSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#EnterpriseWebSearch`)`` 選填。支援搜尋公開網路資料的工具，由 Agent Platform Search 提供技術支援並符合 Sec4 合規要求。
-`parallelAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ParallelAiSearch`)`` 選填。如果指定，Agent Platform 將使用 Parallel.ai 搜尋資訊以回答使用者查詢。搜尋結果將以 Parallel.ai 進行接地，並提供給模型以產生回應
-`exaAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ExaAiSearch`)`` 選填。使用 Exa.ai 搜尋資訊以回答使用者查詢。搜尋結果將以 Exa.ai 進行接地，並提供給模型以產生回應
-`codeExecution` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#CodeExecution`)`` 選填。CodeExecution 工具類型。讓模型可在生成過程中執行程式碼。
-`urlContext` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UrlContext`)`` 選填。支援網址內容擷取的工具。
-`computerUse` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ComputerUse`)`` 選填。支援模型直接與電腦互動的工具。如果啟用，會自動填入電腦使用專用的函式宣告。
+`googleMaps` ``object (`GoogleMaps`)`` 選填。GoogleMaps 工具類型。在 Model 中支援 Google 地圖的工具。
+`enterpriseWebSearch` ``object (`EnterpriseWebSearch`)`` 選填。支援搜尋公開網路資料的工具，由 Agent Platform Search 提供技術支援並符合 Sec4 合規要求。
+`parallelAiSearch` ``object (`ParallelAiSearch`)`` 選填。如果指定，Agent Platform 將使用 Parallel.ai 搜尋資訊以回答使用者查詢。搜尋結果將以 Parallel.ai 進行接地，並提供給模型以產生回應
+`exaAiSearch` ``object (`ExaAiSearch`)`` 選填。使用 Exa.ai 搜尋資訊以回答使用者查詢。搜尋結果將以 Exa.ai 進行接地，並提供給模型以產生回應
+`codeExecution` ``object (`CodeExecution`)`` 選填。CodeExecution 工具類型。讓模型可在生成過程中執行程式碼。
+`urlContext` ``object (`UrlContext`)`` 選填。支援網址內容擷取的工具。
+`computerUse` ``object (`ComputerUse`)`` 選填。支援模型直接與電腦互動的工具。如果啟用，會自動填入電腦使用專用的函式宣告。
 
 | JSON 表示法 |
 |---|
-| ``` { "functionDeclarations": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration`) } ], "retrieval": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Retrieval`) }, "googleSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearch`) }, "googleSearchRetrieval": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearchRetrieval`) }, "googleMaps": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleMaps`) }, "enterpriseWebSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#EnterpriseWebSearch`) }, "parallelAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ParallelAiSearch`) }, "exaAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ExaAiSearch`) }, "codeExecution": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#CodeExecution`) }, "urlContext": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UrlContext`) }, "computerUse": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ComputerUse`) } } ``` |
+| ``` { "functionDeclarations": [ { object (`FunctionDeclaration`) } ], "retrieval": { object (`Retrieval`) }, "googleSearch": { object (`GoogleSearch`) }, "googleSearchRetrieval": { object (`GoogleSearchRetrieval`) }, "googleMaps": { object (`GoogleMaps`) }, "enterpriseWebSearch": { object (`EnterpriseWebSearch`) }, "parallelAiSearch": { object (`ParallelAiSearch`) }, "exaAiSearch": { object (`ExaAiSearch`) }, "codeExecution": { object (`CodeExecution`) }, "urlContext": { object (`UrlContext`) }, "computerUse": { object (`ComputerUse`) } } ``` |
 
 ## FunctionDeclaration
 
 依 [OpenAPI 3.0 規格](https://spec.openapis.org/oas/v3.0.3)定義的函式宣告結構化表示法。此宣告包含函式名稱、說明、參數與回應類型。此 FunctionDeclaration 代表一段程式碼，可由模型做為 `Tool` 使用，並由用戶端執行。
 欄位 `name` `string` 必填。要呼叫的函式名稱。必須以字母或底線開頭。只能使用 a-z、A-Z、0-9，或包含底線、點號、冒號與破折號，長度上限為 128。
 `description` `string` 選填。函式的說明與用途。模型會據此決定如何呼叫函式、以及是否呼叫函式。
-`parameters` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`)`` 選填。以 JSON Schema 物件格式描述此函式的參數。對應 Open API 3.03 參數物件。string 鍵：參數名稱。參數名稱區分大小寫。Schema 值：定義參數所用類型的 Schema。沒有參數的函式可不設定此欄位。參數名稱必須以字母或底線開頭，且只能包含 a-z、A-Z、0-9 或底線，長度上限為 64。包含 1 個必填參數與 1 個選填參數的範例：type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1
-`parametersJsonSchema` ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 選填。以 JSON Schema 格式描述函式的參數。Schema 必須描述一個物件，其屬性即為函式的參數。例如：
+`parameters` ``object (`Schema`)`` 選填。以 JSON Schema 物件格式描述此函式的參數。對應 Open API 3.03 參數物件。string 鍵：參數名稱。參數名稱區分大小寫。Schema 值：定義參數所用類型的 Schema。沒有參數的函式可不設定此欄位。參數名稱必須以字母或底線開頭，且只能包含 a-z、A-Z、0-9 或底線，長度上限為 64。包含 1 個必填參數與 1 個選填參數的範例：type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1
+`parametersJsonSchema` ``value (`Value` format)`` 選填。以 JSON Schema 格式描述函式的參數。Schema 必須描述一個物件，其屬性即為函式的參數。例如：
 
     {
       "type": "object",
@@ -82,14 +82,14 @@ lastmod: "2026-11-03T20:07:38+00:00"
     }
 
 此欄位與 `parameters` 互斥。
-`response` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`)`` 選填。以 JSON Schema 格式描述此函式的輸出。對應 Open API 3.03 回應物件。Schema 定義函式回應值所用的類型。
-`responseJsonSchema` ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` 選填。以 JSON Schema 格式描述此函式的輸出。Schema 指定的值即為函式的回應值。
+`response` ``object (`Schema`)`` 選填。以 JSON Schema 格式描述此函式的輸出。對應 Open API 3.03 回應物件。Schema 定義函式回應值所用的類型。
+`responseJsonSchema` ``value (`Value` format)`` 選填。以 JSON Schema 格式描述此函式的輸出。Schema 指定的值即為函式的回應值。
 
 此欄位與 `response` 互斥。
 
 | JSON 表示法 |
 |---|
-| ``` { "name": string, "description": string, "parameters": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`) }, "parametersJsonSchema": value, "response": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`) }, "responseJsonSchema": value } ``` |
+| ``` { "name": string, "description": string, "parameters": { object (`Schema`) }, "parametersJsonSchema": value, "response": { object (`Schema`) }, "responseJsonSchema": value } ``` |
 
 ## Retrieval
 
@@ -101,13 +101,13 @@ lastmod: "2026-11-03T20:07:38+00:00"
 > This item is deprecated!
 
 選填。已淘汰。此選項已不再支援。
-`source` `Union type` 擷取的來源。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `vertexAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexAISearch`)`` 設定為使用由 Agent Platform Search 提供技術支援的資料來源。
-`vertexRagStore` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexRagStore`)`` 設定為使用由 Vertex RAG store 提供技術支援的資料來源。使用者資料是透過 VertexRagDataService 上傳。
+`source` `Union type` 擷取的來源。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `vertexAiSearch` ``object (`VertexAISearch`)`` 設定為使用由 Agent Platform Search 提供技術支援的資料來源。
+`vertexRagStore` ``object (`VertexRagStore`)`` 設定為使用由 Vertex RAG store 提供技術支援的資料來源。使用者資料是透過 VertexRagDataService 上傳。
 互斥欄位結束。
 
 | JSON 表示法 |
 |---|
-| ``` { "disableAttribution": boolean, // source "vertexAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexAISearch`) }, "vertexRagStore": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexRagStore`) } // Union type } ``` |
+| ``` { "disableAttribution": boolean, // source "vertexAiSearch": { object (`VertexAISearch`) }, "vertexRagStore": { object (`VertexRagStore`) } // Union type } ``` |
 
 ## VertexAISearch
 
@@ -116,11 +116,11 @@ lastmod: "2026-11-03T20:07:38+00:00"
 `engine` `string` 選填。完整限定的 Agent Platform Search 引擎資源 ID。格式：`projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`
 `maxResults` `integer` 選填。每個查詢要傳回的搜尋結果數量。預設值為 10。允許的最大值為 10。
 `filter` `string` 選填。要傳遞給搜尋 API 的篩選字串。
-`dataStoreSpecs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DataStoreSpec`)`` 定義要搜尋的特定 DataStore 及其設定的規格。僅適用於具有多個資料存放區的引擎。只有在使用 engine 時才應設定。
+`dataStoreSpecs[]` ``object (`DataStoreSpec`)`` 定義要搜尋的特定 DataStore 及其設定的規格。僅適用於具有多個資料存放區的引擎。只有在使用 engine 時才應設定。
 
 | JSON 表示法 |
 |---|
-| ``` { "datastore": string, "engine": string, "maxResults": integer, "filter": string, "dataStoreSpecs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DataStoreSpec`) } ] } ``` |
+| ``` { "datastore": string, "engine": string, "maxResults": integer, "filter": string, "dataStoreSpecs": [ { object (`DataStoreSpec`) } ] } ``` |
 
 ## DataStoreSpec
 
@@ -135,8 +135,8 @@ lastmod: "2026-11-03T20:07:38+00:00"
 ## VertexRagStore
 
 從 Vertex RAG Store 擷取資料以進行接地。
-欄位 `ragResources[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagResource`)`` 選填。RAG 來源的表示法。可用來只指定語料庫或 RAG 檔案。目前僅支援一個語料庫，或來自同一個語料庫的多個檔案。未來可能會開放支援多個語料庫。
-`ragRetrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagRetrievalConfig`)`` 選填。RAG 查詢的擷取設定。
+欄位 `ragResources[]` ``object (`RagResource`)`` 選填。RAG 來源的表示法。可用來只指定語料庫或 RAG 檔案。目前僅支援一個語料庫，或來自同一個語料庫的多個檔案。未來可能會開放支援多個語料庫。
+`ragRetrievalConfig` ``object (`RagRetrievalConfig`)`` 選填。RAG 查詢的擷取設定。
 `similarityTopK
 (deprecated)` `integer`
 
@@ -154,7 +154,7 @@ lastmod: "2026-11-03T20:07:38+00:00"
 
 | JSON 表示法 |
 |---|
-| ``` { "ragResources": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagResource`) } ], "ragRetrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagRetrievalConfig`) }, "similarityTopK": integer, "vectorDistanceThreshold": number } ``` |
+| ``` { "ragResources": [ { object (`RagResource`) } ], "ragRetrievalConfig": { object (`RagRetrievalConfig`) }, "similarityTopK": integer, "vectorDistanceThreshold": number } ``` |
 
 ## RagResource
 
@@ -170,12 +170,12 @@ RAG 資源的定義。
 
 指定內容擷取設定。
 欄位 `topK` `integer` 選填。要擷取的內容數量。
-`filter` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Filter`)`` 選填。篩選設定。
-`ranking` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Ranking`)`` 選填。排序與重新排序設定。
+`filter` ``object (`Filter`)`` 選填。篩選設定。
+`ranking` ``object (`Ranking`)`` 選填。排序與重新排序設定。
 
 | JSON 表示法 |
 |---|
-| ``` { "topK": integer, "filter": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Filter`) }, "ranking": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Ranking`) } } ``` |
+| ``` { "topK": integer, "filter": { object (`Filter`) }, "ranking": { object (`Ranking`) } } ``` |
 
 ## Filter
 
@@ -192,13 +192,13 @@ RAG 資源的定義。
 ## Ranking
 
 排序與重新排序設定。
-欄位 `ranking_config` `Union type` 排序的設定選項。目前僅支援 Rank Service。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `rankService` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RankService`)`` 選填。Rank 服務的設定。
-`llmRanker` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#LlmRanker`)`` 選填。LlmRanker 的設定。
+欄位 `ranking_config` `Union type` 排序的設定選項。目前僅支援 Rank Service。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `rankService` ``object (`RankService`)`` 選填。Rank 服務的設定。
+`llmRanker` ``object (`LlmRanker`)`` 選填。LlmRanker 的設定。
 互斥欄位結束。
 
 | JSON 表示法 |
 |---|
-| ``` { // ranking_config "rankService": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RankService`) }, "llmRanker": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#LlmRanker`) } // Union type } ``` |
+| ``` { // ranking_config "rankService": { object (`RankService`) }, "llmRanker": { object (`LlmRanker`) } // Union type } ``` |
 
 ## RankService
 
@@ -222,11 +222,11 @@ LlmRanker 的設定。
 
 GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Google 提供技術支援。
 欄位 `excludeDomains[]` `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。範例：\["amazon.com", "facebook.com"\]。
-`blockingConfidence` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`)`` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。
+`blockingConfidence` ``enum (`PhishBlockThreshold`)`` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。
 
 | JSON 表示法 |
 |---|
-| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`) } ``` |
+| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`PhishBlockThreshold`) } ``` |
 
 ## PhishBlockThreshold
 
@@ -245,21 +245,21 @@ GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Goo
 ## GoogleSearchRetrieval
 
 擷取公開網路資料以進行接地的工具，由 Google 提供技術支援。
-欄位 `dynamicRetrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DynamicRetrievalConfig`)`` 指定給定來源的動態擷取設定。
+欄位 `dynamicRetrievalConfig` ``object (`DynamicRetrievalConfig`)`` 指定給定來源的動態擷取設定。
 
 | JSON 表示法 |
 |---|
-| ``` { "dynamicRetrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DynamicRetrievalConfig`) } } ``` |
+| ``` { "dynamicRetrievalConfig": { object (`DynamicRetrievalConfig`) } } ``` |
 
 ## DynamicRetrievalConfig
 
 描述自訂動態擷取的選項。
-欄位 `mode` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode`)`` 動態擷取中要使用的預測器模式。
+欄位 `mode` ``enum (`Mode`)`` 動態擷取中要使用的預測器模式。
 `dynamicThreshold` `number` 選填。動態擷取要使用的臨界值。如果未設定，將使用系統預設值。
 
 | JSON 表示法 |
 |---|
-| ``` { "mode": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode`), "dynamicThreshold": number } ``` |
+| ``` { "mode": enum (`Mode`), "dynamicThreshold": number } ``` |
 
 ## Mode
 
@@ -291,17 +291,17 @@ GoogleSearch 工具類型。在 Model 中支援 Google 搜尋的工具。由 Goo
 
 搜尋公開網路資料的工具，由 Agent Platform Search 提供技術支援並符合 Sec4 合規要求。
 欄位 `excludeDomains[]` `string` 選填。要從搜尋結果中排除的網域清單。預設上限為 2000 個網域。
-`blockingConfidence` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`)`` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。
+`blockingConfidence` ``enum (`PhishBlockThreshold`)`` 選填。信心水準達到所選值 \& 以上的網站，將會從搜尋結果中封鎖。
 
 | JSON 表示法 |
 |---|
-| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`) } ``` |
+| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`PhishBlockThreshold`) } ``` |
 
 ## ParallelAiSearch
 
 ParallelAiSearch 工具類型。使用 Parallel.ai 搜尋引擎進行接地的工具。
 欄位 `apiKey` `string` 選填。ParallelAiSearch 的 API 金鑰。如果未提供 API 金鑰，系統會嘗試透過 Google Cloud Marketplace 檢查是否有有效的 Parallel.ai 訂閱，以驗證存取權。詳情請參閱 <https://docs.parallel.ai/search/search-quickstart>。
-`customConfigs` ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。ParallelAiSearch 的自訂設定。此欄位可用來傳遞 Parallel.ai Search API 的任何參數。如需可用參數的完整清單與用法，請參閱 Parallel.ai 文件：<https://docs.parallel.ai/api-reference/search-beta/search> 目前只有 `source_policy`、`excerpts`、`maxResults`、`mode`、`fetch_policy` 可透過這個欄位設定。例如：{ "source_policy": { "include_domains": \["google.com", "wikipedia.org"\], "excludeDomains": \["example.com"\] }, "fetch_policy": { "max_age_seconds": 3600 } }
+`customConfigs` ``object (`Struct` format)`` 選填。ParallelAiSearch 的自訂設定。此欄位可用來傳遞 Parallel.ai Search API 的任何參數。如需可用參數的完整清單與用法，請參閱 Parallel.ai 文件：<https://docs.parallel.ai/api-reference/search-beta/search> 目前只有 `source_policy`、`excerpts`、`maxResults`、`mode`、`fetch_policy` 可透過這個欄位設定。例如：{ "source_policy": { "include_domains": \["google.com", "wikipedia.org"\], "excludeDomains": \["example.com"\] }, "fetch_policy": { "max_age_seconds": 3600 } }
 
 | JSON 表示法 |
 |---|
@@ -311,7 +311,7 @@ ParallelAiSearch 工具類型。使用 Parallel.ai 搜尋引擎進行接地的�
 
 ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 欄位 `apiKey` `string` 必填。ExaAiSearch 的 API 金鑰。
-`customConfigs` ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` 選填。此欄位可用來傳遞 Exa.ai Search API 的任何參數。
+`customConfigs` ``object (`Struct` format)`` 選填。此欄位可用來傳遞 Exa.ai Search API 的任何參數。
 
 | JSON 表示法 |
 |---|
@@ -332,12 +332,12 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 ## ComputerUse
 
 可讓模型直接與電腦環境互動的工具。
-欄位 `environment` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Environment`)`` 必填。電腦使用工具運作的目標環境。
+欄位 `environment` ``enum (`Environment`)`` 必填。電腦使用工具運作的目標環境。
 `excludedPredefinedFunctions[]` `string` 選填。要從模型呼叫中明確排除的預定義函式清單。預設會包含[預定義函式](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use#supported-actions)。排除函式可限制動作空間，或為預定義函式提供自訂定義。
 
 | JSON 表示法 |
 |---|
-| ``` { "environment": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Environment`), "excludedPredefinedFunctions": [ string ] } ``` |
+| ``` { "environment": enum (`Environment`), "excludedPredefinedFunctions": [ string ] } ``` |
 
 ## Environment
 
@@ -351,23 +351,24 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 ## ToolConfig
 
 工具設定。此設定適用於要求中提供的所有工具。
-欄位 `functionCallingConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionCallingConfig`)`` 選填。函式呼叫設定。
-`retrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RetrievalConfig`)`` 選填。擷取設定。
+欄位 `functionCallingConfig` ``object (`FunctionCallingConfig`)`` 選填。函式呼叫設定。
+`retrievalConfig` ``object (`RetrievalConfig`)`` 選填。擷取設定。
+`includeServerSideToolInvocations` `boolean` 選填。如果為 true，API 回應會在 `Content` 訊息中包含伺服器端工具呼叫與回應。如此一來，用戶端就能觀察伺服器的工具互動情形。
 
 | JSON 表示法 |
 |---|
-| ``` { "functionCallingConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionCallingConfig`) }, "retrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RetrievalConfig`) } } ``` |
+| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) }, "includeServerSideToolInvocations": boolean } ``` |
 
 ## FunctionCallingConfig
 
 函式呼叫設定。
-欄位 `mode` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode_1`)`` 選填。函式呼叫模式。
-`allowedFunctionNames[]` `string` 選填。要呼叫的函式名稱。僅在 Mode 為 ANY 時設定。函式名稱應符合 `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration.FIELDS.name`.將模式設為 ANY 時，模型會從提供的函式名稱集合中預測一個函式呼叫。
+欄位 `mode` ``enum (`Mode`)`` 選填。函式呼叫模式。
+`allowedFunctionNames[]` `string` 選填。要呼叫的函式名稱。僅在 Mode 為 ANY 時設定。函式名稱應符合 `FunctionDeclaration.name`.將模式設為 ANY 時，模型會從提供的函式名稱集合中預測一個函式呼叫。
 `streamFunctionCallArguments` `boolean` 選填。設為 true 時，單一函式呼叫的引數會以多個部分／內容／回應串流輸出。部分參數結果會在 `FunctionCall.partial_args` 欄位中傳回。
 
 | JSON 表示法 |
 |---|
-| ``` { "mode": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode_1`), "allowedFunctionNames": [ string ], "streamFunctionCallArguments": boolean } ``` |
+| ``` { "mode": enum (`Mode`), "allowedFunctionNames": [ string ], "streamFunctionCallArguments": boolean } ``` |
 
 ## Mode
 
@@ -384,12 +385,12 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 ## RetrievalConfig
 
 擷取設定。
-欄位 `latLng` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/GeminiExample#LatLng`)`` 使用者的位置。
+欄位 `latLng` ``object (`LatLng`)`` 使用者的位置。
 `languageCode` `string` 使用者的語言代碼。
 
 | JSON 表示法 |
 |---|
-| ``` { "latLng": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/GeminiExample#LatLng`) }, "languageCode": string } ``` |
+| ``` { "latLng": { object (`LatLng`) }, "languageCode": string } ``` |
 
 ## UsageMetadata
 
@@ -406,8 +407,8 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 
 | ## 方法 ||
 |---|---|
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/create` | 建立快取內容，此呼叫會在資料儲存空間中初始化快取內容，使用者須支付快取資料儲存空間的費用。 |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/delete` | 刪除快取內容 |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/get` | 取得快取內容設定 |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/list` | 列出專案中的快取內容 |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/patch` | 更新快取內容設定 |
+| ### `create` | 建立快取內容，此呼叫會在資料儲存空間中初始化快取內容，使用者須支付快取資料儲存空間的費用。 |
+| ### `delete` | 刪除快取內容 |
+| ### `get` | 取得快取內容設定 |
+| ### `list` | 列出專案中的快取內容 |
+| ### `patch` | 更新快取內容設定 |

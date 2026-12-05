@@ -2,7 +2,7 @@
 title: "部署代理程式"
 original_title: "Deploy an Agent"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 在 Agent Runtime 上部署代理程式，可讓它遠端處理請求。本文說明依您的開發工作流程部署代理程式的各種方式：從執行物件、本機原始檔案、Dockerfile、託管於 Artifact Registry 的容器映像檔、公開 Git 存放區，或直接透過已連結的 Git 存放區部署。
@@ -280,14 +280,12 @@ extra_packages = None
 env_vars = None
 ```
 
-若您搭配設定為使用[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)的代理程式，將密鑰作為環境變數使用，請將 `secretmanager.versions.access` 權限（包含於 `roles/secretmanager.secretAccessor` 角色中）授予 [Agent Platform Service Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control#aiplatform.serviceAgent)，其格式如下：
+當您將 Secret Manager 中的密鑰參照為環境變數時，代理程式會在容器啟動時（以及在使用服務帳戶部署時進行部署驗證期間），使用其設定的執行階段身分存取所參照的密鑰。請依[管理密鑰存取權](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets)中的說明，將 Secret Manager Secret Accessor 角色（`roles/secretmanager.secretAccessor`）授予特定密鑰上隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)（`AGENT_IDENTITY`）或代理程式上設定的專屬[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)。
 
-`service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com`
-
-您設定的代理程式身分會在執行階段使用，但 Agent Platform Service Agent 會在部署期間用來擷取密鑰。加入的權限可讓服務代理程式在部署過程中從 Secret Manager 擷取密鑰值。
+由於[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)主體是在建立代理程式時產生的，因此使用 `AGENT_IDENTITY` 參照密鑰（在 Python SDK 中使用 `env_vars` 設定，會對應到 API 中的 `secret_env`，並搭配 `identity_type` 與 `spec.effective_identity`）需要兩個步驟的工作流程：先建立 `identity_type` 設為 `AGENT_IDENTITY` 的代理程式（不含密鑰環境變數），將 `roles/secretmanager.secretAccessor` 授予特定密鑰上已佈建的主體（在 IAM 政策繫結中，將 `principal://` 加在 `spec.effective_identity` 前面，例如 `--member="principal://EFFECTIVE_IDENTITY"`），然後更新代理程式以附加密鑰環境變數。請限制代理程式上的 `aiplatform.reasoningEngines.update` 權限，因為任何獲准更新代理程式的主體都能以其身分執行程式碼。
 
 > [!WARNING]
-> **警告：** 您不應設定下列環境變數：`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_QUOTA_PROJECT`、`GOOGLE_CLOUD_LOCATION`、`PORT`、`K_SERVICE`、`K_REVISION`、`K_CONFIGURATION` 與 `GOOGLE_APPLICATION_CREDENTIALS`。此外，您應避免使用前置字元 `GOOGLE_CLOUD_AGENT_ENGINE`，以免與 Agent Runtime 環境變數發生命名衝突。
+> **警告：** 下列環境變數名稱為保留名稱，若設定這些名稱，部署將會失敗：`GOOGLE_CLOUD_PROJECT`、`GOOGLE_CLOUD_QUOTA_PROJECT`、`EXTENSION_APP_FILE`、`PORT`、`K_SERVICE`、`K_REVISION`、`K_CONFIGURATION` 與 `GOOGLE_APPLICATION_CREDENTIALS`。前置字元 `GOOGLE_CLOUD_AGENT_ENGINE` 與 `X_GOOGLE_` 也是保留的，但 `GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY` 與 `GOOGLE_CLOUD_AGENT_ENGINE_RUN_SYNC_IN_THREADPOOL` 例外，您可以設定這兩者。相同的保留名稱與前置字元也適用於密鑰環境變數。`GOOGLE_CLOUD_LOCATION` 並非保留名稱。根據預設，Agent Runtime 會將其設為部署代理程式的位置，您可以加以覆寫。
 
 若要指定環境變數，有幾種不同的選項可供使用：
 
@@ -354,7 +352,10 @@ env_vars = ["VARIABLE_1", "VARIABLE_2"]
 #   }
 ```
 
-您也需要依[為您的代理程式設定身分與權限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#identity-and-permissions)中的說明，授予您的代理程式 Secret Manager Secret Accessor（`roles/secretmanager.secretAccessor`）權限。
+請依[管理密鑰存取權](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets)中的說明，將 Secret Manager Secret Accessor 角色（`roles/secretmanager.secretAccessor`）授予特定密鑰上您的代理程式的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專屬[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)，而非共用的預設服務代理程式。
+
+> [!CAUTION]
+> **注意：** 請避免將 `roles/secretmanager.secretAccessor` 授予共用的預設 AI Platform Reasoning Engine Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）或 Agent Platform Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com`）。預設的 AI Platform Reasoning Engine Service Agent 是專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用的，因此專案中任何有權部署或更新代理程式的主體，都能存取授予它的密鑰（即使未使用 `secret_env`，也可直接從代理程式程式碼呼叫 Secret Manager）。
 
 #### 定義自訂資源控制
 

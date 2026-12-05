@@ -44,11 +44,11 @@ given project in each region:
 |---|---|---|
 | Create, delete, or update Agent Platform resources per minute | 10 | `aiplatform.googleapis.com/reasoning_engine_service_write_requests` |
 | Create, delete, or update Agent Platform non-regional (global or multiregional) resources per minute | 10 | `aiplatform.googleapis.com/non_regional_reasoning_engine_service_write_requests` |
-| Create, delete, or update Agent Platform sessions per minute | 100 | `aiplatform.googleapis.com/session_write_requests` |
+| Create, delete, or update Agent Platform sessions per minute | 500 | `aiplatform.googleapis.com/session_write_requests` |
 | `Query` or `StreamQuery` Agent Platform per minute | 90 | `aiplatform.googleapis.com/reasoning_engine_service_query_requests` |
-| Append event to Agent Platform sessions per minute | 300 | `aiplatform.googleapis.com/session_event_append_requests` |
-| Create, delete, or update Agent Platform non-regional (global or multiregional) sessions per minute | 100 | `aiplatform.googleapis.com/non_regional_session_write_requests` |
-| Append event to Agent Platform non-regional (global or multiregional) sessions per minute | 300 | `aiplatform.googleapis.com/non_regional_session_event_append_requests` |
+| Append event to Agent Platform sessions per minute | 1000 | `aiplatform.googleapis.com/session_event_append_requests` |
+| Create, delete, or update Agent Platform non-regional (global or multiregional) sessions per minute | 500 | `aiplatform.googleapis.com/non_regional_session_write_requests` |
+| Append event to Agent Platform non-regional (global or multiregional) sessions per minute | 1000 | `aiplatform.googleapis.com/non_regional_session_event_append_requests` |
 | Maximum number of Agent Platform resources | 100 | `aiplatform.googleapis.com/reasoning_engine_service_entities` |
 | Maximum number of Agent Platform non-regional (global or multiregional) resources | 100 | `aiplatform.googleapis.com/non_regional_reasoning_engine_service_entities` |
 | Create, delete, or update Agent Platform memory resources per minute | 100 | `aiplatform.googleapis.com/memory_bank_write_requests` |

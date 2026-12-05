@@ -2,7 +2,7 @@
 title: "DeepSeek"
 original_title: "DeepSeek"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 DeepSeek 模型可在 Gemini Enterprise Agent Platform 上做為代管 API 與
@@ -22,6 +22,12 @@ Gemini Enterprise Agent Platform 提供下列來自 DeepSeek 的
 模型。如要存取 DeepSeek 模型，請前往其
 Model Garden 模型卡片。
 
+### DeepSeek-V4.1-Flash-1017
+
+
+DeepSeek-V4.1-Flash-1017 是 DeepSeek-V4.1-Flash 的更新版本，具備更佳的推理、程式設計、代理式與視覺效能，輸出也更簡短。它接受文字與圖片輸入，上下文視窗最高可達 1M tokens。
+[前往 DeepSeek-V4.1-Flash-1017 模型卡片](https://console.cloud.google.com/agent-platform/publishers/deepseek-ai/model-garden/deepseek-v4.1-flash-1017-maas)
+
 ### DeepSeek-V4.1-Flash
 
 
@@ -36,6 +42,7 @@ DeepSeek-V4.1-Flash 是 DeepSeek 推出的多模態 Mixture-of-Experts（MoE）�
 對於代管模型，您可以使用 curl 指令，透過下列模型名稱將請求傳送至
 Gemini Enterprise Agent Platform 端點：
 
+- DeepSeek-V4.1-Flash-1017 請使用 `deepseek-v4.1-flash-1017-maas`
 - DeepSeek-V4.1-Flash 請使用 `deepseek-v4.1-flash-maas`
 
 
@@ -59,6 +66,7 @@ DeepSeek 模型可在下列區域使用：
 
 | 模型 | 區域 |
 |---|---|
+| DeepSeek-V4.1-Flash-1017 | - `global` |
 | DeepSeek-V4.1-Flash | - `global` |
 
 ## 後續步驟

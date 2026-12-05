@@ -2,7 +2,7 @@
 title: "使用合作夥伴模型"
 original_title: "Use Partner Models"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/use-partner-models"
-lastmod: "2026-11-24T22:24:25+00:00"
+lastmod: "2026-12-04T02:02:06+00:00"
 ---
 
 Gemini Enterprise Agent Platform 支援一份由 Google 合作夥伴開發的精選模型清單。
@@ -32,8 +32,8 @@ Model Garden（MaaS）上以受管理 API 的形式提供：
 
 | 模型名稱 | 模態 | 說明 | 快速入門 |
 |---|---|---|---|
-| GPT 6.2 Astra（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的高能力合作夥伴模型，專為要求嚴苛的專業工作打造，例如複雜的程式設計與遵循範本的交付成果。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra) |
-| GPT 6.2 Sol（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的快速、多功能合作夥伴模型，專為日常專業工作打造，例如功能實作、偵錯、程式碼審查與重複性工作流程。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol) |
+| GPT 6.2 Astra（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的高能力合作夥伴模型，專為要求嚴苛的專業工作打造，例如複雜的程式設計與遵循範本的交付成果。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra.md.txt) |
+| GPT 6.2 Sol（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的快速、多功能合作夥伴模型，專為日常專業工作打造，例如功能實作、偵錯、程式碼審查與重複性工作流程。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol.md.txt) |
 | GPT 6.0 Astra（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 能力最高的合作夥伴模型，專為複雜的多步驟推理、困難的工程任務與長時程代理工作流程打造。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-astra.md.txt) |
 | GPT 6.1 Sol（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的旗艦合作夥伴模型，專為自主程式設計、代理式工具編排與複雜的分析工作負載打造。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-sol.md.txt) |
 | GPT 6.1 Terra（[Preview](https://cloud.google.com/products#product-launch-stages)） | 語言、視覺 | OpenAI 的高吞吐量、成本均衡推理模型，專為一般企業工作負載與大量自動化打造。 | [模型詳情](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-terra.md.txt) |

@@ -2,7 +2,7 @@
 title: "代理程式部署"
 original_title: "Agent Deployment"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment"
-lastmod: "2026-11-25T00:44:00+00:00"
+lastmod: "2026-12-04T21:36:31+00:00"
 ---
 
 本文件說明如何解決您在將[代理程式部署](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt)至 Agent Runtime 時可能遇到的錯誤。內容涵蓋多種常見問題，包括序列化失敗、權限錯誤與 VPC-SC 邊界違規。
@@ -86,6 +86,7 @@ Agent Runtime 會在容器中啟動您的代理程式，並等待它接受請求
 - **缺少相依性**：您的代理程式匯入了未列於 `requirements` 或 `extra_packages` 中的套件，因此載入代理程式時會出現類似 `ModuleNotFoundError` 的錯誤而失敗。
 - **套件版本不相符**：已部署環境中安裝的套件與您的開發環境不同，因此載入代理程式時會出現類似 `AttributeError: Can't get attribute` 的錯誤而失敗。請參閱[序列化錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment.md.txt#serialization-errors)。
 - **初始化期間發生錯誤**：您的代理程式的 `set_up()` 方法，或在載入代理程式時執行的其他程式碼，擲出例外狀況，或等待它無法連線的資源。
+- **初始化期間缺少 IAM 權限**：在匯入或 `set_up()` 期間呼叫外部 Google Cloud 服務的程式碼或工具，如果代理程式的執行階段身分尚未獲授所需的 IAM 角色，就會以 `403` 錯誤失敗。
 - **初始化緩慢**：載入代理程式所花的時間超過啟動逾時時間。
 - **自訂容器未接聽**：自訂容器必須在連接埠 `8080` 的 `0.0.0.0` 上接聽 HTTP 請求。請參閱[執行階段合約](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract#requirements)。
 - **Agent Gateway 阻擋啟動**：當您[透過 Agent Gateway 路由流量](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy)時，如果 Identity-Aware Proxy (IAP) 阻擋初始化呼叫、代理程式身分缺少所需角色，或自訂容器不信任閘道的根憑證，啟動就會失敗。請參閱 [Agent Runtime 啟動期間的錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#bootstrap-errors)與[以自訂容器（BYOC）部署的代理程式無法連線至 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#byoc-ca-fail)。
@@ -96,6 +97,7 @@ Agent Runtime 會在容器中啟動您的代理程式，並等待它接受請求
 - 將任何缺少的套件新增至 `requirements` 或 `extra_packages`，並固定您在開發時使用的版本。
 - 若要在本機重現此失敗，請在具有相同 Python 版本的乾淨環境中只安裝 `requirements` 中列出的套件，然後匯入並具現化您的代理程式。
 - 將緩慢或容易失敗的工作（例如連線至外部服務）移出代理程式初始化程序。
+- 如果初始化因呼叫其他 Google Cloud 服務或工具時發生 `403` 權限錯誤而失敗，請將所需的 IAM 角色授予您代理程式的執行階段身分。請參閱[外部 Google Cloud 服務與工具權限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage#external-service-permissions)。
 - 對於自訂容器，請確認伺服器在 `0.0.0.0` 以及 `PORT` 環境變數中的連接埠（預設為 `8080`）上接聽。
 
 **不適用的解決方式**：
@@ -571,6 +573,32 @@ Agent Platform Service Agent 應位於您部署代理程式的同一個專案中
 
 - 變更代理程式的程式碼、`requirements` 或 `resource_limits` 沒有幫助，因為失敗發生在 Agent Runtime 部署您的代理程式之前。
 - 為您的專案請求提高配額沒有任何效果，因為這些網路資源是由 Google 管理。
+
+### Private Service Connect 介面與 Agent Gateway 衝突
+
+**問題**：
+
+部署或更新代理程式失敗，狀態為 `400`、`FAILED_PRECONDITION`（`REASONING_ENGINE_PSC_INTERFACE_AGENT_GATEWAY_CONFLICT`），並顯示類似以下的訊息：
+
+    The Reasoning Engine could not be deployed because `spec.deployment_spec.psc_interface_config` (network attachment `projects/PROJECT_ID/regions/LOCATION/networkAttachments/NETWORK_ATTACHMENT_NAME`) and `spec.deployment_spec.agent_gateway_config.agent_to_anywhere_config` (Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID`) are both set, and outbound traffic can use only one of them. Clear one of them with `update_mask=spec.deployment_spec.psc_interface_config` or `update_mask=spec.deployment_spec.agent_gateway_config`, then try again.
+
+**可能原因**：
+
+您的代理程式同時具有[Private Service Connect 介面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface)網路連接與 Agent-to-Anywhere [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy.md.txt)。兩種設定都會路由您代理程式的輸出流量，而代理程式只能透過其中一種設定傳送輸出流量。部署代理程式時，Agent Runtime 不接受這種組合；但在該檢查實施之前更新過的代理程式，可能仍同時具有兩種設定。失敗的部署或更新不會變更正在執行的代理程式，它會繼續使用先前的設定提供服務。
+
+**建議解決方式**：
+
+決定您代理程式的輸出流量應透過 Agent Gateway 傳送，還是透過您的網路連接傳送，然後呼叫 [`reasoningEngines.patch`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines/patch.md.txt) 方法，以空值清除另一項設定：
+
+- 如要保留 Agent Gateway，請使用 `update_mask=spec.deployment_spec.psc_interface_config`，並在請求主體中省略 `psc_interface_config`。
+- 如要保留 Private Service Connect 介面，請使用 `update_mask=spec.deployment_spec.agent_gateway_config`，並在請求主體中省略 `agent_gateway_config`。
+
+更新成功後，請重試失敗的部署或更新。
+
+**不適用的解決方式**：
+
+- 未清除其中一項設定就重試部署或更新，仍會以相同方式失敗。
+- 檢查容器記錄或 Agent Gateway 流量記錄不會顯示此失敗的錯誤，因為失敗發生在 Agent Runtime 部署您的代理程式之前。
 
 ## 網路連接專案缺少 Agent Platform Service Agent
 

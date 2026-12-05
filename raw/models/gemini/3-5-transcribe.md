@@ -7,8 +7,8 @@ Gemini 3.5 Transcribe](https://github.com/GoogleCloudPlatform/generative-ai/blob
 
 It supports two primary methods of operation:
 
-- **Streaming (Live) transcription:** Streams audio and receives transcription results incrementally, in real time, using the `gemini-3.5-transcribe-live` model.
-- **Synchronous transcription:** Transcribes complete, prerecorded audio files in a single request using the `gemini-3.5-transcribe` model.
+- **Streaming (Live) transcription** : Streams audio and receives transcription results incrementally, in real time, using the `gemini-3.5-transcribe-live` model.
+- **Synchronous transcription** : Transcribes complete, prerecorded audio files in a single request using the `gemini-3.5-transcribe` model.
 
 ## Feature support and limitations
 
@@ -24,6 +24,26 @@ Gemini 3.5 Transcribe supports the following features across its two endpoints:
 | **Endpointing Sensitivity Levels** | Supported | Not Supported | Supported | Controls [start-of-speech and end-of-speech sensitivity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt#sensitivity_levels) for automatic Voice Activity Detection (VAD). |
 | **Speaker Diarization** | Not Supported | Supported (up to 8 speakers) | Experimental | Attribution for 3+ speakers is Experimental. |
 | **Max Audio Duration** | Up to 10 minutes | Up to 15 minutes | Supported | File processing is limited to 15 minutes when features like diarization or timestamps are enabled. |
+| **Voice Editing (`source_text`)** | Supported (with `SMART` mode and manual endpointing) | Supported (with `SMART` mode) | Experimental | Enabled by default when `mode="SMART"`. Accepts up to 64 KB of existing `source_text` to edit, rewrite, or reformat using spoken instructions. Incompatible with word-level timestamps and speaker diarization. |
+
+## Transcription modes
+
+Gemini 3.5 Transcribe supports two transcription modes through the `mode` parameter in `AudioTranscriptionConfig`:
+
+- **`VERBATIM` (default)**: Returns an exact word-for-word transcript of everything spoken, preserving raw filler words ("um", "uh", "like", "you know"), repetitions, pauses, and false starts.
+- **`SMART` (Smart transcription)** : Optimizes the transcript for reading by applying intelligent post-processing:
+  - **Disfluency removal**: Strips conversational filler words, stuttering, and false starts.
+  - **Inline self-corrections** : Resolves spoken corrections directly (for example, *"Let's meet on Tuesday, actually no, Wednesday at two"* becomes *"Let's meet on Wednesday at 2:00 PM"*).
+  - **Automatic structured formatting**: Automatically structures spoken thoughts into paragraphs, numbered lists, bullet points, formatted dates, currencies, and numbers.
+  - **Grammatical cleanup**: Applies natural punctuation, sentence casing, and flow.
+
+| Spoken audio | `VERBATIM` output | `SMART` (Smart transcription) output |
+|---|---|---|
+| "Um, so for the meeting, I think we should, uh, invite Alice and, wait no, Bob and Carol." | "Um so for the meeting I think we should uh invite Alice and wait no Bob and Carol." | "For the meeting, I think we should invite Bob and Carol." |
+| "First item review budget second item finalize timeline third item send recap" | "first item review budget second item finalize timeline third item send recap" | "1. Review budget 2. Finalize timeline 3. Send recap" |
+
+> [!NOTE]
+> **Note:** Smart transcription (`SMART`) is incompatible with `word_timestamp` and `diarization`. If you need word-level timestamps or speaker diarization, use `VERBATIM` mode.
 
 ## Live streaming transcription
 
@@ -36,7 +56,7 @@ watch the transcript stream back.
 
 [Try Gemini 3.5 Transcribe in Agent Studio](https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live)
 
-To transcribe streaming audio, build a `LiveConnectConfig` and set the response_modalities to \["TEXT"\] alongside your input_audio_transcription configuration.
+To transcribe streaming audio, build a `LiveConnectConfig` and set the `response_modalities` to `["TEXT"]` alongside your `input_audio_transcription` configuration.
 
 ```python
 import asyncio
@@ -105,16 +125,16 @@ processing (`gemini-3.5-transcribe`).
 When you use automatic VAD in `RealtimeInputConfig`, you can configure the
 following parameters in `AutomaticActivityDetection` based on your use case:
 
-- **Start-of-speech sensitivity (`start_of_speech_sensitivity`):** Controls how readily the model detects the start of speech.
+- **Start-of-speech sensitivity (`start_of_speech_sensitivity`)** : Controls how readily the model detects the start of speech.
   - `START_SENSITIVITY_UNSPECIFIED`: Uses the default start-of-speech sensitivity.
   - `START_SENSITIVITY_HIGH`: Detects the start of speech more often. Optimized for capturing quiet speech or brief utterances, such as single-word commands, as quickly as possible. This setting might increase false triggers in noisy environments.
   - `START_SENSITIVITY_LOW`: Detects the start of speech less often. Optimized for noisy environments to reduce false triggers from background sounds.
-- **End-of-speech sensitivity (`end_of_speech_sensitivity`):** Controls how quickly the model ends detected speech and commits the final transcript.
+- **End-of-speech sensitivity (`end_of_speech_sensitivity`)** : Controls how quickly the model ends detected speech and commits the final transcript.
   - `END_SENSITIVITY_UNSPECIFIED`: Uses the default end-of-speech sensitivity.
   - `END_SENSITIVITY_HIGH`: Ends detected speech more often. Optimized for short utterances, such as single sentences or commands like "Remind me to call the dentist tomorrow". This setting reduces the wait time after speech stops, providing a faster response while maintaining reasonable sentence-level accuracy.
   - `END_SENSITIVITY_LOW`: Ends detected speech less often. Optimized for long-form dictation and speakers who take longer pauses between phrases, helping prevent premature utterance cutoffs at the cost of higher latency.
-- **Prefix padding (`prefix_padding_ms`):** The required duration of detected speech (in milliseconds) before the model commits start-of-speech. Lower values capture brief utterances faster, while higher values help filter out short noise spikes such as clicks or pops.
-- **Silence duration (`silence_duration_ms`):** The required duration of continuous silence (in milliseconds) before the model commits end-of-speech. Lower values finalize transcripts faster after speech stops, while higher values allow longer natural pauses mid-sentence without splitting the utterance.
+- **Prefix padding (`prefix_padding_ms`)**: The required duration of detected speech (in milliseconds) before the model commits start-of-speech. Lower values capture brief utterances faster, while higher values help filter out short noise spikes such as clicks or pops.
+- **Silence duration (`silence_duration_ms`)**: The required duration of continuous silence (in milliseconds) before the model commits end-of-speech. Lower values finalize transcripts faster after speech stops, while higher values allow longer natural pauses mid-sentence without splitting the utterance.
 
 ```python
 import asyncio
@@ -164,6 +184,90 @@ async def streaming_with_sensitivity(audio_file, config):
                     print(f"Final: {final.text}")
 ```
 
+### Live transcription with `SMART` mode and manual endpointing
+
+When using `SMART` mode with live streaming transcription (`gemini-3.5-transcribe-live`), you should use **manual endpointing** (manual Voice Activity Detection) instead of automatic VAD. Because `SMART` mode applies utterance-level post-processing---such as resolving inline self-corrections and structuring lists or paragraphs---automatic VAD may prematurely split a user's thought during natural pauses.
+
+To configure manual endpointing, disable `automatic_activity_detection` in `RealtimeInputConfig` and explicitly mark the beginning and end of the user's speech turn using `activity_start` and `activity_end`:
+
+```python
+config = types.LiveConnectConfig(
+    response_modalities=["TEXT"],
+    realtime_input_config=types.RealtimeInputConfig(
+        automatic_activity_detection=types.AutomaticActivityDetection(
+            disabled=True,
+        ),
+    ),
+    input_audio_transcription=types.AudioTranscriptionConfig(
+        mode="SMART",
+    ),
+)
+
+async with client.aio.live.connect(
+    model="gemini-3.5-transcribe-live", config=config
+) as session:
+    # Signal start of speech turn
+    await session.send_realtime_input(activity_start=types.ActivityStart())
+
+    # Stream audio chunks...
+    await session.send_realtime_input(
+        audio=types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
+    )
+
+    # Signal end of speech turn so SMART mode can process the complete utterance
+    await session.send_realtime_input(activity_end=types.ActivityEnd())
+```
+
+### Live voice editing
+
+When using `gemini-3.5-transcribe-live` with `mode="SMART"` and manual endpointing (`automatic_activity_detection.disabled=True`), voice editing is active across every turn in the session:
+
+- **Empty start** : Omit `source_text` from the `LiveConnectConfig` field, to dictate from a blank state. Subsequent spoken corrections or formatting commands automatically edit the accumulated session transcript.
+- **Seeded start** : Pass initial `source_text` (up to 64 KB) in `input_audio_transcription` during session setup so the first spoken turn immediately edits pre-existing text.
+- **Stateful progression** : Unlike synchronous requests, the Live session retains the latest finalized `input_transcription` as the active text context for the next turn---you do not need to resend `source_text` between turns. If the user manually edits the text buffer using a keyboard between voice turns, close the current session and open a new session seeded with the updated buffer in `source_text`.
+
+```python
+import asyncio
+from google import genai
+from google.genai import types
+
+client = genai.Client(enterprise=True, project=PROJECT_ID, location=LOCATION)
+
+config = types.LiveConnectConfig(
+    response_modalities=["TEXT"],
+    realtime_input_config=types.RealtimeInputConfig(
+        automatic_activity_detection=types.AutomaticActivityDetection(
+            disabled=True,
+        ),
+    ),
+    input_audio_transcription=types.AudioTranscriptionConfig(
+        mode="SMART",
+        source_text="Draft agenda: 1. Q3 metrics 2. Hiring plan",
+    ),
+)
+
+async def live_voice_edit(audio_bytes: bytes):
+    async with client.aio.live.connect(
+        model="gemini-3.5-transcribe-live",
+        config=config,
+    ) as session:
+        # Signal start of spoken edit command
+        await session.send_realtime_input(activity_start=types.ActivityStart())
+
+        # Stream 16kHz mono PCM audio chunks
+        await session.send_realtime_input(
+            audio=types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
+        )
+
+        # Signal end of utterance so SMART mode finalizes the edited text
+        await session.send_realtime_input(activity_end=types.ActivityEnd())
+
+        async for message in session.receive():
+            if message.server_content and message.server_content.input_transcription:
+                # Contains the full updated text after applying the voice edit
+                print(f"Updated text: {message.server_content.input_transcription.text}")
+```
+
 ## Synchronous transcription
 
 You can use the standard `generate_content` method to transcribe complete audio files that have already been recorded. Configure the parameters by building an `AudioTranscriptionConfig` inside `GenerateContentConfig`.
@@ -208,7 +312,7 @@ if text := "".join(p.text for p in parts if getattr(p, "text", None)):
 
 ### Speaker diarization and custom vocabulary
 
-Setting diarization=True asks the model to identify and label individual speakers. You can also supply a custom_vocabulary field with a list of phrases that bias Gemini 3.5 Transcribe toward recognizing specific terms. The model generally follows custom vocabulary instructions more reliably when a language is also specified using language_codes.
+Setting `diarization=True` asks the model to identify and label individual speakers. You can also supply a `custom_vocabulary` field with a list of phrases that bias `Gemini 3.5 Transcribe` toward recognizing specific terms. The model generally follows custom vocabulary instructions more reliably when a language is also specified using `language_codes`.
 
 ```python
 response = client.models.generate_content(
@@ -238,22 +342,6 @@ for p in parts:
         print(f"**{speaker}**: {text}")
 ```
 
-## Transcription modes
-
-Gemini 3.5 Transcribe supports two transcription modes through the `mode` parameter in `AudioTranscriptionConfig`:
-
-- **`VERBATIM` (default):** Returns an exact word-for-word transcript of everything spoken, preserving raw filler words ("um", "uh", "like", "you know"), repetitions, pauses, and false starts.
-- **`SMART` (Smart transcription):** Optimizes the transcript for reading by applying intelligent post-processing:
-  - **Disfluency removal:** Strips conversational filler words, stuttering, and false starts.
-  - **Inline self-corrections:** Resolves spoken corrections directly (for example, *"Let's meet on Tuesday, actually no, Wednesday at two"* becomes *"Let's meet on Wednesday at 2:00 PM"*).
-  - **Automatic structured formatting:** Automatically structures spoken thoughts into paragraphs, numbered lists, bullet points, formatted dates, currencies, and numbers.
-  - **Grammatical cleanup:** Applies natural punctuation, sentence casing, and flow.
-
-| Spoken audio | `VERBATIM` output | `SMART` (Smart transcription) output |
-|---|---|---|
-| "Um, so for the meeting, I think we should, uh, invite Alice and, wait no, Bob and Carol." | "Um so for the meeting I think we should uh invite Alice and wait no Bob and Carol." | "For the meeting, I think we should invite Bob and Carol." |
-| "First item review budget second item finalize timeline third item send recap" | "first item review budget second item finalize timeline third item send recap" | "1. Review budget 2. Finalize timeline 3. Send recap" |
-
 ### Synchronous transcription with `SMART` mode
 
 ```python
@@ -273,42 +361,43 @@ response = client.models.generate_content(
 )
 ```
 
-### Live transcription with `SMART` mode and manual endpointing
+### Synchronous voice editing
 
-When using `SMART` mode with live streaming transcription (`gemini-3.5-transcribe-live`), you should use **manual endpointing** (manual Voice Activity Detection) instead of automatic VAD. Because `SMART` mode applies utterance-level post-processing---such as resolving inline self-corrections and structuring lists or paragraphs---automatic VAD may prematurely split a user's thought during natural pauses.
+Voice editing is enabled by default whenever `mode="SMART"` is set. In addition to cleaning up spoken disfluencies and inline self-corrections during fresh dictation, you can pass existing text in `source_text` (up to 64 KB) so the model applies spoken editing, rewriting, or formatting instructions directly to that draft.
 
-To configure manual endpointing, disable `automatic_activity_detection` in `RealtimeInputConfig` and explicitly mark the beginning and end of the user's speech turn using `activity_start` and `activity_end`:
+Rather than returning a diff, `gemini-3.5-transcribe` returns the complete updated text in `response.text`. Because `generate_content` requests are stateless, implement multi-turn voice editing by passing the previous turn's output back as `source_text` on the next request:
 
 ```python
-config = types.LiveConnectConfig(
-    response_modalities=["TEXT"],
-    realtime_input_config=types.RealtimeInputConfig(
-        automatic_activity_detection=types.AutomaticActivityDetection(
-            disabled=True,
+from google import genai
+from google.genai import types
+
+client = genai.Client(enterprise=True, project=PROJECT_ID, location=LOCATION)
+
+current_text = "The project sync is scheduled for Tuesday at 2 PM in Room 4B."
+
+with open("edit_instruction.wav", "rb") as f:
+    audio_bytes = f.read()
+
+# Example spoken audio: "Change Tuesday to Wednesday and make it sound more formal."
+response = client.models.generate_content(
+    model="gemini-3.5-transcribe",
+    contents=[
+        types.Part.from_bytes(
+            data=audio_bytes,
+            mime_type="audio/wav",
         ),
-    ),
-    input_audio_transcription=types.AudioTranscriptionConfig(
-        mode="SMART",
+    ],
+    config=types.GenerateContentConfig(
+        audio_transcription_config=types.AudioTranscriptionConfig(
+            mode="SMART",
+            source_text=current_text,
+        ),
     ),
 )
 
-async with client.aio.live.connect(
-    model="gemini-3.5-transcribe-live", config=config
-) as session:
-    # Signal start of speech turn
-    await session.send_realtime_input(activity_start=types.ActivityStart())
-
-    # Stream audio chunks...
-    await session.send_realtime_input(
-        audio=types.Blob(data=audio_bytes, mime_type="audio/pcm;rate=16000")
-    )
-
-    # Signal end of speech turn so SMART mode can process the complete utterance
-    await session.send_realtime_input(activity_end=types.ActivityEnd())
+updated_text = response.text
+print(updated_text)
 ```
-
-> [!NOTE]
-> **Note:** Smart transcription (`SMART`) is incompatible with `word_timestamp` and `diarization`. If you need word-level timestamps or speaker diarization, use `VERBATIM` mode.
 
 ## Language support
 
@@ -375,23 +464,23 @@ Gemini 3.5 Transcribe is available in the following Google Cloud locations:
 
 ## Best practices
 
-- **Provide clean audio:** Ensure audio recordings have clear voice separation and avoid severe clipping.
-- **Provide language hints when known:** If you know the audio language in advance, specify `language_codes` to maximize accuracy.
-- **Target custom vocabulary:** Include only distinct domain terms, brand names, or proper nouns in `custom_vocabulary` rather than common everyday words.
-- **Use manual endpointing with `SMART` mode in live transcription:** Disable automatic VAD (`automatic_activity_detection`) and explicitly send `activity_start` and `activity_end` signals so the model can apply disfluency removal, self-corrections, and formatting across complete utterances.
+- **Provide clean audio**: Ensure audio recordings have clear voice separation and avoid severe clipping.
+- **Provide language hints when known** : If you know the audio language in advance, specify `language_codes` to maximize accuracy.
+- **Target custom vocabulary** : Include only distinct domain terms, brand names, or proper nouns in `custom_vocabulary` rather than common everyday words.
+- **Use manual endpointing with `SMART` mode in live transcription** : Disable automatic VAD (`automatic_activity_detection`) and explicitly send `activity_start` and `activity_end` signals so the model can apply disfluency removal, self-corrections, and formatting across complete utterances.
 
 
-[Try in Agent Studio](https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live-preview)
+[Try in Agent Studio](https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live)
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `['gemini-3.5-transcribe', 'gemini-3.5-transcribe-live']` ||
 | Modalities | Text Output only Image Not supported Audio Input only Video Not supported ||
 | Capabilities | - [Thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt) Not supported - [System instructions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instruction-introduction.md.txt) Not supported - [Structured output](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output.md.txt) Not supported - [Context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) Not supported - [RAG Engine](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview.md.txt) Not supported - [Tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) Not supported - [Agentic video understanding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding.md.txt#agentic-video-processing) Not supported ||
 | Tools | - [Grounding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview.md.txt) Not supported - [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) Not supported - [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) Not supported - [URL context](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context.md.txt) Not supported - [Computer use](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/computer-use.md.txt) Not supported ||
 | APIs | - [GenerateContent API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt) Supported - [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) Not supported - [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) Supported - [Count Tokens API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/get-token-count.md.txt) Not supported - [Chat Completions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/openai/overview.md.txt) Not supported ||
-| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) Not supported - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) Not supported - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo Supported - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) Not supported ||
+| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) Not supported - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) Not supported - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo Supported - [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) Not supported - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) Not supported ||
 | Supported regions | **[Model availability](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)** | - Global: `global` - Multi-region: `us`, `eu` |
 | Supported regions |
 |---|---|---|

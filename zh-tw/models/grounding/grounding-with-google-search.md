@@ -2,7 +2,7 @@
 title: "使用 Google Search 接地"
 original_title: "Grounding with Google Search"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search"
-lastmod: "2026-11-24T18:04:31+00:00"
+lastmod: "2026-12-04T23:20:07+00:00"
 ---
 
 <br />
@@ -31,6 +31,8 @@ lastmod: "2026-11-24T18:04:31+00:00"
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -63,7 +65,7 @@ lastmod: "2026-11-24T18:04:31+00:00"
 
 ### 注意事項
 
-- 若要使用 Google Search 接地，你必須啟用 Google Search Suggestions。如需詳細資訊，請參閱[使用 Google Search 建議](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt#use-google-search-suggestions)。
+- 顯示接地結果時，你必須顯示相關聯的 Search Suggestions。你可以依[定價](https://cloud.google.com/model-garden/pricing)頁面上的條件，選擇不顯示這些建議。如需詳細資訊，請參閱[使用 Google Search Suggestions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt#use-google-search-suggestions)。
 
 - 為了獲得理想結果，請使用 `1.0` 的 temperature。如需此設定的詳細資訊，請參閱模型參考資料中的 [Gemini API 請求主體](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference#request_body)。
 
@@ -185,7 +187,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "When is the next total solar eclipse in the United States?"},
@@ -318,7 +320,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'When is the next total solar eclipse in the United States?',
         config: {
           tools: [
@@ -342,8 +344,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
 使用任何請求資料之前，請進行下列替換：
 
-- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域。若要使用[全域端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#use_the_global_endpoint)，請從端點名稱中排除位置，並將資源的位置設定為 global。
-- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：你的[專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。.
+- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域。若要使用[全域端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint)，請從端點名稱中排除位置，並將資源的位置設定為 global。
+- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：你的 Google Cloud 專案 ID。
 - <var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：多模態模型的模型 ID。
 - <var class="edit" scope="TEXT" translate="no">TEXT</var>：要納入提示詞的文字指令。
 - <var class="edit" scope="EXCLUDE_DOMAINS" translate="no">EXCLUDE_DOMAINS</var>：選用：不用於接地的網域清單。
@@ -554,12 +556,12 @@ Invoke-WebRequest `
 - <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：.
 - <var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：多模態模型的模型 ID。
 - <var class="edit" scope="SEARCH_TERM" translate="no">SEARCH_TERM</var>：圖片的搜尋字詞。
-- HTTP 方法與 URL：
+HTTP 方法與 URL：
 
 ```
 POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent
 ```
-- 請求 JSON 主體：
+請求 JSON 主體：
 
 ```
 {
@@ -586,7 +588,7 @@ POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations
   "model": "projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID"
 }
 ```
-- 如要傳送請求，請選擇下列其中一種方式：
+如要傳送請求，請選擇下列其中一種方式：
 
 #### curl
 
@@ -623,7 +625,7 @@ Invoke-WebRequest `
     -InFile request.json `
     -Uri "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent" | Select-Object -Expand Content
 ```
-- 你應該會收到成功狀態碼（2xx）與空白回應。
+你應該會收到成功狀態碼（2xx）與空白回應。
 
 <br />
 
@@ -736,9 +738,9 @@ display(HTML(response.candidates[0].grounding_metadata.search_entry_point.render
 
 ## 使用 Google Search Suggestions
 
-當你使用 Google Search 接地，並在回應中收到 Search Suggestions 時，你必須在正式環境與你的應用程式中顯示這些 Search Suggestions。
+當你收到附有接地結果的 Search Suggestions 時，你必須在正式環境與你的應用程式中顯示這些建議。你可以依[服務專屬條款](https://cloud.google.com/terms/service-terms)中的 Google Search 接地條款，以及[定價](https://cloud.google.com/model-garden/pricing)頁面上的條件，省略顯示。
 
-具體而言，你必須顯示接地回應中繼資料所包含的搜尋查詢。回應包含：
+當你顯示 Search Suggestions 時，你必須顯示接地回應中繼資料所包含的搜尋查詢。回應包含：
 
 - **`"content"`**：LLM 產生的回應。
 - **`"webSearchQueries"`**：要用於 Search Suggestions 的查詢。
@@ -760,7 +762,7 @@ display(HTML(response.candidates[0].grounding_metadata.search_entry_point.render
 
 ### Search Suggestions 的規定
 
-Search Suggestions 有下列規定：
+當你顯示 Search Suggestions 時，適用下列規定：
 
 | **規定** | **說明** |
 |---|---|

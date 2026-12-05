@@ -48,13 +48,13 @@ Gemini 3.8 Flash TTS in Agent Studio:
 
 ## Supported models
 
-| Model | Single speaker | Multi-speaker | Streaming | [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) (Preview) | [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) (Preview) |
-|---|---|---|---|---|---|
-| [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt) (`gemini-3.8-flash-tts`) | Yes | Yes | Yes | Yes | Yes |
-| [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts.md.txt) (`gemini-3.8-flash-lite-tts`) | Yes | Yes | Yes | Yes | Yes |
-| [Gemini 3.1 Flash TTS Preview](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-3-1-flash-tts-preview) (`gemini-3.1-flash-tts-preview`) | Yes | Yes | Yes | No | No |
-| [Gemini 2.5 Pro TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-pro-tts) (`gemini-2.5-pro-tts`) | Yes | Yes | Yes | No | No |
-| [Gemini 2.5 Flash TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-flash-tts) (`gemini-2.5-flash-tts`) | Yes | Yes | Yes | No | No |
+| Model | Single speaker | Multi-speaker | Streaming | [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) (Preview) | [Voice remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt) (Preview) | [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) (Preview) |
+|---|---|---|---|---|---|---|
+| [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt) (`gemini-3.8-flash-tts`) | Yes | Yes | Yes | Yes | Yes | Yes |
+| [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts.md.txt) (`gemini-3.8-flash-lite-tts`) | Yes | Yes | Yes | Yes | Yes | Yes |
+| [Gemini 3.1 Flash TTS Preview](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-3-1-flash-tts-preview) (`gemini-3.1-flash-tts-preview`) | Yes | Yes | Yes | No | No | No |
+| [Gemini 2.5 Pro TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-pro-tts) (`gemini-2.5-pro-tts`) | Yes | Yes | Yes | No | No | No |
+| [Gemini 2.5 Flash TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-flash-tts) (`gemini-2.5-flash-tts`) | Yes | Yes | Yes | No | No | No |
 
 The samples and features on this page apply to the Gemini 3.8 TTS models. For
 the earlier models, see [Gemini-TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt) in the
@@ -96,7 +96,7 @@ endpoint routes requests across regions worldwide, which can increase network
 latency before the first audio chunk arrives.
 
 > [!NOTE]
-> **Note:** User-owned custom voices (voices created with voice design or voice replication) are only available in the `global` location.
+> **Note:** User-owned custom voices (voices created with voice design, voice remixing, or voice replication) are only available in the `global` location.
 
 To direct requests to a regional endpoint, set `location="us"` (or
 `location="eu"`) when initializing the client in the SDK, or send requests to
@@ -166,7 +166,8 @@ To convert text to single-speaker audio, pass the verbatim transcript in
 and set the voice in `speechConfig.voiceConfig.voice`. The `voice` field accepts
 a [prebuilt voice](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#prebuilt-voices) name, an
 [Extended Voice Library](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library) voice ID, or the ID (`voice_...`) of a
-[designed](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) or
+[designed](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt),
+[remixed](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt), or
 [replicated](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) voice (or an optional
 stateless `voicekey_...` key).
 
@@ -508,22 +509,24 @@ For more guidance, see the
 
 ## Voice options
 
-The Gemini 3.8 TTS models support four ways to select or create voices:
+The Gemini 3.8 TTS models support five ways to select or create voices:
 
 1. **[Prebuilt voices](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#prebuilt-voices)**: 30 curated voices.
 2. **[Extended Voice Library](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library)**: More than 2,000 curated preset voices across languages, regional accents, and character personas.
 3. **[Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)** (Preview): Create a custom voice from a natural-language description with the Voices API `create` method (`client.voices.create()` in the Google Gen AI SDK, or `POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices`). Set `type` to `VOICE_TYPE_PROMPTED` and `store` to `true`. The response returns a stored `voice_...` ID and a sample of the voice.
-4. **[Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)** (Preview): Replicate a speaker's voice from reference and consent audio with the same `create` method. Set `type` to `VOICE_TYPE_REPLICATED`. With `store: true`, the response returns a stored `voice_...` ID. With `store: false`, it returns a stateless `voicekey_...` key.
+4. **[Voice remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)** (Preview): Create a new custom voice by editing an existing voice with the same `create` method. Set `type` to `VOICE_TYPE_PROMPTED`, `store` to `true`, `prompted.base_voice` to a prebuilt, Extended Voice Library, designed, or remixed voice, and `prompted.input` to a description of the changes. The response returns a new stored `voice_...` ID and a sample of the voice.
+5. **[Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)** (Preview): Replicate a speaker's voice from reference and consent audio with the same `create` method. Set `type` to `VOICE_TYPE_REPLICATED`. With `store: true`, the response returns a stored `voice_...` ID. With `store: false`, it returns a stateless `voicekey_...` key.
 
 ### Custom voice limits and TTL
 
 | Voice type | Storage mode | Management | Expiration |
 |---|---|---|---|
-| **Stored voices** (`voice_...`, designed or replicated) | `store: true` | Voices API `list`, `get`, and `delete` methods | **1 year after last use** |
+| **Stored voices** (`voice_...`, designed, remixed, or replicated) | `store: true` | Voices API `list`, `get`, and `delete` methods | **1 year after last use** |
 | **Voice replication keys** (`voicekey_...`) | `store: false` | Managed by your application. Google doesn't retain the key. | **7 days after creation** |
 
-Generating speech with a stored voice restarts its one-year retention period,
-so a voice that you use regularly doesn't expire. Voice creation requests are
+Generating speech with a stored voice, or using it as the base voice of a
+remix, restarts its one-year retention period, so a voice that you use regularly
+doesn't expire. Voice creation requests are
 subject to a per-project, per-minute quota. If you exceed it, the `create`
 method returns a `RESOURCE_EXHAUSTED` error. For more information, see
 [Quotas and system limits](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt).
@@ -546,8 +549,14 @@ prompt, it stores the following:
 - The text prompt that you wrote to describe the voice.
 - The voice audio generated from that prompt, which the model uses as the reference for the voice.
 
-A designed voice has no consent audio, because it is generated from a
-description rather than from a recording of a person.
+When you create a *remixed voice* from a base voice and a text prompt, it
+stores the following:
+
+- The text prompt that you wrote to describe the changes.
+- The voice audio generated from the base voice and the prompt, which the model uses as the reference for the voice.
+
+A designed or remixed voice has no consent audio, because it is generated from
+a description rather than from a recording of a person.
 
 Voice inputs are stored so that your voice keeps working across model updates.
 Voice artifacts are regenerated from stored inputs when the underlying model is
@@ -564,7 +573,8 @@ created the voice.
 Voices and all associated stored data are retained for up to one year (365
 days) from the last time that you used the voice to synthesize speech. The
 period starts when you create the voice, and resets each time that you send a
-synthesis request that uses the voice. If a voice isn't used for 365 days, the
+synthesis request that uses the voice or use the voice as the base voice of a
+remix. If a voice isn't used for 365 days, the
 voice, its stored inputs, and its derived artifacts are deleted.
 
 #### Deletion by customer
@@ -624,7 +634,7 @@ Extended Voice Library voices. Each library voice includes its `id` and
 metadata such as `language_code`, `accent`, `gender`, `pitch`, `persona`, and
 `description`. To narrow the results, use the following filters:
 
-- `type`: The voice source: `prebuilt` for prebuilt and library voices, `prompted` for designed voices, or `replicated` for replicated voices. If you pass more than one value, the method returns voices that match any of them.
+- `type`: The voice source: `prebuilt` for prebuilt and library voices, `prompted` for designed and remixed voices, or `replicated` for replicated voices. If you pass more than one value, the method returns voices that match any of them.
 - `search`: Text to match, case-insensitively, against each voice's display name and description.
 
 The following example searches the library for narrator voices:

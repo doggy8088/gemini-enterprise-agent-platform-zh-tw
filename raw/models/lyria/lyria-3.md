@@ -23,7 +23,7 @@ documents the capabilities and features of Lyria 3.
 [Try in Agent Studio](https://console.cloud.google.com/agent-platform/studio/media/music)
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `lyria-3-pro-preview` ||
 | Modalities | Text Input only Image Input only Audio Output only Video Not supported ||
@@ -40,7 +40,7 @@ documents the capabilities and features of Lyria 3.
 [Try in Agent Studio](https://console.cloud.google.com/agent-platform/studio/media/music)
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `lyria-3-clip-preview` ||
 | Modalities | Text Input only Image Input only Audio Output only Video Not supported ||

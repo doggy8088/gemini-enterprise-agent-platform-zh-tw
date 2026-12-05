@@ -51,7 +51,7 @@ an agent to jump to its setup instructions:
 - [Gemini Deep Research Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling.md.txt#schedule-deep-research)
 
 To run custom or third-party agent loops directly on Gemini models,
-see [Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier).
+see [Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt).
 
 ## Schedule an ADK agent
 
@@ -205,10 +205,21 @@ Select a deployment target to view configuration instructions:
 When deploying your agent to
 [Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt), set
 `agent_framework="google-adk"` and include `google-adk>=2.10.0` in
-`requirements`. Grant the Reasoning Engine service agent
-(`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
-the Storage Object Creator (`roles/storage.objectCreator`) role on the
-output bucket.
+`requirements`. Grant the agent's configured runtime identity (preferring an
+isolated [agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or a
+dedicated [custom service
+account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account); use the
+default AI Platform Reasoning Engine Service Agent
+`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` only if the
+agent uses the default service agent) both Storage Object Creator
+(`roles/storage.objectCreator`) and Storage Object Viewer
+(`roles/storage.objectViewer`) on the bucket so the job can read the staged
+input query and write output (`roles/storage.objectCreator` alone suffices
+only when using the default `gcp-sa-aiplatform-re` service agent, which
+already has `storage.objects.get` in the agent's project).
+
+> [!CAUTION]
+> **Caution:** The default `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` service agent is shared across all agents in the project that don't configure an agent identity or custom service account. Any principal permitted to deploy or update agents in the project can access resources granted to it, so prefer an isolated agent identity or dedicated custom service account and scope storage roles to dedicated buckets rather than the project.
 
 To submit an asynchronous deferred [long-running query
 job](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent#start-long-running-query-job),
@@ -636,7 +647,7 @@ if final.usage:
 Explore related guides for asynchronous model calls, stateful interactions, and
 managed research agents:
 
-- Run asynchronous model calls for custom and third-party agents in [Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier).
+- Run asynchronous model calls for custom and third-party agents in [Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt).
 - Review core session, tool, and state concepts in the [Interactions API overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt).
 - Plan and synthesize multi-step research workflows in [Use the
   Gemini Deep Research Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research).

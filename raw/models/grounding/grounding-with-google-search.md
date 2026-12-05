@@ -32,6 +32,8 @@ Search.
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -66,9 +68,11 @@ data.
 
 ### Considerations
 
-- To use Grounding with Google Search, you must enable
-  Google Search Suggestions. For more information, see
-  [Use Google Search suggestions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt#use-google-search-suggestions).
+- When you display Grounded Results, you must display the associated
+  Search Suggestions. You can elect not to display them under
+  the conditions on the [Pricing](https://cloud.google.com/model-garden/pricing) page. For
+  more information, see
+  [Use Google Search Suggestions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt#use-google-search-suggestions).
 
 - For ideal results, use a temperature of `1.0`. To learn more about setting
   this configuration, see the [Gemini API request
@@ -207,7 +211,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "When is the next total solar eclipse in the United States?"},
@@ -342,7 +346,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'When is the next total solar eclipse in the United States?',
         config: {
           tools: [
@@ -367,8 +371,8 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 Before using any of the request data,
 make the following replacements:
 
-- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region to process the request. To use the [global endpoint](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#use_the_global_endpoint), exclude the location from the endpoint name and configure the location of the resource to global.
-- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your [project ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers). .
+- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>: The region to process the request. To use the [global endpoint](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint), exclude the location from the endpoint name and configure the location of the resource to global.
+- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: Your Google Cloud project ID.
 - <var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>: The model ID of the multimodal model.
 - <var class="edit" scope="TEXT" translate="no">TEXT</var>: The text instructions to include in the prompt.
 - <var class="edit" scope="EXCLUDE_DOMAINS" translate="no">EXCLUDE_DOMAINS</var>: Optional: List of domains that aren't to be used for grounding.
@@ -590,12 +594,16 @@ make the following replacements:
 - <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>: .
 - <var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>: The model ID of the multimodal model.
 - <var class="edit" scope="SEARCH_TERM" translate="no">SEARCH_TERM</var>: A search term for an image.
-- HTTP method and URL:
+
+
+HTTP method and URL:
 
 ```
 POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent
 ```
-- Request JSON body:
+
+
+Request JSON body:
 
 ```
 {
@@ -622,7 +630,8 @@ POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations
   "model": "projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID"
 }
 ```
-- To send your request, choose one of these options:
+
+To send your request, choose one of these options:
 
 #### curl
 
@@ -661,7 +670,8 @@ Invoke-WebRequest `
     -InFile request.json `
     -Uri "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/MODEL_ID:generateContent" | Select-Object -Expand Content
 ```
-- You should receive a successful status code (2xx) and an empty response.
+
+You should receive a successful status code (2xx) and an empty response.
 
 <br />
 
@@ -802,12 +812,15 @@ and thinking can be done when you use Grounding with Google Search as a tool:
 
 ## Use Google Search Suggestions
 
-When you use Grounding with Google Search, and you receive
-Search Suggestions in your response, you must display the
-Search Suggestions in production and in your applications.
+When you receive Search Suggestions with a Grounded Result, you
+must display them in production and in your applications. You can omit them
+under the Grounding with Google Search terms in the
+[Service Specific Terms](https://cloud.google.com/terms/service-terms) and the
+conditions on the [Pricing](https://cloud.google.com/model-garden/pricing) page.
 
-Specifically, you must display the search queries that are included in the
-grounded response's metadata. The response includes:
+When you display Search Suggestions, you must display the search
+queries that are included in the grounded response's metadata. The response
+includes:
 
 - **`"content"`**: LLM-generated response.
 - **`"webSearchQueries"`**: The queries to be used for Search Suggestions.
@@ -832,7 +845,8 @@ Suggestions.
 
 ### Requirements for Search Suggestions
 
-The following is required for Search Suggestions:
+When you display Search Suggestions, the following requirements
+apply:
 
 | **Requirement** | **Description** |
 |---|---|

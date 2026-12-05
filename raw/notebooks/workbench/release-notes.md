@@ -10,6 +10,55 @@ To get the latest product updates delivered to you, add the URL of this page to 
 reader](https://wikipedia.org/wiki/Comparison_of_feed_aggregators), or add the
 [feed URL](https://docs.cloud.google.com/feeds/aiplatformnotebooks-release-notes.xml) directly.
 
+## November 30, 2026
+
+v2 Deprecated **End of support for Python 3.10 (legacy) Agent Platform Workbench images**
+
+Python 3.10 (legacy) Agent Platform Workbench images will reach end of support on
+December 15, 2026. After this date, the following image families stop receiving
+new versions, security updates (CVEs), and bug fixes:
+
+- `workbench-instances` (Debian 11, Python 3.10) VM image
+- `workbench-container` (Python 3.10) custom container base image
+- `workbench-container-slim` (Python 3.10) custom container base image
+
+Existing instances continue to run, and you can still create an instance from a
+specific image name in these families, but this isn't recommended. To continue
+receiving security and bug fixes, upgrade to an actively supported image family,
+such as `workbench-instances-2603` (Debian 12, Python 3.12) for VM images or
+`workbench-container-2606` (Python 3.12) for custom containers. For more
+information, see [Image versioning and
+lifecycle](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning)
+and [Manage image
+versions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-image-versions).
+v2 Feature **Antigravity CLI in Agent Platform Workbench instances is generally available**
+
+The Antigravity CLI is now generally available
+([GA](https://cloud.google.com/products#product-launch-stages)) in Agent
+Platform Workbench instances that use a Debian 12 (`workbench-instances-2603`)
+or later image. New instances have it turned on by default. In a JupyterLab
+terminal, you can use it to create, explain, edit, check, and run notebooks.
+You can also create Jupyter kernels and run shell or Google Cloud commands.
+To turn it off for an instance, set the `enable-antigravity` metadata key to
+`false`. For more information, see [Use the Antigravity
+CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/antigravity-cli).
+
+## November 16, 2026
+
+v2 Feature **Upgrade and roll back Secure Boot instances that use Container-Optimized OS custom containers**
+
+You can now upgrade and roll back Agent Platform Workbench instances that have
+Secure Boot enabled and use a custom container that runs on [Container-Optimized
+OS](https://docs.cloud.google.com/container-optimized-os/docs/concepts/features-and-benefits) (COS). Agent
+Platform Workbench replaces the VM during these operations. The instance keeps
+its name, data disk, and reserved IP addresses, and gets a new Compute Engine
+VM ID and new ephemeral IP addresses. If the replacement VM can't be created,
+the instance enters the
+[`ORPHANED`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances.md.txt#State)
+state. To recover the instance, retry the upgrade or roll back. For
+instructions, see [Upgrade the environment of an
+instance](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/upgrade).
+
 ## November 10, 2026
 
 v2 Feature **Antigravity CLI in Agent Platform Workbench instances**

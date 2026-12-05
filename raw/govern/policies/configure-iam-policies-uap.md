@@ -14,8 +14,8 @@ UAPs can contain allow rules, deny rules, or
 both.
 
 You can use the Google Cloud CLI, the REST API, or Terraform to create
-IAM UAPs and bind them to projects that
-contain your Agent Gateway instances.
+IAM UAPs and bind them to projects or
+directly to Agent Gateway instances.
 
 To learn how to update and delete UAPs, see
 [Manage IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt).
@@ -69,7 +69,8 @@ following IAM roles on your project:
 
 - Create Agent Gateway instances: IAP Policy Admin (`roles/iap.admin`) or Network Security Admin (`roles/networksecurity.admin`)
 - Create and bind UAPs: [Access Policy Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyAdmin) (`roles/iam.accessPolicyAdmin`)
-- Bind policy to a project: [Project IAM Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin) (`roles/resourcemanager.projectIamAdmin`)
+- Bind a policy to a project: [Project IAM Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin) (`roles/resourcemanager.projectIamAdmin`)
+- Bind a policy to an Agent Gateway instance: [Network Services Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/networkservices.md.txt#networkservices.admin) (`roles/networkservices.admin`)
 
 
 For more information about granting roles, see [Manage access to projects, folders, and organizations](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt).
@@ -113,18 +114,20 @@ following:
    3. In the **Policy name** field, enter the name of the policy. The policy ID is automatically generated based on the policy name.
    4. Optional: Click **Edit** to edit the policy ID. In the **Policy ID** field, you can change the name of the policy ID.
    5. In **Add Rules** , expand the default rule, **Rule 1** or click **Add a rule**.
-5. Create one or more [rules](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules) for your [UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#create-ag-iam-policy). View [examples of different policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies).
+5. Create one or more [rules](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules) for your UAP, and then click **Save** . View [examples of different policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies).
 6. To create your policy, click **Create**.
 
 After you save your policy, the following happens:
 
-- The IAM `iap.resources.egressViaIAP` permission is granted to
-  the principals in your policy.
+- Your policy rules allow or deny the IAM
+  `iap.googleapis.com/resources.egressViaIAP` permission for the principals in
+  your policy.
 
 - The policy is automatically bound to the selected project.
 
 - All Agent Gateway instances in this project can enforce any
   policy associated with the project.
+
 
 ### gcloud
 
@@ -173,7 +176,7 @@ following:
        Replace the following:
        - `TRUST_DOMAIN`: the trust domain of the project or organization that contains the agent principal (for example, `agents.global.org-ORGANIZATION_ID.system.id.goog` or `agents.global.proj-PROJECT_NUMBER.system.id.goog`)
        - `AGENT_UNIQUE_IDENTIFIER`: the resource URI path of the agent instance
-     - **Workload Identity Federation (custom or external agents):** `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/subject/SUBJECT`---for example, `principal://iam.googleapis.com/projects/1234567890/locations/global/workloadIdentityPools/my-agent-identity/subject/ns/default/sa/my-agent`
+     - **Workload Identity Federation (custom or external agents)** : `principal://iam.googleapis.com/projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/POOL_ID/subject/SUBJECT`---for example, `principal://iam.googleapis.com/projects/1234567890/locations/global/workloadIdentityPools/my-agent-identity/subject/ns/default/sa/my-agent`
 
        Replace the following:
        - `PROJECT_NUMBER`: the project number of the project that contains the workload identity pool
@@ -189,7 +192,9 @@ following:
      }
      ```
 
-     Replace `CEL_EXPRESSION` with a conditional expression---for example:
+     Replace `CEL_EXPRESSION` with a conditional
+     expression---for
+     example:
 
      ```
      "destination.agent_registry.mcp_server.name == 'projects/corp-apim-prod/locations/us-east1/mcpServers/finance-data-service' && destination.agent_registry.mcp_server.tool.name == 'updateRecord'"
@@ -201,7 +206,7 @@ following:
    <br />
 
    In all agent egress policies, you must set the permission to
-   `iap.resources.egressViaIAP`.
+   `iap.googleapis.com/resources.egressViaIAP`.
 
    For more information, see [UAP rules](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules) and [Example policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies).
 2. To create the UAP, run the following command:
@@ -216,14 +221,17 @@ following:
 
    Replace the following:
    - `POLICY_NAME`: the name of the policy
-   - `POLICY_FILE`: the path to the policy file---for example: `my-policy.json`
+   - `POLICY_FILE`: the path to the policy file---for example, `my-policy.json`
    - `PROJECT_ID`: the project ID that contains the policy
 
    <br />
 
+3. To activate the policy, [bind the UAP to a target
+   resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+
 ### REST API
 
-To create and bind a policy using the REST API, do the following:
+To create a UAP using the REST API, do the following:
 
 1. Save the JSON-formatted policy details to a file named
    `agent-access-policy.json`:
@@ -253,13 +261,14 @@ To create and bind a policy using the REST API, do the following:
    Replace the following:
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
+3. To activate the policy, [bind the UAP to a target
+   resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 ### Terraform
 
-To declaratively create a UAP and bind it to the
-project hosting your Agent Gateway, configure the
-`google_iam_project_access_policy` and `google_iam_projects_policy_binding`
-resources:
+To declaratively create a UAP and bind it to a target
+resource, configure the `google_iam_project_access_policy` and
+`google_iam_projects_policy_binding` resources:
 
 ```terraform
 resource "google_iam_project_access_policy" "agent_egress_policy" {
@@ -297,7 +306,7 @@ policy_kind       = "ACCESS"
 policy            = "projects/PROJECT_ID/locations/global/accessPolicies/${google_iam_project_access_policy.agent_egress_policy.access_policy_id}"
 
 target {
-  resource = "//cloudresourcemanager.googleapis.com/projects/PROJECT_ID"
+  resource = "TARGET_RESOURCE"
 }
 }
 ```
@@ -323,8 +332,23 @@ Replace the following:
 
 - `TOOL_NAME`: the name of the allowed MCP tool
 
-- `POLICY_BINDING_ID`: the ID for the project policy
-  binding
+- `POLICY_BINDING_ID`: the ID for the policy binding
+
+- `TARGET_RESOURCE`: the full resource URI for the
+  binding target, formatted as follows:
+
+- **Project** :
+  `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`---for
+  example, `//cloudresourcemanager.googleapis.com/projects/my-project`
+
+- **Agent Gateway** :
+  `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`---for
+  example,
+  `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+  Replace the following:
+  - `LOCATION`: the location of the Agent Gateway instance---for example, `us-central1`
+  - `GATEWAY_NAME`: the name of the Agent Gateway instance---for example, `my-agent-gateway`
 
 ### Create a combination allow and deny UAP
 
@@ -415,13 +439,13 @@ rules, do the following:
 
    Replace the following:
    - `POLICY_NAME`: the name of the policy
-   - `POLICY_FILE`: the path to the policy file---for example: `my-policy.json`
+   - `POLICY_FILE`: the path to the policy file---for example, `my-policy.json`
    - `PROJECT_ID`: the project ID that contains the policy
 
    <br />
 
-3. To activate the policy, [bind the UAP to your
-   project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+3. To activate the policy, [bind the UAP to a target
+   resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 ### REST API
 
@@ -490,22 +514,31 @@ using the REST API, do the following:
    Replace the following:
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
-3. To activate the policy, [bind the UAP to your
-   project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+3. To activate the policy, [bind the UAP to a target
+   resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
-### Bind a UAP to a project
+### Bind a UAP to a target resource
+
+To enforce a UAP, bind it to a target resource, such as
+a project or an Agent Gateway instance. If you use Terraform,
+configure the `google_iam_projects_policy_binding` resource as shown in
+[Create a UAP with an allow rule](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#create-ag-iam-policy-allow).
+
+Select one of the following options:
 
 ### Console
 
 After you save your policy, the following happens:
 
-- The IAM `iap.resources.egressViaIAP` permission is granted to
-  the principals in your policy.
+- Your policy rules allow or deny the IAM
+  `iap.googleapis.com/resources.egressViaIAP` permission for the principals in
+  your policy.
 
 - The policy is automatically bound to the selected project.
 
 - All Agent Gateway instances in this project can enforce any
   policy associated with the project.
+
 
 ### gcloud
 
@@ -522,15 +555,16 @@ gcloud iam policy-bindings create BINDING_NAME \
 
 Replace the following:
 
-- `BINDING_NAME`: the name for your policy binding
-- `PROJECT_ID`: your Google Cloud project ID
-- `POLICY_NAME`: the name of your access policy
-- `TARGET_RESOURCE`: the full resource URI for the project, formatted as follows:
+- `BINDING_NAME`: the name for your policy binding---for example, `my-policy-binding`
+- `PROJECT_ID`: your Google Cloud project ID---for example, `my-project`
+- `POLICY_NAME`: the name of your UAP---for example, `my-access-policy`
+- `TARGET_RESOURCE`: the full resource URI for the binding target, formatted as follows:
+  - **Project** : `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`---for example, `//cloudresourcemanager.googleapis.com/projects/my-project`
+  - **Agent Gateway** : `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`---for example, `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
 
-  ```html
-      //cloudresourcemanager.googleapis.com/projects/PROJECT_ID
-      
-  ```
+    Replace the following:
+    - `LOCATION`: the location of the Agent Gateway instance---for example, `us-central1`
+    - `GATEWAY_NAME`: the name of the Agent Gateway instance---for example, `my-agent-gateway`
 
 <br />
 
@@ -554,12 +588,19 @@ curl -X POST \
 
 Replace the following:
 
-- `PROJECT_ID`: the project ID
-- `BINDING_NAME`: a name for the binding
-- `POLICY_NAME`: the name of the policy that you created earlier in this document
-- `TARGET_RESOURCE`: the full resource URI for the binding target, which can be one of the following:
-  - Project: `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
-  - Agent Gateway: `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`
+- `PROJECT_ID`: your Google Cloud project ID---for example, `my-project`
+- `BINDING_NAME`: a name for the policy binding---for example, `my-policy-binding`
+- `POLICY_NAME`: the name of the UAP that you created earlier in this document---for example, `my-access-policy`
+- `TARGET_RESOURCE`: the full resource URI for the binding target, formatted as follows:
+- **Project** : `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`---for example, `//cloudresourcemanager.googleapis.com/projects/my-project`
+- **Agent Gateway** :
+  `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`---for
+  example,
+  `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+  Replace the following:
+  - `LOCATION`: the location of the Agent Gateway instance---for example, `us-central1`
+  - `GATEWAY_NAME`: the name of the Agent Gateway instance---for example, `my-agent-gateway`
 
 ### Create rules
 
@@ -731,11 +772,19 @@ To create and bind a policy using the REST API, do the following:
    ```
 
    Replace the following:
-   - `PROJECT_ID`: the project ID
-   - `BINDING_NAME`: a name for the binding
-   - `POLICY_NAME`: the name of the policy that you created earlier in this document
-   - `TARGET_RESOURCE`: the full resource URI for the project formatted as follows: `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
+   - `PROJECT_ID`: your Google Cloud project ID---for example, `my-project`
+   - `BINDING_NAME`: a name for the policy binding---for example, `my-policy-binding`
+   - `POLICY_NAME`: the name of the UAP that you created earlier in this document---for example, `my-access-policy`
+   - `TARGET_RESOURCE`: the full resource URI for the binding target, formatted as follows:
+   - **Project** : `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`---for example, `//cloudresourcemanager.googleapis.com/projects/my-project`
+   - **Agent Gateway** :
+     `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`---for
+     example,
+     `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
 
+     Replace the following:
+     - `LOCATION`: the location of the Agent Gateway instance---for example, `us-central1`
+     - `GATEWAY_NAME`: the name of the Agent Gateway instance---for example, `my-agent-gateway`
 
 ### Create conditions
 
@@ -905,8 +954,8 @@ specific registry:
 ]
 ```
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 ### REST API
 
@@ -953,8 +1002,8 @@ access to all destination resources in a specific registry, do the following:
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 #### Agent-to-registry CEL attributes
 
@@ -987,8 +1036,8 @@ following:
 5. To save the rule, click **Save**.
 6. To create the policy, click **Create**.
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+When you click **Create**, IAM automatically binds the policy
+to the selected project.
 
 ### gcloud
 
@@ -1065,8 +1114,8 @@ Agent Registry, do the following:
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 #### Agent-to-agent CEL attributes
 
@@ -1104,8 +1153,8 @@ following:
 5. To save the rule, click **Save**.
 6. To create the policy, click **Create**.
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+When you click **Create**, IAM automatically binds the policy
+to the selected project.
 
 ### gcloud
 
@@ -1230,8 +1279,8 @@ following:
 5. To save the rule, click **Save**.
 6. To create the policy, click **Create**.
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+When you click **Create**, IAM automatically binds the policy
+to the selected project.
 
 ### gcloud
 
@@ -1258,8 +1307,8 @@ an agent to access a registered service endpoint:
 ]
 ```
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 ### REST API
 
@@ -1306,8 +1355,8 @@ registered service endpoint, do the following:
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 #### Agent-to-endpoint CEL attributes
 
@@ -1359,8 +1408,8 @@ allowlist in the Google Cloud console, do the following:
 5. To save the rule, click **Save**.
 6. To create the policy, click **Create**.
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+When you click **Create**, IAM automatically binds the policy
+to the selected project.
 
 ### gcloud
 
@@ -1395,8 +1444,8 @@ Replace the following:
 - **Google-managed pool:** `PROJECT_ID.svc.id.goog`
 - **Self-managed pool:** `POOL_NAME.global.POOL_HOST_PROJECT_NUMBER.workload.id.goog`
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 ### REST API
 
@@ -1447,8 +1496,8 @@ requests only to an explicit domain allowlist (`api.example-ocr.com` and
    - `PROJECT_ID`: the project ID
    - `POLICY_NAME`: the policy name
 
-To activate the policy, [bind the UAP to your
-project](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
+To activate the policy, [bind the UAP to a target
+resource](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap).
 
 #### Agent-to-unregistered endpoint CEL attributes
 

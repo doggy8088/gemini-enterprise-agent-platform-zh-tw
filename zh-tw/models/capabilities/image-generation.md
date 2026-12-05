@@ -2,7 +2,7 @@
 title: "圖片生成"
 original_title: "Image Generation"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-generation"
-lastmod: "2026-11-24T17:57:18+00:00"
+lastmod: "2026-12-04T06:09:26+00:00"
 ---
 
 > [!NOTE]
@@ -87,27 +87,29 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     from io import BytesIO
 
     from google import genai
-    from google.genai.types import GenerateContentConfig, Modality
+    from google.genai.types import GenerateContentConfig, ImageConfig
     from PIL import Image
 
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-3.1-flash-image",
-        contents=("Generate an image of the Eiffel tower with fireworks in the background."),
+        model="gemini-nano-banana-2.1",
+        contents="Generate a high-contrast, grainy black and white street photography shot.",
         config=GenerateContentConfig(
-            response_modalities=[Modality.TEXT, Modality.IMAGE],
+            response_modalities=["IMAGE"],
+            image_config=ImageConfig(
+                aspect_ratio="3:2",
+                image_size="1K",
+            ),
         ),
     )
     for part in response.candidates[0].content.parts:
-        if part.text:
-            print(part.text)
-        elif part.inline_data:
+        if part.inline_data:
             image = Image.open(BytesIO((part.inline_data.data)))
             # Ensure the output directory exists
             output_dir = "output_folder"
             os.makedirs(output_dir, exist_ok=True)
-            image.save(os.path.join(output_dir, "example-image-eiffel-tower.png"))
+            image.save(os.path.join(output_dir, "example-image.png"))
 
 ### Go
 
@@ -149,7 +151,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash-image"
+    	modelName := "gemini-3.1-flash-lite-image"
     	contents := []*genai.Content{
     		{
     			Parts: []*genai.Part{
@@ -474,19 +476,16 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 <br />
 
     from google import genai
-    from google.genai.types import GenerateContentConfig, Modality
+    from google.genai.types import GenerateContentConfig
     from PIL import Image
     from io import BytesIO
 
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-3.1-flash-image",
-        contents=(
-            "Generate an illustrated recipe for a paella."
-            "Create images to go alongside the text as you generate the recipe"
-        ),
-        config=GenerateContentConfig(response_modalities=[Modality.TEXT, Modality.IMAGE]),
+        model="gemini-nano-banana-2.1",
+        contents="Generate an illustrated recipe for paella. Create images to go alongside the text as you generate the recipe.",
+        config=GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
     )
     with open("output_folder/paella-recipe.md", "w") as fp:
         for i, part in enumerate(response.candidates[0].content.parts):
@@ -639,7 +638,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash-image"
+    	modelName := "gemini-3.1-flash-lite-image"
     	contents := []*genai.Content{
     		{
     			Parts: []*genai.Part{

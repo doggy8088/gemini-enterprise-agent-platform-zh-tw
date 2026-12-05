@@ -2,7 +2,7 @@
 title: "疑難排解"
 original_title: "Troubleshooting"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting"
-lastmod: "2026-11-25T00:44:44+00:00"
+lastmod: "2026-12-04T21:36:48+00:00"
 ---
 
 本頁是 Gemini Enterprise Agent Platform 疑難排解的起點。您可以在此[診斷錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting.md.txt#diagnose)、[查詢特定錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting.md.txt#error-catalog)、[找到適合您工作的指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting.md.txt#guides)，或[取得支援](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting#get-support)。
@@ -38,6 +38,7 @@ lastmod: "2026-11-25T00:44:44+00:00"
 | `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_AGENT_TIMEOUT` | [代理程式未及時完成回應](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#agent-timeout) |
 | `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_AGENT_UNAVAILABLE` | [代理程式無法回應](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#agent-unavailable) |
 | `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_NO_RUNNING_INSTANCES` | [代理程式沒有執行中的執行個體](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#no-running-instances) |
+| `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_PSC_INTERFACE_AGENT_GATEWAY_CONFLICT` | [Private Service Connect 介面與 Agent Gateway 衝突](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment.md.txt#psc-interface-agent-gateway-conflict) |
 | `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_PSC_INTERFACE_SERVICE_AGENT_NOT_FOUND` | [網路連接專案缺少 Agent Platform Service Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment.md.txt#psc-interface-service-agent-not-found) |
 | `400`, `FAILED_PRECONDITION`, `REASONING_ENGINE_REQUEST_TOO_LARGE` | [請求酬載過大](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#request-too-large) |
 | `400`, `INVALID_ARGUMENT`, `REASONING_ENGINE_BUILD_FAILED` | [容器映像建置失敗](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment.md.txt#build-failed) |

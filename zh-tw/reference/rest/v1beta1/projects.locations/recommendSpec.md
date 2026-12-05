@@ -2,10 +2,8 @@
 title: "方法：locations.recommendSpec"
 original_title: "Method: locations.recommendSpec"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec"
-lastmod: "2026-06-09T17:56:50+00:00"
+lastmod: "2026-12-01T21:37:31+00:00"
 ---
-
-# 方法：locations.recommendSpec
 
 **完整名稱**： projects.locations.recommendSpec
 
@@ -14,7 +12,7 @@ lastmod: "2026-06-09T17:56:50+00:00"
 ### 端點
 
 post `https://{service-endpoint}/v1beta1/{parent}:recommendSpec`   
-其中 `{service-endpoint}` 是其中一個[支援的服務端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints)。
+其中 `{service-endpoint}` 是其中一個[支援的服務端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints)。
 
 ### 路徑參數
 
@@ -29,37 +27,45 @@ post `https://{service-endpoint}/v1beta1/{parent}:recommendSpec`
 
 ### 回應主體
 
-`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#google.cloud.aiplatform.v1beta1.ModelService.RecommendSpec` 的回應訊息。
+`ModelService.RecommendSpec` 的回應訊息。
 
 若成功，回應主體包含下列結構的資料：
 欄位 `baseModel` `string` 僅供輸出。用於微調自訂模型的基礎模型。
-`recommendations[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#Recommendation`)`` 僅供輸出。針對給定自訂權重模型的部署選項建議。
-`specs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`)`` 僅供輸出。機器與模型容器規格。
+`recommendations[]` ``object (`Recommendation`)`` 僅供輸出。針對給定自訂權重模型的部署選項建議。
+`specs[]` ``object (`MachineAndModelContainerSpec`)`` 僅供輸出。機器與模型容器規格。
 
 | JSON 表示法 |
 |---|
-| ``` { "baseModel": string, "recommendations": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#Recommendation`) } ], "specs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`) } ] } ``` |
+| ``` { "baseModel": string, "recommendations": [ { object (`Recommendation`) } ], "specs": [ { object (`MachineAndModelContainerSpec`) } ] } ``` |
+
+### IAM 權限
+
+在 `parent` 資源上需要具備下列 [IAM](https://cloud.google.com/iam/docs) 權限：
+
+- `aiplatform.models.upload`
+
+詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。
 
 ## Recommendation
 
 針對給定自訂權重模型，在一個區域中的一個部署選項的建議。包含機器與容器規格，以及使用者加速器配額狀態。
 欄位 `region` `string` 部署規格（機器）的區域。
-`spec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`)`` 僅供輸出。機器與模型容器規格。
-`userQuotaState` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#QuotaState`)`` 僅供輸出。使用者加速器配額狀態。
+`spec` ``object (`MachineAndModelContainerSpec`)`` 僅供輸出。機器與模型容器規格。
+`userQuotaState` ``enum (`QuotaState`)`` 僅供輸出。使用者加速器配額狀態。
 
 | JSON 表示法 |
 |---|
-| ``` { "region": string, "spec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`) }, "userQuotaState": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#QuotaState`) } ``` |
+| ``` { "region": string, "spec": { object (`MachineAndModelContainerSpec`) }, "userQuotaState": enum (`QuotaState`) } ``` |
 
 ## MachineAndModelContainerSpec
 
 機器與模型容器規格。
 欄位 `machineSpec` ``object (`MachineSpec`)`` 僅供輸出。機器規格。
-`containerSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ModelContainerSpec`)`` 僅供輸出。模型容器規格。
+`containerSpec` ``object (`ModelContainerSpec`)`` 僅供輸出。模型容器規格。
 
 | JSON 表示法 |
 |---|
-| ``` { "machineSpec": { object (`MachineSpec`) }, "containerSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ModelContainerSpec`) } } ``` |
+| ``` { "machineSpec": { object (`MachineSpec`) }, "containerSpec": { object (`ModelContainerSpec`) } } ``` |
 
 ## QuotaState
 

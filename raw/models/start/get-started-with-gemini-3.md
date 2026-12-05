@@ -172,6 +172,12 @@ complexity and latency and cost.
 > [!NOTE]
 > **Note:** You cannot use both `thinking_level` and the legacy `thinking_budget` parameter in the same request. Doing so will return a `400` error. The `thinking_level` parameter is optional. If omitted, the model will use its default setting (`HIGH`).
 
+For image generation with
+[Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt) (Nano Banana Pro),
+thinking is always enabled at the `HIGH` level and can't be turned off or
+lowered. For more information about intermediate thought parts, see
+[Thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#image-generation-models).
+
 #### Google Gen AI SDK example
 
 ```python
@@ -288,7 +294,7 @@ response = client.models.generate_content(
               level=types.PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH # High resolution
           ),
       ),
-      Part(
+      types.Part(
           file_data=types.FileData(
              file_uri="gs://cloud-samples-data/generative-ai/video/behind_the_scenes_pixel.mp4",
             mime_type="video/mp4",

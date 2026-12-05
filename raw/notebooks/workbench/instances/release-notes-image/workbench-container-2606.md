@@ -14,6 +14,15 @@ You can see the latest product updates for all of Google Cloud on the
 or programmatically access release notes in
 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
 
+## November 16, 2026
+
+Change
+
+### 20261115.00_p0 Release
+
+Change Installed latest packages from upstream dependencies.
+Change JupyterLab extension settings are now prepared when the image is built, so Workbench instances that use an unmodified container image with JupyterLab 4 (the default) restart faster.
+
 ## November 02, 2026
 
 Change

@@ -2,7 +2,7 @@
 title: "Flex PayGo 隨用隨付"
 original_title: "Flex PayGo"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo"
-lastmod: "2026-11-24T18:08:54+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 > [!WARNING]
@@ -30,7 +30,7 @@ lastmod: "2026-11-24T18:08:54+00:00"
 > 改用下列任一選項：
 >
 > - **[Batch API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt)**：最適合可容忍延遲、高流量的離線工作
-> - **[Deferred Agentic API](https://docs.google.com/document/d/19WXEk8FPD-QbHzHLfJIV3-cpbep_ZPZjmkrdZNoeXUE/edit?resourcekey=0-oDk0z1zbdv_gAuiQA_zgjg)**：最適合第三方與自訂代理的非同步代理與工具呼叫工作負載
+> - **[Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)**：最適合第三方與自訂代理的非同步代理與工具呼叫工作負載
 
 Flex 隨用隨付（Flex PayGo）是
 存取 Gemini 模型的高性價比選項，適用於可容忍較長回應時間與較高節流的
@@ -51,8 +51,7 @@ Flex PayGo 非常適合不具時間敏感性的同步、可容忍延遲且非關
 
 - 建立產品型錄
 
-> [!NOTE]
-> **注意：** 對於可容忍 24 小時處理時間、且每天處理數千億 token 的大型工作負載，我們建議使用 [Gemini 批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference)，以獲得更好的輸送量與成功率。
+[批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt)可為每天處理數千億 token 的大型 24 小時工作負載提升輸送量與成功率。
 
 ## 支援的模型與位置
 

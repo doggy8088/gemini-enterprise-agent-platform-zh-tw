@@ -12,7 +12,7 @@ response.
 
 
 GLM 5.2 is a model from GLM built for long-horizon agentic and coding tasks, with a 1M-token context window.
-[Go to the GLM 5.2 model card](https://console.cloud.google.com/agent-platform/publishers/zai-org/model-garden/glm-5.2-maas)
+[Go to GLM 5.2 model card](https://console.cloud.google.com/agent-platform/publishers/zai-org/model-garden/glm-5.2-maas)
 
 ## Use GLM models
 

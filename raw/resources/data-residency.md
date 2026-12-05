@@ -42,6 +42,17 @@ choice of endpoint:
     Provisioned Throughput commitment that covers your entire
     jurisdictional boundary (such as the United States).
 
+  - **Priority pay-as-you-go and Provisioned Throughput spillover** :
+    When you send [Priority pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo.md.txt)
+    requests to a `us` or `eu` multi-region endpoint, ML processing stays
+    within that endpoint's jurisdiction. This commitment also applies when:
+
+    - Requests are downgraded to Standard PayGo (`ON_DEMAND`) because spare priority capacity isn't available.
+    - Provisioned Throughput spillover traffic is sent with the `X-Vertex-AI-LLM-Shared-Request-Type: priority` header.
+
+    For a list of features that support regional and multi-region ML
+    processing, see [Supported
+    capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities).
   - **Compliance enablement**: Multi-region endpoints provide the
     data-in-use isolation controls required to help satisfy stringent
     regulatory frameworks. While multi-region endpoints serve as a
@@ -88,8 +99,19 @@ per-model basis for the following model categories:
 
 ### Google models
 
-To learn what capabilities support data residency, see
+To learn what Gemini generative model capabilities support data
+residency, see
 [Supported capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt).
+
+[Supported capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt) applies to
+Gemini generative models, where regional online ML processing outside
+the US and EU requires Single Zone Provisioned Throughput. Legacy text embedding models
+(`text-embedding-004`, `text-embedding-005`, and
+`text-multilingual-embedding-002`) follow the per-model online and
+batch ML processing locations in the following table until their April 1, 2027
+retirement. `gemini-embedding-001` and
+`gemini-embedding-2` provide ML processing data residency
+commitments only in the US and EU multi-regions.
 
 
 | Model | US multi-region | EU multi-region | Brazil (southamerica-east1) | Canada (northamerica-northeast1) | France (europe-west9) | Germany (europe-west3) | Netherlands (europe-west4) | United Kingdom (europe-west2) | Australia (australia-southeast1) | India (asia-south1) | Japan (asia-northeast1) | Singapore (asia-southeast1) | South Korea (asia-northeast3) |
@@ -127,9 +149,9 @@ To learn what capabilities support data residency, see
 | Chirp 3: HD Voices | Yes | Yes |   |   | Yes |   |   |   |   |   | Yes | Yes |   |
 | Chirp 3: Instant Custom Voice | Yes | Yes |   |   | Yes |   |   |   |   |   | Yes | Yes |   |
 | Embeddings for Multimodal | Yes | Yes |   |   |   |   |   |   |   |   |   |   |   |
-| Embeddings for Text (`text-embedding-004`) | Yes | Yes |   | Yes |   |   |   | Yes | Yes |   | Yes |   |   |
-| Embeddings for Text (`text-embedding-005`) | Yes | Yes |   |   |   |   |   |   |   | Yes |   |   |   |
-| Embeddings for Text (`text-multilingual-embedding-002`) | Yes | Yes |   | Yes |   |   |   | Yes |   |   | Yes |   |   |
+| Embeddings for Text (004) (`text-embedding-004`) | Yes | Yes |   | Yes |   |   |   | Yes | Yes |   | Yes |   |   |
+| Embeddings for Text (005) (`text-embedding-005`) | Yes | Yes |   |   |   |   |   |   |   | Yes |   |   |   |
+| Embeddings for Text (Multilingual) (`text-multilingual-embedding-002`) | Yes | Yes |   | Yes |   |   |   | Yes |   |   | Yes |   |   |
 
 <br />
 

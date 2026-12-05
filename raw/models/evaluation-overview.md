@@ -245,12 +245,12 @@ eval_result.show()
 
 The Gen AI evaluation service offers two **Agent Platform SDK** interfaces:
 
-- **GenAI Client in Agent Platform SDK** (Recommended) (Preview)
+- **GenAI Client in Agent Platform SDK** (Recommended)
 
   `from vertexai import client`
 
   The GenAI Client is the newer, recommended interface for evaluation, accessed through the unified Client class. It supports all evaluation methods and is designed for workflows that include model comparison, in-notebook visualization, and insights for model customization.
-- **Evaluation module in Agent Platform SDK** (GA)
+- **Evaluation module in Agent Platform SDK**
 
   `from vertexai.evaluation import EvalTask`
 

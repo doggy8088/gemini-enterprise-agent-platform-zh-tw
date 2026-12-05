@@ -26,8 +26,8 @@ changing the model ID. For a comparison, see
 | Style direction | Written into the text (`"Say the following in a curious way: ..."`) or the Cloud Text-to-Speech `prompt` field | `speech_metadata.style` on each part |
 | Multi-speaker dialogue | Speaker prefixes in one text block, or Cloud Text-to-Speech `multiSpeakerMarkup` | One part per turn with `speech_metadata.speaker` |
 | Inline vocal tags | Square brackets, such as `[sigh]` | Angle brackets, such as `<sigh>` |
-| Voice selection | `prebuiltVoiceConfig.voiceName` | `voiceConfig.voice`, which also accepts designed voice IDs and voice replication keys. `prebuiltVoiceConfig.voiceName` still works for prebuilt voices. |
-| Custom voices | Inline reference audio in `replicatedVoiceConfig` | [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) and [voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) through the Voices API |
+| Voice selection | `prebuiltVoiceConfig.voiceName` | `voiceConfig.voice`, which also accepts designed and remixed voice IDs and voice replication keys. `prebuiltVoiceConfig.voiceName` still works for prebuilt voices. |
+| Custom voices | Inline reference audio in `replicatedVoiceConfig` | [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt), [voice remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt), and [voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) through the Voices API |
 | Default output (Gemini Enterprise API) | Raw 16-bit PCM, 24 kHz, mono | Unary requests: a complete WAV file (16-bit PCM, 24 kHz, mono). Streaming requests: raw 16-bit PCM, unchanged. You can request other encodings with `responseFormat`. |
 | `temperature`, `topP`, `topK` | Ignored | Rejected with an `INVALID_ARGUMENT` error |
 

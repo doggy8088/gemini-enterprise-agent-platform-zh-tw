@@ -474,7 +474,7 @@ print(response)
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("How does AI work?"),
     		nil,
     	)
@@ -505,7 +505,7 @@ Generate a text response from a multimodal input, such as text and an image.
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "What is shown in this image?",
             Part.from_uri(
@@ -587,7 +587,7 @@ print(response)
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is shown in this image?"},
@@ -627,7 +627,7 @@ Generate a streaming model response from a text input.
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
 
     for chunk in client.models.generate_content_stream(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="Why is the sky blue?",
     ):
         print(chunk.text, end="")
@@ -695,7 +695,7 @@ for chunk in response:
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("Why is the sky blue?")
 
     	for resp, err := range client.Models.GenerateContentStream(ctx, modelName, contents, nil) {

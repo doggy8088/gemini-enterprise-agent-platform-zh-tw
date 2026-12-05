@@ -2,7 +2,7 @@
 title: "配額"
 original_title: "Quotas"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 本文件列出適用於 Agent Platform 上 Generative AI
@@ -74,10 +74,10 @@ Gemini Enterprise Agent Platform 資源也有*限制*。系統限制
 | 說明 | 配額 | 指標 |
 |---|---|---|
 | 每分鐘建立、刪除或更新 Agent Runtime 資源 | 10 | `aiplatform.googleapis.com/reasoning_engine_service_write_requests` |
-| 每分鐘建立、刪除或更新 Agent Runtime 工作階段 | 100 | `aiplatform.googleapis.com/session_write_requests` |
+| 每分鐘建立、刪除或更新 Agent Runtime 工作階段 | 500 | `aiplatform.googleapis.com/session_write_requests` |
 | 每分鐘取得、列出或擷取 Agent Runtime 工作階段 | 10000 | `aiplatform.googleapis.com/session_read_requests` |
 | 每分鐘 `Query` 或 `StreamQuery` Agent Runtime | 90 | `aiplatform.googleapis.com/reasoning_engine_service_query_requests` |
-| 每分鐘將事件附加到 Agent Runtime 工作階段 | 300 | `aiplatform.googleapis.com/session_event_append_requests` |
+| 每分鐘將事件附加到 Agent Runtime 工作階段 | 1000 | `aiplatform.googleapis.com/session_event_append_requests` |
 | Agent Runtime 資源數量上限 | 100 | `aiplatform.googleapis.com/reasoning_engine_service_entities` |
 | 每分鐘建立、刪除或更新 Agent Runtime 記憶體資源 | 100 | `aiplatform.googleapis.com/memory_bank_write_requests` |
 | 每分鐘從 Agent Runtime Memory Bank 取得、列出或擷取 | 300 | `aiplatform.googleapis.com/memory_bank_read_requests` |
@@ -163,6 +163,27 @@ Gemini 模型的批次推論沒有預先定義的配額限制。批次服務會�
 3. 如要調整配額，請將屬性 `aiplatform.googleapis.com/textembedding_gecko_concurrent_batch_prediction_jobs` 複製並貼到「篩選器」中。按下 **Enter** 鍵。
 4. 按一下該列末尾的三個點，然後選取「編輯配額」。
 5. 在窗格中輸入新的配額值，然後按一下「提交申請」。
+
+## Deferred 層級配額與限制
+
+[Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) 沒有專屬的模型呼叫配額。Deferred 模型呼叫會共用 Flex 隨用隨付的每基礎模型請求配額。下表列出適用於延後互動的配額、酬載限制與保留限制：
+
+| 配額或限制 | 預設值 | 範圍與強制執行方式 |
+|---|---|---|
+| 互動建立速率（`stateful_genai_interaction_creations`） | 每分鐘 100 次請求，或無上限，視專案的配額層級而定 | 每個專案。呼叫 `interactions.create` 時檢查。 |
+| 模型請求速率（`flex_requests_per_minute_per_project_per_base_model`） | 每分鐘 3,000 次請求 | 每個專案與基礎模型，與 Flex PayGo 共用。在回合排入佇列後，每次模型呼叫時檢查。 |
+| 並行互動生成數（`concurrent_interaction_generations`） | 最多 500，視專案的配額層級而定 | 在專案中同時產生輸出的互動。 |
+| 有狀態建立輸送量 | 每天 240 GiB | 每天寫入每個專案的互動資料。此限制為固定值，無法提高。 |
+| 有狀態擷取輸送量 | 每天 480 GiB | 每天透過 `interactions.get` 或 `previous_interaction_id` 讀取的已儲存互動資料。此限制為固定值，無法提高。 |
+| 未壓縮的 HTTP 請求主體 | 9.75 MiB | 每次 `interactions.create` 呼叫。較大的請求會傳回 HTTP `400`（`"code": "invalid_request"`）。 |
+| Cloud Storage（`gs://`）URI 參照 | 100 個 URI，每個 URI 最多 2 GiB 減 500 KiB | 依目前回合及其連結的 `previous_interaction_id` 記錄合計。 |
+| 伺服器端狀態保留 | 7 天 | `store=true` 互動的存留時間（TTL），自建立時起算。 |
+
+由於模型請求速率是在 `interactions.create` 傳回 `queued` 後才檢查，因此 `interactions.create` 不會因這項配額而傳回 `429`。這項配額的錯誤包括 `Flex API request quota exceeded`。
+
+在 Google Cloud 控制台中，前往「配額與系統限制」頁面，即可查看配額值、依配額名稱篩選，或為可調整的配額申請調整。
+
+[前往配額與系統限制](https://console.cloud.google.com/iam-admin/quotas)
 
 ## 語意治理政策配額
 

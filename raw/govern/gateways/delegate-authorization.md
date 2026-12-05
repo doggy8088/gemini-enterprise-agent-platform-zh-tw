@@ -164,9 +164,9 @@ authorization policy for an Agent Gateway instance.
       violations across controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report).
 
       > [!NOTE]
-      > **Note:** We strongly recommend using Unified Access Policy (`iapPolicyVersion: "V2"`) for advanced, expressive, and fine-grained access control. To replace a legacy Allow policy (`iapPolicyVersion:
-      > "V1"`) on an existing gateway, navigate to the Policies UI and manually redefine your rules under the UAP tab. For more information, see [Create IAM agent
-      > policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap).
+      > **Note:** We strongly recommend using a Unified Access Policy (UAP) (`iapPolicyVersion: "V2"`) for advanced, expressive, and fine-grained access control. You can bind a UAP to a project so that all Agent Gateway instances in the project enforce the policy, or use the gcloud CLI or REST API to bind a UAP directly to a specific Agent Gateway instance. To replace a legacy Allow policy (`iapPolicyVersion: "V1"`) on an existing gateway, go to the **Policies** page in the Google Cloud console and manually redefine your rules under the **Unified Access Policies** tab. For more information, see [Create
+      > IAM
+      > UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap).
 
    2. Import the authorization extension. Use the
       [`gcloud service-extensions authz-extensions import` command](https://docs.cloud.google.com/sdk/gcloud/reference/service-extensions/authz-extensions/import) with the following sample values.

@@ -2,7 +2,7 @@
 title: "檢查點"
 original_title: "Checkpoints"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/checkpoints"
-lastmod: "2026-11-24T18:00:15+00:00"
+lastmod: "2026-12-04T22:20:26+00:00"
 ---
 
 *檢查點*（checkpoint）是微調過程中特定時間點的模型狀態快照。你可以在 Gemini 模型微調中使用中間檢查點，進行以下事項：
@@ -27,6 +27,8 @@ lastmod: "2026-11-24T18:00:15+00:00"
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
@@ -84,6 +86,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
         Metric,
         OutputConfig,
         TuningDataset,
+        TuningValidationDataset,
     )
 
     # TODO(developer): Update and un-comment below line
@@ -94,16 +97,13 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
     evaluation_config = EvaluationConfig(
         metrics=[
-            Metric(
-                name="FLUENCY",
-                prompt_template="""Evaluate this {prediction}"""
-            )
+            Metric(name="FLUENCY", prompt_template="""Evaluate this {prediction}""")
         ],
         output_config=OutputConfig(
             gcs_destination=GcsDestination(
@@ -124,10 +124,12 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)

@@ -78,6 +78,8 @@ The following models provide support for code execution:
 #### Click to expand supported models
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -140,7 +142,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     )
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
-    model_id = "gemini-3.5-flash"
+    model_id = "gemini-3.8-flash"
 
     code_execution_tool = Tool(code_execution=ToolCodeExecution())
     response = client.models.generate_content(
@@ -228,7 +230,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		},
     		Temperature: genai.Ptr(float32(0.0)),
     	}
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
 
     	resp, err := client.Models.GenerateContent(ctx, modelName, contents, config)
     	if err != nil {
@@ -308,7 +310,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents:
           'Calculate 20th fibonacci number. Then find the nearest palindrome to it.',
         config: {

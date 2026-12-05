@@ -2,7 +2,7 @@
 title: "沙箱"
 original_title: "Sandbox"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 許多代理程式工作都涉及執行不受信任的程式碼、執行指令、使用網頁瀏覽器，或以可能帶來安全風險的方式與外部環境互動。Gemini Enterprise Agent Platform 提供隔離的**沙箱**，以安全地處理這類工作負載。
@@ -94,6 +94,6 @@ lastmod: "2026-11-20T00:25:24+00:00"
 沙箱在 Google 代管的租戶專案中，使用 gVisor 核心隔離來強制執行 runtime 封閉控管，且不執行內建的 guest 內主機入侵偵測代理程式，也沒有自動化的部署前弱點掃描器。若要監控沙箱活動並偵測威脅，請結合下列控管措施：
 
 - **啟用 Data Access 稽核記錄**：為 `aiplatform.googleapis.com` 啟用 `ADMIN_READ` 與 `DATA_WRITE` [Cloud Audit Logs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/audit-logging.md.txt)，以偵測未經授權的沙箱建立、存取 token 產生（`AuthorizeSandboxEnvironmentAccess`）或執行請求。
-- **監控父代理程式行為**：啟用 [Agent anomaly detection](https://docs.cloud.google.com/gemini-enterprise-agent-platform/audit/agent-anomalies)，分析您各個 Agent Runtime 代理程式的追蹤記錄、工具呼叫與執行模式。
+- **監控父代理程式行為**：啟用 [Agent anomaly detection](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-anomalies-overview.md.txt)，分析您各個 Agent Runtime 代理程式的追蹤記錄、工具呼叫與執行模式。
 - **檢查 VPC 內的網路輸出**：使用 [Private Service Connect 介面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/configure-vpc-sc.md.txt#control-egress)將沙箱輸出流量橋接至您的 VPC，並在 Private Service Connect 子網路上啟用 VPC Flow Logs、Cloud NGFW 規則記錄、Secure Web Proxy 存取記錄與 Cloud DNS 查詢記錄，以偵測異常的對外連線或資料外洩企圖。
 - **部署前掃描自訂容器映像檔**：使用[自訂容器（BYOC）](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/custom-containers.md.txt)時，請在 Artifact Registry 中啟用弱點掃描，在 `SandboxEnvironmentTemplate` 參照映像檔 URI 之前，先找出有弱點的套件。

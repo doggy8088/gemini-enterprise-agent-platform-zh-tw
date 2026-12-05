@@ -2,7 +2,7 @@
 title: "稽核記錄"
 original_title: "Audit Logging"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/audit-logging"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T02:04:47+00:00"
 ---
 
 Anthropic 託管 Claude API 的 Cloud Audit Logs 可讓您追蹤資源上的管理與資料存取操作，協助您監控存取與設定變更。您可以在 Logs Explorer 中查詢這些記錄，並查看哪些 Anthropic 託管 Claude API 方法會產生 Cloud Audit Logs。
@@ -68,7 +68,6 @@ Anthropic 託管 Claude API 的 Cloud Audit Logs 可讓您追蹤資源上的管�
 - **方法**：`google.cloud.ai.claude.v1.ClaudeGatewayService.InvokeWorkspace`  
 - **稽核記錄類型**：[資料存取](https://docs.cloud.google.com/logging/docs/audit.md.txt#data-access)  
 - **權限**：
-  - `claude.googleapis.com/messageBatches.get - DATA_READ`
   - `claude.googleapis.com/messages.create - DATA_WRITE`
 - **方法是否為長時間執行或串流操作**：[**串流 RPC**](https://docs.cloud.google.com/logging/docs/audit/understanding-audit-logs.md.txt#streaming)   
 - **此方法的篩選條件**：`

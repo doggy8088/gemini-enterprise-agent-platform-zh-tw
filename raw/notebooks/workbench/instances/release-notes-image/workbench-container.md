@@ -14,6 +14,39 @@ You can see the latest product updates for all of Google Cloud on the
 or programmatically access release notes in
 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
 
+## November 30, 2026
+
+Deprecated
+
+### End of support: December 15, 2026
+
+The `workbench-container` (Python 3.10) custom container
+base image family will reach end of support on December 15, 2026.
+After this date, it will stop receiving new image versions,
+security updates (CVEs), and bug fixes.
+
+Existing instances will continue to run, and previously published
+`workbench-container` image tags will remain available in
+Artifact Registry. You can still build custom containers from
+an existing image tag, though doing so isn't recommended because
+those images won't receive future security or bug fixes.
+
+To continue receiving security updates and bug fixes, update your
+derivative container's `FROM` statement to an actively supported
+base image family---such as `workbench-container-2606`
+(Python 3.12)---and rebuild your custom container. For more
+information, see [Image versioning and
+lifecycle](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning).
+
+## November 15, 2026
+
+Change
+
+### 20261115-2230-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Change JupyterLab extension settings are now prepared when the image is built, so Workbench instances that use an unmodified container image with JupyterLab 4 (the default) restart faster.
+
 ## November 01, 2026
 
 Change

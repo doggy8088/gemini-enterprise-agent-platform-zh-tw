@@ -2,7 +2,7 @@
 title: "電腦使用"
 original_title: "Computer Use"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/computer-use"
-lastmod: "2026-11-24T18:01:37+00:00"
+lastmod: "2026-12-04T22:39:46+00:00"
 ---
 > [!NOTE]
 > 如需查看 Intro to Computer Use with Gemini 的範例，
@@ -72,7 +72,8 @@ Gemini 支援多項進階的電腦使用功能：
 
 #### Click to expand supported models
 
-- [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt)

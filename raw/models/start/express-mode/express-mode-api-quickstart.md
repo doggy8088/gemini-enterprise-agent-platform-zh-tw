@@ -16,7 +16,7 @@
 
 > [!NOTE]
 > To see an example of Agent Platform in Express Mode,
-> run the "Getting started with Gemini using Agent Platform in Express Mode" notebook in one of the following
+> run the "Getting started with Gemini using the Gemini Enterprise Agent Platform in Express Mode" notebook in one of the following
 > environments:
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_express.ipynb)

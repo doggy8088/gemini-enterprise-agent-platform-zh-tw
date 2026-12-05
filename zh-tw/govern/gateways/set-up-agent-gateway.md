@@ -2,7 +2,7 @@
 title: "設定 Agent Gateway"
 original_title: "Set Up Agent Gateway"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway"
-lastmod: "2026-11-28T10:08:01+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 如要集中管理存取控制並保護代理式工作流程的連線，您可以設定 Agent Gateway 資源，用於受治理的用戶端存取或受治理的代理程式輸出存取。
@@ -124,7 +124,7 @@ Agent Gateway 治理來自在 Gemini Enterprise 與 Runtime 上執行的代理�
 
 - **Agent Runtime**：Agent Gateway 同時支援代理程式至任意位置與用戶端至代理程式兩種模式。在代理程式至任意位置模式下，代理程式可以與 Gateway 位於同一個專案，也可以位於不同的專案。在用戶端至代理程式模式下，代理程式必須與 Gateway 位於同一個專案。在任一模式下，代理程式都必須與 Gateway 位於同一個區域。
 
-- **Gemini Enterprise**：Agent Gateway 僅支援代理程式至任意位置（輸出）模式。使用 Gemini Enterprise 時，每個 Gateway 僅在其部署所在的專案與區域範圍內治理代理式互動。
+- **Gemini Enterprise**：Agent Gateway 僅支援代理程式至任意位置（輸出）模式。應用程式可以綁定至同一個專案或不同專案中的 Gateway，前提是 Gateway 部署在與應用程式位置相對應的區域。跨專案設定步驟與驗證方式，請參閱[將 Gemini Enterprise 連接至跨專案 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#cross-project-integration)。
 
 如要跨 Gemini Enterprise 與 Runtime 治理代理程式，您可以使用單一 Agent Gateway 執行個體。或者，您也可以為 Gemini Enterprise 與 Runtime 部署各自獨立的 Agent Gateway 執行個體。
 
@@ -151,7 +151,7 @@ Runtime 代理程式的跨專案治理
 
     - 部署代理程式，並將其綁定至治理專案中的中央 Gateway。
 
-    請注意，跨專案治理僅支援搭配代理程式至任意位置（輸出）Gateway 的 Runtime；不支援 Gemini Enterprise。
+    如要瞭解 Gemini Enterprise 應用程式的跨專案治理，請參閱[將 Gemini Enterprise 連接至跨專案 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#cross-project-integration)。
 
 Gemini Enterprise 與 Runtime 代理程式的共用治理
 
@@ -193,7 +193,7 @@ Gemini Enterprise 與 Runtime 代理程式的獨立治理
 
 3. 建議：識別並註冊您的代理程式將呼叫的所有工具、MCP 伺服器與 API 端點（包括[必要的平台 API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy)）。代理程式對目的地的存取一律需要 IAM 存取政策，將 `iap.resources.egressViaIAP` 權限授予代理程式身分。我們建議將目的地註冊至 Agent Registry，因為這樣可以讓您將政策範圍限定於特定資源，並套用精細的工具控制。如果目的地未在 Agent Registry 中註冊，您必須透過為[未註冊的端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap#unregistered-resources)設定政策，將 `iap.resources.egressViaIAP` 權限授予代理程式。請確認任何 Registry 範圍的規則都與為您的 Agent Gateway 設定的區域 Agent Registry 執行個體相符。
 
-   與 Gateway 位於不同專案的目的地，必須向 Gateway 專案中的 Agent Registry 註冊。這類目的地僅對代理程式至任意位置模式下的 Runtime 代理程式有效。
+   與 Gateway 位於不同專案的目的地，必須向 Gateway 專案中的 Agent Registry 註冊。這類目的地僅在代理程式至任意位置模式下有效（適用於 Runtime 代理程式與 Gemini Enterprise 應用程式）。
 
    操作說明請參閱下列指南：
    - [註冊 MCP 伺服器](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt)

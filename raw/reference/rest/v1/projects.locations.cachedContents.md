@@ -6,62 +6,62 @@ Fields `name` `string` Immutable. Identifier. The server-generated resource name
 `model` `string` Immutable. The name of the `Model` to use for cached content. Currently, only the published Gemini base models are supported, in form of projects/{PROJECT}/locations/{LOCATION}/publishers/google/models/{MODEL}
 `systemInstruction` ``object (`Content`)`` Optional. Input only. Immutable. Developer set system instruction. Currently, text only
 `contents[]` ``object (`Content`)`` Optional. Input only. Immutable. The content to cache
-`tools[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Tool`)`` Optional. Input only. Immutable. A list of `Tools` the model may use to generate the next response
-`toolConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ToolConfig`)`` Optional. Input only. Immutable. Tool config. This config is shared for all tools
-`createTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` Output only. Creation time of the cache entry.
+`tools[]` ``object (`Tool`)`` Optional. Input only. Immutable. A list of `Tools` the model may use to generate the next response
+`toolConfig` ``object (`ToolConfig`)`` Optional. Input only. Immutable. Tool config. This config is shared for all tools
+`createTime` ``string (`Timestamp` format)`` Output only. Creation time of the cache entry.
 
 Uses RFC 3339, where generated output will always be Z-normalized and use 0, 3, 6 or 9 fractional digits. Offsets other than "Z" are also accepted. Examples: `"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`updateTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` Output only. When the cache entry was last updated in UTC time.
+`updateTime` ``string (`Timestamp` format)`` Output only. When the cache entry was last updated in UTC time.
 
 Uses RFC 3339, where generated output will always be Z-normalized and use 0, 3, 6 or 9 fractional digits. Offsets other than "Z" are also accepted. Examples: `"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`usageMetadata` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UsageMetadata`)`` Output only. metadata on the usage of the cached content.
-`encryptionSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec`)`` Input only. Immutable. Customer-managed encryption key spec for a `CachedContent`. If set, this `CachedContent` and all its sub-resources will be secured by this key.
-`expiration` `Union type` Expiration time of the cached content. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `expireTime` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#timestamp` format)`` timestamp of when this resource is considered expired. This is *always* provided on output, regardless of what was sent on input.
+`usageMetadata` ``object (`UsageMetadata`)`` Output only. metadata on the usage of the cached content.
+`encryptionSpec` ``object (`EncryptionSpec`)`` Input only. Immutable. Customer-managed encryption key spec for a `CachedContent`. If set, this `CachedContent` and all its sub-resources will be secured by this key.
+`expiration` `Union type` Expiration time of the cached content. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `expireTime` ``string (`Timestamp` format)`` timestamp of when this resource is considered expired. This is *always* provided on output, regardless of what was sent on input.
 
 Uses RFC 3339, where generated output will always be Z-normalized and use 0, 3, 6 or 9 fractional digits. Offsets other than "Z" are also accepted. Examples: `"2014-10-02T15:01:23Z"`, `"2014-10-02T15:01:23.045123456Z"` or `"2014-10-02T15:01:23+05:30"`.
-`ttl` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#duration` format)`` Input only. The TTL for this resource. The expiration time is computed: now + TTL.
+`ttl` ``string (`Duration` format)`` Input only. The TTL for this resource. The expiration time is computed: now + TTL.
 
 A duration in seconds with up to nine fractional digits, ending with '`s`'. Example: `"3.5s"`.
 End of mutually exclusive fields.
 
 | JSON representation |
 |---|
-| ``` { "name": string, "displayName": string, "model": string, "systemInstruction": { object (`Content`) }, "contents": [ { object (`Content`) } ], "tools": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Tool`) } ], "toolConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ToolConfig`) }, "createTime": string, "updateTime": string, "usageMetadata": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UsageMetadata`) }, "encryptionSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/EncryptionSpec`) }, // expiration "expireTime": string, "ttl": string // Union type } ``` |
+| ``` { "name": string, "displayName": string, "model": string, "systemInstruction": { object (`Content`) }, "contents": [ { object (`Content`) } ], "tools": [ { object (`Tool`) } ], "toolConfig": { object (`ToolConfig`) }, "createTime": string, "updateTime": string, "usageMetadata": { object (`UsageMetadata`) }, "encryptionSpec": { object (`EncryptionSpec`) }, // expiration "expireTime": string, "ttl": string // Union type } ``` |
 
 ## Tool
 
 Tool details that the model may use to generate response.
 
 A `Tool` is a piece of code that enables the system to interact with external systems to perform an action, or set of actions, outside of knowledge and scope of the model. A Tool object should contain exactly one type of Tool (e.g FunctionDeclaration, Retrieval or GoogleSearchRetrieval).
-Fields `functionDeclarations[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration`)`` Optional. Function tool type. One or more function declarations to be passed to the model along with the current user query. Model may decide to call a subset of these functions by populating `FunctionCall` in the response. user should provide a `FunctionResponse` for each function call in the next turn. Based on the function responses, Model will generate the final response back to the user. Maximum 512 function declarations can be provided.
-`retrieval` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Retrieval`)`` Optional. Retrieval tool type. System will always execute the provided retrieval tool(s) to get external knowledge to answer the prompt. Retrieval results are presented to the model for generation.
-`googleSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearch`)`` Optional. GoogleSearch tool type. Tool to support Google Search in Model. Powered by Google.
+Fields `functionDeclarations[]` ``object (`FunctionDeclaration`)`` Optional. Function tool type. One or more function declarations to be passed to the model along with the current user query. Model may decide to call a subset of these functions by populating `FunctionCall` in the response. user should provide a `FunctionResponse` for each function call in the next turn. Based on the function responses, Model will generate the final response back to the user. Maximum 512 function declarations can be provided.
+`retrieval` ``object (`Retrieval`)`` Optional. Retrieval tool type. System will always execute the provided retrieval tool(s) to get external knowledge to answer the prompt. Retrieval results are presented to the model for generation.
+`googleSearch` ``object (`GoogleSearch`)`` Optional. GoogleSearch tool type. Tool to support Google Search in Model. Powered by Google.
 `googleSearchRetrieval
-(deprecated)` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearchRetrieval`)``
+(deprecated)` ``object (`GoogleSearchRetrieval`)``
 
 > [!WARNING]
 > Optional. The `google_search_retrieval` field is deprecated. Use `google_search` instead. This field is for use with Gemini 1.5 models; `google_search` is used for Gemini 2.0 and newer models.
 
 Optional. Specialized retrieval tool that is powered by Google Search.
-`googleMaps` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleMaps`)`` Optional. GoogleMaps tool type. Tool to support Google Maps in Model.
-`enterpriseWebSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#EnterpriseWebSearch`)`` Optional. Tool to support searching public web data, powered by Agent Platform Search and Sec4 compliance.
-`parallelAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ParallelAiSearch`)`` Optional. If specified, Agent Platform will use Parallel.ai to search for information to answer user queries. The search results will be grounded on Parallel.ai and presented to the model for response generation
-`exaAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ExaAiSearch`)`` Optional. uses Exa.ai to search for information to answer user queries. The search results will be grounded on Exa.ai and presented to the model for response generation
-`codeExecution` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#CodeExecution`)`` Optional. CodeExecution tool type. Enables the model to execute code as part of generation.
-`urlContext` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UrlContext`)`` Optional. Tool to support URL context retrieval.
-`computerUse` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ComputerUse`)`` Optional. Tool to support the model interacting directly with the computer. If enabled, it automatically populates computer-use specific Function Declarations.
+`googleMaps` ``object (`GoogleMaps`)`` Optional. GoogleMaps tool type. Tool to support Google Maps in Model.
+`enterpriseWebSearch` ``object (`EnterpriseWebSearch`)`` Optional. Tool to support searching public web data, powered by Agent Platform Search and Sec4 compliance.
+`parallelAiSearch` ``object (`ParallelAiSearch`)`` Optional. If specified, Agent Platform will use Parallel.ai to search for information to answer user queries. The search results will be grounded on Parallel.ai and presented to the model for response generation
+`exaAiSearch` ``object (`ExaAiSearch`)`` Optional. uses Exa.ai to search for information to answer user queries. The search results will be grounded on Exa.ai and presented to the model for response generation
+`codeExecution` ``object (`CodeExecution`)`` Optional. CodeExecution tool type. Enables the model to execute code as part of generation.
+`urlContext` ``object (`UrlContext`)`` Optional. Tool to support URL context retrieval.
+`computerUse` ``object (`ComputerUse`)`` Optional. Tool to support the model interacting directly with the computer. If enabled, it automatically populates computer-use specific Function Declarations.
 
 | JSON representation |
 |---|
-| ``` { "functionDeclarations": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration`) } ], "retrieval": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Retrieval`) }, "googleSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearch`) }, "googleSearchRetrieval": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleSearchRetrieval`) }, "googleMaps": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#GoogleMaps`) }, "enterpriseWebSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#EnterpriseWebSearch`) }, "parallelAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ParallelAiSearch`) }, "exaAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ExaAiSearch`) }, "codeExecution": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#CodeExecution`) }, "urlContext": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#UrlContext`) }, "computerUse": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#ComputerUse`) } } ``` |
+| ``` { "functionDeclarations": [ { object (`FunctionDeclaration`) } ], "retrieval": { object (`Retrieval`) }, "googleSearch": { object (`GoogleSearch`) }, "googleSearchRetrieval": { object (`GoogleSearchRetrieval`) }, "googleMaps": { object (`GoogleMaps`) }, "enterpriseWebSearch": { object (`EnterpriseWebSearch`) }, "parallelAiSearch": { object (`ParallelAiSearch`) }, "exaAiSearch": { object (`ExaAiSearch`) }, "codeExecution": { object (`CodeExecution`) }, "urlContext": { object (`UrlContext`) }, "computerUse": { object (`ComputerUse`) } } ``` |
 
 ## FunctionDeclaration
 
 Structured representation of a function declaration as defined by the [OpenAPI 3.0 specification](https://spec.openapis.org/oas/v3.0.3). Included in this declaration are the function name, description, parameters and response type. This FunctionDeclaration is a representation of a block of code that can be used as a `Tool` by the model and executed by the client.
 Fields `name` `string` Required. The name of the function to call. Must start with a letter or an underscore. Must be a-z, A-Z, 0-9, or contain underscores, dots, colons and dashes, with a maximum length of 128.
 `description` `string` Optional. description and purpose of the function. Model uses it to decide how and whether to call the function.
-`parameters` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`)`` Optional. Describes the parameters to this function in JSON Schema Object format. Reflects the Open API 3.03 Parameter Object. string Key: the name of the parameter. Parameter names are case sensitive. Schema value: the Schema defining the type used for the parameter. For function with no parameters, this can be left unset. Parameter names must start with a letter or an underscore and must only contain chars a-z, A-Z, 0-9, or underscores with a maximum length of 64. Example with 1 required and 1 optional parameter: type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1
-`parametersJsonSchema` ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` Optional. Describes the parameters to the function in JSON Schema format. The schema must describe an object where the properties are the parameters to the function. For example:
+`parameters` ``object (`Schema`)`` Optional. Describes the parameters to this function in JSON Schema Object format. Reflects the Open API 3.03 Parameter Object. string Key: the name of the parameter. Parameter names are case sensitive. Schema value: the Schema defining the type used for the parameter. For function with no parameters, this can be left unset. Parameter names must start with a letter or an underscore and must only contain chars a-z, A-Z, 0-9, or underscores with a maximum length of 64. Example with 1 required and 1 optional parameter: type: OBJECT properties: param1: type: STRING param2: type: INTEGER required: - param1
+`parametersJsonSchema` ``value (`Value` format)`` Optional. Describes the parameters to the function in JSON Schema format. The schema must describe an object where the properties are the parameters to the function. For example:
 
     {
       "type": "object",
@@ -75,14 +75,14 @@ Fields `name` `string` Required. The name of the function to call. Must start wi
     }
 
 This field is mutually exclusive with `parameters`.
-`response` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`)`` Optional. Describes the output from this function in JSON Schema format. Reflects the Open API 3.03 Response Object. The Schema defines the type used for the response value of the function.
-`responseJsonSchema` ``value (`https://protobuf.dev/reference/protobuf/google.protobuf#value` format)`` Optional. Describes the output from this function in JSON Schema format. The value specified by the schema is the response value of the function.
+`response` ``object (`Schema`)`` Optional. Describes the output from this function in JSON Schema format. Reflects the Open API 3.03 Response Object. The Schema defines the type used for the response value of the function.
+`responseJsonSchema` ``value (`Value` format)`` Optional. Describes the output from this function in JSON Schema format. The value specified by the schema is the response value of the function.
 
 This field is mutually exclusive with `response`.
 
 | JSON representation |
 |---|
-| ``` { "name": string, "description": string, "parameters": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`) }, "parametersJsonSchema": value, "response": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/Schema`) }, "responseJsonSchema": value } ``` |
+| ``` { "name": string, "description": string, "parameters": { object (`Schema`) }, "parametersJsonSchema": value, "response": { object (`Schema`) }, "responseJsonSchema": value } ``` |
 
 ## Retrieval
 
@@ -94,13 +94,13 @@ Fields `disableAttribution
 > This item is deprecated!
 
 Optional. Deprecated. This option is no longer supported.
-`source` `Union type` The source of the retrieval. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `vertexAiSearch` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexAISearch`)`` Set to use data source powered by Agent Platform Search.
-`vertexRagStore` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexRagStore`)`` Set to use data source powered by Vertex RAG store. user data is uploaded via the VertexRagDataService.
+`source` `Union type` The source of the retrieval. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `vertexAiSearch` ``object (`VertexAISearch`)`` Set to use data source powered by Agent Platform Search.
+`vertexRagStore` ``object (`VertexRagStore`)`` Set to use data source powered by Vertex RAG store. user data is uploaded via the VertexRagDataService.
 End of mutually exclusive fields.
 
 | JSON representation |
 |---|
-| ``` { "disableAttribution": boolean, // source "vertexAiSearch": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexAISearch`) }, "vertexRagStore": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#VertexRagStore`) } // Union type } ``` |
+| ``` { "disableAttribution": boolean, // source "vertexAiSearch": { object (`VertexAISearch`) }, "vertexRagStore": { object (`VertexRagStore`) } // Union type } ``` |
 
 ## VertexAISearch
 
@@ -109,11 +109,11 @@ Fields `datastore` `string` Optional. Fully-qualified Agent Platform Search data
 `engine` `string` Optional. Fully-qualified Agent Platform Search engine resource id. Format: `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`
 `maxResults` `integer` Optional. Number of search results to return per query. The default value is 10. The maximumm allowed value is 10.
 `filter` `string` Optional. Filter strings to be passed to the search API.
-`dataStoreSpecs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DataStoreSpec`)`` Specifications that define the specific DataStores to be searched, along with configurations for those data stores. This is only considered for Engines with multiple data stores. It should only be set if engine is used.
+`dataStoreSpecs[]` ``object (`DataStoreSpec`)`` Specifications that define the specific DataStores to be searched, along with configurations for those data stores. This is only considered for Engines with multiple data stores. It should only be set if engine is used.
 
 | JSON representation |
 |---|
-| ``` { "datastore": string, "engine": string, "maxResults": integer, "filter": string, "dataStoreSpecs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DataStoreSpec`) } ] } ``` |
+| ``` { "datastore": string, "engine": string, "maxResults": integer, "filter": string, "dataStoreSpecs": [ { object (`DataStoreSpec`) } ] } ``` |
 
 ## DataStoreSpec
 
@@ -128,8 +128,8 @@ Fields `dataStore` `string` Full resource name of DataStore, such as Format: `pr
 ## VertexRagStore
 
 Retrieve from Vertex RAG Store for grounding.
-Fields `ragResources[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagResource`)`` Optional. The representation of the rag source. It can be used to specify corpus only or ragfiles. Currently only support one corpus or multiple files from one corpus. In the future we may open up multiple corpora support.
-`ragRetrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagRetrievalConfig`)`` Optional. The retrieval config for the Rag query.
+Fields `ragResources[]` ``object (`RagResource`)`` Optional. The representation of the rag source. It can be used to specify corpus only or ragfiles. Currently only support one corpus or multiple files from one corpus. In the future we may open up multiple corpora support.
+`ragRetrievalConfig` ``object (`RagRetrievalConfig`)`` Optional. The retrieval config for the Rag query.
 `similarityTopK
 (deprecated)` `integer`
 
@@ -147,7 +147,7 @@ Optional. Only return results with vector distance smaller than the threshold.
 
 | JSON representation |
 |---|
-| ``` { "ragResources": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagResource`) } ], "ragRetrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RagRetrievalConfig`) }, "similarityTopK": integer, "vectorDistanceThreshold": number } ``` |
+| ``` { "ragResources": [ { object (`RagResource`) } ], "ragRetrievalConfig": { object (`RagRetrievalConfig`) }, "similarityTopK": integer, "vectorDistanceThreshold": number } ``` |
 
 ## RagResource
 
@@ -163,12 +163,12 @@ Fields `ragCorpus` `string` Optional. RagCorpora resource name. Format: `project
 
 Specifies the context retrieval config.
 Fields `topK` `integer` Optional. The number of contexts to retrieve.
-`filter` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Filter`)`` Optional. Config for filters.
-`ranking` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Ranking`)`` Optional. Config for ranking and reranking.
+`filter` ``object (`Filter`)`` Optional. Config for filters.
+`ranking` ``object (`Ranking`)`` Optional. Config for ranking and reranking.
 
 | JSON representation |
 |---|
-| ``` { "topK": integer, "filter": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Filter`) }, "ranking": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Ranking`) } } ``` |
+| ``` { "topK": integer, "filter": { object (`Filter`) }, "ranking": { object (`Ranking`) } } ``` |
 
 ## Filter
 
@@ -185,13 +185,13 @@ End of mutually exclusive fields.
 ## Ranking
 
 Config for ranking and reranking.
-Fields `ranking_config` `Union type` Config options for ranking. Currently only Rank Service is supported. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `rankService` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RankService`)`` Optional. Config for Rank service.
-`llmRanker` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#LlmRanker`)`` Optional. Config for LlmRanker.
+Fields `ranking_config` `Union type` Config options for ranking. Currently only Rank Service is supported. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `rankService` ``object (`RankService`)`` Optional. Config for Rank service.
+`llmRanker` ``object (`LlmRanker`)`` Optional. Config for LlmRanker.
 End of mutually exclusive fields.
 
 | JSON representation |
 |---|
-| ``` { // ranking_config "rankService": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RankService`) }, "llmRanker": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#LlmRanker`) } // Union type } ``` |
+| ``` { // ranking_config "rankService": { object (`RankService`) }, "llmRanker": { object (`LlmRanker`) } // Union type } ``` |
 
 ## RankService
 
@@ -215,11 +215,11 @@ Fields `modelName` `string` Optional. The model name used for ranking. See [Supp
 
 GoogleSearch tool type. Tool to support Google Search in Model. Powered by Google.
 Fields `excludeDomains[]` `string` Optional. List of domains to be excluded from the search results. The default limit is 2000 domains. Example: \["amazon.com", "facebook.com"\].
-`blockingConfidence` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`)`` Optional. Sites with confidence level chosen \& above this value will be blocked from the search results.
+`blockingConfidence` ``enum (`PhishBlockThreshold`)`` Optional. Sites with confidence level chosen \& above this value will be blocked from the search results.
 
 | JSON representation |
 |---|
-| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`) } ``` |
+| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`PhishBlockThreshold`) } ``` |
 
 ## PhishBlockThreshold
 
@@ -238,21 +238,21 @@ These are available confidence level user can set to block malicious urls with c
 ## GoogleSearchRetrieval
 
 Tool to retrieve public web data for grounding, powered by Google.
-Fields `dynamicRetrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DynamicRetrievalConfig`)`` Specifies the dynamic retrieval configuration for the given source.
+Fields `dynamicRetrievalConfig` ``object (`DynamicRetrievalConfig`)`` Specifies the dynamic retrieval configuration for the given source.
 
 | JSON representation |
 |---|
-| ``` { "dynamicRetrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#DynamicRetrievalConfig`) } } ``` |
+| ``` { "dynamicRetrievalConfig": { object (`DynamicRetrievalConfig`) } } ``` |
 
 ## DynamicRetrievalConfig
 
 Describes the options to customize dynamic retrieval.
-Fields `mode` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode`)`` The mode of the predictor to be used in dynamic retrieval.
+Fields `mode` ``enum (`Mode`)`` The mode of the predictor to be used in dynamic retrieval.
 `dynamicThreshold` `number` Optional. The threshold to be used in dynamic retrieval. If not set, a system default value is used.
 
 | JSON representation |
 |---|
-| ``` { "mode": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode`), "dynamicThreshold": number } ``` |
+| ``` { "mode": enum (`Mode`), "dynamicThreshold": number } ``` |
 
 ## Mode
 
@@ -284,17 +284,17 @@ If true, include the widget context token in the response.
 
 Tool to search public web data, powered by Agent Platform Search and Sec4 compliance.
 Fields `excludeDomains[]` `string` Optional. List of domains to be excluded from the search results. The default limit is 2000 domains.
-`blockingConfidence` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`)`` Optional. Sites with confidence level chosen \& above this value will be blocked from the search results.
+`blockingConfidence` ``enum (`PhishBlockThreshold`)`` Optional. Sites with confidence level chosen \& above this value will be blocked from the search results.
 
 | JSON representation |
 |---|
-| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#PhishBlockThreshold`) } ``` |
+| ``` { "excludeDomains": [ string ], "blockingConfidence": enum (`PhishBlockThreshold`) } ``` |
 
 ## ParallelAiSearch
 
 ParallelAiSearch tool type. A tool that uses the Parallel.ai search engine for grounding.
 Fields `apiKey` `string` Optional. The API key for ParallelAiSearch. If an API key is not provided, the system will attempt to verify access by checking for an active Parallel.ai subscription through the Google Cloud Marketplace. See <https://docs.parallel.ai/search/search-quickstart> for more details.
-`customConfigs` ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` Optional. Custom configs for ParallelAiSearch. This field can be used to pass any parameter from the Parallel.ai Search API. See the Parallel.ai documentation for the full list of available parameters and their usage: <https://docs.parallel.ai/api-reference/search-beta/search> Currently only `source_policy`, `excerpts`, `maxResults`, `mode`, `fetch_policy` can be set via this field. For example: { "source_policy": { "include_domains": \["google.com", "wikipedia.org"\], "excludeDomains": \["example.com"\] }, "fetch_policy": { "max_age_seconds": 3600 } }
+`customConfigs` ``object (`Struct` format)`` Optional. Custom configs for ParallelAiSearch. This field can be used to pass any parameter from the Parallel.ai Search API. See the Parallel.ai documentation for the full list of available parameters and their usage: <https://docs.parallel.ai/api-reference/search-beta/search> Currently only `source_policy`, `excerpts`, `maxResults`, `mode`, `fetch_policy` can be set via this field. For example: { "source_policy": { "include_domains": \["google.com", "wikipedia.org"\], "excludeDomains": \["example.com"\] }, "fetch_policy": { "max_age_seconds": 3600 } }
 
 | JSON representation |
 |---|
@@ -304,7 +304,7 @@ Fields `apiKey` `string` Optional. The API key for ParallelAiSearch. If an API k
 
 ExaAiSearch tool type. A tool that uses the Exa.ai search engine for grounding.
 Fields `apiKey` `string` Required. The API key for ExaAiSearch.
-`customConfigs` ``object (`https://protobuf.dev/reference/protobuf/google.protobuf#struct` format)`` Optional. This field can be used to pass any parameter from the Exa.ai Search API.
+`customConfigs` ``object (`Struct` format)`` Optional. This field can be used to pass any parameter from the Exa.ai Search API.
 
 | JSON representation |
 |---|
@@ -325,12 +325,12 @@ Tool to support URL context.
 ## ComputerUse
 
 A tool that enables the model to interact directly with a computer environment.
-Fields `environment` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Environment`)`` Required. The target environment where the computer use tool operates.
+Fields `environment` ``enum (`Environment`)`` Required. The target environment where the computer use tool operates.
 `excludedPredefinedFunctions[]` `string` Optional. A list of predefined functions to explicitly exclude from the model call. By default, [predefined functions](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use#supported-actions) are included. Excluding functions allows for a more restricted action space or custom definitions for predefined functions.
 
 | JSON representation |
 |---|
-| ``` { "environment": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Environment`), "excludedPredefinedFunctions": [ string ] } ``` |
+| ``` { "environment": enum (`Environment`), "excludedPredefinedFunctions": [ string ] } ``` |
 
 ## Environment
 
@@ -344,23 +344,24 @@ The environment in which the computer use tool operates.
 ## ToolConfig
 
 Tool config. This config is shared for all tools provided in the request.
-Fields `functionCallingConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionCallingConfig`)`` Optional. Function calling config.
-`retrievalConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RetrievalConfig`)`` Optional. Retrieval config.
+Fields `functionCallingConfig` ``object (`FunctionCallingConfig`)`` Optional. Function calling config.
+`retrievalConfig` ``object (`RetrievalConfig`)`` Optional. Retrieval config.
+`includeServerSideToolInvocations` `boolean` Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions.
 
 | JSON representation |
 |---|
-| ``` { "functionCallingConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionCallingConfig`) }, "retrievalConfig": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#RetrievalConfig`) } } ``` |
+| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) }, "includeServerSideToolInvocations": boolean } ``` |
 
 ## FunctionCallingConfig
 
 Function calling config.
-Fields `mode` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode_1`)`` Optional. Function calling mode.
-`allowedFunctionNames[]` `string` Optional. Function names to call. Only set when the Mode is ANY. Function names should match `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#FunctionDeclaration.FIELDS.name`. With mode set to ANY, model will predict a function call from the set of function names provided.
+Fields `mode` ``enum (`Mode`)`` Optional. Function calling mode.
+`allowedFunctionNames[]` `string` Optional. Function names to call. Only set when the Mode is ANY. Function names should match `FunctionDeclaration.name`. With mode set to ANY, model will predict a function call from the set of function names provided.
 `streamFunctionCallArguments` `boolean` Optional. When set to true, arguments of a single function call will be streamed out in multiple parts/contents/responses. Partial parameter results will be returned in the `FunctionCall.partial_args` field.
 
 | JSON representation |
 |---|
-| ``` { "mode": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents#Mode_1`), "allowedFunctionNames": [ string ], "streamFunctionCallArguments": boolean } ``` |
+| ``` { "mode": enum (`Mode`), "allowedFunctionNames": [ string ], "streamFunctionCallArguments": boolean } ``` |
 
 ## Mode
 
@@ -377,12 +378,12 @@ Function calling mode.
 ## RetrievalConfig
 
 Retrieval config.
-Fields `latLng` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/GeminiExample#LatLng`)`` The location of the user.
+Fields `latLng` ``object (`LatLng`)`` The location of the user.
 `languageCode` `string` The language code of the user.
 
 | JSON representation |
 |---|
-| ``` { "latLng": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/GeminiExample#LatLng`) }, "languageCode": string } ``` |
+| ``` { "latLng": { object (`LatLng`) }, "languageCode": string } ``` |
 
 ## UsageMetadata
 
@@ -399,8 +400,8 @@ Fields `totalTokenCount` `integer` Total number of tokens that the cached conten
 
 | ## Methods ||
 |---|---|
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/create` | Creates cached content, this call will initialize the cached content in the data storage, and users need to pay for the cache data storage. |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/delete` | Deletes cached content |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/get` | Gets cached content configurations |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/list` | Lists cached contents in a project |
-| ### `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.cachedContents/patch` | Updates cached content configurations |
+| ### `create` | Creates cached content, this call will initialize the cached content in the data storage, and users need to pay for the cache data storage. |
+| ### `delete` | Deletes cached content |
+| ### `get` | Gets cached content configurations |
+| ### `list` | Lists cached contents in a project |
+| ### `patch` | Updates cached content configurations |

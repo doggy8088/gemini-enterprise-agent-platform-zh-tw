@@ -114,6 +114,32 @@ permission you might be missing is `aiplatform.endpoints.predict`. See
 [Set up the identity and permissions for your agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#identity-and-permissions)
 for more information.
 
+### External Google Cloud services and tools permissions
+
+**Issue**:
+
+Your agent fails with a `403`, `PERMISSION_DENIED` error during container
+startup or when answering a query while calling another Google Cloud
+service or tool (such as Application Integration,
+Integration Connectors, BigQuery, or Cloud Storage).
+
+**Possible cause**:
+
+By default, your agent's runtime identity---whether it uses
+[Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or the
+default AI Platform Reasoning Engine Service Agent---only has the default
+Agent Runtime permissions. It doesn't automatically include
+IAM roles for external Google Cloud services or toolsets
+(for example, ADK's `ApplicationIntegrationToolset`). Tools that
+fetch connection metadata or schemas during initialization can fail with a
+`403` error at container startup before your agent serves traffic.
+
+**Recommended solution**:
+
+- Check your agent's logs in the Logs Explorer to find the missing permission or denied service call.
+- Grant the required IAM roles for that service to your agent's [Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or dedicated [custom service
+  account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account) rather than granting broad roles to the shared default service agent. See [Set up the identity and permissions for your agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#identity-and-permissions) and the external service or tool's documentation for the exact roles needed.
+
 ## Request rejected before it reaches your agent
 
 If your request fails before Agent Runtime sends it to your agent, one of
@@ -200,6 +226,114 @@ an agent that wasn't built as an A2A agent.
   agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-a2a-agent).
 - To query an agent that isn't an A2A agent, see [Use an
   agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent).
+
+### Request payload is too large
+
+**Issue**:
+
+The request fails with a `400`, `FAILED_PRECONDITION` status
+(`REASONING_ENGINE_REQUEST_TOO_LARGE`) or an HTTP `413 Request Entity Too Large`
+error, and a message similar to the following:
+
+    The request to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` exceeds the 32 MiB maximum HTTP payload size (about 24 MiB for Base64-encoded files).
+
+**Possible causes**:
+
+- Agent Runtime enforces a fixed 32 MiB maximum HTTP request body size.
+- Inline file attachments that are Base64-encoded in JSON expand by roughly 33%, so files larger than about 24 MiB exceed the 32 MiB payload limit.
+- In multi-turn conversations, accumulated conversation history and prior attachments sent in the request payload push the total request body past 32 MiB.
+
+> [!NOTE]
+> **Note:** Adjusting instance counts, CPU, or memory scaling settings doesn't increase the 32 MiB HTTP request payload limit, and rejected requests don't reach your agent container or produce container logs.
+
+**Recommended solutions**:
+
+- Upload large files to Cloud Storage and pass `gs://` URIs in your request instead of inline Base64-encoded bytes.
+- Compress, split, or downscale large attachments before sending them so the total serialized HTTP request body stays under 32 MiB (about 24 MiB of raw files).
+- Start a new conversation or trim earlier attachments from the conversation history when multi-turn context grows near the limit.
+
+## Request fails while calling your agent
+
+If your request fails while Agent Runtime calls your agent, one of the
+following issues might be the cause:
+
+### Agent didn't finish responding in time
+
+**Issue**:
+
+The request fails with a `400`, `FAILED_PRECONDITION` status
+(`REASONING_ENGINE_AGENT_TIMEOUT`) and a message similar to the following:
+
+    The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` did not finish responding before the request timed out.
+
+Agent Runtime called your agent, but the agent didn't finish responding
+within the request's time limit.
+
+**Possible causes**:
+
+The agent's work for this request takes too long. Common causes can include the
+following:
+
+- Slow model or tool calls.
+- Waiting on an external service.
+- Long-running code in the agent.
+
+**Recommended solutions**:
+
+- Check the logs linked in the error metadata's `logs_url` field to see where the request spent its time.
+- Reduce the agent's work for each request, or speed up the slow dependency. For the maximum timeout of streaming queries, see [Streaming
+  responses](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent#streaming-responses).
+- Retry the request.
+
+### Agent failed to respond
+
+**Issue**:
+
+The request fails with a `400`, `FAILED_PRECONDITION` status
+(`REASONING_ENGINE_AGENT_UNAVAILABLE`) and a message similar to the following:
+
+    The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`, or the environment that runs it, failed to respond: the connection failed or closed early, or it returned a server error (HTTP 5xx).
+
+The connection to your agent failed or closed before a full response arrived,
+or your agent or its Google-managed environment returned an HTTP `5xx` status.
+
+> [!NOTE]
+> **Note:** If your agent returns an HTTP `5xx` status with a JSON object as the response body, you receive that body in a `Reasoning Engine Execution failed` error instead. See [Reasoning Engine Execution failed](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#execution-failed).
+
+**Possible causes**:
+
+- An uncaught exception in the agent's code.
+- The agent's container crashed or restarted while handling the request. For example, the container ran out of memory.
+- The agent's container wasn't accepting connections.
+- No instance of the agent was available to serve the request.
+
+**Recommended solutions**:
+
+- Check the logs linked in the error metadata's `logs_url` field for an uncaught exception, crash, or restart around the time of the request.
+- Fix the error and deploy the agent again. See [Update a deployed
+  agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents#update).
+- If the container ran out of memory, reduce the agent's memory use or raise its memory limit. See [Define customized resource
+  controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#customized-resource-controls).
+- Retry the request.
+
+### Internal timeout while calling the agent
+
+**Issue**:
+
+The request fails with a `500`, `INTERNAL` status
+(`REASONING_ENGINE_INTERNAL_TIMEOUT`) and a message similar to the following:
+
+    An internal timeout occurred while calling the agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`. The agent did not cause this error.
+
+**Possible cause**:
+
+A timeout occurred inside Agent Runtime. Your agent didn't cause this error.
+
+**Recommended solutions**:
+
+- Retry the request.
+- If the error persists, see [Getting help for
+  agents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support).
 
 ## Reasoning Engine Execution failed
 

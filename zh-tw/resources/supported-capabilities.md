@@ -2,7 +2,7 @@
 title: "支援的功能"
 original_title: "Supported Capabilities"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities"
-lastmod: "2026-11-25T03:10:59+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Gemini Enterprise Agent Platform 為 Gemini 模型系列提供一整套進階功能。為了協助您滿足特定的法規與架構需求，我們區分了標準區域端點與轄區多區域端點各自支援的功能。
@@ -76,6 +76,7 @@ Gemini 模型的 ML 處理依功能提供下列承諾：
 | [含用量層級的標準 PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) |   |   |   |
 | [Priority PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo.md.txt) |   |   |   |
 | [Flex PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) |   |   |   |
+| [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) |   |   |   |
 | [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) |   |   |   |
 | [Single Zone PT (SZPT)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/szpt.md.txt) |   | N/A | N/A |
 | 平台功能 ||||

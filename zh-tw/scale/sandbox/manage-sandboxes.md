@@ -2,7 +2,7 @@
 title: "管理沙箱"
 original_title: "Manage sandboxes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/manage-sandboxes"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 本頁說明如何使用 Python SDK 管理沙箱環境的生命週期。您可以列出現有的沙箱、查看其詳細資訊、暫停與恢復沙箱，或在不再需要時將其刪除。
@@ -147,4 +147,4 @@ print("Sandbox deleted.")
 
 - **容器內的程序與串流活動**：Cloud Audit Logs 會記錄啟動指令執行或授權連線的 API 請求，但不會記錄容器內產生的個別子程序、檔案系統修改，或後續透過已開啟的 WebSocket、Chrome DevTools Protocol (CDP) 或 PTY 工作階段傳送的互動影格。
 - **容器 `stdout` 與 `stderr` 記錄**：[Agent Runtime 的 Cloud Logging 自動收集](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/logging.md.txt)（例如 `reasoning_engine_stdout` 與 `reasoning_engine_stderr`）僅適用於父層 `ReasoningEngine` 執行個體，不會自動收集沙箱子資源的記錄。指令輸出（`stdout`、`stderr` 與結束代碼）會在執行回應中傳回給您的父層代理程式，您可以在該處檢查，並將結構化條目寫入 Cloud Logging。
-- **威脅偵測與網路檢查**：沙箱透過 gVisor 核心隔離與沙箱內的非特權身分（不具備任何環境 Google Cloud 憑證）來強制執行隔離。如要監控異常行為或未經授權的網路輸出，請將 `DATA_WRITE` 稽核記錄與父層代理程式上的 [Agent 異常偵測](https://docs.cloud.google.com/gemini-enterprise-agent-platform/audit/agent-anomalies) 結合，並透過 [Private Service Connect 介面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/configure-vpc-sc.md.txt#control-egress) 路由沙箱的輸出流量，搭配 VPC Flow Logs、Cloud Next Generation Firewall (Cloud NGFW) 規則記錄與 Secure Web Proxy 檢查。詳情請參閱[安全性、身分與可觀測性邊界](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox.md.txt#security-boundaries)。
+- **威脅偵測與網路檢查**：沙箱透過 gVisor 核心隔離與沙箱內的非特權身分（不具備任何環境 Google Cloud 憑證）來強制執行隔離。如要監控異常行為或未經授權的網路輸出，請將 `DATA_WRITE` 稽核記錄與父層代理程式上的 [Agent 異常偵測](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-anomalies-overview.md.txt) 結合，並透過 [Private Service Connect 介面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/configure-vpc-sc.md.txt#control-egress) 路由沙箱的輸出流量，搭配 VPC Flow Logs、Cloud Next Generation Firewall (Cloud NGFW) 規則記錄與 Secure Web Proxy 檢查。詳情請參閱[安全性、身分與可觀測性邊界](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox.md.txt#security-boundaries)。

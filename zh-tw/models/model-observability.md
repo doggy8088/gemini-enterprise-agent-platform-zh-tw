@@ -2,7 +2,7 @@
 title: "模型可觀測性"
 original_title: "Model observability"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-observability"
-lastmod: "2026-11-20T22:54:14+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 本文件說明如何監控您在 Gemini Enterprise Agent Platform 中全代管模型的行為、健康狀態與效能，並介紹如何使用預先建置的模型可觀測性儀表板，深入了解模型用量、找出延遲問題並排解錯誤。
@@ -36,15 +36,15 @@ Agent Platform 僅會擷取對模型端點的 API 呼叫所產生的儀表板指
 
 ### 查看儀表板
 
-1. 在 Google Cloud 主控台的 Agent Platform 部分，前往 **Dashboard** 頁面。
+1. 在 Google Cloud 主控台的 Agent Platform 部分，前往 **Overview** 頁面。
 
-[前往 Agent Platform](https://console.cloud.google.com/agent-platform/)
-1. 在儀表板中的 Model observability 下方，按一下 **Show all metrics**，在 Google Cloud Observability 主控台中查看模型可觀測性儀表板。
+   [前往 Agent Platform](https://console.cloud.google.com/agent-platform/)
+2. 在 **Overview** 頁面上，於 **Model observability** 下方，按一下 **Show all metrics**，在 Google Cloud Observability 主控台中查看模型可觀測性儀表板。
 
-> [!NOTE]
-> **注意：** 只有在您或其他使用者曾對專案中的 MaaS 模型發出 API 呼叫時，才會顯示可觀測性部分。
+   > [!NOTE]
+   > **注意：** 只有在您或其他使用者曾對專案中的 MaaS 模型發出 API 呼叫時，才會顯示可觀測性部分。
 
-1. 如要查看特定模型或特定位置的指標，請在儀表板頁面頂端設定一或多個篩選器。
+3. 如要查看特定模型或特定位置的指標，請在儀表板頁面頂端設定一或多個篩選器。
 
    如需各指標的說明，請參閱 [Google Cloud 指標](https://docs.cloud.google.com/monitoring/api/metrics_gcp_a_b.md.txt#gcp-aiplatform)頁面中的「`aiplatform`」部分。
 

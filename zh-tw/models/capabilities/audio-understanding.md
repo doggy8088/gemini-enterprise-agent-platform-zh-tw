@@ -2,7 +2,7 @@
 title: "音訊理解"
 original_title: "Audio Understanding"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/audio-understanding"
-lastmod: "2026-11-24T18:04:47+00:00"
+lastmod: "2026-12-04T15:36:47+00:00"
 ---
 
 > [!NOTE]
@@ -37,7 +37,7 @@ Google Cloud 主控台與 Agent Platform API，在 Gemini Enterprise Agent Platf
 
 | 模型 | 媒體細節 | MIME 類型 |
 |---|---|---|
-| - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) - [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber) - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt) - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) - [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) - [Gemini 3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) - [Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) 預覽版 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt) - [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) 預覽版 | - 每個提示詞的最長音訊長度：約 8.4 小時，或最多 1 百萬個 token - 每個提示詞的音訊檔案數量上限：1,000 - 行內部分大小上限（GenerateContent API）：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 語音理解用途：音訊摘要、轉錄與翻譯 | - `audio/x-aac` - `audio/flac` - `audio/mp3` - `audio/m4a` - `audio/mpeg` - `audio/mpga` - `audio/mp4` - `audio/ogg` - `audio/pcm` - `audio/wav` - `audio/webm` |
+| - [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) - [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) - [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber) - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt) - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) - [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) - [Gemini 3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) - [Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) 預覽版 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt) - [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) 預覽版 | - 每個提示詞的最長音訊長度：約 8.4 小時，或最多 1 百萬個 token - 每個提示詞的音訊檔案數量上限：1,000 - 行內部分大小上限（GenerateContent API）：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 語音理解用途：音訊摘要、轉錄與翻譯 | - `audio/x-aac` - `audio/flac` - `audio/mp3` - `audio/m4a` - `audio/mpeg` - `audio/mpga` - `audio/mp4` - `audio/ogg` - `audio/pcm` - `audio/wav` - `audio/webm` |
 | - [Gemini 3.8 Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt) | - 每個提示詞的音訊檔案數量上限：1-stream - 必要的音訊輸入格式：16kHz、little-endian 的原始 16 位元 PCM 音訊 - 必要的音訊輸出格式：24kHz、little-endian 的原始 16 位元 PCM 音訊 | - `audio/x-aac` - `audio/flac` - `audio/mp3` - `audio/m4a` - `audio/mpeg` - `audio/mpga` - `audio/mp4` - `audio/ogg` - `audio/pcm` - `audio/wav` - `audio/webm` - `audio/mpa` |
 | - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt) - [Gemini 2.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite.md.txt) - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt) | - 每個提示詞的最長音訊長度：約 8.4 小時，或最多 1 百萬個 token - 每個提示詞的音訊檔案數量上限：1,000（在未遷移的端點上最多 1 個 HTTP 或 HTTPS URL） - 行內部分大小上限：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 語音理解用途：音訊摘要、轉錄與翻譯 | - `audio/x-aac` - `audio/flac` - `audio/mp3` - `audio/m4a` - `audio/mpeg` - `audio/mpga` - `audio/mp4` - `audio/ogg` - `audio/pcm` - `audio/wav` - `audio/webm` |
 | - [Gemini 2.5 Flash with Gemini Live API native audio](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-live-api.md.txt) | - 對話長度上限：預設 10 分鐘，可[延長。](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt#session-extension) - 必要的音訊輸入格式：16kHz、little-endian 的原始 16 位元 PCM 音訊 - 必要的音訊輸出格式：24kHz、little-endian 的原始 16 位元 PCM 音訊 | - `audio/x-aac` - `audio/flac` - `audio/mp3` - `audio/m4a` - `audio/mpeg` - `audio/mpga` - `audio/mp4` - `audio/ogg` - `audio/pcm` - `audio/wav` - `audio/webm` |
@@ -219,7 +219,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     Provide a concise summary of the main points in the audio file.
     """
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             prompt,
             Part.from_uri(
@@ -274,7 +274,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: `Provide the summary of the audio file.
@@ -356,7 +356,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
         'Provide a concise summary of the main points in the audio file.';
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [
           {
             fileData: {
@@ -808,7 +808,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     Use speaker A, speaker B, etc. to identify speakers.
     """
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             prompt,
             Part.from_uri(
@@ -867,7 +867,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: `Transcribe the interview, in the format of timecode, speaker, caption.
@@ -941,7 +941,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
         Use speaker A, speaker B, etc. to identify speakers.`;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [
           {text: prompt},
           {
@@ -1291,6 +1291,5 @@ Gemini 多模態模型在許多多模態使用
 
 ## 後續步驟
 
-- 開始使用 Gemini 多模態模型進行建置——新客戶可[獲得 300 美元的免費 Google Cloud 抵免額](https://console.cloud.google.com/freetrial)，探索 Gemini 的各種功能。
 - 瞭解如何[傳送聊天提示詞請求](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/send-chat-prompts-gemini.md.txt)。
 - 瞭解[負責任 AI 最佳做法與 Agent Platform 的安全篩選器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt)。

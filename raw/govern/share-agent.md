@@ -142,6 +142,8 @@ the receiving agent.
 
 - **Trusted frontend**: Most default Agent Development Kit (ADK) agents operate from a trusted frontend. The agent trusts the frontend commands, which gives the frontend full control of sessions and users. In these cases, don't grant direct access to the agent to untrusted entities.
 - **A2A agents**: Other agents, like Agent2Agent (A2A) agents, can be exposed to untrusted entities if they implement their own authentication and authorization. Agent Runtime on Gemini Enterprise Agent Platform only provides coarse access control to the agent interface.
+- **Project-level roles** : Principals with some project-level roles, including read-only roles such as Viewer (`roles/viewer`), can already query every agent in the project. Before you share an agent, review these grants. For more information, see [Control who can query a deployed
+  agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#query-access).
 
 ## What's next
 

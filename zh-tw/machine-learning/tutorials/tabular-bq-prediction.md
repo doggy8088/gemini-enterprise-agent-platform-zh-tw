@@ -2,7 +2,7 @@
 title: "表格 BigQuery 預測"
 original_title: "Tabular BQ Prediction"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tutorials/tabular-bq-prediction"
-lastmod: "2026-11-20T17:27:02+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 > [!NOTE]
@@ -54,7 +54,7 @@ Agent Platform SDK for Python 建立自訂訓練模型。您將在筆記本 (IPY
 
 ## 計費資源
 
-本教學會使用與 Gemini Enterprise Agent Platform、BigQuery 和 Cloud Storage Google Cloud 服務相關的計費資源。如果您是 Google Cloud 的新使用者，或許可以免費使用其中一項或多項服務。Gemini Enterprise Agent Platform 為新客戶提供 300 美元的免費抵免額，Cloud Storage 和 BigQuery 則有[免費方案](https://cloud.google.com/free)。詳情請參閱下列內容：
+本教學會使用與 Gemini Enterprise Agent Platform、BigQuery 和 Cloud Storage Google Cloud 服務相關的計費資源。詳情請參閱下列內容：
 
 - [Gemini Enterprise Agent Platform 定價](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing) 與 [免費雲端功能與試用方案](https://cloud.google.com/free/docs/free-cloud-features#free-trial)
 - [BigQuery 定價](https://cloud.google.com/bigquery/pricing) 與 [BigQuery 免費方案用量](https://cloud.google.com/free/docs/free-cloud-features#bigquery)

@@ -2,7 +2,7 @@
 title: "快速模式總覽"
 original_title: "Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/overview"
-lastmod: "2026-11-24T17:58:11+00:00"
+lastmod: "2026-12-04T21:28:00+00:00"
 ---
 
 > [!WARNING]
@@ -136,7 +136,7 @@ Agent Platform 快速模式適用於使用 `@gmail.com` [Google 帳戶](https://
    client = genai.Client(vertexai=True, api_key=API_KEY)
 
    response = client.models.generate_content(
-       model="gemini-3.5-flash",
+       model="gemini-3.8-flash",
        contents="Explain bubble sort to me.",
    )
 

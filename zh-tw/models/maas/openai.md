@@ -2,7 +2,7 @@
 title: "OpenAI 模型"
 original_title: "OpenAI"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/openai"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!NOTE]

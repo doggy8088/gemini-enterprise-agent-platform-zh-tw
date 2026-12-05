@@ -2,7 +2,7 @@
 title: "線上預測記錄"
 original_title: "Online prediction logging"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging"
-lastmod: "2026-11-24T20:40:28+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 對於 AutoML 表格模型、AutoML 影像模型及自訂訓練模型，您可以在模型部署期間或端點建立期間啟用或停用推論記錄。本頁說明可用的不同類型推論記錄，以及如何啟用或停用這些記錄。
@@ -19,6 +19,8 @@ lastmod: "2026-11-24T20:40:28+00:00"
 
   > [!NOTE]
   > **注意：** Python 的預設記錄行為會將輸出傳送到 `stderr`，在 Cloud Logging 中會顯示為 `ERROR` 層級。如果您希望容器記錄顯示為 `INFO` 層級，請設定容器記錄，將輸出傳送到 `stdout`。如需更多資訊，請參閱 Python [Logging handlers](https://docs.python.org/3/library/logging.handlers.html) 教學課程與 Python [Logging Cookbook](https://docs.python.org/3/howto/logging-cookbook.html)。
+
+  容器 `stdout` 與 `stderr` 的收集作業以非同步方式執行，因此記錄寫入作業不會延遲或阻擋推論請求。如果推論副本產生大量的記錄，或將記錄傳送至 Cloud Logging 時發生暫時性延遲，部分 `stdout` 與 `stderr` 項目可能會遭到捨棄，副本則會繼續提供預測服務。如果您的工作負載要求記錄每一筆推論記錄項目，請[直接將記錄寫入 Cloud Logging](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging.md.txt#direct-cloud-logging)。
 
 - **存取記錄**，會將每個請求的時間戳記與延遲等資訊記錄到 Cloud Logging。
 
@@ -221,6 +223,32 @@ curl -X POST \
 - 如果端點已啟用 Model Monitoring，您就無法為同一個端點啟用請求-回應記錄。
 
 - 如果您先啟用請求-回應記錄，然後再啟用同一端點的 Model Monitoring，您將無法變更請求-回應記錄設定。
+
+## 直接將記錄寫入 Cloud Logging
+
+標準容器 `stdout` 與 `stderr` 記錄是為營運偵錯而設計。如果推論副本產生大量的記錄，或將記錄傳送至 Cloud Logging 時發生暫時性延遲，副本可能會捨棄部分 `stdout` 與 `stderr` 項目，而不會延遲或阻擋推論請求。如果您的[自訂容器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/custom-container-requirements.md.txt)工作負載要求完整記錄每一筆依請求產生的記錄項目、不得遺漏，請設定已部署模型使用[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/custom-service-account.md.txt)，並將記錄項目直接傳送至 Cloud Logging。
+
+若要確保已部署模型的自訂服務帳戶具備將記錄項目直接寫入 Cloud Logging 所需的權限，請要求管理員將 [Logs Writer](https://docs.cloud.google.com/iam/docs/roles-permissions/logging.md.txt#logging.logWriter)（`roles/logging.logWriter`）IAM 角色授予專案中已部署模型的自訂服務帳戶。
+
+**重要：**您必須將此角色授予已部署模型的自訂服務帳戶，*而非*您的使用者帳戶。若未將角色授予正確的主體，可能會導致權限錯誤。如需授予角色的更多資訊，請參閱[管理專案、資料夾與機構的存取權](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt)。
+
+<br />
+
+您的管理員或許也能透過[自訂角色](https://docs.cloud.google.com/iam/docs/creating-custom-roles)或其他[預先定義的角色](https://docs.cloud.google.com/iam/docs/roles-overview#predefined)，授予已部署模型的自訂服務帳戶所需的權限。
+
+將自訂服務帳戶附加至已部署模型後，請在自訂容器中使用背景執行緒或非同步工作，以 Cloud Logging API 的 [`entries.write`](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/entries/write.md.txt) 方法寫入結構化記錄項目。
+
+標準 Cloud Logging 用戶端程式庫不會自動偵測 [Agent Platform `AIP_*` 環境變數](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/custom-container-requirements.md.txt#aip-variables)，因此會記錄 `global` 這類一般資源類型。因此，這些項目在依 `resource.type="aiplatform.googleapis.com/Endpoint"` 篩選時，不符合查詢或[記錄接收器](https://docs.cloud.google.com/logging/docs/routing/overview.md.txt#sinks)（可將相符的記錄路由至支援的目的地）的條件。
+
+在 `entries.write` 請求中，請傳遞明確的 [`aiplatform.googleapis.com/Endpoint`](https://docs.cloud.google.com/monitoring/api/resources.md.txt#tag_aiplatform.googleapis.com/Endpoint) 受監控資源，並設定下列 `resource.labels` 欄位：
+
+- 將 `endpoint_id` 設為 `AIP_ENDPOINT_ID` 的值。
+- 將 `resource_container` 設為使用 `AIP_PROJECT_NUMBER` 的 `projects/PROJECT_NUMBER`。
+- 將 `location` 設為端點的區域，例如 `us-central1`。
+
+由於 Agent Platform 不會自動為區域設定 `AIP_*` 環境變數，請明確將區域傳遞給容器，例如在上傳模型時透過 [`containerSpec.env`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/ModelContainerSpec.md.txt#FIELDS.env) 傳遞。若要符合標準 Agent Platform 容器記錄篩選條件，也請設定 `LogEntry` 的 `labels` 欄位，將鍵 `deployed_model_id` 設為 `AIP_DEPLOYED_MODEL_ID` 的值，並將鍵 `replica_id` 設為 `HOSTNAME` 的值。
+
+如果自訂容器固定使用特定版本的 `protobuf` 或 `grpcio`，或執行非同步 HTTP 堆疊，您可以透過 HTTPS 傳送批次 JSON 請求至 `https://logging.googleapis.com/v2/entries:write`，避免用戶端程式庫發生套件衝突。請使用容器現有的 HTTP 與驗證程式庫，搭配 `https://www.googleapis.com/auth/logging.write` OAuth 2.0 範圍驗證這些請求，或設定 `GOOGLE_CLOUD_DISABLE_GRPC=true`，將 Cloud Logging 用戶端程式庫設為使用 REST 傳輸。
 
 ## 後續步驟
 

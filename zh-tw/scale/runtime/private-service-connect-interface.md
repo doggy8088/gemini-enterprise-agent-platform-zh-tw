@@ -2,7 +2,7 @@
 title: "Private Service Connect 介面"
 original_title: "Private Service Connect Interface"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface"
-lastmod: "2026-11-20T16:27:26+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Agent Runtime 支援 Private Service Connect 介面（PSC 介面）與 DNS 對等互連，可提供私密且安全的輸出流量，讓您的代理程式能安全存取 VPC 或地端網路中的資源。
@@ -83,6 +83,8 @@ Agent Runtime 要求每個 Agent Engine 使用者專案至少有一個 /28 子�
         - `compute.regionOperations.get`
 
         <br />
+
+     4. 在主專案上，將 Compute Network User（`roles/compute.networkUser`）角色授予服務專案的 Agent Platform Service Agent，該服務專案即為部署代理程式所在的專案。如果您不想使用 Compute Network User 角色，也可以改為建立一個具備 `compute.networkAttachments.get` 權限的[自訂角色](https://docs.cloud.google.com/iam/docs/creating-custom-roles.md.txt)，並在主專案上將該角色授予服務專案的 Agent Platform Service Agent。只要網路連結位於與部署代理程式的專案不同的專案中，就適用此要求。
 
 ### DNS 對等互連
 

@@ -2,7 +2,7 @@
 title: "取得脈絡快取的相關資訊"
 original_title: "Get information about a context cache"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-getinfo"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T19:53:22+00:00"
 ---
 
 您可以瞭解脈絡快取的建立時間、最近一次更新的時間，以及到期時間。如要取得與 Google Cloud 專案相關聯的每個脈絡快取的資訊（包括其快取 ID），請使用列出脈絡快取的指令。如果您知道某個脈絡快取的快取 ID，您可以只取得該脈絡快取的資訊。
@@ -124,7 +124,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	// Example response:
     	// Cache name: projects/111111111111/locations/us-central1/cachedContents/1234567890123456789
     	// Display name: product_recommendations_prompt
-    	// Model: models/gemini-2.5-flash
+    	// Model: models/gemini-3.8-flash
     	// Create time: 2025-04-08T02:15:23Z
     	// Update time: 2025-04-08T03:05:11Z
     	// Expire time: 2025-04-20T03:05:11Z (in 167h59m59s)
@@ -427,7 +427,7 @@ func getContentCache(w io.Writer, contentName string) error {
 	// Example response:
 	// Cache name: projects/111111111111/locations/us-central1/cachedContents/1234567890123456789
 	// Display name: product_recommendations_prompt
-	// Model: models/gemini-2.5-flash
+	// Model: models/gemini-3.8-flash
 	// Create time: 2025-04-08T02:15:23Z
 	// Update time: 2025-04-08T03:05:11Z
 	// Expire time: 2025-04-20T03:05:11Z (in 167h59m59s)

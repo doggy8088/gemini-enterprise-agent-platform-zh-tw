@@ -2,7 +2,7 @@
 title: "設定語言與語音"
 original_title: "Configure Language and Voice"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice"
-lastmod: "2026-11-20T17:58:51+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 本文件說明如何在 Gemini Live API 中設定合成語音回應與語音活動偵測。您可以將回應設定為多種 HD 語音與語言，也可以設定語音活動偵測，讓使用者能打斷模型。
@@ -52,9 +52,9 @@ Gemini Live API 在 `voice_name` 欄位中支援下列 30 種語音選項：
 
 ### 支援的語言
 
-Gemini Live API 支援下列語言：
+所有 Gemini Live API 模型皆支援下列語言：
 
-| Language | BCP-47 Code |
+| Language | BCP-47 code |
 |---|---|
 | 阿拉伯文（埃及） | ar-EG |
 | 孟加拉文（孟加拉） | bn-BD |
@@ -80,6 +80,68 @@ Gemini Live API 支援下列語言：
 | 土耳其文（土耳其） | tr-TR |
 | 烏克蘭文（烏克蘭） | uk-UA |
 | 越南文（越南） | vi-VN |
+
+#### Gemini 3.8 Live 額外支援的語言
+
+除了上述語言之外，Gemini 3.8 Live（`gemini-3.8-live`）還支援下列語言：
+
+| Language | BCP-47 code |
+|---|---|
+| 南非荷蘭文 | af |
+| 阿爾巴尼亞文 | sq |
+| 阿姆哈拉文 | am |
+| 亞美尼亞文 | hy |
+| 亞塞拜然文 | az |
+| 巴斯克文 | eu |
+| 白俄羅斯文 | be |
+| 保加利亞文 | bg |
+| 緬甸文 | my |
+| 加泰隆尼亞文 | ca |
+| 宿霧文 | ceb |
+| 中文（普通話） | cmn |
+| 克羅埃西亞文 | hr |
+| 捷克文 | cs |
+| 丹麥文 | da |
+| 愛沙尼亞文 | et |
+| 菲律賓文 | fil |
+| 芬蘭文 | fi |
+| 加利西亞文 | gl |
+| 喬治亞文 | ka |
+| 希臘文 | el |
+| 古吉拉特文 | gu |
+| 海地克里奧爾文 | ht |
+| 希伯來文 | he |
+| 匈牙利文 | hu |
+| 冰島文 | is |
+| 爪哇文 | jv |
+| 坎那達文 | kn |
+| 孔卡尼文 | kok |
+| 寮文 | lo |
+| 拉丁文 | la |
+| 拉脫維亞文 | lv |
+| 立陶宛文 | lt |
+| 盧森堡文 | lb |
+| 馬其頓文 | mk |
+| 邁蒂利文 | mai |
+| 馬拉加斯文 | mg |
+| 馬來文 | ms |
+| 馬拉雅拉姆文 | ml |
+| 蒙古文 | mn |
+| 尼泊爾文 | ne |
+| 挪威文（書面挪威文） | nb |
+| 挪威文（新挪威文） | nn |
+| 歐迪亞文 | or |
+| 普什圖文 | ps |
+| 波斯文 | fa |
+| 旁遮普文 | pa |
+| 塞爾維亞文 | sr |
+| 信德文 | sd |
+| 僧伽羅文 | si |
+| 斯洛伐克文 | sk |
+| 斯洛維尼亞文 | sl |
+| 史瓦希里文 | sw |
+| 瑞典文 | sv |
+| 烏爾都文 | ur |
 
 ## 使用自訂語音
 

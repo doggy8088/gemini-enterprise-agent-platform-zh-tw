@@ -25,7 +25,7 @@ When an API method normally takes long time to complete, it can be designed to r
 
 | GetOperation |
 |---|
-| `` rpc GetOperation(`GetOperationRequest`) returns (`Operation`) `` Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` - `https://www.googleapis.com/auth/discoveryengine.assist.readwrite` - `https://www.googleapis.com/auth/discoveryengine.serving.readwrite` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). |
+| `` rpc GetOperation(`GetOperationRequest`) returns (`Operation`) `` Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` - `https://www.googleapis.com/auth/discoveryengine.assist.readwrite` - `https://www.googleapis.com/auth/discoveryengine.serving.readwrite` - `https://www.googleapis.com/auth/discoveryengine.readwrite` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). |
 
 | ListOperations |
 |---|

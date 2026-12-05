@@ -2,7 +2,7 @@
 title: "gpt-oss 120B"
 original_title: "gpt-oss 120B"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/openai/gpt-oss-120b"
-lastmod: "2026-11-24T18:01:28+00:00"
+lastmod: "2026-12-04T20:25:38+00:00"
 ---
 
 OpenAI gpt-oss 120B 是在 Apache
@@ -15,12 +15,12 @@ OpenAI gpt-oss 120B 是在 Apache
 ## 受管理 API (MaaS) 規格
 
 
-[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[定價](https://cloud.google.com/model-garden/partner-models/pricing)
 
 | 模型 ID | `gpt-oss-120b-maas` ||
 | 模態 | 文字 輸入與輸出 圖片 不支援 音訊 不支援 影片 不支援 ||
 | 功能 | - [函式呼叫](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) 支援 - [結構化輸出](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output.md.txt) 支援 - [思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/capabilities/thinking.md.txt) 不支援 ||
-| 使用選項 | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) 不支援 - [批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) 支援 - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo 支援 - [固定配額](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) 不支援 ||
+| 使用選項 | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) 不支援 - [批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) 支援 - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo 支援 - [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) 不支援 - [固定配額](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) 不支援 ||
 | 支援的區域 | **[模型可用性](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)** | - 全球：`global` |
 | 支援的區域 |
 |---|---|---|

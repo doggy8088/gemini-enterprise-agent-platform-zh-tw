@@ -21,6 +21,7 @@ Model Garden (MaaS):
 | Model name | Modality | Description | Quickstart |
 |---|---|---|---|
 | DeepSeek-V4.1-Flash | Language, Vision, Code | DeepSeek's multimodal Mixture-of-Experts model for agentic and coding tasks, with a 1M-token context window. | [Model card](https://console.cloud.google.com/agent-platform/publishers/deepseek-ai/model-garden/deepseek-v4.1-flash-maas) |
+| DeepSeek-V4.1-Flash-1017 | Language, Vision, Code | DeepSeek's update to DeepSeek-V4.1-Flash with improved reasoning, coding, and agentic performance, with a 1M-token context window. | [Model card](https://console.cloud.google.com/agent-platform/publishers/deepseek-ai/model-garden/deepseek-v4.1-flash-1017-maas) |
 | Gemma 4 26B A4B IT | Language, Vision | Google's family of open models built by Google DeepMind. | [Model card](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma-4-26b-a4b-it-maas) |
 | GLM 5.2 | Language, Code | GLM's model for long-horizon agentic and coding tasks, with a 1M-token context window. | [Model card](https://console.cloud.google.com/agent-platform/publishers/zai-org/model-garden/glm-5.2-maas) |
 | gpt-oss 120B | Language | A 120B model that offers high performance on reasoning tasks. | [Model card](https://console.cloud.google.com/agent-platform/publishers/openai/model-garden/gpt-oss-120b-maas) |
@@ -78,6 +79,7 @@ is detected.
 
 ### Supported models
 
+- deepseek-v4.1-flash-1017-maas
 - deepseek-v4.1-flash-maas
 - gemma-4-26b-a4b-it-maas
 - glm-5.2-maas

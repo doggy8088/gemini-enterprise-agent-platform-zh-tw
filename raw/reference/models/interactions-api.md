@@ -21,6 +21,16 @@ model ModelOption (optional) The name of the \`Model\` used for generating the i
 Possible
 values:
 
+- `gemini-4-neon`
+
+  Google's model built for
+  high-performance coding, multi-step reasoning, and multimodal understanding
+  at low latency across agentic workflows.
+- `gemini-4-neon-cyber-permissive`
+
+  Cybersecurity variant of
+  `gemini-4-neon` for defensive cybersecurity workflows (available
+  behind the Fairwind Program allowlist).
 - `gemini-4-hydrogen`
 
   Google's model built for
@@ -597,6 +607,16 @@ model ModelOption (optional) The name of the \`Model\` used for generating the i
 Possible
 values:
 
+- `gemini-4-neon`
+
+  Google's model built for
+  high-performance coding, multi-step reasoning, and multimodal understanding
+  at low latency across agentic workflows.
+- `gemini-4-neon-cyber-permissive`
+
+  Cybersecurity variant of
+  `gemini-4-neon` for defensive cybersecurity workflows (available
+  behind the Fairwind Program allowlist).
 - `gemini-4-hydrogen`
 
   Google's model built for

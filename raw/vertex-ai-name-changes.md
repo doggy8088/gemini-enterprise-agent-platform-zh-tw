@@ -17,7 +17,7 @@ names.
 | Gemini Live API on Vertex AI | Gemini Live API on Gemini Enterprise Agent Platform |
 | Vertex AI Search | Agent Search on Gemini Enterprise Agent Platform |
 | Vertex AI Search for Industry | Agent Search for Industry on Gemini Enterprise Agent Platform |
-| Vertex AI Search for Commerce | AI Commerce Search on Gemini Enterprise for Customer Experience |
+| Vertex AI Search for Commerce | AI Commerce Search on Gemini for customer experience |
 | Recommendations from Vertex AI Search | Recommendations from Agent Search (or Recommendations AI) |
 | Vertex AI Conversation | Agent Conversation on Gemini Enterprise Agent Platform |
 | RAG Engine on Gemini Enterprise Agent Platform | RAG Engine on Gemini Enterprise Agent Platform |

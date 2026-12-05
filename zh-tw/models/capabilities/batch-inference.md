@@ -2,7 +2,7 @@
 title: "批次推論"
 original_title: "Batch Inference"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference"
-lastmod: "2026-11-24T18:08:11+00:00"
+lastmod: "2026-12-04T06:09:00+00:00"
 ---
 
 > [!NOTE]
@@ -49,7 +49,7 @@ lastmod: "2026-11-24T18:08:11+00:00"
   - **Gemini 2.5 模型**：快取與批次折扣不可疊加。90% 的快取命中折扣優先於批次折扣。
 
   如需各模型的費率，請參閱
-  [Gemini Enterprise Agent Platform 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)。
+  [Gemini Enterprise Agent Platform 定價](https://cloud.google.com/model-garden/pricing)。
 - **高頻率限制**：在單一批次中處理數十萬個請求，
   頻率限制高於即時 Gemini API。
 
@@ -75,6 +75,8 @@ lastmod: "2026-11-24T18:08:11+00:00"
 #### 點按以展開支援的模型
 
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

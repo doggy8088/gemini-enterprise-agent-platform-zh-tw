@@ -2,7 +2,7 @@
 title: "管理代理程式存取權"
 original_title: "Manage agent access"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T21:26:50+00:00"
 ---
 
 管理 Gemini Enterprise Agent Platform 中已部署代理程式的存取權，涉及為代理程式存取外部資源，以及外部用戶端存取代理程式這兩個方向設定驗證與授權。本文說明可用的驗證方法，包括代理程式身分、服務帳戶、API 金鑰與 OAuth 用戶端。
@@ -15,6 +15,64 @@ lastmod: "2026-11-20T00:25:30+00:00"
 | [服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#roles) | 直接從代理程式內部存取資料來源。 | 已部署的代理程式可存取其服務帳戶有權存取的所有資源。 |
 | [API 金鑰](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#secrets) | 從代理程式內部使用 API 金鑰向端點傳送請求。 | 使用此驗證方法前，請先確認您要使用的 API 支援 API 金鑰。 |
 | [OAuth 用戶端 ID](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#oauth-clients-and-credentials) | 處理代理程式最終使用者的使用者帳戶、註冊、登入或授權。 | 需要您的代理程式向使用者請求並取得同意。 |
+
+## 控制哪些人可以查詢已部署的代理程式
+
+傳送查詢給已部署的代理程式需要 `aiplatform.reasoningEngines.query` 權限。此權限是代理程式查詢方法（例如 `query`、`streamQuery` 與 `asyncQuery`）所必需的。
+
+`aiplatform.reasoningEngines.query` 權限包含在下列角色中：
+
+- 基本的 Viewer（`roles/viewer`）、Editor（`roles/editor`）與 Owner（`roles/owner`）角色。
+- *Agent Platform Viewer*（`roles/aiplatform.viewer`），以及包含此角色的角色，例如 *Agent Platform User*（`roles/aiplatform.user`）與 *Agent Platform Administrator*（`roles/aiplatform.admin`）。
+- *Agent Platform Express User*（`roles/aiplatform.expressUser`）。
+
+> [!WARNING]
+> **警告：** 查詢代理程式可能會產生副作用，即使 `aiplatform.reasoningEngines.query` 包含在 `roles/viewer` 與 `roles/aiplatform.viewer` 等唯讀角色中也一樣。代理程式會以自己的身分執行工具，也就是其[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#agent-identity)或[服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#roles)，而非以呼叫者的身分執行。如果代理程式擁有的工具會建立、修改或刪除資源或資料，那麼即使某個主體在專案上只有檢視者角色，也可以提示代理程式執行這些動作，即使該主體無法直接執行這些動作。
+
+若要降低此風險，建議採取下列做法：
+
+- **檢查專案層級的授予**：檢查哪些主體在您部署代理程式的專案中，持有 `roles/viewer`、`roles/aiplatform.viewer` 或其他包含 `aiplatform.reasoningEngines.query` 的角色。
+- **拒絕不需要查詢權限的主體使用該權限**：使用 [IAM 拒絕政策](https://docs.cloud.google.com/iam/docs/deny-overview.md.txt)，從需要讀取專案存取權但不應查詢代理程式的主體身上移除 `aiplatform.reasoningEngines.query`。例如，下列拒絕政策會拒絕某個群組成員的這項權限：
+
+  ```json
+  {
+    "displayName": "Deny querying agents",
+    "rules": [
+      {
+        "denyRule": {
+          "deniedPrincipals": [
+            "principalSet://goog/group/GROUP_EMAIL"
+          ],
+          "deniedPermissions": [
+            "aiplatform.googleapis.com/reasoningEngines.query"
+          ]
+        }
+      }
+    ]
+  }
+  ```
+
+  若要將拒絕政策附加到專案，請將其儲存為檔案並執行下列指令：
+
+  ```sh
+  gcloud iam policies create POLICY_ID \
+      --attachment-point=cloudresourcemanager.googleapis.com/projects/PROJECT_ID \
+      --kind=denypolicies \
+      --policy-file=POLICY_FILE
+  ```
+
+  請替換下列項目：
+  - `GROUP_EMAIL`：其成員無法查詢代理程式的群組電子郵件地址。
+  - `POLICY_ID`：拒絕政策的 ID，例如 `deny-agent-query`。
+  - `PROJECT_ID`：專案 ID。
+  - `POLICY_FILE`：包含拒絕政策的檔案路徑。
+
+  詳情（包括如何使用例外主體）請參閱[拒絕存取資源](https://docs.cloud.google.com/iam/docs/deny-access)。
+- **在個別代理程式上授予查詢存取權**：不要授予專案層級角色，而是授予僅包含 `aiplatform.reasoningEngines.query` 的自訂角色，且僅針對主體需要使用的特定代理程式授予。操作說明請參閱[共用代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/share-agent)。
+
+- **限制代理程式本身的權限**：僅授予代理程式的身分或服務帳戶其工具所需的權限，如此一來，呼叫者透過代理程式可觸發的動作就會受到限制。
+
+- **篩選提示詞**：使用 [Model Armor](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor.md.txt) 篩選傳送給代理程式的提示詞，檢查提示詞注入與越獄嘗試。
 
 ## 代理程式身分
 
@@ -33,6 +91,9 @@ lastmod: "2026-11-20T00:25:30+00:00"
 **角色**（`roles/aiplatform.reasoningEngineServiceAgent`），
 授予已部署代理程式所需的預設權限。您可以在
 [IAM 文件](https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.reasoningEngineServiceAgent)中查看預設權限的完整清單。
+
+> [!CAUTION]
+> **注意：** *AI Platform Reasoning Engine Service Agent* 由專案中所有未指定代理程式身分或自訂服務帳戶的代理程式共用。授予此服務帳戶的任何角色或密鑰，都可能被任何獲准在專案中部署或更新代理程式的主體存取（即使不使用 `secret_env`，也可以直接從代理程式碼呼叫 API）。對於 Secret Manager 密鑰等敏感資源，請使用隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity)（限制對該代理程式的 `aiplatform.reasoningEngines.update` 存取權），或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)。
 
 ### 列出已部署代理程式的角色
 
@@ -191,10 +252,9 @@ gcloud projects remove-iam-policy-binding PROJECT_ID --member=PRINCIPAL --role=R
 ## API 金鑰
 
 API 金鑰使用密鑰（secret），密鑰包含一或多個密鑰版本，以及標籤與複寫資訊等中繼資料。密鑰的實際酬載儲存在
-[密鑰版本](https://docs.cloud.google.com/secret-manager/docs/add-secret-version.md.txt)中。密鑰（透過 Secret Manager）是在
-[專案層級](https://docs.cloud.google.com/secret-manager/docs/access-control.md.txt#principle-of-least-privilege)
-管理的，可在多個已部署代理程式之間共用。若要列出 Secret Manager 中與某個
-代理程式對應的密鑰，您可以加上標籤並用標籤進行篩選。
+[密鑰版本](https://docs.cloud.google.com/secret-manager/docs/add-secret-version.md.txt)中。密鑰（透過 Secret Manager）儲存在專案中，可在多個已部署代理程式之間共用，不過 IAM 存取權應繫結在個別密鑰層級，而非專案層級，以遵循[最小權限原則](https://docs.cloud.google.com/secret-manager/docs/access-control.md.txt#principle-of-least-privilege)。若要列出 Secret Manager 中與某個代理程式對應的密鑰，您可以加上標籤並用標籤進行篩選。
+
+請遵循[管理密鑰存取權](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets.md.txt)（例如使用 `gcloud secrets add-iam-policy-binding`），將個別密鑰的 `roles/secretmanager.secretAccessor` 授予隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)，而非共用的預設 [*AI Platform Reasoning Engine Service Agent*](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#service-agent)。使用 `AGENT_IDENTITY` 時，請限制代理程式的 `aiplatform.reasoningEngines.update` 權限，讓只有獲得授權的主體才能修改以該身分執行的程式碼。
 
 ### 建立密鑰
 

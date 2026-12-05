@@ -2,7 +2,7 @@
 title: "使用監督式微調調整 Gemini 模型"
 original_title: "Use"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use"
-lastmod: "2026-11-24T18:08:37+00:00"
+lastmod: "2026-12-04T22:17:35+00:00"
 ---
 
 本文件說明如何使用監督式微調調整 Gemini 模型。
@@ -68,6 +68,7 @@ lastmod: "2026-11-24T18:08:37+00:00"
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
@@ -1157,9 +1158,7 @@ Gemini 相同的方式與調整後模型端點互動，或使用 `generateConten
 > https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/endpoints/ENDPOINT_ID:generateContent
 > ```
 
-對於思考模型，我們建議在調整後的任務上將思考預算設為 `0`（適用於
-Gemini 2.5 與更早的模型），或將思考層級設為 `MINIMAL`（適用於
-Gemini 3 與後續模型），以獲得最佳效能與成本效益。在監督式微調期間，模型會學習模仿調整資料集中的基準真值，省略思考過程。因此，調整後的模型無需思考預算即可有效處理任務。
+對於思考模型，請在調整後的任務上將思考預算設為 `0`（適用於 Gemini 2.5 與更早的模型）、將思考層級設為 `LOW`（適用於 Gemini 3.8 Flash），或將思考層級設為 `MINIMAL`（適用於其他 Gemini 3 模型），以提升效能並降低成本。在監督式微調期間，模型會適應調整資料集中的基準真值，並省略思考過程。因此，調整後的模型只需極少思考預算或無需思考預算，即可有效處理任務。
 
 下列範例以問題「Why is sky blue?」提示模型。
 

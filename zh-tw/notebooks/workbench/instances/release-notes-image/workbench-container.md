@@ -2,7 +2,7 @@
 title: "Workbench 容器"
 original_title: "Workbench Container"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/release-notes-image/workbench-container"
-lastmod: "2026-11-11T07:16:45+00:00"
+lastmod: "2026-12-04T06:09:19+00:00"
 ---
 
 本頁記錄 Agent Platform Workbench `workbench-container` 映像檔系列（Python 3.10）的映像檔版本。每個項目會列出已發行的映像檔版本及其包含的變更。
@@ -13,6 +13,27 @@ lastmod: "2026-11-11T07:16:45+00:00"
 
 
 您可以在 [Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) 頁面查看所有 Google Cloud 的最新產品更新、在 [Google Cloud 主控台](https://console.cloud.google.com/release-notes)中瀏覽並篩選所有版本資訊，或在 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table) 中以程式設計方式存取版本資訊。
+
+## 2026 年 11 月 30 日
+
+已停用
+
+### 支援終止：2026 年 12 月 15 日
+
+`workbench-container`（Python 3.10）自訂容器基礎映像檔系列將於 2026 年 12 月 15 日終止支援。此後將不再收到新的映像檔版本、安全性更新（CVE）與錯誤修正。
+
+現有執行個體將繼續執行，先前發布的 `workbench-container` 映像檔標籤仍可在 Artifact Registry 中取得。您仍可使用現有的映像檔標籤建置自訂容器，但不建議這麼做，因為這些映像檔不會再收到未來的安全性或錯誤修正。
+
+如要繼續收到安全性更新與錯誤修正，請將衍生容器的 `FROM` 陳述式更新為仍在支援中的基礎映像檔系列（例如 `workbench-container-2606`（Python 3.12）），然後重新建置自訂容器。詳情請參閱[映像檔版本編號與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning)。
+
+## 2026 年 11 月 15 日
+
+變更
+
+### 20261115-2230-rc0 版本
+
+變更 已安裝上游相依元件的最新套件。
+變更 JupyterLab 擴充功能設定現在會在映像檔建置時預先準備，因此使用未修改容器映像檔搭配 JupyterLab 4（預設值）的 Workbench 執行個體會更快重新啟動。
 
 ## 2026 年 11 月 1 日
 

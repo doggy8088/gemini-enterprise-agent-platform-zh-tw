@@ -2,7 +2,7 @@
 title: "強化學習微調"
 original_title: "Reinforcement Tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T19:57:36+00:00"
 ---
 
 > [!WARNING]
@@ -112,13 +112,13 @@ Gemini 的強化學習微調可讓你使用自己的提示詞與自行定義的�
 
 ### 微調定價
 
-Gemini 的強化學習微調會在兩個階段生成 token：取樣階段與訓練階段。訓練階段生成的 token，會依照 [Gemini Enterprise Agent Platform 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)頁面中的「Model Tuning」一節收費。
+Gemini 的強化學習微調會在兩個階段生成 token：取樣階段與訓練階段。訓練階段生成的 token，會依照 [Gemini Enterprise Agent Platform 定價](https://cloud.google.com/model-garden/pricing)頁面中的「Model Tuning」一節收費。
 
 ### 推論定價
 
 微調後，微調模型的推論（預測請求）費用仍會適用。對於 Gemini 3 與後續模型，微調模型端點的預測價格是基礎模型的 1.5 倍。如需更多資訊，請參閱[可用的 Gemini 穩定版模型版本](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt#stable-versions-available)。
 
-如果你設定 Gen AI 評估服務在微調期間自動執行，評估會以批次預測工作的形式收費。如需更多資訊，請參閱 [Agent Platform 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)頁面中的「Model Tuning」一節。
+如果你設定 Gen AI 評估服務在微調期間自動執行，評估會以批次預測工作的形式收費。如需更多資訊，請參閱 [Agent Platform 定價](https://cloud.google.com/model-garden/pricing)頁面中的「Model Tuning」一節。
 
 ## 後續步驟
 

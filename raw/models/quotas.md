@@ -69,10 +69,10 @@ The following quotas apply to [Agent Runtime](https://docs.cloud.google.com/gemi
 | Description | Quota | Metric |
 |---|---|---|
 | Create, delete, or update Agent Runtime resources per minute | 10 | `aiplatform.googleapis.com/reasoning_engine_service_write_requests` |
-| Create, delete, or update Agent Runtime sessions per minute | 100 | `aiplatform.googleapis.com/session_write_requests` |
+| Create, delete, or update Agent Runtime sessions per minute | 500 | `aiplatform.googleapis.com/session_write_requests` |
 | Get, list, or retrieve Agent Runtime sessions per minute | 10000 | `aiplatform.googleapis.com/session_read_requests` |
 | `Query` or `StreamQuery` Agent Runtime per minute | 90 | `aiplatform.googleapis.com/reasoning_engine_service_query_requests` |
-| Append event to Agent Runtime sessions per minute | 300 | `aiplatform.googleapis.com/session_event_append_requests` |
+| Append event to Agent Runtime sessions per minute | 1000 | `aiplatform.googleapis.com/session_event_append_requests` |
 | Maximum number of Agent Runtime resources | 100 | `aiplatform.googleapis.com/reasoning_engine_service_entities` |
 | Create, delete, or update Agent Runtime memory resources per minute | 100 | `aiplatform.googleapis.com/memory_bank_write_requests` |
 | Get, list, or retrieve from Agent Runtime Memory Bank per minute | 300 | `aiplatform.googleapis.com/memory_bank_read_requests` |
@@ -158,6 +158,35 @@ To view and edit the quotas in the Google Cloud console, do the following:
 3. To adjust the quota, copy and paste the property `aiplatform.googleapis.com/textembedding_gecko_concurrent_batch_prediction_jobs` in the **Filter** . Press **Enter**.
 4. Click the three dots at the end of the row, and select **Edit quota**.
 5. Enter a new quota value in the pane, and click **Submit request**.
+
+## Deferred tier quotas and limits
+
+The [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) doesn't
+have its own model-call quota. Deferred model calls share the per-base-model
+request quota of Flex pay-as-you-go. The following table lists the quotas,
+payload limits, and retention limits that apply to deferred interactions:
+
+| Quota or limit | Default value | Scope and enforcement |
+|---|---|---|
+| Interaction creation rate (`stateful_genai_interaction_creations`) | 100 RPM or unlimited, depending on your project's quota tier | Per project. Checked when you call `interactions.create`. |
+| Model request rate (`flex_requests_per_minute_per_project_per_base_model`) | 3,000 RPM | Per project and base model, shared with Flex PayGo. Checked on each model call after the turn is queued. |
+| Concurrent interaction generations (`concurrent_interaction_generations`) | Up to 500, depending on your project's quota tier | Interactions that generate output at the same time in a project. |
+| Stateful creation throughput | 240 GiB per day | Interaction data written per project per day. This limit is fixed and can't be increased. |
+| Stateful retrieval throughput | 480 GiB per day | Stored interaction data read per project per day through `interactions.get` or `previous_interaction_id`. This limit is fixed and can't be increased. |
+| Uncompressed HTTP request body | 9.75 MiB | Per `interactions.create` call. Larger requests return HTTP `400` (`"code": "invalid_request"`). |
+| Cloud Storage (`gs://`) URI references | 100 URIs, each up to 2 GiB minus 500 KiB | Counted across the current turn and its linked `previous_interaction_id` history. |
+| Server-side state retention | 7 days | Time to live (TTL) for `store=true` interactions, starting at creation. |
+
+Because the model request rate is checked after
+`interactions.create` returns `queued`,
+`interactions.create` doesn't return `429` for this quota.
+Errors for this quota include `Flex API request quota exceeded`.
+
+In the Google Cloud console, go to the **Quotas \& System Limits** page to
+view your quota values, filter by the quota name, or request an adjustment for
+adjustable quotas.
+
+[Go to Quotas \& System Limits](https://console.cloud.google.com/iam-admin/quotas)
 
 ## Semantic governance policy quotas
 

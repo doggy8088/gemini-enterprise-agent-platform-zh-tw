@@ -2,7 +2,7 @@
 title: "圖片理解"
 original_title: "Image Understanding"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-understanding"
-lastmod: "2026-11-24T18:10:13+00:00"
+lastmod: "2026-12-04T15:33:53+00:00"
 ---
 
 > [!NOTE]
@@ -37,7 +37,7 @@ lastmod: "2026-11-24T18:10:13+00:00"
 | - [Virtual Try-On](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/vto/virtual-try-on-001.md.txt) | - 每個提示詞的圖片數量上限： 2 - 內嵌資料或透過主控台直接上傳時，每個檔案的大小上限： 7 MB - 每個提示詞的輸出圖片數量上限： 4 - 支援的長寬比： 與輸入圖片相同 - 支援的解析度： 與輸入圖片相同 | - `image/png` - `image/jpeg` |
 | - [Gemini Omni Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview.md.txt) preview | - 每個提示詞的圖片數量上限： 10 - 內嵌資料或透過主控台直接上傳時，每個檔案的大小上限： 20 GiB - 支援的長寬比： 16:9, 9:16 - 支援的解析度： 720p | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
 | - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt) - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview | - 每個提示詞的圖片數量上限： 10 - 內嵌資料或透過主控台直接上傳時，每個檔案的大小上限： 20 MB - 來自 Google Cloud Storage 時，每個檔案的大小上限： 30 MB | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
-| - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | - 每個提示詞的圖片數量上限： 3,000 （圖片與文件合計） - 內嵌部分大小上限 (GenerateContent API)： 256 MB - 來自 Cloud Storage 時，每個檔案的大小上限： 2 GiB minus 500 KiB - 來自公開 HTTP 或 HTTPS URL 時，每個檔案的大小上限： 15 MiB - 在主控台中直接本機上傳時，每個檔案的大小上限： 7 MiB 內嵌（最多 50 MiB 暫存至 Cloud Storage） - 在主控台中匯入 Google Drive 時，每個檔案的大小上限： 7 MB（合計 10 MB） - 預設解析度 tokens： 1,120 | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
+| - [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) - [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | - 每個提示詞的圖片數量上限： 3,000 （圖片與文件合計） - 內嵌部分大小上限 (GenerateContent API)： 256 MB - 來自 Cloud Storage 時，每個檔案的大小上限： 2 GiB minus 500 KiB - 來自公開 HTTP 或 HTTPS URL 時，每個檔案的大小上限： 15 MiB - 在主控台中直接本機上傳時，每個檔案的大小上限： 7 MiB 內嵌（最多 50 MiB 暫存至 Cloud Storage） - 在主控台中匯入 Google Drive 時，每個檔案的大小上限： 7 MB（合計 10 MB） - 預設解析度 tokens： 1,120 | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
 | - [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber) - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt) - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) - [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) - [Gemini 3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) - [Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) preview - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt) - [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) preview | - 每個提示詞的圖片數量上限： 3,000 （圖片與 PDF 合計） - 內嵌部分大小上限 (GenerateContent API)： 256 MB - 來自 Cloud Storage 時，每個檔案的大小上限： 2 GiB minus 500 KiB - 來自公開 HTTP 或 HTTPS URL 時，每個檔案的大小上限： 15 MiB - 在主控台中直接本機上傳時，每個檔案的大小上限： 7 MiB 內嵌（最多 50 MiB 暫存至 Cloud Storage） - 在主控台中匯入 Google Drive 時，每個檔案的大小上限： 7 MB（合計 10 MB） - 預設解析度 tokens： 1,120 | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
 | - [Gemini 3.8 Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt) | - 標準輸入解析度： 768 x 768 - 自訂虛擬頭像參考圖片的最低解析度： 704 x 1280 （直向） or 1280 x 704 （橫向） | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
 | - [Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image.md.txt) | - 每個提示詞的圖片數量上限： 14 - 內嵌部分大小上限： 256 MB - 來自 Cloud Storage 時，每個檔案的大小上限： 2 GiB minus 500 KiB - 來自公開 HTTP 或 HTTPS URL 時，每個檔案的大小上限： 15 MiB - 在主控台中直接本機上傳時，每個檔案的大小上限： 7 MiB 內嵌（最多 50 MiB 暫存至 Cloud Storage） - 在主控台中匯入 Google Drive 時，每個檔案的大小上限： 7 MB（合計 10 MB） - 每個提示詞的輸出圖片數量上限： 上限為 4,096 個輸出 tokens - 支援的長寬比： 1:1, 1:4, 4:1, 1:8, 8:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9 - 支援的解析度： 1K | - `image/png` - `image/jpeg` - `image/webp` - `image/heic` - `image/heif` |
@@ -185,7 +185,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "What is shown in this image?",
             Part.from_uri(
@@ -238,7 +238,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is shown in this image?"},
@@ -314,7 +314,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [image, 'What is shown in this image?'],
       });
 
@@ -896,7 +896,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
         local_file_img_bytes = f.read()
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "Generate a list of all the objects contained in both images.",
             Part.from_uri(file_uri=gcs_file_img_path, mime_type="image/jpeg"),
@@ -970,7 +970,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     			}},
     		}},
     	}
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
 
     	resp, err := client.Models.GenerateContent(ctx, modelName, contents, nil)
     	if err != nil {
@@ -1045,7 +1045,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [
           image1,
           image2,
@@ -1544,6 +1544,5 @@ print(interaction.output_text)
 
 ## 後續步驟
 
-- 開始使用 Gemini 多模態模型建構——新客戶可[獲得 300 美元的免費 Google Cloud 抵免額](https://console.cloud.google.com/freetrial)，探索 Gemini 的能力。
 - 瞭解如何[傳送聊天提示詞請求](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/send-chat-prompts-gemini.md.txt)。
 - 瞭解[負責任的 AI 最佳實務與 Agent Platform 的安全篩選器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt)。

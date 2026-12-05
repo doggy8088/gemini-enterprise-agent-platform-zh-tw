@@ -2,24 +2,8 @@
 title: "評估代理程式"
 original_title: "Evaluation agents"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-agents"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
-
-> [!WARNING]
->
-> **Preview**
->
->
-> This feature is
->
-> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
-> [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1).
->
-> Pre-GA features are available "as is" and might have limited support.
->
-> For more information, see the
-> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 建置並評估 Gen AI 模型之後，您可能會用該模型建置代理程式，例如聊天機器人。Gen AI 評估服務可讓您衡量代理程式針對您的使用情境完成任務與目標的能力。
 

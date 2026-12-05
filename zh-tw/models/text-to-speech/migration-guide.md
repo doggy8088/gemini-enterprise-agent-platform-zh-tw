@@ -2,7 +2,7 @@
 title: "遷移指南"
 original_title: "Migration Guide"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/migration-guide"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 本頁說明如何從早期的 Gemini TTS 模型（例如 `gemini-3.1-flash-tts-preview`、`gemini-2.5-flash-tts`、`gemini-2.5-pro-tts` 與 `gemini-2.5-flash-lite-preview-tts`）遷移至 [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt)（`gemini-3.8-flash-tts`）與 [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts.md.txt)（`gemini-3.8-flash-lite-tts`）。早期模型記載於 Google Cloud Text-to-Speech 文件的 [Gemini-TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt) 中。
@@ -23,8 +23,8 @@ lastmod: "2026-11-20T00:25:09+00:00"
 | 風格指示 | 寫入文字中（`"Say the following in a curious way: ..."`）或 Cloud Text-to-Speech 的 `prompt` 欄位 | 每個 part 上的 `speech_metadata.style` |
 | 多講者對話 | 在單一文字區塊中使用講者前綴，或 Cloud Text-to-Speech 的 `multiSpeakerMarkup` | 每個回合一個 part，並加上 `speech_metadata.speaker` |
 | 行內語音標籤 | 方括號，例如 `[sigh]` | 角括號，例如 `<sigh>` |
-| 語音選取 | `prebuiltVoiceConfig.voiceName` | `voiceConfig.voice`，也接受設計語音 ID 與語音複製金鑰。`prebuiltVoiceConfig.voiceName` 對預建語音仍然有效。 |
-| 自訂語音 | 在 `replicatedVoiceConfig` 中行內提供參考音訊 | 透過 Voices API 進行[語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)與[語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) |
+| 語音選取 | `prebuiltVoiceConfig.voiceName` | `voiceConfig.voice`，也接受設計與重混語音 ID 與語音複製金鑰。`prebuiltVoiceConfig.voiceName` 對預建語音仍然有效。 |
+| 自訂語音 | 在 `replicatedVoiceConfig` 中行內提供參考音訊 | 透過 Voices API 進行[語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)、[語音混音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)與[語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) |
 | 預設輸出（Gemini Enterprise API） | 原始 16 位元 PCM、24 kHz、單聲道 | 一元請求：完整的 WAV 檔案（16 位元 PCM、24 kHz、單聲道）。串流請求：原始 16 位元 PCM，不變。您可以使用 `responseFormat` 請求其他編碼。 |
 | `temperature`、`topP`、`topK` | 忽略 | 以 `INVALID_ARGUMENT` 錯誤拒絕 |
 

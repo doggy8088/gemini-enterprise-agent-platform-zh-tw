@@ -98,6 +98,8 @@ Complete the following steps:
 
         <br />
 
+     4. Grant the Compute Network User (`roles/compute.networkUser`) role on the host project to the Agent Platform Service Agent of the service project where you deploy your agent. If you don't want to use the Compute Network User role, you can instead create a [custom role](https://docs.cloud.google.com/iam/docs/creating-custom-roles.md.txt) with the `compute.networkAttachments.get` permission and grant that role on the host project to the service project's Agent Platform Service Agent. This requirement applies whenever the network attachment is in a different project from the project where you deploy your agent.
+
 ### DNS peering
 
 While Private Service Connect interface provides the secure network

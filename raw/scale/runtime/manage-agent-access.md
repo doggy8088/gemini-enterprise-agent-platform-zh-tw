@@ -13,6 +13,82 @@ There are different types of authentication methods available for different mode
 | [API keys](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#secrets) | Send requests to endpoints using API keys from within an agent. | Check that the API that you want to use supports API keys before using this authentication method. |
 | [OAuth client ID](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#oauth-clients-and-credentials) | Handle user accounts, registration, login, or authorization for the agent's end-users. | Requires your agent to request and receive consent from the user. |
 
+## Control who can query a deployed agent
+
+Sending a query to a deployed agent requires the
+`aiplatform.reasoningEngines.query` permission. This permission is required for
+the agent's query methods, such as `query`, `streamQuery`, and `asyncQuery`.
+
+The `aiplatform.reasoningEngines.query` permission is included in the following
+roles:
+
+- The basic Viewer (`roles/viewer`), Editor (`roles/editor`), and Owner (`roles/owner`) roles.
+- *Agent Platform Viewer* (`roles/aiplatform.viewer`), and the roles that include it, such as *Agent Platform User* (`roles/aiplatform.user`) and *Agent Platform Administrator* (`roles/aiplatform.admin`).
+- *Agent Platform Express User* (`roles/aiplatform.expressUser`).
+
+> [!WARNING]
+> **Warning:** Querying an agent can have side effects even though `aiplatform.reasoningEngines.query` is included in read-only roles such as `roles/viewer` and `roles/aiplatform.viewer`. The agent runs its tools with its own identity, its [agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#agent-identity) or [service
+> account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#roles), not with the identity of the caller. If the agent has tools that create, modify, or delete resources or data, a principal with only a viewer role on the project can prompt the agent to take those actions, even if the principal can't take them directly.
+
+To reduce this risk, we recommend the following:
+
+- **Review project-level grants** : Check which principals hold `roles/viewer`, `roles/aiplatform.viewer`, or other roles that include `aiplatform.reasoningEngines.query` in projects where you deploy agents.
+- **Deny the query permission to principals that don't need it** : Use an
+  [IAM deny policy](https://docs.cloud.google.com/iam/docs/deny-overview.md.txt) to remove
+  `aiplatform.reasoningEngines.query` from principals that need read access
+  to the project but shouldn't query agents. For example, the following deny
+  policy denies the permission to the members of a group:
+
+  ```json
+  {
+    "displayName": "Deny querying agents",
+    "rules": [
+      {
+        "denyRule": {
+          "deniedPrincipals": [
+            "principalSet://goog/group/GROUP_EMAIL"
+          ],
+          "deniedPermissions": [
+            "aiplatform.googleapis.com/reasoningEngines.query"
+          ]
+        }
+      }
+    ]
+  }
+  ```
+
+  To attach the deny policy to a project, save it as a file and run the
+  following command:
+
+  ```sh
+  gcloud iam policies create POLICY_ID \
+      --attachment-point=cloudresourcemanager.googleapis.com/projects/PROJECT_ID \
+      --kind=denypolicies \
+      --policy-file=POLICY_FILE
+  ```
+
+  Replace the following:
+  - `GROUP_EMAIL`: The email address of the group whose members can't query agents.
+  - `POLICY_ID`: An ID for the deny policy, such as `deny-agent-query`.
+  - `PROJECT_ID`: The project ID.
+  - `POLICY_FILE`: The path to the file that contains the deny policy.
+
+  For more information, including how to use exception principals, see [Deny
+  access to resources](https://docs.cloud.google.com/iam/docs/deny-access).
+- **Grant query access on individual agents** : Instead of granting a
+  project-level role, grant a custom role that contains only
+  `aiplatform.reasoningEngines.query` on the specific agents that a principal
+  needs to use. For instructions, see [Share an
+  agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/share-agent).
+
+- **Limit the agent's own permissions**: Grant the agent's identity or service
+  account only the permissions that its tools need, so that the actions a
+  caller can trigger through the agent are limited.
+
+- **Screen prompts** : Use [Model Armor](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/configure-model-armor.md.txt)
+  to screen prompts sent to the agent for prompt injection and jailbreak
+  attempts.
+
 ## Agent identity
 
 If you used agent identity to [set up the identity and permissions for your
@@ -39,6 +115,11 @@ The service account has a *Vertex AI Reasoning Engine Service Agent*
 that grants the default permissions required for deployed agents. You can view
 the full list of default permissions in the
 [IAM documentation](https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.reasoningEngineServiceAgent).
+
+> [!CAUTION]
+> **Caution:** The *AI Platform Reasoning Engine Service Agent* is shared across all agents in the project that don't specify an agent identity or a custom service account. Any roles or secrets granted to this service agent can be accessed by any principal permitted to deploy or update agents in the project (even without using `secret_env`, by calling APIs directly from agent code). For sensitive resources such as Secret Manager secrets, use an isolated [agent
+> identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity) (restricting `aiplatform.reasoningEngines.update` access to that agent) or a dedicated [custom
+> service account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account).
 
 ### List the roles of a deployed agent
 
@@ -201,10 +282,22 @@ access control programmatically. If you want or need to do so in Python, consult
 API keys use secrets, which contain one or more secret versions, along with metadata such as
 labels and replication information. The actual payload of a secret is stored
 in a [secret version](https://docs.cloud.google.com/secret-manager/docs/add-secret-version.md.txt). Secrets are
-managed (via Secret Manager) at the
-[project level](https://docs.cloud.google.com/secret-manager/docs/access-control.md.txt#principle-of-least-privilege),
-and can be shared across deployed agents. To list the secrets corresponding to an
-agent in Secret Manager, you can add labels and use them for filtering.
+stored in a project (via Secret Manager) and can be shared across
+deployed agents, though IAM access should be bound at the
+individual secret level rather than the project level to follow the
+[principle of least privilege](https://docs.cloud.google.com/secret-manager/docs/access-control.md.txt#principle-of-least-privilege).
+To list the secrets corresponding to an agent in Secret Manager, you
+can add labels and use them for filtering.
+
+Follow [Manage access to secrets](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets.md.txt)
+(for example, using `gcloud secrets add-iam-policy-binding`) to grant
+`roles/secretmanager.secretAccessor` on individual secrets to an isolated
+[agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or a dedicated
+[custom service account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)
+rather than the shared default [*AI Platform Reasoning Engine Service
+Agent*](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access#service-agent). When using `AGENT_IDENTITY`, restrict
+`aiplatform.reasoningEngines.update` permissions on the agent so only authorized
+principals can modify code running as that identity.
 
 ### Create a secret
 

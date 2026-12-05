@@ -2,7 +2,7 @@
 title: "微調"
 original_title: "Tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning"
-lastmod: "2026-11-24T18:08:22+00:00"
+lastmod: "2026-12-04T22:28:57+00:00"
 ---
 
 [Video](https://www.youtube.com/watch?v=4A4W03qUTsw)
@@ -82,6 +82,7 @@ Agent Platform 支援監督式微調、偏好微調與強化學習微調，用�
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
@@ -125,6 +126,8 @@ Agent Platform 的偏好微調以監督式微調為基礎，讓你使用人類�
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 
@@ -140,6 +143,8 @@ Agent Platform 的偏好微調以監督式微調為基礎，讓你使用人類�
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
@@ -172,4 +177,4 @@ Agent Platform 的偏好微調以監督式微調為基礎，讓你使用人類�
 - 了解[偏好微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/preference-tuning.md.txt)。
 - 了解[強化學習微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning)。
 - 如要開始微調，請參閱[使用監督式微調微調 Gemini 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use)或[建立強化學習微調工作](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning/quick-start)。
-- 如要了解微調費用，請參閱[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning)。
+- 如要了解微調費用，請參閱[定價](https://cloud.google.com/model-garden/pricing#model-tuning)。

@@ -254,7 +254,7 @@ REST. To run an SDK example, copy the code to a file (for example,
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("How does AI work?"),
     		nil,
     	)
@@ -292,7 +292,7 @@ REST. To run an SDK example, copy the code to a file (for example,
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-3-flash-preview',
+        model: 'gemini-3.8-flash',
         contents: 'How does AI work?',
       });
 
@@ -420,27 +420,29 @@ configuration. Image-only output is not supported with these models.
     from io import BytesIO
 
     from google import genai
-    from google.genai.types import GenerateContentConfig, Modality
+    from google.genai.types import GenerateContentConfig, ImageConfig
     from PIL import Image
 
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-3.1-flash-image",
-        contents=("Generate an image of the Eiffel tower with fireworks in the background."),
+        model="gemini-nano-banana-2.1",
+        contents="Generate a high-contrast, grainy black and white street photography shot.",
         config=GenerateContentConfig(
-            response_modalities=[Modality.TEXT, Modality.IMAGE],
+            response_modalities=["IMAGE"],
+            image_config=ImageConfig(
+                aspect_ratio="3:2",
+                image_size="1K",
+            ),
         ),
     )
     for part in response.candidates[0].content.parts:
-        if part.text:
-            print(part.text)
-        elif part.inline_data:
+        if part.inline_data:
             image = Image.open(BytesIO((part.inline_data.data)))
             # Ensure the output directory exists
             output_dir = "output_folder"
             os.makedirs(output_dir, exist_ok=True)
-            image.save(os.path.join(output_dir, "example-image-eiffel-tower.png"))
+            image.save(os.path.join(output_dir, "example-image.png"))
 
 ### Go
 
@@ -464,7 +466,7 @@ configuration. Image-only output is not supported with these models.
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash-image"
+    	modelName := "gemini-3.1-flash-lite-image"
     	contents := []*genai.Content{
     		{
     			Parts: []*genai.Part{
@@ -713,7 +715,7 @@ information about the image:
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "What is shown in this image?",
             Part.from_uri(
@@ -747,7 +749,7 @@ information about the image:
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is shown in this image?"},
@@ -800,7 +802,7 @@ information about the image:
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [image, 'What is shown in this image?'],
       });
 
@@ -876,7 +878,7 @@ output. For example:
     )
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
-    model_id = "gemini-3.5-flash"
+    model_id = "gemini-3.8-flash"
 
     code_execution_tool = Tool(code_execution=ToolCodeExecution())
     response = client.models.generate_content(
@@ -945,7 +947,7 @@ output. For example:
     		},
     		Temperature: genai.Ptr(float32(0.0)),
     	}
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
 
     	resp, err := client.Models.GenerateContent(ctx, modelName, contents, config)
     	if err != nil {
@@ -1002,7 +1004,7 @@ output. For example:
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents:
           'Calculate 20th fibonacci number. Then find the nearest palindrome to it.',
         config: {
@@ -1143,7 +1145,7 @@ Guide
 ### [Access Gemini models using OpenAI libraries](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/openai.md.txt)
 
 
-Learn how to use OpenAI libraries to implement and call Gemini models in Agent Platform.
+Learn how to use OpenAI libraries to implement and call Gemini models in the Gemini Enterprise Agent Platform.
 
 Guide
 
@@ -1157,4 +1159,4 @@ Overview
 ### [Explore Google models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models.md.txt)
 
 
-Explore the latest Google models supported in Agent Platform, including Gemini, Veo, and Gemma.
+Explore the latest Google models supported in the Gemini Enterprise Agent Platform, including Gemini, Veo, and Gemma.

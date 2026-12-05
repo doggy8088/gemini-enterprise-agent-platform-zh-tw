@@ -137,10 +137,13 @@ Gemini Enterprise and Runtime.
   Client-to-Agent mode, agents must be in the same project as the gateway. In
   either mode, agents must be in the same region as the gateway.
 
-- **Gemini Enterprise**: Agent Gateway supports
-  only Agent-to-Anywhere (egress) mode. With Gemini Enterprise,
-  each gateway governs agentic interactions only within the scope of the project
-  and region it is deployed in.
+- **Gemini Enterprise** : Agent Gateway supports
+  only Agent-to-Anywhere (egress) mode. Apps can bind to a gateway in the same
+  project or in a different project, provided the gateway is deployed in the
+  region that corresponds to the app's location. For cross-project setup steps
+  and validation, see [Connect Gemini Enterprise to a
+  cross-project
+  Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#cross-project-integration).
 
 To govern agents across Gemini Enterprise and
 Runtime, you can use a single Agent Gateway
@@ -179,9 +182,9 @@ Cross-project governance for Runtime agents
 
     - Deploy the agents and bind them to the central gateway in the governance project.
 
-    Note that cross-project governance is supported only for
-    Runtime with Agent-to-Anywhere (egress) gateways;
-    Gemini Enterprise is not supported.
+    For cross-project governance with Gemini Enterprise apps, see
+    [Connect Gemini Enterprise to a cross-project
+    Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#cross-project-integration).
 
 Shared governance for Gemini Enterprise and Runtime agents
 
@@ -262,8 +265,8 @@ gateway governs.
 
    Destinations in a different project than the gateway must be
    registered with the Agent Registry in the gateway project.
-   Such destinations are only valid for Runtime agents in
-   Agent-to-Anywhere mode.
+   Such destinations are only valid in Agent-to-Anywhere mode (for
+   Runtime agents and Gemini Enterprise apps).
 
    For instructions, see the following guides:
    - [Register MCP servers](https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt)

@@ -2,7 +2,7 @@
 title: "使用 Vertex AI Search 進行接地"
 original_title: "Grounding with Vertex AI Search"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-vertex-ai-search"
-lastmod: "2026-11-24T18:01:12+00:00"
+lastmod: "2026-12-04T23:19:01+00:00"
 ---
 
 本頁說明如何使用您在
@@ -26,6 +26,8 @@ Google 搜尋進行接地](https://docs.cloud.google.com/gemini-enterprise-agent
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -257,8 +259,8 @@ print(response.text)
 請進行下列替換：
 
 - <var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域。如要使用 [`global`
-  端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#use_the_global_endpoint)，請從端點名稱中排除位置，並將資源的位置設定為 `global`。
-- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的[專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。.
+  端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations#global-endpoint)，請從端點名稱中排除位置，並將資源的位置設定為 `global`。
+- <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的 Google Cloud 專案 ID。
 - <var class="edit" scope="MODEL_ID" translate="no">MODEL_ID</var>：多模態模型的模型 ID。
 - <var class="edit" scope="PROMPT" translate="no">PROMPT</var>：要傳送給模型的提示詞。
 

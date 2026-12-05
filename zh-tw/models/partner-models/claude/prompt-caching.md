@@ -2,7 +2,7 @@
 title: "提示詞快取"
 original_title: "Prompt caching"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/claude/prompt-caching"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T02:04:53+00:00"
 ---
 
 Anthropic Claude 模型提供提示詞快取功能，可在多個請求中重複使用相同內容時降低延遲與成本。傳送查詢時，您可以快取輸入的全部或特定部分，讓後續查詢能使用前一個請求的快取結果。這可避免額外的運算與網路成本。快取專屬於您的 Google Cloud 專案，其他專案無法使用。
@@ -42,4 +42,4 @@ Anthropic 顯式提示詞快取是 Anthropic Claude 模型的一項功能。Gemi
 - 快取讀取 tokens 比基本輸入 tokens 便宜 90%。
 - 一般輸入與輸出 tokens 以標準費率計價。
 
-如需更多資訊，請參閱 [定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#claude-models) 頁面。
+如需更多資訊，請參閱 [定價](https://cloud.google.com/model-garden/partner-models/pricing#anthropics-claude-models) 頁面。

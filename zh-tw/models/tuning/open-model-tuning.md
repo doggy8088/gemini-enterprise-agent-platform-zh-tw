@@ -2,7 +2,7 @@
 title: "開放模型微調"
 original_title: "Open Model Tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/open-model-tuning"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T22:15:43+00:00"
 ---
 
 > [!NOTE]
@@ -508,7 +508,7 @@ for prediction in response.predictions:
 
 ## 定價
 
-微調費用會依[模型微調定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning)計費。訓練 token 數量的計算方式為：訓練資料集中的 token 數量乘以 epoch 數。對於蒸餾微調，你還會被收取向教師模型發出 API 呼叫以生成回應的費用，費率依[受管理模型定價](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing)。
+微調費用會依[模型微調定價](https://cloud.google.com/model-garden/pricing#model-tuning)計費。訓練 token 數量的計算方式為：訓練資料集中的 token 數量乘以 epoch 數。對於蒸餾微調，你還會被收取向教師模型發出 API 呼叫以生成回應的費用，費率依[受管理模型定價](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing)。
 
 你也會被收取相關服務的費用，例如 Cloud Storage 與 Gemini Enterprise Agent Platform Prediction。
 

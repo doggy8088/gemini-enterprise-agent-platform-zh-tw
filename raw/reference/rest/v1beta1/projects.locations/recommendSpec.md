@@ -1,5 +1,3 @@
-# Method: locations.recommendSpec
-
 **Full name**: projects.locations.recommendSpec
 
 Gets a Model's spec recommendations. This API is called by UI, SDK, and internal.
@@ -7,7 +5,7 @@ Gets a Model's spec recommendations. This API is called by UI, SDK, and internal
 ### Endpoint
 
 post `https://{service-endpoint}/v1beta1/{parent}:recommendSpec`   
-Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints).
 
 ### Path parameters
 
@@ -22,37 +20,45 @@ Fields `gcsUri` `string` Required. The Google Cloud Storage URI of the custom mo
 
 ### Response body
 
-Response message for `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#google.cloud.aiplatform.v1beta1.ModelService.RecommendSpec`.
+Response message for `ModelService.RecommendSpec`.
 
 If successful, the response body contains data with the following structure:
 Fields `baseModel` `string` Output only. The base model used to finetune the custom model.
-`recommendations[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#Recommendation`)`` Output only. Recommendations of deployment options for the given custom weights model.
-`specs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`)`` Output only. The machine and model container specs.
+`recommendations[]` ``object (`Recommendation`)`` Output only. Recommendations of deployment options for the given custom weights model.
+`specs[]` ``object (`MachineAndModelContainerSpec`)`` Output only. The machine and model container specs.
 
 | JSON representation |
 |---|
-| ``` { "baseModel": string, "recommendations": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#Recommendation`) } ], "specs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`) } ] } ``` |
+| ``` { "baseModel": string, "recommendations": [ { object (`Recommendation`) } ], "specs": [ { object (`MachineAndModelContainerSpec`) } ] } ``` |
+
+### IAM Permissions
+
+Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `parent` resource:
+
+- `aiplatform.models.upload`
+
+For more information, see the [IAM documentation](https://cloud.google.com/iam/docs).
 
 ## Recommendation
 
 Recommendation of one deployment option for the given custom weights model in one region. Contains the machine and container spec, and user accelerator quota state.
 Fields `region` `string` The region for the deployment spec (machine).
-`spec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`)`` Output only. The machine and model container specs.
-`userQuotaState` ``enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#QuotaState`)`` Output only. The user accelerator quota state.
+`spec` ``object (`MachineAndModelContainerSpec`)`` Output only. The machine and model container specs.
+`userQuotaState` ``enum (`QuotaState`)`` Output only. The user accelerator quota state.
 
 | JSON representation |
 |---|
-| ``` { "region": string, "spec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#MachineAndModelContainerSpec`) }, "userQuotaState": enum (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations/recommendSpec#QuotaState`) } ``` |
+| ``` { "region": string, "spec": { object (`MachineAndModelContainerSpec`) }, "userQuotaState": enum (`QuotaState`) } ``` |
 
 ## MachineAndModelContainerSpec
 
 A machine and model container spec.
 Fields `machineSpec` ``object (`MachineSpec`)`` Output only. The machine spec.
-`containerSpec` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ModelContainerSpec`)`` Output only. The model container spec.
+`containerSpec` ``object (`ModelContainerSpec`)`` Output only. The model container spec.
 
 | JSON representation |
 |---|
-| ``` { "machineSpec": { object (`MachineSpec`) }, "containerSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/ModelContainerSpec`) } } ``` |
+| ``` { "machineSpec": { object (`MachineSpec`) }, "containerSpec": { object (`ModelContainerSpec`) } } ``` |
 
 ## QuotaState
 

@@ -2,7 +2,7 @@
 title: "代理程式身分"
 original_title: "Agent Identity"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:48+00:00"
 ---
 
 在 Agent Runtime 上使用代理程式身分，能為每個代理程式提供安全的專屬身分，讓存取管理能採取最小權限原則。本文說明如何建立具有代理程式身分的代理程式、授權存取 Google Cloud API，以及管理第三方服務的憑證。
@@ -168,7 +168,10 @@ Agent Runtime 執行個體會以唯讀、由系統證明的代理程式身分建
 
 - `roles/browser`：授予存取基本 Google Cloud 功能的權限。
 
-- `roles/secretmanager.secretAccessor`：授予代理程式存取 Secret Manager 中密鑰的權限。若您將密鑰以[環境變數](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables)方式引用，也必須將 `roles/secretmanager.secretAccessor` 授予 Agent Platform Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com`），讓它能在部署期間擷取密鑰值。
+- `roles/secretmanager.secretAccessor`：使用密鑰層級繫結（例如使用 `gcloud secrets add-iam-policy-binding`；請參閱[管理密鑰存取權](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets)），授予代理程式身分存取 Secret Manager 中特定密鑰的權限，而非專案層級繫結。當您將密鑰以[環境變數](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables)方式引用時，代理程式身分會在容器啟動時擷取所引用的密鑰。由於代理程式身分主體是在建立代理程式時產生，請先使用 `AGENT_IDENTITY` 建立代理程式（不含 `secret_env`），將特定密鑰的 `roles/secretmanager.secretAccessor` 授予其佈建的身分（繫結 IAM 政策時，在 `spec.effective_identity` 前方加上 `principal://`，例如 `--member="principal://EFFECTIVE_IDENTITY"`），再更新代理程式以附加 `secret_env`。請勿將 `roles/secretmanager.secretAccessor` 授予共用的 Agent Platform Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com`）或預設的 AI Platform Reasoning Engine Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）。
+
+> [!CAUTION]
+> **警告：** 任何在設定為 `AGENT_IDENTITY` 的代理程式上擁有 `aiplatform.reasoningEngines.update` 權限的主體，都可以更新其程式碼，並以該代理程式的身分執行。請限制可存取 Secret Manager 密鑰等敏感資源的代理程式上的 `aiplatform.reasoningEngines.update` 權限。
 
 若您使用記錄、指標與 Cloud API registry，以及任何其他您想向代理程式公開的資源，可能還需要額外權限。更多範例請見後文。
 
@@ -253,6 +256,9 @@ gcloud projects add-iam-policy-binding PROJECT_NUMBER \
     --role="ROLE_NAME"
 
 將配額、記錄或模型存取等常見權限授予專案中的所有代理程式，可以簡化部署。接著再針對較敏感的權限（例如資料存取），授予個別代理程式特定的狹窄權限。在機構或專案內首次使用代理程式身分功能後的任何時間，都可以授予這類權限，因此也可以在代理程式部署之前進行。
+
+> [!CAUTION]
+> **警告：** 請勿將 `roles/secretmanager.secretAccessor` 或其他敏感資料角色授予專案範圍或機構範圍的 `principalSet://` 主體。這麼做會讓專案或機構中任何擁有 `aiplatform.reasoningEngines.create` 權限的主體部署新的 `AGENT_IDENTITY` 代理程式，並存取繫結至該 `principalSet://` 的每個密鑰。請改為僅在個別密鑰上授予個別代理程式身分密鑰存取權（使用先建立再授予的兩步驟工作流程），或使用專屬的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)。
 
 例如，下列指令會將基本角色授予專案中的所有代理程式：
 

@@ -2,7 +2,7 @@
 title: "workbench-instances 版本說明"
 original_title: "workbench-instances release notes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/release-notes-image/workbench-instances"
-lastmod: "2026-11-11T07:16:45+00:00"
+lastmod: "2026-12-04T06:09:19+00:00"
 ---
 
 本頁記錄 Agent Platform Workbench 的 `workbench-instances` 映像檔系列（Debian 11）的映像檔版本。每個項目列出已發布的映像檔版本及其包含的變更。
@@ -16,6 +16,27 @@ lastmod: "2026-11-11T07:16:45+00:00"
 
 
 您可以在 [Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) 頁面查看所有 Google Cloud 的最新產品更新、在 [Google Cloud 主控台](https://console.cloud.google.com/release-notes) 中瀏覽並篩選所有版本說明，或在 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table) 中以程式化方式存取版本說明。
+
+## 2026 年 11 月 30 日
+
+已淘汰
+
+### 終止支援：2026 年 12 月 15 日
+
+`workbench-instances`（Debian 11、Python 3.10）映像檔系列將於 2026 年 12 月 15 日終止支援。此後將不再收到新的映像檔版本、安全性更新（CVE）與錯誤修正。
+
+現有執行個體將繼續執行，先前發布的 `workbench-instances` 映像檔也仍可使用。您仍可使用此系列中的特定映像檔版本建立執行個體，但不建議這麼做，因為這些映像檔不會再收到後續的安全性或錯誤修正。
+
+如要繼續收到安全性更新與錯誤修正，請使用仍在支援中的映像檔系列建立新的執行個體，例如 `workbench-instances-2603`（Debian 12、Python 3.12）。如需瞭解詳情，請參閱[映像檔版本編號與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning)。
+
+## 2026 年 11 月 15 日
+
+變更
+
+### M157 版本
+
+變更 已安裝上游相依元件的最新套件。
+已淘汰 已移除已淘汰的開放原始碼反向 Proxy 代理程式映像檔（gcr.io/inverting-proxy/agent）。執行個體一律執行目前的 Agent Platform Workbench Proxy 代理程式，且 new-proxy-agent-enabled 中繼資料鍵不再有任何作用。
 
 ## 2026 年 11 月 1 日
 

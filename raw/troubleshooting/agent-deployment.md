@@ -109,6 +109,7 @@ before the startup timeout. Common causes can include the following:
 - **Missing dependency** : Your agent imports a package that isn't listed in `requirements` or `extra_packages`, so loading the agent fails with an error such as `ModuleNotFoundError`.
 - **Package version mismatch** : The packages installed in the deployed environment differ from those in your development environment, so loading the agent fails with an error such as `AttributeError: Can't get attribute`. See [Serialization errors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment.md.txt#serialization-errors).
 - **Error during initialization** : Your agent's `set_up()` method, or other code that runs when the agent is loaded, raises an exception or waits on a resource it can't reach.
+- **Missing IAM permissions during initialization** : Code or tools that call external Google Cloud services during import or `set_up()` fail with a `403` error if the agent's runtime identity hasn't been granted the required IAM roles.
 - **Slow initialization**: Loading the agent takes longer than the startup timeout.
 - **Custom container not listening** : A custom container must listen for HTTP requests on `0.0.0.0` on port `8080`. See the [runtime
   contract](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract#requirements).
@@ -125,6 +126,9 @@ before the startup timeout. Common causes can include the following:
 - Add any missing packages to `requirements` or `extra_packages`, and pin the versions that you use in development.
 - To reproduce the failure locally, install only the packages listed in `requirements` in a clean environment with the same Python version, then import and instantiate your agent.
 - Move slow or failure-prone work, such as connecting to external services, out of agent initialization.
+- If initialization fails with a `403` permission error when calling another Google Cloud service or tool, grant the required IAM roles to your agent's runtime identity. See [External Google Cloud
+  services and tools
+  permissions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage#external-service-permissions).
 - For a custom container, make sure that the server listens on `0.0.0.0` and on the port in the `PORT` environment variable (default `8080`).
 
 **Solutions that don't apply**:
@@ -755,6 +759,48 @@ aborted](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubles
 
 - Changing your agent's code, `requirements`, or `resource_limits` doesn't help, because the failure occurs before Agent Runtime deploys your agent.
 - Requesting a quota increase for your project has no effect, because Google manages these networking resources.
+
+### Private Service Connect interface conflicts with Agent Gateway
+
+**Issue**:
+
+Deploying or updating an agent fails with a `400`, `FAILED_PRECONDITION` status
+(`REASONING_ENGINE_PSC_INTERFACE_AGENT_GATEWAY_CONFLICT`) and a message similar
+to the following:
+
+    The Reasoning Engine could not be deployed because `spec.deployment_spec.psc_interface_config` (network attachment `projects/PROJECT_ID/regions/LOCATION/networkAttachments/NETWORK_ATTACHMENT_NAME`) and `spec.deployment_spec.agent_gateway_config.agent_to_anywhere_config` (Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID`) are both set, and outbound traffic can use only one of them. Clear one of them with `update_mask=spec.deployment_spec.psc_interface_config` or `update_mask=spec.deployment_spec.agent_gateway_config`, then try again.
+
+**Possible cause**:
+
+Your agent has both a
+[Private Service Connect
+interface](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface)
+network attachment and an Agent-to-Anywhere
+[Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy.md.txt).
+Both configurations route your agent's outbound traffic, and an agent can send
+outbound traffic through only one of them. Agent Runtime doesn't accept this
+combination when you deploy an agent, but an agent that you updated before that
+check was in place might still have both configurations. The failed deployment
+or update doesn't change the running agent, which keeps serving with its
+previous configuration.
+
+**Recommended solution**:
+
+Decide whether your agent's outbound traffic should go through
+Agent Gateway or through your network attachment, and
+clear the other configuration by calling the
+[`reasoningEngines.patch`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines/patch.md.txt)
+method with an empty value for that field:
+
+- To keep Agent Gateway, use `update_mask=spec.deployment_spec.psc_interface_config` and omit `psc_interface_config` from the request body.
+- To keep the Private Service Connect interface, use `update_mask=spec.deployment_spec.agent_gateway_config` and omit `agent_gateway_config` from the request body.
+
+After the update succeeds, retry the deployment or update that failed.
+
+**Solutions that don't apply**:
+
+- Retrying the deployment or update without clearing one of the configurations fails the same way.
+- Checking container logs or Agent Gateway traffic logs doesn't show an error for this failure, because the failure occurs before Agent Runtime deploys your agent.
 
 ## Network attachment project missing Agent Platform Service Agent
 

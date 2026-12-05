@@ -2,7 +2,7 @@
 title: "Runtime 合約"
 original_title: "Runtime Contract"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 Agent Runtime 的設計與應用程式框架無關。如果您選擇使用自訂容器或 Dockerfile 部署代理程式，您的容器必須遵守 Runtime 合約，才能成功處理查詢。
@@ -108,6 +108,8 @@ Agent Runtime 的設計與應用程式框架無關。如果您選擇使用自訂
   {"output": "Once"}
   {"output": " upon"}
   {"output": " a time..."}`
+
+- **錯誤處理**：如果容器在傳送第一個區塊之前發生錯誤，請傳回非 `200` 的 HTTP 狀態碼。串流開始後，HTTP `200 OK` 狀態標頭已傳送，無法再變更。如要回報串流中途的失敗，請寫入最後一個 JSON 錯誤區塊，包含 `errorCode` 與 `errorMessage`（例如 `{"errorCode"": "500"", "errorMessage"": "Internal error""}`），並關閉串流，讓用戶端與 Google Cloud 控制台 Playground 能夠偵測到錯誤。
 
 ### Keep-alive 探測端點（選用）
 

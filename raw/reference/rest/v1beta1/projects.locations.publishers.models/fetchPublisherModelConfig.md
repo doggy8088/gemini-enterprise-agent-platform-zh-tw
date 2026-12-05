@@ -5,7 +5,7 @@ Fetches the configs of publisher models.
 ### Endpoint
 
 get `https://{service-endpoint}/v1beta1/{name}:fetchPublisherModelConfig`   
-Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints).
 
 ### Path parameters
 
@@ -17,4 +17,12 @@ The request body must be empty.
 
 ### Response body
 
-If successful, the response body contains an instance of `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.endpoints#PublisherModelConfig`.
+If successful, the response body contains an instance of `PublisherModelConfig`.
+
+### IAM Permissions
+
+Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `name` resource:
+
+- `aiplatform.endpoints.fetchPublisherModelConfig`
+
+For more information, see the [IAM documentation](https://cloud.google.com/iam/docs).

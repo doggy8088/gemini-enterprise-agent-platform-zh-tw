@@ -2,7 +2,7 @@
 title: "使用代理程式"
 original_title: "Agent Usage"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage"
-lastmod: "2026-11-23T23:06:41+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 本文件說明如何解決您在[使用代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent.md.txt)時可能遇到的錯誤。
@@ -100,6 +100,21 @@ pip show google-cloud-aiplatform
 
 請確認您的服務帳戶具有錯誤訊息中所列的適當 Identity and Access Management (IAM) 權限。您可能缺少的 IAM 權限範例為 `aiplatform.endpoints.predict`。詳情請參閱[為您的代理程式設定身分與權限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#identity-and-permissions)。
 
+### 外部 Google Cloud 服務與工具權限
+
+**問題**：
+
+您的代理程式在容器啟動期間，或在呼叫另一個 Google Cloud 服務或工具（例如 Application Integration、Integration Connectors、BigQuery 或 Cloud Storage）回答查詢時，失敗並出現 `403`、`PERMISSION_DENIED` 錯誤。
+
+**可能原因**：
+
+根據預設，您的代理程式執行階段身分——無論是使用 [Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) 還是預設的 AI Platform Reasoning Engine Service Agent——僅具備預設的 Agent Runtime 權限。它不會自動包含外部 Google Cloud 服務或工具組的 IAM 角色（例如 ADK 的 `ApplicationIntegrationToolset`）。在初始化期間擷取連線中繼資料或結構定義的工具，可能會在代理程式開始提供流量之前，於容器啟動時失敗並出現 `403` 錯誤。
+
+**建議解決方式**：
+
+- 請在 Logs Explorer 中查看代理程式的記錄，找出缺少的權限或遭到拒絕的服務呼叫。
+- 請將該服務所需的 IAM 角色授予代理程式的 [Agent Identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) 或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)，而非將廣泛的角色授予共用的預設服務代理程式。如需瞭解所需的確切角色，請參閱[為您的代理程式設定身分與權限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#identity-and-permissions)，以及外部服務或工具的文件。
+
 ## 請求在送達代理程式之前就遭到拒絕
 
 如果您的請求在 Agent Runtime 將其傳送給您的代理程式之前就失敗，可能是由下列其中一個問題所致：
@@ -173,6 +188,101 @@ A2A 請求失敗，狀態為 `400`、`FAILED_PRECONDITION`（`REASONING_ENGINE_A
 
 - 若要服務 A2A 請求，請部署 A2A 代理程式。請參閱[建立 A2A 代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-a2a-agent)。
 - 若要查詢非 A2A 代理程式，請參閱[使用代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent)。
+
+### 請求酬載過大
+
+**問題**：
+
+請求失敗，狀態為 `400`、`FAILED_PRECONDITION`（`REASONING_ENGINE_REQUEST_TOO_LARGE`），或出現 HTTP `413 Request Entity Too Large` 錯誤，並顯示類似以下的訊息：
+
+    The request to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` exceeds the 32 MiB maximum HTTP payload size (about 24 MiB for Base64-encoded files).
+
+**可能原因**：
+
+- Agent Runtime 強制執行固定的 32 MiB HTTP 請求主體大小上限。
+- 以 JSON 內嵌 Base64 編碼的檔案附件會膨脹約 33%，因此大於約 24 MiB 的檔案會超出 32 MiB 酬載上限。
+- 在多輪對話中，累積的對話記錄與先前附件會隨請求酬載一起傳送，使請求主體總大小超過 32 MiB。
+
+> [!NOTE]
+> **注意：** 調整執行個體數量、CPU 或記憶體擴縮設定並不會提高 32 MiB HTTP 請求酬載上限，且遭到拒絕的請求不會送達您的代理程式容器，也不會產生容器記錄。
+
+**建議解決方式**：
+
+- 請將大型檔案上傳至 Cloud Storage，並在請求中傳遞 `gs://` URI，而非內嵌 Base64 編碼的位元組。
+- 請在傳送前壓縮、分割或縮小大型附件，使序列化後的 HTTP 請求主體總大小維持在 32 MiB 以下（原始檔案約 24 MiB）。
+- 當多輪情境接近上限時，請開始新的對話，或從對話記錄中移除較早的附件。
+
+## 在呼叫代理程式期間請求失敗
+
+如果您的請求在 Agent Runtime 呼叫代理程式期間失敗，可能是由下列其中一個問題所致：
+
+### 代理程式未及時完成回應
+
+**問題**：
+
+請求失敗，狀態為 `400`、`FAILED_PRECONDITION`（`REASONING_ENGINE_AGENT_TIMEOUT`），並顯示類似以下的訊息：
+
+    The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` did not finish responding before the request timed out.
+
+Agent Runtime 已呼叫您的代理程式，但代理程式未在請求的時限內完成回應。
+
+**可能原因**：
+
+代理程式處理此請求的工作耗時過長。常見原因可能包括下列項目：
+
+- 模型或工具呼叫緩慢。
+- 等待外部服務。
+- 代理程式中長時間執行的程式碼。
+
+**建議解決方式**：
+
+- 請查看錯誤中繼資料 `logs_url` 欄位所連結的記錄，瞭解請求在何處耗費時間。
+- 請減少代理程式每次請求的工作量，或加快緩慢的相依性。如需瞭解串流查詢的逾時上限，請參閱[串流回應](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent#streaming-responses)。
+- 請重試請求。
+
+### 代理程式未回應
+
+**問題**：
+
+請求失敗，狀態為 `400`、`FAILED_PRECONDITION`（`REASONING_ENGINE_AGENT_UNAVAILABLE`），並顯示類似以下的訊息：
+
+    The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`, or the environment that runs it, failed to respond: the connection failed or closed early, or it returned a server error (HTTP 5xx).
+
+與代理程式的連線在完整回應送達前失敗或提早關閉，或是您的代理程式或其 Google 代管環境傳回了 HTTP `5xx` 狀態。
+
+> [!NOTE]
+> **注意：** 如果您的代理程式傳回 HTTP `5xx` 狀態，且回應主體為 JSON 物件，您會在 `Reasoning Engine Execution failed` 錯誤中收到該主體。請參閱[Reasoning Engine Execution failed](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage.md.txt#execution-failed)。
+
+**可能原因**：
+
+- 代理程式程式碼中未攔截的例外狀況。
+- 代理程式容器在處理請求期間當機或重新啟動。例如，容器記憶體不足。
+- 代理程式容器未接受連線。
+- 沒有可用的代理程式執行個體可提供請求服務。
+
+**建議解決方式**：
+
+- 請查看錯誤中繼資料 `logs_url` 欄位所連結的記錄，找出請求前後未攔截的例外狀況、當機或重新啟動。
+- 請修正錯誤並重新部署代理程式。請參閱[更新已部署的代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents#update)。
+- 如果容器記憶體不足，請減少代理程式的記憶體用量或提高其記憶體上限。請參閱[定義自訂資源控制項](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#customized-resource-controls)。
+- 請重試請求。
+
+### 呼叫代理程式時發生內部逾時
+
+**問題**：
+
+請求失敗，狀態為 `500`、`INTERNAL`（`REASONING_ENGINE_INTERNAL_TIMEOUT`），並顯示類似以下的訊息：
+
+    An internal timeout occurred while calling the agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`. The agent did not cause this error.
+
+**可能原因**：
+
+Agent Runtime 內部發生逾時。您的代理程式並未造成此錯誤。
+
+**建議解決方式**：
+
+- 請重試請求。
+- 如果錯誤持續發生，請參閱[取得代理程式協助](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support)。
 
 ## Reasoning Engine Execution failed
 

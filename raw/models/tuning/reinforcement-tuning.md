@@ -178,7 +178,7 @@ or the
 Reinforcement learning fine-tuning for Gemini generates tokens in two
 phases: a sampling phase and a training phase. Tokens generated during the
 training phase are charged according to the "Model Tuning" section of the
-[Gemini Enterprise Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing) page.
+[Gemini Enterprise Agent Platform pricing](https://cloud.google.com/model-garden/pricing) page.
 
 ### Inference pricing
 
@@ -191,7 +191,7 @@ information, see
 If you configure the Gen AI evaluation service to run automatically during tuning,
 evaluations are charged as batch prediction jobs. For more information, see
 the "Model Tuning" section of the
-[Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing) page.
+[Agent Platform pricing](https://cloud.google.com/model-garden/pricing) page.
 
 ## What's next
 

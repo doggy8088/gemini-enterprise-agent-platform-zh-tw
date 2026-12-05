@@ -2,7 +2,7 @@
 title: "翻譯"
 original_title: "Translation"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/translation"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T22:24:31+00:00"
 ---
 
 當您有翻譯任務且具備已標記的文字資料時，監督式微調是個不錯的選擇。對於特定領域的應用尤其有效，這類應用的翻譯與大型模型最初訓練所用的一般資料有顯著差異。
@@ -62,13 +62,13 @@ lastmod: "2026-11-20T00:25:30+00:00"
 ## 定價
 
 調整費用依 [Translation Model
-調整定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning)計費。
+調整定價](https://cloud.google.com/model-garden/pricing#model-tuning)計費。
 
 相關服務（例如 Cloud Storage 與
 Translation LLM Prediction）也會另外計費。
 
 瞭解 [Translation LLM
-定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#translation-text)、[Cloud Storage 定價](http://cloud.google.com/storage/pricing)。
+定價](https://cloud.google.com/model-garden/pricing#translation-text)、[Cloud Storage 定價](http://cloud.google.com/storage/pricing)。
 
 ## 後續步驟
 

@@ -2,7 +2,7 @@
 title: "使用您的搜尋 API 進行接地"
 original_title: "Grounding with Your Search API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-your-search-api"
-lastmod: "2026-11-24T17:59:34+00:00"
+lastmod: "2026-12-04T21:38:00+00:00"
 ---
 
 您可以透過使用您的搜尋 API 進行接地，將 Gemini 連結至您的外部資料來源。這讓您能使用任何搜尋服務作為 Gemini 的接地來源，協助確保回應是以您系統中最新、最相關的資訊為依據。這對未公開提供的企業專屬資料特別有用。
@@ -29,6 +29,8 @@ Gemini 進行接地。
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

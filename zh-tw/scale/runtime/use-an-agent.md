@@ -2,7 +2,7 @@
 title: "使用 Agent Platform SDK"
 original_title: "Using the Agent Platform SDK"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent"
-lastmod: "2026-11-24T01:06:32+00:00"
+lastmod: "2026-12-04T14:44:13+00:00"
 ---
 
 ## 使用 Agent Platform SDK
@@ -119,6 +119,9 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
 |---|---|---|
 | ADK | 支援 | 支援。代理程式必須實作 [Agent Platform Sessions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt) 才能保存資料。 |
 | Agent2Agent (A2A) | 支援。代理程式必須實作 [Agent Platform Sessions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sessions.md.txt) 才能保存資料。 | 支援。代理程式必須使用 Agent Platform Sessions，且代理程式必須將 `user_id` 值作為 context 物件的一部分傳送。關於如何將 `user_id` 值作為 agent executor 的一部分傳遞，請參閱 [Get started with A2A](https://colab.sandbox.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/agents/agent_engine/tutorial_a2a_on_agent_engine.ipynb#scrollTo=R-d-VhZi7RIM) 筆記本中的範例。 |
+
+> [!NOTE]
+> **注意：** 在 Playground 中不支援上傳本機檔案。若要將檔案（例如文件、圖片或音訊）傳送給 ADK 代理程式，請改用 Agent Platform SDK 或 API。詳情請參閱[以多模態內容查詢代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent#multimodal-content)。
 
 ## 後續步驟
 

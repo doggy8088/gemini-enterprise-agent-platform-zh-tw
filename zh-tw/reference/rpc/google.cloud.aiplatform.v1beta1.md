@@ -2,7 +2,7 @@
 title: "套件 google.cloud.aiplatform.v1beta1"
 original_title: "Package google.cloud.aiplatform.v1beta1"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.cloud.aiplatform.v1beta1"
-lastmod: "2026-11-19T19:06:59+00:00"
+lastmod: "2026-12-02T17:02:43+00:00"
 ---
 
 ## 索引
@@ -351,7 +351,6 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `CreateSessionRequest` （訊息）
 - `CreateSkillOperationMetadata` （訊息）
 - `CreateSkillRequest` （訊息）
-- `CreateSolverOperationMetadata` （訊息）
 - `CreateSpecialistPoolOperationMetadata` （訊息）
 - `CreateSpecialistPoolRequest` （訊息）
 - `CreateStudyRequest` （訊息）
@@ -474,7 +473,6 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `DeployRequest.EndpointConfig` （訊息）
 - `DeployRequest.ModelConfig` （訊息）
 - `DeployResponse` （訊息）
-- `DeploySolverOperationMetadata` （訊息）
 - `DeployedIndex` （訊息）
 - `DeployedIndex.DeploymentTier` （列舉）
 - `DeployedIndexAuthConfig` （訊息）
@@ -724,6 +722,7 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `FunctionResponseBlob` （訊息）
 - `FunctionResponseFileData` （訊息）
 - `FunctionResponsePart` （訊息）
+- `FunctionResponsePart.MediaProcessing` （列舉）
 - `GatewayConfig` （訊息）
 - `GatewayConfig.State` （列舉）
 - `GcsDestination` （訊息）
@@ -1278,6 +1277,8 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `Part.MediaProcessing` （列舉）
 - `Part.MediaResolution` （訊息）
 - `Part.MediaResolution.Level` （列舉）
+- `Part.ToolCall` （訊息）
+- `Part.ToolResponse` （訊息）
 - `PartialArg` （訊息）
 - `PartnerModelTuningSpec` （訊息）
 - `PauseModelDeploymentMonitoringJobRequest` （訊息）
@@ -1834,6 +1835,7 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `ToolParameterKeyMatchMetricValue` （訊息）
 - `ToolParameterKeyMatchResults` （訊息）
 - `ToolParameterKeyMatchSpec` （訊息）
+- `ToolType` （列舉）
 - `ToolUseExample` （訊息）
 - `ToolUseExample.ExtensionOperation` （訊息）
 - `TrainingPipeline` （訊息）
@@ -1885,7 +1887,6 @@ lastmod: "2026-11-19T19:06:59+00:00"
 - `UndeployModelOperationMetadata` （訊息）
 - `UndeployModelRequest` （訊息）
 - `UndeployModelResponse` （訊息）
-- `UndeploySolverOperationMetadata` （訊息）
 - `UnmanagedContainerModel` （訊息）
 - `UpdateAgentRequest` （訊息）
 - `UpdateArtifactRequest` （訊息）
@@ -2178,7 +2179,7 @@ lastmod: "2026-11-19T19:06:59+00:00"
 
 | FetchPublisherModelConfig |
 |---|
-| `` rpc FetchPublisherModelConfig(`FetchPublisherModelConfigRequest`) returns (`PublisherModelConfig`) `` 取得發布者模型的設定。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 |
+| `` rpc FetchPublisherModelConfig(`FetchPublisherModelConfigRequest`) returns (`PublisherModelConfig`) `` 取得發布者模型的設定。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限： 需要在 `name` 資源上具備下列 [IAM](https://cloud.google.com/iam/docs) 權限： - `aiplatform.endpoints.fetchPublisherModelConfig` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | GetEndpoint |
 |---|
@@ -2194,7 +2195,7 @@ lastmod: "2026-11-19T19:06:59+00:00"
 
 | SetPublisherModelConfig |
 |---|
-| `` rpc SetPublisherModelConfig(`SetPublisherModelConfigRequest`) returns (`Operation`) `` 設定（建立或更新）發布者模型的設定。例如，設定請求／回應記錄設定。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 |
+| `` rpc SetPublisherModelConfig(`SetPublisherModelConfigRequest`) returns (`Operation`) `` 設定（建立或更新）發布者模型的設定。例如，設定請求／回應記錄設定。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限： 需要在 `name` 資源上具備下列 [IAM](https://cloud.google.com/iam/docs) 權限： - `aiplatform.endpoints.setPublisherModelConfig` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | UndeployModel |
 |---|
@@ -3184,7 +3185,7 @@ Model Garden Service 的介面。
 
 | RecommendSpec |
 |---|
-| `` rpc RecommendSpec(`RecommendSpecRequest`) returns (`RecommendSpecResponse`) `` 取得 Model 的規格建議。此 API 由 UI、SDK 及內部系統呼叫。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 |
+| `` rpc RecommendSpec(`RecommendSpecRequest`) returns (`RecommendSpecResponse`) `` 取得 Model 的規格建議。此 API 由 UI、SDK 及內部系統呼叫。 授權範圍：   需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` 詳情請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 IAM 權限： 需要在 `parent` 資源上具備下列 [IAM](https://cloud.google.com/iam/docs) 權限： - `aiplatform.models.upload` 詳情請參閱 [IAM 文件](https://cloud.google.com/iam/docs)。 |
 
 | UpdateExplanationDataset |
 |---|
@@ -6985,7 +6986,7 @@ SemanticGovernancePolicyService 的請求訊息。CreateSemanticGovernancePolicy
 |---|---|
 | `parent` | `string` 必填。 要在其中建立工作階段的位置資源名稱。 格式：`projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}` |
 | `session` | `Session` 必填。 要建立的工作階段。 |
-| `session_id` | `string` 選填。 要為工作階段使用的使用者定義 ID，此 ID 將成為工作階段資源名稱的最後一個組成部分。 如果未提供，Agent Platform 會為此 ID 產生一個值。 此值最多可為 63 個字元，有效字元為 `[a-z0-9-]`。 第一個和最後一個字元必須是字母或數字。 |
+| `session_id` | `string` 選填。 要為工作階段使用的使用者定義 ID，此 ID 將成為工作階段資源名稱的最後一個組成部分。 如果未提供，Agent Platform 會為此 ID 產生一個值。 此值最多可為 63 個字元，有效字元為 `[a-z0-9-]`。 第一個和最後一個字元必須是字母或數字。 建議使用至少包含一個字母的 ID。僅由數字組成的 ID，在原始工作階段永久刪除之前，無法由新工作階段重複使用；永久刪除會在您刪除工作階段後一段時間才發生。包含字母的 ID 會在工作階段刪除後立即再次可用。 |
 
 ## CreateSkillOperationMetadata
 
@@ -7004,14 +7005,6 @@ SemanticGovernancePolicyService 的請求訊息。CreateSemanticGovernancePolicy
 | `parent` | `string` 必填。要在其中建立 Skill 的位置。格式：`projects/{project}/locations/{location}` |
 | `skill` | `Skill` 必填。 要建立的 Skill。 |
 | `skill_id` | `string` 必填。 要用於 Skill 的 ID，此 ID 將成為 Skill 資源名稱的最後一個組成部分。 若未提供，系統會產生一個 ID。 此值必須為 1-63 個字元。 有效字元為小寫字母、數字和連字號。 第一個字元必須是小寫字母，最後一個字元必須是小寫字母或數字。 具體而言，ID 必須符合規則運算式：`^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$` 詳情請參閱 [AIP-122](https://aip.dev/122#resource-id-segments)。 |
-
-## CreateSolverOperationMetadata
-
-`SolverService.CreateSolver` 的執行階段作業資訊。
-
-| 欄位 ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` 一般作業資訊。 |
 
 ## CreateSpecialistPoolOperationMetadata
 
@@ -8169,14 +8162,6 @@ denoiser 的設定。
 | `publisher_model` | `string` 僅供輸出。 PublisherModel 資源的名稱。 格式：`publishers/{publisher}/models/{publisher_model}@{version_id}`，或 `publishers/hf-{hugging-face-author}/models/{hugging-face-model-name}@001` |
 | `endpoint` | `string` 僅供輸出。已建立的 Endpoint 名稱。格式：`projects/{project}/locations/{location}/endpoints/{endpoint}` |
 | `model` | `string` 僅供輸出。已建立的 Model 名稱。格式：`projects/{project}/locations/{location}/models/{model}` |
-
-## DeploySolverOperationMetadata
-
-`SolverService.DeploySolver` 的執行階段作業資訊。
-
-| 欄位 ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` 一般作業資訊。 |
 
 ## DeployedIndex
 
@@ -10913,9 +10898,20 @@ fft 模型的資源。
 
 | 欄位 ||
 |---|---|
+| `media_processing` | `MediaProcessing` 選填。模型用來處理此部分媒體的策略。此欄位僅對影片部分（具有影片 MIME 類型的 `inline_data` 或 `file_data`）有意義。非影片部分會忽略此欄位。 |
 | Union field `data`。 函式回應部分的資料。 `data` 只能是下列其中一項：||
 | `inline_data` | `FunctionResponseBlob` 內嵌媒體位元組。 |
 | `file_data` | `FunctionResponseFileData` URI 式資料。 |
+
+## MediaProcessing
+
+模型用來處理輸入媒體以利理解的策略。
+
+| 列舉 ||
+|---|---|
+| `MEDIA_PROCESSING_UNSPECIFIED` | 預設值。模型會使用其專屬的預設處理策略。 |
+| `STATIC` | 固定影格率影格擷取。模型會以固定影格率擷取影格，並將全部影格置於上下文中。 |
+| `AGENTIC` | 由模型驅動的動態導覽。模型會動態瀏覽媒體。建議用於大多數使用情境。 |
 
 ## GatewayConfig
 
@@ -12940,10 +12936,12 @@ JiraQueries 包含 Jira 查詢與對應的驗證資訊。
 
 代表 keep-alive 探查的設定。包含部署主機應根據探查設定用來保持容器存活的指定端點相關設定。
 
+對於 `ContainerSpec` 或 Dockerfile（`SourceCodeSpec.ImageSpec`）部署，請指定 `http_get`（並可選擇指定 `max_seconds`，預設為 900 秒）。對於代管的 `AdkApp`（`agent_framework = "google-adk"`）部署（或執行 `AdkApp` 的 `SourceCodeSpec.ImageSpec` 部署），請傳入空白的 `KeepAliveProbe`（`{}`）以啟用預設的 keep-alive 探查（`max_seconds = 3600`；其他代管框架不支援預設探查）。
+
 | 欄位 ||
 |---|---|
 | `http_get` | `HttpGet` 選填。 指定探查的 HTTP GET 設定。 |
-| `max_seconds` | `int32` 選填。 指定透過此探查保持執行個體運作的最長持續時間（以秒為單位）。最長可為 3600 秒（1 小時）。 |
+| `max_seconds` | `int32` 選填。指定在上一個請求完成後，透過此探查保持執行個體運作的最長持續時間（以秒為單位）。可介於 900 至 3600 秒之間（15 分鐘至 1 小時）。指定 `http_get` 時預設為 900 秒；使用空白的 `KeepAliveProbe`（`{}`）時預設為 3600 秒。 |
 
 ## HttpGet
 
@@ -13957,7 +13955,7 @@ ListOnlineEvaluators 的回應訊息。
 | 欄位 ||
 |---|---|
 | `parent` | `string` 必填。要列出 PipelineJob 的位置資源名稱。格式：`projects/{project}/locations/{location}` |
-| `filter` | `string` 列出符合篩選運算式的 PipelineJob。 支援下列欄位： - `pipeline_name`：支援 `=` 與 `!=` 比較。 - `display_name`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 - `pipeline_job_user_id`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。例如，可透過執行 display_name:"\*step\*" 檢查 pipeline 的 display_name 是否包含 *step* - `state`：支援 `=` 與 `!=` 比較。 - `create_time`：支援 `=`、`!=`、`<`、`>`、`<=` 與 `>=` 比較。 值必須採用 RFC 3339 格式。 - `update_time`：支援 `=`、`!=`、`<`、`>`、`<=` 及 `>=` 比較。 值必須採用 RFC 3339 格式。 - `end_time`：支援 `=`、`!=`、`<`、`>`、`<=` 與 `>=` 比較。 值必須採用 RFC 3339 格式。 - `labels`：支援鍵值相等與鍵存在。 - `template_uri`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 - `template_metadata.version`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 篩選運算式可使用邏輯運算子（`AND` \& `OR`）結合。 例如： `pipeline_name="test" AND create_time>"2020-05-18T13:30:00Z"`。 定義篩選運算式的語法以 <https://google.aip.dev/160> 為基礎。範例： - `create_time>"2021-05-18T00:00:00Z" OR update_time>"2020-05-18T00:00:00Z"` 於 2020-05-18 00:00:00 UTC 之後建立或更新的 PipelineJob。 - `labels.env = "prod"` 標籤 "env" 設為 "prod" 的 PipelineJob。 |
+| `filter` | `string` 列出符合篩選運算式的 PipelineJob。 支援下列欄位： - `pipeline_name`：支援 `=` 與 `!=` 比較。 - `display_name`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 - `pipeline_job_user_id`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。例如，可透過執行 display_name:\\"\*step\*\\" - `staine 的 display_name 是否包含 *step* - `state`：支援 `=` 與 `!=` 比較。 - `create_time`：支援 `=`、`!=`、`<`、`>`、`<=` 與 `>=` 比較。 值必須採用 RFC 3339 格式。 - `update_time`：支援 `=`、`!=`、`<`、`>`、`<=` 及 `>=` 比較。 值必須採用 RFC 3339 格式。 - `end_time`：支援 `=`、`!=`、`<`、`>`、`<=` 與 `>=` 比較。 值必須採用 RFC 3339 格式。 - `labels`：支援鍵值相等與鍵存在。 - `template_uri`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 - `template_metadata.version`：支援 `=`、`!=` 比較，以及 `:` 萬用字元。 篩選運算式可使用邏輯運算子（`AND` \& `OR`）結合。 例如： `pipeline_name="test" AND create_time>"2020-05-18T13:30:00Z"`。 定義篩選運算式的語法以 <https://google.aip.dev/160> 為基礎。範例： - `create_time>"2021-05-18T00:00:00Z" OR update_time>"2020-05-18T00:00:00Z"` 於 2020-05-18 00:00:00 UTC 之後建立或更新的 PipelineJob。 - `labels.env = "prod"` 標籤 "env" 設為 "prod" 的 PipelineJob。 |
 | `page_size` | `int32` 標準清單頁面大小。 |
 | `page_token` | `string` 標準清單頁面 token。 通常取自前一次 `PipelineService.ListPipelineJobs` 呼叫的 `ListPipelineJobsResponse.next_page_token`。 |
 | `order_by` | `string` 以逗號分隔的排序欄位清單。 預設排序順序為遞增。 在欄位名稱後使用 "desc" 表示遞減排序。 您可以提供多個 order_by 欄位，例如 "create_time desc, end_time"、"end_time, start_time, update_time"。例如，使用 "create_time desc, end_time" 會依 create time 遞減排序結果；若有多個作業具有相同的 create time，則依 end time 遞增排序。若未指定 order_by，則會依預設順序排序，亦即依 create time 遞減。 支援的欄位： - `create_time` - `update_time` - `end_time` - `start_time` |
@@ -16772,7 +16770,7 @@ pairwise summarization quality score 指標的規格。
 | `thought` | `bool` 選填。表示 `part` 是否代表模型的思考過程或推理。 |
 | `thought_signature` | `bytes` 選填。思考內容的不透明簽章，可在後續請求中重複使用。 |
 | `media_resolution` | `MediaResolution` 每個部分的媒體解析度。輸入媒體的媒體解析度。 |
-| `media_processing` | `MediaProcessing` 選填。 模型處理此部分的媒體以利理解的方式。 僅對影片部分（具有影片 MIME 的 `inline_data` 或 `file_data`）有意義。 非影片部分會忽略此欄位。 |
+| `media_processing` | `MediaProcessing` 選填。模型用來處理此部分媒體的策略。此欄位僅對影片部分（具有影片 MIME 類型的 `inline_data` 或 `file_data`）有意義。非影片部分會忽略此欄位。 |
 | Union field `data`。 必填。 具有相關資料類型的資料。 `data` 只能是下列其中之一： ||
 | `text` | `string` 選填。 此部分的文字內容。 透過 VSCode Gemini Code Assist Extension 傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。 例如 `@my-repo` 會由 IDE agent 轉換為 `**my-repo**` 後傳送。 |
 | `inline_data` | `Blob` 選填。此部分的內嵌資料內容。可用來在請求中加入圖片、音訊或影片。 |
@@ -16781,18 +16779,20 @@ pairwise summarization quality score 指標的規格。
 | `function_response` | `FunctionResponse` 選填。函式呼叫的結果。用於向模型提供其預測之函式呼叫的結果。 |
 | `executable_code` | `ExecutableCode` 選填。模型產生的程式碼，預計會被執行。 |
 | `code_execution_result` | `CodeExecutionResult` 選填。執行 `ExecutableCode` 的結果。 |
+| `tool_call` | `ToolCall` 選填。伺服器端工具呼叫。模型預測出應在伺服器上執行的工具叫用時，就會填入此欄位。用戶端應將此訊息回傳給 API。 |
+| `tool_response` | `ToolResponse` 選填。伺服器端 `ToolCall` 執行的輸出。用戶端會以執行對應 `ToolCall` 的結果填入此欄位。 |
 | Union field `metadata`。  `metadata` 只能是下列其中一項：||
 | `video_metadata` | `VideoMetadata` 選填。影片中繼資料。只有在影片資料以 inline_data 或 file_data 形式呈現時，才應指定中繼資料。 |
 
 ## MediaProcessing
 
-模型如何處理輸入媒體以進行理解。
+模型用來處理輸入媒體以利理解的策略。
 
 | 列舉 ||
 |---|---|
-| `MEDIA_PROCESSING_UNSPECIFIED` | 預設為模型專屬的處理方式。 |
-| `STATIC` | 固定影格率影格擷取。所有影格都會置於上下文中。 |
-| `AGENTIC` | 由模型驅動的動態導覽。建議用於大多數使用情境。 |
+| `MEDIA_PROCESSING_UNSPECIFIED` | 預設值。模型會使用其專屬的預設處理策略。 |
+| `STATIC` | 固定影格率影格擷取。模型會以固定影格率擷取影格，並將全部影格置於上下文中。 |
+| `AGENTIC` | 由模型驅動的動態導覽。模型會動態瀏覽媒體。建議用於大多數使用情境。 |
 
 ## MediaResolution
 
@@ -16814,6 +16814,26 @@ pairwise summarization quality score 指標的規格。
 | `MEDIA_RESOLUTION_MEDIUM` | 媒體解析度設為中。 |
 | `MEDIA_RESOLUTION_HIGH` | 媒體解析度設為高。 |
 | `MEDIA_RESOLUTION_ULTRA_HIGH` | 媒體解析度設為超高。僅適用於圖片。 |
+
+## ToolCall
+
+模型傳回的預測伺服器端 `ToolCall`。此訊息包含模型想要叫用的工具相關資訊。用戶端「不」應執行此 `ToolCall`，而應在後續回合中，於 `Content` 訊息內將此 `ToolCall` 連同對應的 `ToolResponse` 一併傳回給 API。
+
+| 欄位 ||
+|---|---|
+| `id` | `string` 選填。工具呼叫的唯一識別碼。伺服器會傳回具有相符 `id` 的工具回應。 |
+| `tool_type` | `ToolType` 選填。所呼叫工具的類型。 |
+| `args` | `Struct` 選填。工具呼叫引數。範例：{"arg1" : "value1", "arg2" : "value2" , ...} |
+
+## ToolResponse
+
+伺服器端 `ToolCall` 執行的輸出。此訊息包含由模型發出的 `ToolCall` 所啟動的工具叫用結果。用戶端應在後續回合中，於 `Content` 訊息內將此 `ToolResponse` 連同對應的 `ToolCall` 一併傳回給 API。
+
+| 欄位 ||
+|---|---|
+| `id` | `string` 選填。此回應所對應工具呼叫的識別碼。 |
+| `tool_type` | `ToolType` 選填。所呼叫工具的類型，與對應 `ToolCall` 中的 `tool_type` 相符。 |
+| `response` | `Struct` 選填。工具回應。 |
 
 ## PartialArg
 
@@ -18983,12 +19003,12 @@ ReasoningEngine 的設定
 | `package_spec` | `PackageSpec` 選填。 使用者提供的 ReasoningEngine 套件規格。 當使用者透過 `deployment_spec.first_party_image_override` 直接指定部署映像時，此欄位會被忽略，但保留 field_behavior 以避免引入破壞性變更。 若指定 `package_spec`，則不應設定 `deployment_source` 欄位。 |
 | `deployment_spec` | `DeploymentSpec` 選填。 Reasoning Engine 部署的規格。 |
 | `class_methods[]` | `Struct` 選填。 以 OpenAPI 規格格式撰寫的物件類別方法宣告。 |
-| `agent_framework` | `string` 選填。 用於開發代理的 OSS 代理框架。目前支援的值："google-adk"、"langchain"、"langgraph"、"ag2"、"llama-index"、"custom"。 |
-| `identity_type` | `IdentityType` 選填。 要用於 Reasoning Engine 的身分識別類型。 如果未指定，且已設定 `service_account` 欄位，則會使用該欄位；否則會使用專案中預設的 Agent Platform Reasoning Engine Service Agent。 |
+| `agent_framework` | `string` 選填。 用於開發代理的 OSS 代理框架。目前支援的值："google-adk"、"langchain"、"langgraph"、"ag2"、"llama-index"、"custom"、"claude-sdk"、"openai-sdk"。 |
+| `identity_type` | `IdentityType` 選填。 要用於 Reasoning Engine 的身分識別類型。 如果未指定，且已設定 `service_account` 欄位，則會使用該欄位；否則會使用專案中預設的 Agent Platform Reasoning Engine Service Agent。 警告：預設的 Agent Platform Reasoning Engine Service Agent（`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）由專案中所有未指定隔離身分或自訂服務帳戶的 Reasoning Engine 共用。授予它的任何權限或密鑰，都可能被任何有權在專案中部署或更新代理的主體存取（即使不使用 `secret_env`，也可以直接從代理程式碼呼叫 API）。授予敏感資源（例如 Secret Manager 密鑰）的存取權時，請優先使用 `AGENT_IDENTITY`（並限制該引擎的 `aiplatform.reasoningEngines.update` 權限），或使用專用的自訂 `service_account`。 |
 | Union field `deployment_source`。 定義部署的來源。 若已指定 `deployment_source`，就不應設定 `package_spec` 欄位。 `deployment_source` 只能是下列其中之一： ||
 | `source_code_spec` | `SourceCodeSpec` 使用已定義進入點的原始碼檔案進行部署。 |
 | `container_spec` | `ContainerSpec` 使用已定義進入點與指令的容器映像進行部署。 |
-| `service_account` | `string` 選填。 Reasoning Engine 成品執行時所用的服務帳戶。 該帳戶應具備 "roles/storage.objectViewer" 以讀取使用者專案的 Cloud Storage，以及 "roles/aiplatform.user" 以使用 Vertex 擴充功能。 若未指定，則會使用專案中的預設 Agent Platform Reasoning Engine 服務代理程式。 |
+| `service_account` | `string` 選填。 Reasoning Engine 成品執行時所用的服務帳戶。 該帳戶應具備 "roles/storage.objectViewer" 以讀取使用者專案的 Cloud Storage，以及 "roles/aiplatform.user" 以使用 Vertex 擴充功能。 若未指定，且 `identity_type` 不是 `AGENT_IDENTITY`，則會使用專案中的預設 Agent Platform Reasoning Engine Service Agent。警告：預設的 Agent Platform Reasoning Engine Service Agent（`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）由專案中所有未指定隔離身分或自訂服務帳戶的 Reasoning Engine 共用。因此授予它的任何權限或密鑰，都可能被任何有權在專案中部署或更新代理的主體存取（包括不使用 `secret_env`，而是直接從代理程式碼呼叫 Secret Manager）。對於 Secret Manager 密鑰等敏感資源，請使用 `identity_type = AGENT_IDENTITY`（限制對該引擎的 `aiplatform.reasoningEngines.update` 存取權），或使用專用的自訂 `service_account`。 |
 
 ## ContainerSpec
 
@@ -19006,11 +19026,11 @@ Reasoning Engine 部署的規格。
 | 欄位 ||
 |---|---|
 | `env[]` | `EnvVar` 選填。 要隨 Reasoning Engine 部署設定的環境變數。 可透過 UpdateReasoningEngine API 更新環境變數。 |
-| `secret_env[]` | `SecretEnvVar` 選填。 值為 Cloud Secret Manager 中密鑰的環境變數。 如要使用這項功能，請將「Secret Manager Secret Accessor」角色 (roles/secretmanager.secretAccessor) 授予 AI Platform Reasoning Engine Service Agent。 |
+| `secret_env[]` | `SecretEnvVar` 選填。值為 Secret Manager 中密鑰的環境變數。密鑰必須是與 Reasoning Engine 位於同一專案的全域密鑰。在啟動時（以及在以服務帳戶為基礎的部署進行部署驗證期間），Reasoning Engine 會使用其設定的執行階段身分來存取參照的密鑰。請將特定密鑰的 Secret Manager Secret Accessor 角色（`roles/secretmanager.secretAccessor`）授予隔離的個別代理身分（`identity_type = AGENT_IDENTITY`）或專用的自訂 `service_account`。使用 `AGENT_IDENTITY` 時，請先建立不含 `secret_env` 的 Reasoning Engine，將存取權授予其佈建的代理身分（在 SDK/CLI 傳回的 `effective_identity` 值前面加上 `principal://`，例如 `principal://agents.global...`），然後再更新 Reasoning Engine 以加入 `secret_env`。警告：請勿將密鑰存取權授予預設的 Agent Platform Reasoning Engine Service Agent（`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）。該服務帳戶由專案中所有未指定隔離身分或自訂服務帳戶的 Reasoning Engine 共用，因此任何有權在專案中部署或更新代理的主體，都能存取授予它的密鑰（包括不使用 `secret_env`，而是直接從代理程式碼呼叫 Secret Manager）。另請注意，任何對 `AGENT_IDENTITY` 引擎具備 `aiplatform.reasoningEngines.update` 權限的主體，都能以該代理的身分執行程式碼；請據此限制更新權限。 |
 | `psc_interface_config` | `PscInterfaceConfig` 選填。 PSC-I 的設定。 |
 | `agent_gateway_config` | `AgentGatewayConfig` 選填。Reasoning Engine 部署的 Agent Gateway 設定。 |
 | `resource_limits` | `map<string, string>` 選填。 每個容器的資源限制。 僅支援 'cpu' 和 'memory' 鍵。 預設為 {"cpu": "4", "memory": "4Gi"}。- CPU 僅支援的值為 '1'、'2'、'4'、'6' 和 '8'。 如需詳細資訊，請前往 <https://cloud.google.com/run/docs/configuring/cpu>。- 記憶體僅支援的值為 '1Gi'、'2Gi'、... '32 Gi'。- 如需不同記憶體值所需的 CPU，請前往 <https://cloud.google.com/run/docs/configuring/memory-limits> |
-| `keep_alive_probe` | `KeepAliveProbe` 選填。 指定 keep-alive 探查的設定。包含部署主機應根據探查設定用來保持容器運作的指定端點相關設定。 |
+| `keep_alive_probe` | `KeepAliveProbe` 選填。指定 keep-alive 探查的設定。包含部署主機應根據探查設定用來保持容器運作的指定端點相關設定。傳入空白訊息（`{}`）即可使用預設的 keep-alive 探查（`max_seconds = 3600`），`AdkApp`（`agent_framework = "google-adk"`）部署支援此做法。自訂的 `http_get` 與 `max_seconds` 設定僅在透過 `ContainerSpec` 或 `SourceCodeSpec.ImageSpec` 部署時才受支援。 |
 | `min_instances` | `int32` 選填。 任何時候都會保持執行狀態的應用程式執行個體數量下限。預設為 1。範圍：\[0, 75\]。 |
 | `max_instances` | `int32` 選填。 可啟動以處理增加流量的應用程式執行個體數量上限。 預設為 100。 範圍：\[1, 1000\]。 若已啟用 VPC-SC 或 PSC-I，可接受的範圍為 \[1, 100\]。 |
 | `container_concurrency` | `int32` 選填。 每個容器與代理伺服器的並行數。建議值：2 \* cpu + 1。預設為 9。 |
@@ -19046,9 +19066,9 @@ Reasoning Engine 要使用的身分識別類型。
 
 | 列舉 ||
 |---|---|
-| `IDENTITY_TYPE_UNSPECIFIED` | 預設值。 若已設定 `service_account` 欄位，請使用自訂服務帳戶；否則，請使用專案中的預設 Agent Platform Reasoning Engine Service Agent。 行為與 SERVICE_ACCOUNT 相同。 |
-| `SERVICE_ACCOUNT` | 若已設定 `service_account` 欄位，請使用自訂服務帳戶；否則，請使用專案中的預設 Agent Platform Reasoning Engine Service Agent。 |
-| `AGENT_IDENTITY` | 使用 Agent Identity。 不得設定 `service_account` 欄位。 |
+| `IDENTITY_TYPE_UNSPECIFIED` | 預設值。若已設定 `service_account` 欄位，請使用自訂服務帳戶；否則，請使用專案中的預設 Agent Platform Reasoning Engine Service Agent。行為與 `SERVICE_ACCOUNT` 相同。警告：預設服務帳戶由專案中所有未指定隔離身分或自訂服務帳戶的 Reasoning Engine 共用；安全性指引請參閱 `identity_type`。 |
+| `SERVICE_ACCOUNT` | 若已設定 `service_account` 欄位，請使用自訂服務帳戶；否則，請使用專案中的預設 Agent Platform Reasoning Engine Service Agent。警告：預設服務帳戶由專案中所有未指定隔離身分或自訂服務帳戶的 Reasoning Engine 共用；安全性指引請參閱 `identity_type`。 |
+| `AGENT_IDENTITY` | 使用 Agent Identity。不得設定 `service_account` 欄位。請限制該引擎的 `aiplatform.reasoningEngines.update` 權限，因為任何獲准更新它的主體都能以其身分執行程式碼。 |
 
 ## PackageSpec
 
@@ -22527,6 +22547,7 @@ tool call valid 指標的規格。
 |---|---|
 | `function_calling_config` | `FunctionCallingConfig` 選填。函式呼叫設定。 |
 | `retrieval_config` | `RetrievalConfig` 選填。擷取設定。 |
+| `include_server_side_tool_invocations` | `bool` 選填。如果為 true，API 回應會在 `Content` 訊息中包含伺服器端工具呼叫與回應。如此一來，用戶端就能觀察伺服器的工具互動情形。 |
 
 ## ToolNameMatchInput
 
@@ -22647,6 +22668,19 @@ tool parameter key match 指標的結果。
 
 此類型沒有欄位。
 tool parameter key match 指標的規格。
+
+## ToolType
+
+函式呼叫中工具的類型。
+
+| 列舉 ||
+|---|---|
+| `TOOL_TYPE_UNSPECIFIED` | 未指定的工具類型。 |
+| `GOOGLE_SEARCH_WEB` | Google 搜尋工具，對應 Tool.google_search.search_types.web_search。 |
+| `GOOGLE_SEARCH_IMAGE` | 圖片搜尋工具，對應 Tool.google_search.search_types.image_search。 |
+| `URL_CONTEXT` | 網址內容工具，對應 Tool.url_context。 |
+| `GOOGLE_MAPS` | Google 地圖工具，對應 Tool.google_maps。 |
+| `MEDIA_PROCESSING` | 媒體處理工具類型（例如影片、音訊等）。 |
 
 ## ToolUseExample
 
@@ -23137,14 +23171,6 @@ Type 包含 OpenAPI 資料類型的清單，定義請參閱 <https://swagger.io/
 
 此類型沒有欄位。
 `EndpointService.UndeployModel` 的回應訊息。
-
-## UndeploySolverOperationMetadata
-
-`SolverService.UndeploySolver` 的執行階段作業資訊。
-
-| 欄位 ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` 一般作業資訊。 |
 
 ## UnmanagedContainerModel
 

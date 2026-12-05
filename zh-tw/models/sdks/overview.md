@@ -2,7 +2,7 @@
 title: "SDK 總覽"
 original_title: "Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/sdks/overview"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Google Gen AI SDK 透過 Gemini Developer API 與 Gemini Enterprise Agent Platform 上的 Gemini API，為 Gemini 模型提供統一的介面。除少數例外，在其中一個平台執行的程式碼，在另一個平台也能執行。這表示您可以使用 Gemini Developer API 為應用程式建立原型，然後將應用程式遷移至 Gemini Enterprise Agent Platform，無須重寫程式碼。
@@ -94,7 +94,7 @@ API_KEY = "YOUR_API_KEY"
 client = genai.Client(vertexai=True, api_key=API_KEY)
 
 response = client.models.generate_content(
-    model="gemini-3.5-flash",
+    model="gemini-3.8-flash",
     contents="Explain bubble sort to me.",
 )
 
@@ -152,7 +152,7 @@ func generateWithText(w io.Writer) error {
 	}
 
 	resp, err := client.Models.GenerateContent(ctx,
-		"gemini-2.5-flash",
+		"gemini-3.8-flash",
 		genai.Text("How does AI work?"),
 		nil,
 	)

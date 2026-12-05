@@ -282,10 +282,11 @@ Fields `environment` ``enum (`Environment`)`` Required. The target environment w
 Tool config. This config is shared for all tools provided in the request.
 Fields `functionCallingConfig` ``object (`FunctionCallingConfig`)`` Optional. Function calling config.
 `retrievalConfig` ``object (`RetrievalConfig`)`` Optional. Retrieval config.
+`includeServerSideToolInvocations` `boolean` Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions.
 
 | JSON representation |
 |---|
-| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) } } ``` |
+| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) }, "includeServerSideToolInvocations": boolean } ``` |
 
 ## RetrievalConfig
 

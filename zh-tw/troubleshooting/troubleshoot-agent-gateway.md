@@ -2,7 +2,7 @@
 title: "Agent Gateway 疑難排解"
 original_title: "Troubleshoot Agent Gateway"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 本指南協助您除錯並排解 Gemini Enterprise Agent Platform 的連線問題，特別是當您使用 Agent Gateway、代理程式身分、Identity and Access Management (IAM) 政策，以及透過 Service Extensions 進行委派授權時。
@@ -392,6 +392,31 @@ Checking Agents...
 - **Registry 層級政策（建議）**：[設定代理程式對 Registry 的政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-registry)，授予對 Agent Registry 中註冊之所有資源的存取權。
 - **逐資源政策（MCP 伺服器或端點）**：在 Agent Registry 中[註冊 MCP 伺服器](https://docs.cloud.google.com/agent-registry/register-mcp-servers)或[註冊端點](https://docs.cloud.google.com/agent-registry/register-endpoints)，並建立[代理程式對 MCP 伺服器的政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-mcp-server)或[代理程式對端點的政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-endpoint)。
 - **針對未註冊端點的限定網域允許清單**：[為未註冊端點設定政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-unregistered-endpoints)，在不註冊資源的情況下，授予對明確主機名稱清單的存取權。
+
+### 驗證政策繫結範圍
+
+即使 [IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap) 已將 `iap.resources.egressViaIAP` 授予目的地資源，政策也只有在繫結至專案或處理請求的特定 Agent Gateway 執行個體時才會被評估：
+
+- **專案繫結**：由專案中的所有 Agent Gateway 執行個體強制執行。
+- **Agent Gateway 執行個體繫結**：僅由該特定 Agent Gateway 執行個體強制執行。
+
+如要驗證哪些政策已繫結至您的專案或 Agent Gateway 執行個體，請執行下列指令：
+
+```
+gcloud iam policy-bindings search-target-policy-bindings \
+    --project=PROJECT_ID \
+    --location=global \
+    --target=TARGET_RESOURCE
+```
+
+請替換下列項目：
+
+- `PROJECT_ID`：您的 Google Cloud 專案 ID。
+- `TARGET_RESOURCE`：專案（`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`）或 Agent Gateway 執行個體（`//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`）的完整資源 URI。若目標為 Agent Gateway，請替換下列項目：
+  - `LOCATION`：Agent Gateway 執行個體所在的區域，例如 `us-central1`。
+  - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱。
+
+如需 UAP 規則、CEL 條件與繫結錯誤的詳細疑難排解資訊，請參閱[疑難排解 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap)。
 
 ### 檢查授權政策與擴充功能
 

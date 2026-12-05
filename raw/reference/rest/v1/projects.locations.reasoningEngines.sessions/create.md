@@ -1,13 +1,11 @@
-# Method: sessions.create
-
 **Full name**: projects.locations.reasoningEngines.sessions.create
 
-Creates a new `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.sessions#Session`.
+Creates a new `Session`.
 
 ### Endpoint
 
 post `https://{service-endpoint}/v1/{parent}/sessions`   
-Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints).
 
 ### Path parameters
 
@@ -19,10 +17,12 @@ Where `{service-endpoint}` is one of the [supported service endpoints](https://d
 
 This value may be up to 63 characters, and valid characters are `[a-z0-9-]`. The first and last characters must be a letter or number.
 
+Prefer an id that contains at least one letter. An id made up only of digits cannot be reused by a new session until the original session has been permanently deleted, which happens some time after you delete it. An id containing a letter becomes available again as soon as the session is deleted.
+
 ### Request body
 
-The request body contains an instance of `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.sessions#Session`.
+The request body contains an instance of `Session`.
 
 ### Response body
 
-If successful, the response body contains a newly created instance of `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/ListOperationsResponse#Operation`.
+If successful, the response body contains a newly created instance of `Operation`.

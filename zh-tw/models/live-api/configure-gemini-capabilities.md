@@ -2,7 +2,7 @@
 title: "設定 Gemini 功能"
 original_title: "Configure Gemini Capabilities"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-gemini-capabilities"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 本文件說明在使用 Gemini Live API 時，如何設定 Gemini 模型的各項功能。您可以設定工具使用方式，例如函式呼叫與接地，以及即時音訊功能，例如情感對話與主動音訊。
@@ -416,7 +416,7 @@ Gemini Live API: "I'd be happy to help! Here's a recipe for a pizza."
 輸出音訊 token 方面，只有在 Gemini 回應時才會收費。如果
 Gemini 沒有回應或保持沉默，您的輸出音訊 token 就不會產生費用。
 
-詳情請參閱 [Agent Platform 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)。
+詳情請參閱 [Agent Platform 定價](https://cloud.google.com/model-garden/pricing)。
 
 ## 後續步驟
 

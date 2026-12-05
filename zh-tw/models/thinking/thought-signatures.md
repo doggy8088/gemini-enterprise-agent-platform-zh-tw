@@ -2,7 +2,7 @@
 title: "思考簽章"
 original_title: "Thought signatures"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T22:39:40+00:00"
 ---
 > [!NOTE]
 > 如需查看如何使用思考簽章的範例，
@@ -88,13 +88,25 @@ Go 或 Java），並使用標準的聊天記錄功能，或將完整的模型回
 
 ## 思考保留
 
-對於 Gemini 3.5 Flash 及更新的模型，系統預設會保留先前輪次的思考。服務會在將對話上下文傳給模型之前，保留其中的思考記錄。
+對於 Gemini 3.5 Flash 及後續模型，系統預設會保留先前輪次的思考。服務會在將對話上下文傳給模型之前，保留其中的思考記錄。
 
 傳送對話記錄時，請與先前輪次保持一致：要嘛納入完整上下文（思考、函式呼叫與回應），要嘛完全省略。提供不完整的上下文可能會降低模型表現。
 
 ### 來自其他模型的思考簽章
 
-Gemini Flash-Lite 模型無法讀取非 Flash-Lite 模型產生的思考。如果傳送給 Flash-Lite 模型的請求包含非 Flash-Lite 模型產生的思考簽章，該請求不會失敗；相反地，服務會將這些思考從模型的上下文中移除。例如，當您將來自 Gemini Flash 或 Pro 模型的記錄傳送給 Flash-Lite 模型時，就會發生這種情況。
+思考簽章僅與產生它們的模型家族與層級相容。例如，Gemini Flash-Lite 模型無法處理 Gemini Flash 或 Gemini Pro 模型產生的思考，較早的模型家族也無法處理較晚的模型家族產生的思考。如果請求包含來自不相容模型的思考簽章，請求仍會成功，但服務會從模型的上下文中省略不相容的思考，並保留可見文字與工具呼叫。
+
+## 限制與上限
+
+在正式環境應用程式中儲存並回傳思考簽章時，請留意下列限制：
+
+- **無到期日或 TTL**：思考簽章不會過期，也沒有平台強制規定的存活時間（TTL）或效期。您可以保留包含思考簽章的對話記錄，並跨工作階段繼續多輪對話。
+
+- **長度可變與承載完整性**：`thought_signature` 欄位沒有固定的位元組或字元上限。其大小會隨該輪次產生的內部推理 token 動態調整，僅受模型 token 上限與整體 API 請求承載上限限制。請將 `thought_signature` 值儲存為長度可變的不透明承載（例如無上限的文字或二進位欄位），不要截斷、分割、合併或修改它們。傳送截斷或損毀的簽章會傳回 `400`（`INVALID_ARGUMENT`）錯誤。
+
+- **對話、模型與專案範圍**：請在同一個對話記錄、模型與 Google Cloud 專案內，原樣回傳思考簽章。修改 `contents` 中較早的輪次、在對話中途變更系統指令或工具宣告，或將簽章傳遞給[不相容的模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures.md.txt#signatures-from-other-models)或專案，會使服務從模型的上下文中省略不符的思考，而非讓請求失敗。不過，在 Gemini 3 及後續模型上，若在目前輪次的 `functionCall` 部分省略必要的 `thought_signature`，會傳回 `400` 錯誤。
+
+- **Gemini 3 及後續模型一律產生**：您無法為 Gemini 3 及後續模型關閉思考或停用 `thought_signature` 的產生。即使將 `thinking_level` 設為 `MINIMAL`，模型仍會產生 `thought_signature` 值，並對函式呼叫強制執行簽章驗證。將 `include_thoughts` 設為 `False` 會從回應中省略人類可讀的[思考摘要](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#thought-summaries)，但 `thought_signature` 欄位仍會傳回。如要在支援的較早模型（Gemini 2.5 Flash 與 Gemini 2.5 Flash-Lite）上關閉思考，請參閱[控制模型思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#gemini-2-5-and-earlier-models)。
 
 ## 輪次與步驟
 

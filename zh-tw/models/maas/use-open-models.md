@@ -2,7 +2,7 @@
 title: "使用開放模型"
 original_title: "Use Open Models"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 Gemini Enterprise Agent Platform 支援一份精選的開放模型清單，做為受管理的模型。這些
@@ -28,6 +28,7 @@ Model Garden (MaaS) 上以受管理 API 的形式提供：
 | 模型名稱 | 模態 | 說明 | 快速入門 |
 |---|---|---|---|
 | DeepSeek-V4.1-Flash | 語言、視覺、程式碼 | DeepSeek 的多模態 Mixture-of-Experts 模型，適用於代理式與程式設計工作，具備 1M-token 的上下文視窗。 | [模型卡](https://console.cloud.google.com/agent-platform/publishers/deepseek-ai/model-garden/deepseek-v4.1-flash-maas) |
+| DeepSeek-V4.1-Flash-1017 | 語言、視覺、程式碼 | DeepSeek 對 DeepSeek-V4.1-Flash 的更新，推理、程式設計與代理式效能均有提升，具備 1M-token 的上下文視窗。 | [模型卡](https://console.cloud.google.com/agent-platform/publishers/deepseek-ai/model-garden/deepseek-v4.1-flash-1017-maas) |
 | Gemma 4 26B A4B IT | 語言、視覺 | 由 Google DeepMind 打造的 Google 開放模型系列。 | [模型卡](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma-4-26b-a4b-it-maas) |
 | GLM 5.2 | 語言、程式碼 | GLM 的模型，適用於長時程代理式與程式設計工作，具備 1M-token 的上下文視窗。 | [模型卡](https://console.cloud.google.com/agent-platform/publishers/zai-org/model-garden/glm-5.2-maas) |
 | gpt-oss 120B | 語言 | 一個 120B 模型，在推理工作上提供高效能。 | [模型卡](https://console.cloud.google.com/agent-platform/publishers/openai/model-garden/gpt-oss-120b-maas) |
@@ -80,6 +81,7 @@ Model Garden (MaaS) 上以受管理 API 的形式提供：
 ### 支援的模型
 
 - deepseek-v4.1-flash-maas
+- deepseek-v4.1-flash-1017-maas
 - gemma-4-26b-a4b-it-maas
 - glm-5.2-maas
 

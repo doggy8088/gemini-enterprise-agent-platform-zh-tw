@@ -99,6 +99,7 @@ gcurl -X PATCH -d @UPDATE_PAYLOAD https://REGION-aiplatform.googleapis.com/v1bet
   The following fields within the `ModelDevelopmentCluster` resource can be specified
   in the `updateMask`:
   - `labels`
+  - `resource_manager_tags`: changing the tags replaces the cluster's compute nodes and recreates its login nodes. See [Resource Manager tags](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/create-cluster.md.txt#resource-manager-tags).
   - `node_pools`
   - `orchestrator_spec.slurm_spec.partitions`
   - `orchestrator_spec.slurm_spec.default_partition_id`

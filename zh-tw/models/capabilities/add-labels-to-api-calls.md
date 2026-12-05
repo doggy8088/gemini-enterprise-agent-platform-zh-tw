@@ -2,7 +2,7 @@
 title: "為 API 呼叫加上標籤"
 original_title: "Add Labels to API Calls"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/add-labels-to-api-calls"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T15:36:18+00:00"
 ---
 
 您可以使用標籤，為 `generateContent`、
@@ -417,7 +417,7 @@ from google import genai
 
 PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT")
 LOCATION = os.getenv("LOCATION_ID")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL_ID", "gemini-2.5-flash")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL_ID", "gemini-3.8-flash")
 
 
 def generate_content() -> genai.types.GenerateContentResponse:

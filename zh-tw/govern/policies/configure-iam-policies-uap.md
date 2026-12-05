@@ -2,7 +2,7 @@
 title: "建立 IAM UAP"
 original_title: "Create IAM UAPs"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 您可以建立 [Identity and Access Management（IAM）統一存取政策（UAP）](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap#uaps)，用來治理代理程式與目的地資源之間的代理式通訊，例如 [agent registries](https://docs.cloud.google.com/agent-registry/overview.md.txt)、MCP 伺服器、代理程式，以及已註冊和未註冊的端點。
@@ -11,7 +11,7 @@ lastmod: "2026-11-20T00:24:58+00:00"
 
 在 Google Cloud 控制台中，您可以使用 **Policies** 頁面建立 Agent Gateway IAM UAP。UAP 可以包含允許規則、拒絕規則，或兩者兼具。
 
-您可以使用 Google Cloud CLI、REST API 或 Terraform 建立 IAM UAP，並將其繫結至包含 Agent Gateway 執行個體的專案。
+您可以使用 Google Cloud CLI、REST API 或 Terraform 建立 IAM UAP，並將其繫結至專案或直接繫結至 Agent Gateway 執行個體。
 
 如要了解如何更新與刪除 UAP，請參閱
 [管理 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt)。
@@ -53,6 +53,7 @@ lastmod: "2026-11-20T00:24:58+00:00"
 - 建立 Agent Gateway 執行個體：IAP Policy Admin（`roles/iap.admin`）或 Network Security Admin（`roles/networksecurity.admin`）
 - 建立並繫結 UAP：[Access Policy Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyAdmin)（`roles/iam.accessPolicyAdmin`）
 - 將政策繫結至專案：[Project IAM Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin)（`roles/resourcemanager.projectIamAdmin`）
+- 將政策繫結至 Agent Gateway 執行個體：[Network Services Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/networkservices.md.txt#networkservices.admin)（`roles/networkservices.admin`）
 
 
 如需更多授予角色的資訊，請參閱[管理專案、資料夾和組織的存取權](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt)。
@@ -88,12 +89,12 @@ UAP 可讓您設定多條規則。每條規則可以有允許效果或拒絕效�
    3. 在 **Policy name** 欄位中，輸入政策名稱。政策 ID 會根據政策名稱自動產生。
    4. 選用：按一下 **Edit** 以編輯政策 ID。在 **Policy ID** 欄位中，您可以變更政策 ID 的名稱。
    5. 在 **Add Rules** 中，展開預設規則 **Rule 1**，或按一下 **Add a rule**。
-5. 為您的 [UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#create-ag-iam-policy) 建立一條或多條[規則](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules)。請查看[不同政策的範例](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies)。
+5. 為您的 UAP 建立一條或多條[規則](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules)，然後按一下 **Save**。請查看[不同政策的範例](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies)。
 6. 如要建立政策，請按一下 **Create**。
 
 儲存政策後，會發生下列情況：
 
-- IAM `iap.resources.egressViaIAP` 權限會授予您政策中的主體。
+- 您的政策規則會針對您政策中的主體，允許或拒絕 IAM `iap.googleapis.com/resources.egressViaIAP` 權限。
 
 - 政策會自動繫結至所選專案。
 
@@ -171,7 +172,7 @@ UAP 可讓您設定多條規則。每條規則可以有允許效果或拒絕效�
    <br />
 
    在所有代理程式輸出流量政策中，您都必須將權限設為
-   `iap.resources.egressViaIAP`。
+   `iap.googleapis.com/resources.egressViaIAP`。
 
    如需更多資訊，請參閱 [UAP 規則](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#rules) 與[政策範例](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-policies)。
 2. 如要建立 UAP，請執行下列指令：
@@ -186,14 +187,16 @@ UAP 可讓您設定多條規則。每條規則可以有允許效果或拒絕效�
 
    請替換下列項目：
    - `POLICY_NAME`：政策名稱
-   - `POLICY_FILE`：政策檔案的路徑——例如：`my-policy.json`
+   - `POLICY_FILE`：政策檔案的路徑——例如，`my-policy.json`
    - `PROJECT_ID`：包含政策的專案 ID
 
    <br />
 
+3. 如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+
 ### REST API
 
-如要使用 REST API 建立並繫結政策，請按照下列步驟操作：
+如要使用 REST API 建立 UAP，請按照下列步驟操作：
 
 1. 將 JSON 格式的政策詳細資料儲存至名為
    `agent-access-policy.json` 的檔案：
@@ -224,9 +227,11 @@ UAP 可讓您設定多條規則。每條規則可以有允許效果或拒絕效�
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
 
+3. 如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+
 ### Terraform
 
-如要以宣告方式建立 UAP 並將其繫結至託管 Agent Gateway 的專案，請設定
+如要以宣告方式建立 UAP 並將其繫結至目標資源，請設定
 `google_iam_project_access_policy` 與 `google_iam_projects_policy_binding`
 資源：
 
@@ -266,7 +271,7 @@ policy_kind       = "ACCESS"
 policy            = "projects/PROJECT_ID/locations/global/accessPolicies/${google_iam_project_access_policy.agent_egress_policy.access_policy_id}"
 
 target {
-  resource = "//cloudresourcemanager.googleapis.com/projects/PROJECT_ID"
+  resource = "TARGET_RESOURCE"
 }
 }
 ```
@@ -289,7 +294,20 @@ target {
 
 - `TOOL_NAME`：允許使用的 MCP 工具名稱
 
-- `POLICY_BINDING_ID`：專案政策繫結的 ID
+- `POLICY_BINDING_ID`：政策繫結的 ID
+
+- `TARGET_RESOURCE`：繫結目標的完整資源 URI，格式如下：
+
+- **專案**：
+  `//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+
+- **Agent Gateway**：
+  `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，
+  `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+  請替換下列項目：
+  - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+  - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 ### 建立同時包含允許與拒絕規則的 UAP
 
@@ -374,12 +392,12 @@ target {
 
    請替換下列項目：
    - `POLICY_NAME`：政策名稱
-   - `POLICY_FILE`：政策檔案的路徑——例如：`my-policy.json`
+   - `POLICY_FILE`：政策檔案的路徑——例如，`my-policy.json`
    - `PROJECT_ID`：包含政策的專案 ID
 
    <br />
 
-3. 如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+3. 如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 ### REST API
 
@@ -447,15 +465,19 @@ target {
    請替換下列項目：
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
-3. 如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+3. 如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
-### 將 UAP 繫結至專案
+### 將 UAP 繫結至目標資源
+
+如要強制執行 UAP，請將其繫結至目標資源，例如專案或 Agent Gateway 執行個體。如果您使用 Terraform，請按照[建立包含允許規則的 UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#create-ag-iam-policy-allow)中的說明設定 `google_iam_projects_policy_binding` 資源。
+
+請選擇下列其中一個選項：
 
 ### Console
 
 儲存政策後，會發生下列情況：
 
-- IAM `iap.resources.egressViaIAP` 權限會授予您政策中的主體。
+- 您的政策規則會針對您政策中的主體，允許或拒絕 IAM `iap.googleapis.com/resources.egressViaIAP` 權限。
 
 - 政策會自動繫結至所選專案。
 
@@ -476,15 +498,16 @@ gcloud iam policy-bindings create BINDING_NAME \
 
 請替換下列項目：
 
-- `BINDING_NAME`：政策繫結的名稱
-- `PROJECT_ID`：您的 Google Cloud 專案 ID
-- `POLICY_NAME`：存取政策的名稱
-- `TARGET_RESOURCE`：專案的完整資源 URI，格式如下：
+- `BINDING_NAME`：您的政策繫結名稱——例如，`my-policy-binding`
+- `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
+- `POLICY_NAME`：您的 UAP 名稱——例如，`my-access-policy`
+- `TARGET_RESOURCE`：繫結目標的完整資源 URI，格式如下：
+  - **專案**：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+  - **Agent Gateway**：`//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，`//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
 
-  ```html
-      //cloudresourcemanager.googleapis.com/projects/PROJECT_ID
-      
-  ```
+    請替換下列項目：
+    - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+    - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 <br />
 
@@ -508,12 +531,18 @@ curl -X POST \
 
 請替換下列項目：
 
-- `PROJECT_ID`：專案 ID
-- `BINDING_NAME`：繫結的名稱
-- `POLICY_NAME`：您在本文件稍早建立的政策名稱
-- `TARGET_RESOURCE`：繫結目標的完整資源 URI，可為下列其中之一：
-  - 專案：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
-  - Agent Gateway：`//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`
+- `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
+- `BINDING_NAME`：政策繫結的名稱——例如，`my-policy-binding`
+- `POLICY_NAME`：您在本文件稍早建立的 UAP 名稱——例如，`my-access-policy`
+- `TARGET_RESOURCE`：繫結目標的完整資源 URI，格式如下：
+- **專案**：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+- **Agent Gateway**：
+  `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，
+  `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+  請替換下列項目：
+  - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+  - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 ### 建立規則
 
@@ -660,10 +689,18 @@ JSON 格式檔案中的規則具有下列一般格式：
    ```
 
    請替換下列項目：
-   - `PROJECT_ID`：專案 ID
-   - `BINDING_NAME`：繫結的名稱
-   - `POLICY_NAME`：您在本文件稍早建立的政策名稱
-   - `TARGET_RESOURCE`：專案的完整資源 URI，格式如下：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
+   - `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
+   - `BINDING_NAME`：政策繫結的名稱——例如，`my-policy-binding`
+   - `POLICY_NAME`：您在本文件稍早建立的 UAP 名稱——例如，`my-access-policy`
+   - `TARGET_RESOURCE`：繫結目標的完整資源 URI，格式如下：
+   - **專案**：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+   - **Agent Gateway**：
+     `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，
+     `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+     請替換下列項目：
+     - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+     - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 
 ### 建立條件
@@ -801,7 +838,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 ]
 ```
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 ### REST API
 
@@ -847,7 +884,7 @@ JSON 格式檔案中的規則具有下列一般格式：
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 #### 代理程式對登錄庫 CEL 屬性
 
@@ -877,7 +914,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 5. 如要儲存規則，請按一下 **Save**。
 6. 如要建立政策，請按一下 **Create**。
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+當您按一下 **Create** 時，IAM 會自動將政策繫結至所選專案。
 
 ### gcloud
 
@@ -950,7 +987,7 @@ JSON 格式檔案中的規則具有下列一般格式：
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 #### 代理程式對代理程式 CEL 屬性
 
@@ -985,7 +1022,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 5. 如要儲存規則，請按一下 **Save**。
 6. 如要建立政策，請按一下 **Create**。
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+當您按一下 **Create** 時，IAM 會自動將政策繫結至所選專案。
 
 ### gcloud
 
@@ -1103,7 +1140,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 5. 如要儲存規則，請按一下 **Save**。
 6. 如要建立政策，請按一下 **Create**。
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+當您按一下 **Create** 時，IAM 會自動將政策繫結至所選專案。
 
 ### gcloud
 
@@ -1129,7 +1166,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 ]
 ```
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 ### REST API
 
@@ -1175,7 +1212,7 @@ JSON 格式檔案中的規則具有下列一般格式：
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 #### 代理程式對端點 CEL 屬性
 
@@ -1220,7 +1257,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 5. 如要儲存規則，請按一下 **Save**。
 6. 如要建立政策，請按一下 **Create**。
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+當您按一下 **Create** 時，IAM 會自動將政策繫結至所選專案。
 
 ### gcloud
 
@@ -1252,7 +1289,7 @@ JSON 格式檔案中的規則具有下列一般格式：
 - **Google 代管集區：** `PROJECT_ID.svc.id.goog`
 - **自行管理集區：** `POOL_NAME.global.POOL_HOST_PROJECT_NUMBER.workload.id.goog`
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 ### REST API
 
@@ -1301,7 +1338,7 @@ JSON 格式檔案中的規則具有下列一般格式：
    - `PROJECT_ID`：專案 ID
    - `POLICY_NAME`：政策名稱
 
-如要啟用政策，請[將 UAP 繫結至您的專案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
+如要啟用政策，請[將 UAP 繫結至目標資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap)。
 
 #### 代理程式對未註冊端點 CEL 屬性
 

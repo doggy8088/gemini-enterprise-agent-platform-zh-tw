@@ -14,8 +14,8 @@
 > For more information, see the
 > [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
-The managed ingestion pipeline imports documents from data stores into
-Agent Retrieval into [Data Objects](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/data-objects/data-objects.md.txt) and
+The managed ingestion pipeline imports document and video files from data stores
+into Agent Retrieval as [Data Objects](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/data-objects/data-objects.md.txt) and
 [Collections](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/collections/collections.md.txt) you can search with text queries,
 and automatically handles parsing, segmentation, embedding, and indexing
 for you.
@@ -70,15 +70,52 @@ extensions.
 
 | Document type | File extension |
 |---|---|
+| HTML | `.html`, `.htm` |
+| JSON | `.json` |
 | PDF | `.pdf` |
 | Plain-Text | `.txt` |
-| Microsoft Word | `.docx` |
+| Markdown | `.md` |
 | Microsoft Excel | `.xlsx` |
 | Microsoft Macro-enabled Excel | `.xlsm` (scripts and macros are ignored) |
 | Microsoft PowerPoint | `.pptx` |
+| Microsoft Word | `.docx` |
+| XML | `.xml` |
 
 > [!NOTE]
-> **Note:** Managed ingestion requires documents have the correct file extension as shown in the table.
+> **Note:** Managed ingestion requires documents have the correct file extension as shown in the table.   
+>
+> There is no character set detection. All UTF-8 characters are valid. UTF-16 isn't supported. Other characters are decoded as Latin-1 where possible, and invalid bytes are replaced with spaces. UTF-8 BOM is kept in search results.
+
+## Supported video formats and codecs
+
+The following table lists the supported video file formats and file extensions.
+
+| Video format | File extension |
+|---|---|
+| AVI | `.avi` |
+| Matroska | `.mkv` |
+| MPEG and MPEG-2 transport stream | `.ts`, `.m2ts` |
+| MPEG-4 Part 14 | `.mp4` |
+| MXF (OP1A only) | `.mxf` |
+| QuickTime | `.mov` |
+| WebM | `.webm` |
+| Windows Media (ASF) | `.wmv` |
+
+The following codecs are supported:
+
+- DNxHD
+- DV
+- H.264, H.265
+- MPEG-1, MPEG-2, MPEG-4 part 2
+- ProRes
+- Theora
+- VC-1
+- VP8, VP9
+- XAVC
+- XDCAM
+
+> [!NOTE]
+> **Note:** To ingest a video file, the video format must be supported and have the corresponding file extension, and the video codec must be supported. For an up-to-date list of supported video formats and video codecs, see [Supported input formats](https://docs.cloud.google.com/transcoder/docs/concepts/supported-input-and-output-formats.md.txt).
 
 ## Prerequisites
 
@@ -87,11 +124,11 @@ Before you begin, you need:
 - A Google Cloud project. For information on how to create
   a Google Cloud project, see [Set up a project and a development environment](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/start/cloud-environment.md.txt).
 
-- A Cloud Storage [bucket](https://docs.cloud.google.com/storage/docs/buckets.md.txt) containing the [files](https://docs.cloud.google.com/storage/docs/objects.md.txt)
-  you want to search..
+- A Cloud Storage [bucket](https://docs.cloud.google.com/storage/docs/buckets.md.txt) containing the
+  [document or video files](https://docs.cloud.google.com/storage/docs/objects.md.txt) you want to search.
 
 - The [`roles/vectorsearch.serviceAgent`](https://docs.cloud.google.com/iam/docs/roles-permissions/vectorsearch.md.txt#vectorsearch.serviceAgent)
-  permission granted to the service agent `service-PROJECT_NUMBER@gcp-sa-vectorsearch.iam.gserviceaccount.com`
+  permission granted to the service agent `service-<var>PROJECT_NUMBER</var>@gcp-sa-vectorsearch.iam.gserviceaccount.com`
   on the bucket's project.
 
 ## Examples
@@ -142,40 +179,56 @@ def wait(operation, poll_seconds=10):
 
 ## The managed ingestion pipeline
 
-The managed ingestion pipeline imports documents from your data store into
-Agent Retrieval and does most of the work setting up
+The managed ingestion pipeline imports documents and videos from your data store
+into Agent Retrieval and does most of the work setting up
 [Data Objects](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/data-objects/data-objects.md.txt) and [Collections](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/collections/collections.md.txt)
 for you.
 
+> [!NOTE]
+> **Note:** Only one type of file (document or video) is supported per data store.
+
 All you need to do is:
 
-1. [Stage your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#stage).
+1. [Stage your document or video files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#stage).
 
 2. [Create a data store](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#create-data-store).
 
-3. [Import your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#import).
+3. [Import your video or document files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#import).
 
-4. [Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#search) for your files with text queries.
+4. [Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#search) your files with text queries.
 
-> [!NOTE]
-> **Note:** \<\<../_includes/search-data-stores/document-encoding.md\>\>
+## 1. Stage your document or video files
 
-## 1. Stage your files
-
-[Create a bucket](https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt) and [add the files](https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt)
+[Create a bucket](https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt) and [add the document or video files](https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt)
 that you want to search. You don't need to create a manifest.
 
 Document managed ingestion:
 
-- Skips over documents larger than 200 MB.
+- Skips over document files larger than 200 MB.
+
+- Imports up to 100,000 documents at a time.
 
 - Ignores macros and scripts in Microsoft Macro-enabled Excel (`.xlsm`)
-  documents.
+  document files.
 
-- Only imports 100,000 documents at a time.
+  <br />
 
-You can also stage [JSONL](https://jsonlines.org/) that define metadata for
-your files. For more information, see [Add metadata for your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#add-metadata).
+Video managed ingestion:
+
+- Skips over video files larger than 600 GB.
+
+- Skips over video files longer than 15 hours. For
+  streamable video formats, files are skipped if the estimated duration is
+  greater than the limit or cannot be determined.
+
+- Imports up to 100 videos at a time.
+
+- Ignores video files without a video stream.
+
+  <br />
+
+> [!NOTE]
+> **Note:** You can also stage [JSONL](https://jsonlines.org/) that define metadata for your document and video files. For more information, see [Add metadata for your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#add-metadata).
 
 ## 2. Create a data store
 
@@ -193,16 +246,18 @@ provide the following parameter:
 
 The JSON payload contains the JSON configuration settings that
 managed ingestion uses to create the data store and process the
-documents you staged.
+files you staged.
 
-The JSON payload must include the top-level property `document_type`. This specifies
-the types of files to import from the data store. Valid values are:
+The JSON payload must include the top-level property `document_type`. This
+specifies the types of files to import from the data store. Valid values are:
 
-- `UNSTRUCTURED`: The data store contains documents.
+- `UNSTRUCTURED`: The data store contains document files.
   See [Supported document formats](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#document-formats-supported) for a list of
   supported formats.
 
-- `VIDEO`: The data store contains videos.
+- `VIDEO`: The data store contains video files.
+  See [Supported video formats](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#video-formats-supported) for a list of
+  supported formats and codecs.
 
 The following properties are optional:
 
@@ -230,16 +285,19 @@ The following properties are optional:
   store. For more information, see [Add a metadata schema](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#add-metadata).
   The default value is an empty object (no metadata schema).
 
-### Optional settings for document files
+> [!NOTE]
+> **Note:** The embedding model that managed ingestion uses is fixed to [`gemini-embedding-2`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings.md.txt#use-gemini) with 768 output dimensionality. This cannot be changed.
+
+### Optional settings for document data stores
 
 The following optional settings are available for document data stores:
 
-- `processing_config.unstructured_processing_config.segmentation_config`: (`OBJECT`) The ingestion configuration for how to segment the document (searches are per segment, not document). For more information, see [Document segmentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#document-segmentation). An empty object causes the request to be rejected with the status `INVALID_ARGUMENT`. If provided, it must include *one* of the following:
+- `processing_config.unstructured_processing_config.segmentation_config`: (`OBJECT`) The ingestion configuration for how to segment the document (search results are per segment, not per document). For more information, see [Document segmentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#document-segmentation). An empty object causes the request to be rejected with the status `INVALID_ARGUMENT`. If provided, it must include *one* of the following:
   - `page_segmentation_config`: (`OBJECT`) This object has no properties.
   - `chunk_segmentation_config`: (`OBJECT`) Has the following properties:
-  - `chunk_size`: (`INTEGER`) The maximum number of tokens in a segment. The minimum value is 300 and the maximum value is 500. The default is 500.
-  - `include_ancestor_headings`: (`BOOL`) Prepends a chain of section headings to each chunk for context. The default value is `false`.
-- `processing_config.unstructured_processing_config.parsing_config`: (`OBJECT`) The ingestion configuration for how to parse the document. For more information, see [Document parsing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#document-parsing). An empty object causes the request to be rejected with the status `INVALID_ARGUMENT`. If provided, it must include *one* of the following:
+    - `chunk_size`: (`INTEGER`) The maximum number of tokens in a segment. The minimum value is 300 and the maximum value is 500. The default is 500.
+    - `include_ancestor_headings`: (`BOOL`) Prepends a chain of section headings to each chunk for context. The default value is `false`.
+- `processing_config.unstructured_processing_config.parsing_config`: (`OBJECT`) The ingestion configuration for how to parse the document. An empty object causes the request to be rejected with the status `INVALID_ARGUMENT`. If provided, it must include *one* of the following:
   - `layout_parsing_config`: (`OBJECT`) Layout parsing will be used. This object has no properties.
   - `digital_parsing_config`: (`OBJECT`) Digital parsing will be used. This object has no properties.
 - `processing_config.unstructured_processing_config.embedding_config.mode`:
@@ -252,9 +310,6 @@ The following optional settings are available for document data stores:
 
 You can also add metadata to your data store. For more information, see
 [Add metadata for your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#add-metadata).
-
-> [!NOTE]
-> **Note:** The embedding model that managed ingestion uses is fixed to [`gemini-embedding-2`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings.md.txt#use-gemini) with 768 output dimensionality. This cannot be changed.
 
 #### Examples
 
@@ -313,10 +368,84 @@ wait(op)
 **Sample response**
 
 ```json
+{
   "name": "projects/acme-prod/locations/us-east4/dataStores/acme-financials",
   "documentType": "UNSTRUCTURED",
   "state": "ACTIVE",
   "collectionName": "projects/acme-prod/locations/us-east4/collections/google-acme-financials"
+}
+```
+
+### Optional settings for video data stores
+
+The following optional settings are available for video data stores:
+
+- `processing_config.video_processing_config.segmentation_config`: (`OBJECT`) The ingestion configuration for how to segment the video. An empty object causes the request to be rejected with the status `INVALID_ARGUMENT`. If provided, the ingestion configuration must include:
+  - `fixed_window_config`: (`OBJECT`) Has the following properties:
+    - `segment_duration`: (`STRING`) The maximum number of seconds in a segment. The minimum value is `5.01s` and the maximum value is `80s`. The default is `30s`.
+- `processing_config.video_processing_config.embedding_config.audio_mode`: (`STRING`) The audio mode to use. Only supported when `document_type` is `VIDEO`. The default value is `DISABLED` if not specified. See [Video audio](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#video-audio) for more information. Can be:
+  - `ENABLED`: Multiplexes the first audio track into the embedding alongside the frames.
+  - `DISABLED`: Uses frames only.
+  - `AUDIO_MODE_UNSPECIFIED`: Same as `DISABLED`.
+
+#### Examples
+
+The following examples demonstrate how to create a video data store.
+
+### curl
+
+```console
+  curl -X POST -H "${AUTH}" -H "Content-Type: application/json" \
+  "${INGEST}/dataStores?data_store_id=acme-training-video" \
+  -d '{
+    "display_name": "Acme training video",
+    "document_type": "VIDEO",
+    "processing_config": {
+      "video_processing_config": {
+        "segmentation_config": {
+          "fixed_window_config": {
+            "segment_duration": "20s"
+          }
+        },
+        "embedding_config": {
+          "audio_mode": "ENABLED"
+        }
+      }
+    }
+  }'
+```
+
+### Python
+
+```python
+  op = session.post(
+    INGEST + "/dataStores",
+    params={"data_store_id": "acme-training-video"},
+    json={
+        "display_name": "Acme training video",
+        "document_type": "VIDEO",
+        "processing_config": {
+            "video_processing_config": {
+                "segmentation_config": {
+                    "fixed_window_config": {"segment_duration": "20s"}
+                },
+                "embedding_config": {"audio_mode": "ENABLED"},
+            }
+        },
+    },
+  ).json()
+
+  wait(op)
+```
+
+**Sample response**
+
+```json
+{
+  "name": "projects/acme-prod/locations/us-east4/dataStores/acme-training-video",
+  "documentType": "VIDEO",
+  "state": "ACTIVE",
+  "collectionName": "projects/acme-prod/locations/us-east4/collections/google-acme-training-video"
 }
 ```
 
@@ -337,9 +466,9 @@ To define metadata:
    - **`name`**: The file's name in the data store. The last segment of the
      name is used as an ID for the Data Object created for the file.
 
-   - **`content.gcsUri`**: The URI of the document in Cloud Storage.
+   - **`content.gcsUri`**: The URI of the file in Cloud Storage.
 
-   - **`metadata.value`** : The document's metadata. The metadata properties are
+   - **`metadata.value`** : The file's metadata. The metadata properties are
      defined in a schema that you specify when you create your data store.
      For more information, see [Add a metadata schema](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#add-metadata-schema).
 
@@ -361,7 +490,7 @@ You will use the JSONL files you created as input URIs when you
 You can provide a metadata schema in the top-level `document_metadata_schema`
 property in the data store's JSON configuration. This defines a contract for the
 metadata you can associate with your documents, which can be retrieved per
-document or used to [filter](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/query.md.txt) search results.
+file or used to [filter](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/query.md.txt) search results.
 
 Metadata properties must match the schema you provide when you create the data
 store. The schema closely follows JSON Schema Draft 7. The following data types
@@ -375,8 +504,8 @@ are supported:
 - `array`
 
 Property names can use only letters, digits, underscores (`_`), and hyphens
-(`-`), and must not start with `google` (any case). The prefix is reserved
-for fields the service writes.
+(`-`), and must not start with `google` (any case), which is a reserved prefix
+for properties the service writes.
 
 You can add properties later with a `PATCH` request. Properties in the schema
 cannot be removed or have their data type changed. For more information,
@@ -394,6 +523,23 @@ The following example defines a metadata schema with `category`, `year`,
       "year":     {"type": "integer"},
       "tags":     {"type": "array", "items": {"type": "string"}},
       "issuer":   {"type": "object", "properties": {"country": {"type": "string"}}}
+    }
+  }
+}
+```
+
+Metadata is particularly useful for videos. The following example defines a
+metadata schema for a video with `series`, `language`, and `year` metadata
+properties.
+
+```json
+"document_metadata_schema": {
+  "schema": {
+    "type": "object",
+    "properties": {
+      "series":     {"type": "string"},
+      "language":   {"type": "string"},
+      "year":       {"type": "integer"}
     }
   }
 }
@@ -431,16 +577,18 @@ curl -X PATCH -H "${AUTH}" -H "Content-Type: application/json" \
 "region": {"type": "string"}}}}}'
 ```
 
-### Document segmentation
+### Document file segmentation
 
-When [creating your data store](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#create-data-store), you can specify how
-the managed ingestion pipeline should attempt to segment your documents:
+When [creating your data store](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#create-data-store), you can specify how the
+managed ingestion pipeline should attempt to segment your document files:
 
 - [Page segmentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#page-segmentation) (`processing_config.segmentation_config.page_segmentation_config`):
-  The managed ingestion attempts to segment documents by page.
+  The managed ingestion attempts to segment document files by
+  page.
 
 - [Chunk segmentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#chunk-segmentation) (`processing_config.segmentation_config.chunk_segmentation_config`):
-  The managed ingestion segments documents into separate chunks.
+  The managed ingestion segments document files into separate
+  chunks.
 
 If not specified, the default is chunk segmentation. If both are specified,
 the request fails.
@@ -454,8 +602,7 @@ file, they are segmented into pages up to 2.5 MB in size.
 
 Page segmentation is optimized for document retrieval, such as applications
 that return PDFs or Word documents with each search result. For more information,
-see [Chunk documents for
-RAG](https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents#parse-chunk-rag).
+see [Chunk documents for RAG](https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents.md.txt#parse-chunk-rag).
 
 #### Chunk segmentation
 
@@ -480,6 +627,37 @@ Small chunks:
 For most long form content, a chunk size of 500 tokens works well. Smaller
 chunk sizes are better for short, fact-based content or retrieving compact,
 precise passages of text.
+
+### Video segmentation
+
+A short segment duration (`10s` to `20s`) gives more precise timestamps and
+answers, and it is the right choice when a query maps to a specific moment: a demo
+step, a slide, a product shot.
+
+A long segment duration (`60s` to `80s`) gives each embedding greater context
+and produces far fewer segments to store and search.
+
+The default (`30s`) provides a balance between the two.
+
+You cannot change segment duration after ingestion without re-importing,
+but you can `PATCH` the data store and re-import; each file's document ID is
+stable, so the re-import replaces the old segments rather than adding to them.
+
+### Video audio
+
+When `processing_config.video_processing_config.embedding_config.audio_mode`
+is set to `ENABLED`, managed ingestion uses the dialog audio
+content from the video for embedding generation. The first audio track is
+multiplexed into the same multimodal embedding as the video file it's
+contained in, and a search query matches the video if it matches either the
+dialog audio or the video content.
+
+Only the first audio track is used. If a video has multiple audio tracks, the
+other tracks are ignored. If you need to use a different audio track, add it to
+a separate video file as the first audio track and re-import.
+
+> [!NOTE]
+> **Note:** Audio is always transcoded if present. Setting `audio_mode` to `ENABLED` only affects embedding generation.
 
 ### Input URIs
 
@@ -607,7 +785,7 @@ Collection in Agent Retrieval using public Agent Retrieval APIs and can
 be used like any other Agent Retrieval Collection. The Collection is empty
 until the import operation completes.
 
-For information on how to query the Collection, see [Search your documents](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#search).
+For information on how to query the Collection, see [Search your files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#search).
 
 > [!WARNING]
 > **Warning:** Don't modify the Collection schema. The managed ingestion pipeline writes against it.
@@ -626,6 +804,17 @@ curl -H "${AUTH}" "${INGEST}/dataStores/acme-financials"
 data_store = session.get(INGEST + "/dataStores/acme-financials").json()
 collection_name = data_store["collectionName"]
 print(collection_name)
+```
+
+The following JSON example demonstrates a typical response.
+
+```json
+{
+  "name": "projects/acme-prod/locations/us-east4/dataStores/acme-financials",
+  "documentType": "UNSTRUCTURED",
+  "state": "ACTIVE",
+  "collectionName": "projects/acme-prod/locations/us-east4/collections/google-acme-financials"
+}
 ```
 
 #### Tracking import progress
@@ -669,6 +858,9 @@ docs = session.get(INGEST + "/dataStores/acme-financials/documents").json()
 print(len(docs.get("documents", [])))
 ```
 
+> [!NOTE]
+> **Note:** Expect importing video files to take substantially longer than importing document files. Videos are transcoded and embedded segment by segment. Be aware that counts are by file, and a long video import may appear stalled while transcoding and embedding is in progress.
+
 #### Re-running an import operation
 
 Running additional import operations on the same bucket only processes files
@@ -676,9 +868,9 @@ that have been modified or added. A file that has already been imported and is
 unchanged is skipped.
 
 > [!NOTE]
-> **Note:** If a document has already been imported and is renamed or moved, it will be imported again. This can cause document contents to be returned in search results multiple times. To fix this, see [Purge files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#purge).
+> **Note:** If a file has already been imported and is renamed or moved, it will be imported again. This can cause file contents to be returned in search results multiple times. To fix this, see [Purge files](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#purge).
 
-## Search your documents
+## Search your files
 
 The [Collection managed ingestion creates](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#collection) for you
 is just like a regular Agent Retrieval Collection. You
@@ -686,13 +878,18 @@ can [query it and filter the results](https://docs.cloud.google.com/gemini-enter
 [rerank](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/reranking.md.txt), [index](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/indexes/indexes.md.txt),
 and more.
 
+You can use the underlying Agent Retrieval APIs, or you can use the
+managed ingestion SearchDocuments API, which simplifies many
+common search tasks. For more information, see
+[Search managed ingestion data with the SearchDocuments API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/searchdocuments-api.md.txt).
+
 > [!IMPORTANT]
 > **Important:** Your request should specify `RETRIEVAL_QUERY` for the `task_type`. You don't specify an embedding model; the server reads it from the Collection and embeds your query text with the same model that embedded the segments. The embedding call runs with your credentials, so you need `roles/aiplatform.user` on the project; without it search fails with `403 PERMISSION_DENIED` on `aiplatform.endpoints.predict`.
 
 ### Examples
 
-The following example demonstrate how to search the contents of the files
-imported from a data store.
+The following example demonstrates how to search the contents of files imported
+from a data store.
 
 ### curl
 
@@ -747,31 +944,47 @@ for hit in response.results:
     print(data["google_unstructured_details"]["content_snippet"][:200])
 ```
 
+The parent is the ID of the Collection, not the data store. Use the Collection
+name obtained in the [previous section](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#collection).
+
+`search_field` must be `multimodal_embedding` whether the data store contains
+document or video files.
+
 ### Search results
 
-Each search result contains the following properties:
+You must specify `output_fields` in your search request to specify which
+properties you want returned. If you don't specify `output_fields`, only the
+`distance` and `data_object_id` are returned.
+
+Search results can contain the following properties:
 
 | Property | Type | Description |
 |---|---|---|
 | `google_document_id` | string | The document the segment came from. |
-| `google_customer_uri` | string | Your original `gs://` URI for citation. |
+| `google_customer_uri` | string array | Your original `gs://` URI for citation. |
 | `google_modality` | string | `UNSTRUCTURED` or `VIDEO`. |
+| `google_unstructured_details` | object | Details for unstructured content. Empty if `google_modality` is `VIDEO`. |
 | `google_unstructured_details.content_snippet` | string | The segment text. |
 | `google_unstructured_details.start_page` / `end_page` | integer | Page span of the chunk. Populated only with page segmentation, which requires digital parsing; empty for chunk segmentation. |
-| `google_video_details.start_offset_nanos` / `end_offset_nanos` | integer | Time span of a video segment. |
+| `google_video_details` | object | Details for video content. Empty if `google_modality` is `UNSTRUCTURED`. |
+| `google_video_details.start_offset_nanos` / `end_offset_nanos` | integer | Time span of a video segment in nanoseconds. |
 | `multimodal_embedding` | Vector, dense, 768 dims | The chunk embedding from `gemini-embedding-2`. |
 | `metadata` | object | Copied from the document onto each of its segments, unprefixed and nested as declared (such aS `category` or `issuer.country`). |
 
-The properties`start_page`, `end_page`, `start_offset_nanos`, and
-`end_offset_nanos` are always returned, regardless of the document type
-specified.
-
-For text documents, `start_page` and `end_page` are only populated if
+For document files, `start_page` and `end_page` are only populated if
 [page segmentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#page-segmentation) was specified when the data store
 was [created](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#create-data-store).
 
+Offsets are in nanoseconds, and are relative to the source video. Divide
+by 1,000,000,000 for the seconds you need to build a deep link or a player seek.
+
 The properties in `metadata` correspond to the JSON schema provided during
 [import](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores.md.txt#import-data-store).
+
+For video files, several consecutive segments from the same video often match
+one query. Group hits by `google_document_id` and keep the earliest
+`start_offset_nanos` in each run if you want one result per scene rather than
+one per segment.
 
 ## Purge files
 
@@ -780,7 +993,7 @@ Cloud Storage with each line containing the ID of a file you want
 to purged. Pass the URIs of the text files to a `purgeDocuments`.
 
 The response doesn't indicate which files are purged. To verify a file has been
-purged, call `GetDocument`. The response will return 404.
+purged, call `GetDocument`. The response will return the status `404`.
 
 Set `force` to `false` to test the purge operation first. This will log the
 files that will be purged to the `error_gcs_prefix` you specify.

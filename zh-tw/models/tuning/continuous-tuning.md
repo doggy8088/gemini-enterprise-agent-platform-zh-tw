@@ -2,7 +2,7 @@
 title: "持續微調"
 original_title: "Continuous tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/continuous-tuning"
-lastmod: "2026-11-24T18:03:18+00:00"
+lastmod: "2026-12-04T22:23:25+00:00"
 ---
 
 持續微調讓你透過增加更多訓練週期或訓練範例，繼續微調已微調的模型或[模型檢查點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/checkpoints.md.txt)。使用已微調的模型或檢查點作為基礎模型，能讓微調實驗更有效率。
@@ -20,6 +20,8 @@ lastmod: "2026-11-24T18:03:18+00:00"
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
@@ -238,7 +240,12 @@ $'{
     import time
 
     from google import genai
-    from google.genai.types import HttpOptions, TuningDataset, CreateTuningJobConfig
+    from google.genai.types import (
+        HttpOptions,
+        TuningDataset,
+        TuningValidationDataset,
+        CreateTuningJobConfig,
+    )
 
     # TODO(developer): Update and un-comment below line
     # tuned_model_name = "projects/123456789012/locations/us-central1/models/1234567890@1"
@@ -249,7 +256,7 @@ $'{
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
@@ -263,10 +270,12 @@ $'{
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)

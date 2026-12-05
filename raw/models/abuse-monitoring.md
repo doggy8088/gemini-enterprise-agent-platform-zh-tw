@@ -81,12 +81,15 @@ providing Generative AI Services to customers.
   This means that customers with a Google Cloud Master Agreement are exempt
   from human review for this abuse monitoring by default.
 
-- **Models in scope** : [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
+- **Models in scope** : [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
   (Google Frontier Model),
+  [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+  (Google Frontier Cyber Model),
+  [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) (Google Frontier Model),
   [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
   (Google Frontier Cyber Model),
   [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber)
-  (Google Frontier Cyber Model)
+  (Google Frontier Cyber Model).
 
 - **Services in scope**: Google's Generative AI Services.
 

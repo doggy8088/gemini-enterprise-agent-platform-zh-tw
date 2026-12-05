@@ -1,5 +1,10 @@
 The Gemini 4 model family includes the following models:
 
+- **[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)**
+  (`gemini-4-neon`): High-performance coding, multi-step
+  reasoning, and multimodal understanding at low latency for agentic
+  workflows.
+
 - **[Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)**
   (`gemini-4-hydrogen`): Built
   for speed and efficiency across everyday coding and agentic workflows,
@@ -19,7 +24,8 @@ This guide shows you how to make your first Gemini 4 request,
 describes what's new in Gemini 4, and explains what changes when
 you migrate from Gemini 3.8 Flash or Gemini 3.1 Pro. For
 model-specific details, see the
-[developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt),
+[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt),
+the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt),
 the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt),
 and the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt).
 
@@ -41,9 +47,10 @@ pip install --upgrade "google-genai>=2.34.0"
 ### Set environment variables
 
 Replace <var translate="no">GOOGLE_CLOUD_PROJECT</var> with your Google Cloud project ID.
-Gemini 4 Hydrogen and Gemini 4 Carbon are available on the
-`global` endpoint and in the `us` and `eu` multi-regions (Gemini 4 Argon
-is also available in `europe-west2` and `asia-southeast1`):
+Gemini 4 Neon, Gemini 4 Hydrogen, and Gemini 4 Carbon
+are available on the `global` endpoint and in the `us` and `eu` multi-regions
+(Gemini 4 Argon is also available in `europe-west2` and
+`asia-southeast1`):
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
@@ -94,12 +101,12 @@ includes both input and output tokens (where output includes thinking, function
 calls, and the final response). Output can use up to 1,048,576 tokens minus your
 input tokens. By default, a single synchronous request generates up to 65,536
 output tokens (or 32,768 tokens for non-streaming direct HTTP requests on
-4 Carbon and 4 Argon).
+Carbon and 4 Argon).
 
 ### Long decodes
 
 When a single turn requires more than 65,536 output tokens (or 32,768 tokens for
-non-streaming foreground calls on 4 Carbon and
+non-streaming foreground calls on Carbon and
 4 Argon), such as formal proofs, complex math or science
 problems, or multi-file code generation, Gemini 4 models
 support long decodes up to 1,048,576 tokens (minus your input tokens) on both the
@@ -108,7 +115,7 @@ support long decodes up to 1,048,576 tokens (minus your input tokens) on both th
 (`google-genai >= 2.34.0` for Python, `@google/genai >= 2.32.0` for
 JavaScript/TypeScript, Go `>= 1.77.0`, Java `>= 1.80.0`), setting
 `max_output_tokens` greater than 65,536 (or greater than 32,768 for
-non-streaming calls on 4 Carbon and
+non-streaming calls on Carbon and
 4 Argon) automatically follows `continuation_token` across
 segments
 to return a single response or stream. On the Interactions API, you can
@@ -120,7 +127,8 @@ chain `continuation_token` manually in stored (`store=true`) or stateless
 > **Note:** **Known issue** : Long decoding (`continuation_token`) on both the Interactions API and `GenerateContent` (`generateContent` and `streamGenerateContent`) is supported only in the `v1beta1` API (not `v1`) on Agent Platform. The Google Gen AI SDK uses `v1beta1` by default unless you explicitly set `api_version='v1'`; for direct REST calls, use the `/v1beta1/` endpoint path.
 
 For code samples, SDK version requirements, and implementation rules, see the
-[developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes),
+[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#long-decodes),
+the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes),
 the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes),
 or the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt#long-decodes).
 
@@ -129,10 +137,15 @@ or the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemin
 Use `thinking_level` to control how much the model reasons before it responds.
 Gemini 4 models support `LOW`, `MEDIUM` (default on
 `gemini-4-carbon` and `gemini-4-argon`), and
-`HIGH` (default on `gemini-4-hydrogen`,
+`HIGH` (default on `gemini-4-neon`,
+`gemini-4-neon-cyber-permissive`,
+`gemini-4-hydrogen`,
 `gemini-4-carbon-cyber-permissive`, and
-`gemini-4-argon-cyber-permissive`). `gemini-4-hydrogen`
-also supports `XHIGH` for extended reasoning depth:
+`gemini-4-argon-cyber-permissive`).
+`gemini-4-neon`,
+`gemini-4-neon-cyber-permissive`, and
+`gemini-4-hydrogen`
+also support `XHIGH` for extended reasoning depth:
 
 ```python
 from google import genai
@@ -174,14 +187,15 @@ and `top_k`, as Gemini 3 models do. To control output, use
 
 ## Migrate from Gemini 3 models
 
-When migrating from Gemini 3.8 Flash to Gemini 4 Hydrogen, or
-from Gemini 3.1 Pro to Gemini 4 Carbon or
-Gemini 4 Argon, account for the following behavioral differences in
-Gemini 4 models:
+When migrating from Gemini 3.8 Flash to Gemini 4 Neon or
+Gemini 4 Hydrogen, or from Gemini 3.1 Pro to
+Gemini 4 Neon, Gemini 4 Carbon, or Gemini 4 Argon,
+keep the following behavioral differences in mind for Gemini 4
+models:
 
 | Area | Gemini 3 models | Gemini 4 models | What to do |
 |---|---|---|---|
-| Input and output token limits | Separate input (1,048,576) and output (65,536) limits | Unified 1,048,576-token limit across input and output (where output includes thinking, function calls, and the final response); 65,536-token default single-request output limit (32,768 tokens for non-streaming direct HTTP requests on 4 Carbon and 4 Argon), extensible up to 1,048,576 tokens using long decodes | Budget input and output together. Upgrade to the latest Google Gen AI SDK and set `max_output_tokens` greater than 65,536 (or use `background=true` or `continuation_token` in custom loops) on the Interactions API or `GenerateContent` for outputs over the single-request limit. |
+| Input and output token limits | Separate input (1,048,576) and output (65,536) limits | Unified 1,048,576-token limit across input and output (where output includes thinking, function calls, and the final response); 65,536-token default single-request output limit (32,768 tokens for non-streaming direct HTTP requests on Carbon and 4 Argon), extensible up to 1,048,576 tokens using long decodes | Budget input and output together. Upgrade to the latest Google Gen AI SDK and set `max_output_tokens` greater than 65,536 (or use `background=true` or `continuation_token` in custom loops) on the Interactions API or `GenerateContent` for outputs over the single-request limit. |
 | `thinking_budget` | Mapped to a thinking level | Returns an HTTP `400` error | Use `thinking_level`. |
 | `thinking_level="MINIMAL"` | Supported | Returns an HTTP `400` error | Use `LOW`. |
 | Explicit context caching | Supported | Not supported | Remove `cached_content` references and put static content (4,096 tokens or more) at the start of your prompts. |
@@ -191,23 +205,26 @@ Gemini 4 models:
 To migrate from `gemini-3.8-flash` or
 `gemini-3.1-pro-preview`, do the following:
 
-1. Change the model ID to `gemini-4-hydrogen` (from
-   `gemini-3.8-flash`) or `gemini-4-carbon`
-   or `gemini-4-argon` (from
-   `gemini-3.1-pro-preview`) and upgrade to the latest
-   Google Gen AI SDK (`google-genai >= 2.34.0` for Python,
-   `@google/genai >= 2.32.0` for JavaScript/TypeScript).
+1. Change the model ID to `gemini-4-neon` or
+   `gemini-4-hydrogen` (from
+   `gemini-3.8-flash`), or to
+   `gemini-4-neon`, `gemini-4-carbon`, or
+   `gemini-4-argon` (from `gemini-3.1-pro-preview`),
+   and upgrade the Google Gen AI SDK (`google-genai >= 2.34.0` for
+   Python, `@google/genai >= 2.32.0` for JavaScript/TypeScript).
 
 2. Account for the unified 1,048,576-token input and output limit and the
    65,536-token single-request output cap (32,768 tokens for non-streaming
-   foreground calls on 4 Carbon and
+   foreground calls on Carbon and
    4 Argon), or configure
-   [long decodes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes) for
+   [long decodes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#long-decodes) for
    larger outputs on the Interactions API or `GenerateContent`.
 
 3. Replace `thinking_budget` and `thinking_level="MINIMAL"` with
    `thinking_level` set to `LOW`, `MEDIUM`, `HIGH`, or `XHIGH` (`XHIGH` is
-   supported on `gemini-4-hydrogen`).
+   supported on `gemini-4-neon`,
+   `gemini-4-neon-cyber-permissive`, and
+   `gemini-4-hydrogen`).
 
 4. Remove explicit `cached_content` references.
 
@@ -217,24 +234,28 @@ To migrate from `gemini-3.8-flash` or
 
 6. Remove `temperature`, `top_p`, and `top_k`, which have no effect.
 
-## Gemini 4 Carbon for cyber and Gemini 4 Argon Cyber Permissive
+## Gemini 4 Neon for cyber, Gemini 4 Carbon for cyber, and Gemini 4 Argon Cyber Permissive
 
-Gemini 4 Carbon for cyber and
+Gemini 4 Neon for cyber,
+Gemini 4 Carbon for cyber, and
 Gemini 4 Argon Cyber Permissive are versions of
-Gemini 4 Carbon and Gemini 4 Argon for defensive
-cybersecurity use cases, available behind an allowlist. For differences and
-access, see
-[Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) and
+Gemini 4 Neon, Gemini 4 Carbon, and Gemini 4 Argon
+for defensive cybersecurity use cases, available behind an allowlist. For
+differences and access, see
+[Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber),
+[Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber), and
 [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber).
 
 ## What's next
 
-- Read the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt),
+- Read the [developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt),
+  the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt),
   the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt),
   and the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt).
 
-- See the [Gemini 4 Hydrogen model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt),
-  the [Gemini 4 Carbon model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt), and the
+- See the [Gemini 4 Neon model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt), the
+  [Gemini 4 Hydrogen model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt), the
+  [Gemini 4 Carbon model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt), and the
   [Gemini 4 Argon model page](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) for
   specifications, supported features, and locations.
 

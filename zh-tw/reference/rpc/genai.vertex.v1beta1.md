@@ -2,7 +2,7 @@
 title: "套件 genai.vertex.v1beta1"
 original_title: "Package genai.vertex.v1beta1"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/genai.vertex.v1beta1"
-lastmod: "2026-11-13T21:15:42+00:00"
+lastmod: "2026-12-01T21:37:31+00:00"
 ---
 
 ## 索引
@@ -714,7 +714,7 @@ InteractionService.DeleteInteraction 的回應。
 | Fields ||
 |---|---|
 | `sources[]` | `Source` |
-| `environment_id` | `string` 選填。互動的環境 ID。若指定，請求將更新現有環境，而不是建立新的環境。 |
+| `environment_id` | `string` 選填。互動的環境 ID。若指定，請求將更新現有環境，而不是建立新的環境；僅供建立時使用的欄位（`env` 與 `sources`）在繼續使用現有環境時無法更新。 |
 | Union field `network`. 環境的網路設定。`network` can be only one of the following: ||
 | `network_allowlist` | `EnvironmentNetworkEgressAllowlist` 僅允許特定網域。 |
 | `network_mode` | `NetworkMode` 網路出口模式。 |

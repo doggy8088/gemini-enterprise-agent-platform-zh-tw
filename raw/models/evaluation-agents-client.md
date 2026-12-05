@@ -1,19 +1,3 @@
-> [!WARNING]
->
-> **Preview**
->
->
-> This feature is
->
-> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
-> [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1).
->
-> Pre-GA features are available "as is" and might have limited support.
->
-> For more information, see the
-> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
-
 After you build and evaluate your generative AI model, you might use the model to build
 an agent such as a chatbot. The Gemini Enterprise Agent Platform Evals lets you measure your
 agent's ability to complete tasks and goals for your use case.

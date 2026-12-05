@@ -2,7 +2,7 @@
 title: "快速模式 API 快速入門"
 original_title: "Express Mode API Quickstart"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/express-mode/express-mode-api-quickstart"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T21:28:00+00:00"
 ---
 
 > [!WARNING]
@@ -23,7 +23,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 
 > [!NOTE]
 > 如要查看快速模式 Agent Platform 的範例，
-> 請在下列其中一個環境中執行「Getting started with Gemini using Agent Platform in Express Mode」筆記本：
+> 請在下列其中一個環境中執行「Getting started with Gemini using the Gemini Enterprise Agent Platform in Express Mode」筆記本：
 >
 > [![](https://docs.cloud.google.com/static/vertex-ai/images/colab-logo-32px.png)Open in Colab](https://colab.research.google.com/github/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_express.ipynb)
 >

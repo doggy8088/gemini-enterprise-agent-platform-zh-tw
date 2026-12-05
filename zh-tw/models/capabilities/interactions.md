@@ -2,7 +2,7 @@
 title: "Interactions API"
 original_title: "Interactions"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions"
-lastmod: "2026-11-24T18:01:23+00:00"
+lastmod: "2026-12-04T06:09:00+00:00"
 ---
 
 Interactions API 提供統一且具狀態的介面，可使用 Gemini 模型與託管於 Gemini Enterprise Agent Platform 的代理程式，建構生成式 AI 應用程式與代理程式工作流程。`generateContent` API 仍與 Interactions API 並行獲得完整支援。
@@ -34,6 +34,8 @@ Interactions API 以 [`Interaction`](https://docs.cloud.google.com/gemini-enterp
 - [Gemini Omni Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview.md.txt) preview
 - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt)
 - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -71,7 +73,7 @@ Interactions API 預設會將互動儲存在伺服器上（`store=true`）7 天�
 
 Interactions API 對請求酬載與多模態輸入設有下列限制：
 
-- **請求酬載限制**：同步與串流 `interactions.create` 請求的壓縮後 HTTP 請求酬載不得超過 256 MiB。當 `service_tier` 設定為 `deferred` 時（須同時將 `background` 與 `store` 設為 `true`），未壓縮的請求不得超過 9.75 MiB。
+- **請求酬載限制**：同步與串流 `interactions.create` 請求的壓縮後 HTTP 請求酬載不得超過 256 MiB。當您使用 [Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)（`service_tier="deferred"`，須同時設定 `background=true` 與 `store=true`）時，未壓縮的請求不得超過 9.75 MiB。
 - **Cloud Storage 檔案的 URI 限制**：標準 Gemini 模型互動請求每個請求最多支援 100 個不重複的 Cloud Storage（`gs://`）URI，包括透過 `previous_interaction_id` 從先前對話回合延續而來的 URI。託管代理程式互動、Gemini Omni 模型與 Lyria 3 模型不受此 100 個 URI 限制。權限與多回合 URI 處理方式，請參閱[存取已上傳的 Cloud Storage 檔案](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions/developer-guide.md.txt#access-storage-files)。
 - **多模態項目與 token 限制**：標準 Gemini 模型接受與 `generateContent` 相同的各模態項目數量（圖片與 PDF 合計最多 3,000 個、音訊檔案最多 1,000 個、影片最多 10 部，納入純文字檔案時多模態檔案合計最多 6,500 個），並受模型 1,048,576-token 上下文視窗的限制。單一 Cloud Storage 檔案不得超過 2 GiB 減 500 KiB，公開 HTTP 或 HTTPS URL 不得超過 15 MiB。若要在單一請求中傳送超過 100 個檔案，請在請求酬載限制內以內嵌方式傳遞額外附件，或呼叫 [`generateContent`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt)。
 
@@ -98,6 +100,7 @@ Interactions API 的使用量依 token 消耗量計費。
 
 - **手動取消**：若互動在完成前被取消（例如送出取消請求），系統會就取消當下已消耗的 token 向您收費。
 - **失敗的請求**：若互動請求因內部系統錯誤或後端故障而失敗，您無須為該失敗的請求付費。
+- **[Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)模型呼叫**：`service_tier="deferred"` 的模型呼叫按折扣費率計費。如要瞭解各回合結果的計費方式，請參閱[定價與計費](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt#pricing)。
 
 ### 安全性與法規遵循
 
@@ -127,3 +130,4 @@ Interactions API 支援下列[安全控制](https://docs.cloud.google.com/gemini
 - 試用 [Interactions API 快速入門筆記本](https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_interactions_api.ipynb)。
 - 在 [Interactions API 參考文件](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api.md.txt)中探索方法與資源結構定義。
 - 瞭解如何[與託管代理程式互動](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/interact-with-agents.md.txt)，以及[使用 Gemini Deep Research Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research.md.txt)。
+- 在[使用 Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)中，以折扣費率執行非同步背景模型呼叫。

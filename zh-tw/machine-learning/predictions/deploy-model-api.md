@@ -2,7 +2,7 @@
 title: "使用 gcloud CLI 或 Gemini Enterprise API 部署模型"
 original_title: "Deploy a model by using the gcloud CLI or Gemini Enterprise API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api"
-lastmod: "2026-11-23T19:50:13+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 <br />
@@ -36,7 +36,7 @@ lastmod: "2026-11-23T19:50:13+00:00"
 在使用下列任何請求資料之前，請先進行以下替換：
 
 - <var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。
-- <var translate="no">PROJECT_ID</var>：您的 [專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。 .
+- <var translate="no">PROJECT_ID</var>：您的 [專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。
 - <var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。
 
 
@@ -146,7 +146,8 @@ endpoint_id = endpoint.name.split("/")[-1]
 - <var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。
 - <var translate="no">MODEL_ID</var>：要部署的模型的 ID。
 - <var translate="no">DEPLOYED_MODEL_NAME</var>：`DeployedModel` 的名稱。您也可以使用 `Model` 的顯示名稱作為 `DeployedModel` 的名稱。
-- <var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。
+- <var translate="no">MACHINE_TYPE</var>：選用。此部署中每個節點使用的機器資源，預設設定為 `n1-standard-2`。[進一步瞭解機器類型。](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute.md.txt)
+- <var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。此值必須大於或等於 1。如果省略 `--min-replica-count` 旗標，值預設為 1。
 - <var translate="no">MAX_REPLICA_COUNT</var>：此部署的節點數量上限。節點數量可視推論負載需要增加或減少，最多不超過此節點數量，最少不低於節點數量下限。如果省略 `--max-replica-count` 旗標，節點數量上限會設為 `--min-replica-count` 的值。
 
 
@@ -166,6 +167,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID\
   --region=LOCATION_ID \
   --model=MODEL_ID \
   --display-name=DEPLOYED_MODEL_NAME \
+  --machine-type=MACHINE_TYPE \
   --min-replica-count=MIN_REPLICA_COUNT \
   --max-replica-count=MAX_REPLICA_COUNT \
   --traffic-split=0=100
@@ -181,6 +183,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID`
   --region=LOCATION_ID `
   --model=MODEL_ID `
   --display-name=DEPLOYED_MODEL_NAME `
+  --machine-type=MACHINE_TYPE `
   --min-replica-count=MIN_REPLICA_COUNT `
   --max-replica-count=MAX_REPLICA_COUNT `
   --traffic-split=0=100
@@ -196,6 +199,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID^
   --region=LOCATION_ID ^
   --model=MODEL_ID ^
   --display-name=DEPLOYED_MODEL_NAME ^
+  --machine-type=MACHINE_TYPE ^
   --min-replica-count=MIN_REPLICA_COUNT ^
   --max-replica-count=MAX_REPLICA_COUNT ^
   --traffic-split=0=100
@@ -229,6 +233,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID\
   --region=LOCATION_ID \
   --model=MODEL_ID \
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE \
   --min-replica-count=MIN_REPLICA_COUNT \
   --max-replica-count=MAX_REPLICA_COUNT \
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
@@ -244,6 +249,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID`
   --region=LOCATION_ID `
   --model=MODEL_ID `
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE `
   --min-replica-count=MIN_REPLICA_COUNT `
   --max-replica-count=MAX_REPLICA_COUNT `
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
@@ -259,10 +265,77 @@ gcloud ai endpoints deploy-model ENDPOINT_ID^
   --region=LOCATION_ID ^
   --model=MODEL_ID ^
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE ^
   --min-replica-count=MIN_REPLICA_COUNT ^
   --max-replica-count=MAX_REPLICA_COUNT ^
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
 ```
+
+#### 指定 GPU
+
+您可以選擇在 `DeployedModel` 的每個節點上使用 GPU，以加速提供預測。不過，GPU 只對特定類型的機器學習模型有用。[瞭解何時使用 GPU，以及哪些 GPU 設定適用於每種機器類型。](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute#gpus)
+
+使用 `--accelerator` 旗標指定要使用的 GPU 種類，以及每個副本要使用的 GPU 數量。例如，如要在每個節點上使用 2 個 NVIDIA Tesla T4 GPU，請執行下列指令：
+
+
+請執行
+
+[gcloud ai endpoints deploy-model](https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model.md.txt)
+
+指令：
+
+#### Linux、macOS 或 Cloud Shell
+
+> [!NOTE]
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init)；或 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)，使用驗證與專案初始化 Google Cloud CLI。
+
+```bash
+gcloud ai endpoints deploy-model ENDPOINT_ID\
+  --region=LOCATION_ID \
+  --model=MODEL_ID \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --machine-type=MACHINE_TYPE \
+  --accelerator=count=2,type=nvidia-tesla-t4 \
+  --min-replica-count=MIN_REPLICA_COUNT \
+  --max-replica-count=MAX_REPLICA_COUNT \
+  --traffic-split=0=100
+```
+
+#### Windows（PowerShell）
+
+> [!NOTE]
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init)；或 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)，使用驗證與專案初始化 Google Cloud CLI。
+
+```bash
+gcloud ai endpoints deploy-model ENDPOINT_ID`
+  --region=LOCATION_ID `
+  --model=MODEL_ID `
+  --display-name=DEPLOYED_MODEL_NAME `
+  --machine-type=MACHINE_TYPE `
+  --accelerator=count=2,type=nvidia-tesla-t4 `
+  --min-replica-count=MIN_REPLICA_COUNT `
+  --max-replica-count=MAX_REPLICA_COUNT `
+  --traffic-split=0=100
+```
+
+#### Windows（cmd.exe）
+
+> [!NOTE]
+> **注意：** 請確認您已透過執行 [gcloud init](https://docs.cloud.google.com/sdk/gcloud/reference/init)；或 [gcloud auth login](https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt) 與 [gcloud config set project](https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt)，使用驗證與專案初始化 Google Cloud CLI。
+
+```bash
+gcloud ai endpoints deploy-model ENDPOINT_ID^
+  --region=LOCATION_ID ^
+  --model=MODEL_ID ^
+  --display-name=DEPLOYED_MODEL_NAME ^
+  --machine-type=MACHINE_TYPE ^
+  --accelerator=count=2,type=nvidia-tesla-t4 ^
+  --min-replica-count=MIN_REPLICA_COUNT ^
+  --max-replica-count=MAX_REPLICA_COUNT ^
+  --traffic-split=0=100
+```
+
+如果您使用 GPU，`DeployedModel` 就不會根據預測流量自動擴縮，而是始終以您使用 `--min-replica-count` 旗標指定的節點數量執行。
 
 ### REST
 
@@ -303,21 +376,21 @@ POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locati
     "model": "projects/PROJECT/locations/us-central1/models/MODEL_ID",
     "displayName": "DEPLOYED_MODEL_NAME",
     "dedicatedResources": {
-       "machineSpec": {
-         "machineType": "MACHINE_TYPE",
-         "acceleratorType": "ACCELERATOR_TYPE",
-         "acceleratorCount": "ACCELERATOR_COUNT"
-       },
-       "minReplicaCount": MIN_REPLICA_COUNT,
-       "maxReplicaCount": MAX_REPLICA_COUNT,
-       "requiredReplicaCount": REQUIRED_REPLICA_COUNT
-     },
+      "machineSpec": {
+        "machineType": "MACHINE_TYPE",
+        "acceleratorType": "ACCELERATOR_TYPE",
+        "acceleratorCount": "ACCELERATOR_COUNT"
+      },
+      "minReplicaCount": MIN_REPLICA_COUNT,
+      "maxReplicaCount": MAX_REPLICA_COUNT,
+      "requiredReplicaCount": REQUIRED_REPLICA_COUNT
+    }
   },
   "trafficSplit": {
     "0": TRAFFIC_SPLIT_THIS_MODEL,
     "DEPLOYED_MODEL_ID_1": TRAFFIC_SPLIT_MODEL_1,
     "DEPLOYED_MODEL_ID_2": TRAFFIC_SPLIT_MODEL_2
-  },
+  }
 }
 ```
 

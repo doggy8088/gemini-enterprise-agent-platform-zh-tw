@@ -2,7 +2,7 @@
 title: "使用 Exa 接地"
 original_title: "Grounding with Exa"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-exa"
-lastmod: "2026-11-24T17:59:44+00:00"
+lastmod: "2026-12-04T21:39:16+00:00"
 ---
 
 [Exa](https://exa.ai/) 提供搜尋 API，可存取已針對大型語言模型回應接地最佳化的公開網頁資料。本頁說明如何使用 Exa 為 Gemini 回應接地。
@@ -38,6 +38,8 @@ lastmod: "2026-11-24T17:59:44+00:00"
 
 #### Click to expand supported models
 
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

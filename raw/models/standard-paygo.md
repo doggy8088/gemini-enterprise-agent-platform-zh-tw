@@ -20,7 +20,8 @@ assured capacity, see [Provisioned Throughput](https://docs.cloud.google.com/gem
 ## Usage tiers and throughput
 
 Each Standard PayGo usage tier defines an organization-level
-prioritized throughput threshold, measured in tokens per minute (TPM). Requests
+prioritized throughput threshold, measured in burndown-adjusted tokens per
+minute (TPM), not raw token counts. Requests
 up to your tier's TPM threshold receive prioritized access to shared capacity
 ahead of excess burst traffic, though throughput and availability still depend on
 real-time demand across the shared pool and aren't assured. The throughput
@@ -33,8 +34,11 @@ Multi-region endpoints (such as `us` and `eu` on
 `aiplatform.us.rep.googleapis.com` and `aiplatform.eu.rep.googleapis.com`)
 constrain machine learning processing to specific jurisdictional boundaries.
 Although multi-region endpoints pool capacity across multiple data centers
-within that geography, they operate from separate regional capacity pools and
-don't share the `global` endpoint's worldwide throughput capacity.
+within that geography, they operate under Standard PayGo
+(without usage tiers) from separate regional capacity pools and don't share
+the `global` endpoint's spend-based usage tiers or worldwide throughput
+capacity (see
+[Supported capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt#capabilities-and-features)).
 Single-region endpoints (for example, `us-central1` or `us-east5`) are
 restricted to a single data center cluster and have the lowest capacity
 headroom. If your workloads aren't subject to strict data residency
@@ -57,7 +61,7 @@ The following tiers are available in Standard PayGo:
 
 | Model family | Tier | Customer spend (30 days) | Traffic TPM (org-level) |
 |---|---|---|---|
-| **Gemini Pro, Carbon, and Argon models** | Tier 1 | $10 - $250 | 500,000 |
+| **Gemini Pro, Neon, Carbon, and Argon models** | Tier 1 | $10 - $250 | 500,000 |
 |   | Tier 2 | $250 - $2,000 | 1,000,000 |
 |   | Tier 3 | $2,000 - $50,000 | 2,000,000 |
 |   | Tier 4 | \> $50,000 | 10,000,000 |
@@ -76,6 +80,17 @@ the throughput for other models. There's no separate requests-per-minute (RPM)
 limit for each tier. Gemini requests with multimodal inputs are
 subject to the corresponding
 [system rate limits](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt#multimodal-input-quotas).
+
+These TPM thresholds measure *burndown-adjusted* tokens, not raw token counts.
+Agent Platform calculates token usage with the same per-model
+[burndown rates](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/measure-provisioned-throughput.md.txt#gsu-burndown-rate)
+used by Provisioned Throughput:
+
+- **Cached input tokens** : Reads from implicit or explicit [context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) count at a discounted rate using the model's cache burndown rate. For example, with a 90% caching discount, each cached input token counts as 0.1 tokens toward your TPM threshold. Cache hits let you process more raw input tokens within the same threshold.
+- **Output and multimodal tokens**: Output tokens, including thinking tokens, and non-text input tokens count using the model's burndown multipliers.
+
+For exact per-model multipliers and caching discounts, see
+[Supported models and burndown rates](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt).
 
 > [!NOTE]
 > **Note:** For mission-critical workloads that require a strict Service Level Agreement (SLA) and can't tolerate performance variation or throttling, use [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt). Provisioned Throughput provides assured capacity with consistent performance and reliability.
@@ -103,7 +118,7 @@ included in the calculation of the total spend.
 
 | Category | Description of included SKUs |
 |---|---|
-| **Gemini Models** | All Gemini model families (such as Gemini 2.5, Gemini 3, and Gemini 4 models, including Pro, Flash, Flash-Lite, Hydrogen, Carbon, and Argon variants) for predictions across all modalities (Text, Image, Audio, Video), including batch, long-context, tuned, and thinking variations |
+| **Gemini Models** | All Gemini model families (such as Gemini 2.5, Gemini 3, and Gemini 4 models, including Pro, Flash, Flash-Lite, Neon, Hydrogen, Carbon, and Argon variants) for predictions across all modalities (Text, Image, Audio, Video), including batch, long-context, tuned, and thinking variations |
 | **Gemini Model Features** | All related Gemini SKUs for features like Caching, Caching Storage, and Priority Tiers, across all modalities and model versions |
 | **Agent Platform CPU** | Online and Batch Predictions on all CPU-based instance families (such as C2, C3, E2, N1, N2, and their variants) |
 | **Agent Platform GPU** | Online and Batch Predictions on all NVIDIA GPU-accelerated instances (such as A100, H100, H200, B200, L4, T4, V100, and RTX series) |
@@ -164,6 +179,8 @@ fine-tuned](https://docs.cloud.google.com/gemini-enterprise-agent-platform/model
 
 #### Click to expand supported models
 
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -190,6 +207,7 @@ usage tiers don't apply to these models:
 - [Gemini 3.1 Flash-Lite Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image.md.txt)
 - [Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt)
 - [Gemini 2.5 Flash Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-image.md.txt)
+- [Gemini 3.5 Transcribe](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt)
 
 These tiers don't apply to preview models. Refer to the specific official
 documentation of each model for the most accurate and up-to-date information.

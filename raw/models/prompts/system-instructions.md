@@ -87,7 +87,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("Why is the sky blue?")
     	config := &genai.GenerateContentConfig{
     		SystemInstruction: &genai.Content{
@@ -158,7 +158,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       `;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: prompt,
         config: {
           systemInstruction: [

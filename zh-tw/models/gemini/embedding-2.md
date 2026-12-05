@@ -2,7 +2,7 @@
 title: "Gemini Embedding 2"
 original_title: "Gemini Embedding 2"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/embedding-2"
-lastmod: "2026-11-24T17:58:53+00:00"
+lastmod: "2026-12-04T20:25:38+00:00"
 ---
 
 Gemini Embedding 2 是 Google 的嵌入生成模型，非常
@@ -34,7 +34,7 @@ Gemini Embedding 2 導入了多項功能，以最佳化
 多模態嵌入](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings)。
 
 
-[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[定價](https://cloud.google.com/model-garden/pricing)
 
 | 模型 ID | `gemini-embedding-2` ||
 | 模態 | 文字 僅輸入 圖片 僅輸入 音訊 僅輸入 影片 僅輸入 嵌入 僅供輸出 ||

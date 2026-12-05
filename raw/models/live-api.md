@@ -82,9 +82,9 @@ Gemini Live API:
 
 | Category | Details |
 |---|---|
-| Input modalities | Audio (raw 16-bit PCM audio, 16kHz, little-endian), images/video (JPEG 1FPS), text |
-| Output modalities | Audio (raw 16-bit PCM audio, 24kHz, little-endian), text |
-| Video (live avatars) | Video (mp4) |
+| Input modalities | Audio (raw 16-bit PCM audio, 16 kHz, little-endian), images/video (JPEG 1 FPS), text |
+| Output modalities | Conversational Gemini Live API models output audio (raw 16-bit PCM audio, 24 kHz, little-endian), with optional text transcripts when you enable [audio transcription](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt#enable-audio-transcription). `gemini-3.5-transcribe-live` outputs text only. |
+| Video (live avatars) | Video (MP4) |
 | Protocol | Stateful WebSocket connection (WSS) |
 
 ## Supported models
@@ -96,7 +96,7 @@ based on your interaction requirements.
 |---|---|---|---|
 | [`gemini-3.8-live`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt) | Generally available | **Recommended**. Low-latency voice agents. Supports seamless multilingual switching. | - Native audio - Audio transcriptions - Voice activity detection - Affective dialog - Proactive audio - Tool use - Live avatar |
 | [`gemini-live-2.5-flash-native-audio`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-live-api.md.txt) | Generally available | **Recommended**. Low-latency voice agents. Supports seamless multilingual switching and emotional tone. | - Native audio - Audio transcriptions - Voice activity detection - Affective dialog - Proactive audio - Tool use |
-| [`gemini-3.5-transcribe-live-preview`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt) | Preview | Speech-to-text only. Real-time captioning, dictation, and call transcription. Returns text, not audio, so it does not hold a conversation. | - Interim and final transcripts - Automatic language detection with code-switching - Utterance-level timestamps - Custom vocabulary biasing |
+| [`gemini-3.5-transcribe-live`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt) | Generally available | Speech-to-text only. Real-time captioning, dictation, and call transcription. Returns text, not audio, so it does not hold a conversation. | - Interim and final transcripts - Automatic language detection with code-switching - Utterance-level timestamps - Custom vocabulary biasing |
 
 ## Get started
 

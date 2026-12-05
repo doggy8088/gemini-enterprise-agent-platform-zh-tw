@@ -16,6 +16,8 @@ The following Gemini models support continuous tuning:
 
 #### Click to expand supported models
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
@@ -245,7 +247,12 @@ Google Gen AI SDK.
     import time
 
     from google import genai
-    from google.genai.types import HttpOptions, TuningDataset, CreateTuningJobConfig
+    from google.genai.types import (
+        HttpOptions,
+        TuningDataset,
+        TuningValidationDataset,
+        CreateTuningJobConfig,
+    )
 
     # TODO(developer): Update and un-comment below line
     # tuned_model_name = "projects/123456789012/locations/us-central1/models/1234567890@1"
@@ -256,7 +263,7 @@ Google Gen AI SDK.
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
@@ -270,10 +277,12 @@ Google Gen AI SDK.
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)

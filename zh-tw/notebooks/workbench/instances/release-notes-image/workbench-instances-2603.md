@@ -2,7 +2,7 @@
 title: "workbench-instances-2603 版本說明"
 original_title: "workbench-instances-2603 release notes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/release-notes-image/workbench-instances-2603"
-lastmod: "2026-11-11T07:16:45+00:00"
+lastmod: "2026-12-04T06:09:19+00:00"
 ---
 
 本頁記錄 Agent Platform Workbench 的 `workbench-instances-2603` 映像檔系列（Debian 12）的映像檔版本。每個項目列出已發布的映像檔版本及其包含的變更。
@@ -16,6 +16,17 @@ lastmod: "2026-11-11T07:16:45+00:00"
 
 
 您可以在 [Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) 頁面查看所有 Google Cloud 的最新產品更新、在 [Google Cloud 主控台](https://console.cloud.google.com/release-notes) 中瀏覽並篩選所有版本說明，或在 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table) 中以程式化方式存取版本說明。
+
+## 2026 年 11 月 14 日
+
+變更
+
+### 20261114-2130-rc0 版本
+
+變更 已安裝上游相依元件的最新套件。
+已棄用 已移除已棄用的開放原始碼反向 Proxy 代理程式映像檔（gcr.io/inverting-proxy/agent）。執行個體一律執行目前的 Agent Platform Workbench Proxy 代理程式，且 new-proxy-agent-enabled 中繼資料鍵不再有任何作用。
+安全性 已更新 Java CA 憑證儲存區。
+修正 從 Turing 之前的 GPU（例如 NVIDIA V100）切換至 Turing 或更新 GPU（例如 NVIDIA T4）的執行個體，現在會在開機時切換回 CUDA 13，以及 PyTorch、torchvision 和 CuPy 的 CUDA 13 組建版本。此開機程序耗時較長，且需要網際網路連線。
 
 ## 2026 年 11 月 1 日
 

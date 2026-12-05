@@ -2,7 +2,7 @@
 title: "設定環境"
 original_title: "Set Up Environment"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 > [!WARNING]
@@ -50,6 +50,7 @@ CodeMender 採用**本機優先的執行模型**：
 如要執行 CLI 指令，使用者應指派下列 IAM 角色：
 
 - **Agent Platform User**（`roles/aiplatform.user`）--- 允許使用者建立、串流及管理進行中的工作階段。
+- **[Service Usage Consumer](https://docs.cloud.google.com/iam/docs/roles-permissions/serviceusage.md.txt#serviceusage.serviceUsageConsumer)**（`roles/serviceusage.serviceUsageConsumer`）--- 讓 CLI 取得您專案的功能更新與目前的模型清單。沒有此角色時，CLI 會使用其內建設定與模型清單，且 `cm health` 會顯示授予該角色的指令。Owner 與 Editor 角色已包含所需權限。
 
 ### 下載並安裝 CodeMender CLI
 
@@ -263,13 +264,19 @@ CodeMender CLI 執行檔託管於 Artifact Registry。請選擇您作業系統�
 
 設定好憑證與目標專案後，下一步是在本機環境中初始化 CodeMender。初始化 CodeMender 會建立狀態追蹤檔案，並建立與雲端託管推理引擎的連線設定，藉此準備您的本機工作區。
 
-從程式碼集的根目錄執行 `cm init`，建立本機狀態追蹤檔案並建立基準設定：
+從程式碼集的根目錄執行 `cm init`，建立本機狀態追蹤檔案並在 `~/.codemender/config.yaml` 中建立基準設定：
 
 ```bash
 cm init
 ```
 
-使用 `--verify` 旗標測試與雲端託管推理引擎的連線，並驗證工作區設定：
+如要建立存放庫範圍的 `.codemender/config.yaml` 檔案，放在您可以提交至版本控制並與團隊共用的[專案根目錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment.md.txt#project-root)，請執行 `cm init --project`：
+
+```bash
+cm init --project
+```
+
+使用 `--verify` 旗標測試與雲端託管推理引擎的連線，並驗證工作區與專案設定：
 
 ```bash
 cm init --verify
@@ -321,8 +328,8 @@ cm health --strict --json
 
 ### 用法
 
-- **位置：**根據預設，CLI 從 `~/.codemender/config.yaml` 讀取此檔案。您可以設定 `CM_HOME` 環境變數，覆寫工作區與設定目錄（例如 `CM_HOME=/path/to/custom/dir`，即讀取 `/path/to/custom/dir/config.yaml`）。
-- **執行：**當您執行 `cm find`、`cm verify` 或 `cm fix` 等指令時，本機用戶端會讀取此檔案，設定安全參數、套用系統略過設定，並指定要忽略哪些檔案或目錄。
+- **位置：**根據預設，CLI 從 `~/.codemender/config.yaml` 讀取您的使用者層級設定。您可以設定 `CM_HOME` 環境變數，覆寫工作區與設定目錄（例如 `CM_HOME=/path/to/custom/dir`，即讀取 `/path/to/custom/dir/config.yaml`）。此外，當您在存放庫內執行 CodeMender，且該存放庫的專案根目錄包含 `.codemender/config.yaml` 檔案時，CLI 會使用方向性安全性合併規則，將該[專案範圍設定](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment.md.txt#project-configuration)疊加到您的使用者設定之上。
+- **執行：**當您執行 `cm find`、`cm verify` 或 `cm fix` 等指令時，本機用戶端會讀取這些檔案，設定安全參數、套用系統略過設定，並指定要忽略哪些檔案或目錄。如要在某次執行中忽略 `.codemender/config.yaml`，請傳入 `--no-project-config` 或設定 `CM_IGNORE_PROJECT_CONFIG=true`。
 
 ### 核心預設設定
 
@@ -416,9 +423,59 @@ CodeMender 在執行 Shell 指令
 沒有 `--bypass-warning` 的非互動式環境中，`cm` 會以
 `warning not acknowledged` 失敗。`cm find` 在沙箱啟用且使用預設 `permissive-closed` 網路設定檔時，會略過此警告。
 
+### CodeMender 如何尋找您的專案根目錄
+
+CodeMender 從目標路徑（或目前目錄）開始，向上尋找至您的主目錄。它會使用下列清單中的第一個相符項目：
+
+1. 最近一個包含 `.git`、`.hg`、`.svn`、`MODULE.bazel`、`WORKSPACE.bazel` 或 `WORKSPACE` 的目錄。
+2. 如果沒有這類標記，則為包含建置檔案（例如 `go.mod`、`package.json`、`pom.xml`、`Makefile` 或 `.gitignore`）的最高層目錄。
+3. 如果兩者皆不存在，則為最近一個包含 `.cm_project`、`.codemender/config.yaml` 或 `.codemender/command_policy.yaml` 的目錄。
+4. 如果皆無相符項目，則為目標目錄。
+
+如果 `~/.codemender/config.yaml` 中 `project_paths` 的某個路徑包含目標，CodeMender 會改用該路徑。
+
+在 Git 或 Mercurial 存放庫中，專案根目錄一定是存放庫根目錄。
+
+### 專案範圍設定（`.codemender/config.yaml`）
+
+如要在團隊間共用存放庫專屬的掃描規則、建置指令與更嚴格的安全性設定，而不覆寫每位開發人員的 `~/.codemender/config.yaml` 檔案，您可以將 `.codemender/config.yaml` 檔案簽入存放庫根目錄。
+
+在所屬的[專案根目錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#project-root)產生一份入門用的 `.codemender/config.yaml` 範本：
+
+```bash
+cm init --project
+```
+
+當您執行 `cm find`、`cm verify`、`cm fix`、`cm build`、`cm session resume`、`cm report` 或 `cm vcs` 子指令時，CodeMender 會解析[專案根目錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment.md.txt#project-root)。如果該專案根目錄包含 `.codemender/config.yaml`，CodeMender 會在套用環境變數與 CLI 旗標之前，將其疊加到您的 `~/.codemender/config.yaml` 檔案之上。
+
+由於 `.codemender/config.yaml` 位於已複製的存放庫內，CodeMender 會強制執行方向性合併規則，讓存放庫設定檔可以收緊安全性邊界或自訂掃描範圍，但無法弱化您的本機沙箱或確認設定。下表說明 CodeMender 如何將專案 `.codemender/config.yaml` 檔案中的每個欄位，與您的使用者 `~/.codemender/config.yaml` 檔案合併：
+
+| 合併規則 | 設定欄位 | 行為 |
+|---|---|---|
+| **取代（`replace`）** | `output.format`、`output.plain`、`vcs.type`、`tools.cleanup_candidate_branches`、`scan.incremental` | 當專案值已設定時，以專案值取代使用者設定值。`vcs.type` 僅允許 `"git"` 或 `"mercurial"`（`"custom"` 會被封鎖並顯示警告，其他未知的 `output.format` 或 `vcs.type` 值則會讓指令失敗）。 |
+| **預設值（`default`）** | `team_id` | 僅在 `~/.codemender/config.yaml`、環境變數或 CLI 旗標中未明確設定 `team_id` 時，才套用專案值。無效的 `team_id` 會讓指令失敗。 |
+| **加法聯集（`union`）** | `scan.extensions.include`、`scan.extensions.exclude`、`scan.exclude_dirs`、`security.protected_files` | 將 `.codemender/config.yaml` 中不重複的項目附加到使用者清單。敏感的密鑰副檔名（`.env`、`.pem`、`.key`、`.p12`、`.pfx`、`.crt` 與 `.credentials`）不得出現在 `scan.extensions.include` 中。`security.protected_files` 僅接受專案根目錄內的相對路徑；其他項目會被忽略並顯示警告。 |
+| **收緊布林值（`tighten_bool`）** | `tools.confirm_commands`、`tools.confirm_writes`、`execution.interactive_mode`、`execution.stall_detection`、`sandbox.enabled`、`sandbox.read_only_workspace`、`scan.include_hidden` | 允許專案檔案將安全性設定開啟（`true`），但若設為 `false`，則會封鎖並記錄警告。`scan.include_hidden` 只能設為 `false`（若全域已停用隱藏檔案掃描，則無法啟用）。專案收緊會設定組態預設值；您的 CLI 旗標與環境變數（例如 `--yes` 與 `CM_STALL_DETECTION`）仍優先於其上。 |
+| **收緊上限（`tighten_max`）** | `execution.duration`、`scan.max_file_size_kb` | 在使用者值未設定或為 `0` 時設定上限，或降低現有的使用者上限（取 `min(user, project)`）。高於正數使用者上限的值會被忽略並顯示警告。超出範圍的值（`execution.duration` `<= 0` 或 `> 24h`，或 `scan.max_file_size_kb` `<= 0`）會讓指令失敗。您的 `--duration` 旗標與 `CM_DURATION` 環境變數仍會覆寫 `execution.duration`。 |
+| **互動式同意（`consent`）** | `build.command` | 在主機 OS 上執行未經沙箱隔離的專案提供 `build.command` 之前，要求確認。停用沙箱時，CodeMender 會在互動式終端機中提示確認（`--yes` 與 `--force` 不會略過此提示），而當 `execution.interactive_mode` 為 `false` 時則拒絕執行。含有控制字元或換行字元的指令會被拒絕。 |
+| **封鎖（`block`）** | `vcs.commands`、`server.endpoint`、`location`、`kms_key`、`project_paths`、`sandbox.mounts.target_dir`、`sandbox.network.profile` | 忽略 `.codemender/config.yaml` 中的這些欄位（以及任何未知鍵），並在 `stderr` 上記錄警告。存放庫檔案無法為 VCS 操作提供任意 Shell 指令、重新導向端點、掛載主機路徑，或變更沙箱網路隔離。 |
+
+如要檢查哪些專案覆寫正在生效，以及 `.codemender/config.yaml` 中是否有欄位遭到封鎖，請執行 `cm init --verify`：
+
+```bash
+cm init --verify
+```
+
+當您在專案內執行 `cm support-bundle` 時，它還會收集 `.codemender/config.yaml`、`.codemender/command_policy.yaml` 與 `project/overrides.json` 經遮罩處理的副本。
+
+如要讓單次指令呼叫忽略 `.codemender/config.yaml`，請傳入 `--no-project-config` 或設定 `CM_IGNORE_PROJECT_CONFIG=true` 環境變數：
+
+```bash
+cm --no-project-config find .
+```
 ### 指令政策（`command_policy.yaml`）
 
-除了 OS 層級沙箱之外，您還可以在 `~/.codemender/command_policy.yaml`（全域）與 `<project>/.codemender/command_policy.yaml`（專案專屬）中定義指令拒絕清單。兩個檔案都存在時，CodeMender 會合併它們的規則。
+除了 OS 層級沙箱之外，您還可以在 `~/.codemender/command_policy.yaml`（全域）與位於[專案根目錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment.md.txt#project-root)的 `<project>/.codemender/command_policy.yaml` 中定義指令拒絕清單。兩個檔案都存在時，CodeMender 會合併它們的規則。
 
 首次執行時，CodeMender 會在 `~/.codemender/command_policy.yaml` 建立一份附註解的範本。您可以在兩個鍵底下取消註解或新增規則：
 

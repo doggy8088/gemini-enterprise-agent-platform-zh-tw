@@ -2,13 +2,35 @@
 title: "版本說明"
 original_title: "Release Notes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/release-notes"
-lastmod: "2026-11-18T19:39:06+00:00"
+lastmod: "2026-12-04T06:09:19+00:00"
 ---
 
 本頁記錄 Agent Platform Workbench 的正式環境更新。請查看本頁，瞭解新功能或更新功能、錯誤修正、已知問題與已淘汰功能的公告。Agent Platform Workbench 是 Gemini Enterprise Agent Platform 的元件。如需瞭解所有 Agent Platform 版本的資訊，請參閱 [Agent Platform 版本說明](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes.md.txt)。
 您可以在 [Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) 頁面上查看所有 Google Cloud 產品的最新更新，在 [Google Cloud 主控台](https://console.cloud.google.com/release-notes)中瀏覽並篩選所有版本說明，或透過程式化方式在 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table) 中存取版本說明。
 
 如要接收最新的產品更新，請將本頁的網址加入您的[摘要閱讀器](https://wikipedia.org/wiki/Comparison_of_feed_aggregators)，或直接加入[摘要網址](https://docs.cloud.google.com/feeds/aiplatformnotebooks-release-notes.xml)。
+
+## 2026 年 11 月 30 日
+
+v2 淘汰 **終止支援 Python 3.10（舊版）Agent Platform Workbench 映像檔**
+
+Python 3.10（舊版）Agent Platform Workbench 映像檔將於 2026 年 12 月 15 日終止支援。在此日期之後，下列映像檔系列將停止接收新版本、安全性更新（CVE）與錯誤修正：
+
+- `workbench-instances`（Debian 11、Python 3.10）VM 映像檔
+- `workbench-container`（Python 3.10）自訂容器基礎映像檔
+- `workbench-container-slim`（Python 3.10）自訂容器基礎映像檔
+
+現有執行個體會繼續執行，您仍可從這些系列中的特定映像檔名稱建立執行個體，但不建議這麼做。若要繼續接收安全性與錯誤修正，請升級至目前仍受支援的映像檔系列，例如 VM 映像檔使用 `workbench-instances-2603`（Debian 12、Python 3.12），自訂容器則使用 `workbench-container-2606`（Python 3.12）。詳情請參閱[映像檔版本管理與生命週期](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning)與[管理映像檔版本](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/manage-image-versions)。
+
+v2 功能 **Agent Platform Workbench 執行個體中的 Antigravity CLI 已正式推出**
+
+Antigravity CLI 現已在 Agent Platform Workbench 執行個體中正式推出（[GA](https://cloud.google.com/products#product-launch-stages)），適用於使用 Debian 12（`workbench-instances-2603`）或更新映像檔的執行個體。新執行個體預設會開啟此功能。在 JupyterLab 終端機中，您可以使用它來建立、說明、編輯、檢查及執行筆記本。您也可以建立 Jupyter 核心，以及執行殼層或 Google Cloud 指令。若要在執行個體上將其關閉，請將 `enable-antigravity` 中繼資料鍵設為 `false`。詳情請參閱[使用 Antigravity CLI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/antigravity-cli)。
+
+## 2026 年 11 月 16 日
+
+v2 功能 **升級與回復使用 Container-Optimized OS 自訂容器的安全開機執行個體**
+
+您現在可以升級與回復已啟用安全開機、且使用在 [Container-Optimized OS](https://docs.cloud.google.com/container-optimized-os/docs/concepts/features-and-benefits)（COS）上執行的自訂容器的 Agent Platform Workbench 執行個體。Agent Platform Workbench 會在這些操作期間更換 VM。執行個體會保留其名稱、資料磁碟與保留的 IP 位址，並取得新的 Compute Engine VM ID 與新的暫時 IP 位址。如果無法建立更換用的 VM，執行個體會進入 [`ORPHANED`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/reference/rest/v2/projects.locations.instances.md.txt#State) 狀態。若要復原執行個體，請重試升級或回復。如需操作說明，請參閱[升級執行個體的環境](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/upgrade)。
 
 ## 2026 年 11 月 10 日
 

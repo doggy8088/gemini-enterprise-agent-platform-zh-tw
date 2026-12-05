@@ -2,7 +2,7 @@
 title: "總覽"
 original_title: "Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!NOTE]
@@ -44,13 +44,13 @@ TTS 模型專為精確朗讀文字而設計，並能細緻控制風格與聲音�
 
 ## 支援的模型
 
-| 模型 | 單一講者 | 多講者 | 串流 | [語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)（預覽版） | [語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)（預覽版） |
-|---|---|---|---|---|---|
-| [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt)（`gemini-3.8-flash-tts`） | 是 | 是 | 是 | 是 | 是 |
-| [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts.md.txt)（`gemini-3.8-flash-lite-tts`） | 是 | 是 | 是 | 是 | 是 |
-| [Gemini 3.1 Flash TTS Preview](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-3-1-flash-tts-preview)（`gemini-3.1-flash-tts-preview`） | 是 | 是 | 是 | 否 | 否 |
-| [Gemini 2.5 Pro TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-pro-tts)（`gemini-2.5-pro-tts`） | 是 | 是 | 是 | 否 | 否 |
-| [Gemini 2.5 Flash TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-flash-tts)（`gemini-2.5-flash-tts`） | 是 | 是 | 是 | 否 | 否 |
+| 模型 | 單一講者 | 多講者 | 串流 | [語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)（預覽版） | [語音重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)（預覽版） | [語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)（預覽版） |
+|---|---|---|---|---|---|---|
+| [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt)（`gemini-3.8-flash-tts`） | 是 | 是 | 是 | 是 | 是 | 是 |
+| [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts.md.txt)（`gemini-3.8-flash-lite-tts`） | 是 | 是 | 是 | 是 | 是 | 是 |
+| [Gemini 3.1 Flash TTS Preview](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-3-1-flash-tts-preview)（`gemini-3.1-flash-tts-preview`） | 是 | 是 | 是 | 否 | 否 | 否 |
+| [Gemini 2.5 Pro TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-pro-tts)（`gemini-2.5-pro-tts`） | 是 | 是 | 是 | 否 | 否 | 否 |
+| [Gemini 2.5 Flash TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-flash-tts)（`gemini-2.5-flash-tts`） | 是 | 是 | 是 | 否 | 否 | 否 |
 
 本頁的範例與功能適用於 Gemini 3.8 TTS 模型。如需早期模型的資訊，請參閱 Google Cloud Text-to-Speech 文件中的 [Gemini-TTS](https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt)。
 
@@ -84,7 +84,7 @@ Gemini 3.8 TTS 模型可在 `global` 位置，以及 `us` 與 `eu` 多區域位�
 若要縮短串流請求的首段音訊延遲 (TTFA)，請使用 `us` 或 `eu` 多區域端點，而非 `global` 端點。`global` 端點會將請求路由至全球各區域，可能增加第一個音訊區塊送達前的網路延遲。
 
 > [!NOTE]
-> **注意：** 使用者自有的自訂語音（以語音設計或語音複製建立的語音）僅可在 `global` 位置使用。
+> **注意：** 使用者自有的自訂語音（以語音設計、語音重混或語音複製建立的語音）僅可在 `global` 位置使用。
 
 若要將請求導向區域端點，請在 SDK 中初始化用戶端時設定 `location="us"`（或 `location="eu"`），或將請求傳送至對應的多區域主機名稱（`https://aiplatform.us.rep.googleapis.com` 或 `https://aiplatform.eu.rep.googleapis.com`），並在 REST URL 中使用相符的位置路徑：
 
@@ -145,7 +145,7 @@ curl -X POST \
 
 ## 單一講者 TTS
 
-若要將文字轉換為單一講者音訊，請在 `parts[].text` 中傳遞逐字稿，在 `parts[].speech_metadata` 中加入選用的回合層級風格，並在 `speechConfig.voiceConfig.voice` 中設定語音。`voice` 欄位接受[預建語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#prebuilt-voices)名稱、[擴充語音庫](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library)語音 ID、[設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)或[複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)語音的 ID（`voice_...`），或選用的無狀態 `voicekey_...` 金鑰。
+若要將文字轉換為單一講者音訊，請在 `parts[].text` 中傳遞逐字稿，在 `parts[].speech_metadata` 中加入選用的回合層級風格，並在 `speechConfig.voiceConfig.voice` 中設定語音。`voice` 欄位接受[預建語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#prebuilt-voices)名稱、[擴充語音庫](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library)語音 ID、[設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)、[重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)，或[複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)語音的 ID（`voice_...`），或選用的無狀態 `voicekey_...` 金鑰。
 
 依預設，一元請求會傳回完整的 WAV 檔案（16 位元 PCM、24 kHz、單聲道），因此您可以將音訊位元組直接寫入 `.wav` 檔案。串流請求則傳回原始 PCM 區塊。如需詳細資訊與其他編碼，請參閱[音訊輸出格式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#audio-output-formats)。
 
@@ -465,21 +465,22 @@ Gemini 3.8 TTS 模型會將 `text` 欄位視為逐字稿。寫入文字中的指
 
 ## 語音選項
 
-Gemini 3.8 TTS 模型支援四種選取或建立語音的方式：
+Gemini 3.8 TTS 模型支援五種選取或建立語音的方式：
 
 1. **[預建語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#prebuilt-voices)**：30 個精心挑選的語音。
 2. **[擴充語音庫](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#voice-library)**：超過 2,000 個精心挑選的預設語音，涵蓋多種語言、地區口音與角色形象。
 3. **[語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt)**（預覽版）：透過 Voices API 的 `create` 方法（Google Gen AI SDK 中的 `client.voices.create()`，或 `POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices`），以自然語言描述建立自訂語音。將 `type` 設為 `VOICE_TYPE_PROMPTED`，並將 `store` 設為 `true`。回應會傳回已儲存的 `voice_...` ID 與該語音的範例。
-4. **[語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)**（預覽版）：使用相同的 `create` 方法，根據參考音訊與同意音訊複製講者的語音。將 `type` 設為 `VOICE_TYPE_REPLICATED`。當 `store: true` 時，回應會傳回已儲存的 `voice_...` ID；當 `store: false` 時，則傳回無狀態的 `voicekey_...` 金鑰。
+4. **[語音重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)**（預覽版）：使用相同的 `create` 方法，編輯現有語音以建立新的自訂語音。將 `type` 設為 `VOICE_TYPE_PROMPTED`、`store` 設為 `true`、`prompted.base_voice` 設為預建語音、擴充語音庫語音、設計語音或重混語音，並將 `prompted.input` 設為變更內容的描述。回應會傳回新的已儲存 `voice_...` ID 與該語音的範例。
+5. **[語音複製](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt)**（預覽版）：使用相同的 `create` 方法，根據參考音訊與同意音訊複製講者的語音。將 `type` 設為 `VOICE_TYPE_REPLICATED`。當 `store: true` 時，回應會傳回已儲存的 `voice_...` ID；當 `store: false` 時，則傳回無狀態的 `voicekey_...` 金鑰。
 
 ### 自訂語音的限制與 TTL
 
 | 語音類型 | 儲存模式 | 管理方式 | 到期 |
 |---|---|---|---|
-| **已儲存語音**（`voice_...`，設計或複製） | `store: true` | Voices API 的 `list`、`get` 與 `delete` 方法 | **最後使用後 1 年** |
+| **已儲存語音**（`voice_...`，設計、重混或複製） | `store: true` | Voices API 的 `list`、`get` 與 `delete` 方法 | **最後使用後 1 年** |
 | **語音複製金鑰**（`voicekey_...`） | `store: false` | 由您的應用程式管理。Google 不會保留該金鑰。 | **建立後 7 天** |
 
-使用已儲存語音生成語音會重新起算其一年保留期，因此經常使用的語音不會到期。語音建立請求受每專案每分鐘配額限制。若超過限制，`create` 方法會傳回 `RESOURCE_EXHAUSTED` 錯誤。如需更多資訊，請參閱[配額與系統限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt)。
+使用已儲存語音生成語音，或將其作為重混的基礎語音，會重新起算其一年保留期，因此經常使用的語音不會到期。語音建立請求受每專案每分鐘配額限制。若超過限制，`create` 方法會傳回 `RESOURCE_EXHAUSTED` 錯誤。如需更多資訊，請參閱[配額與系統限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt)。
 
 ### 資料儲存與保留
 
@@ -495,7 +496,12 @@ Google 會將您在建立已儲存語音時提供的輸入，連同由其衍生�
 - 您撰寫來描述語音的文字提示詞。
 - 模型根據該提示詞生成的語音音訊，作為該語音的參考。
 
-設計語音沒有同意音訊，因為它是根據描述生成，而非根據真人的錄音。
+當您根據基礎語音與文字提示詞建立*重混語音*時，會儲存下列內容：
+
+- 您撰寫來描述變更內容的文字提示詞。
+- 模型根據基礎語音與該提示詞生成的語音音訊，作為該語音的參考。
+
+設計或重混語音沒有同意音訊，因為它是根據描述生成，而非根據真人的錄音。
 
 儲存語音輸入是為了讓您的語音在模型更新後仍能持續運作。當底層模型更新時，語音成品會根據已儲存的輸入重新生成。如果某個語音找不到已儲存的輸入，其成品便無法重新生成，該語音將在模型更新後停止運作。屆時您必須重新建立該語音。
 
@@ -503,7 +509,7 @@ Google 會將您在建立已儲存語音時提供的輸入，連同由其衍生�
 
 #### 保留期
 
-語音及所有相關的已儲存資料，自您最後一次使用該語音合成語音起，最多保留一年（365 天）。保留期自您建立語音時開始起算，並在您每次傳送使用該語音的合成請求時重新起算。如果某個語音 365 天未使用，該語音、其已儲存的輸入與其衍生成品將被刪除。
+語音及所有相關的已儲存資料，自您最後一次使用該語音合成語音起，最多保留一年（365 天）。保留期自您建立語音時開始起算，並在您每次傳送使用該語音的合成請求，或將該語音作為重混的基礎語音時重新起算。如果某個語音 365 天未使用，該語音、其已儲存的輸入與其衍生成品將被刪除。
 
 #### 由客戶刪除
 
@@ -550,7 +556,7 @@ Google 會將您在建立已儲存語音時提供的輸入，連同由其衍生�
 
 若要瀏覽語音庫，請呼叫 Voices API 的 `list` 方法（`ListVoices`）。它會先傳回儲存在您專案中的自訂語音，接著是預建語音與擴充語音庫語音。每個語音庫語音都包含其 `id` 以及中繼資料，例如 `language_code`、`accent`、`gender`、`pitch`、`persona` 與 `description`。若要縮小結果範圍，請使用下列篩選條件：
 
-- `type`：語音來源：預建與語音庫語音為 `prebuilt`，設計語音為 `prompted`，複製語音為 `replicated`。如果您傳遞多個值，該方法會傳回符合其中任一值的語音。
+- `type`：語音來源：預建與語音庫語音為 `prebuilt`，設計與重混語音為 `prompted`，複製語音為 `replicated`。如果您傳遞多個值，該方法會傳回符合其中任一值的語音。
 - `search`：要比對的文字，不區分大小寫，會與每個語音的顯示名稱與描述比對。
 
 下列範例在語音庫中搜尋旁白語音：

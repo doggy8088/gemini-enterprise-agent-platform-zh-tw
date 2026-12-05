@@ -2,7 +2,7 @@
 title: "Agent Platform 上的 Agent Gateway 總覽"
 original_title: "Agent Gateway Managed Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-managed-overview"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 Agent Platform 上的 Agent Gateway
@@ -65,7 +65,7 @@ Agent Gateway 治理的代理程式所發出的請求，會經歷下列事件順
 該請求會經歷下列事件順序：
 
 1. **輸出請求與攔截**：代理程式（以其指派的 *agent identity* 識別）發出輸出呼叫。該請求會被以 Agent-to-Anywhere 模式運作的 Agent Gateway 攔截。
-2. **IAM、Principal Access Boundary 與 IAP 政策驗證**：IAP 會驗證是否存在 IAM 存取政策，授予該代理程式身分存取目的地的 `iap.resources.egressViaIAP` 權限。套用至代理程式身分的任何 Principal Access Boundary 政策也會一併評估。受 Principal Access Boundary 政策約束的代理程式身分，只能存取這些政策中指定的資源，從而將代理程式嚴格隔離在其指定的存取邊界內。
+2. **IAM、Principal Access Boundary 與 IAP 政策驗證**：IAP 會評估繫結至專案或直接繫結至 Agent Gateway 執行個體的 [IAM Unified Access Policies (UAPs)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap)，驗證該代理程式身分是否具備存取目的地的 `iap.resources.egressViaIAP` 權限。套用至代理程式身分的任何 Principal Access Boundary 政策也會一併評估。受 Principal Access Boundary 政策約束的代理程式身分，只能存取這些政策中指定的資源，從而將代理程式嚴格隔離在其指定的存取邊界內。
 3. **Agent Registry 驗證**：Agent Gateway 會驗證目標目的地資源已在 Agent Registry 中註冊（若目的地未註冊，則解析目標端點 URL）。建議將目的地註冊於 Agent Registry，以強制執行精細的個別資源存取政策與工具層級控制。若目的地未在 Agent Registry 中註冊，則必須有明確以目的地 URL 為目標的 IAM 存取政策。依預設，若不存在相符的存取政策，請求將被拒絕。
 4. **請求檢查**：若先前的檢查通過，
    Agent Gateway 會針對您可能已設定的下列任何其他

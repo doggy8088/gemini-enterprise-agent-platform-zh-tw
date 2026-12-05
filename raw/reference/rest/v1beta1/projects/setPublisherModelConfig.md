@@ -5,7 +5,7 @@ Sets (creates or updates) configs of publisher models. For example, sets the req
 ### Endpoint
 
 post `https://{service-endpoint}/v1beta1/{name}:setPublisherModelConfig`   
-Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints).
 
 ### Path parameters
 
@@ -14,8 +14,19 @@ Where `{service-endpoint}` is one of the [supported service endpoints](https://d
 ### Request body
 
 The request body contains data with the following structure:
-Fields `publisherModelConfig` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.endpoints#PublisherModelConfig`)`` Required. The publisher model config.
+Fields `publisherModelConfig` ``object (`PublisherModelConfig`)`` Required. The publisher model config.
+`updateMask` ``string (`FieldMask` format)`` Optional. The fields of `publisherModelConfig` to overwrite. If empty, the entire config is replaced. If set, only the listed fields are overwritten and the others are left unchanged; this lets you update one setting (for example `inferenceEventLoggingConfig`) without clearing its siblings.
+
+This is a comma-separated list of fully qualified names of fields. Example: `"user.displayName,photo"`.
 
 ### Response body
 
-If successful, the response body contains an instance of `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/ListOperationsResponse#Operation`.
+If successful, the response body contains an instance of `Operation`.
+
+### IAM Permissions
+
+Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `name` resource:
+
+- `aiplatform.endpoints.setPublisherModelConfig`
+
+For more information, see the [IAM documentation](https://cloud.google.com/iam/docs).

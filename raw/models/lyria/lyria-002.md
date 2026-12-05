@@ -6,7 +6,7 @@ documents the capabilities and features of
 [Try in Agent Studio](https://console.cloud.google.com/agent-platform/studio/media/music)
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `lyria-002` ||
 | Modalities | Text Input only Image Not supported Audio Output only Video Not supported ||

@@ -2,7 +2,7 @@
 title: "設定語意治理政策"
 original_title: "Configure Semantic Governance"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-semantic-governance"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!WARNING]
@@ -129,10 +129,12 @@ gcloud ai reasoning-engines describe REASONING_ENGINE_ID \
 
 語意治理政策引擎與語意治理政策支援下列區域位置：
 
-| 地理區域 | 可用區域 |
-|---|---|
-| **美洲** | `us-central1`、`us-east1`、`us-east4`、`us-west1` |
-| **歐洲** | `europe-southwest1`、`europe-west1`、`europe-west4`、`europe-west8` |
+| 地理區域 | 可用區域 | ML 處理位置 |
+|---|---|---|
+| **美洲** | `us-central1`、`us-east1`、`us-east4`、`us-west1` | 美國多區域 |
+| **歐洲** | `europe-southwest1`、`europe-west1`、`europe-west4`、`europe-west8` | 歐盟多區域 |
+
+政策引擎會在您佈建它的區域中執行。如要依據您的政策評估工具呼叫，政策引擎會透過多區域端點呼叫 Gemini 模型。因此，政策評估的 [ML 處理](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.md.txt#ml-processing)會保留在包含您所選區域的多區域內，但不一定會保留在該特定區域內。
 
 ### 佈建與啟用
 

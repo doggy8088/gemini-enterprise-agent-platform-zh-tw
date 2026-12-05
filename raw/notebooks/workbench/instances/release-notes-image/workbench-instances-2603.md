@@ -14,6 +14,21 @@ You can see the latest product updates for all of Google Cloud on the
 or programmatically access release notes in
 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
 
+## November 14, 2026
+
+Change
+
+### 20261114-2130-rc0 Release
+
+Change Installed latest packages from upstream dependencies.
+Deprecated Removed the
+deprecated open-source inverting proxy agent image
+(gcr.io/inverting-proxy/agent). Instances always run the current Agent Platform
+Workbench proxy agent, and the new-proxy-agent-enabled metadata key no longer
+has any effect.
+Security Updated the Java CA certificate store.
+Fixed Instances that change from a pre-Turing GPU, such as NVIDIA V100, to a Turing or newer GPU, such as NVIDIA T4, now switch back to CUDA 13 and the CUDA 13 builds of PyTorch, torchvision, and CuPy at boot. This boot takes longer and needs internet access.
+
 ## November 01, 2026
 
 Change

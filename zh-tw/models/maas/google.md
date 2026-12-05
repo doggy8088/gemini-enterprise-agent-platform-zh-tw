@@ -2,7 +2,7 @@
 title: "Google"
 original_title: "Google"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/google"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 Gemini Enterprise Agent Platform 上的 Google 模型以 API 形式提供全代管、無伺服器的

@@ -2,7 +2,7 @@
 title: "優先按量付費"
 original_title: "Priority Paygo"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo"
-lastmod: "2026-11-24T17:56:42+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 優先按量付費（Priority PayGo）是一種用量選項，
@@ -30,8 +30,17 @@ Priority PayGo 非常適合流量波動或難以預測的
 [Google 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt) 連結的各模型頁面，瞭解
 使用 Priority PayGo 時支援哪些端點。
 
+當您將 Priority PayGo 請求傳送至 `us` 或 `eu` 多區域端點時，機器學習（ML）處理會在該端點轄區的[資料落地](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.md.txt#ml-processing)承諾下，保留在該轄區內。這項承諾在下列情況也適用：
+
+- 請求因該多區域沒有多餘的優先容量而降級至 Standard PayGo（`trafficType: ON_DEMAND`）。
+- Provisioned Throughput 溢出流量以 `X-Vertex-AI-LLM-Shared-Request-Type: priority` 標頭傳送。
+
+如需支援區域與多區域 ML 處理的功能清單，請參閱[支援的功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt)。
+
 下列模型支援 Priority PayGo：
 
+- [`gemini-4-neon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
+- [`gemini-4-neon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
 - [`gemini-4-hydrogen`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [`gemini-4-carbon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [`gemini-4-carbon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
@@ -375,9 +384,9 @@ Priority PayGo 處理，`trafficType` 欄位會設為
 
 ## 吞吐量限制
 
-Priority PayGo 在機構層級為每個模型提供基準吞吐量限制：
+Priority PayGo 在機構層級為每個模型提供基準吞吐量限制，以經消耗率調整的 token 計算，每分鐘 token 數（TPM）：
 
-- **Gemini Pro、Carbon 與 Argon 模型**：每分鐘 10,000,000 個 token
+- **Gemini Pro、Neon、Carbon 與 Argon 模型**：每分鐘 10,000,000 個 token
 - **Gemini Flash、Flash-Lite 與 Hydrogen 模型**：每分鐘 50,000,000 個 token
 
 這些限制會立即提供給您的機構使用。沒有暖機
@@ -385,6 +394,13 @@ Priority PayGo 在機構層級為每個模型提供基準吞吐量限制：
 [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput) 類似，
 模型系列顯示的吞吐量限制會獨立套用到該
 系列中的每個模型。
+
+這些 TPM 限制衡量的是*經消耗率調整的* token，而非原始 token 數量。Agent Platform 計算 token 用量的方式，與 Provisioned Throughput 使用的各模型[消耗率](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/measure-provisioned-throughput.md.txt#gsu-burndown-rate)相同：
+
+- **快取的輸入 token**：從隱式或顯式[脈絡快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt)讀取的內容，會以模型的快取消耗率按折扣費率計費。例如，快取折扣為 95% 時，每個快取的輸入 token 在計算 TPM 限制時只計為 0.05 個 token。快取命中可讓您在相同限制內處理更多的原始輸入 token。
+- **輸出與多模態 token**：輸出 token（包括思考 token）與非文字輸入 token，會以模型的消耗率乘數計費。
+
+如需各模型的確切乘數與快取折扣，請參閱[支援的模型與消耗率](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt)。
 
 超出限制的流量不會自動降級。當容量
 可用時，Agent Platform 會繼續以優先方式處理該流量，

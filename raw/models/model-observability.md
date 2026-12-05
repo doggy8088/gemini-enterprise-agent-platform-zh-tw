@@ -49,16 +49,18 @@ Agent Studio, aren't added to the dashboard.
 
 ### View the dashboard
 
-1. In the Agent Platform section of the Google Cloud console, go to the **Dashboard** page.
+1. In the Agent Platform section of the Google Cloud console, go to the
+   **Overview** page.
 
-[Go to Agent Platform](https://console.cloud.google.com/agent-platform/)
-1. In the dashboard, under Model observability, click **Show all metrics** to view
-the model observability dashboard in the Google Cloud Observability console.
+   [Go to Agent Platform](https://console.cloud.google.com/agent-platform/)
+2. On the **Overview** page, under **Model observability** , click **Show all
+   metrics** to view the model observability dashboard in the Google Cloud Observability
+   console.
 
-> [!NOTE]
-> **Note:** The observability section is available only if you or another user has made API calls to a MaaS model in your project.
+   > [!NOTE]
+   > **Note:** The observability section is available only if you or another user has made API calls to a MaaS model in your project.
 
-1. To view metrics for a specific model or in a particular location, set one or
+3. To view metrics for a specific model or in a particular location, set one or
    more filters at the top of the dashboard page.
 
    For descriptions of each metric, see the "`aiplatform`" section on the

@@ -2,7 +2,7 @@
 title: "委派授權"
 original_title: "Delegate Authorization"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 使用本頁瞭解如何使用 Service Extensions，將 Agent Gateway 的授權委派給 Identity-Aware Proxy、Model Armor 與其他自訂授權引擎。
@@ -103,7 +103,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
       當您準備好開始強制執行政策時，請從 `metadata` 區塊中移除 `iamEnforcementMode: "DRY_RUN"` 欄位（或在 Google Cloud 控制台中選取 **Enforce policies**）。如需在啟用強制執行前稽核試運轉違規的說明，請參閱[跨控制稽核試運轉政策違規](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report)。
 
       > [!NOTE]
-      > **注意：** 我們強烈建議使用 Unified Access Policy（`iapPolicyVersion: "V2"`），以獲得進階、具表達力且精細的存取控制。如要取代現有閘道上的舊版 Allow 政策（`iapPolicyVersion: "V1"`），請前往 Policies UI，並在 UAP 分頁下手動重新定義您的規則。如需更多資訊，請參閱[建立 IAM 代理程式政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap)。
+      > **注意：** 我們強烈建議使用 Unified Access Policy (UAP)（`iapPolicyVersion: "V2"`），以獲得進階、具表達力且精細的存取控制。您可以將 UAP 繫結至專案，讓專案中的所有 Agent Gateway 執行個體強制執行該政策，或使用 gcloud CLI 或 REST API 將 UAP 直接繫結至特定的 Agent Gateway 執行個體。如要取代現有閘道上的舊版 Allow 政策（`iapPolicyVersion: "V1"`），請前往 Google Cloud 控制台中的 **Policies** 頁面，並在 **Unified Access Policies** 分頁下手動重新定義您的規則。如需更多資訊，請參閱[建立 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap)。
 
    2. 匯入授權擴充功能。使用 [`gcloud service-extensions authz-extensions import` 指令](https://docs.cloud.google.com/sdk/gcloud/reference/service-extensions/authz-extensions/import)，並使用下列範例值。
 

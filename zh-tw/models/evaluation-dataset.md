@@ -2,24 +2,8 @@
 title: "評估資料集"
 original_title: "Evaluation dataset"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-dataset"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
-
-> [!WARNING]
->
-> **Preview**
->
->
-> This feature is
->
-> subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
-> [Service Specific
-> Terms](https://docs.cloud.google.com/terms/service-terms#1).
->
-> Pre-GA features are available "as is" and might have limited support.
->
-> For more information, see the
-> [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
 本頁說明如何為 Gen AI 評估服務準備資料集。
 

@@ -2,7 +2,7 @@
 title: "總覽"
 original_title: "Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/overview"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T20:44:42+00:00"
 ---
 
 > [!NOTE]
@@ -92,10 +92,13 @@ Agent Retrieval 的定價包括用於託管已部署索引的虛擬機器成本�
 - `asia-southeast1`
 - `europe-north1`
 - `europe-west2`
+- `europe-west3`
 - `europe-west4`
 - `us-central1`
+- `us-east1`
 - `us-east4`
 - `us-west1`
+- `us-west4`
 
 ## 後續步驟
 

@@ -2,7 +2,7 @@
 title: "Gemini 3.8 Flash TTS"
 original_title: "Gemini 3.8 Flash TTS"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts"
-lastmod: "2026-11-24T18:06:06+00:00"
+lastmod: "2026-12-04T20:25:38+00:00"
 ---
 
 Gemini 3.8 Flash TTS（`gemini-3.8-flash-tts`）是 Google 的旗艦
@@ -15,7 +15,7 @@ Gemini 3.8 Flash TTS（`gemini-3.8-flash-tts`）是 Google 的旗艦
 - **聲音逼真度與演繹細膩度**：提供寬廣的情感幅度、自然的韻律，並密切遵循回合層級的 `style` 指示與行內發聲事件，例如 `<laugh>`、`<sigh>` 與 `<short pause>`。
 - **長篇、多回合穩定性**：在冗長的對話與數分鐘的旁白中，維持一致的語音身分、音色、音量與環境音調。
 - **地區口音與發音**：支援 132 種語言的地區口音與少數方言。
-- **語音選項**：可搭配 30 種預建語音、Extended Voice Library 中超過 2,000 種精選語音、您以 [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) 建立的語音，以及您以 [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) 複製的語音。
+- **語音選項**：可搭配 30 種預建語音、Extended Voice Library 中超過 2,000 種精選語音、您以 [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) 或 [Voice remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt) 建立的語音，以及您以 [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) 複製的語音。
 
 功能、程式碼範例與提示詞指引請參閱
 [使用 Gemini TTS 生成語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt)。
@@ -36,13 +36,13 @@ Gemini 3.8 Flash TTS（`gemini-3.8-flash-tts`）是 Google 的旗艦
 [在 Model Garden 中查看](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemini-3.8-flash-tts)
 
 [開發人員指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt)
-[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[定價](https://cloud.google.com/model-garden/pricing)
 
 | 模型 ID | `gemini-3.8-flash-tts` ||
 | 模態 | 文字 僅輸入 圖片 不支援 音訊 僅供輸出 影片 不支援 ||
 | Token 限制 | 輸入 token 限制 | 8,192 |
 | Token 限制 | 輸出 token 限制 | 16,384 |
-| 功能 | - [單一講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#single-speaker) 支援 - [多講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#multi-speaker) 支援 - [串流](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#streaming) 支援 - [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) Preview 功能 支援 - [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) Preview 功能 支援 ||
+| 功能 | - [單一講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#single-speaker) 支援 - [多講者語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#multi-speaker) 支援 - [串流](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt#streaming) 支援 - [Voice design](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) Preview 功能 支援 - [Voice remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt) Preview 功能 支援 - [Voice replication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication.md.txt) Preview 功能 支援 ||
 | API | - [GenerateContent API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt) 支援 - [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 不支援 - [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) 不支援 - [Count Tokens API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/get-token-count.md.txt) 不支援 - [Chat Completions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/openai/overview.md.txt) 不支援 ||
 | 使用選項 | - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) 支援 ||
 | 支援的區域 | **[模型可用性](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)** | - 全球：`global` - 多區域：`us`、`eu` |

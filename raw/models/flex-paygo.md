@@ -23,7 +23,7 @@
 > moving to one of the following options:
 >
 > - **[Batch API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt)**: Best for latency-tolerant, high-volume offline jobs
-> - **[Deferred Agentic API](https://docs.google.com/document/d/19WXEk8FPD-QbHzHLfJIV3-cpbep_ZPZjmkrdZNoeXUE/edit?resourcekey=0-oDk0z1zbdv_gAuiQA_zgjg)**: Best for asynchronous agentic and tool-calling workloads for third-party and custom agents
+> - **[Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)**: Best for asynchronous agentic and tool-calling workloads for third-party and custom agents
 
 Flex pay-as-you-go (Flex PayGo), is a
 cost-effective option for accessing Gemini models for non-critical
@@ -46,9 +46,9 @@ cases:
 
 - Building a product catalog
 
-> [!NOTE]
-> **Note:** For large workloads that can tolerate 24-hour turnaround times and process hundreds of billions of tokens daily, we recommend [Batch inference with
-> Gemini](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference) for improved throughput and success rate.
+[Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) improves throughput and
+success rates for large, 24-hour workloads that process hundreds of billions of
+tokens daily.
 
 ## Supported models and locations
 

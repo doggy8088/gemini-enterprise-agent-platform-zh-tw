@@ -2,7 +2,7 @@
 title: "使用系統指示"
 original_title: "System instructions"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instructions"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 本文說明如何使用系統指示。如需瞭解什麼是系統指示以及使用系統指示的最佳做法，請改參閱[系統指示簡介](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instruction-introduction.md.txt)。
@@ -79,7 +79,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("Why is the sky blue?")
     	config := &genai.GenerateContentConfig{
     		SystemInstruction: &genai.Content{
@@ -149,7 +149,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       `;
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: prompt,
         config: {
           systemInstruction: [

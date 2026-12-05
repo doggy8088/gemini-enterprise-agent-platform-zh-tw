@@ -2,7 +2,7 @@
 title: "使用脈絡快取"
 original_title: "Use a context cache"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-use"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T19:53:22+00:00"
 ---
 
 您可以使用 REST API 或 Python SDK，在生成式 AI 應用程式中引用儲存在脈絡快取中的內容。在使用之前，您必須先
@@ -84,7 +84,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     # Use content cache to generate text response
     # E.g cache_name = 'projects/.../locations/.../cachedContents/1111111111111111111'
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="Summarize the pdfs",
         config=GenerateContentConfig(
             cached_content=cache_name,
@@ -136,7 +136,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("Summarize the pdfs"),
     		&genai.GenerateContentConfig{
     			CachedContent: cacheName,
@@ -270,7 +270,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'Summarize the pdfs',
         config: {
           cachedContent: cacheName,

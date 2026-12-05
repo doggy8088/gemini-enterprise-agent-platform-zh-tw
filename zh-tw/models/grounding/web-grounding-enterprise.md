@@ -2,7 +2,7 @@
 title: "Web Grounding for Enterprise"
 original_title: "Web Grounding for Enterprise"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/web-grounding-enterprise"
-lastmod: "2026-11-24T17:57:35+00:00"
+lastmod: "2026-12-04T21:39:39+00:00"
 ---
 
 <br />
@@ -61,8 +61,9 @@ Web Grounding for Enterprise 的網頁索引是自動選取的，以符合
 
 #### 點按展開支援的模型
 
-- [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -133,7 +134,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="When is the next total solar eclipse in the United States?",
         config=GenerateContentConfig(
             tools=[

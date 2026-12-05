@@ -707,7 +707,7 @@ Configuration for a custom environment.
 | Fields ||
 |---|---|
 | `sources[]` | `Source` |
-| `environment_id` | `string` Optional. The environment ID for the interaction. If specified, the request will update the existing environment instead of creating a new one. |
+| `environment_id` | `string` Optional. The environment ID for the interaction. If specified, the request will update the existing environment instead of creating a new one; creation-only fields (`env` and `sources`) cannot be updated when resuming an existing environment. |
 | Union field `network`. Network configuration for the environment. `network` can be only one of the following: ||
 | `network_allowlist` | `EnvironmentNetworkEgressAllowlist` Allow only specific domains. |
 | `network_mode` | `NetworkMode` Network egress mode. |

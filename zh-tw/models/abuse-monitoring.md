@@ -2,7 +2,7 @@
 title: "濫用監控"
 original_title: "Abuse monitoring"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 Google 會監控 Gemini Enterprise Agent Platform 上的生成式 AI 流量，偵測是否可能違反可接受使用政策（AUP）與禁止使用政策。
@@ -44,12 +44,15 @@ Google 採用下列流程偵測潛在濫用行為，以及是否違反其協議�
 - **人工審查濫用記錄（適用於受 Google Cloud 線上條款規範的客戶）**：如 [Google Cloud Platform 服務條款](https://cloud.google.com/terms/)第 4.3 節「Generative AI Safety and Abuse」所述，Google 可能會對被濫用分類器標記的提示詞進行人工審查，僅用於判斷是否違反 AUP 或禁止使用政策。這類資料不會用於訓練或微調任何 AI/ML 模型。只有 Google Cloud 使用受 [Google Cloud Platform 服務
   條款](https://cloud.google.com/terms/)規範的客戶才在人工審查的範圍內。也就是說，簽有 Google Cloud 主協議的客戶，預設可豁免於此濫用監控的人工審查。
 
-- **適用模型**：[Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
+- **適用模型**：[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
   （Google Frontier Model）、
+  [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+  （Google Frontier Cyber Model）、
+  [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)（Google Frontier Model）、
   [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
   （Google Frontier Cyber Model）、
   [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber)
-  （Google Frontier Cyber Model）
+  （Google Frontier Cyber Model）。
 
 - **適用服務**：Google 的生成式 AI 服務。
 

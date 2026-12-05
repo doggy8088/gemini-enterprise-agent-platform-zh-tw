@@ -2,7 +2,7 @@
 title: "評估總覽"
 original_title: "Evaluation Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/evaluation-overview"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T14:51:13+00:00"
 ---
 
 > [!NOTE]
@@ -221,12 +221,12 @@ eval_result.show()
 
 Gen AI 評估服務提供兩種 **Agent Platform SDK** 介面：
 
-- **Agent Platform SDK 中的 GenAI Client**（建議）（Preview）
+- **Agent Platform SDK 中的 GenAI Client**（建議）
 
   `from vertexai import client`
 
   GenAI Client 是較新、建議使用的評估介面，透過統一的 Client 類別存取。它支援所有評估方法，專為包含模型比較、筆記本內視覺化，以及模型自訂洞察的工作流程而設計。
-- **Agent Platform SDK 中的評估模組**（GA）
+- **Agent Platform SDK 中的評估模組**
 
   `from vertexai.evaluation import EvalTask`
 

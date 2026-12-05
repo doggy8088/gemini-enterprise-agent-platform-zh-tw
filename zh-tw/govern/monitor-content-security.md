@@ -2,7 +2,7 @@
 title: "監控內容安全"
 original_title: "Monitor Content Security"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/monitor-content-security"
-lastmod: "2026-11-20T00:35:26+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 > [!WARNING]
@@ -123,7 +123,7 @@ Model Armor 會篩查請求與回應中的安全風險，例如間接提示詞�
 - **Prompt injections and jailbreaks**：內容違規，表示存在含有惡意指令或越獄嘗試的提示詞。詳情請參閱[提示詞注入與越獄偵測](https://docs.cloud.google.com/model-armor/overview.md.txt#ma-prompt-injection)。
 - **Malicious URL**：內容違規，表示存在惡意 URL。詳情請參閱[惡意 URL 偵測](https://docs.cloud.google.com/model-armor/overview#ma-malicious-url-detection)。
 - **Responsible AI**：由安全篩選器偵測到的內容違規，例如騷擾與仇恨言論。完整的負責任 AI 類別清單請參閱[負責任 AI 安全篩選器](https://docs.cloud.google.com/model-armor/overview#ma-responsible-ai-safety-categories)。
-- **Sensitive data**：涉及[機敏資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference.md.txt)或您自行定義的[自訂資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/creating-custom-infotypes)存在的內容違規。詳情請參閱 [Sensitive Data Protection](https://docs.cloud.google.com/model-armor/overview.md.txt#ma-sensitive-data-prot)。
+- **Sensitive data**：涉及[機敏資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/infotypes-reference.md.txt)或您自行定義的[自訂資訊類型](https://docs.cloud.google.com/sensitive-data-protection/docs/creating-custom-infotypes)存在的內容違規。詳情請參閱 [Sensitive Data Protection](https://docs.cloud.google.com/model-armor/overview.md.txt#ma-sensitive-data-protection)。
 
   > [!NOTE]
   > **注意：** 敏感資料內容違規的計數已包含在違規總數中，但不會另以獨立類別顯示。

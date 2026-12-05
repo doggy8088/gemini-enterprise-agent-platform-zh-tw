@@ -19,6 +19,8 @@ function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform
 #### Click to expand supported models
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -383,8 +385,8 @@ const tools = [
  */
 async function functionCallingBasic(
   projectId = 'PROJECT_ID',
-  location = 'us-central1',
-  model = 'gemini-2.5-flash'
+  location = 'global',
+  model = 'gemini-3.8-flash'
 ) {
   // Initialize client with your Cloud project and location
   const client = new GoogleGenAI({
@@ -525,7 +527,7 @@ public class ToolFunctionDescriptionWithText {
     		Temperature: genai.Ptr(float32(0.0)),
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is the weather like in Boston?"},
@@ -567,17 +569,17 @@ public class ToolFunctionDescriptionWithText {
     	}
 
     	// Return conversation turns and API response to complete the model's response.
+    	// Preserve resp.Candidates[0].Content so thought signatures from Gemini 3.8 are retained.
     	contents = []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is the weather like in Boston?"},
     		},
     			Role: genai.RoleUser},
-    		{Parts: []*genai.Part{
-    			{FunctionCall: funcCall},
-    		}},
+    		resp.Candidates[0].Content,
     		{Parts: []*genai.Part{
     			{FunctionResponse: funcResp},
-    		}},
+    		},
+    			Role: genai.RoleUser},
     	}
 
     	resp, err = client.Models.GenerateContent(ctx, modelName, contents, config)
@@ -843,7 +845,7 @@ curl -X POST \
     )
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
-    model_id = "gemini-3.5-flash"
+    model_id = "gemini-3.8-flash"
 
     get_album_sales = FunctionDeclaration(
         name="get_album_sales",
@@ -966,7 +968,7 @@ async function generateFunctionDesc(
   `;
 
   const response = await client.models.generateContent({
-    model: 'gemini-2.5-flash',
+    model: 'gemini-3.8-flash',
     contents: prompt,
     config: {
       tools: [sales_tool],
@@ -1199,7 +1201,7 @@ func generateWithFuncCallConfig(w io.Writer) error {
 				Overall, Stellar Sounds moved over 645,000 units this year, revealing unexpected 
 				trends in music consumption.`
 
-	modelName := "gemini-2.5-flash"
+	modelName := "gemini-3.8-flash"
 
 	resp, err := client.Models.GenerateContent(ctx, modelName, genai.Text(promptText), config)
 	if err != nil {

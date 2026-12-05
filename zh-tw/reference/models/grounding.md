@@ -2,7 +2,7 @@
 title: "接地"
 original_title: "Grounding"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/grounding"
-lastmod: "2026-11-24T17:51:08+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 在生成式 AI 中，接地是將模型輸出連結至可驗證資訊來源的能力。如果您讓模型存取特定資料來源，接地會將其輸出繫於這些資料，降低虛構內容的機率。
@@ -24,6 +24,8 @@ lastmod: "2026-11-24T17:51:08+00:00"
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -138,7 +140,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="When is the next total solar eclipse in the United States?",
         config=GenerateContentConfig(
             tools=[
@@ -196,7 +198,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "When is the next total solar eclipse in the United States?"},
@@ -329,7 +331,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'When is the next total solar eclipse in the United States?',
         config: {
           tools: [
@@ -353,7 +355,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 ### 使用 Agent Search 以私人資料接地回應
 
 使用 Agent Search 資料存放區的資料接地回應。
-詳情請參閱 [Agent Search](https://docs.cloud.google.com/generative-ai-app-builder/docs)。
+詳情請參閱 [Agent Search](https://docs.cloud.google.com/generative-ai-app-builder/docs.md.txt)。
 
 使用私人資料接地回應之前，請先[建立資料存放區](https://docs.cloud.google.com/generative-ai-app-builder/docs/create-data-store-es.md.txt)和[搜尋應用程式](https://docs.cloud.google.com/generative-ai-app-builder/docs/create-engine-es.md.txt)。
 
@@ -376,7 +378,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     # datastore = "projects/111111111111/locations/global/collections/default_collection/dataStores/data-store-id"
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="How do I make an appointment to renew my driver's license?",
         config=GenerateContentConfig(
             tools=[

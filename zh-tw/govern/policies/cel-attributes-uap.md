@@ -2,7 +2,7 @@
 title: "UAP 的 CEL 屬性"
 original_title: "CEL Attributes for UAPs"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/cel-attributes-uap"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 本文件說明在為 Agent Gateway 撰寫 IAM 統一存取政策（UAP）的條件運算式時，可以使用的 Common Expression Language（CEL）屬性與函式。
@@ -63,24 +63,6 @@ destination.unregistered.path.startsWith('/v1/statements')
 - [建立 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt)
 - [管理 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt)
 - [疑難排解 IAM UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md.txt)
+- [在 Agent-to-Anywhere（輸出）模式中設定 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt#config-agent-to-anywhere)
+- [Agent Gateway 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt)
 
-總覽
-
-### [Agent Gateway 總覽](https://docs.cloud.google.com/iap/govern/gateways/agent-gateway-overview)
-
-
-了解 Agent Gateway 的總覽。
-
-指南
-
-### [設定內容與業務政策](https://docs.cloud.google.com/iap/govern/policies/configure-semantic-governance)
-
-
-了解如何設定內容與業務政策。
-
-指南
-
-### [測試政策](https://docs.cloud.google.com/iap/govern/gateways/set-up-agent-gateway#config-agent-to-anywhere)
-
-
-了解如何測試政策。

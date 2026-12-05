@@ -5,7 +5,7 @@ Lists PipelineJobs in a Location.
 ### Endpoint
 
 get `https://{service-endpoint}/v1beta1/{parent}/pipelineJobs`   
-Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest#rest_endpoints).
+Where `{service-endpoint}` is one of the [supported service endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest.md.txt#rest_endpoints).
 
 ### Path parameters
 
@@ -17,7 +17,7 @@ Where `{service-endpoint}` is one of the [supported service endpoints](https://d
 
 - `pipelineName`: Supports `=` and `!=` comparisons.
 - `displayName`: Supports `=`, `!=` comparisons, and `:` wildcard.
-- `pipelineJobUserId`: Supports `=`, `!=` comparisons, and `:` wildcard. for example, can check if pipeline's displayName contains *step* by doing displayName:"\*step\*"
+- `pipelineJobUserId`: Supports `=`, `!=` comparisons, and `:` wildcard. for example, can check if pipeline's displayName contains *step* by doing displayName:\\"\*step\*\\"
 - `state`: Supports `=` and `!=` comparisons.
 - `createTime`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format.
 - `updateTime`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format.
@@ -36,14 +36,14 @@ Examples:
   updateTime>"2020-05-18T00:00:00Z"` PipelineJobs created or updated after 2020-05-18 00:00:00 UTC.
 - `labels.env = "prod"` PipelineJobs with label "env" set to "prod".
 `pageSize` `integer` The standard list page size.
-`pageToken` `string` The standard list page token. Typically obtained via `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs/list#body.ListPipelineJobsResponse.FIELDS.next_page_token` of the previous `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs/list#google.cloud.aiplatform.v1beta1.PipelineService.ListPipelineJobs` call.
+`pageToken` `string` The standard list page token. Typically obtained via `ListPipelineJobsResponse.next_page_token` of the previous `PipelineService.ListPipelineJobs` call.
 `orderBy` `string` A comma-separated list of fields to order by. The default sort order is in ascending order. Use "desc" after a field name for descending. You can have multiple orderBy fields provided e.g. "createTime desc, endTime", "endTime, startTime, updateTime" For example, using "createTime desc, endTime" will order results by create time in descending order, and if there are multiple jobs having the same create time, order them by the end time in ascending order. if orderBy is not specified, it will order by default order is create time in descending order. Supported fields:
 
 - `createTime`
 - `updateTime`
 - `endTime`
 - `startTime`
-`readMask` ``string (`https://protobuf.dev/reference/protobuf/google.protobuf#field-mask` format)`` Mask specifying which fields to read.
+`readMask` ``string (`FieldMask` format)`` Mask specifying which fields to read.
 
 This is a comma-separated list of fully qualified names of fields. Example: `"user.displayName,photo"`.
 
@@ -53,15 +53,15 @@ The request body must be empty.
 
 ### Response body
 
-Response message for `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs/list#google.cloud.aiplatform.v1beta1.PipelineService.ListPipelineJobs`
+Response message for `PipelineService.ListPipelineJobs`
 
 If successful, the response body contains data with the following structure:
-Fields `pipelineJobs[]` ``object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs#PipelineJob`)`` List of PipelineJobs in the requested page.
-`nextPageToken` `string` A token to retrieve the next page of results. Pass to `https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs/list#body.QUERY_PARAMETERS.page_token` to obtain that page.
+Fields `pipelineJobs[]` ``object (`PipelineJob`)`` List of PipelineJobs in the requested page.
+`nextPageToken` `string` A token to retrieve the next page of results. Pass to `ListPipelineJobsRequest.page_token` to obtain that page.
 
 | JSON representation |
 |---|
-| ``` { "pipelineJobs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/projects.locations.pipelineJobs#PipelineJob`) } ], "nextPageToken": string } ``` |
+| ``` { "pipelineJobs": [ { object (`PipelineJob`) } ], "nextPageToken": string } ``` |
 
 ### IAM Permissions
 

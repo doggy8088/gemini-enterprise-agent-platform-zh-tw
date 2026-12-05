@@ -2,7 +2,7 @@
 title: "OpenAI"
 original_title: "OpenAI"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai"
-lastmod: "2026-11-24T21:48:33+00:00"
+lastmod: "2026-12-04T02:04:41+00:00"
 ---
 
 > [!NOTE]
@@ -29,6 +29,15 @@ OpenAI 合作夥伴模型已在 Gemini Enterprise Agent Platform 上以 Private 
 
 如要申請 OpenAI 合作夥伴模型的 Private Preview 存取權，請聯絡您的 Google Cloud 客戶團隊。如果貴組織的政策限制了模型存取，請[在該政策中允許這個模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access)。
 
+啟用模型前，請先查看 OpenAI 合作夥伴模型的[條款](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai.md.txt#terms)。
+
+## 條款
+
+以下為 Agent Platform 上 OpenAI 合作夥伴模型的預設條款。如果您另有協議或私人優惠，可能適用不同的條款。
+
+- **OpenAI 條款：**[OpenAI Services Agreement - Google Cloud](https://terms-gcp.openai.chatgpt.site/) 是您與 OpenAI 之間針對 OpenAI 合作夥伴模型的預設協議。
+- **Google Cloud 條款：**您與 Google 的協議適用於您對 Agent Platform 與其他 Google Cloud 服務的使用。這項協議包含本文件頂端公告所述的 Pre-GA 條款。
+
 ## 可用的 OpenAI 模型
 
 Gemini Enterprise Agent Platform 上可用的 OpenAI 合作夥伴模型，包括 Astra、Sol、Terra 與 Luna 系列的旗艦模型。這些旗艦模型共用下列核心能力：
@@ -50,11 +59,11 @@ OpenAI 將這些模型分為四個不同的系列：
 
 ## GPT Astra models
 
-[GPT 6.2 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra)（`gpt-6.2-astra`）是 OpenAI 的高能力合作夥伴模型（`gpt-6.2-astra`），專為要求嚴苛的專業工作打造，例如複雜的程式設計與遵循範本的交付成果。[GPT 6.0 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-astra.md.txt)（`gpt-6-astra`）是 OpenAI 能力最高的合作夥伴模型（`gpt-6-astra`），專為複雜的多步驟推理、困難的工程工作，以及長時間運作的代理工作流程打造。
+[GPT 6.2 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra.md.txt)（`gpt-6.2-astra`）是 OpenAI 的高能力合作夥伴模型（`gpt-6.2-astra`），專為要求嚴苛的專業工作打造，例如複雜的程式設計與遵循範本的交付成果。[GPT 6.0 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-astra.md.txt)（`gpt-6-astra`）是 OpenAI 能力最高的合作夥伴模型（`gpt-6-astra`），專為複雜的多步驟推理、困難的工程工作，以及長時間運作的代理工作流程打造。
 
 ## GPT Sol models
 
-[GPT 6.2 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol)（`gpt-6.2-sol`）是 OpenAI 快速且用途廣泛的合作夥伴模型（`gpt-6.2-sol`），專為日常專業工作打造，例如功能實作、偵錯、程式碼審查與重複性工作流程。[GPT 6.1 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-sol.md.txt)（`gpt-6.1-sol`）是 OpenAI 的旗艦合作夥伴模型（`gpt-6.1-sol`），專為自主程式設計、代理型工具調度與複雜的分析工作負載打造。
+[GPT 6.2 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol.md.txt)（`gpt-6.2-sol`）是 OpenAI 快速且用途廣泛的合作夥伴模型（`gpt-6.2-sol`），專為日常專業工作打造，例如功能實作、偵錯、程式碼審查與重複性工作流程。[GPT 6.1 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-sol.md.txt)（`gpt-6.1-sol`）是 OpenAI 的旗艦合作夥伴模型（`gpt-6.1-sol`），專為自主程式設計、代理型工具調度與複雜的分析工作負載打造。
 
 ## GPT Terra models
 
@@ -84,12 +93,25 @@ Agent Platform 上的 OpenAI 模型公開了 OpenAI Responses API，同時以 Go
 | Codex CLI and Codex Desktop App | 支援 | 支援（API 模式） | 使用 Google Cloud OAuth 憑證，在開發人員工作站上本機對 Agent Platform 端點執行。代管的 Codex Cloud 不受支援。 |
 | Multimodal image and file inputs | 支援 | 支援 | 支援內嵌圖片輸入與直接的 PDF 文字擷取。 |
 | Conversation compaction | 支援 | 支援 | 支援獨立的 `POST .../responses/compact` 端點，可將對話記錄壓縮為加密的壓縮項目。 |
-| Prompt caching | 支援 | 支援 | 支援自動前綴快取，以及在揮發性記憶體中的明確提示詞快取控制。 |
+| Prompt caching | 支援 | 支援 | 支援隱式與明確的提示詞快取。請參閱[提示詞快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai.md.txt#prompt-caching)。 |
 | Flex mode | 支援 | 不支援 | 不支援 OpenAI flex 模式的定價與執行。 |
 | Regional availability (APAC and EU) | 支援 | 不支援 | Private Preview 期間僅提供 `global` 端點與 `us` 多區域端點。不提供 APAC、EU 與單一區域端點。 |
 | Legacy, media, Cyber, and specialty models | 支援 | 不支援 | 僅支援本頁列出的 GPT 6.0、6.1 與 6.2 合作夥伴模型。不支援舊版、圖片、語音與音訊、Cyber 及其他專門模型。 |
 | Model Armor | 不適用 | 不支援 | Private Preview 期間，OpenAI 合作夥伴模型無法使用 Model Armor 安全篩選器。 |
 | FedRAMP High | 不適用 | 不支援 | Private Preview 期間，OpenAI 合作夥伴模型不支援 FedRAMP High 授權。 |
+
+## 提示詞快取
+
+OpenAI 在模型中實作提示詞快取，而非在 Agent Platform 中。當您的請求重複使用相同的提示詞前綴時，提示詞快取可降低延遲與成本。
+
+Agent Platform 上的 OpenAI 模型支援下列提示詞快取類型：
+
+- **隱式快取：**模型會自動快取符合條件的提示詞前綴。您不需要變更請求。
+- **明確快取：**您可以在 Responses API 請求中加入提示詞快取控制。這些控制可讓您選擇模型將提示詞的哪些部分寫入快取。
+
+根據預設，快取項目的最短存留時間為 30 分鐘。模型可能會將快取項目保留更久。模型寫入快取或從快取讀取的 token，計費費率與標準輸入費率不同。如需瞭解費率，請參閱[定價](https://cloud.google.com/model-garden/partner-models/pricing)。
+
+如需瞭解提示詞快取的運作方式、明確快取的請求欄位，以及如何組織提示詞，請參閱 OpenAI 的 [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching) 文件。
 
 ## 資料記錄、資料保留與無人工審查
 
@@ -103,17 +125,22 @@ Agent Platform 上的 OpenAI 模型公開了 OpenAI Responses API，同時以 Go
 
 ## 零資料保留（ZDR）
 
-零資料保留（ZDR）是在 Google Cloud 專案層級設定，對於 Agent Platform 上的所有 OpenAI 合作夥伴模型，預設為關閉。在 ZDR 獲准並為您的專案啟用之前，請求仍須遵守 [Advanced AI Safety Addendum](https://cloud.google.com/terms/advanced-ai-safety-addendum) 規定的 30 天濫用監控記錄。此外，在 Model Garden 中啟用模型時，仍會顯示該增補條款的同意提示。
+各個合作夥伴模型供應商可能會自行定義零資料保留的範圍、資格要求，以及請求與核准流程。如需更多資訊，請參閱[合作夥伴模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention.md.txt#partner-models)。
+
+Google 未針對 OpenAI 合作夥伴模型定義零資料保留（ZDR）。如需瞭解 OpenAI 對 ZDR 的定義，請參閱[OpenAI 如何定義 ZDR](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai#zdr-definition)。
+
+ZDR 僅適用於獲准之 Google Cloud 專案中的 OpenAI 合作夥伴模型，不適用於您在同一專案中使用的其他模型。
+
+零資料保留（ZDR）是在 Google Cloud 專案層級設定，對於 Agent Platform 上的所有 OpenAI 合作夥伴模型，預設為關閉。在 ZDR 獲准並為您的專案啟用之前，請求仍須遵守 [Advanced AI Safety Addendum](https://cloud.google.com/terms/advanced-ai-safety-addendum) 規定的 30 天濫用監控記錄。此外，在 Model Garden 中啟用模型時，仍會顯示該增補條款的同意提示。ZDR 在您的專案中啟用後，Google Cloud 不會將 30 天濫用監控記錄套用至該專案中 OpenAI 合作夥伴模型的請求。
 
 既有的直接 OpenAI API ZDR 核准，或在 API 請求中設定 `store: false`，都不會在 Agent Platform 上設定 ZDR。設定 `store: false` 會將請求設定為無狀態，但不會授予或保證 ZDR。ZDR 需要 OpenAI 的專案層級核准，並在導入期間確認。
 
-### ZDR 在 Agent Platform 上的意義
+### OpenAI 如何定義 ZDR
 
-當 ZDR 獲准並分發至 Google Cloud 專案時，OpenAI 的 [API Data Controls](https://platform.openai.com/docs/guides/your-data) 承諾會與 Google Cloud 的執行措施一併適用：
+OpenAI 在下列 OpenAI 文件中說明 ZDR 的運作方式：
 
-- **即時處理，靜態時不保存：** 客戶的提示詞、檔案輸入與模型回應會即時處理。它們不會儲存在永久磁碟上，也不會保留在 30 天濫用監控記錄中，並且完全不經人工審查。
-- **暫時性的記憶體內提示詞快取：** 自動提示詞快取會將衍生的鍵值前綴表示，加密後嚴格儲存在揮發性 RAM 中。快取資料絕不會寫入永久磁碟，並會在 24 小時內自動清除。
-- **營運遙測與計費中繼資料：** 標準營運指標（例如請求次數、延遲與 token 數量）仍會記錄，用於配額管理與計費。
+- [Data controls in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data#zero-data-retention)：OpenAI 對 ZDR 的定義與其他資料保留控制。
+- [OpenAI on Google Cloud](https://developers.openai.com/api/docs/guides/google-cloud#data-retention)：Google Cloud 上 OpenAI 模型的資料保留。
 
 ### 申請 ZDR 並驗證啟用狀態
 
@@ -122,7 +149,7 @@ Agent Platform 上的 OpenAI 模型公開了 OpenAI Responses API，同時以 Go
 1. 聯絡您的 Google Cloud 客戶團隊，並提供您希望納入 ZDR 範圍的 Google Cloud 專案 ID 與專案編號。
 2. 您的 Google Cloud 客戶團隊會將您的請求提交給 OpenAI。OpenAI 會審查並決定是否核准貴組織與指定專案的 ZDR。
 3. OpenAI 核准 ZDR 並發出確認後，Google Cloud 會將 ZDR 設定套用到您獲准的 Google Cloud 專案。這項設定會在 24 小時內分發至所有服務基礎架構。
-4. 分發完成後，ZDR 即會在獲准的 Google Cloud 專案中啟用。您可以查看 Model Garden 中模型頁面上的 **Zero Data Retention active** 橫幅，驗證 ZDR 是否已啟用。在啟用 ZDR 的專案中，提示詞與模型回應會從 30 天安全記錄中排除。啟用模型時，也不再顯示 Advanced AI Safety Addendum 的同意提示。
+4. 分發完成後，ZDR 即會在獲准的 Google Cloud 專案中啟用。您可以查看 Model Garden 中模型頁面上的 **Zero Data Retention active** 橫幅，驗證 ZDR 是否已啟用。啟用模型時，也不再顯示 Advanced AI Safety Addendum 的同意提示。
 
 另請參閱 [Agent Platform 與零資料保留](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention)。
 

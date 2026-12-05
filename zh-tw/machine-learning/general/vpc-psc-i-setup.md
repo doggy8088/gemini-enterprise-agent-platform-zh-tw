@@ -2,7 +2,7 @@
 title: "VPC PSC-I 設定"
 original_title: "VPC PSC-I Setup"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/vpc-psc-i-setup"
-lastmod: "2026-11-20T16:27:20+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 本指南說明如何為 Gemini Enterprise Agent Platform 資源設定
@@ -124,6 +124,8 @@ Private Service Connect 網路附件。
 2. **Compute Network User (`roles/compute.networkUser`)**
 
    如果您使用 [Shared VPC](https://docs.cloud.google.com/vpc/docs/provisioning-shared-vpc.md.txt#setting_up)，且在服務專案中建立網路附件，請將 `roles/compute.networkUser` 角色授予位於服務專案中的服務代理程式，並套用至 VPC 主機專案。
+
+   如果網路附件所在的專案與您部署 Agent Platform 資源的專案不同（例如位於 Shared VPC 主機專案中），請將 `roles/compute.networkUser` 角色授予部署資源的專案的服務代理程式，並套用至包含網路附件的專案。如果您不想授予 `roles/compute.networkUser` 角色，可以建立具有 `compute.networkAttachments.get` 權限的[自訂角色](https://docs.cloud.google.com/iam/docs/creating-custom-roles.md.txt)，並在包含網路附件的專案中將其授予該服務代理程式。
 3. **DNS Peer (`roles/dns.peer`)**
 
    如要讓 Agent Platform 受管訓練或 Agent Runtime 等資源能夠解析私人 DNS 記錄，請將 `roles/dns.peer` 角色授予服務代理程式。請在您使用這些服務的專案中授予此角色。如果使用 Shared VPC，您也必須在 VPC 主機專案中將 `roles/dns.peer` 角色授予服務代理程式。

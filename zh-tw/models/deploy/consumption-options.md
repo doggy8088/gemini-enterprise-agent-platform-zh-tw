@@ -2,7 +2,7 @@
 title: "用量選項"
 original_title: "Consumption Options"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 Gemini Enterprise Agent Platform 提供多種選項，讓您在使用生成式模型時取得並使用運算資源。這些*用量選項*旨在滿足各種工作負載的需求，從初期原型開發到正式環境部署。選擇正確的選項，對於在效能、可靠性與成本之間取得平衡至關重要。
@@ -11,14 +11,15 @@ Gemini Enterprise Agent Platform 提供多種選項，讓您在使用生成式�
 
 ## 用量選項
 
-Gemini Enterprise Agent Platform 提供五種用量選項，針對不同的流量模式與業務需求量身打造：
+Gemini Enterprise Agent Platform 提供六種用量選項，針對不同的流量模式與業務需求量身打造：
 
 | 用量選項 || 說明 | 適用對象 | 定價 |
 |---|---|---|---|---|
 | [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) || 在承諾期間內提供保證的輸送量 | 需要 SLA 的關鍵、穩態、持續運作工作負載 | 以承諾為基礎（提供 1 週、1 個月、3 個月與 1 年方案） |
-| PayGo | [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) | 彈性的隨用隨付選項，無需預先承諾 | 日常使用情境的預設選項，可彈性因應變動的流量需求 | 依 token 計價（標準費率） |
+| PayGo | [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt) | 彈性的隨用隨付選項，無需預先承諾。以支出為基礎的[使用層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput)僅適用於 `global` 端點；`us` 與 `eu` 多區域端點及單一區域端點均不採用使用層級。 | 日常使用情境的預設選項，可彈性因應變動的流量需求 | 依 token 計價（標準費率） |
 | PayGo | [Priority](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo.md.txt) | 透過優先處理提供更高的可靠性，同時維持 PayGo 的彈性 | 需要比 Standard PayGo 更高可靠性與限制的重要工作負載 | 依 token 計價（進階費率） |
 | PayGo | [Flex](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo.md.txt) | 具成本效益的選項，適合可容忍延遲的工作負載 | 可容忍較慢回應時間與較高節流，以換取較低價格的任務 | 依 token 計價（折扣費率） |
+| [Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) || 在 Interactions API 上進行具狀態的非同步執行 | 可容忍最長 24 小時週轉時間的多輪自訂與第三方代理程式迴圈 | 依 token 計價（折扣費率） |
 | [批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) || 針對大量、非同步處理最佳化成本 | 需要在較長時間範圍內取得結果的大規模工作 | 依 token 計價（折扣費率） |
 
 如需定價資訊，請參閱[定價頁面](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)。
@@ -45,6 +46,10 @@ Gemini Enterprise Agent Platform 提供五種用量選項，針對不同的流�
 ### 可容忍延遲、對成本敏感的工作負載
 
 如果您需要處理應用程式可以等待回應的請求，但降低成本是優先考量，您應使用 [Flex 隨用隨付](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo.md.txt)。Flex PayGo 為不需要立即執行的請求提供較低的每 token 定價。此選項適用於離線分析、資料註記、產品型錄建置或翻譯等使用情境。
+
+### 非同步、多輪代理式工作負載
+
+當自訂或第三方代理程式執行可容忍最長 24 小時週轉時間的多步驟工作流程時，請選擇 [Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)。與批次推論不同，此層級不需要輸入檔案，且支援在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 上以 `previous_interaction_id` 進行狀態鏈結。與 Flex PayGo 不同，它支援 Gemini 4 模型。如需計費詳情，請參閱[定價與計費](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt#pricing)。
 
 ## 最佳化策略
 
@@ -75,7 +80,7 @@ Gemini Enterprise Agent Platform 提供五種用量選項，針對不同的流�
 - **實作重試邏輯**：針對 429 錯誤實作指數退避，特別是在使用 Standard PayGo 時。
 - **使用混合實作**：如[為您的工作負載選擇正確的選項](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt#hybrid-strategy)所述，關鍵的正式環境應用程式不要只仰賴 PayGo。結合 Provisioned Throughput 與 PayGo，可提供對資源耗盡（429 錯誤）的最高保障。
 - **管理您的 Provisioned Throughput 配額**：定期監控您的 TPM 消耗量，並在預期的流量事件（例如產品發表）之前增加 PT GSU。您可以使用[警示政策](https://docs.cloud.google.com/monitoring/alerts.md.txt)自動化監控。
-- **使用全域端點**：使用[全域端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint)，運用 Google 的全球容量池，將區域容量限制造成的節流降到最低。
+- **使用全域端點**：使用[全域端點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt#global-endpoint)，存取 Google 的全球容量池，減少區域容量限制造成的節流。以支出為基礎的 [Standard PayGo 使用層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput)也僅適用於 `global` 端點。
 - **盡可能平滑化您的流量以減少尖峰**：較高的 PayGo 流量速率（TPM）往往伴隨較高的節流率。
 - **將流量轉移到離峰時段**：模型使用量整體而言通常遵循日夜模式。將您的工作負載時間平移到離峰時段或週末，可大幅提升可用性。
 
@@ -87,5 +92,6 @@ Gemini Enterprise Agent Platform 提供五種用量選項，針對不同的流�
 - **購買較長期的 Provisioned Throughput**：與 1 個月 PT 相比，1 年 PT 承諾的價格享有 26% 折扣，可帶來可觀的成本節省。您可以隨時變更與所購買 Provisioned Throughput GSU 關聯的模型，以運用我們最新的模型能力。
 - **使用 Flex PayGo**：找出您管線中任何對延遲不敏感的部分（例如背景摘要、資料擷取），並將其移至 Flex PayGo，成本可降低約 50%。
 - **使用批次處理**：對於處理大型資料集等非同步工作，批次處理比使用 Standard PayGo 依序處理請求便宜許多（50%）。
+- **使用 Deferred 層級**：將非同步、多輪代理程式與背景呼叫路由至 [Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)，無需準備批次輸入檔案即可降低 token 成本。
 - **使用脈絡快取**：[脈絡快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview)有助於降低包含重複內容之請求的成本與延遲。將大型且常見的內容放在提示詞開頭，並在短時間內傳送具有相似前綴的請求，可提高快取命中率。
 - **選擇價格較低的模型**：如果您的使用情境允許，請使用我們較小的模型之一，例如 Gemini Flash-Lite，其每 token 價格低於我們功能完備的重型模型。

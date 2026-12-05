@@ -15,7 +15,7 @@ response.
 You pay for Mistral AI models as you use them (pay as you go). For
 pay-as-you-go pricing, see Mistral AI model pricing on the
 Gemini Enterprise Agent Platform [pricing
-page](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#partner-models).
+page](https://cloud.google.com/model-garden/partner-models/pricing#mistral-ais-models).
 
 > [!NOTE]
 > To see an example of getting started with Mistral AI models on Agent Platform,

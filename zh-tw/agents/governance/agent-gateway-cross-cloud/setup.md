@@ -2,7 +2,7 @@
 title: "設定"
 original_title: "Setup"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/governance/agent-gateway-cross-cloud/setup"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!WARNING]
@@ -229,7 +229,7 @@ done
    ```
    helm upgrade --install agent-governance-cross-cloud \
        oci://gcr.io/gke-release/agent-governance-cross-cloud \
-       --version 0.1.0-preview \
+       --version 0.1.1-preview \
        --namespace geap-system \
        --create-namespace \
        --set gcp.projectId=PROJECT_ID \

@@ -71,7 +71,7 @@ The following table lists active VM images:
 | Image family | OS | Python | Kernels | CUDA | Release date | End of support |
 |---|---|---|---|---|---|---|
 | `workbench-instances-2603` (26.03) | Debian 12 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | 13.0 | March 2026 | March 2028 |
-| `workbench-instances` (Legacy) | Debian 11 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 11.8 | July 2023 | March 2027 |
+| `workbench-instances` (Legacy) | Debian 11 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 11.8 | July 2023 | December 2026 |
 
 ## Custom container images
 
@@ -93,8 +93,8 @@ variants: standard and slim. Learn more about creating an
 |---|---|---|---|---|---|---|---|
 | `workbench-container-2606` | Standard | Ubuntu 24.04 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | 12.8.1 | June 2026 | June 2028 |
 | `workbench-container-slim-2606` | Slim | Ubuntu 24.04 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | N/A | June 2026 | June 2028 |
-| `workbench-container` | Standard | Ubuntu 24.04 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 12.8.1 | August 2024 | March 2027 |
-| `workbench-container-slim` | Slim | Ubuntu 24.04 | 3.10 | Single Kernel: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | N/A | August 2024 | March 2027 |
+| `workbench-container` | Standard | Ubuntu 24.04 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 12.8.1 | August 2024 | December 2026 |
+| `workbench-container-slim` | Slim | Ubuntu 24.04 | 3.10 | Single Kernel: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | N/A | August 2024 | December 2026 |
 
 ### Container host image
 

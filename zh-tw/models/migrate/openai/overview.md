@@ -2,7 +2,7 @@
 title: "總覽"
 original_title: "Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/openai/overview"
-lastmod: "2026-11-24T17:59:38+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 > [!NOTE]
@@ -37,6 +37,8 @@ Chat Completions API 同時支援 Gemini 模型與 Model Garden 中精選的自�
 
 #### 點按展開支援的模型
 
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -52,6 +54,7 @@ Chat Completions API 同時支援 Gemini 模型與 Model Garden 中精選的自�
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
 - [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) preview
 - [Gemini 2.5 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-pro.md.txt)
+- [Gemini 2.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-lite.md.txt)
 - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
 
 ### Model Garden 中自行部署的模型

@@ -2,7 +2,7 @@
 title: "IAM 政策 UAP 疑難排解"
 original_title: "Troubleshoot IAM Policies UAP"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 本文件協助你診斷並解決在為
@@ -37,10 +37,19 @@ Agent Gateway 輸出流量設定及強制執行 IAM 統一存取政策（UAP）�
    正確的 Agent Gateway 執行個體（`target.resources`）。
 
 3. **檢查政策綁定範圍**：確認 IAM
-   UAP 已綁定至流量到達的目標資源範圍。
+   UAP 已綁定至專案，或綁定至負責處理該流量的特定
+   Agent Gateway 執行個體（請參閱[列出政策
+   綁定](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap#list-policy-bindings)）。
 
-4. **檢查規則優先順序**：在組合政策中，同一範圍內拒絕規則會明確覆寫允許規則。不過，請檢查是否有在登錄檔或專案層級綁定、帶有較寬鬆允許規則的
-   UAP，在沒有條件限制的情況下授予了存取權。
+4. **檢查規則優先順序**：評估適用的政策時，IAP 會先評估拒絕規則，再評估允許規則：
+
+   - **同一範圍內，拒絕規則會覆寫允許規則**：如果拒絕規則與允許規則同時適用於同一項請求，拒絕規則優先，封鎖存取權。例如，如果綁定至 `gateway-1` 的 UAP 有一條允許規則，授予 agent 存取已註冊 MCP 伺服器的權限，同時有一條拒絕規則封鎖該 MCP 伺服器上的 `deleteRecord` 工具，則透過 `gateway-1` 對 `deleteRecord` 的呼叫會遭到封鎖。
+
+   - **較寬鬆的允許規則會覆寫限制性的允許規則**：與拒絕規則不同，如果另一條適用的允許規則授予了較寬鬆的存取權，限制性的允許規則不會封鎖存取權。如果你設定了一條限制性的允許規則（預期其他請求會依預設遭到封鎖），卻未使用明確的拒絕規則，請檢查是否有較寬鬆的允許規則在下列任一範圍內允許該請求：
+
+     - **專案層級與閘道層級的政策綁定**：綁定至專案的 UAP 適用於該專案中的所有 Agent Gateway 執行個體。例如，如果綁定至 `gateway-1` 的政策僅允許使用 MCP 伺服器上的 `getRecord` 工具，但綁定至專案的另一項政策允許使用該 MCP 伺服器上的所有工具且未設工具條件，則透過 `gateway-1` 路由的 agent 仍可呼叫該伺服器上的每一項工具。
+
+     - **整個登錄檔與個別資源的目的地規則**：已綁定政策內部或跨政策的允許規則具有累加效果。例如，如果一條允許規則將 agent 限制為只能使用特定 MCP 伺服器上的 `getRecord` 工具，但另一條允許規則授予整個登錄檔的存取權（`destination.is_registered == true`）且未設工具限制，則整個登錄檔的允許規則會允許 agent 呼叫該 MCP 伺服器上的任何工具。如要封鎖特定工具或目的地，而又存在較寬鬆的允許規則，請使用明確的拒絕規則。
 
 ### 強制執行的政策封鎖 agent 存取
 
@@ -103,13 +112,15 @@ Agent Gateway 輸出流量設定及強制執行 IAM 統一存取政策（UAP）�
 
    - 如果你仰賴已註冊的目標，請確保每一個確切的主機名稱變化都已在 Agent Registry 中註冊。
    - 如果 agent 存取未註冊的端點，請確認[未註冊端點政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap.md.txt)有為該主機與路徑授予 `iap.resources.egressViaIAP`。
-4. **驗證政策綁定涵蓋的範圍**：檢查三種支援範圍中是否有任一範圍存在政策
-   綁定：
+4. **驗證政策綁定涵蓋的範圍**：確認你的
+   UAP 已綁定至專案，或綁定至處理該流量的特定
+   Agent Gateway 執行個體，並檢查三種支援的目的地範圍中是否有任一範圍存在授予 `iap.resources.egressViaIAP` 權限的規則：
 
    - **整個登錄檔**：授予登錄檔中所有 agent、MCP 伺服器與端點的存取權。
    - **個別資源**：授予特定已註冊 MCP 伺服器、端點或 agent 的存取權。
    - **未註冊端點**：授予 Agent Registry 之外目的地的存取權。
-   - *注意*：描述目標資源的政策綁定時，如果傳回的輸出含有 `"etag"` 欄位但沒有任何綁定，表示該目標不存在 IAM 政策。
+   - *注意*：在[列出或搜尋政策
+     綁定](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap#list-policy-bindings)時，如果針對目標專案或 Agent Gateway 執行個體傳回的輸出是沒有任何綁定的空清單，表示沒有 IAM UAP 綁定至該目標。
 5. **驗證 CEL 條件屬性值**：將 Cloud Audit Logs 中記錄的請求屬性
    值，與你的
    UAP 條件運算式中的字面值進行比對：
@@ -148,11 +159,12 @@ Agent Gateway 輸出流量設定及強制執行 IAM 統一存取政策（UAP）�
 - **API / gcloud**：`TOO_MANY_ACCESS_POLICY_BINDINGS_PER_TARGET`
 
 **原因**：你嘗試附加到目標資源
-（例如 MCP 伺服器或登錄檔）的政策綁定數量，超過了每個
+（例如專案或 Agent Gateway 執行個體）的政策綁定數量，超過了每個
 目標允許的上限。
 
 **解決方法**：不要為每條個別規則分別建立 UAP 與
-綁定，而是將多條允許或拒絕規則整合到單一 UAP 中。使用 `gcloud iam
+綁定，而是將多條允許或拒絕規則整合到綁定至專案或
+Agent Gateway 執行個體的單一 UAP 中。使用 `gcloud iam
 policy-bindings delete` 移除未使用的綁定。
 
 ### 政策綁定數量超過上限
@@ -166,8 +178,9 @@ policy-bindings delete` 移除未使用的綁定。
 **原因**：單一 UAP 附加到的不同
 目標資源數量過多，遍及你的整個專案。
 
-**解決方法**：將政策綁定在較廣的範圍——例如整個登錄檔範圍
-（`AgentRegistry`）或專案範圍——並使用 CEL 屬性條件（例如
+**解決方法**：將政策綁定在專案範圍
+（`//cloudresourcemanager.googleapis.com/projects/<var>PROJECT_ID</var>`），讓專案中的所有 Agent Gateway 執行個體都強制執行該政策，而不必為每個個別的
+Agent Gateway 執行個體建立各自的綁定。接著，使用 CEL 屬性條件（例如
 `destination.agent_registry.mcp_server.name`）在政策規則中治理個別
 工具的存取。
 

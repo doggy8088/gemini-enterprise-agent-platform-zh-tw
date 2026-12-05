@@ -14,21 +14,22 @@
 > For more information, see the
 > [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
-This document shows you how to configure Agent Gateway for Google Kubernetes Engine (GKE) to govern and
-secure outbound (egress) traffic from the self-managed AI agents running on your
-GKE cluster.
+This document shows you how to configure Agent Gateway on
+Google Kubernetes Engine (GKE) for governed agent outbound access from the AI agents
+running on your GKE cluster.
 
-To establish a complete egress data path, you combine several Google Cloud and
-GKE networking services. This setup routes your agent traffic
-through a secure forward proxy that enforces your policies and sanitizes
-content.
+To establish a complete outbound data path, you combine several
+Google Cloud and GKE networking services. This
+setup routes your agent traffic through a secure forward proxy that enforces
+your policies and sanitizes content.
 
 To secure your outbound agent traffic, complete the following steps:
 
 1. [Enable the GKE ambient proxy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#enable-gke-ambient).
 2. [Create a Secure Web Proxy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#create-swp-name).
 3. [Configure mTLS authentication](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-mtls).
-4. [Create an egress Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#create-egress-gateway).
+4. [Create an Agent Gateway for governed agent outbound
+   access](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress#create-egress-gateway).
 5. [Configure egress redirection in GKE](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-egress-redirection).
 6. [Configure authorization and content security policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-auth-csp).
 
@@ -37,7 +38,8 @@ GKE overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/gov
 
 ## Before you begin
 
-Before you configure egress governance, complete the following prerequisites:
+Before you configure Agent Gateway for governed agent outbound
+access, complete the following prerequisites:
 
 1. Complete the common prerequisites in [Agent Gateway on GKE overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview.md.txt#prereqs).
 2. Workload configuration: register your workloads with Agent Registry and deploy them with a SPIFFE identity. Save the following as `agent.yaml` and apply it to your cluster:
@@ -86,9 +88,7 @@ Before you configure egress governance, complete the following prerequisites:
    - `KSA_NAME`: the name of the Kubernetes service account.
    - `NAMESPACE`: the namespace for the service account.
    - `AGENT_NAME`: the name of the agent deployment.
-   - `AGENT_IMAGE`: the container image for the agent.
-   - `CONTAINER_NAME`: the name of the agent container.
-   - `ORG_ID`: the ID of your Google Cloud organization.
+   - `TRUST_DOMAIN`: the trust domain for your resource hierarchy. For projects in an organization, use `agents.global.org-ORGANIZATION_ID.system.id.goog`. For projects without an organization, use `agents.global.proj-PROJECT_NUMBER.system.id.goog`.
 
    > [!NOTE]
    > **Note:** If your agent application code needs to call Google Cloud APIs directly by using bound tokens from the metadata server, or perform direct Agent-to-Agent (A2A) mTLS authentication, you must also add the `iam.gke.io/inject-podcertificates: "true"` annotation to your Pod template.
@@ -198,7 +198,7 @@ To enforce your security policies and perform the TLS inspection required for Ag
    ```
 
    Replace the following:
-   - `PROJECT_NUMBER`: your project number. `PROJECT_NUMBER` with your project number.
+   - `PROJECT_NUMBER`: your project number.
    - `REGION`: the region for the CA pool.
    - `CA_POOL_NAME`: the name of the CA pool.
 6. Export the CA certificate. The TrustConfig uses this in a later step:
@@ -338,10 +338,11 @@ To enforce your security policies and perform the TLS inspection required for Ag
        ```
 
     Replace the following:
-    - `IP_ADDRESS`: an IP address for the proxy.
-    - `CERTIFICATE_NAME`: the name of the Certificate Manager certificate you created earlier (for example, `swp-cert`).
-    - `NETWORK`: the name of the VPC network.
-    - `SUBNETWORK`: the name of the subnetwork.
+    - `SWP_NAME`: a name for your Secure Web Proxy.
+    - `IP_ADDRESS`: an unused internal IPv4 address from the primary IP range of `SUBNETWORK`. Alternatively, omit the `addresses` field to let Secure Web Proxy automatically allocate an unused IP address from `SUBNETWORK`.
+    - `CERTIFICATE_NAME`: the name of the Certificate Manager certificate that you created earlier (for example, `swp-cert`).
+    - `NETWORK`: the name of the VPC network where your GKE cluster and proxy-only subnet reside (for example, `default`).
+    - `SUBNETWORK`: the name of the standard (`PRIVATE`) VPC subnetwork in `REGION` from which Secure Web Proxy allocates its proxy IP address (for example, `default`). Don't specify the `REGIONAL_MANAGED_PROXY` proxy-only subnetwork here; Secure Web Proxy discovers the proxy-only subnetwork in `REGION` automatically.
     - `EXPLICIT_ROUTING_MODE`: the routing mode. For Agent Gateway, this must be `EXPLICIT_ROUTING_MODE`.
     - `SERVER_TLS_POLICY_NAME`: the name of your Server TLS policy.
 
@@ -377,9 +378,11 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
     --use-default-shared-ca
 ```
 
-## Create an egress Agent Gateway
+## Create an Agent Gateway for governed agent outbound access
 
-Create an egress Agent Gateway resource in Agent Platform and connect it to your Secure Web Proxy.
+Create an Agent Gateway resource in
+Agent Platform and connect it to your
+Secure Web Proxy.
 
 1. Save the following manifest as a file named `agent-gateway.yaml`:
 
@@ -392,6 +395,10 @@ Create an egress Agent Gateway resource in Agent Platform and connect it to your
      resourceUris:
      - "projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME"
    ```
+
+   The `selfManaged` block attaches Agent Gateway to a proxy
+   that you deploy and run, which here is your Secure Web Proxy instance. The
+   `resourceUris` field lists that Secure Web Proxy instance.
 
    Replace the following:
    - `GATEWAY_NAME` with a name for the Gateway---for example, `my-agent-egress-gateway`.
@@ -629,9 +636,18 @@ To authorize your outbound requests by using IAP, bind the extension to your Gat
 3. To verify your IAP response, run the following test commands:
 
    ```bash
-   echo -n "no identity -> example.com: "; kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b; echo
-   echo -n "agent       -> example.com: "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b; echo
-   echo -n "agent       -> www.google.com (no IAP match): "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem https://www.google.com/
+   echo -n "no identity -> example.com: "
+   kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b
+   echo
+
+   echo -n "agent       -> example.com: "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b
+   echo
+
+   echo -n "agent       -> www.google.com (no IAP match): "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem "https://www.google.com/"
    ```
 
    Expected output:
@@ -641,13 +657,15 @@ To authorize your outbound requests by using IAP, bind the extension to your Gat
 
 ### Delegate content security to Model Armor
 
-To protect against prompt injection and sensitive data leakage on outbound traffic, you can bind Google Cloud Model Armor to your egress Gateway.
+To protect against prompt injection and sensitive data leakage on outbound
+traffic, you can bind Google Cloud Model Armor to your
+Agent Gateway.
 
 1. Grant the required roles to the Agent Gateway service account
    or the Service Extensions service account.
 
    > [!NOTE]
-   > **Note:** For self-managed Gateways, this account uses the format `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
+   > **Note:** This account uses the format `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com`.
 
    ```bash
    gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \

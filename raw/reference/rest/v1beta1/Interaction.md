@@ -794,7 +794,7 @@ End of mutually exclusive fields.
 ## EnvironmentConfig
 
 Configuration for a custom environment.
-Fields `sources[]` ``object (`Source`)`` `environmentId` `string` Optional. The environment id for the interaction. If specified, the request will update the existing environment instead of creating a new one.
+Fields `sources[]` ``object (`Source`)`` `environmentId` `string` Optional. The environment id for the interaction. If specified, the request will update the existing environment instead of creating a new one; creation-only fields (`env` and `sources`) cannot be updated when resuming an existing environment.
 `network` `Union type` Network configuration for the environment. The following is a list of mutually exclusive fields. At most one of the fields will be set in a response: `networkAllowlist` ``object (`EnvironmentNetworkEgressAllowlist`)`` Allow only specific domains.
 `networkMode` ``enum (`NetworkMode`)`` Network egress mode.
 End of mutually exclusive fields.

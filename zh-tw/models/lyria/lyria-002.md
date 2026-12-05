@@ -2,7 +2,7 @@
 title: "lyria-002"
 original_title: "lyria-002"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/lyria/lyria-002"
-lastmod: "2026-11-25T00:31:21+00:00"
+lastmod: "2026-12-04T20:25:38+00:00"
 ---
 
 Lyria 是 Google 的音樂生成模型。本頁說明
@@ -12,7 +12,7 @@ Lyria 是 Google 的音樂生成模型。本頁說明
 [在 Agent Studio 中試用](https://console.cloud.google.com/agent-platform/studio/media/music)
 
 
-[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[定價](https://cloud.google.com/model-garden/pricing)
 
 | 模型 ID | `lyria-002` ||
 | 模態 | 僅文字輸入 不支援圖片 僅音訊輸出 不支援影片 ||

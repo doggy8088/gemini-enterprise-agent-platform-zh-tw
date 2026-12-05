@@ -77,12 +77,48 @@ Live Translation is configured by attaching a `TranslationConfig` to your `LiveC
 
 ### Configuration parameters
 
-- **`target_language_code`** *(string)* : The [BCP-47 language code](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-live-translate.md.txt#supported-languages) for the desired output language (e.g., `"pl"`, `"es"`, `"ja"`). Defaults to `"en"`.
+- **`target_language_code`** *(string)* : The [BCP-47 language code](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-live-translate.md.txt#supported-languages) for the desired output language (such as `"pl"`, `"es"`, `"ja"`). Defaults to `"en"`.
 - **`echo_target_language`** *(boolean)* : Controls behavior when spoken input is already in the target language:
   - `True`: The model reproduces and echoes the input speech in the output stream.
   - `False`: The model remains silent when input matches the target language. Defaults to `False`.
 - **`input_audio_transcription`** *(AudioTranscriptionConfig)*: Optional. Enables synchronized text transcription for the incoming source audio.
 - **`output_audio_transcription`** *(AudioTranscriptionConfig)*: Optional. Enables synchronized text transcription for the outgoing translated audio.
+
+### System instructions
+
+You can use the `system_instruction` field (`systemInstruction` in raw WebSocket setup messages) during initial session setup to guide how the model translates speech. Use system instructions to specify:
+
+- **Domain vocabulary and glossaries**: Define how specialized terms, acronyms, or proper nouns should be translated or preserved untranslated.
+- **Formality and register**: Specify the target tone, pronoun form, or audience setting (for example, using formal singular or plural address in a presentation).
+- **Speaker and addressee context**: Provide context about the setting and participants so the model preserves direct address accurately.
+
+```python
+config = types.LiveConnectConfig(
+    response_modalities=["AUDIO"],
+    system_instruction=(
+        "You are translating a live conference presentation into Spanish. "
+        "Use formal Spanish (usted/ustedes). Always translate 'deployment pipeline' "
+        "as 'canalización de despliegue' and keep product names like 'Cloud Run' untranslated."
+    ),
+    translation_config=types.TranslationConfig(
+        target_language_code="es",
+    ),
+)
+```
+
+## Limitations
+
+- **Input modalities**: Only audio input is supported for translation. Text input is not supported.
+- **System instructions** : System instructions can only be set in the initial `setup`message. Updating system instructions mid-session (including via `clientContent` or `realtimeInput` text messages) is not supported; start a new session to change instructions. Only instructions that guide translation behavior and match `target_language_code` are supported---instructions that conflict with `target_language_code`, alter output formatting, or request non-translation tasks are unsupported and may be ignored or degrade translation output.
+- **Voice replication**: Voice replication can be inconsistent. Voices might shift after long pauses, assign the wrong gender based on how the speech starts, or get stuck on one voice during rapid multi-speaker conversations.
+
+> [!NOTE]
+> **Note:** **Developer responsibility**: Developers are responsible for obtaining consent from all parties, where required, and cannot use the API in a manner that violates applicable law, regulation, or third-party rights.
+
+- **Language detection** : Language detection struggles with heavy accents, similar languages (such as Spanish vs. Portuguese), or rapid language switches.
+  - **Note**: This only impacts the input transcript; language codes and the final translation remain accurate.
+- **Background audio**: The model is designed to filter out noise and music to produce clean speech, but not all background audio may be ignored.
+- **Echo target language** : When `echo_target_language` is set to `True` (`echoTargetLanguage: true`), background noise or music may introduce artifacts in the translated audio when the input audio is already in the target language.
 
 ## Language support
 
@@ -130,23 +166,35 @@ The following languages and BCP-47 language codes are supported for Gemini 3.5 L
 | Javanese | `jv` | Vietnamese | `vi` |
 | Kannada | `kn` | Zulu | `zu` |
 
+## Live Agent vs. Live Translation
+
+While both use Gemini Live API, the mental model for Live Translation differs from conversational real-time agent interactions:
+
+| Live Agent | Live Translation |
+|---|---|
+| **Acts as an assistant**: Listens, reasons, and takes actions on your behalf. | **Acts as an interpreter**: Behaves as a real-time translator pipeline. |
+| **Turn-based interactions**: Relies on pauses, intent detection, and interruption handling. | **Continuous stream processing**: Translates as the speaker talks without waiting for turns. |
+| **Supports tools and agents**: Native support for function calling, grounding, and general instructions. | **Supports translation only**: Optimized for low-latency translation; supports system instructions to guide translation, with no tool support. |
+| **Multimodal input**: Supports text, audio, video, and image inputs. | **Audio-only input**: Input is restricted to audio to maintain strict real-time latency thresholds. |
+| **Granular configuration**: Configures generation, speech, tools, and system instructions. | **Simplified configuration** : Configures `target_language_code`, `echo_target_language`, and optional `system_instruction`. |
+
 ## Best practices
 
 - Maintain consistent sampling: Ensure audio input strictly adheres to 16kHz mono PCM to prevent pitch shifts and audio artifacts.
 
 - Handle acoustic environments: While the model filters moderate ambient noise, strong background chatter or overlapping speakers can introduce translation ambiguity.
 
-- Evaluate echo mode per use case: Set echo_target_language=False for one-way interpreter setups to suppress unnecessary rebroadcasting when speakers already use the target language.
+- Evaluate echo mode per use case: Set `echo_target_language=False` for one-way interpreter setups to suppress unnecessary rebroadcasting when speakers already use the target language.
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `['gemini-3.5-live-translate-preview']` ||
 | Modalities | Text Output only Image Not supported Audio Input and output Video Not supported ||
 | Capabilities | - [Thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt) Not supported - [System instructions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/prompts/system-instruction-introduction.md.txt) Not supported - [Structured output](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output.md.txt) Not supported - [Context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) Not supported - [RAG Engine](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-overview.md.txt) Not supported - [Tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) Not supported - [Agentic video understanding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/video-understanding.md.txt#agentic-video-processing) Not supported ||
 | Tools | - [Grounding](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/overview.md.txt) Not supported - [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) Not supported - [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) Not supported - [URL context](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/url-context.md.txt) Not supported - [Computer use](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/computer-use.md.txt) Not supported ||
 | APIs | - [GenerateContent API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt) Supported - [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) Not supported - [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) Supported - [Count Tokens API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/get-token-count.md.txt) Not supported - [Chat Completions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/openai/overview.md.txt) Not supported ||
-| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) Not supported - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) Not supported - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo Supported - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) Not supported ||
+| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) Not supported - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) Not supported - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) Standard PayGo Supported - [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) Not supported - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) Not supported ||
 | Supported regions | **[Model availability](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)** | - Global: `global` |
 | Versions | - `gemini-3.5-live-translate-preview` - Launch stage: Preview - Release date: August 2026 ||
 |---|---|---|

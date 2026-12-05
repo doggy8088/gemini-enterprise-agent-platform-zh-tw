@@ -2,7 +2,7 @@
 title: "語音複製"
 original_title: "Voice replication"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-replication"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!WARNING]
@@ -403,4 +403,5 @@ Voices API 會將 `consent_audio` 的轉錄文字與同意聲明比對，以驗�
 ## 後續步驟
 
 - 使用 [語音設計](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design.md.txt) 從文字描述建立自訂語音。
+- 使用 [語音混音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing.md.txt)編輯設計或預建語音。
 - 在 [使用 Gemini TTS 生成語音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview.md.txt) 中瞭解輪次層級的風格設定、行內標記和多說話者對話。

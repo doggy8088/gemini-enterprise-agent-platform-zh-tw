@@ -165,7 +165,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     image_uri = "https://storage.googleapis.com/generativeai-downloads/images/socks.jpg"
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             Part.from_uri(
                 file_uri=image_uri,
@@ -326,7 +326,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		},
     	}
 
-    	resp, err := client.Models.GenerateContent(ctx, "gemini-2.5-flash", contents, config)
+    	resp, err := client.Models.GenerateContent(ctx, "gemini-3.8-flash", contents, config)
     	if err != nil {
     		return fmt.Errorf("failed to generate content: %w", err)
     	}
@@ -477,7 +477,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [
           {
             role: 'user',

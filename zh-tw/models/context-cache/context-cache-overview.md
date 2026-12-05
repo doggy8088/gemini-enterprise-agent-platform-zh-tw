@@ -2,7 +2,7 @@
 title: "脈絡快取總覽"
 original_title: "Context caching overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview"
-lastmod: "2026-11-24T18:14:11+00:00"
+lastmod: "2026-12-04T22:13:32+00:00"
 ---
 
 > [!NOTE]
@@ -29,27 +29,33 @@ lastmod: "2026-11-24T18:14:11+00:00"
 
 脈絡快取有助於降低向 Gemini 發出、包含重複內容之請求的成本與延遲。Gemini Enterprise Agent Platform 提供兩種類型的快取：
 
-- **隱式快取：**預設啟用的自動快取，在發生快取命中時可節省成本。隱式快取包含記憶體內快取與持久性快取。
-- **顯式快取：**使用 Gemini Enterprise API 啟用的手動快取，由您明確宣告要快取的內容，以及提示詞是否應引用快取內容。
+- **隱式快取**：預設啟用的自動快取，在發生快取命中時可節省成本。隱式快取包含記憶體內快取與持久性快取。
+- **顯式快取**：使用 Agent Platform API 啟用的手動快取，由您明確宣告要快取的內容，以及提示詞是否應引用快取內容。
 
 無論是隱式快取還是顯式快取，回應中繼資料中的 [`cachedContentTokenCount`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/GenerateContentResponse.md.txt)
 欄位都會指出輸入中已快取部分的 token 數量。
 
 ## 快取儲存成本
 
-除非適用快取寫入定價（請參閱下列注意事項），否則用於建立隱式或顯式快取的輸入 token 會以標準輸入 token 價格計費。顯式快取還會依快取儲存時間的長短產生儲存成本。隱式快取則沒有額外的儲存成本。詳情請參閱 [Agent Platform 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#context-caching)。
+除非適用快取寫入定價（請參閱下列注意事項），否則用於建立隱式或顯式快取的輸入 token 會以標準輸入 token 價格計費。顯式快取還會依快取儲存時間的長短產生儲存成本。隱式快取則沒有額外的儲存成本。詳情請參閱 [Agent Platform 定價](https://cloud.google.com/model-garden/pricing#context-caching)。
 
 > [!NOTE]
-> **注意：**自 2027 年 1 月 12 日起，[Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) 及後續模型支援具備 TTL 設定的快取控制功能。您可以透過 TTL 設定，自行選擇要快取的內容，以及快取內容的有效期限。對於這些模型，快取寫入預設以標準輸入 token 價格的 1.25 倍計費，保留時間越長，費用越高。詳情請參閱[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-4)。
+> **注意：**自 2027 年 1 月 12 日起，[Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) 及後續模型支援具備 TTL 設定的快取控制功能。您可以透過 TTL 設定，自行選擇要快取的內容，以及快取內容的有效期限。對於這些模型，快取寫入預設以標準輸入 token 價格的 1.25 倍計費，保留時間越長，費用越高。詳情請參閱[定價](https://cloud.google.com/model-garden/pricing#gemini-4)。
 
 ## 隱式快取
 
-所有 Google Cloud 專案預設都啟用隱式快取。與標準輸入 token 相比，隱式快取可為快取的 token 提供 90% 的折扣。啟用後，隱式快取命中所節省的成本會自動回饋給您。
+所有 Google Cloud 專案預設都啟用隱式快取。與標準輸入 token 相比，隱式快取可為快取的 token 提供折扣。折扣幅度取決於使用的模型：
+
+- **Gemini 4 及後續模型**：95% 折扣
+- **Gemini 3 與 Gemini 2.5 模型**：90% 折扣
+- **Gemini 2 及更早的模型**：75% 折扣
+
+啟用後，隱式快取命中所節省的成本會自動回饋給您。
 
 隱式快取將前綴儲存在兩個儲存層級中：
 
-- **記憶體內快取：**快取的前綴保留在記憶體中。記憶體容量有限，因此前綴會在容量回收時遭到逐出。
-- **持久性快取：**前綴從記憶體內儲存空間遭到逐出時，會移至持久性儲存空間，而不是被捨棄。日後重複使用該前綴的請求仍可獲得快取命中，進而提高長時間重複使用相同脈絡之工作負載的快取命中率。
+- **記憶體內快取**：快取的前綴保留在記憶體中。記憶體容量有限，因此前綴會在容量回收時遭到逐出。
+- **持久性快取**：前綴從記憶體內儲存空間遭到逐出時，會移至持久性儲存空間，而不是被捨棄。日後重複使用該前綴的請求仍可獲得快取命中，進而提高長時間重複使用相同脈絡之工作負載的快取命中率。
 
 這兩個層級預設皆為啟用。快取的前綴最遲會在建立 24 小時後到期，且大多數項目會更早遭到逐出。您可以停用持久性快取、僅保留記憶體內快取，也可以完全停用隱式快取。如果您對資料保留有疑慮，請參閱[零資料保留](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention.md.txt#controlling-data-caching)，
 其中說明了快取資料的處理方式，以及如何停用各個層級。
@@ -71,6 +77,8 @@ lastmod: "2026-11-24T18:14:11+00:00"
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -96,32 +104,36 @@ lastmod: "2026-11-24T18:14:11+00:00"
 
 使用下列模型時支援持久性快取：
 
+#### 點按以展開受支援的模型
+
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
-- [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
-- [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt)
+- [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber)
-- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+- [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt)
 - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt)
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 
 隱式快取也支援開放模型。詳情請參閱
-[Agent Platform 的 MaaS 開放模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models.md.txt#context-caching)。
+[Agent Platform 的 MaaS 開放模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models#context-caching)。
 
 ## 顯式快取
 
-顯式快取提供更完整的控制，並確保引用既有脈絡快取的輸入 token 能享有折扣。在 Gemini 2.5 或後續
-模型上，此折扣為 90%；在 Gemini 2.0 模型上，此折扣為 75%。
+顯式快取提供更完整的控制，並確保引用既有脈絡快取的輸入 token 能享有折扣。折扣幅度取決於使用的模型：
 
-使用 Gemini Enterprise API，您可以執行下列
-工作：
+- **Gemini 3 與 Gemini 2.5 模型**：90% 折扣
+- **Gemini 2 及更早的模型**：75% 折扣
+
+使用 Agent Platform API，您可以執行下列工作：
 
 - [建立脈絡快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-create.md.txt)，並更有效地加以控制。
 - 在提示詞請求中以資源名稱引用脈絡快取的內容，藉此[使用脈絡快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-use.md.txt)。
 - 將[脈絡快取的到期時間（存續時間，即 TTL）](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-update.md.txt)更新至超過預設的 60 分鐘。
 - 在不再需要時[刪除脈絡快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-delete.md.txt)。
 
-您也可以使用 Gemini Enterprise API
-[擷取脈絡快取的相關資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-getinfo.md.txt)。
+您也可以使用 Agent Platform API[擷取脈絡快取的相關資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-getinfo)。
 
 顯式快取會與隱式快取互動，在[建立快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-create.md.txt)時，可能導致指定內容之外還產生額外的快取。如要
 防止快取資料遭到保留，請停用隱式快取，並避免建立
@@ -133,7 +145,6 @@ lastmod: "2026-11-24T18:14:11+00:00"
 
 #### 點按以展開受支援的模型
 
-- [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
 - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt)
 - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt)
@@ -166,14 +177,13 @@ lastmod: "2026-11-24T18:14:11+00:00"
 
 隱式與顯式快取皆支援 Provisioned Throughput
 的 [Preview](https://cloud.google.com/products#product-launch-stages) 版。詳情請參閱 [Provisioned Throughput 指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/measure-provisioned-throughput.md.txt#context_caching)
-。快取可跨流量類型運作。例如，在使用 Provisioned Throughput 時建立的快取，也能搭配
-PayGo 使用。
+。快取可跨流量類型運作。例如，在使用 Provisioned Throughput 時建立的快取，也能搭配隨用隨付（PayGo）使用。
 
 ## 可用性
 
 脈絡快取可在 Generative AI on
 Agent Platform 提供的區域中使用。詳情請參閱
-[Generative AI on Agent Platform 位置](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)。
+[Generative AI on Agent Platform 位置](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations)。
 
 ## 限制
 
@@ -181,7 +191,7 @@ Agent Platform 提供的區域中使用。詳情請參閱
 
 | 脈絡快取限制 ||
 |---|---|
-| 隱式與顯式快取的最小快取 token 數量 | - **Gemini 3（有例外）與 Gemini 4 模型：** 4,096 個 token - **Gemini 3.0 Flash Preview、3.1 Pro Preview、3.7 Flash 與 3.8 Flash（僅限隱式快取）：** 6,144 個 token - **Gemini 2 系列模型：** 2,048 個 token |
+| 隱式與顯式快取的最小快取 token 數量 | - **Gemini 3（有例外）與 Gemini 4 模型（僅限隱式快取）：** 4,096 個 token - **Gemini 3.0 Flash Preview、3.1 Pro Preview、3.7 Flash 與 3.8 Flash（僅限隱式快取）：** 6,144 個 token - **Gemini 2 系列模型：** 2,048 個 token |
 | 使用 blob 或文字可快取的內容大小上限 | 10 MB |
 | 快取建立後到期的最短時間 | 1 分鐘 |
 | 快取建立後到期的最長時間 | 快取存續時間沒有上限 |

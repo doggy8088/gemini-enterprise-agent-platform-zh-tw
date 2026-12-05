@@ -2,7 +2,7 @@
 title: "互動 API"
 original_title: "Interactions API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/interactions-api"
-lastmod: "2026-11-18T23:03:32+00:00"
+lastmod: "2026-12-04T06:08:54+00:00"
 ---
 
 Interactions API 可讓開發人員使用託管於 Gemini Enterprise Agent Platform 的生成式模型和代理程式，建構生成式 AI 應用程式。如需概念性資訊、支援的模型和工具，以及計費與合規詳細資料，請參閱
@@ -25,6 +25,16 @@ model ModelOption（選填）用於產生互動的 `Model` 名稱。
 
 可能的值：
 
+- `gemini-4-neon`
+
+  Google 的模型專為
+  高效能程式設計、多步驟推理與多模態理解而打造，
+  在代理式工作流程中保持低延遲。
+- `gemini-4-neon-cyber-permissive`
+
+  網路安全變體
+  `gemini-4-neon`，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
 - `gemini-4-hydrogen`
 
   Google 的模型專為
@@ -592,6 +602,16 @@ model ModelOption（選用）用於產生互動的 `Model` 名稱。
 
 可能的值：
 
+- `gemini-4-neon`
+
+  Google 的模型專為
+  高效能程式設計、多步驟推理與多模態理解而打造，
+  在代理式工作流程中保持低延遲。
+- `gemini-4-neon-cyber-permissive`
+
+  網路安全變體
+  `gemini-4-neon`，用於防禦性網路安全工作流程（可透過
+  Fairwind Program 允許清單取得）。
 - `gemini-4-hydrogen`
 
   Google 的模型專為

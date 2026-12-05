@@ -446,6 +446,36 @@ the conversation like the following sequence of dictionaries:
 }
 ```
 
+### Handle streaming errors
+
+If an error occurs before streaming starts, `:streamQuery` returns a standard
+non-`200` HTTP error response. Once Agent Platform begins streaming
+events, the HTTP `200 OK` status header is already sent and can't change. If an
+error occurs mid-stream (such as an unhandled exception, a downstream rate
+limit, or an unauthorized outbound request), Agent Platform writes a
+final JSON error chunk (a terminal error frame) and closes the stream:
+
+```json
+{
+  "code": 429,
+  "message": "429 RESOURCE_EXHAUSTED...",
+  "errorCode": "429",
+  "errorMessage": "429 RESOURCE_EXHAUSTED..."
+}
+```
+
+When parsing responses, distinguish between the two types of errors that can
+appear in the stream:
+
+- **Terminal runtime error frame** : Contains only error fields using `camelCase` (`errorCode` and `errorMessage`, and optionally `code` and `message`) with no event metadata. After this frame, the stream closes.
+- **ADK event error** : Uses `snake_case` (`error_code` and `error_message`) inside a standard ADK event object alongside metadata fields such as `id`, `invocation_id`, and `author`.
+
+If you call `:streamQuery` directly with `requests` or `curl`, check each
+parsed chunk for terminal error frames instead of assuming HTTP `200 OK`
+means the query succeeded. For more information about terminal error frame
+formats and retry guidance, see
+[Handle streaming errors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent.md.txt#handle-streaming-errors).
+
 ### Query the agent with multimodal content
 
 To send non-text or multimodal content (such as images, video, audio, or
@@ -587,7 +617,10 @@ must add the following environment variables when creating the agent using the S
 
 ### Start a long-running query job
 
-As a prerequisite, you must grant the service agent `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` the `roles/storage.objectCreator` role to the storage bucket for output files.
+As a prerequisite, grant the agent's configured runtime identity (preferring an isolated [agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or a dedicated [custom service account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account); use the default AI Platform Reasoning Engine Service Agent `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` only if the agent runs with the default service agent) both `roles/storage.objectCreator` (to write output) and `roles/storage.objectViewer` (to read the staged input query) on the storage bucket when input and output share a bucket, or `roles/storage.objectViewer` on the input bucket and `roles/storage.objectCreator` on the output bucket when separate. (`roles/storage.objectCreator` alone suffices on a same-bucket setup only when using the default `gcp-sa-aiplatform-re` service agent, which already has `storage.objects.get` in the agent's project.)
+
+> [!CAUTION]
+> **Caution:** If your agent uses the default `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` service agent, note that it is shared across all agents in the project that don't configure an agent identity or custom service account. Any principal with permission to deploy or update agents in the project can access resources granted to it, so grant bucket roles only on dedicated buckets rather than at the project level.
 
 To start a long-running query job:
 
@@ -630,10 +663,14 @@ For the REST API call, the `input_gcs_uri` field must point to a file that conta
 the query. The content of the file must be a JSON object with an `input` field
 that matches the `input` field of `QueryReasoningEngineRequest` (such as
 `{ "input": { "user_id": "hello", "message":"$QUERY"} }`). If this input file is in a
-different bucket from the output location, you must also grant the service agent
+different bucket from the output location (or if your agent uses an isolated
+[agent identity](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt) or dedicated
+[custom service account](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)
+rather than the default
 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
-the `roles/storage.objectReader` role to the storage bucket where the input
-files are located.
+service agent), make sure the agent's configured runtime identity has the
+`roles/storage.objectViewer` role on the storage bucket where the input files
+are located.
 
 The `output_gcs_uri` must be a filename.
 

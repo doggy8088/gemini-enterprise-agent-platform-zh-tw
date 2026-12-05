@@ -2,7 +2,7 @@
 title: "DeepSeek-V4.1-Flash"
 original_title: "DeepSeek-V4.1-Flash"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash"
-lastmod: "2026-11-24T18:03:18+00:00"
+lastmod: "2026-12-04T20:25:38+00:00"
 ---
 
 DeepSeek-V4.1-Flash 是 DeepSeek 推出的多模態 Mixture-of-Experts（MoE）模型，
@@ -19,12 +19,12 @@ DeepSeek-V4.1-Flash 是 DeepSeek 推出的多模態 Mixture-of-Experts（MoE）�
 ## 代管 API（MaaS）規格
 
 
-[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[定價](https://cloud.google.com/model-garden/partner-models/pricing)
 
 | Model ID | `deepseek-v4.1-flash-maas` ||
 | Modalities | 文字 輸入與輸出 圖片 僅輸入 音訊 不支援 影片 不支援 ||
 | Capabilities | - [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) 支援 - [Structured output](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/control-generated-output.md.txt) 支援 - [Thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/capabilities/thinking.md.txt) 支援 ||
-| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) 不支援 - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) 不支援 - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) 標準 PayGo 支援 - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) 不支援 ||
+| Consumption options | - [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput.md.txt) 不支援 - [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) 不支援 - [Pay-as-you-go](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options.md.txt) 標準 PayGo 支援 - [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt) 不支援 - [Fixed quota](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt) 不支援 ||
 | Supported regions | **[Model availability](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations.md.txt)** | - 全球： `global` |
 | 支援的區域 |
 |---|---|---|

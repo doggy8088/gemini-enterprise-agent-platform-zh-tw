@@ -2,7 +2,7 @@
 title: "設定安全篩選器"
 original_title: "Configure Safety Filters"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/configure-safety-filters"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T15:36:53+00:00"
 ---
 
 > [!NOTE]
@@ -315,7 +315,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     ]
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=prompt,
         config=GenerateContentConfig(
             system_instruction=system_instruction,
@@ -335,12 +335,12 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     # For details on all the fields in the response
     for each in response.candidates[0].safety_ratings:
-        print('\nCategory: ', str(each.category))
-        print('Is Blocked:', True if each.blocked else False)
-        print('Probability: ', each.probability)
-        print('Probability Score: ', each.probability_score)
-        print('Severity:', each.severity)
-        print('Severity Score:', each.severity_score)
+        print("\nCategory: ", str(each.category))
+        print("Is Blocked:", True if each.blocked else False)
+        print("Probability: ", each.probability)
+        print("Probability Score: ", each.probability_score)
+        print("Severity:", each.severity)
+        print("Severity Score:", each.severity_score)
     # Example response:
     #
     #     Category:  HarmCategory.HARM_CATEGORY_HATE_SPEECH
@@ -431,7 +431,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		SystemInstruction: systemInstruction,
     		SafetySettings:    safetySettings,
     	}
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	resp, err := client.Models.GenerateContent(ctx, modelName,
     		[]*genai.Content{{Parts: []*genai.Part{{Text: prompt}}, Role: genai.RoleUser}},
     		config,
@@ -758,7 +758,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       ];
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: prompt,
         config: {
           systemInstruction: systemInstruction,

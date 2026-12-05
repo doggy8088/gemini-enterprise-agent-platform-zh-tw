@@ -2,7 +2,7 @@
 title: "使用 Provisioned Throughput"
 original_title: "Use Provisioned Throughput"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 本頁說明 Provisioned Throughput 的運作方式、如何控制超額部分或略過 Provisioned Throughput，以及如何監控用量。
@@ -162,7 +162,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("How does AI work?")
 
     	resp, err := client.Models.GenerateContent(ctx, modelName, contents, nil)
@@ -233,7 +233,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'How does AI work?',
       });
 

@@ -2,7 +2,7 @@
 title: "取得 token 數量"
 original_title: "Get Token Count"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/get-token-count"
-lastmod: "2026-11-24T18:03:40+00:00"
+lastmod: "2026-12-04T06:08:50+00:00"
 ---
 
 本頁說明如何使用 `countTokens` API 取得提示詞的 token 數量。
@@ -25,6 +25,8 @@ lastmod: "2026-11-24T18:03:40+00:00"
 - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt)
 - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -154,7 +156,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What's the highest mountain in Africa?"},
@@ -216,7 +218,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.countTokens({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'What is the highest mountain in Africa?',
       });
 
@@ -424,7 +426,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     ]
 
     response = client.models.count_tokens(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=contents,
     )
     print(response)
@@ -471,7 +473,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "Provide a description of the video."},
@@ -545,7 +547,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.countTokens({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [video, 'Provide a description of the video.'],
       });
 

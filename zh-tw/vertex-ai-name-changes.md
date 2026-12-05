@@ -2,7 +2,7 @@
 title: "Vertex AI 名稱變更"
 original_title: "Vertex AI name changes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/vertex-ai-name-changes"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T22:19:07+00:00"
 ---
 
 隨著 Gemini Enterprise Agent Platform 推出，部分 Vertex AI 產品與功能已更名。下表列出舊名稱與新名稱的對照。
@@ -22,7 +22,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 | Gemini Live API on Vertex AI | Gemini Live API on Gemini Enterprise Agent Platform |
 | Vertex AI Search | Agent Search on Gemini Enterprise Agent Platform |
 | Vertex AI Search for Industry | Agent Search for Industry on Gemini Enterprise Agent Platform |
-| Vertex AI Search for Commerce | AI Commerce Search on Gemini Enterprise for Customer Experience |
+| Vertex AI Search for Commerce | AI Commerce Search on Gemini for customer experience |
 | Recommendations from Vertex AI Search | Recommendations from Agent Search (or Recommendations AI) |
 | Vertex AI Conversation | Agent Conversation on Gemini Enterprise Agent Platform |
 | RAG Engine on Gemini Enterprise Agent Platform | RAG Engine on Gemini Enterprise Agent Platform |

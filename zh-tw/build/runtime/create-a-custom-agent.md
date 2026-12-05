@@ -2,7 +2,7 @@
 title: "建立自訂代理程式"
 original_title: "Create a Custom Agent"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 使用 Agent Runtime 開發自訂代理程式時，您會將代理程式的邏輯與功能定義為一個 Python 類別。這種以類別為基礎的做法讓您能靈活整合任何與 Python 相容的程式庫或服務，同時由 Agent Platform 負責代理程式執行個體的部署、擴展與管理。
@@ -496,9 +496,7 @@ class CLASS_NAME:
    ```bash
    pip install google-cloud-secret-manager
    ```
-2. 遵循[為已部署代理程式授予角色](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-agent-access.md.txt#grant-role)中的說明，
-   透過 Google Cloud 主控台，將「Secret Manager Secret Accessor」角色（`roles/secretmanager.secretAccessor`）授予[服務
-   帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#identity-and-permissions)。
+2. 遵循[管理密鑰的存取權](https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets.md.txt)中的說明，將 Secret Manager Secret Accessor 角色（`roles/secretmanager.secretAccessor`）針對特定密鑰，授予您代理程式隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)（並限制代理程式上的 `aiplatform.reasoningEngines.update` 權限，僅允許已授權的主體修改以其身分執行的程式碼），或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)。由於直接在執行階段呼叫 `SecretManagerServiceClient` 讀取時，會使用代理程式設定的身分執行，請避免將密鑰存取權授予共用的預設 AI Platform Reasoning Engine Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）：專案中有權部署或更新代理程式的任何主體，都可以讀取授予它的密鑰（即使未使用 `secret_env`）。
 
 3. 在 `.set_up` 方法中匯入並初始化用戶端，並在需要時取得
    對應的密鑰。舉例來說，下列範本是
@@ -629,7 +627,7 @@ credentials = google.oauth2.credentials.Credentials(
 如果您沒有存取 token，您可以使用 `google_auth_oauthlib.flow`
 執行 [OAuth 2.0 授權許可
 流程](https://developers.google.com/identity/protocols/oauth2/web-server)，
-以取得對應的 `google.oauth2.credentials.Credentials` 執行個體：
+以取得對應的 `google.oauth2.credentials.Credentials` 執行個體（請遵循[與 Secret Manager 整合](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#secret-manager)，將密鑰存取權授予隔離的代理程式身分或專用的自訂服務帳戶，而非共用的預設服務代理程式）：
 
 ```python
 from google.cloud import secretmanager
@@ -638,7 +636,7 @@ import json
 
 # Get the client config from Secret Manager here.
 secret_manager_client = secretmanager.SecretManagerServiceClient()
-secret_version = client.access_secret_version(request={
+secret_version = secret_manager_client.access_secret_version(request={
     "name": "projects/PROJECT_ID/secrets/SECRET_ID/versions/SECRET_VERSION",
 })
 client_config = json.loads(secret_version.payload.data.decode())

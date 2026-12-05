@@ -28,7 +28,7 @@ For more information on how to use Gemini Embedding 2, see [Get
 multimodal embeddings](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings).
 
 
-[Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing)
+[Pricing](https://cloud.google.com/model-garden/pricing)
 
 | Model ID | `gemini-embedding-2` ||
 | Modalities | Text Input only Image Input only Audio Input only Video Input only Embeddings Output only ||

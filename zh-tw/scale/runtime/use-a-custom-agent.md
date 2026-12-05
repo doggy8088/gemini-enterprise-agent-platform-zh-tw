@@ -2,7 +2,7 @@
 title: "使用自訂代理程式"
 original_title: "Use a Custom Agent"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 > [!NOTE]
@@ -303,6 +303,35 @@ Agent Platform 會將回應串流為一系列反覆產生的物件。例如，�
 {'output': 'The exchange rate is 11.0117 SEK per USD as of 2024-12-03.'}  # final response
 ```
 
+#### 處理串流錯誤
+
+如果錯誤發生在串流開始之前，`:streamQuery` 會傳回標準的非 `200` HTTP 錯誤回應。
+
+一旦 Agent Platform 開始串流區塊，HTTP `200 OK` 回應標頭便已送出且無法變更。如果錯誤發生在串流中途，Agent Platform 會將最後一個 JSON 錯誤區塊（終端錯誤框架）寫入串流並將其關閉。
+
+終端錯誤框架中的欄位取決於失敗的來源：
+
+- **未處理的代理程式例外狀況或下游錯誤**（例如速率限制）包含 `code`、`message`、`errorCode` 與 `errorMessage`：
+
+  ```json
+  {
+    "code": 429,
+    "message": "429 RESOURCE_EXHAUSTED...",
+    "errorCode": "429",
+    "errorMessage": "429 RESOURCE_EXHAUSTED..."
+  }
+  ```
+- **未經授權的對外（輸出）請求**包含 `errorCode`（設為標準狀態字串）與 `errorMessage`：
+
+  ```json
+  {
+    "errorCode": "PERMISSION_DENIED",
+    "errorMessage": "Egress request is not authorized."
+  }
+  ```
+
+如果您直接透過 HTTP 呼叫 `:streamQuery`（例如使用 `requests` 或 `curl`），請檢查每個解析後的區塊是否含有 `errorCode` 與 `errorMessage`（舊版部署上則為 `code` 與 `message`），而不要只依賴 HTTP 狀態碼。對於 `429` 或 `503` 等暫時性錯誤，請使用指數退避重試請求。
+
 ### 以非同步方式查詢代理程式
 
 如果您在[建立代理程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#async-query)時定義了 `async_query` 操作，Agent Platform SDK for Python 支援在用戶端以非同步方式查詢代理程式：
@@ -349,7 +378,7 @@ async for response in agent.async_stream_query(
 {'output': 'The exchange rate is 11.0117 SEK per USD as of 2024-12-03.'}  # final response
 ```
 
-這些回應應與[本機測試](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#test-async-stream-query)期間產生的回應相同。
+這些回應應與[本機測試](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#test-async-stream-query)期間產生的回應相同。如需串流中途的錯誤處理方式，請參閱[處理串流錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent.md.txt#handle-streaming-errors)。
 
 ## 長時間執行的查詢工作
 

@@ -12,7 +12,7 @@ response.
 
 
 Gemma 4 26B A4B IT is a multimodal model from Google handling text and image input and generating text output.
-[Go to the Gemma 4 26B A4B IT model card](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma-4-26b-a4b-it-maas)
+[Go to Gemma 4 26B A4B IT model card](https://console.cloud.google.com/agent-platform/publishers/google/model-garden/gemma-4-26b-a4b-it-maas)
 
 ## Use Google models
 

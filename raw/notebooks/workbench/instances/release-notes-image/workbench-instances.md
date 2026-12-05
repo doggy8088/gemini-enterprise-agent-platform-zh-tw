@@ -14,6 +14,42 @@ You can see the latest product updates for all of Google Cloud on the
 or programmatically access release notes in
 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
 
+## November 30, 2026
+
+Deprecated
+
+### End of support: December 15, 2026
+
+The `workbench-instances` (Debian 11, Python 3.10) image family
+will reach end of support on December 15, 2026. After this date,
+it will stop receiving new image versions, security updates
+(CVEs), and bug fixes.
+
+Existing instances will continue to run, and previously published
+`workbench-instances` images will remain available. You can still
+create instances from a specific image version in this family,
+though doing so isn't recommended because those images won't
+receive future security or bug fixes.
+
+To continue receiving security updates and bug fixes, create new
+instances using an actively supported image family---such as
+`workbench-instances-2603` (Debian 12, Python 3.12). For more
+information, see [Image versioning and
+lifecycle](https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning).
+
+## November 15, 2026
+
+Change
+
+### M157 Release
+
+Change Installed latest packages from upstream dependencies.
+Deprecated Removed the
+deprecated open-source inverting proxy agent image
+(gcr.io/inverting-proxy/agent). Instances always run the current Agent Platform
+Workbench proxy agent, and the new-proxy-agent-enabled metadata key no longer
+has any effect.
+
 ## November 01, 2026
 
 Change

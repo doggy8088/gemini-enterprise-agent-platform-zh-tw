@@ -2,7 +2,7 @@
 title: "GLM 模型"
 original_title: "Zaiorg"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/zaiorg"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Gemini Enterprise Agent Platform 上的 GLM 模型提供全代管、無伺服器的模型 API。如要在 Agent Platform 上使用 GLM 模型，請直接將請求傳送至 Agent Platform API 端點。由於 GLM 模型使用代管 API，因此無須佈建或管理基礎架構。

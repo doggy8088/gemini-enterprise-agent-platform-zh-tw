@@ -2,7 +2,7 @@
 title: "OpenAI"
 original_title: "OpenAI"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/openai"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T21:26:14+00:00"
 ---
 
 可以使用 OpenAI 程式庫（Python、TypeScript 和 JavaScript）以及 REST API 存取 Gemini 模型。在 Gemini Enterprise Agent Platform 中，使用 OpenAI 程式庫僅支援 Google Cloud Auth。如果您尚未使用 OpenAI 程式庫，請直接呼叫 [Gemini API](https://ai.google.dev/gemini-api/docs/quickstart)。如果您正在使用 OpenAI 程式庫，並想遷移到 Agent Platform SDK，請參閱 [Migrate from OpenAI SDK to Google Gen AI SDK](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/openai/migrate-code.md.txt)。
@@ -43,9 +43,9 @@ print(response.choices[0].message)
 
 - **`api_key=credentials.token`**：使用從 Google Cloud Application Default Credentials 取得的 OAuth 存取 token。
 
-- **`base_url`**：指示 OpenAI 程式庫將請求傳送到 Agent Platform 的 OpenAI 相容端點，而不是預設 URL。
+- **`base_url`**：指示 OpenAI 程式庫將請求傳送到 Gemini Enterprise Agent Platform 的 OpenAI 相容端點，而不是預設 URL。
 
-- **`model="google/gemini-3.5-flash"`**：選取託管於 Agent Platform 上的相容 Gemini 模型。
+- **`model="google/gemini-3.5-flash"`**：選取託管於 Gemini Enterprise Agent Platform 上的相容 Gemini 模型。
 
 ## Thinking
 

@@ -2,7 +2,7 @@
 title: "列出 token"
 original_title: "List Tokens"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/list-token"
-lastmod: "2026-11-24T18:08:07+00:00"
+lastmod: "2026-12-04T15:58:50+00:00"
 ---
 
 > [!WARNING]
@@ -42,6 +42,8 @@ lastmod: "2026-11-24T18:08:07+00:00"
 - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt)
 - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -98,7 +100,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.compute_tokens(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="What's the longest word in the English language?",
     )
 
@@ -151,7 +153,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What's the longest word in the English language?"},
@@ -246,7 +248,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.computeTokens({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: "What's the longest word in the English language?",
       });
 
@@ -373,9 +375,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     prompt = "Why is the sky blue?"
 
     # Send text to Gemini
-    response = client.models.generate_content(
-        model="gemini-3.5-flash", contents=prompt
-    )
+    response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
 
     # Prompt and response tokens count
     print(response.usage_metadata)
@@ -427,7 +427,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "Why is the sky blue?"},
@@ -498,7 +498,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'Why is the sky blue?',
       });
 

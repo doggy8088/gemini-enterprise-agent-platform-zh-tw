@@ -2,14 +2,19 @@
 title: "IAM UAP 總覽"
 original_title: "IAM Overview UAP"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
-您可以建立 Identity and Access Management (IAM) Unified Access Policies (UAPs)，協助安全地治理*代理程式主體*與*目的地資源*之間的通訊，例如目的地代理程式、MCP 伺服器與端點。這些政策會綁定至包含您 Agent Gateway 執行個體的專案。
+您可以建立 Identity and Access Management (IAM) Unified Access Policies (UAPs)，協助安全地治理*代理程式主體*與*目的地資源*之間的通訊，例如目的地代理程式、MCP 伺服器與端點。您可以將這些政策綁定至包含您 Agent Gateway 執行個體的專案，或直接綁定至個別的 Agent Gateway 執行個體。
 
 Agent Gateway 使用 Identity-Aware Proxy (IAP) 來評估並強制執行 UAPs。
 
 IAP 也與 Context-Aware Access 整合，[提供端對端的代理程式身分驗證與授權](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap.md.txt#end-to-end-security)。
+
+您可以將 UAP 綁定至下列資源類型：
+
+- **專案**：將政策綁定至專案時，專案中的所有 Agent Gateway 執行個體都會強制執行該政策。
+- **Agent Gateway**：直接將政策綁定至 Agent Gateway 執行個體時，只有該閘道執行個體會強制執行該政策。
 
 如要為 Agent Gateway 設定 UAPs，請參閱 [Configure IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt)。
 
@@ -180,24 +185,6 @@ Destination resource type Attribute Details
 - [Manage IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt)
 - [Audit dry-run policy violations across controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report.md.txt)
 - [Troubleshoot IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md.txt)
-
-Codelab
-
-### [Codelab: Secure cross-cloud agentic AI applications](https://codelabs.developers.google.com/next26/aiinfra-learning-pod/screen1-securing-cross-cloud-agentic)
-
-
-Learn how to secure your agentic applications in the Securing Cross-Cloud Agentic AI Applications codelab.
-
-Overview
-
-### [Agent Gateway overview](https://docs.cloud.google.com/iap/govern/gateways/agent-gateway-overview)
-
-
-Get an overview of Agent Gateway.
-
-Guide
-
-### [Security controls](https://docs.cloud.google.com/iap/models/security-controls)
-
-
-Learn about security controls for Google Agent Platform.
+- [Codelab: Secure cross-cloud agentic AI applications](https://codelabs.developers.google.com/next26/aiinfra-learning-pod/screen1-securing-cross-cloud-agentic)
+- [Agent Gateway overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt)
+- [Security controls for Generative AI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt)

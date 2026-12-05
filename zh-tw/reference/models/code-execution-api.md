@@ -2,7 +2,7 @@
 title: "程式碼執行 API"
 original_title: "Code execution API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/code-execution-api"
-lastmod: "2026-11-24T17:51:08+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Gemini API 的程式碼執行功能可讓模型產生並執行 Python 程式碼，並從結果中反覆學習，直到得出最終輸出。您可以使用這項程式碼執行功能建構應用程式，從以程式碼為基礎的推理中受益並產生文字輸出。舉例來說，您可以在解方程式或處理文字的應用程式中使用程式碼執行。
@@ -14,6 +14,8 @@ Gemini API 將程式碼執行做為工具提供，類似於[函式呼叫](https:
 #### 點按展開支援的模型
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

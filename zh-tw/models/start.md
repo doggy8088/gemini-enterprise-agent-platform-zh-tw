@@ -2,7 +2,7 @@
 title: "開始使用 Gemini Enterprise Agent Platform"
 original_title: "Get started with Gemini Enterprise Agent Platform"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T21:31:01+00:00"
 ---
 
 本快速入門說明如何安裝您所選語言的 Google Gen AI SDK，然後發出您的第一個 API 請求。
@@ -238,7 +238,7 @@ GENERATE_CONTENT_API="generateContent"
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("How does AI work?"),
     		nil,
     	)
@@ -276,7 +276,7 @@ GENERATE_CONTENT_API="generateContent"
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-3-flash-preview',
+        model: 'gemini-3.8-flash',
         contents: 'How does AI work?',
       });
 
@@ -398,27 +398,29 @@ Gemini 能以對話方式產生與處理圖片。您可以使用文字、圖片�
     from io import BytesIO
 
     from google import genai
-    from google.genai.types import GenerateContentConfig, Modality
+    from google.genai.types import GenerateContentConfig, ImageConfig
     from PIL import Image
 
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-3.1-flash-image",
-        contents=("Generate an image of the Eiffel tower with fireworks in the background."),
+        model="gemini-nano-banana-2.1",
+        contents="Generate a high-contrast, grainy black and white street photography shot.",
         config=GenerateContentConfig(
-            response_modalities=[Modality.TEXT, Modality.IMAGE],
+            response_modalities=["IMAGE"],
+            image_config=ImageConfig(
+                aspect_ratio="3:2",
+                image_size="1K",
+            ),
         ),
     )
     for part in response.candidates[0].content.parts:
-        if part.text:
-            print(part.text)
-        elif part.inline_data:
+        if part.inline_data:
             image = Image.open(BytesIO((part.inline_data.data)))
             # Ensure the output directory exists
             output_dir = "output_folder"
             os.makedirs(output_dir, exist_ok=True)
-            image.save(os.path.join(output_dir, "example-image-eiffel-tower.png"))
+            image.save(os.path.join(output_dir, "example-image.png"))
 
 ### Go
 
@@ -442,7 +444,7 @@ Gemini 能以對話方式產生與處理圖片。您可以使用文字、圖片�
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash-image"
+    	modelName := "gemini-3.1-flash-lite-image"
     	contents := []*genai.Content{
     		{
     			Parts: []*genai.Part{
@@ -688,7 +690,7 @@ Gemini 也能理解圖片。以下程式碼使用上一節產生的圖片，並�
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "What is shown in this image?",
             Part.from_uri(
@@ -722,7 +724,7 @@ Gemini 也能理解圖片。以下程式碼使用上一節產生的圖片，並�
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is shown in this image?"},
@@ -775,7 +777,7 @@ Gemini 也能理解圖片。以下程式碼使用上一節產生的圖片，並�
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [image, 'What is shown in this image?'],
       });
 
@@ -846,7 +848,7 @@ Gemini API 程式碼執行功能可讓模型產生並執行 Python 程式碼，�
     )
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
-    model_id = "gemini-3.5-flash"
+    model_id = "gemini-3.8-flash"
 
     code_execution_tool = Tool(code_execution=ToolCodeExecution())
     response = client.models.generate_content(
@@ -915,7 +917,7 @@ Gemini API 程式碼執行功能可讓模型產生並執行 Python 程式碼，�
     		},
     		Temperature: genai.Ptr(float32(0.0)),
     	}
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
 
     	resp, err := client.Models.GenerateContent(ctx, modelName, contents, config)
     	if err != nil {
@@ -972,7 +974,7 @@ Gemini API 程式碼執行功能可讓模型產生並執行 Python 程式碼，�
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents:
           'Calculate 20th fibonacci number. Then find the nearest palindrome to it.',
         config: {
@@ -1110,7 +1112,7 @@ Gemini API 程式碼執行功能可讓模型產生並執行 Python 程式碼，�
 ### [使用 OpenAI 程式庫存取 Gemini 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/openai.md.txt)
 
 
-瞭解如何使用 OpenAI 程式庫，在 Agent Platform 中實作並呼叫 Gemini 模型。
+瞭解如何使用 OpenAI 程式庫，在 Gemini Enterprise Agent Platform 中實作並呼叫 Gemini 模型。
 
 指南
 
@@ -1124,4 +1126,4 @@ Gemini API 程式碼執行功能可讓模型產生並執行 Python 程式碼，�
 ### [探索 Google 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models.md.txt)
 
 
-探索 Agent Platform 支援的最新 Google 模型，包括 Gemini、Veo 與 Gemma。
+探索 Gemini Enterprise Agent Platform 支援的最新 Google 模型，包括 Gemini、Veo 與 Gemma。

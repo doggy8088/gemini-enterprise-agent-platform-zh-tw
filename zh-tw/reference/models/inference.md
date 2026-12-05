@@ -2,7 +2,7 @@
 title: "推論"
 original_title: "Inference"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 使用 `generateContent` 或 `streamGenerateContent` 搭配 Gemini 產生內容。
@@ -474,7 +474,7 @@ print(response)
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("How does AI work?"),
     		nil,
     	)
@@ -505,7 +505,7 @@ print(response)
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents=[
             "What is shown in this image?",
             Part.from_uri(
@@ -587,7 +587,7 @@ print(response)
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is shown in this image?"},
@@ -627,7 +627,7 @@ print(response)
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
 
     for chunk in client.models.generate_content_stream(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="Why is the sky blue?",
     ):
         print(chunk.text, end="")
@@ -695,7 +695,7 @@ for chunk in response:
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("Why is the sky blue?")
 
     	for resp, err := range client.Models.GenerateContentStream(ctx, modelName, contents, nil) {

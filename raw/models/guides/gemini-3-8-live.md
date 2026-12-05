@@ -30,7 +30,7 @@ The following table compares specifications between
 | **Model ID** | `gemini-3.8-live` | `gemini-live-2.5-flash-native-audio` |
 | **Launch stage** | General Availability (GA) | General Availability (GA) |
 | **Input modalities** | Audio (16 kHz PCM), video (1 FPS JPEG), text | Audio (16 kHz PCM), video (1 FPS JPEG), text |
-| **Output modalities** | Audio (24 kHz PCM), video (24 FPS MP4 Live Avatar), text | Audio (24 kHz PCM), text |
+| **Output modalities** | Audio (24 kHz PCM) and video (24 FPS MP4 Live Avatar). To get text transcripts, add `output_audio_transcription` to the session configuration. `response_modalities` doesn't accept `TEXT`. | Audio (24 kHz PCM). To get text transcripts, add `output_audio_transcription` to the session configuration. `response_modalities` doesn't accept `TEXT`. |
 | **Live Avatar synthesis** | 24 FPS synchronized video output | Unsupported |
 | **Affective dialogue** | Enabled by default | Requires explicit configuration |
 | **Proactive audio** | Enabled by default | Requires explicit configuration |

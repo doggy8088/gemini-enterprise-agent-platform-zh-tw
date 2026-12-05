@@ -2,7 +2,7 @@
 title: "模型微調"
 original_title: "tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/tuning"
-lastmod: "2026-11-24T17:51:08+00:00"
+lastmod: "2026-12-04T00:47:48+00:00"
 ---
 
 模型微調是調整 Gemini 以更精確、更準確地執行特定工作的重要程序。模型微調的運作方式是提供模型一個訓練資料集，其中包含一組特定下游工作的範例。
@@ -19,6 +19,7 @@ Gemini 微調 API 適用於下列使用案例：
 
 #### 點按展開支援的模型
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
@@ -148,6 +149,7 @@ https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locat
         Metric,
         OutputConfig,
         TuningDataset,
+        TuningValidationDataset,
     )
 
     # TODO(developer): Update and un-comment below line
@@ -158,16 +160,13 @@ https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locat
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
     evaluation_config = EvaluationConfig(
         metrics=[
-            Metric(
-                name="FLUENCY",
-                prompt_template="""Evaluate this {prediction}"""
-            )
+            Metric(name="FLUENCY", prompt_template="""Evaluate this {prediction}""")
         ],
         output_config=OutputConfig(
             gcs_destination=GcsDestination(
@@ -186,10 +185,12 @@ https://TUNING_JOB_REGION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locat
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)
@@ -424,6 +425,7 @@ Invoke-WebRequest `
         Metric,
         OutputConfig,
         TuningDataset,
+        TuningValidationDataset,
     )
 
     # TODO(developer): Update and un-comment below line
@@ -434,16 +436,13 @@ Invoke-WebRequest `
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
     evaluation_config = EvaluationConfig(
         metrics=[
-            Metric(
-                name="FLUENCY",
-                prompt_template="""Evaluate this {prediction}"""
-            )
+            Metric(name="FLUENCY", prompt_template="""Evaluate this {prediction}""")
         ],
         output_config=OutputConfig(
             gcs_destination=GcsDestination(
@@ -462,10 +461,12 @@ Invoke-WebRequest `
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)

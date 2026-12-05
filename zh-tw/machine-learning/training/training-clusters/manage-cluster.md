@@ -2,7 +2,7 @@
 title: "管理叢集"
 original_title: "Manage Cluster"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/manage-cluster"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 如果您對 Gemini Enterprise Agent Platform 訓練叢集感興趣，請聯絡您的業務代表以取得存取權。
@@ -100,6 +100,7 @@ gcurl -X PATCH -d @UPDATE_PAYLOAD https://REGION-aiplatform.googleapis.com/v1bet
 
   下列 `ModelDevelopmentCluster` 資源中的欄位可以在 `updateMask` 中指定：
   - `labels`
+  - `resource_manager_tags`：變更標籤會取代叢集的運算節點，並重新建立其登入節點。請參閱[Resource Manager 標籤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/training/training-clusters/create-cluster.md.txt#resource-manager-tags)。
   - `node_pools`
   - `orchestrator_spec.slurm_spec.partitions`
   - `orchestrator_spec.slurm_spec.default_partition_id`

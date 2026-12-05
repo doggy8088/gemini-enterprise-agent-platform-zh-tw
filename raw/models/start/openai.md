@@ -45,10 +45,10 @@ Note the following differences from standard OpenAI client configuration:
   Google Cloud Application Default Credentials.
 
 - **`base_url`**: Directs the OpenAI library to send requests to the
-  Agent Platform OpenAI-compatible endpoint instead of the default URL.
+  Gemini Enterprise Agent Platform OpenAI-compatible endpoint instead of the default URL.
 
 - **`model="google/gemini-3.5-flash"`**: Selects a compatible Gemini
-  model hosted on Agent Platform.
+  model hosted on the Gemini Enterprise Agent Platform.
 
 ## Thinking
 

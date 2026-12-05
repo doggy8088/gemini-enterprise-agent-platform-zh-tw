@@ -2,7 +2,7 @@
 title: "資料落地"
 original_title: "Data Residency"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency"
-lastmod: "2026-11-24T22:41:37+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 儲存在客戶所選位置的靜態資料，會一直保留在該[位置](https://cloud.google.com/about/locations)，與客戶請求所呼叫的 Gemini Enterprise Agent Platform 端點無關。
@@ -32,6 +32,13 @@ Gemini Enterprise Agent Platform 清楚揭露您的資料儲存在何處（「�
 
   - **營運效率（統一容量）**：多區域端點消除了區域資源孤島。您不必為個別區域（例如 `us-central1` 與 `us-east4`）分別購買及管理 Provisioned Throughput 配置，而是可以部署單一 Provisioned Throughput 承諾，涵蓋整個轄區邊界（例如美國）。
 
+  - **優先按量付費與 Provisioned Throughput 溢出**：當您將[優先按量付費](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo.md.txt)請求傳送至 `us` 或 `eu` 多區域端點時，ML 處理會保留在該端點的轄區內。這項承諾在下列情況也適用：
+
+    - 請求因沒有多餘的優先容量而降級至 Standard PayGo（`ON_DEMAND`）。
+    - Provisioned Throughput 溢出流量以 `X-Vertex-AI-LLM-Shared-Request-Type: priority` 標頭傳送。
+
+    如需支援區域與多區域 ML 處理的功能清單，請參閱[支援的功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities)。
+
   - **合規支援**：多區域端點提供使用中資料隔離控制，協助滿足嚴格的法規框架。雖然多區域端點是符合美國國防部 (DoD) Impact Level 5 (IL5) 或 International Traffic in Arms Regulations (ITAR) 要求的基礎技術能力，但要完全達成合規，還需要更廣泛的客戶自管架構、身分與存取控制。
 
     > [!IMPORTANT]
@@ -56,8 +63,9 @@ Gemini Enterprise Agent Platform 清楚揭露您的資料儲存在何處（「�
 
 ### Google 模型
 
-如需瞭解哪些功能支援資料落地，請參閱
-[支援的功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt)。
+如需瞭解哪些 Gemini 生成式模型功能支援資料落地，請參閱[支援的功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt)。
+
+[支援的功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt)適用於 Gemini 生成式模型，其中美國與歐盟以外的區域線上 ML 處理需要單一區域 Provisioned Throughput。舊版文字嵌入模型（`text-embedding-004`、`text-embedding-005` 與 `text-multilingual-embedding-002`）在 2027 年 4 月 1 日退役之前，遵循下表所列的各模型線上與批次 ML 處理位置。`gemini-embedding-001` 與 `gemini-embedding-2` 僅在美國與歐盟多區域提供 ML 處理資料落地承諾。
 
 
 | 模型 | 美國多區域 | 歐盟多區域 | 巴西 (southamerica-east1) | 加拿大 (northamerica-northeast1) | 法國 (europe-west9) | 德國 (europe-west3) | 荷蘭 (europe-west4) | 英國 (europe-west2) | 澳洲 (australia-southeast1) | 印度 (asia-south1) | 日本 (asia-northeast1) | 新加坡 (asia-southeast1) | 南韓 (asia-northeast3) |
@@ -95,9 +103,9 @@ Gemini Enterprise Agent Platform 清楚揭露您的資料儲存在何處（「�
 | Chirp 3: HD Voices | 是 | 是 |   |   | 是 |   |   |   |   |   | 是 | 是 |   |
 | Chirp 3: Instant Custom Voice | 是 | 是 |   |   | 是 |   |   |   |   |   | 是 | 是 |   |
 | 多模態 Embeddings | 是 | 是 |   |   |   |   |   |   |   |   |   |   |   |
-| 文字 Embeddings (`text-embedding-004`) | 是 | 是 |   | 是 |   |   |   | 是 | 是 |   | 是 |   |   |
-| 文字 Embeddings (`text-embedding-005`) | 是 | 是 |   |   |   |   |   |   |   | 是 |   |   |   |
-| 文字 Embeddings (`text-multilingual-embedding-002`) | 是 | 是 |   | 是 |   |   |   | 是 |   |   | 是 |   |   |
+| 文字 Embeddings（004）(`text-embedding-004`) | 是 | 是 |   | 是 |   |   |   | 是 | 是 |   | 是 |   |   |
+| 文字 Embeddings（005）(`text-embedding-005`) | 是 | 是 |   |   |   |   |   |   |   | 是 |   |   |   |
+| 文字 Embeddings（多語言）(`text-multilingual-embedding-002`) | 是 | 是 |   | 是 |   |   |   | 是 |   |   | 是 |   |   |
 
 <br />
 

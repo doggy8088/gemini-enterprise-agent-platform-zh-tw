@@ -35,23 +35,24 @@ changes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/m
 
 The Gemini model you use depends on your application's needs:
 
-| Feature | [3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) | [3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) | [3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) | [3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | [3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | [3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) | [4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | [4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) | [4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) |
-|---|---|---|---|---|---|---|---|---|---|
-| Launch stage | Preview | GA | GA | GA | GA | GA | GA | GA | GA |
-| Input modalities | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video |
-| Output modalities | Text | Text | Text | Text | Text | Text | Text | Text | Text |
-| Context window, total token limit | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
-| Output context length | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 1,048,576 | 1,048,576 | 1,048,576 |
-| [Grounding with Google Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Implicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Explicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) |   |   |   |   |   |   |   |   |   |
-| Latency |   |   |   |   |   |   |   |   |   |
-| [Retirement date](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt) |   | July 21, 2027 or later | May 19, 2027 or later | November 19, 2026 | January 28, 2027 | September 2, 2027 or later |   | October 13, 2027 or later |   |
+| Feature | [3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) | [3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) | [3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) | [3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | [3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | [3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) | [4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | [4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | [4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) | [4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Launch stage | Preview | GA | GA | GA | GA | GA | GA | GA | GA | GA |
+| Input modalities | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video |
+| Output modalities | Text | Text | Text | Text | Text | Text | Text | Text | Text | Text |
+| Context window, total token limit | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
+| Output context length | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
+| [Grounding with Google Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Implicit context caching (in-memory)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Implicit context caching (durable)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Explicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| Latency |   |   |   |   |   |   |   |   |   |   |
+| [Retirement date](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt) |   | July 21, 2027 or later | May 19, 2027 or later | January 28, 2027 | January 28, 2027 | September 2, 2027 or later |   |   | October 13, 2027 or later |   |
 
 ## Before you begin migrating
 
@@ -362,29 +363,100 @@ limited action budget of <n> tool calls. Use them efficiently."`).
 
 Use the following checklists as a quick reference when migrating from previous model versions:
 
-### From Gemini 3.8 Flash and earlier Gemini 3 Flash models to Gemini 4 Hydrogen
+### From Gemini 3.8 Flash and earlier Gemini 3 Flash models to Gemini 4 Neon or Gemini 4 Hydrogen
 
 To migrate from Gemini 3.8 Flash or earlier Gemini 3 Flash models, complete the following steps:
 
-- Update model name: `gemini-3.8-flash` to `gemini-4-hydrogen` and upgrade to the latest Google Gen AI SDK (`google-genai >= 2.34.0` for Python, `@google/genai >= 2.32.0` for JavaScript/TypeScript).
-- Account for the unified 1,048,576-token input and output limit (where output includes thinking, function calls, and the final response) and the 65,536-token single-segment output cap (streaming or non-streaming). For single-turn outputs up to 1,048,576 tokens, configure [long decodes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes) on the [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) or `GenerateContent` (`v1beta1`) (handled automatically in the Google Gen AI SDK when `max_output_tokens` is set greater than 65,536, with `background=true` on the Interactions API, or using `continuation_token` in custom loops).
-- Replace `thinking_budget` and `thinking_level="MINIMAL"` (both return an HTTP `400` error) with `thinking_level` set to `LOW`, `MEDIUM`, `HIGH` (default on `gemini-4-hydrogen`), or `XHIGH`.
-- Remove explicit `cached_content` calls; place static prompt prefixes (4,096 tokens or more) at the start of prompts for automatic implicit caching.
-- Preserve `thought_signature` across all previous turns (both `functionCall` and final `text` parts) rather than stripping signatures between turns, and keep it only on the first `functionCall` part in parallel tool calls.
-- Remove `temperature`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `candidate_count` (values greater than `1`), and prefilled `model` turns.
-- See [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate) and the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#migration-guide) for full details.
+- Update model name: `gemini-3.8-flash` to
+  `gemini-4-neon` or `gemini-4-hydrogen`
+  (or `gemini-4-neon-cyber-permissive` for cybersecurity
+  workloads approved through the
+  [Fairwind Program](https://deepmind.google/fairwind-program/)),
+  and upgrade the Google Gen AI SDK (`google-genai >= 2.34.0` for
+  Python, `@google/genai >= 2.32.0` for JavaScript/TypeScript).
 
-### From Gemini 3.1 Pro Preview to Gemini 4 Carbon or Gemini 4 Argon
+- Account for the unified 1,048,576-token input and output limit (including
+  thinking, function calls, and the final response) and the 65,536-token
+  single-segment cap. For single-turn outputs up to 1,048,576 tokens on the
+  [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) or
+  `GenerateContent` (`v1beta1`), set `max_output_tokens` above 65,536 for
+  automatic SDK continuation. You can also run `background=true` on the
+  Interactions API or pass `continuation_token` in custom loops; see
+  the [developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#long-decodes)
+  or the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes).
+
+- Replace `thinking_budget` and `thinking_level="MINIMAL"` (both return an
+  HTTP `400` error) with `thinking_level` set to `LOW`, `MEDIUM`, `HIGH`
+  (default on `gemini-4-neon`,
+  `gemini-4-neon-cyber-permissive`, and
+  `gemini-4-hydrogen`), or `XHIGH`.
+
+- Remove explicit `cached_content` calls; place static prompt prefixes (4,096 tokens or more) at the start of prompts for automatic implicit caching.
+
+- Preserve `thought_signature` across all previous turns (both `functionCall`
+  and final `text` parts) rather than stripping signatures between turns, and
+  keep it only on the first `functionCall` part in parallel tool calls.
+
+- Remove `temperature`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `candidate_count` (values greater than `1`), and prefilled `model` turns.
+
+- See [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate),
+  the [developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide),
+  and the [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#migration-guide)
+  for full details.
+
+### From Gemini 3.1 Pro Preview to Gemini 4 Neon, Gemini 4 Carbon, or Gemini 4 Argon
 
 To migrate from Gemini 3.1 Pro Preview, complete the following steps:
 
-- Update model name: `gemini-3.1-pro-preview` to `gemini-4-carbon` or `gemini-4-argon` (or `gemini-4-carbon-cyber-permissive` / `gemini-4-argon-cyber-permissive` for cybersecurity workloads approved through the [Fairwind Program](https://deepmind.google/fairwind-program/)) and upgrade to the latest Google Gen AI SDK (`google-genai >= 2.34.0` for Python, `@google/genai >= 2.32.0` for JavaScript/TypeScript).
-- Account for the unified 1,048,576-token input and output limit (where output includes thinking, function calls, and the final response) and the 65,536-token single-request output cap (32,768 tokens for non-streaming foreground calls). For single-turn outputs up to 1,048,576 tokens, configure [long decodes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes) on the [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) or `GenerateContent` (`v1beta1`) (handled automatically in the Google Gen AI SDK when `max_output_tokens` is set greater than 65,536, with `background=true` on the Interactions API, or using `continuation_token` in custom loops).
-- Replace `thinking_budget` and `thinking_level="MINIMAL"` (both return an HTTP `400` error) with `thinking_level` set to `LOW`, `MEDIUM` (default on `gemini-4-carbon` and `gemini-4-argon`), or `HIGH` (default on `gemini-4-carbon-cyber-permissive` and `gemini-4-argon-cyber-permissive`).
-- Remove explicit `cached_content` calls; place static prompt prefixes (4,096 tokens or more) at the start of prompts for automatic implicit caching.
-- Preserve `thought_signature` across all previous turns (both `functionCall` and final `text` parts) rather than stripping signatures between turns, and keep it only on the first `functionCall` part in parallel tool calls.
-- Remove `temperature`, `top_p`, `top_k`, `frequency_penalty`, `presence_penalty`, `candidate_count`, and prefilled `model` turns.
-- See [Migrate from Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate), the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#migration-guide), and the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt#migration-guide) for full details.
+- Update model name: `gemini-3.1-pro-preview` to
+  `gemini-4-neon`, `gemini-4-carbon`, or
+  `gemini-4-argon` (or
+  `gemini-4-neon-cyber-permissive`,
+  `gemini-4-carbon-cyber-permissive`, or
+  `gemini-4-argon-cyber-permissive` for cybersecurity
+  workloads approved through the
+  [Fairwind Program](https://deepmind.google/fairwind-program/)), and upgrade
+  to the latest Google Gen AI SDK (`google-genai >= 2.34.0` for Python,
+  `@google/genai >= 2.32.0` for JavaScript/TypeScript).
+
+- Account for the unified 1,048,576-token input and output limit (including
+  thinking, function calls, and the final response) and the 65,536-token
+  single-request output cap (32,768 non-streaming tokens on
+  Carbon and 4 Argon). For
+  single-turn outputs up to 1,048,576 tokens on the
+  [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) or
+  `GenerateContent` (`v1beta1`), set `max_output_tokens` above 65,536 for
+  automatic SDK continuation. You can also run `background=true` on the
+  Interactions API or pass `continuation_token` in custom loops; see
+  the [developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#long-decodes)
+  or the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes).
+
+- Replace `thinking_budget` and `thinking_level="MINIMAL"` (both return an
+  HTTP `400` error) with `thinking_level` set to `LOW`, `MEDIUM` (default on
+  `gemini-4-carbon` and `gemini-4-argon`),
+  `HIGH` (default on `gemini-4-neon`,
+  `gemini-4-neon-cyber-permissive`,
+  `gemini-4-carbon-cyber-permissive`, and
+  `gemini-4-argon-cyber-permissive`), or `XHIGH` (supported
+  on `gemini-4-neon` and
+  `gemini-4-neon-cyber-permissive`).
+
+- Remove explicit `cached_content` calls; place static prompt prefixes (4,096
+  tokens or more) at the start of prompts for automatic implicit caching.
+
+- Preserve `thought_signature` across all previous turns (both `functionCall`
+  and final `text` parts) rather than stripping signatures between turns, and
+  keep it only on the first `functionCall` part in parallel tool calls.
+
+- Remove `temperature`, `top_p`, `top_k`, `frequency_penalty`,
+  `presence_penalty`, `candidate_count` (values greater than `1`), and
+  prefilled `model` turns.
+
+- See [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate),
+  the [developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide),
+  the [developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#migration-guide),
+  and the [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt#migration-guide)
+  for full details.
 
 ### From Gemini 3 Flash Preview
 

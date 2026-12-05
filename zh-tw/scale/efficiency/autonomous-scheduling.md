@@ -2,7 +2,7 @@
 title: "自主排程"
 original_title: "Autonomous Scheduling"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 部署多步驟代理式工作流程（例如大規模文件綜整與長時間執行的研究）時，在即時模型上執行背景代理程式，可能造成不必要的基礎架構壓力，並觸發資源耗盡 (429) 錯誤。
@@ -50,7 +50,7 @@ Gemini Enterprise Agent Platform 提供*延遲層級*，這是一種
 - [Gemini Deep Research Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling.md.txt#schedule-deep-research)
 
 如要直接在 Gemini 模型上執行自訂或第三方代理程式迴圈，
-請參閱[使用 Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)。
+請參閱[使用 Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)。
 
 ## 排程 ADK 代理程式
 
@@ -200,9 +200,10 @@ ADK 工作負載的部署選項：
 將代理程式部署至
 [Agent Runtime](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent.md.txt) 時，請設定
 `agent_framework="google-adk"`，並在
-`requirements` 中納入 `google-adk>=2.10.0`。將 Reasoning Engine 服務代理程式
-(`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`)
-在輸出 bucket 上的 Storage Object Creator (`roles/storage.objectCreator`) 角色授予該代理程式。
+`requirements` 中納入 `google-adk>=2.10.0`。請將代理程式設定的執行階段身分（優先使用隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專屬[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account)；只有在代理程式使用預設服務代理程式時，才使用預設的 AI Platform Reasoning Engine Service Agent `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）同時授予 bucket 上的 Storage Object Creator（`roles/storage.objectCreator`）與 Storage Object Viewer（`roles/storage.objectViewer`），讓工作可以讀取已暫存的輸入查詢並寫入輸出（只有在使用預設的 `gcp-sa-aiplatform-re` 服務代理程式時，僅授予 `roles/storage.objectCreator` 就已足夠，因為該服務代理程式在代理程式的專案中已有 `storage.objects.get`）。
+
+> [!CAUTION]
+> **注意：** 預設的 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` 服務代理程式，是專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用的。專案中任何獲准部署或更新代理程式的主體，都能存取授予它的資源，因此請優先使用隔離的代理程式身分或專屬自訂服務帳戶，並將儲存空間角色的範圍限縮至專屬 bucket，而非整個專案。
 
 如要提交非同步延遲的[長時間執行查詢
 工作](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent#start-long-running-query-job)，
@@ -617,7 +618,7 @@ if final.usage:
 
 探索非同步模型呼叫、有狀態互動與代管研究代理程式的相關指南：
 
-- 在[使用 Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)中，為自訂與第三方代理程式執行非同步模型呼叫。
+- 在[使用 Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)中，為自訂與第三方代理程式執行非同步模型呼叫。
 - 在 [Interactions API 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt)中，檢視核心工作階段、工具與狀態概念。
 - 在[使用
   Gemini Deep Research Agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research)中，規劃並綜整多步驟研究工作流程。

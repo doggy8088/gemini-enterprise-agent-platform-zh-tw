@@ -76,7 +76,7 @@ client = genai.Client(vertexai=True, project="PROJECT_ID", location="LOCATION")
 # Configuration
 MODEL = "gemini-3.8-live"
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
 }
 
 async def main():
@@ -99,6 +99,7 @@ typically passed in the WebSocket headers (such as `Authorization: Bearer [TOKEN
 
 ```python
 import asyncio
+import json
 import websockets
 
 # Replace the PROJECT_ID and LOCATION with your Project ID and location.
@@ -113,7 +114,7 @@ ACCESS_TOKEN = token_list[0]
 MODEL_ID = "gemini-3.8-live"
 MODEL = f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}"
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
 }
 
 # Construct the WSS URL
@@ -226,12 +227,12 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=["audio"],
+                response_modalities=["AUDIO"],
                 session_resumption=types.SessionResumptionConfig(handle=None),
             ),
         ) as session:
-            await session.send_content(
-                content=types.Content(role="user", parts=[types.Part(text="Hello!")])
+            await session.send_client_content(
+                turns=types.Content(role="user", parts=[types.Part(text="Hello!")])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -258,13 +259,13 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=["audio"],
+                response_modalities=["AUDIO"],
                 session_resumption=types.SessionResumptionConfig(handle=session_handle),
             ),
         ) as session:
             print("Successfully resumed session.")
-            await session.send_content(
-                content=types.Content(role="user", parts=[types.Part(text="I am back!")])
+            await session.send_client_content(
+                turns=types.Content(role="user", parts=[types.Part(text="I am back!")])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -300,9 +301,9 @@ To enable transparent mode:
 
 ```python
 config = {
-   "response_modalities": ["audio"],
-   "session_resumption_config": {
-    "transparent": True,
+   "response_modalities": ["AUDIO"],
+   "session_resumption": {
+       "transparent": True,
    }
 }
       
@@ -347,12 +348,12 @@ remaining session.
 ### Python
 
 ```python
-session.send_client_content(
-      content=types.Content(
-          role="system", parts=[types.Part(text="new system instruction")]
-      ),
-      turn_complete=False
-  )
+await session.send_client_content(
+    turns=types.Content(
+        role="system", parts=[types.Part(text="new system instruction")]
+    ),
+    turn_complete=False,
+)
       
 ```
 
@@ -465,7 +466,7 @@ fields in the setup message:
 
 ```python
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
    # Configures compression
    "context_window_compression" : {
     "trigger_tokens": 10000,
@@ -479,21 +480,25 @@ config = {
 
 You can enable transcriptions for both the input and output audio.
 
-To receive transcriptions, you must update your session configuration. You need
-to add the `input_audio_transcription` and `output_audio_transcription` objects
-and ensure `text` is included in `response_modalities`.
+To receive transcriptions, add the `input_audio_transcription` and
+`output_audio_transcription` objects to your session configuration.
+Conversational Gemini Live API models
+(`gemini-3.8-live` and
+`gemini-live-2.5-flash-native-audio`) accept only `AUDIO` in
+`response_modalities`. For live avatars, `gemini-3.8-live`
+also accepts `VIDEO`. Requesting `TEXT` returns an `INVALID_ARGUMENT` error.
 
 To improve transcription quality for multilingual automatic speech recognition
 (ASR), you can provide language hints using the `language_codes` field within
-`input_audio_transcription` or `output_audio_transcription`. Providing hints is
-recommended to improve transcription quality, as it reduces the risk of incorrect
-language detection, especially for short prompts. The `language_codes` field
-accepts a list of [BCP-47 language codes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt#languages-supported)
-(for example, "en-US", "es-US").
+`input_audio_transcription` or `output_audio_transcription`. Language hints
+reduce the risk of incorrect language detection, especially for short prompts.
+The `language_codes` field accepts a list of
+[BCP-47 language codes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt#languages-supported)
+(for example, `"en-US"`, `"es-US"`).
 
 ```python
 config = {
-    "response_modalities": ["audio", "text"],
+    "response_modalities": ["AUDIO"],
     "input_audio_transcription": {
         "language_codes": ["en-US"]
     },
@@ -504,21 +509,31 @@ config = {
 ### Processing the response
 
 The following code sample demonstrates how to connect using the configured
-session and extract the text parts (transcriptions) alongside the audio data.
+session and extract input and output transcriptions alongside the audio data.
 
 ```python
 # Receive Output Loop
 async for message in session.receive():
     server_content = message.server_content
     if server_content:
-        # Handle Model Turns (Audio + Text)
+        # Handle input and output audio transcriptions
+        if (
+            server_content.input_transcription
+            and server_content.input_transcription.text
+        ):
+            input_text = server_content.input_transcription.text
+            print(f"Input transcription: {input_text}")
+        if (
+            server_content.output_transcription
+            and server_content.output_transcription.text
+        ):
+            output_text = server_content.output_transcription.text
+            print(f"Output transcription: {output_text}")
+
+        # Handle model turns (audio)
         model_turn = server_content.model_turn
         if model_turn and model_turn.parts:
             for part in model_turn.parts:
-                # Handle Text (Transcriptions)
-                if part.text:
-                    print(f"Transcription: {part.text}")
-                # Handle Audio
                 if part.inline_data:
                     audio_data = part.inline_data.data
                     # Process audio bytes...

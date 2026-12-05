@@ -2,7 +2,7 @@
 title: "使用 ADK 代理程式"
 original_title: "Use an ADK agent"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 ## 開始之前
@@ -449,6 +449,26 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
 }
 ```
 
+### 處理串流錯誤
+
+如果串流開始前發生錯誤，`:streamQuery` 會傳回標準的非 `200` HTTP 錯誤回應。一旦 Agent Platform 開始串流事件，HTTP `200 OK` 狀態標頭便已傳送，無法再變更。如果串流中途發生錯誤（例如未處理的例外狀況、下游速率限制，或未經授權的輸出請求），Agent Platform 會寫入最後一個 JSON 錯誤區塊（終端錯誤框架）並關閉串流：
+
+```json
+{
+  "code": 429,
+  "message": "429 RESOURCE_EXHAUSTED...",
+  "errorCode": "429",
+  "errorMessage": "429 RESOURCE_EXHAUSTED..."
+}
+```
+
+解析回應時，請區分串流中可能出現的兩種錯誤：
+
+- **終端執行階段錯誤框架**：僅包含使用 `camelCase` 的錯誤欄位（`errorCode` 與 `errorMessage`，以及選擇性的 `code` 與 `message`），不含事件中繼資料。此框架之後，串流即關閉。
+- **ADK 事件錯誤**：在標準 ADK 事件物件內使用 `snake_case`（`error_code` 與 `error_message`），並附帶 `id`、`invocation_id` 與 `author` 等中繼資料欄位。
+
+如果您直接使用 `requests` 或 `curl` 呼叫 `:streamQuery`，請檢查每個解析後的區塊是否含有終端錯誤框架，不要假設 HTTP `200 OK` 就表示查詢成功。如需瞭解終端錯誤框架格式與重試指引，請參閱[處理串流錯誤](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent.md.txt#handle-streaming-errors)。
+
 ### 以多模態內容查詢代理程式
 
 若要將非文字或多模態內容（例如圖片、影片、音訊或
@@ -589,7 +609,10 @@ Gemini 支援的 MIME 類型清單，請參閱下列文件：
 
 ### 啟動長時間執行的查詢工作
 
-開始之前，您必須將服務代理程式 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` 授予 `roles/storage.objectCreator` 角色，使其能存取輸出檔案的儲存空間 bucket。
+開始之前，請將代理程式設定的執行階段身分（優先使用隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)；僅在代理程式使用預設服務代理程式時，才使用預設的 AI Platform Reasoning Engine Service Agent `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）授予 `roles/storage.objectCreator`（寫入輸出）與 `roles/storage.objectViewer`（讀取暫存的輸入查詢）角色，適用於輸入與輸出共用同一個 bucket 的儲存空間 bucket；若輸入與輸出分開，則在輸入 bucket 上授予 `roles/storage.objectViewer`，在輸出 bucket 上授予 `roles/storage.objectCreator`。（僅在輸入與輸出共用 bucket 的設定中，單獨使用 `roles/storage.objectCreator` 便已足夠，但前提是使用預設的 `gcp-sa-aiplatform-re` 服務代理程式，該服務代理程式在代理程式的專案中已具備 `storage.objects.get` 權限。）
+
+> [!CAUTION]
+> **注意：** 如果您的代理程式使用預設的 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` 服務代理程式，請注意，它會由專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用。專案中有權部署或更新代理程式的任何主體，都可以存取授予它的資源，因此請僅在專用的 bucket 上授予 bucket 角色，而非在專案層級授予。
 
 若要啟動長時間執行的查詢工作：
 
@@ -632,10 +655,9 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
 查詢的檔案。檔案內容必須是帶有 `input` 欄位的 JSON 物件，
 與 `QueryReasoningEngineRequest` 的 `input` 欄位相符（例如
 `{ "input": { "user_id": "hello", "message":"$QUERY"} }`）。若此輸入檔案位於
-與輸出位置不同的 bucket 中，您還必須將服務代理程式
+與輸出位置不同的 bucket 中（或您的代理程式使用隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)，而非預設的
 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`
-授予 `roles/storage.objectReader` 角色，使其能存取輸入
-檔案所在的儲存空間 bucket。
+服務代理程式），請確認代理程式設定的執行階段身分具備 `roles/storage.objectViewer` 角色，使其能存取輸入檔案所在的儲存空間 bucket。
 
 `output_gcs_uri` 必須是檔案名稱。
 

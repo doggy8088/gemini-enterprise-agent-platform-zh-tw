@@ -2,7 +2,7 @@
 title: "套件 google.longrunning"
 original_title: "Package google.longrunning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rpc/google.longrunning"
-lastmod: "2026-11-10T02:56:19+00:00"
+lastmod: "2026-12-01T21:37:31+00:00"
 ---
 
 ## 索引
@@ -32,7 +32,7 @@ lastmod: "2026-11-10T02:56:19+00:00"
 
 | GetOperation |
 |---|
-| `` rpc GetOperation(`GetOperationRequest`) returns (`Operation`) `` 取得長時間執行作業的最新狀態。用戶端可以使用這個方法，依照 API 服務建議的間隔輪詢作業結果。授權範圍：需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` - `https://www.googleapis.com/auth/discoveryengine.assist.readwrite` - `https://www.googleapis.com/auth/discoveryengine.serving.readwrite` 如需詳細資訊，請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 |
+| `` rpc GetOperation(`GetOperationRequest`) returns (`Operation`) `` 取得長時間執行作業的最新狀態。用戶端可以使用這個方法，依照 API 服務建議的間隔輪詢作業結果。授權範圍：需要下列其中一個 OAuth 範圍： - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` - `https://www.googleapis.com/auth/discoveryengine.assist.readwrite` - `https://www.googleapis.com/auth/discoveryengine.serving.readwrite` - `https://www.googleapis.com/auth/discoveryengine.readwrite` 如需詳細資訊，請參閱[驗證總覽](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp)。 |
 
 | ListOperations |
 |---|

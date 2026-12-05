@@ -2,7 +2,7 @@
 title: "零資料保留"
 original_title: "Zero Data Retention"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention"
-lastmod: "2026-11-24T20:01:46+00:00"
+lastmod: "2026-12-04T01:20:50+00:00"
 ---
 
 Google 是業界第一家發布 [AI/ML 隱私權承諾](https://cloud.google.com/blog/products/ai-machine-learning/google-cloud-unveils-ai-and-ml-privacy-commitment)的公司，該承諾闡述了我們的信念：客戶對於儲存在雲端中的資料，應享有最高層級的安全性與控制權。此承諾也延伸至 Google Cloud 的生成式 AI 產品。Google 透過健全的資料治理實務，確保其團隊遵循這些承諾，其中包括審查 Google Cloud 在產品開發中所使用的資料。如需進一步瞭解 Google 如何處理資料，也可參閱 Google 的[雲端資料處理附錄](https://cloud.google.com/terms/data-processing-addendum)（CDPA）。
@@ -255,14 +255,18 @@ curl -X PATCH \
 
 您可以為 Agent Platform 上支援的合作夥伴模型請求零資料保留。
 
+各合作夥伴模型供應商可能會自行定義零資料保留的範圍、資格要求，以及請求與核准流程。本文件所述適用於 Google 模型的做法，並不構成合作夥伴模型的零資料保留定義。某一供應商模型的零資料保留核准，不適用於同一 Google Cloud 專案中的其他模型。
+
 ### OpenAI 旗艦模型
 
-零資料保留（ZDR）可在經核准的專案基礎上用於 OpenAI 旗艦模型，但預設為停用。OpenAI GPT Astra、Sol、Terra 與 Luna 系列的旗艦模型，依[進階 AI 安全附錄](https://cloud.google.com/terms/advanced-ai-safety-addendum)被指定為進階 AI。如需這些模型的安全與濫用監控詳細資訊，請參閱[非 Google 進階 AI 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring#advanced-ai-safety)。
+對於 OpenAI 旗艦模型，零資料保留（ZDR）由 OpenAI 定義，Google 不為這些模型定義 ZDR。如需 OpenAI 對 ZDR 的定義與運作方式，請參閱下列 OpenAI 文件：
 
-下列要點概述了預設的記錄行為，以及啟用 ZDR 時的運作方式：
+- [Data controls in the OpenAI platform](https://developers.openai.com/api/docs/guides/your-data#zero-data-retention)
+- [OpenAI on Google Cloud](https://developers.openai.com/api/docs/guides/google-cloud#data-retention)
 
-- **預設狀態（ZDR 關閉）：** OpenAI 旗艦模型的 ZDR 預設為關閉，並在 Google Cloud 專案層級進行設定。既有的直接 OpenAI API ZDR 核准不適用於 Agent Platform，且在 Responses API 請求中設定 `store: false` 也不會在 Agent Platform 上啟用 ZDR。根據預設，Google Cloud 會將提示詞、檔案輸入與回應記錄在 Google 擁有的儲存空間中（位於 `us` 多區域），最長 30 天，用於安全與濫用監控。客戶資料絕不會用於訓練或微調模型。
-- **ZDR 核准後的運作方式：** 當 ZDR 在經核准的 Google Cloud 專案上啟用時，Google Cloud 會即時處理請求，不會將提示詞、檔案輸入或回應寫入持久性磁碟。客戶提示詞、檔案輸入與模型回應不會儲存在 30 天的濫用監控記錄中。為了降低延遲，Agent Platform 會使用揮發性記憶體（僅 RAM）提示詞快取，其中快取資料會在 24 小時內自動遭到淘汰。Google Cloud 仍會記錄作業與帳單中繼資料（例如 token 計數與延遲遙測資料）。
+零資料保留（ZDR）可在經核准的專案基礎上用於 OpenAI 旗艦模型，但預設為停用。ZDR 僅適用於經核准之 Google Cloud 專案中的 OpenAI 旗艦模型，不適用於同一專案中使用的其他模型。OpenAI GPT Astra、Sol、Terra 與 Luna 系列的旗艦模型，依[進階 AI 安全附錄](https://cloud.google.com/terms/advanced-ai-safety-addendum)被指定為進階 AI。如需這些模型的安全與濫用監控詳細資訊，請參閱[非 Google 進階 AI 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring#advanced-ai-safety)。
+
+OpenAI 旗艦模型在 Agent Platform 上的 ZDR 是在 Google Cloud 專案層級進行設定。既有的直接 OpenAI API ZDR 核准不適用於 Agent Platform，且在 Responses API 請求中設定 `store: false` 也不會在 Agent Platform 上啟用 ZDR。根據預設，使用進階 AI 模型時，Google Cloud 會將提示詞、檔案輸入與回應記錄在 Google 擁有的儲存空間中（位於 `us` 多區域），最長 30 天，用於安全與濫用監控。如果 ZDR 已獲核准並針對某個 Google Cloud 專案的 OpenAI 模型啟用，Google Cloud 不會將這項 30 天記錄套用至該專案中這些 OpenAI 模型的請求。客戶資料絕不會用於訓練或微調模型。
 
 #### 請求並驗證 ZDR
 
@@ -273,7 +277,7 @@ curl -X PATCH \
    您的客戶團隊會將 ZDR 請求提交給 OpenAI 審查與核准。OpenAI 核准請求後，Google Cloud 會將 ZDR 設定套用至您經核准的專案，並在 24 小時內散布至所有服務基礎架構。
 2. 在 Google Cloud 主控台中，開啟 Model Garden，並前往您經核准專案中已啟用之 OpenAI 模型的模型頁面，確認 ZDR 已啟用。
 
-   請查看模型卡片上的 **Zero Data Retention active** 確認橫幅。在啟用 ZDR 的專案中，30 天的提示詞、檔案輸入與回應安全記錄會停用，且不再需要接受進階 AI 安全附錄。
+   請查看模型卡片上的 **Zero Data Retention active** 確認橫幅。在啟用 ZDR 的專案中，不再需要接受進階 AI 安全附錄。
 
 ## 後續步驟
 

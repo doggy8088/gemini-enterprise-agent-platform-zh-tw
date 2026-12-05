@@ -2,7 +2,7 @@
 title: "從 Cloud Storage 建立新批次工作"
 original_title: "New Job from Cloud Storage"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference/new-job-from-cloud-storage"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T06:09:26+00:00"
 ---
 
 本頁說明如何使用 Cloud Storage 取得批次推論結果。
@@ -215,7 +215,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     job = client.batches.create(
         # To use a tuned model, set the model param to your tuned model using the following format:
         # model="projects/{PROJECT_ID}/locations/{LOCATION}/models/{MODEL_ID}
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         # Source link: https://storage.cloud.google.com/cloud-samples-data/batch/prompt_for_batch_gemini_predict.jsonl
         src="gs://cloud-samples-data/batch/prompt_for_batch_gemini_predict.jsonl",
         config=CreateBatchJobConfig(dest=output_uri),

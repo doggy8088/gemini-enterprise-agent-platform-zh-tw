@@ -2,7 +2,7 @@
 title: "Gemini Robotics ER"
 original_title: "Gemini Robotics ER"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/gemini-robotics-er"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:56:08+00:00"
 ---
 
 > [!WARNING]
@@ -35,7 +35,7 @@ Gemini Robotics ER 2 是我們推理模型的更新版本，能對機器人的�
 
 以下模型以 Preview 形式提供：
 
-- **[`gemini-robotics-er-2-preview`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt)**：以 Gemini 3.5 Flash 為基礎，具備更佳的空間推理、影片時刻查找、影片進度分類、多機器人編排與多步驟工具使用。如需技術規格、token 與配額限制、支援的功能、區域可用性與[定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-robotics)，請參閱 [Gemini Robotics ER 2 模型資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) 頁面。
+- **[`gemini-robotics-er-2-preview`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt)**：以 Gemini 3.5 Flash 為基礎，具備更佳的空間推理、影片時刻查找、影片進度分類、多機器人編排與多步驟工具使用。如需技術規格、token 與配額限制、支援的功能、區域可用性與[定價](https://cloud.google.com/model-garden/pricing#gemini-robotics)，請參閱 [Gemini Robotics ER 2 模型資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) 頁面。
 
 本指南使用 Google Gen AI SDK 搭配
 Gemini Enterprise Agent Platform。每個範例都以
@@ -289,7 +289,7 @@ identifiable persons to the extent practicable.
 如要進一步瞭解 Gemini Robotics ER 2，請參閱下列資源：
 
 - [Gemini Robotics ER 2 模型資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt)：技術規格、token 限制與支援的功能。
-- [Gemini Robotics ER 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-robotics)：Agent Platform 上的定價詳情。
+- [Gemini Robotics ER 定價](https://cloud.google.com/model-garden/pricing#gemini-robotics)：Agent Platform 上的定價詳情。
 - [空間推理](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/gemini-robotics-er/spatial.md.txt)：指向、追蹤、邊界框與軌跡。
 - [代理式功能](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/gemini-robotics-er/agentic.md.txt)：程式碼執行、儀器判讀與圖片標註。
 - [任務編排](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/gemini-robotics-er/orchestration.md.txt)：使用自訂機器人 API 的長程任務。

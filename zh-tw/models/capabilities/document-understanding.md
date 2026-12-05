@@ -2,7 +2,7 @@
 title: "文件理解"
 original_title: "Document Understanding"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/document-understanding"
-lastmod: "2026-11-24T17:58:53+00:00"
+lastmod: "2026-12-04T06:08:50+00:00"
 ---
 
 > [!NOTE]
@@ -41,7 +41,7 @@ lastmod: "2026-11-24T17:58:53+00:00"
 |---|---|---|
 | - [Gemini Omni Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-flash-preview.md.txt) preview - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt) - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview | - 透過 API 或 Cloud Storage 匯入的每個檔案大小上限：50 MB - 透過主控台直接上傳的每個檔案大小上限：7 MB | - `text/plain` |
 | - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt) - [Gemini 3.1 Flash Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-image.md.txt) | - 每個提示詞的檔案數量上限：依 128k token 上下文窗口的支援上限 - 每個檔案的頁數上限：依 128k token 上下文窗口的支援上限 - 內嵌部分大小上限：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) | - `application/pdf` - `text/plain` |
-| - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | - 每個提示詞的檔案數量上限：3,000 份文件 (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 - 內嵌部分大小上限 (GenerateContent API)：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) - 預設解析度 tokens：560 - 掃描 PDF 的 OCR：預設不使用 | - `application/pdf` - `text/plain` - `application/msword` - `application/vnd.openxmlformats-officedocument.wordprocessingml.document` - `application/vnd.openxmlformats-officedocument.wordprocessingml.template` - `application/vnd.oasis.opendocument.text` - `application/vnd.ms-powerpoint` - `application/vnd.openxmlformats-officedocument.presentationml.presentation` - `application/vnd.oasis.opendocument.presentation` - `application/vnd.ms-excel` - `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` - `application/vnd.oasis.opendocument.spreadsheet` |
+| - [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) - [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | - 每個提示詞的檔案數量上限：3,000 份文件 (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 - 內嵌部分大小上限 (GenerateContent API)：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) - 預設解析度 tokens：560 - 掃描 PDF 的 OCR：預設不使用 | - `application/pdf` - `text/plain` - `application/msword` - `application/vnd.openxmlformats-officedocument.wordprocessingml.document` - `application/vnd.openxmlformats-officedocument.wordprocessingml.template` - `application/vnd.oasis.opendocument.text` - `application/vnd.ms-powerpoint` - `application/vnd.openxmlformats-officedocument.presentationml.presentation` - `application/vnd.oasis.opendocument.presentation` - `application/vnd.ms-excel` - `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet` - `application/vnd.oasis.opendocument.spreadsheet` |
 | - [Gemini 4 Argon Cyber Permissive](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt#cyber) - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) - [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt) - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) - [Gemini 3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) - [Gemini 3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) - [Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) preview - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt) - [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) preview | - 每個提示詞的檔案數量上限：3,000 個 PDF (與圖片共用；加入純文字時檔案總數最多 6,500 個) - 每個檔案的頁數上限：3,000 - 內嵌部分大小上限 (GenerateContent API)：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) - 預設解析度 tokens：560 - 掃描 PDF 的 OCR：預設不使用 | - `application/pdf` - `text/plain` |
 | - [Gemini 3.8 Live](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt) |   | - `text/plain` |
 | - [Gemini 3.1 Flash-Lite Image (Nano Banana 2 Lite)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite-image.md.txt) - [Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt) | - 每個提示詞的檔案數量上限：依 65,536 token 上下文窗口的支援上限 - 每個檔案的頁數上限：依 65,536 token 上下文窗口的支援上限 - 內嵌部分大小上限：256 MB - 來自 Cloud Storage 的每個檔案大小上限：2 GiB 減 500 KiB - 來自公開 HTTP 或 HTTPS URL 的每個檔案大小上限：15 MiB - 在主控台直接本機上傳的每個檔案大小上限：7 MiB 內嵌 (最多 50 MiB 暫存至 Cloud Storage) - 在主控台透過 Google Drive 匯入的每個檔案大小上限：7 MB (總計 10 MB) | - `application/pdf` - `text/plain` |
@@ -106,7 +106,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     from google.genai.types import HttpOptions, Part
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
-    model_id = "gemini-3.5-flash"
+    model_id = "gemini-3.8-flash"
 
     prompt = """
     You are a highly skilled document summarization specialist.
@@ -173,7 +173,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: `You are a highly skilled document summarization specialist.
@@ -331,7 +331,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: [pdfFile, prompt],
       });
 
@@ -882,6 +882,5 @@ print(interaction.output_text)
 
 ## 後續步驟
 
-- 開始使用 Gemini 多模態模型進行建構 — 新客戶可 [獲得 $300 的免費 Google Cloud 抵免額](https://console.cloud.google.com/freetrial)，探索 Gemini 的功能。
 - 瞭解如何 [傳送聊天提示詞請求](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/send-chat-prompts-gemini.md.txt)。
 - 瞭解 [負責任的 AI 最佳做法與 Agent Platform 的安全篩選器](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/responsible-ai.md.txt)。

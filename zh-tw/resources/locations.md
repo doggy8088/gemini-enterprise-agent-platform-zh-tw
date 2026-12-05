@@ -2,7 +2,7 @@
 title: "位置"
 original_title: "Locations"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations"
-lastmod: "2026-11-24T22:38:58+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 本頁列出 Gemini Enterprise Agent Platform 上 Google 與合作夥伴模型及生成式 AI 功能所支援的位置。
@@ -176,8 +176,8 @@ multi-regional service endpoints](https://docs.cloud.google.com/vpc/docs/regiona
 
 | 模型 | 最新支援的模型版本 |
 |---|---|
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) | `gemini-4-neon` |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) | `gemini-4-neon-cyber-permissive` |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | `gemini-4-neon` |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) | `gemini-4-neon-cyber-permissive` |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | `gemini-4-hydrogen` |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | `gemini-4-carbon` |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) | `gemini-4-carbon-cyber-permissive` |
@@ -214,8 +214,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 全球 (global) |
 |---|---|
 | Gemini 模型 ||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |
@@ -272,8 +272,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 美國多區域 (us) | 歐盟多區域 (eu) |
 |---|---|---|
 | Gemini 模型 |||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |
@@ -330,8 +330,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 奧勒岡州 (us-west1) | 拉斯維加斯 (us-west4) | 愛荷華州 (us-central1) | 南卡羅來納州 (us-east1) | 北維吉尼亞州 (us-east4) | 哥倫布 (us-east5) | 達拉斯 (us-south1) |
 |---|---|---|---|---|---|---|---|
 | Gemini 模型 ||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |
@@ -388,8 +388,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 蒙特婁 (northamerica-northeast1) | 聖保羅 (southamerica-east1) |
 |---|---|---|
 | Gemini 模型 |||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |
@@ -446,8 +446,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 倫敦 (europe-west2) | 比利時 (europe-west1) | 荷蘭 (europe-west4) | 蘇黎世 (europe-west6) | 法蘭克福 (europe-west3) | 芬蘭 (europe-north1) | 華沙 (europe-central2) | 米蘭 (europe-west8) | 馬德里 (europe-southwest1) | 巴黎 (europe-west9) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Gemini 模型 |||||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |   |   |   |
@@ -504,8 +504,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 孟買 (asia-south1) | 新加坡 (asia-southeast1) | 香港 (asia-east2) | 台灣 (asia-east1) | 東京 (asia-northeast1) | 雪梨 (australia-southeast1) | 首爾 (asia-northeast3) |
 |---|---|---|---|---|---|---|---|
 | Gemini 模型 ||||||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |   |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |   |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |   |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |   |   |   |   |
@@ -562,8 +562,8 @@ Agent Platform 中的 Google 模型可在下列端點使用：
 |   | 特拉維夫 (me-west1) | 杜哈 (me-central1) | 達曼 (me-central2) |
 |---|---|---|---|
 | Gemini 模型 ||||
-| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon) <br /> `(gemini-4-neon)` |   |   |   |
-| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) <br /> `(gemini-4-neon)` |   |   |   |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) <br /> `(gemini-4-neon-cyber-permissive)` |   |   |   |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) <br /> `(gemini-4-hydrogen)` |   |   |   |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) <br /> `(gemini-4-carbon)` |   |   |   |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) <br /> `(gemini-4-carbon-cyber-permissive)` |   |   |   |

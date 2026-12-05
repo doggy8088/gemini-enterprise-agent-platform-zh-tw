@@ -2,7 +2,7 @@
 title: "從 Google AI 遷移"
 original_title: "Migrate Google AI"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate/migrate-google-ai"
-lastmod: "2026-11-20T17:10:59+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 隨著您的 [Gemini API](https://ai.google.dev/gemini-api/docs)
@@ -23,7 +23,6 @@ IAM 的整合，提供了管理整個生成式 AI 生命週期的全方位方法
 | Authentication | API Key or [OAuth](https://ai.google.dev/gemini-api/docs/oauth) (if connected to Google Cloud project) | Google Cloud service account |
 | User interface playground | Google AI Studio | Agent Studio on Gemini Enterprise Agent Platform |
 | API \& SDK | Server and mobile/web client SDKs - Server: Python, JavaScript/TypeScript, Go, Java, C#, ABAP - Mobile/Web client (via [Firebase AI Logic](https://firebase.google.com/docs/ai-logic)): Android (Kotlin/Java), Swift, Web, Flutter, and Unity | Server and mobile/web client SDKs - Server: Python, JavaScript/TypeScript, Go, Java, C#, ABAP - Mobile/Web client (via [Firebase AI Logic](https://firebase.google.com/docs/ai-logic)): Android (Kotlin/Java), Swift, Web, Flutter, and Unity |
-| No-cost usage of API \& SDK | Yes, [where applicable](https://ai.google.dev/gemini-api/docs/billing#is-Gemini-free-in-EEA-UK-CH) | $300 Google Cloud credit for new users |
 | Quota (requests per minute) | 依模型與定價方案而異 (請參閱 [詳細資訊](https://ai.google.dev/pricing)) | 依模型與區域而異 (請參閱 [詳細資訊](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas.md.txt)) |
 | Commercial terms | 標準服務條款。不計入 Google Cloud 承諾用量。所有客戶支付相同價格。 | 企業級的資料處理、安全性與隱私條款。計入 Google Cloud 承諾用量。大量工作負載可享有自訂合約與折扣 (請聯絡業務團隊)。 |
 | Enterprise support and SLA | 無企業級支援或服務等級協議 (SLA)。 | 全天候企業級支援，以及服務可用性的 SLA。 |

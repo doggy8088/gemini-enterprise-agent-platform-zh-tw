@@ -2,7 +2,7 @@
 title: "使用 Parallel 進行接地"
 original_title: "Grounding with Parallel"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-parallel"
-lastmod: "2026-11-24T17:56:36+00:00"
+lastmod: "2026-12-04T21:38:04+00:00"
 ---
 
 [Parallel Web Systems](https://Parallel.ai) 提供搜尋 API，可存取
@@ -39,6 +39,8 @@ lastmod: "2026-11-24T17:56:36+00:00"
 
 #### 點按展開支援的模型
 
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

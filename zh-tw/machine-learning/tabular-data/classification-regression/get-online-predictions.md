@@ -2,7 +2,7 @@
 title: "取得線上推論"
 original_title: "Get online predictions"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/tabular-data/classification-regression/get-online-predictions"
-lastmod: "2026-11-23T19:50:11+00:00"
+lastmod: "2026-12-04T14:47:04+00:00"
 ---
 
 本頁說明如何使用 Google Cloud 控制台或 Agent Platform API，從已訓練好的 AutoML 表格分類或迴歸模型取得線上（即時）推論與解釋。
@@ -605,7 +605,7 @@ gcloud ai endpoints deploy-model ENDPOINT_ID^
 在使用任何請求資料之前，請進行下列替換：
 
 - <var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。
-- <var translate="no">PROJECT_ID</var>： 。
+- <var translate="no">PROJECT_ID</var>：
 - <var translate="no">ENDPOINT_ID</var>：端點的 ID。
 - <var translate="no">MODEL_ID</var>：要部署的模型 ID。
 - <var translate="no">DEPLOYED_MODEL_NAME</var>：`DeployedModel` 的名稱。您也可以使用 `Model` 的顯示名稱做為 `DeployedModel` 的名稱。
@@ -636,21 +636,21 @@ POST https://LOCATION_ID-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locati
     "model": "projects/PROJECT/locations/us-central1/models/MODEL_ID",
     "displayName": "DEPLOYED_MODEL_NAME",
     "dedicatedResources": {
-       "machineSpec": {
-         "machineType": "MACHINE_TYPE",
-         "acceleratorType": "ACCELERATOR_TYPE",
-         "acceleratorCount": "ACCELERATOR_COUNT"
-       },
-       "minReplicaCount": MIN_REPLICA_COUNT,
-       "maxReplicaCount": MAX_REPLICA_COUNT,
-       "requiredReplicaCount": REQUIRED_REPLICA_COUNT
-     },
+      "machineSpec": {
+        "machineType": "MACHINE_TYPE",
+        "acceleratorType": "ACCELERATOR_TYPE",
+        "acceleratorCount": "ACCELERATOR_COUNT"
+      },
+      "minReplicaCount": MIN_REPLICA_COUNT,
+      "maxReplicaCount": MAX_REPLICA_COUNT,
+      "requiredReplicaCount": REQUIRED_REPLICA_COUNT
+    }
   },
   "trafficSplit": {
     "0": TRAFFIC_SPLIT_THIS_MODEL,
     "DEPLOYED_MODEL_ID_1": TRAFFIC_SPLIT_MODEL_1,
     "DEPLOYED_MODEL_ID_2": TRAFFIC_SPLIT_MODEL_2
-  },
+  }
 }
 ```
 

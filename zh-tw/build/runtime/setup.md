@@ -2,7 +2,7 @@
 title: "設定"
 original_title: "Setup"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:48+00:00"
 ---
 
 在使用 Agent Runtime 之前，你需要先確認環境已設定完成。你需要一個已啟用計費功能的 Google Cloud 專案、具備所需權限、設定好 Cloud Storage bucket，並安裝 Agent Platform SDK for Python。請透過下列主題，確認已準備好開始使用 Agent Runtime。
@@ -85,7 +85,10 @@ remote_app = client.agent_engines.create(
 系統會根據預設使用 *AI Platform Reasoning Engine Service Agent*。你可以在
 [IAM 文件](https://docs.cloud.google.com/iam/docs/roles-permissions/aiplatform.md.txt#aiplatform.reasoningEngineServiceAgent)中查看預設權限的完整清單。
 
-如果你的代理程式需要超出預設集合的權限，你可以授予這個服務代理程式額外的角色：
+> [!CAUTION]
+> **警告：**預設的 *AI Platform Reasoning Engine Service Agent* 由專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用。授予它的任何權限或密鑰，任何有權在專案中部署或更新代理程式的主體都能存取（即使未使用 `secret_env`，也可直接從代理程式程式碼呼叫 API）。對於 Secret Manager 密鑰等敏感資源，請改用獨立的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)（將 `aiplatform.reasoningEngines.update` 存取權限限制為該代理程式）或專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)。
+
+如果你的代理程式需要超出預設集合的非敏感權限，你可以授予這個服務代理程式額外的角色：
 
 1. 前往 **IAM** 頁面，勾選「包含 Google 提供的角色授予」核取方塊。
 

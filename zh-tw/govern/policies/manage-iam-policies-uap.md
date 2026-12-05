@@ -2,10 +2,10 @@
 title: "管理 IAM UAP"
 original_title: "Manage IAM Policies UAP"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap"
-lastmod: "2026-11-20T00:24:58+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
-您可以使用 Google Cloud console、gcloud CLI 或 REST API 建立、列出、查看、更新與刪除 IAM Unified Access Policies (UAPs) 及政策綁定。
+您可以使用 Google Cloud console、Google Cloud CLI 或 REST API，在 Google Cloud 中建立、列出、查看、更新與刪除 Identity and Access Management (IAM) Unified Access Policies (UAPs) 及政策綁定。
 
 Agent Gateway 使用 Identity-Aware Proxy (IAP) 在您的代理程式、MCP 伺服器與端點之間強制執行這些輸出政策。如需瞭解政策運作方式的總覽，請參閱 [IAM UAPs overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap.md.txt)。如需詳細的規則範例與 CEL 屬性，請參閱 [Create IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt)。
 
@@ -16,9 +16,10 @@ Agent Gateway 使用 Identity-Aware Proxy (IAP) 在您的代理程式、MCP 伺�
 
 請管理員在您的專案上授予您下列 IAM 角色：
 
-- 查看 UAPs 與綁定：[Access Policy Viewer](https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyViewer)（`roles/iam.accessPolicyViewer`）
+- 查看 UAPs：[Access Policy Viewer](https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyViewer)（`roles/iam.accessPolicyViewer`）
 - 建立、更新與刪除 UAPs 與綁定：[Access Policy Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyAdmin)（`roles/iam.accessPolicyAdmin`）
-- 將政策綁定至專案：[Project IAM Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin)（`roles/resourcemanager.projectIamAdmin`）
+- 查看或管理專案上的政策綁定：[Project IAM Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin)（`roles/resourcemanager.projectIamAdmin`）
+- 查看或管理 Agent Gateway 執行個體上的政策綁定：[Network Services Admin](https://docs.cloud.google.com/iam/docs/roles-permissions/networkservices.md.txt#networkservices.admin)（`roles/networkservices.admin`）
 
 
 如需瞭解如何授予角色，請參閱 [Manage access to projects, folders, and organizations](https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt)。
@@ -46,7 +47,8 @@ UAP 包含一或多條允許或拒絕規則。在政策生效之前，您必須�
    2. 在下拉式清單中，選取 **Create new policy**。
    3. 在 **Policy name** 欄位中，為政策輸入描述性名稱。
    4. 在 **Add Rules** 中，設定您的允許或拒絕規則與 CEL 條件。如需 UAP 設定步驟與範例，請參閱 [Create IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt)。
-   5. 如要儲存規則，請點按 **Create**。
+   5. 如要儲存規則，請點按 **Save**。
+5. 如要建立政策，請點按 **Create**。
 
 ### gcloud
 
@@ -63,7 +65,7 @@ gcloud iam access-policies create POLICY_NAME \
 請替換下列項目：
 
 - `POLICY_NAME`：政策名稱
-- `POLICY_FILE`：政策檔案的路徑——例如：`my-policy.json`
+- `POLICY_FILE`：政策檔案的路徑——例如，`my-policy.json`
 - `PROJECT_ID`：包含該政策的專案 ID
 
 <br />
@@ -117,7 +119,6 @@ curl -X POST \
 
 ### Console
 
-
 當您儲存政策時，它會自動綁定至專案。
 
 ### gcloud
@@ -135,15 +136,16 @@ gcloud iam policy-bindings create BINDING_NAME \
 
 請替換下列項目：
 
-- `BINDING_NAME`：您的政策綁定名稱
-- `PROJECT_ID`：您的 Google Cloud 專案 ID
-- `POLICY_NAME`：您的存取政策名稱
-- `TARGET_RESOURCE`：專案的完整資源 URI，格式如下：
+- `BINDING_NAME`：您的政策綁定名稱——例如，`my-policy-binding`
+- `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
+- `POLICY_NAME`：您的 UAP 名稱——例如，`my-access-policy`
+- `TARGET_RESOURCE`：綁定目標的完整資源 URI，格式如下：
+  - **專案**：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+  - **Agent Gateway**：`//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，`//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
 
-  ```html
-      //cloudresourcemanager.googleapis.com/projects/PROJECT_ID
-      
-  ```
+    請替換下列項目：
+    - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+    - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 <br />
 
@@ -166,10 +168,18 @@ curl -X POST \
 
 請替換下列項目：
 
-- `PROJECT_ID`：您的專案 ID
-- `BINDING_NAME`：政策綁定的名稱
-- `POLICY_NAME`：UAP 的名稱
-- `TARGET_RESOURCE`：專案的完整資源 URI，格式如下：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`
+- `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
+- `BINDING_NAME`：政策綁定的名稱——例如，`my-policy-binding`
+- `POLICY_NAME`：UAP 的名稱——例如，`my-access-policy`
+- `TARGET_RESOURCE`：綁定目標的完整資源 URI，格式如下：
+- **專案**：`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`——例如，`//cloudresourcemanager.googleapis.com/projects/my-project`
+- **Agent Gateway**：
+  `//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`——例如，
+  `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+
+  請替換下列項目：
+  - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+  - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
 
 
 ## 列出政策與政策綁定
@@ -219,14 +229,19 @@ gcloud iam policy-bindings list \
   --location=global
 ```
 
-如要依特定目標資源篩選政策綁定，請指定 `--target-resource` 旗標：
+如要依特定目標資源篩選政策綁定，請執行 `search-target-policy-bindings` 指令：
 
 ```sh
-gcloud iam policy-bindings list \
-  --target-resource="TARGET_RESOURCE" \
+gcloud iam policy-bindings search-target-policy-bindings \
+  --target="TARGET_RESOURCE" \
   --project=PROJECT_ID \
   --location=global
 ```
+
+請替換下列項目：
+
+- `TARGET_RESOURCE`：目標資源的完整資源 URI——例如，專案為 `//cloudresourcemanager.googleapis.com/projects/my-project`，Agent Gateway 執行個體為 `//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway`
+- `PROJECT_ID`：您的 Google Cloud 專案 ID——例如，`my-project`
 
 ### API
 
@@ -280,6 +295,7 @@ curl -X GET \
 ### Console
 
 由於透過 console 管理的政策會自動綁定至專案，您必須使用 gcloud CLI 或 REST API 來查看政策綁定。
+
 
 ### gcloud
 
@@ -366,6 +382,7 @@ curl -X PATCH \
 
 如要更新政策綁定，您必須使用 gcloud CLI 或 REST API。
 
+
 ### gcloud
 
 如要更新政策綁定以參照不同的政策或目標，請執行下列指令：
@@ -401,6 +418,7 @@ curl -X PATCH \
 ### Console
 
 如要刪除政策綁定，您必須使用 gcloud CLI 或 REST API。
+
 
 ### gcloud
 
@@ -462,24 +480,5 @@ curl -X DELETE \
 - [CEL attributes for UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/cel-attributes-uap.md.txt)
 - [Create IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt)
 - [Troubleshoot IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md.txt)
-
-Overview
-
-### [Agent Gateway overview](https://docs.cloud.google.com/iap/govern/gateways/agent-gateway-overview)
-
-
-Get an overview of Agent Gateway.
-
-Guide
-
-### [Configure content and business policies](https://docs.cloud.google.com/iap/govern/policies/configure-semantic-governance)
-
-
-Learn how to configure content and business policies.
-
-Guide
-
-### [Test policies](https://docs.cloud.google.com/iap/govern/gateways/set-up-agent-gateway#config-agent-to-anywhere)
-
-
-Learn how to test policies.
+- [在 Agent-to-Anywhere（輸出）模式中設定 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway.md.txt#config-agent-to-anywhere)
+- [Agent Gateway 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt)

@@ -2,7 +2,7 @@
 title: "使用監督式微調調整 Translation LLM 模型"
 original_title: "Use"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/translation/use"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T22:24:44+00:00"
 ---
 
 本文件說明如何使用監督式微調調整 Translation LLM 模型。
@@ -153,6 +153,7 @@ $'{
         Metric,
         OutputConfig,
         TuningDataset,
+        TuningValidationDataset,
     )
 
     # TODO(developer): Update and un-comment below line
@@ -163,16 +164,13 @@ $'{
     training_dataset = TuningDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_train_data.jsonl",
     )
-    validation_dataset = TuningDataset(
+    validation_dataset = TuningValidationDataset(
         gcs_uri="gs://cloud-samples-data/ai-platform/generative_ai/gemini/text/sft_validation_data.jsonl",
     )
 
     evaluation_config = EvaluationConfig(
         metrics=[
-            Metric(
-                name="FLUENCY",
-                prompt_template="""Evaluate this {prediction}"""
-            )
+            Metric(name="FLUENCY", prompt_template="""Evaluate this {prediction}""")
         ],
         output_config=OutputConfig(
             gcs_destination=GcsDestination(
@@ -191,10 +189,12 @@ $'{
         ),
     )
 
-    running_states = set([
-        "JOB_STATE_PENDING",
-        "JOB_STATE_RUNNING",
-    ])
+    running_states = set(
+        [
+            "JOB_STATE_PENDING",
+            "JOB_STATE_RUNNING",
+        ]
+    )
 
     while tuning_job.state in running_states:
         print(tuning_job.state)

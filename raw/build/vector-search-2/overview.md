@@ -108,10 +108,13 @@ The following regions are supported:
 - `asia-southeast1`
 - `europe-north1`
 - `europe-west2`
+- `europe-west3`
 - `europe-west4`
 - `us-central1`
+- `us-east1`
 - `us-east4`
 - `us-west1`
+- `us-west4`
 
 ## What's next?
 

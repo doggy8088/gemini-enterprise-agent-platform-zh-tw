@@ -45,7 +45,7 @@ to process efficiently and affordably. This is where batch inference shines.
   - **Gemini 2.5 models**: The discounts for cache and batch don't stack. The 90% cache hit discount takes precedence over the batch discount.
 
   For model-specific rates, see
-  [Gemini Enterprise Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing).
+  [Gemini Enterprise Agent Platform pricing](https://cloud.google.com/model-garden/pricing).
 - **High rate limits**: Process hundreds of thousands of requests in a single
   batch with a higher rate limit compared to the real-time Gemini API.
 
@@ -72,6 +72,8 @@ The following base and tuned Gemini models support batch inference:
 #### Click to expand supported models
 
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)

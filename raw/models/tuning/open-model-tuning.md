@@ -554,7 +554,7 @@ more information on quotas for managed open models, see
 ## Pricing
 
 You are billed for tuning based on
-[pricing for Model tuning](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning).
+[pricing for Model tuning](https://cloud.google.com/model-garden/pricing#model-tuning).
 The number of training tokens is calculated by multiplying the number of tokens
 in your training dataset by the number of epochs. For distillation tuning, you
 are also billed for the API calls made to the teacher model to generate

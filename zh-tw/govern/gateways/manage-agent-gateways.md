@@ -2,7 +2,7 @@
 title: "管理 Agent Gateway"
 original_title: "Manage Agent Gateways"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/manage-agent-gateways"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 本文件說明 Agent Gateway 資源在部署後的維護工作。如果您尚未建立 Gateway，請參閱[設定 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway)。
@@ -309,6 +309,7 @@ Agent Gateway 強制執行嚴格的參照追蹤，以防止孤立的安全政策
 
 - 一個以上的 Agent Runtime 代理程式或 Gemini Enterprise 應用程式仍參照該 Gateway。
 - 任何 `AuthzPolicy`（適用於 IAP、Model Armor 或自訂提供者）或 `TelemetryPolicy` 仍以該 Gateway 為目標。
+- 任何 [IAM 統一存取政策 (UAP)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap#delete-policy-binding) 仍直接綁定至該 Gateway 執行個體。
 - Gateway 上仍有 VPC 設定更新作業正在執行。
 
 請依序完成下列步驟，刪除 Agent Gateway 並清除其關聯資源：
@@ -335,7 +336,8 @@ Agent Gateway 強制執行嚴格的參照追蹤，以防止孤立的安全政策
 ### gcloud
 
 1. 確認沒有 Gemini Enterprise 應用程式或 Agent Runtime 代理程式參照該 Gateway。請按照[將工作負載與 Agent Gateway 解除關聯](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/manage-agent-gateways#disassociate-workloads)中的操作說明進行。
-2. 移除授權政策與授權擴充功能：
+2. 如果您已將任何 IAM UAP 直接綁定至 Agent Gateway 執行個體，請[刪除這些政策綁定](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap#delete-policy-binding)。
+3. 移除授權政策與授權擴充功能：
 
    > [!IMPORTANT]
    > **重要：** 務必先刪除每個 `AuthzPolicy`，**再**刪除它所參照的 `AuthzExtension`。如果先刪除 `AuthzExtension` 將會失敗，因為 `AuthzPolicy` 對該擴充功能持有作用中的參照。
@@ -368,7 +370,7 @@ Agent Gateway 強制執行嚴格的參照追蹤，以防止孤立的安全政策
       ```
 
       將 `AUTHZ_EXTENSION_NAME` 替換為未使用的授權擴充功能的 ID。
-3. 刪除 Agent Gateway：
+4. 刪除 Agent Gateway：
 
    ```
    gcloud network-services agent-gateways delete AGENT_GATEWAY_NAME \
@@ -377,14 +379,14 @@ Agent Gateway 強制執行嚴格的參照追蹤，以防止孤立的安全政策
    ```
 
    將 `AGENT_GATEWAY_NAME` 替換為要刪除的 Gateway 名稱。
-4. 確認該 Gateway 不再出現在區域 Gateway 清單中：
+5. 確認該 Gateway 不再出現在區域 Gateway 清單中：
 
    ```
    gcloud network-services agent-gateways list \
     --location=LOCATION \
     --project=PROJECT_ID
    ```
-5. 選用：只要 Agent Gateway 仍參照 `AgentConnectivityTemplate`，您就無法刪除它。刪除 Gateway 後，請刪除任何未使用的連線範本：
+6. 選用：只要 Agent Gateway 仍參照 `AgentConnectivityTemplate`，您就無法刪除它。刪除 Gateway 後，請刪除任何未使用的連線範本：
 
    ```
    gcloud network-services agent-connectivity-templates delete CONNECTIVITY_TEMPLATE_NAME \

@@ -168,10 +168,17 @@ must match it.
 
 The Semantic governance policy engine and Semantic governance policies are supported in the following regional locations:
 
-| Geography | Available regions |
-|---|---|
-| **Americas** | `us-central1`, `us-east1`, `us-east4`, `us-west1` |
-| **Europe** | `europe-southwest1`, `europe-west1`, `europe-west4`, `europe-west8` |
+| Geography | Available regions | ML processing location |
+|---|---|---|
+| **Americas** | `us-central1`, `us-east1`, `us-east4`, `us-west1` | US multi-region |
+| **Europe** | `europe-southwest1`, `europe-west1`, `europe-west4`, `europe-west8` | EU multi-region |
+
+The policy engine runs in the region where you provision it. To evaluate tool
+calls against your policies, the policy engine calls Gemini
+models through a multi-region endpoint. As a result,
+[ML processing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.md.txt#ml-processing) for policy
+evaluation stays within the multi-region that contains your selected region, but
+might not stay within that specific region.
 
 ### Provisioning and enablement
 

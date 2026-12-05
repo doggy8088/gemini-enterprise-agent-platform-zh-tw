@@ -306,6 +306,45 @@ objects. For example, a set of three responses might look like the following:
 {'output': 'The exchange rate is 11.0117 SEK per USD as of 2024-12-03.'}  # final response
 ```
 
+#### Handle streaming errors
+
+If an error occurs before streaming starts, `:streamQuery` returns a standard
+non-`200` HTTP error response.
+
+Once Agent Platform begins streaming chunks, the HTTP `200 OK`
+response header is already sent and can't change. If an error occurs
+mid-stream, Agent Platform writes a final JSON error chunk (a terminal
+error frame) to the stream and closes it.
+
+The fields in the terminal error frame depend on the source of the failure:
+
+- **Unhandled agent exceptions or downstream errors** (such as rate limits)
+  include `code`, `message`, `errorCode`, and `errorMessage`:
+
+  ```json
+  {
+    "code": 429,
+    "message": "429 RESOURCE_EXHAUSTED...",
+    "errorCode": "429",
+    "errorMessage": "429 RESOURCE_EXHAUSTED..."
+  }
+  ```
+- **Unauthorized outbound (egress) requests** include `errorCode` (set to a
+  canonical status string) and `errorMessage`:
+
+  ```json
+  {
+    "errorCode": "PERMISSION_DENIED",
+    "errorMessage": "Egress request is not authorized."
+  }
+  ```
+
+If you call `:streamQuery` directly over HTTP (for example, with `requests`
+or `curl`), inspect each parsed chunk for `errorCode` and `errorMessage`
+(or `code` and `message` on older deployments) instead of relying only on
+the HTTP status code. For transient errors such as `429` or `503`, retry
+the request with exponential backoff.
+
 ### Asynchronously query the agent
 
 If you defined an `async_query` operation when [creating the agent](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#async-query),
@@ -360,6 +399,8 @@ set of three responses might look like the following:
 ```
 
 The responses should be the same as those generated during [local testing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent.md.txt#test-async-stream-query).
+For mid-stream error handling, see
+[Handle streaming errors](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent.md.txt#handle-streaming-errors).
 
 ## Long-running query jobs
 

@@ -516,6 +516,38 @@ using one of the following policy options:
   policy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-endpoint).
 - **Scoped domain allowlist for unregistered endpoints** : [Configure a policy for unregistered endpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt#example-unregistered-endpoints) to grant access to an explicit list of hostnames without registering the resource.
 
+### Verify policy binding scope
+
+Even if an [IAM
+UAP](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap)
+grants `iap.resources.egressViaIAP` for the destination resource, the policy is
+only evaluated if it is bound to the project or the specific
+Agent Gateway instance that handles the request:
+
+- **Project binding**: Enforced by all Agent Gateway instances in the project.
+- **Agent Gateway instance binding**: Enforced only by that specific Agent Gateway instance.
+
+To verify which policies are bound to your project or
+Agent Gateway instance, run the following command:
+
+```
+gcloud iam policy-bindings search-target-policy-bindings \
+    --project=PROJECT_ID \
+    --location=global \
+    --target=TARGET_RESOURCE
+```
+
+Replace the following:
+
+- `PROJECT_ID`: your Google Cloud project ID.
+- `TARGET_RESOURCE`: the full resource URI of the project (`//cloudresourcemanager.googleapis.com/projects/PROJECT_ID`) or the Agent Gateway instance (`//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME`). For an Agent Gateway target, replace the following:
+  - `LOCATION`: the region of the Agent Gateway instance, such as `us-central1`.
+  - `GATEWAY_NAME`: the name of the Agent Gateway instance.
+
+For detailed troubleshooting of UAP rules, CEL
+conditions, and binding errors, see [Troubleshoot IAM
+UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap).
+
 ### Inspect the authorization policy and extension
 
 In this section we make sure that there is an authorization policy that is

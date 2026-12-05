@@ -2,11 +2,86 @@
 title: "版本說明"
 original_title: "Release Notes"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes"
-lastmod: "2026-11-24T14:40:09+00:00"
+lastmod: "2026-12-03T20:18:59+00:00"
 ---
 
 本頁記錄 Gemini Enterprise Agent Platform 的正式環境更新。請查看本頁，瞭解新功能或更新功能、錯誤修正、已知問題與已淘汰功能的公告。
 您可以在 [Google Cloud](https://docs.cloud.google.com/release-notes.md.txt) 頁面查看所有 Google Cloud 的最新產品更新、在 [Google Cloud 主控台](https://console.cloud.google.com/release-notes)中瀏覽並篩選所有版本說明，或在 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table) 中以程式化方式存取版本說明。
+
+如要接收最新的產品更新，請將本頁網址加入您的[摘要閱讀器](https://wikipedia.org/wiki/Comparison_of_feed_aggregators)，或直接加入[摘要網址](https://docs.cloud.google.com/feeds/gemini-enterprise-agent-platform-release-notes.xml)。
+
+## 2026 年 11 月 30 日
+
+安全性 **Agent Studio 中伺服器端請求偽造（SSRF）與混淆代理人的安全更新**
+
+此版本修正了 Agent Studio 中自動產生的 `/api-proxy` 端點的伺服器端請求偽造（SSRF）與混淆代理人漏洞，該端點適用於 2026 年 9 月 2 日之前使用 Agent Studio 中的 App Builder 建立的 Web 應用程式。
+
+如果您在 2026 年 9 月 2 日之前產生或部署了 Web 應用程式，請從 Agent Studio 重新產生並重新部署該應用程式（開啟提示詞並點按**更新應用程式**）。詳情請參閱[快速入門：將您的 Agent Studio 提示詞部署為 Web 應用程式](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio/deploy-vais-prompt.md.txt)。
+
+## 2026 年 11 月 23 日
+
+功能 **CodeMender 中的 Gemini 4 Neon（預覽版）**
+
+CodeMender 現在支援 Gemini 4 Neon。如要使用，請將 `--model gemini-4-neon` 傳入 `cm find`、`cm verify` 或 `cm fix`。Gemini 3.8 Flash 仍為預設模型。
+
+自 2027 年 1 月 12 日起，Gemini 4 Neon 上的 CodeMender 工作階段也會對快取寫入計費。價格請參閱 [CodeMender 定價](https://cloud.google.com/model-garden/pricing#codemender)。
+
+詳情請參閱[指定模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt#specifying-the-model)。
+功能 **Gemini 4 Neon for cyber（GA）**
+
+[Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)（`gemini-4-neon-cyber-permissive`）已在 Gemini Enterprise Agent Platform 上[正式推出（GA）](https://cloud.google.com/products#product-launch-stages)，適用於透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 許可清單核准的防禦性網路安全工作負載。Gemini 4 Neon for cyber 是 Google Frontier Cyber Model，受 [Service Specific Terms](https://cloud.google.com/terms/service-terms) 第 31 條約束（詳情請參閱[濫用監控](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring.md.txt#google-frontier-models)），並支援下列功能與用量選項：
+
+- **功能與端點**：可在 `global` 端點以及 `us` 與 `eu` 多區域，透過 `GenerateContent`、[Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt)（包括 `background=true`）與 OpenAI 相容性 Chat Completions API 使用。共用統一的 1,048,576 token 輸入與輸出上限、長解碼最長可達 1,048,576 個 token（`continuation_token`）、思考層級 `LOW`、`MEDIUM`、`HIGH`（預設值）與 `XHIGH`、自動[隱含上下文快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt)與持久性快取（最低 4,096 個 token）、[電腦使用](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/computer-use.md.txt)，以及 Microsoft Office 與 OpenDocument 檔案輸入。
+
+- **用量選項與佈建輸送量**：支援附用量層級的 Standard PayGo、Priority PayGo、Off-peak PayGo、批次推論，以及 [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt#google-models)（每 GSU 每秒 345 個 token，最低購買增量為 1 GSU）。自 2027 年 1 月 12 日起，快取寫入預設按標準輸入 token 費率的 1.25 倍計費。
+
+如需模型規格、與 `gemini-4-neon` 的差異與遷移指南，請參閱 [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) 與 [Gemini 4 Neon 開發人員指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide)。
+
+## 2026 年 11 月 20 日
+
+功能 **Gemini 3.8 Flash 的監督式微調已正式推出**
+
+監督式微調、[持續微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/continuous-tuning.md.txt)與[微調檢查點](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/checkpoints.md.txt)已針對 [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)（`gemini-3.8-flash`）[正式推出（GA）](https://cloud.google.com/products#product-launch-stages)。您可以在 `us` 與 `eu` 多區域端點上執行微調工作，並在 `us` 與 `eu` 多區域端點或 `global` 端點上提供微調後的模型。
+
+詳情請參閱[關於 Gemini 模型的監督式微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning.md.txt)與[使用監督式微調微調 Gemini 模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use.md.txt)。
+
+## 2026 年 11 月 19 日
+
+功能 **CodeMender 中的 Gemini 4 Hydrogen（預覽版）**
+
+CodeMender 現在支援 Gemini 4 Hydrogen。如要使用，請將 `--model gemini-4-hydrogen` 傳入 `cm find`、`cm verify` 或 `cm fix`。Gemini 3.8 Flash 仍為預設模型。
+
+自 2027 年 1 月 12 日起，Gemini 4 Hydrogen 上的 CodeMender 工作階段也會對快取寫入計費。價格請參閱 [CodeMender 定價](https://cloud.google.com/model-garden/pricing#codemender)。
+
+詳情請參閱[指定模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt#specifying-the-model)。
+修正 **CodeMender 更新（v0.23.0）**
+
+此版本為 CodeMender 帶來以下更新：
+
+- **錯誤修正**：
+  - 修正了 `cm find --diff` 在掃描工作失敗時以代碼 0 結束的問題，確保非零結束代碼能正確傳回 CI 環境，以處理未完成的工作。
+
+詳情請參閱 [CodeMender 文件](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt)。
+
+## 2026 年 11 月 18 日
+
+功能 **Gemini 4 Neon（GA）**
+
+[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)（`gemini-4-neon`）已在 Gemini Enterprise Agent Platform 正式推出（GA）。Gemini 4 Neon 是 Google Frontier Model，受 [Service Specific Terms](https://cloud.google.com/terms/service-terms) 第 34 條約束（詳情請參閱[濫用監控](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring.md.txt#google-frontier-models)），並以低延遲為代理式企業工作流程提供高效能程式設計、多步驟推理與多模態理解：
+
+- **統一的 1,048,576 token 上限與長解碼**：支援統一的 1,048,576 token 輸入與輸出上限，其中輸出包括思考、函式呼叫與最終回應。單一前景區段可為串流與非串流請求生成最多 65,536 個輸出 token。長解碼（`continuation_token`）可在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions) 與 `GenerateContent`（`v1beta1`）上，將輸出擴展至最多 1,048,576 個 token（減去輸入 token）。Interactions API 也支援非同步的伺服器代管背景執行（`background=true`）。
+
+- **思考層級（`LOW`、`MEDIUM`、`HIGH` 與 `XHIGH`）**：支援四種[思考層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt)，其中 `HIGH` 為預設值，`XHIGH` 適用於深度推理工作負載。設定 `thinking_budget` 或 `thinking_level="MINIMAL"` 會傳回 HTTP `400` 驗證錯誤。
+
+- **隱含上下文快取與持久性快取**：支援自動[隱含上下文快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt)，並預設啟用持久性快取，適用於 4,096 個 token 以上的共用提示詞前綴（不支援明確上下文快取）。
+
+- **快取寫入控制與定價**：自 2027 年 1 月 12 日起，Gemini 4 Hydrogen 及後續模型支援具 TTL 設定的快取控制功能。您可以透過 TTL 設定選擇要快取的內容，以及快取內容的有效期限。快取寫入預設按標準輸入 token 價格的 1.25 倍計費，保留時間越長費用越高。詳情請參閱 [Gemini 4 定價](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-4)。
+
+- **Office 與 OpenDocument 檔案輸入**：支援 Microsoft Office（`.docx`、`.dotx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`）與 OpenDocument（`.odt`、`.odp`、`.ods`）檔案，可內嵌傳入或來自 Cloud Storage（`gs://`），包括多模態 `FunctionResponse` 部分內部。
+
+- **功能、用量選項與端點**：可在 `global` 端點以及 `us` 與 `eu` 多區域，透過 `GenerateContent`、Interactions API 與 OpenAI 相容性 Chat Completions API 使用。支援函式呼叫、程式碼執行、電腦使用、URL 上下文與代理式影片理解。接地選項包括使用 Google 搜尋接地、Google Maps、Enterprise Web Grounding，以及 Parallel 與 Exa Web Search。用量選項包括附用量層級的 Standard PayGo、Priority PayGo、Off-peak PayGo、批次推論，以及 [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt)。
+
+如需模型規格、程式碼範例與從 Gemini 3 模型遷移的指南，請參閱 [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)、[Gemini 4 Neon 開發人員指南](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon)與[開始使用 Gemini 4](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4)。
 
 ## 2026 年 11 月 17 日
 
@@ -23,21 +98,21 @@ AlphaGenome（`alphagenome-003` 與 `alphagenome-004`）不再需要專案允許
 如需更多資訊，請參閱 ADK 文件中的[自主代理程式排程](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling.md.txt)與 [Deferred 排程](https://adk.dev/agents/models/google-gemini/deferred-schedule/)。
 功能 **Interactions API 非同步模型呼叫的 Deferred 層級**
 
-[Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)（`service_tier="deferred"`）已在 Gemini Enterprise Agent Platform [正式推出（GA）](https://cloud.google.com/products#product-launch-stages)。您可以在全域 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 端點上，為自訂與第三方代理程式執行非同步 Gemini 模型呼叫。
+[Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)（`service_tier="deferred"`）已在 Gemini Enterprise Agent Platform [正式推出（GA）](https://cloud.google.com/products#product-launch-stages)。您可以在全域 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 端點上，為自訂與第三方代理程式執行非同步 Gemini 模型呼叫。
 
 Deferred 層級包含以下功能：
 
-- **折扣 token 價格**：Deferred 模型呼叫的費用比 Standard PayGo 費率優惠 50%，且 deferred 請求不會回退至 Standard PayGo。計費詳情請參閱[定價與計費](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier#pricing)。
+- **折扣 token 價格**：Deferred 模型呼叫的費用比 Standard PayGo 費率優惠 50%，且 deferred 請求不會回退至 Standard PayGo。計費詳情請參閱[定價與計費](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt#pricing)。
 - **24 小時目標與 7 天狀態保留**：排入請求（`background=true`、`store=true`），以 24 小時完成為目標。Interactions 會在伺服器端保留狀態 7 天，以支援 `previous_interaction_id` 串連。Deferred 模型呼叫使用 Flex PayGo 的各基礎模型請求配額。
 - **Google Gen AI SDK 與 REST 支援**：使用 REST 或 Python 與 Node.js 版 Google Gen AI SDK 建立、輪詢、串流與取消 deferred 呼叫。如要在 Deferred 層級排程 Agent Development Kit（ADK）代理程式，請參閱[自主代理程式排程](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling.md.txt)。
 - **支援 Gemini 4 與 Gemini 3 模型**：在 `global` 端點上支援 `gemini-4-carbon`、`gemini-4-argon`、`gemini-3.8-flash`、`gemini-3.7-flash`、`gemini-3.6-flash`、`gemini-3.5-flash`、`gemini-3.5-flash-lite`、`gemini-3.1-flash-lite` 與 `gemini-3.1-pro-preview`。具備允許清單存取權的專案也可執行 `gemini-4-carbon-cyber-permissive` 與 `gemini-4-argon-cyber-permissive`。
 
-如需更多資訊，請參閱[使用 Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)與 [Interactions API 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt)。
+如需更多資訊，請參閱[使用 Deferred 層級](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)與 [Interactions API 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt)。
 功能 **DeepSeek-V4.1-Flash-1017 已進入公開預覽**
 
 DeepSeek 的 DeepSeek-V4.1-Flash-1017 已在 Model Garden 中以全代管模型（MaaS）形式提供。這是 DeepSeek-V4.1-Flash 的更新版本，推理、程式設計、代理式與視覺效能均有提升。該模型接受文字與圖片輸入，支援高達 1M token 的上下文視窗。
 
-如需更多資訊，請參閱 [DeepSeek-V4.1-Flash-1017](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash-1017)。
+如需更多資訊，請參閱 [DeepSeek-V4.1-Flash-1017](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash-1017.md.txt)。
 修正 **CodeMender 更新（v0.22.0）**
 
 此版本為 CodeMender 帶來以下更新：
@@ -54,6 +129,14 @@ DeepSeek 的 DeepSeek-V4.1-Flash-1017 已在 Model Garden 中以全代管模型�
   - `cm` 會在顯示不受信任的文字之前，移除其中的雙向文字控制字元與不可見字元。
 
 如需更多資訊，請參閱 [CodeMender 文件](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt)。
+
+## 2026 年 11 月 13 日
+
+功能 **Gemini 3.8 TTS 模型的聲音重混（預覽版）**
+
+[聲音重混](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing)已針對 [Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt) 與 [Gemini 3.8 Flash-Lite TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts) 以[預覽版](https://cloud.google.com/products#product-launch-stages)提供。聲音重混會根據現有的預建、Extended Voice Library、設計或重混聲音，建立新的自訂聲音。您可以提供自然語言描述，說明要進行的變更，例如不同的年齡、音調、活力或口音。如要重混聲音，請在 Voices API `create` 請求中設定 `prompted.base_voice`。
+
+詳情請參閱[使用聲音重混建立自訂聲音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing)。
 
 ## 2026 年 11 月 12 日
 
@@ -241,6 +324,10 @@ AlphaGenome（`alphagenome-004`）現在在 Gemini Enterprise Agent Platform 上
 
 ## 2026 年 10 月 30 日
 
+功能 **電腦使用工具已正式推出**
+
+[電腦使用工具](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/computer-use)已[正式推出（GA）](https://cloud.google.com/products#product-launch-stages)。此版本帶來全面的人在迴路（HITL）安全治理，讓開發人員可以選擇性設定或覆寫特定確認政策（例如金融交易或資料修改），同時讓管理員能使用 `configurableComputerUseToolSafetyPolicies` 限制，強制實施全組織的防護措施。
+
 功能 **推論請求中繼資料記錄（GA）**
 
 推論請求中繼資料記錄已正式推出。Gemini Enterprise Agent Platform 可為您的專案所服務的每個推論請求寫入一筆 Cloud Logging 條目。每筆條目記錄模型、區域、用量選項、token 數量、Provisioned Throughput 用量、延遲與錯誤代碼。條目僅記錄中繼資料，絕不包含提示詞或回應。記錄功能支援使用 `generateContent` 與 `streamGenerateContent` 的 Gemini 模型，以及使用 `rawPredict` 與 `streamRawPredict` 的 Claude 模型。
@@ -248,10 +335,6 @@ AlphaGenome（`alphagenome-004`）現在在 Gemini Enterprise Agent Platform 上
 您可以在 Google Cloud 主控台、Provisioned Throughput 頁面或使用 REST API 開啟記錄功能。在主控台開啟記錄也會開啟詳細指標，以一秒解析度繪製 Provisioned Throughput 流量圖。開啟記錄後，模型可觀測性儀表板會為隨用隨付流量的圖表新增 1 秒解析度選項。如要將用量歸因於某個團隊、應用程式或租戶，請在請求標頭加上 `x-goog-agent-platform-observability-label-` 前綴，並在 Observability Analytics 中使用 SQL 查詢這些條目。
 
 如需更多資訊，請參閱[記錄推論請求中繼資料](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging)。
-功能 **電腦使用工具已正式推出**
-
-[電腦使用工具](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/tools/computer-use)已[正式推出（GA）](https://cloud.google.com/products#product-launch-stages)。此版本帶來全面的人在迴路（HITL）安全治理，讓開發人員可以選擇性設定或覆寫特定確認政策（例如金融交易或資料修改），同時讓管理員能使用 `configurableComputerUseToolSafetyPolicies` 限制，強制實施全組織的防護措施。
-
 ## 2026 年 10 月 28 日
 
 變更 **Gemini Enterprise 應用程式使用單一區域 Agent Registry 執行個體**

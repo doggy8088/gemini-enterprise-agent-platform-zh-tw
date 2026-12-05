@@ -2,7 +2,7 @@
 title: "Mistral"
 original_title: "Mistral"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/mistral"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T02:02:02+00:00"
 ---
 
 > [!NOTE]
@@ -12,7 +12,7 @@ Gemini Enterprise Agent Platform 上的 Mistral AI 模型以 API 形式提供全
 
 您可以串流回應，減少終端使用者感受到的延遲。串流回應會使用伺服器傳送事件（server-sent events，SSE）逐步串流回應內容。
 
-Mistral AI 模型採隨用隨付制。如需隨用隨付定價，請參閱 Gemini Enterprise Agent Platform [定價頁面](https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing#partner-models)上的 Mistral AI 模型定價。
+Mistral AI 模型採隨用隨付制。如需隨用隨付定價，請參閱 Gemini Enterprise Agent Platform [定價頁面](https://cloud.google.com/model-garden/partner-models/pricing#mistral-ais-models)上的 Mistral AI 模型定價。
 
 > [!NOTE]
 > 如需在 Agent Platform 上開始使用 Mistral AI 模型的範例，請在下列任一環境中執行「Getting Started with Mistral AI Models」筆記本：

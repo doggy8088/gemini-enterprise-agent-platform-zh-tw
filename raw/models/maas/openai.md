@@ -21,7 +21,7 @@ benchmarks, while running on a single 80GB GPU.
 
 <br />
 
-[Go to the gpt-oss 120B model card](https://console.cloud.google.com/agent-platform/publishers/openai/model-garden/gpt-oss-120b-maas)
+[Go to gpt-oss 120B model card](https://console.cloud.google.com/agent-platform/publishers/openai/model-garden/gpt-oss-120b-maas)
 
 ## Use OpenAI models
 

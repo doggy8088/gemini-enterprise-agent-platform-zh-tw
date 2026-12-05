@@ -2,7 +2,7 @@
 title: "開始與管理工作階段"
 original_title: "Start manage session"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session"
-lastmod: "2026-11-20T00:25:30+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 Gemini Live API 透過處理稱為*工作階段*的連續音訊或文字串流，實現低延遲的語音與文字互動，並提供即時、擬人化的語音回應。工作階段生命週期的管理，從初始交握到正常結束，皆由開發人員控制。
@@ -69,7 +69,7 @@ client = genai.Client(vertexai=True, project="PROJECT_ID", location="LOCATION")
 # Configuration
 MODEL = "gemini-3.8-live"
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
 }
 
 async def main():
@@ -89,6 +89,7 @@ if __name__ == "__main__":
 
 ```python
 import asyncio
+import json
 import websockets
 
 # Replace the PROJECT_ID and LOCATION with your Project ID and location.
@@ -103,7 +104,7 @@ ACCESS_TOKEN = token_list[0]
 MODEL_ID = "gemini-3.8-live"
 MODEL = f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}"
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
 }
 
 # Construct the WSS URL
@@ -195,12 +196,12 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=["audio"],
+                response_modalities=["AUDIO"],
                 session_resumption=types.SessionResumptionConfig(handle=None),
             ),
         ) as session:
-            await session.send_content(
-                content=types.Content(role="user", parts=[types.Part(text="Hello!")])
+            await session.send_client_content(
+                turns=types.Content(role="user", parts=[types.Part(text="Hello!")])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -227,13 +228,13 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=["audio"],
+                response_modalities=["AUDIO"],
                 session_resumption=types.SessionResumptionConfig(handle=session_handle),
             ),
         ) as session:
             print("Successfully resumed session.")
-            await session.send_content(
-                content=types.Content(role="user", parts=[types.Part(text="I am back!")])
+            await session.send_client_content(
+                turns=types.Content(role="user", parts=[types.Part(text="I am back!")])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -264,9 +265,9 @@ if __name__ == "__main__":
 
 ```python
 config = {
-   "response_modalities": ["audio"],
-   "session_resumption_config": {
-    "transparent": True,
+   "response_modalities": ["AUDIO"],
+   "session_resumption": {
+       "transparent": True,
    }
 }
       
@@ -300,12 +301,12 @@ Gemini Live API 可讓您在進行中的工作階段期間更新系統指令。�
 ### Python
 
 ```python
-session.send_client_content(
-      content=types.Content(
-          role="system", parts=[types.Part(text="new system instruction")]
-      ),
-      turn_complete=False
-  )
+await session.send_client_content(
+    turns=types.Content(
+        role="system", parts=[types.Part(text="new system instruction")]
+    ),
+    turn_complete=False,
+)
       
 ```
 
@@ -393,7 +394,7 @@ Gemini Live API 的上下文視窗用於儲存即時串流資料（音訊為每�
 
 ```python
 config = {
-   "response_modalities": ["audio"],
+   "response_modalities": ["AUDIO"],
    # Configures compression
    "context_window_compression" : {
     "trigger_tokens": 10000,
@@ -407,13 +408,13 @@ config = {
 
 您可以同時啟用輸入與輸出音訊的轉錄。
 
-若要接收轉錄，您必須更新工作階段設定。您需要加入 `input_audio_transcription` 與 `output_audio_transcription` 物件，並確保 `response_modalities` 中包含 `text`。
+若要接收轉錄，請將 `input_audio_transcription` 與 `output_audio_transcription` 物件加入工作階段設定。對話式 Gemini Live API 模型（`gemini-3.8-live` 與 `gemini-live-2.5-flash-native-audio`）在 `response_modalities` 中僅接受 `AUDIO`。對於即時虛擬化身，`gemini-3.8-live` 也接受 `VIDEO`。要求 `TEXT` 會傳回 `INVALID_ARGUMENT` 錯誤。
 
-若要提升多語言自動語音辨識（ASR）的轉錄品質，您可以在 `input_audio_transcription` 或 `output_audio_transcription` 中使用 `language_codes` 欄位提供語言提示。建議提供提示以提升轉錄品質，因為這能降低語言偵測錯誤的風險，特別是對於簡短的提示詞。`language_codes` 欄位接受 [BCP-47 語言代碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt#languages-supported)清單（例如 "en-US"、"es-US"）。
+若要提升多語言自動語音辨識（ASR）的轉錄品質，您可以在 `input_audio_transcription` 或 `output_audio_transcription` 中使用 `language_codes` 欄位提供語言提示。語言提示可降低語言偵測錯誤的風險，特別是對於簡短的提示詞。`language_codes` 欄位接受 [BCP-47 語言代碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice.md.txt#languages-supported)清單（例如 `"en-US"`、`"es-US"`）。
 
 ```python
 config = {
-    "response_modalities": ["audio", "text"],
+    "response_modalities": ["AUDIO"],
     "input_audio_transcription": {
         "language_codes": ["en-US"]
     },
@@ -423,21 +424,31 @@ config = {
 
 ### 處理回應
 
-下列程式碼範例示範如何使用已設定的工作階段連線，並在音訊資料之外擷取文字部分（轉錄內容）。
+下列程式碼範例示範如何使用已設定的工作階段連線，並在音訊資料之外擷取輸入與輸出轉錄內容。
 
 ```python
 # Receive Output Loop
 async for message in session.receive():
     server_content = message.server_content
     if server_content:
-        # Handle Model Turns (Audio + Text)
+        # Handle input and output audio transcriptions
+        if (
+            server_content.input_transcription
+            and server_content.input_transcription.text
+        ):
+            input_text = server_content.input_transcription.text
+            print(f"Input transcription: {input_text}")
+        if (
+            server_content.output_transcription
+            and server_content.output_transcription.text
+        ):
+            output_text = server_content.output_transcription.text
+            print(f"Output transcription: {output_text}")
+
+        # Handle model turns (audio)
         model_turn = server_content.model_turn
         if model_turn and model_turn.parts:
             for part in model_turn.parts:
-                # Handle Text (Transcriptions)
-                if part.text:
-                    print(f"Transcription: {part.text}")
-                # Handle Audio
                 if part.inline_data:
                     audio_data = part.inline_data.data
                     # Process audio bytes...

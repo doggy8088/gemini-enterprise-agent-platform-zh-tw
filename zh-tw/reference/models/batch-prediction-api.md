@@ -2,7 +2,7 @@
 title: "批次預測 API"
 original_title: "Batch prediction API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/batch-prediction-api"
-lastmod: "2026-11-24T17:51:08+00:00"
+lastmod: "2026-12-04T06:09:51+00:00"
 ---
 
 批次預測可讓您在單一批次請求中傳送大量多模態提示詞。
@@ -14,6 +14,8 @@ lastmod: "2026-11-24T17:51:08+00:00"
 #### 點按展開支援的模型
 
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -770,14 +772,17 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     // batchPredictGCS submits a batch prediction job using GCS data source as its input
     func batchPredictGCS(w io.Writer, projectID, location string, inputURIs []string, outputURI string) error {
-    	// location := "us-central1"
+    	// location := "global"
     	// inputURIs := []string{"gs://cloud-samples-data/batch/prompt_for_batch_gemini_predict.jsonl"}
     	// outputURI := "gs://<cloud-bucket-name>/<prefix-name>"
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	jobName := "batch-predict-gcs-test-001"
 
     	ctx := context.Background()
-    	apiEndpoint := fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)
+    	apiEndpoint := "aiplatform.googleapis.com:443"
+	if location != "global" {
+		apiEndpoint = fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)
+	}
     	client, err := aiplatform.NewJobClient(ctx, option.WithEndpoint(apiEndpoint))
     	if err != nil {
     		return fmt.Errorf("unable to create aiplatform client: %w", err)
@@ -828,7 +833,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	fmt.Fprintf(w, "job id: %q\n", fullJobId)
     	fmt.Fprintf(w, "job state: %s\n", job.GetState())
     	// Example response:
-    	// submitted batch predict job for model "publishers/google/models/gemini-2.0-flash-001"
+    	// submitted batch predict job for model "publishers/google/models/gemini-3.8-flash"
     	// job id: "projects/.../locations/.../batchPredictionJobs/1234567890000000000"
     	// job state: JOB_STATE_PENDING
 
@@ -870,14 +875,17 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     // batchPredictBQ submits a batch prediction job using BigQuery data source as its input
     func batchPredictBQ(w io.Writer, projectID, location string, inputURI string, outputURI string) error {
-    	// location  := "us-central1"
+    	// location  := "global"
     	// inputURI  := "bq://storage-samples.generative_ai.batch_requests_for_multimodal_input"
     	// outputURI := "bq://<cloud-project-name>.<dataset-name>.<table-name>"
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	jobName := "batch-predict-bq-test-001"
 
     	ctx := context.Background()
-    	apiEndpoint := fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)
+    	apiEndpoint := "aiplatform.googleapis.com:443"
+	if location != "global" {
+		apiEndpoint = fmt.Sprintf("%s-aiplatform.googleapis.com:443", location)
+	}
     	client, err := aiplatform.NewJobClient(ctx, option.WithEndpoint(apiEndpoint))
     	if err != nil {
     		return fmt.Errorf("unable to create aiplatform client: %w", err)
@@ -929,7 +937,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	fmt.Fprintf(w, "job id: %q\n", fullJobId)
     	fmt.Fprintf(w, "job state: %s\n", job.GetState())
     	// Example response:
-    	// submitted batch predict job for model "publishers/google/models/gemini-2.0-flash-001"
+    	// submitted batch predict job for model "publishers/google/models/gemini-3.8-flash"
     	// job id: "projects/.../locations/.../batchPredictionJobs/1234567890000000000"
     	// job state: JOB_STATE_PENDING
 

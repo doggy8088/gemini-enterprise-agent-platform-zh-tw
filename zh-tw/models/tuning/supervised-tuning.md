@@ -2,7 +2,7 @@
 title: "監督式微調"
 original_title: "Supervised Tuning"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning"
-lastmod: "2026-11-24T18:09:58+00:00"
+lastmod: "2026-12-04T19:57:42+00:00"
 ---
 
 > [!NOTE]
@@ -54,6 +54,7 @@ Gemini](https://cloud.google.com/blog/products/ai-machine-learning/supervised-fi
 
 #### Click to expand supported models
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
@@ -62,7 +63,7 @@ Gemini](https://cloud.google.com/blog/products/ai-machine-learning/supervised-fi
 - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
 
 > [!IMPORTANT]
-> **重要：** 對於支援[思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt)的模型，請將思考預算設為 `0`（Gemini 2.5 與更早的模型），或將思考等級設為 `MINIMAL`（Gemini 3 與更新的模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會從訓練資料中學習，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 `HIGH` 思考等級微調多步驟推理能力，請使用[強化學習微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt)。
+> **重要：** 對於支援[思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt)的模型，請將思考預算設為 `0`（Gemini 2.5 與更早的模型）、將思考等級設為 `LOW`（Gemini 3.8 Flash），或將思考等級設為 `MINIMAL`（其他 Gemini 3 模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會適應訓練資料，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 `HIGH` 思考等級微調多步驟推理能力，請使用[強化學習微調](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt)。
 
 ## Limitations
 
@@ -72,6 +73,20 @@ Gemini](https://cloud.google.com/blog/products/ai-machine-learning/supervised-fi
 > **注意：** 全域區域不支援客戶管理的加密金鑰（CMEK），也不支援資料駐留區（DRZ）。由於 Cloud Storage 不提供全域值區位置，全域模型的微調模型產物（adapter）會儲存在 US 區域。
 
 下表顯示監督式微調資料集的限制：
+
+### Gemini 3.8 Flash
+
+| Specification | Value |
+|---|---|
+| Maximum input and output tokens per training example | 131,072 |
+| Maximum input and output serving tokens | Same as base Gemini model |
+| Maximum number of examples in a validation dataset | 5000 examples or 30% of the number of training examples if there are more than 1000 validation examples |
+| Maximum training dataset file size | 1GB for JSONL |
+| Maximum training dataset size | 10M text-only examples or 300K multimodal examples |
+| Adapter size | Supported values are 1, 2, 4, 8, and 16 |
+| Supported endpoint for model tuning | `us` and `eu` multi-region endpoints only |
+| Supported endpoint for tuned model serving | `us` and `eu` multi-region endpoints, and `global` |
+| UI support | No |
 
 ### Gemini 3.5 Flash
 Gemini 3.5 Flash-Lite
@@ -224,12 +239,12 @@ Gemini 2.5 Flash-Lite
 
 ## Pricing
 
-Gemini 監督式微調的定價可在此處查看：[Gemini Enterprise Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning)。
+Gemini 監督式微調的定價可在此處查看：[Gemini Enterprise Agent Platform pricing](https://cloud.google.com/model-garden/pricing#model-tuning)。
 
 訓練 token 數的計算方式，是將訓練資料集中的 token 數乘以 epoch 數。微調之後，微調過模型的推論（預測請求）費用仍會適用。每個 Gemini 穩定版本的推論定價都相同。如需更多資訊，請參閱
 [Available Gemini stable model versions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt#stable-versions-available)。
 
-如果你設定 Gen AI evaluation service 在微調期間自動執行，評估會以批次預測工作的形式計費。如需更多資訊，請參閱 [Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#prediction-prices)。
+如果你設定 Gen AI evaluation service 在微調期間自動執行，評估會以批次預測工作的形式計費。如需更多資訊，請參閱 [Pricing](https://cloud.google.com/model-garden/pricing#prediction-prices)。
 
 ## What's next
 

@@ -2,7 +2,7 @@
 title: "Interaction"
 original_title: "Interaction"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1beta1/Interaction"
-lastmod: "2026-11-13T21:15:42+00:00"
+lastmod: "2026-12-01T21:37:31+00:00"
 ---
 
 InteractionService.CreateInteraction 的回應。
@@ -801,7 +801,7 @@ Antigravity 代理程式執行階段的設定。提供對代理程式執行環�
 ## EnvironmentConfig
 
 自訂環境的設定。
-欄位 `sources[]` ``object (`Source`)`` `environmentId` `string` 選填。互動的環境 ID。若已指定，請求會更新現有環境，而非建立新環境。
+欄位 `sources[]` ``object (`Source`)`` `environmentId` `string` 選填。互動的環境 ID。若已指定，請求會更新現有環境，而非建立新環境；僅建立時可設定的欄位（`env` 與 `sources`）在繼續使用現有環境時無法更新。
 `network` `Union type` 環境的網路設定。 以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `networkAllowlist` ``object (`EnvironmentNetworkEgressAllowlist`)`` 僅允許特定網域。
 `networkMode` ``enum (`NetworkMode`)`` 網路輸出模式。
 互斥欄位清單結束。

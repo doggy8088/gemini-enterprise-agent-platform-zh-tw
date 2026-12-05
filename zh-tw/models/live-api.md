@@ -2,7 +2,7 @@
 title: "Gemini Live API"
 original_title: "Live API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api"
-lastmod: "2026-11-23T18:49:20+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 ![](https://docs.cloud.google.com/static/gemini-enterprise-agent-platform/models/live-api/live-api-diagram.png)
@@ -56,9 +56,9 @@ Gemini Live API 提供一整套功能，用於建構穩健的語音與影片代�
 
 | 類別 | 詳細資料 |
 |---|---|
-| 輸入型態 | 音訊（原始 16 位元 PCM 音訊、16kHz、小端序）、圖片/影片（JPEG 1FPS）、文字 |
-| 輸出型態 | 音訊（原始 16 位元 PCM 音訊、24kHz、小端序）、文字 |
-| 影片（即時虛擬人像） | 影片（mp4） |
+| 輸入型態 | 音訊（原始 16 位元 PCM 音訊、16 kHz、小端序）、圖片/影片（JPEG 1 FPS）、文字 |
+| 輸出型態 | 對話式 Gemini Live API 模型會輸出音訊（原始 16 位元 PCM 音訊、24 kHz、小端序），啟用[音訊轉錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt#enable-audio-transcription)後可選擇性提供文字轉錄內容。`gemini-3.5-transcribe-live` 僅輸出文字。 |
+| 影片（即時虛擬人像） | 影片（MP4） |
 | 通訊協定 | 有狀態的 WebSocket 連線（WSS） |
 
 ## 支援的模型
@@ -69,7 +69,7 @@ Gemini Live API 提供一整套功能，用於建構穩健的語音與影片代�
 |---|---|---|---|
 | [`gemini-3.8-live`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-live.md.txt) | 正式推出 | **建議使用**。低延遲語音代理程式。支援流暢的多語言切換。 | - 原生音訊 - 音訊轉錄 - 語音活動偵測 - 情感對話 - 主動式音訊 - 工具使用 - 即時虛擬人像 |
 | [`gemini-live-2.5-flash-native-audio`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash-live-api.md.txt) | 正式推出 | **建議使用**。低延遲語音代理程式。支援流暢的多語言切換與情感語氣。 | - 原生音訊 - 音訊轉錄 - 語音活動偵測 - 情感對話 - 主動式音訊 - 工具使用 |
-| [`gemini-3.5-transcribe-live-preview`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt) | 預覽 | 僅限語音轉文字。即時字幕、聽寫與通話轉錄。傳回文字而非音訊，因此不進行對話。 | - 暫時與最終轉錄 - 具語碼切換的自動語言偵測 - 話語層級時間戳記 - 自訂詞彙偏重 |
+| [`gemini-3.5-transcribe-live`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe.md.txt) | 正式推出 | 僅限語音轉文字。即時字幕、聽寫與通話轉錄。傳回文字而非音訊，因此不進行對話。 | - 暫時與最終轉錄 - 具語碼切換的自動語言偵測 - 話語層級時間戳記 - 自訂詞彙偏重 |
 
 ## 開始使用
 

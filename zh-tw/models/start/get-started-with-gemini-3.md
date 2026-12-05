@@ -2,7 +2,7 @@
 title: "開始使用 Gemini 3"
 original_title: "Get Started with Gemini 3"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-3"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T21:26:05+00:00"
 ---
 
 > [!NOTE]
@@ -148,6 +148,8 @@ Gemini 3 引入了強大的 API 增強功能與新參數，旨在讓開發人員
 > [!NOTE]
 > **注意：** 您無法在同一個請求中同時使用 `thinking_level` 與舊版 `thinking_budget` 參數，否則會傳回 `400` 錯誤。`thinking_level` 參數為選填；若未指定，模型會使用其預設設定（`HIGH`）。
 
+使用 [Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt)（Nano Banana Pro）生成圖片時，思考一律以 `HIGH` 層級啟用，無法關閉或降低。如需更多關於中間思考部分的資訊，請參閱[思考](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#image-generation-models)。
+
 #### Google Gen AI SDK 範例
 
 ```python
@@ -254,7 +256,7 @@ response = client.models.generate_content(
               level=types.PartMediaResolutionLevel.MEDIA_RESOLUTION_HIGH # High resolution
           ),
       ),
-      Part(
+      types.Part(
           file_data=types.FileData(
              file_uri="gs://cloud-samples-data/generative-ai/video/behind_the_scenes_pixel.mp4",
             mime_type="video/mp4",

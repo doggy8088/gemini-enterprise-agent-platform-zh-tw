@@ -25,8 +25,23 @@ support all three endpoints. Check the individual model pages linked from
 [Google models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models.md.txt) to see what endpoints are supported
 when using Priority PayGo.
 
+When you send Priority PayGo requests to a `us` or `eu`
+multi-region endpoint, machine learning (ML) processing stays within that
+endpoint's jurisdiction under the
+[Data residency](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/data-residency.md.txt#ml-processing)
+commitment. This commitment also applies when:
+
+- Requests are downgraded to Standard PayGo (`trafficType:
+  ON_DEMAND`) because spare priority capacity isn't available in that multi-region.
+- Provisioned Throughput spillover traffic is sent with the `X-Vertex-AI-LLM-Shared-Request-Type: priority` header.
+
+For a list of features that support regional and multi-region ML processing, see
+[Supported capabilities](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/supported-capabilities.md.txt).
+
 The following models support Priority PayGo:
 
+- [`gemini-4-neon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
+- [`gemini-4-neon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
 - [`gemini-4-hydrogen`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [`gemini-4-carbon`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [`gemini-4-carbon-cyber-permissive`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
@@ -374,9 +389,10 @@ Priority PayGo, the `trafficType` field is set to
 ## Throughput limits
 
 Priority PayGo provides a baseline throughput limit at the
-organization level for each model:
+organization level for each model, measured in burndown-adjusted tokens per
+minute (TPM):
 
-- **Gemini Pro, Carbon, and Argon models**: 10,000,000 tokens per minute
+- **Gemini Pro, Neon, Carbon, and Argon models**: 10,000,000 tokens per minute
 - **Gemini Flash, Flash-Lite, and Hydrogen models**: 50,000,000 tokens per minute
 
 These limits are available to your organization immediately. There's no ramp-up
@@ -384,6 +400,17 @@ period, and no need to build sustained usage before you can reach them. Similar
 to [Standard PayGo](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo.md.txt#usage-tiers-and-throughput),
 the throughput limit shown for a model family applies independently to each
 model within that family.
+
+These TPM limits measure *burndown-adjusted* tokens, not raw token counts.
+Agent Platform calculates token usage with the same per-model
+[burndown rates](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/measure-provisioned-throughput.md.txt#gsu-burndown-rate)
+used by Provisioned Throughput:
+
+- **Cached input tokens** : Reads from implicit or explicit [context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) count at a discounted rate using the model's cache burndown rate. For example, with a 95% caching discount, each cached input token counts as 0.05 tokens toward your TPM limit. Cache hits let you process more raw input tokens within the same limit.
+- **Output and multimodal tokens**: Output tokens, including thinking tokens, and non-text input tokens count using the model's burndown multipliers.
+
+For exact per-model multipliers and caching discounts, see
+[Supported models and burndown rates](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt).
 
 Traffic above your limit isn't automatically downgraded. When capacity is
 available, Agent Platform continues to serve that traffic at priority,

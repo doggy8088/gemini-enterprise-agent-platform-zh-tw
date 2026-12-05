@@ -2,22 +2,22 @@
 title: "Gemini 4 Carbon"
 original_title: "Gemini 4 Carbon"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T03:08:10+00:00"
 ---
 
 **Gemini 4 Carbon** 是 Google 的前沿模型，擅長在程式設計、金融、法律、網路安全與科學等領域的複雜真實任務中進行深度工作。它是 Gemini 4 家族的一員。Gemini 4 Carbon 是 Google Frontier Model，受 [服務專屬條款](https://cloud.google.com/terms/service-terms)第 34 條約束（詳情請參閱 [濫用監控](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring#google-frontier-models)）。
 
-本文件說明 4 Carbon 的主要功能、它強制採用的 API 慣例、如何遷移至此模型，以及快速入門。如需 Gemini 4 家族的總覽，請參閱 [開始使用 Gemini 4](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt)。
+本文件說明 Carbon 的主要功能、它強制採用的 API 慣例、如何遷移至此模型，以及快速入門。如需 Gemini 4 家族的總覽，請參閱 [開始使用 Gemini 4](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt)。
 
 ## Gemini 4 Carbon 的主要功能
 
 Gemini 4 Carbon 包含下列功能：
 
-- **統一的輸入與輸出 token 上限**：4 Carbon 採用統一的 1,048,576 token 上限，輸入與輸出 token 都計入其中（輸出包括思考、函式呼叫與最終回應）。
-- **最長可達 1,048,576 個 token 的長解碼**：4 Carbon 將生成長度延伸至單一前景區段（串流時 65,536 個 token，非串流時 32,768 個 token）以上，在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 與 `GenerateContent`（`v1beta1`）上最高可達 1,048,576 個 token（扣除您的輸入 token）。Google Gen AI SDK 會自動跨區段處理 `continuation_token`，您也可以執行非同步、由伺服器管理的背景解碼（`background=true`），或在自訂接續迴圈中自行管理 `continuation_token`。
-- **思考等級**：4 Carbon 支援 `LOW`、`MEDIUM`（`gemini-4-carbon` 的預設值）與 `HIGH`（`gemini-4-carbon-cyber-permissive` 的預設值）。
+- **統一的輸入與輸出 token 上限**：Carbon 採用統一的 1,048,576 token 上限，輸入與輸出 token 都計入其中（輸出包括思考、函式呼叫與最終回應）。
+- **最長可達 1,048,576 個 token 的長解碼**：Carbon 將生成長度延伸至單一前景區段（串流時 65,536 個 token，非串流時 32,768 個 token）以上，在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 與 `GenerateContent`（`v1beta1`）上最高可達 1,048,576 個 token（扣除您的輸入 token）。Google Gen AI SDK 會自動跨區段處理 `continuation_token`，您也可以執行非同步、由伺服器管理的背景解碼（`background=true`），或在自訂接續迴圈中自行管理 `continuation_token`。
+- **思考等級**：Carbon 支援 `LOW`、`MEDIUM`（`gemini-4-carbon` 的預設值）與 `HIGH`（`gemini-4-carbon-cyber-permissive` 的預設值）。
 - **隱含快取與持久性快取**：隱含快取會自動套用於 4,096 個 token 以上的共用提示詞前綴，持久性快取預設啟用。不支援明確的上下文快取。
-- **Office 與 OpenDocument 檔案輸入**：除了 PDF 與純文字之外，4 Carbon 在 `GenerateContent` 與 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 上都接受 Microsoft Office（`.docx`、`.dotx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`）與 OpenDocument（`.odt`、`.odp`、`.ods`）檔案，可行內傳入或來自 Cloud Storage。
+- **Office 與 OpenDocument 檔案輸入**：除了 PDF 與純文字之外，Carbon 在 `GenerateContent` 與 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 上都接受 Microsoft Office（`.docx`、`.dotx`、`.doc`、`.pptx`、`.ppt`、`.xlsx`、`.xls`）與 OpenDocument（`.odt`、`.odp`、`.ods`）檔案，可行內傳入或來自 Cloud Storage。
 - **代理式影片理解**：代理式影片理解已正式推出，預設為關閉。
 
 > [!NOTE]
@@ -611,11 +611,11 @@ curl -s -X POST \
 > [!IMPORTANT]
 > **重要：** 設定 `thinking_budget` 或 `thinking_level="MINIMAL"` 會傳回 HTTP `400` 錯誤。`thinking_level` 的有效值為 `LOW`、`MEDIUM`（`gemini-4-carbon` 的預設值）與 `HIGH`（`gemini-4-carbon-cyber-permissive` 的預設值）。
 
-4 Carbon 針對思考等級、token 上限、快取、生成參數與多輪工具執行，強制採用下列各節的慣例。
+Carbon 針對思考等級、token 上限、快取、生成參數與多輪工具執行，強制採用下列各節的慣例。
 
 ### 思考等級
 
-4 Carbon 支援三種 `thinking_level` 值（`thinking_budget` 與 `MINIMAL` 會傳回 HTTP `400` 驗證錯誤）。在 `GenerateContent` 上傳入大寫值（`"LOW"`、`"MEDIUM"`、`"HIGH"`），在 Interactions API 上傳入小寫值（`"low"`、`"medium"`、`"high"`）。下表列出各思考等級及其建議的工作負載：
+Carbon 支援三種 `thinking_level` 值（`thinking_budget` 與 `MINIMAL` 會傳回 HTTP `400` 驗證錯誤）。在 `GenerateContent` 上傳入大寫值（`"LOW"`、`"MEDIUM"`、`"HIGH"`），在 Interactions API 上傳入小寫值（`"low"`、`"medium"`、`"high"`）。下表列出各思考等級及其建議的工作負載：
 
 | 思考等級 | 建議的工作負載 |
 |---|---|
@@ -625,7 +625,7 @@ curl -s -X POST \
 
 ### Token 上限、快取與計費
 
-4 Carbon 套用下列 token、快取、媒體與計費規則：
+Carbon 套用下列 token、快取、媒體與計費規則：
 
 - **統一的輸入與輸出 token 上限及預設輸出預算**：token 預算與前景區段上限的運作方式如下：
   - 模型的整體 token 上限為 `1,048,576` 個 token，輸入與輸出 token 都計入其中（輸出包括思考、函式呼叫與最終回應）。`max_output_tokens` 控制生成的輸出 token 上限（最高為 `1,048,576` 扣除您的輸入 token）；將 `max_output_tokens` 設為大於 `1,048,576` 會傳回 HTTP `400` 錯誤。
@@ -638,7 +638,7 @@ curl -s -X POST \
 
 ### 參數、函式呼叫與聊天驗證
 
-4 Carbon 針對生成參數、工具呼叫與聊天記錄強制採用下列規則：
+Carbon 針對生成參數、工具呼叫與聊天記錄強制採用下列規則：
 
 - **被忽略的取樣參數（`temperature`、`top_k`、`top_p`）**：後端會忽略自訂值。請以 `thinking_level` 控制推理深度，並以 `response_schema` 控制輸出格式。
 - **不支援的參數（`frequency_penalty`、`presence_penalty`，以及大於 `1` 的 `candidate_count`）**：傳入 `frequency_penalty`、`presence_penalty`，或大於 `1` 的 `candidate_count`（`candidateCount` 固定為 `1`）會傳回 HTTP `400` 錯誤。請將這些參數從您的請求中移除。
@@ -749,11 +749,11 @@ Interactions API 上的接續請求強制採用下列規則：
 - 由於每個前景接續區段都會將對話與先前生成的 token 重新預填為輸入，`usage.total_input_tokens`（Interactions API 上）與 `prompt_token_count`（`GenerateContent` 上）會隨區段增加。不要以累積輸入計數作為代理程式框架中觸發上下文壓縮的依據；請改為檢查 `usage.initial_input_tokens`（或 `GenerateContent` 上的 `initial_prompt_token_count`），並只在該輪結束後（`status="completed"` 或沒有 `continuation_token`）才進行壓縮。
 - 每個接續區段都會重新預填提示詞加上先前解碼的 token，當區段背靠背執行時，會自動符合 [隱含上下文快取](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) 的資格（最低 4,096 個 token，預設啟用持久性快取）。已完成的區段會在每個區段結束時計費，即使後續區段失敗或被取消也一樣。
 
-## 從 3.1 Pro 遷移至 4 Carbon
+## 從 3.1 Pro 遷移至 Carbon
 
 下列行為與 `gemini-3.1-pro-preview` 不同：
 
-- 4 Carbon 在輸入與輸出之間採用統一的 1,048,576 個 token 上限（輸出包括思考、函式呼叫與最終回應），而非各自獨立的輸入與輸出上限。單一前景區段在串流時上限為 65,536 個 token（非串流時為 32,768 個 token），輸出並可在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent` 上使用 [長解碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes) 延伸至最長 1,048,576 個 token（在 Google Gen AI SDK 中自動處理、在 Interactions API 上使用 `background=true`，或在自訂迴圈中使用 `continuation_token`）。
+- Carbon 在輸入與輸出之間採用統一的 1,048,576 個 token 上限（輸出包括思考、函式呼叫與最終回應），而非各自獨立的輸入與輸出上限。單一前景區段在串流時上限為 65,536 個 token（非串流時為 32,768 個 token），輸出並可在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent` 上使用 [長解碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes) 延伸至最長 1,048,576 個 token（在 Google Gen AI SDK 中自動處理、在 Interactions API 上使用 `background=true`，或在自訂迴圈中使用 `continuation_token`）。
 - `thinking_budget` 會傳回 HTTP `400` 錯誤，而非對應到某個思考等級。`MINIMAL` 同樣會傳回錯誤。
 - 不支援明確的上下文快取。
 - 模型處理的每個 token 都會計費，包括使用接地時的內部工具系統指令與函式宣告。
@@ -796,18 +796,18 @@ Interactions API 上的接續請求強制採用下列規則：
 
 ## 開發人員摘要檢查清單
 
-請使用下列檢查清單驗證您的 4 Carbon 整合：目標模型 ID：`gemini-4-carbon`（或針對已透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 核准的專案，使用 `gemini-4-carbon-cyber-permissive`），並升級至最新版 Google Gen AI SDK（如需 Interactions API 自動接續，Python `google-genai >= 2.34.0`、JS/TS `@google/genai >= 2.32.0`、Go `>= 1.77.0`、Java `>= 1.80.0`；`GenerateContent` 則為 .NET `>= 1.26.0` 與 Kotlin `>= 1.6.0`）位置：`gemini-4-carbon` 為 `global`、`us` 或 `eu`（`gemini-4-carbon-cyber-permissive` 為 `global` 或 `us`）請為統一的 1,048,576 個 token 輸入與輸出上限做好預算規劃（預設輸出預算 65,536 個 token；每個串流前景區段最高 65,536 個 token、每個非串流前景區段最高 32,768 個 token），或在 Interactions API 或 `GenerateContent` 上將 `max_output_tokens` 設為最高 1,048,576 以進行長解碼。使用 `thinking_level`（`gemini-4-carbon` 預設為 `MEDIUM`，`gemini-4-carbon-cyber-permissive` 預設為 `HIGH`；在 `GenerateContent` 上的有效值為 `LOW`、`MEDIUM`、`HIGH`，在 Interactions API 上為 `low`、`medium`、`high`）。移除 `thinking_budget` 與 `MINIMAL`。移除 `frequency_penalty`、`presence_penalty`、`candidate_count`（大於 `1` 的值）、`temperature`、`top_p` 與 `top_k`。從多輪聊天請求記錄中移除任何預填的模型輪次。移除明確快取呼叫，並將靜態提示詞內容（4,096 個 token 以上）放在最前面，以利隱含快取。
+請使用下列檢查清單驗證您的 Carbon 整合：目標模型 ID：`gemini-4-carbon`（或針對已透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 核准的專案，使用 `gemini-4-carbon-cyber-permissive`），並升級至最新版 Google Gen AI SDK（如需 Interactions API 自動接續，Python `google-genai >= 2.34.0`、JS/TS `@google/genai >= 2.32.0`、Go `>= 1.77.0`、Java `>= 1.80.0`；`GenerateContent` 則為 .NET `>= 1.26.0` 與 Kotlin `>= 1.6.0`）位置：`gemini-4-carbon` 為 `global`、`us` 或 `eu`（`gemini-4-carbon-cyber-permissive` 為 `global` 或 `us`）請為統一的 1,048,576 個 token 輸入與輸出上限做好預算規劃（預設輸出預算 65,536 個 token；每個串流前景區段最高 65,536 個 token、每個非串流前景區段最高 32,768 個 token），或在 Interactions API 或 `GenerateContent` 上將 `max_output_tokens` 設為最高 1,048,576 以進行長解碼。使用 `thinking_level`（`gemini-4-carbon` 預設為 `MEDIUM`，`gemini-4-carbon-cyber-permissive` 預設為 `HIGH`；在 `GenerateContent` 上的有效值為 `LOW`、`MEDIUM`、`HIGH`，在 Interactions API 上為 `low`、`medium`、`high`）。移除 `thinking_budget` 與 `MINIMAL`。移除 `frequency_penalty`、`presence_penalty`、`candidate_count`（大於 `1` 的值）、`temperature`、`top_p` 與 `top_k`。從多輪聊天請求記錄中移除任何預填的模型輪次。移除明確快取呼叫，並將靜態提示詞內容（4,096 個 token 以上）放在最前面，以利隱含快取。
 
 ## 已知問題
 
-下列已知問題適用於 4 Carbon 長解碼：
+下列已知問題適用於 Carbon 長解碼：
 
 - **長解碼需要 `v1beta1`**：在 Agent Platform 上，Interactions API 與 `GenerateContent` API（`generateContent` 與 `streamGenerateContent`）的長解碼（`continuation_token`）僅支援 `v1beta1` API（不支援 `v1`）。Google Gen AI SDK 預設使用 `v1beta1`，除非在 `http_options` 中設定 `api_version='v1'`（或在 `interactions.create` 上設定 `api_version="v1"`）；若直接呼叫 REST，請使用 `/v1beta1/` 端點路徑。
 - **Interactions API 接續區段之間的參數變更**：在接續區段之間變更 `model`、`system_instruction` 或函式宣告會傳回 HTTP `400` 錯誤，而在解碼中途變更 `generation_config.thinking_level` 或內建工具（`google_search`、`code_execution`、`url_context`）則不會被伺服器驗證拒絕。請在接續迴圈的所有區段中保持 `thinking_level` 與內建工具不變。
 
 ## 其他資源
 
-如需 4 Carbon 的更多資訊，請參閱下列資源：
+如需 Carbon 的更多資訊，請參閱下列資源：
 
 - [Gemini 4 Carbon 模型頁面](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [開始使用 Gemini 4](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt)

@@ -5,6 +5,182 @@ You can see the latest product updates for all of Google Cloud on the
 or programmatically access release notes in
 [BigQuery](https://console.cloud.google.com/bigquery?p=bigquery-public-data&d=google_cloud_release_notes&t=release_notes&page=table).
 
+To get the latest product updates delivered to you, add the URL of this page to your
+[feed
+reader](https://wikipedia.org/wiki/Comparison_of_feed_aggregators), or add the
+[feed URL](https://docs.cloud.google.com/feeds/gemini-enterprise-agent-platform-release-notes.xml) directly.
+
+## November 30, 2026
+
+Security **Security update for Server-Side Request Forgery (SSRF) and confused deputy in
+Agent Studio**
+
+This release addresses a Server-Side Request Forgery (SSRF) and confused deputy
+vulnerability in the auto-generated `/api-proxy` endpoint for web applications
+created before September 2, 2026, by using App Builder in Agent Studio.
+
+If you generated or deployed a web application before September 2, 2026,
+regenerate and redeploy the app from Agent Studio (open the prompt and click
+**Update app** ). For more information, see
+[Quickstart: Deploy your Agent Studio prompt as a web application](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agent-studio/deploy-vais-prompt.md.txt).
+
+## November 23, 2026
+
+Feature **Gemini 4 Neon in CodeMender (Preview)**
+
+CodeMender now supports Gemini 4 Neon. To use it, pass `--model gemini-4-neon`
+to `cm find`, `cm verify`, or `cm fix`. Gemini 3.8 Flash remains the default
+model.
+
+Starting January 12, 2027, CodeMender sessions on Gemini 4 Neon also bill cache
+writes. For prices, see the
+[CodeMender pricing](https://cloud.google.com/model-garden/pricing#codemender).
+
+For more information, see
+[Specifying the model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt#specifying-the-model).
+Feature **Gemini 4 Neon for cyber (GA)**
+
+[Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+(`gemini-4-neon-cyber-permissive`) is
+[generally available (GA)](https://cloud.google.com/products#product-launch-stages)
+in Gemini Enterprise Agent Platform for defensive cybersecurity workloads
+approved through the
+[Fairwind Program](https://deepmind.google/fairwind-program/) allowlist.
+Gemini 4 Neon for cyber is a Google Frontier Cyber Model subject to Section 31
+of the [Service Specific Terms](https://cloud.google.com/terms/service-terms)
+(for details, see
+[Abuse monitoring](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring.md.txt#google-frontier-models))
+and supports the following capabilities and consumption options:
+
+- **Capabilities and endpoints** : Available on the `global` endpoint and in
+  the `us` and `eu` multi-regions across `GenerateContent`, the
+  [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt)
+  (including `background=true`), and the OpenAI compatibility Chat
+  Completions API. Shares the unified 1,048,576-token input and output limit,
+  long decodes up to 1,048,576 tokens (`continuation_token`), thinking levels
+  `LOW`, `MEDIUM`, `HIGH` (default), and `XHIGH`, automatic
+  [implicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt)
+  with durable caching (4,096-token minimum),
+  [Computer use](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/computer-use.md.txt), and
+  Microsoft Office and OpenDocument file inputs.
+
+- **Consumption options and Provisioned Throughput** : Supports Standard PayGo
+  with Usage Tiers, Priority PayGo, Off-peak PayGo, batch inference, and
+  [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt#google-models)
+  (345 tokens per second per GSU, 1-GSU minimum purchase increment). Starting
+  on January 12, 2027, cache writes are billed at 1.25x the standard input
+  token rate by default.
+
+For model specifications, differences from `gemini-4-neon`, and migration
+guidance, see
+[Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+and the
+[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide).
+
+## November 20, 2026
+
+Feature **Supervised fine-tuning for Gemini 3.8 Flash is available in General Availability**
+
+Supervised fine-tuning, [continuous tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/continuous-tuning.md.txt),
+and [tuning checkpoints](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/checkpoints.md.txt)
+for [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
+(`gemini-3.8-flash`) are available in
+[General Availability (GA)](https://cloud.google.com/products#product-launch-stages).
+You can run tuning jobs on the `us` and `eu` multi-region endpoints, and serve
+tuned models on the `us` and `eu` multi-region endpoints or the `global`
+endpoint.
+
+For more information, see [About supervised fine-tuning for Gemini models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning.md.txt)
+and [Tune Gemini models with supervised fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning/use.md.txt).
+
+## November 19, 2026
+
+Feature **Gemini 4 Hydrogen in CodeMender (Preview)**
+
+CodeMender now supports Gemini 4 Hydrogen. To use it, pass
+`--model gemini-4-hydrogen` to `cm find`, `cm verify`, or `cm fix`. Gemini 3.8
+Flash remains the default model.
+
+Starting January 12, 2027, CodeMender sessions on Gemini 4 Hydrogen also bill
+cache writes. For prices, see the
+[CodeMender pricing](https://cloud.google.com/model-garden/pricing#codemender).
+
+For more information, see
+[Specifying the model](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt#specifying-the-model).
+Fixed **CodeMender updates (v0.23.0)**
+
+This release introduces updates to CodeMender:
+
+- **Bug fixes** :
+  - Fixed an issue where `cm find --diff` exited with code 0 when scan jobs failed, ensuring non-zero exit codes are properly returned to CI environments for incomplete runs.
+
+For more information, see the [CodeMender documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt).
+
+## November 18, 2026
+
+Feature **Gemini 4 Neon (GA)**
+
+[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
+(`gemini-4-neon`) is generally available (GA) in Gemini Enterprise Agent
+Platform. Gemini 4 Neon is a Google Frontier Model subject to Section 34 of the
+[Service Specific Terms](https://cloud.google.com/terms/service-terms) (for
+details, see
+[Abuse monitoring](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/abuse-monitoring.md.txt#google-frontier-models))
+and delivers high-performance coding, multi-step reasoning, and multimodal
+understanding at low latency for agentic enterprise workflows:
+
+- **Unified 1,048,576-token limit and long decodes** : Supports a unified
+  1,048,576-token input and output limit, where output includes thinking,
+  function calls, and the final response. Single foreground segments generate
+  up to 65,536 output tokens for streaming and non-streaming requests. Long
+  decodes (`continuation_token`) extend output up to 1,048,576 tokens (minus
+  input tokens) on the [Interactions
+  API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions) and
+  `GenerateContent` (`v1beta1`). The Interactions API also supports
+  asynchronous server-managed background execution (`background=true`).
+
+- **Thinking levels (`LOW`, `MEDIUM`, `HIGH`, and `XHIGH`)** : Supports four
+  [thinking levels](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt), with
+  `HIGH` as the default and `XHIGH` for deep reasoning workloads. Setting
+  `thinking_budget` or `thinking_level="MINIMAL"` returns an HTTP `400`
+  validation error.
+
+- **Implicit context caching with durable caching** : Supports automatic
+  [implicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt)
+  with durable caching enabled by default for shared prompt prefixes of 4,096
+  tokens or more (explicit context caching isn't supported).
+
+- **Cache write control and pricing** : Starting on January 12, 2027, Gemini 4
+  Hydrogen and later models support cache control features with TTL
+  configuration. You choose what to cache and how long cached content stays
+  valid through TTL configuration. Cache writes are billed at 1.25x the
+  standard input token price by default, and longer retention costs more. For
+  details, see
+  [Gemini 4 pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#gemini-4).
+
+- **Office and OpenDocument file inputs** : Supports Microsoft Office (`.docx`,
+  `.dotx`, `.doc`, `.pptx`, `.ppt`, `.xlsx`, `.xls`) and OpenDocument
+  (`.odt`, `.odp`, `.ods`) files inline or from Cloud Storage (`gs://`),
+  including inside multimodal `FunctionResponse` parts.
+
+- **Capabilities, consumption options, and endpoints** : Available on the
+  `global` endpoint and in the `us` and `eu` multi-regions across
+  `GenerateContent`, the Interactions API, and the OpenAI compatibility Chat
+  Completions API. Supports function calling, code execution, computer use,
+  URL context, and Agentic video understanding. Grounding options include
+  Grounding with Google Search, Google Maps, Web Grounding for Enterprise, and
+  Parallel and Exa Web Search. Consumption options include Standard PayGo with
+  Usage Tiers, Priority PayGo, Off-peak PayGo, batch inference, and
+  [Provisioned Throughput](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models.md.txt).
+
+For model specifications, code examples, and migration guidance from Gemini 3
+models, see
+[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt), the
+[developer's guide to Gemini 4
+Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon), and [Get
+started with Gemini
+4](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4).
+
 ## November 17, 2026
 
 Change **AlphaGenome available without an allowlist**
@@ -37,7 +213,7 @@ and
 in the ADK documentation.
 Feature **Deferred tier for asynchronous model calls on the Interactions API**
 
-The [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)
+The [Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)
 (`service_tier="deferred"`) is available in
 [General Availability (GA)](https://cloud.google.com/products#product-launch-stages)
 on Gemini Enterprise Agent Platform. You can run asynchronous Gemini model
@@ -47,13 +223,13 @@ endpoint for custom and third-party agents.
 
 The Deferred tier includes the following capabilities:
 
-- **Discounted token pricing** : Deferred model calls are billed at a 50% discount compared to Standard PayGo rates, and deferred requests don't fall back to Standard PayGo. For billing details, see [Pricing and billing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier#pricing).
+- **Discounted token pricing** : Deferred model calls are billed at a 50% discount compared to Standard PayGo rates, and deferred requests don't fall back to Standard PayGo. For billing details, see [Pricing and billing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt#pricing).
 - **24-hour target and 7-day state retention** : Enqueue requests (`background=true`, `store=true`) that target a 24-hour completion window. Interactions retain server-side state for 7 days to support `previous_interaction_id` chaining. Deferred model calls use the Flex PayGo per-base-model request quota.
 - **Google Gen AI SDK and REST support** : Create, poll, stream, and cancel deferred calls using REST or the Google Gen AI SDK for Python and Node.js. To schedule Agent Development Kit (ADK) agents on the Deferred tier, see [Autonomous agent scheduling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling.md.txt).
 - **Supported Gemini 4 and Gemini 3 models** : Supports `gemini-4-carbon`, `gemini-4-argon`, `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, and `gemini-3.1-pro-preview` on the `global` endpoint. Projects with allowlist access can also run `gemini-4-carbon-cyber-permissive` and `gemini-4-argon-cyber-permissive`.
 
 For more information, see
-[Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier)
+[Use the Deferred tier](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier.md.txt)
 and
 [Interactions API overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt).
 Feature **DeepSeek-V4.1-Flash-1017 is available in Public Preview**
@@ -64,7 +240,7 @@ reasoning, coding, agentic, and visual performance. The model accepts text and
 image input and supports a context window of up to 1M tokens.
 
 For more information, see
-[DeepSeek-V4.1-Flash-1017](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash-1017).
+[DeepSeek-V4.1-Flash-1017](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash-1017.md.txt).
 Fixed **CodeMender updates (v0.22.0)**
 
 This release introduces updates to CodeMender:
@@ -81,6 +257,25 @@ This release introduces updates to CodeMender:
   - `cm` removes bidirectional text controls and invisible characters from untrusted text before it displays the text.
 
 For more information, see the [CodeMender documentation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender.md.txt).
+
+## November 13, 2026
+
+Feature **Voice remixing for Gemini 3.8 TTS models in Preview**
+
+[Voice
+remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing)
+is available in
+[Preview](https://cloud.google.com/products#product-launch-stages) for
+[Gemini 3.8 Flash TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts.md.txt)
+and [Gemini 3.8 Flash-Lite
+TTS](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts). Voice
+remixing creates a new custom voice from an existing prebuilt, Extended Voice
+Library, designed, or remixed voice. You provide a natural-language description
+of the changes to make, such as a different age, pitch, energy, or accent. To
+remix a voice, set `prompted.base_voice` in a Voices API `create` request.
+
+For more information, see [Create a custom voice with voice
+remixing](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-remixing).
 
 ## November 12, 2026
 
@@ -452,6 +647,17 @@ and
 
 ## October 30, 2026
 
+Feature **Computer use tool is available in General Availability**
+
+The [Computer use
+tool](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/computer-use) is available
+in [General Availability
+(GA)](https://cloud.google.com/products#product-launch-stages). This release
+introduces comprehensive Human-in-the-Loop (HITL) safety governance, enabling
+developers to selectively configure or override specific confirmation policies
+(such as financial transactions or data modification) while allowing
+administrators to mandate organization-wide guardrails using the
+`configurableComputerUseToolSafetyPolicies` constraint.
 Feature **Inference request metadata logging (GA)**
 
 Inference request metadata logging is generally available. Gemini Enterprise
@@ -474,17 +680,6 @@ SQL in Observability Analytics.
 
 For more information, see [Log inference request
 metadata](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/inference-metadata-logging).
-Feature **Computer use tool is available in General Availability**
-
-The [Computer use
-tool](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/tools/computer-use) is available
-in [General Availability
-(GA)](https://cloud.google.com/products#product-launch-stages). This release
-introduces comprehensive Human-in-the-Loop (HITL) safety governance, enabling
-developers to selectively configure or override specific confirmation policies
-(such as financial transactions or data modification) while allowing
-administrators to mandate organization-wide guardrails using the
-`configurableComputerUseToolSafetyPolicies` constraint.
 
 ## October 28, 2026
 

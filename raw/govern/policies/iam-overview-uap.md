@@ -1,13 +1,19 @@
 You can create Identity and Access Management (IAM) Unified Access Policies (UAPs)
 to help securely govern communication between *agent principals* and
 *destination resources*, such as destination agents, MCP servers,
-and endpoints. These policies are bound to the project that contains your
+and endpoints. You can bind these policies to a project that contains your
+Agent Gateway instances or directly to individual
 Agent Gateway instances.
 
 Agent Gateway uses Identity-Aware Proxy (IAP) to evaluate and
 enforce the UAPs.
 
 IAP also integrates with Context-Aware Access to [provide end-to-end agent identity authentication and authorization](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap.md.txt#end-to-end-security).
+
+You can bind UAPs to the following resource types:
+
+- **Project**: when you bind a policy to a project, all Agent Gateway instances in the project enforce the policy.
+- **Agent Gateway**: when you bind a policy directly to an Agent Gateway instance, only that gateway instance enforces the policy.
 
 To set up UAPs for Agent Gateway, see
 [Configure IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap.md.txt).
@@ -283,24 +289,6 @@ Destination resource type Attribute Details
 - [Manage IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/manage-iam-policies-uap.md.txt)
 - [Audit dry-run policy violations across controls](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/dry-run-report.md.txt)
 - [Troubleshoot IAM UAPs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap.md.txt)
-
-Codelab
-
-### [Codelab: Secure cross-cloud agentic AI applications](https://codelabs.developers.google.com/next26/aiinfra-learning-pod/screen1-securing-cross-cloud-agentic)
-
-
-Learn how to secure your agentic applications in the Securing Cross-Cloud Agentic AI Applications codelab.
-
-Overview
-
-### [Agent Gateway overview](https://docs.cloud.google.com/iap/govern/gateways/agent-gateway-overview)
-
-
-Get an overview of Agent Gateway.
-
-Guide
-
-### [Security controls](https://docs.cloud.google.com/iap/models/security-controls)
-
-
-Learn about security controls for Google Agent Platform.
+- [Codelab: Secure cross-cloud agentic AI applications](https://codelabs.developers.google.com/next26/aiinfra-learning-pod/screen1-securing-cross-cloud-agentic)
+- [Agent Gateway overview](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt)
+- [Security controls for Generative AI](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/security-controls.md.txt)

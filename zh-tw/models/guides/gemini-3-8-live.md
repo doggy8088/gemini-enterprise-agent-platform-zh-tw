@@ -2,7 +2,7 @@
 title: "Gemini 3.8 Live"
 original_title: "Gemini 3.8 Live"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-3-8-live"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T03:07:48+00:00"
 ---
 
 **Gemini 3.8 Live** 是專為低延遲雙向語音與影片互動，以及面對面 Live Avatar 合成所打造的即時對話模型。3.8 Live 專為連續對話工作流程設計，提供預設啟用的情感對話、主動音訊篩選、自動取消的阻擋工具，以及動態多語言切換。
@@ -28,7 +28,7 @@ lastmod: "2026-11-20T00:25:38+00:00"
 | **Model ID** | `gemini-3.8-live` | `gemini-live-2.5-flash-native-audio` |
 | **推出階段** | 正式推出（GA） | 正式推出（GA） |
 | **輸入模態** | 音訊（16 kHz PCM）、影片（1 FPS JPEG）、文字 | 音訊（16 kHz PCM）、影片（1 FPS JPEG）、文字 |
-| **輸出模態** | 音訊（24 kHz PCM）、影片（24 FPS MP4 Live Avatar）、文字 | 音訊（24 kHz PCM）、文字 |
+| **輸出模態** | 音訊（24 kHz PCM）與影片（24 FPS MP4 Live Avatar）。如要取得文字轉錄稿，請在工作階段設定中加入 `output_audio_transcription`。`response_modalities` 不接受 `TEXT`。 | 音訊（24 kHz PCM）。如要取得文字轉錄稿，請在工作階段設定中加入 `output_audio_transcription`。`response_modalities` 不接受 `TEXT`。 |
 | **Live Avatar 合成** | 24 FPS 同步影片輸出 | 不支援 |
 | **情感對話** | 預設啟用 | 需要明確設定 |
 | **主動音訊** | 預設啟用 | 需要明確設定 |

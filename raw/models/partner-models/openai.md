@@ -27,6 +27,19 @@ contact your Google Cloud account team. If your organization's policy restricts
 model access, [allow the model in that
 policy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/control-model-access).
 
+Before you enable a model, review the [terms](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai.md.txt#terms) for OpenAI
+partner models.
+
+## Terms
+
+The following are the default terms for OpenAI partner models on
+Agent Platform. Different terms might apply if you have a separate
+agreement or a private offer.
+
+- **OpenAI terms:** The [OpenAI Services Agreement - Google
+  Cloud](https://terms-gcp.openai.chatgpt.site/) is the default agreement between you and OpenAI for the OpenAI partner models.
+- **Google Cloud terms:** Your agreement with Google applies to your use of Agent Platform and other Google Cloud services. This agreement includes the Pre-GA terms that the notice at the top of this document describes.
+
 ## Available OpenAI models
 
 Available OpenAI partner models on Gemini Enterprise Agent Platform include flagship
@@ -50,11 +63,11 @@ OpenAI groups these models into four distinct families:
 
 ## GPT Astra models
 
-[GPT 6.2 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra) (`gpt-6.2-astra`) High-capability partner model from OpenAI (`gpt-6.2-astra`), built for demanding professional work such as complex coding and template-following deliverables. [GPT 6.0 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-astra.md.txt) (`gpt-6-astra`) Highest-capability partner model from OpenAI (`gpt-6-astra`), built for complex multi-step reasoning, difficult engineering tasks, and long-horizon agent workflows.
+[GPT 6.2 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-astra.md.txt) (`gpt-6.2-astra`) High-capability partner model from OpenAI (`gpt-6.2-astra`), built for demanding professional work such as complex coding and template-following deliverables. [GPT 6.0 Astra](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-astra.md.txt) (`gpt-6-astra`) Highest-capability partner model from OpenAI (`gpt-6-astra`), built for complex multi-step reasoning, difficult engineering tasks, and long-horizon agent workflows.
 
 ## GPT Sol models
 
-[GPT 6.2 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol) (`gpt-6.2-sol`) Fast, versatile partner model from OpenAI (`gpt-6.2-sol`), built for everyday professional work such as feature implementation, debugging, code review, and recurring workflows. [GPT 6.1 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-sol.md.txt) (`gpt-6.1-sol`) Flagship partner model from OpenAI (`gpt-6.1-sol`), built for autonomous coding, agentic tool orchestration, and complex analytical workloads.
+[GPT 6.2 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-2-sol.md.txt) (`gpt-6.2-sol`) Fast, versatile partner model from OpenAI (`gpt-6.2-sol`), built for everyday professional work such as feature implementation, debugging, code review, and recurring workflows. [GPT 6.1 Sol](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai/gpt-6-1-sol.md.txt) (`gpt-6.1-sol`) Flagship partner model from OpenAI (`gpt-6.1-sol`), built for autonomous coding, agentic tool orchestration, and complex analytical workloads.
 
 ## GPT Terra models
 
@@ -91,12 +104,34 @@ guide.
 | Codex CLI and Codex Desktop App | Supported | Supported (API mode) | Runs locally on developer workstations against Agent Platform endpoints using Google Cloud OAuth credentials. Hosted Codex Cloud isn't supported. |
 | Multimodal image and file inputs | Supported | Supported | Supports inline image inputs and direct PDF text extraction. |
 | Conversation compaction | Supported | Supported | Supports the standalone `POST .../responses/compact` endpoint to compress conversation history into encrypted compaction items. |
-| Prompt caching | Supported | Supported | Supports automatic prefix caching and explicit prompt-cache controls in volatile memory. |
+| Prompt caching | Supported | Supported | Supports implicit and explicit prompt caching. See [Prompt caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai.md.txt#prompt-caching). |
 | Flex mode | Supported | Not supported | OpenAI flex mode pricing and execution aren't supported. |
 | Regional availability (APAC and EU) | Supported | Not supported | Only the `global` endpoint and the `us` multi-region endpoint are available in Private Preview. APAC, EU, and single-region endpoints aren't available. |
 | Legacy, media, Cyber, and specialty models | Supported | Not supported | Only the GPT 6.0, 6.1, and 6.2 partner models listed on this page are supported. Legacy, image, voice and audio, Cyber, and other specialty models aren't supported. |
 | Model Armor | Not applicable | Not supported | Model Armor safety filters aren't available for OpenAI partner models during Private Preview. |
 | FedRAMP High | Not applicable | Not supported | FedRAMP High authorization isn't supported for OpenAI partner models during Private Preview. |
+
+## Prompt caching
+
+OpenAI implements prompt caching in the model, not in
+Agent Platform. Prompt caching can reduce latency and cost when your
+requests reuse the same prompt prefix.
+
+OpenAI models on Agent Platform support the following types of
+prompt caching:
+
+- **Implicit caching:** The model automatically caches eligible prompt prefixes. You don't need to change your requests.
+- **Explicit caching:** You add prompt-cache controls to your Responses API requests. These controls let you choose which parts of the prompt the model writes to the cache.
+
+By default, a cache entry has a minimum lifetime of 30 minutes. The model might
+keep a cache entry for longer. Tokens that the model writes to the cache or
+reads from the cache are billed at rates that differ from the standard input
+rate. For rates, see [Pricing](https://cloud.google.com/model-garden/partner-models/pricing).
+
+For details about how prompt caching works, the request fields for explicit
+caching, and how to structure your prompts, see the OpenAI [Prompt
+caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+documentation.
 
 ## Data logging, data retention, and no human review
 
@@ -114,13 +149,27 @@ For additional details, see
 
 ## Zero Data Retention (ZDR)
 
-Zero Data Retention (ZDR) is configured at the Google Cloud project level and is off
-by default for all OpenAI partner models on
-Agent Platform. Until ZDR is approved and active for your project,
+Each partner model provider may define its own scope, eligibility requirements,
+and request and approval process for zero data retention. For more information,
+see [Partner models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention.md.txt#partner-models).
+
+Google doesn't define Zero Data Retention (ZDR) for OpenAI partner
+models. For the OpenAI definition of ZDR, see [How OpenAI
+defines ZDR](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai#zdr-definition).
+
+ZDR applies only to OpenAI partner models in an approved
+Google Cloud project. It doesn't apply to other models that you use in the same
+project.
+
+ZDR is configured at the Google Cloud project level and is off by default for all
+OpenAI partner models on Agent Platform. Until ZDR is
+approved and active for your project,
 requests remain subject to 30-day abuse-monitoring logs under the [Advanced AI
 Safety Addendum](https://cloud.google.com/terms/advanced-ai-safety-addendum). In
 addition, enabling a model in Model Garden still presents the
-Addendum consent prompt.
+Addendum consent prompt. After ZDR is active for your project,
+Google Cloud doesn't apply the 30-day abuse-monitoring logging to requests
+to OpenAI partner models in that project.
 
 Existing direct OpenAI API ZDR approvals or setting `store: false` in
 API requests don't configure ZDR on Agent Platform. Setting
@@ -128,15 +177,15 @@ API requests don't configure ZDR on Agent Platform. Setting
 guarantee ZDR. ZDR requires project-level approval from OpenAI and
 confirmation during onboarding.
 
-### What ZDR means on Agent Platform
+### How OpenAI defines ZDR
 
-When ZDR is approved and distributed for a Google Cloud project, OpenAI's
-[API Data Controls](https://platform.openai.com/docs/guides/your-data)
-commitments apply alongside Google Cloud enforcement:
+OpenAI describes how ZDR works in the following OpenAI
+documents:
 
-- **Real-time processing with no persistence at rest:** Customer prompts, file inputs, and model responses are processed in real time. They aren't stored on persistent disk or retained in 30-day abuse-monitoring logs, and undergo zero human review.
-- **Ephemeral in-memory prompt caching:** Automatic prompt caching stores derived key-value prefix representations encrypted strictly in volatile RAM. Cached data is never written to persistent disk and is evicted automatically within 24 hours.
-- **Operational telemetry and billing metadata:** Standard operational metrics such as request counts, latency, and token counts continue to be recorded for quota management and billing.
+- [Data controls in the OpenAI
+  platform](https://developers.openai.com/api/docs/guides/your-data#zero-data-retention): the OpenAI definition of ZDR and other data retention controls.
+- [OpenAI on
+  Google Cloud](https://developers.openai.com/api/docs/guides/google-cloud#data-retention): data retention for OpenAI models on Google Cloud.
 
 ### Request ZDR and verify activation
 
@@ -146,7 +195,7 @@ To enable ZDR for your Google Cloud projects, follow these steps:
 2. Your Google Cloud account team submits your request to OpenAI. OpenAI reviews and decides whether to approve ZDR for your organization and specified projects.
 3. After OpenAI approves ZDR and issues confirmation, Google Cloud applies the ZDR configuration to your approved Google Cloud projects. This configuration distributes to all serving infrastructure within 24 hours.
 4. After distribution completes, ZDR is active for the approved Google Cloud project. Verify that ZDR is active by checking for the **Zero Data
-   Retention active** banner on the model page in Model Garden. In an active ZDR project, prompts and model responses are excluded from 30-day safety logs. The Advanced AI Safety Addendum consent prompt no longer appears when enabling the model.
+   Retention active** banner on the model page in Model Garden. The Advanced AI Safety Addendum consent prompt no longer appears when enabling the model.
 
 See also [Agent Platform and zero data
 retention](https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/zero-data-retention).

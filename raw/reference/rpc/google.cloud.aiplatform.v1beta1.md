@@ -344,7 +344,6 @@
 - `CreateSessionRequest` (message)
 - `CreateSkillOperationMetadata` (message)
 - `CreateSkillRequest` (message)
-- `CreateSolverOperationMetadata` (message)
 - `CreateSpecialistPoolOperationMetadata` (message)
 - `CreateSpecialistPoolRequest` (message)
 - `CreateStudyRequest` (message)
@@ -467,7 +466,6 @@
 - `DeployRequest.EndpointConfig` (message)
 - `DeployRequest.ModelConfig` (message)
 - `DeployResponse` (message)
-- `DeploySolverOperationMetadata` (message)
 - `DeployedIndex` (message)
 - `DeployedIndex.DeploymentTier` (enum)
 - `DeployedIndexAuthConfig` (message)
@@ -717,6 +715,7 @@
 - `FunctionResponseBlob` (message)
 - `FunctionResponseFileData` (message)
 - `FunctionResponsePart` (message)
+- `FunctionResponsePart.MediaProcessing` (enum)
 - `GatewayConfig` (message)
 - `GatewayConfig.State` (enum)
 - `GcsDestination` (message)
@@ -1271,6 +1270,8 @@
 - `Part.MediaProcessing` (enum)
 - `Part.MediaResolution` (message)
 - `Part.MediaResolution.Level` (enum)
+- `Part.ToolCall` (message)
+- `Part.ToolResponse` (message)
 - `PartialArg` (message)
 - `PartnerModelTuningSpec` (message)
 - `PauseModelDeploymentMonitoringJobRequest` (message)
@@ -1827,6 +1828,7 @@
 - `ToolParameterKeyMatchMetricValue` (message)
 - `ToolParameterKeyMatchResults` (message)
 - `ToolParameterKeyMatchSpec` (message)
+- `ToolType` (enum)
 - `ToolUseExample` (message)
 - `ToolUseExample.ExtensionOperation` (message)
 - `TrainingPipeline` (message)
@@ -1878,7 +1880,6 @@
 - `UndeployModelOperationMetadata` (message)
 - `UndeployModelRequest` (message)
 - `UndeployModelResponse` (message)
-- `UndeploySolverOperationMetadata` (message)
 - `UnmanagedContainerModel` (message)
 - `UpdateAgentRequest` (message)
 - `UpdateArtifactRequest` (message)
@@ -2171,7 +2172,7 @@ A service for managing Agent Platform's Endpoints.
 
 | FetchPublisherModelConfig |
 |---|
-| `` rpc FetchPublisherModelConfig(`FetchPublisherModelConfigRequest`) returns (`PublisherModelConfig`) `` Fetches the configs of publisher models. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). |
+| `` rpc FetchPublisherModelConfig(`FetchPublisherModelConfigRequest`) returns (`PublisherModelConfig`) `` Fetches the configs of publisher models. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). IAM Permissions :   Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `name` resource: - `aiplatform.endpoints.fetchPublisherModelConfig` For more information, see the [IAM documentation](https://cloud.google.com/iam/docs). |
 
 | GetEndpoint |
 |---|
@@ -2187,7 +2188,7 @@ A service for managing Agent Platform's Endpoints.
 
 | SetPublisherModelConfig |
 |---|
-| `` rpc SetPublisherModelConfig(`SetPublisherModelConfigRequest`) returns (`Operation`) `` Sets (creates or updates) configs of publisher models. For example, sets the request/response logging config. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). |
+| `` rpc SetPublisherModelConfig(`SetPublisherModelConfigRequest`) returns (`Operation`) `` Sets (creates or updates) configs of publisher models. For example, sets the request/response logging config. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). IAM Permissions :   Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `name` resource: - `aiplatform.endpoints.setPublisherModelConfig` For more information, see the [IAM documentation](https://cloud.google.com/iam/docs). |
 
 | UndeployModel |
 |---|
@@ -3177,7 +3178,7 @@ A service for managing Agent Platform's machine learning Models.
 
 | RecommendSpec |
 |---|
-| `` rpc RecommendSpec(`RecommendSpecRequest`) returns (`RecommendSpecResponse`) `` Gets a Model's spec recommendations. This API is called by UI, SDK, and internal. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). |
+| `` rpc RecommendSpec(`RecommendSpecRequest`) returns (`RecommendSpecResponse`) `` Gets a Model's spec recommendations. This API is called by UI, SDK, and internal. Authorization scopes :   Requires one of the following OAuth scopes: - `https://www.googleapis.com/auth/cloud-platform` - `https://www.googleapis.com/auth/aiplatform` For more information, see the [Authentication Overview](https://docs.cloud.google.com/docs/authentication.md.txt#authorization-gcp). IAM Permissions :   Requires the following [IAM](https://cloud.google.com/iam/docs) permission on the `parent` resource: - `aiplatform.models.upload` For more information, see the [IAM documentation](https://cloud.google.com/iam/docs). |
 
 | UpdateExplanationDataset |
 |---|
@@ -6978,7 +6979,7 @@ Request message for `SessionService.CreateSession`.
 |---|---|
 | `parent` | `string` Required. The resource name of the location to create the session in. Format: `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}` |
 | `session` | `Session` Required. The session to create. |
-| `session_id` | `string` Optional. The user defined ID to use for session, which will become the final component of the session resource name. If not provided, Agent Platform will generate a value for this ID. This value may be up to 63 characters, and valid characters are `[a-z0-9-]`. The first and last characters must be a letter or number. |
+| `session_id` | `string` Optional. The user defined ID to use for session, which will become the final component of the session resource name. If not provided, Agent Platform will generate a value for this ID. This value may be up to 63 characters, and valid characters are `[a-z0-9-]`. The first and last characters must be a letter or number. Prefer an ID that contains at least one letter. An ID made up only of digits cannot be reused by a new session until the original session has been permanently deleted, which happens some time after you delete it. An ID containing a letter becomes available again as soon as the session is deleted. |
 
 ## CreateSkillOperationMetadata
 
@@ -6997,14 +6998,6 @@ Request message for `SkillRegistryService.CreateSkill`.
 | `parent` | `string` Required. The location to create the Skill in. Format: `projects/{project}/locations/{location}` |
 | `skill` | `Skill` Required. The Skill to be created. |
 | `skill_id` | `string` Required. The ID to use for the Skill, which will become the final component of the Skill's resource name. If not provided, a system-generated ID will be used. This value must be 1-63 characters. Valid characters are lowercase letters, numbers, and hyphens. The first character must be a lowercase letter, and the last character must be a lowercase letter or a number. Specifically, the ID must match the regular expression: `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$` See [AIP-122](https://aip.dev/122#resource-id-segments) for more details. |
-
-## CreateSolverOperationMetadata
-
-Runtime operation information for `SolverService.CreateSolver`.
-
-| Fields ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` The generic operation information. |
 
 ## CreateSpecialistPoolOperationMetadata
 
@@ -8162,14 +8155,6 @@ Response message for `ModelGardenService.Deploy`.
 | `publisher_model` | `string` Output only. The name of the PublisherModel resource. Format: `publishers/{publisher}/models/{publisher_model}@{version_id}`, or `publishers/hf-{hugging-face-author}/models/{hugging-face-model-name}@001` |
 | `endpoint` | `string` Output only. The name of the Endpoint created. Format: `projects/{project}/locations/{location}/endpoints/{endpoint}` |
 | `model` | `string` Output only. The name of the Model created. Format: `projects/{project}/locations/{location}/models/{model}` |
-
-## DeploySolverOperationMetadata
-
-Runtime operation information for `SolverService.DeploySolver`.
-
-| Fields ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` The generic operation information. |
 
 ## DeployedIndex
 
@@ -10906,9 +10891,20 @@ A `FunctionResponsePart` must have a fixed IANA MIME type identifying the type a
 
 | Fields ||
 |---|---|
+| `media_processing` | `MediaProcessing` Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field. |
 | Union field `data`. The data of the function response part. `data` can be only one of the following: ||
 | `inline_data` | `FunctionResponseBlob` Inline media bytes. |
 | `file_data` | `FunctionResponseFileData` URI based data. |
+
+## MediaProcessing
+
+The strategy used by the model to process input media for understanding.
+
+| Enums ||
+|---|---|
+| `MEDIA_PROCESSING_UNSPECIFIED` | Default value. The model uses its specific default processing strategy. |
+| `STATIC` | Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context. |
+| `AGENTIC` | Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases. |
 
 ## GatewayConfig
 
@@ -12933,10 +12929,12 @@ Describes the state of a job.
 
 Represents the configuration for keep-alive probe. Contains configuration on a specified endpoint that a deployment host should use to keep the container alive based on the probe settings.
 
+For `ContainerSpec` or Dockerfile (`SourceCodeSpec.ImageSpec`) deployments, specify `http_get` (and optionally `max_seconds`, which defaults to 900 seconds). For managed `AdkApp` (`agent_framework = "google-adk"`) deployments (or `SourceCodeSpec.ImageSpec` deployments running `AdkApp`), pass an empty `KeepAliveProbe` (`{}`) to enable the default keep-alive probe with `max_seconds = 3600` (other managed frameworks do not support the default probe).
+
 | Fields ||
 |---|---|
 | `http_get` | `HttpGet` Optional. Specifies the HTTP GET configuration for the probe. |
-| `max_seconds` | `int32` Optional. Specifies the maximum duration (in seconds) to keep the instance alive via this probe. Can be a maximum of 3600 seconds (1 hour). |
+| `max_seconds` | `int32` Optional. Specifies the maximum duration (in seconds) to keep the instance alive via this probe after the last request completes. Can be between 900 and 3600 seconds (15 minutes to 1 hour). Defaults to 900 seconds when `http_get` is specified, or 3600 seconds when an empty `KeepAliveProbe` (`{}`) is used. |
 
 ## HttpGet
 
@@ -13950,7 +13948,7 @@ Request message for `PipelineService.ListPipelineJobs`.
 | Fields ||
 |---|---|
 | `parent` | `string` Required. The resource name of the Location to list the PipelineJobs from. Format: `projects/{project}/locations/{location}` |
-| `filter` | `string` Lists the PipelineJobs that match the filter expression. The following fields are supported: - `pipeline_name`: Supports `=` and `!=` comparisons. - `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard. - `pipeline_job_user_id`: Supports `=`, `!=` comparisons, and `:` wildcard. for example, can check if pipeline's display_name contains *step* by doing display_name:"\*step\*" - `state`: Supports `=` and `!=` comparisons. - `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `labels`: Supports key-value equality and key presence. - `template_uri`: Supports `=`, `!=` comparisons, and `:` wildcard. - `template_metadata.version`: Supports `=`, `!=` comparisons, and `:` wildcard. Filter expressions can be combined together using logical operators (`AND` \& `OR`). For example: `pipeline_name="test" AND create_time>"2020-05-18T13:30:00Z"`. The syntax to define filter expression is based on <https://google.aip.dev/160>. Examples: - `create_time>"2021-05-18T00:00:00Z" OR update_time>"2020-05-18T00:00:00Z"` PipelineJobs created or updated after 2020-05-18 00:00:00 UTC. - `labels.env = "prod"` PipelineJobs with label "env" set to "prod". |
+| `filter` | `string` Lists the PipelineJobs that match the filter expression. The following fields are supported: - `pipeline_name`: Supports `=` and `!=` comparisons. - `display_name`: Supports `=`, `!=` comparisons, and `:` wildcard. - `pipeline_job_user_id`: Supports `=`, `!=` comparisons, and `:` wildcard. for example, can check if pipeline's display_name contains *step* by doing display_name:\\"\*step\*\\" - `state`: Supports `=` and `!=` comparisons. - `create_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `update_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `end_time`: Supports `=`, `!=`, `<`, `>`, `<=`, and `>=` comparisons. Values must be in RFC 3339 format. - `labels`: Supports key-value equality and key presence. - `template_uri`: Supports `=`, `!=` comparisons, and `:` wildcard. - `template_metadata.version`: Supports `=`, `!=` comparisons, and `:` wildcard. Filter expressions can be combined together using logical operators (`AND` \& `OR`). For example: `pipeline_name="test" AND create_time>"2020-05-18T13:30:00Z"`. The syntax to define filter expression is based on <https://google.aip.dev/160>. Examples: - `create_time>"2021-05-18T00:00:00Z" OR update_time>"2020-05-18T00:00:00Z"` PipelineJobs created or updated after 2020-05-18 00:00:00 UTC. - `labels.env = "prod"` PipelineJobs with label "env" set to "prod". |
 | `page_size` | `int32` The standard list page size. |
 | `page_token` | `string` The standard list page token. Typically obtained via `ListPipelineJobsResponse.next_page_token` of the previous `PipelineService.ListPipelineJobs` call. |
 | `order_by` | `string` A comma-separated list of fields to order by. The default sort order is in ascending order. Use "desc" after a field name for descending. You can have multiple order_by fields provided e.g. "create_time desc, end_time", "end_time, start_time, update_time" For example, using "create_time desc, end_time" will order results by create time in descending order, and if there are multiple jobs having the same create time, order them by the end time in ascending order. if order_by is not specified, it will order by default order is create time in descending order. Supported fields: - `create_time` - `update_time` - `end_time` - `start_time` |
@@ -16765,7 +16763,7 @@ For media types that are not text, `Part` must have a fixed IANA MIME type ident
 | `thought` | `bool` Optional. Indicates whether the `part` represents the model's thought process or reasoning. |
 | `thought_signature` | `bytes` Optional. An opaque signature for the thought so it can be reused in subsequent requests. |
 | `media_resolution` | `MediaResolution` per part media resolution. Media resolution for the input media. |
-| `media_processing` | `MediaProcessing` Optional. How the model processes this part's media for understanding. Only meaningful for video parts (`inline_data` or `file_data` with video mime). Non-video parts ignore this field. |
+| `media_processing` | `MediaProcessing` Optional. The strategy used by the model to process this part's media. This field is only meaningful for video parts (`inline_data` or `file_data` with a video MIME type). Non-video parts ignore this field. |
 | Union field `data`. Required. The data which has an associated datatype. `data` can be only one of the following: ||
 | `text` | `string` Optional. The text content of the part. When sent from the VSCode Gemini Code Assist extension, references to @mentioned items will be converted to markdown boldface text. For example `@my-repo` will be converted to and sent as `**my-repo**` by the IDE agent. |
 | `inline_data` | `Blob` Optional. The inline data content of the part. This can be used to include images, audio, or video in a request. |
@@ -16774,18 +16772,20 @@ For media types that are not text, `Part` must have a fixed IANA MIME type ident
 | `function_response` | `FunctionResponse` Optional. The result of a function call. This is used to provide the model with the result of a function call that it predicted. |
 | `executable_code` | `ExecutableCode` Optional. Code generated by the model that is intended to be executed. |
 | `code_execution_result` | `CodeExecutionResult` Optional. The result of executing the `ExecutableCode`. |
+| `tool_call` | `ToolCall` Optional. Server-side tool call. This field is populated when the model predicts a tool invocation that should be executed on the server. The client is expected to echo this message back to the API. |
+| `tool_response` | `ToolResponse` Optional. The output from a server-side `ToolCall` execution. This field is populated by the client with the results of executing the corresponding `ToolCall`. |
 | Union field `metadata`. `metadata` can be only one of the following: ||
 | `video_metadata` | `VideoMetadata` Optional. Video metadata. The metadata should only be specified while the video data is presented in inline_data or file_data. |
 
 ## MediaProcessing
 
-How the model processes input media for understanding.
+The strategy used by the model to process input media for understanding.
 
 | Enums ||
 |---|---|
-| `MEDIA_PROCESSING_UNSPECIFIED` | Defaults to model-specific processing. |
-| `STATIC` | Fixed-rate frame extraction. All frames placed in context. |
-| `AGENTIC` | Model-driven dynamic navigation. Recommended for most use cases. |
+| `MEDIA_PROCESSING_UNSPECIFIED` | Default value. The model uses its specific default processing strategy. |
+| `STATIC` | Fixed-rate frame extraction. The model extracts frames at a fixed rate and places all of them into the context. |
+| `AGENTIC` | Model-driven dynamic navigation. The model dynamically navigates the media. This is recommended for most use cases. |
 
 ## MediaResolution
 
@@ -16807,6 +16807,26 @@ The media resolution level.
 | `MEDIA_RESOLUTION_MEDIUM` | Media resolution set to medium. |
 | `MEDIA_RESOLUTION_HIGH` | Media resolution set to high. |
 | `MEDIA_RESOLUTION_ULTRA_HIGH` | Media resolution set to ultra high. This is for image only. |
+
+## ToolCall
+
+A predicted server-side `ToolCall` returned from the model. This message contains information about a tool that the model wants to invoke. The client is NOT expected to execute this `ToolCall`. Instead, the client should pass this `ToolCall` back to the API in a subsequent turn within a `Content` message, along with the corresponding `ToolResponse`.
+
+| Fields ||
+|---|---|
+| `id` | `string` Optional. Unique identifier of the tool call. The server returns the tool response with the matching `id`. |
+| `tool_type` | `ToolType` Optional. The type of tool that was called. |
+| `args` | `Struct` Optional. The tool call arguments. Example: {"arg1" : "value1", "arg2" : "value2" , ...} |
+
+## ToolResponse
+
+The output from a server-side `ToolCall` execution. This message contains the results of a tool invocation that was initiated by a `ToolCall` from the model. The client should pass this `ToolResponse` back to the API in a subsequent turn within a `Content` message, along with the corresponding `ToolCall`.
+
+| Fields ||
+|---|---|
+| `id` | `string` Optional. The identifier of the tool call this response is for. |
+| `tool_type` | `ToolType` Optional. The type of tool that was called, matching the `tool_type` in the corresponding `ToolCall`. |
+| `response` | `Struct` Optional. The tool response. |
 
 ## PartialArg
 
@@ -18976,12 +18996,12 @@ ReasoningEngine configurations
 | `package_spec` | `PackageSpec` Optional. User provided package spec of the ReasoningEngine. Ignored when users directly specify a deployment image through `deployment_spec.first_party_image_override`, but keeping the field_behavior to avoid introducing breaking changes. The `deployment_source` field should not be set if `package_spec` is specified. |
 | `deployment_spec` | `DeploymentSpec` Optional. The specification of a Reasoning Engine deployment. |
 | `class_methods[]` | `Struct` Optional. Declarations for object class methods in OpenAPI specification format. |
-| `agent_framework` | `string` Optional. The OSS agent framework used to develop the agent. Currently supported values: "google-adk", "langchain", "langgraph", "ag2", "llama-index", "custom". |
-| `identity_type` | `IdentityType` Optional. The identity type to use for the Reasoning Engine. If not specified, the `service_account` field will be used if set, otherwise the default Agent Platform Reasoning Engine Service Agent in the project will be used. |
+| `agent_framework` | `string` Optional. The OSS agent framework used to develop the agent. Currently supported values: "google-adk", "langchain", "langgraph", "ag2", "llama-index", "custom", "claude-sdk", "openai-sdk". |
+| `identity_type` | `IdentityType` Optional. The identity type to use for the Reasoning Engine. If not specified, the `service_account` field will be used if set, otherwise the default Agent Platform Reasoning Engine Service Agent in the project will be used. WARNING: The default Agent Platform Reasoning Engine Service Agent (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`) is shared across all Reasoning Engines in the project that do not specify an isolated identity or custom service account. Any permissions or secrets granted to it can be accessed by any principal permitted to deploy or update agents in the project (even without using `secret_env`, by calling APIs directly from agent code). Prefer `AGENT_IDENTITY` (and restrict `aiplatform.reasoningEngines.update` permissions on the engine) or a dedicated custom `service_account` when granting access to sensitive resources such as Secret Manager secrets. |
 | Union field `deployment_source`. Defines the source for the deployment. The `package_spec` field should not be set if `deployment_source` is specified. `deployment_source` can be only one of the following: ||
 | `source_code_spec` | `SourceCodeSpec` Deploy from source code files with a defined entrypoint. |
 | `container_spec` | `ContainerSpec` Deploy from a container image with a defined entrypoint and commands. |
-| `service_account` | `string` Optional. The service account that the Reasoning Engine artifact runs as. It should have "roles/storage.objectViewer" for reading the user project's Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If not specified, the Agent Platform Reasoning Engine Service Agent in the project will be used. |
+| `service_account` | `string` Optional. The service account that the Reasoning Engine artifact runs as. It should have "roles/storage.objectViewer" for reading the user project's Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If not specified and `identity_type` is not `AGENT_IDENTITY`, the default Agent Platform Reasoning Engine Service Agent in the project will be used. WARNING: The default Agent Platform Reasoning Engine Service Agent (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`) is shared across all Reasoning Engines in the project that do not specify an isolated identity or custom service account. Any permissions or secrets granted to it can be accessed by any principal permitted to deploy or update agents in the project (even without using `secret_env`, by calling APIs directly from agent code). For sensitive resources such as Secret Manager secrets, use `identity_type = AGENT_IDENTITY` (restricting `aiplatform.reasoningEngines.update` access to that engine) or a dedicated custom `service_account`. |
 
 ## ContainerSpec
 
@@ -18999,11 +19019,11 @@ The specification of a Reasoning Engine deployment.
 | Fields ||
 |---|---|
 | `env[]` | `EnvVar` Optional. Environment variables to be set with the Reasoning Engine deployment. The environment variables can be updated through the UpdateReasoningEngine API. |
-| `secret_env[]` | `SecretEnvVar` Optional. Environment variables where the value is a secret in Cloud Secret Manager. To use this feature, add 'Secret Manager Secret Accessor' role (roles/secretmanager.secretAccessor) to AI Platform Reasoning Engine Service Agent. |
+| `secret_env[]` | `SecretEnvVar` Optional. Environment variables where the value is a secret in Secret Manager. Secrets must be global secrets in the same project as the Reasoning Engine. At startup (and during deployment validation for service-account-based deployments), the Reasoning Engine accesses the referenced secrets using its configured runtime identity. Grant the Secret Manager Secret Accessor role (`roles/secretmanager.secretAccessor`) on the specific secret to an isolated per-agent identity (`identity_type = AGENT_IDENTITY`) or a dedicated custom `service_account`. When using `AGENT_IDENTITY`, create the Reasoning Engine first without `secret_env`, grant access to its provisioned agent identity (prepend `principal://` to the `effective_identity` value returned by the SDK/CLI, e.g., `principal://agents.global...`), and then update the Reasoning Engine to add `secret_env`. WARNING: Avoid granting secret access to the default Agent Platform Reasoning Engine Service Agent (`service-{project_number}@gcp-sa-aiplatform-re.iam.gserviceaccount.com`). That service agent is shared across all Reasoning Engines in the project that do not specify an isolated identity or custom service account, so any principal with permission to deploy or update agents in the project can access secrets granted to it (including without `secret_env`, by calling Secret Manager directly from agent code). Note also that any principal with `aiplatform.reasoningEngines.update` permission on an `AGENT_IDENTITY` engine can run code as that agent's identity; restrict update permissions accordingly. |
 | `psc_interface_config` | `PscInterfaceConfig` Optional. Configuration for PSC-I. |
 | `agent_gateway_config` | `AgentGatewayConfig` Optional. Agent Gateway configuration for the Reasoning Engine deployment. |
 | `resource_limits` | `map<string, string>` Optional. Resource limits for each container. Only 'cpu' and 'memory' keys are supported. Defaults to {"cpu": "4", "memory": "4Gi"}. - The only supported values for CPU are '1', '2', '4', '6' and '8'. For more information, go to <https://cloud.google.com/run/docs/configuring/cpu>. - The only supported values for memory are '1Gi', '2Gi', ... '32 Gi'. - For required cpu on different memory values, go to <https://cloud.google.com/run/docs/configuring/memory-limits> |
-| `keep_alive_probe` | `KeepAliveProbe` Optional. Specifies the configuration for keep-alive probe. Contains configuration on a specified endpoint that a deployment host should use to keep the container alive based on the probe settings. |
+| `keep_alive_probe` | `KeepAliveProbe` Optional. Specifies the configuration for keep-alive probe. Contains configuration on a specified endpoint that a deployment host should use to keep the container alive based on the probe settings. Pass an empty message (`{}`) to use the default keep-alive probe (`max_seconds = 3600`), which is supported for `AdkApp` (`agent_framework = "google-adk"`) deployments. Custom `http_get` and `max_seconds` settings are only supported when deploying via `ContainerSpec` or `SourceCodeSpec.ImageSpec`. |
 | `min_instances` | `int32` Optional. The minimum number of application instances that will be kept running at all times. Defaults to 1. Range: \[0, 75\]. |
 | `max_instances` | `int32` Optional. The maximum number of application instances that can be launched to handle increased traffic. Defaults to 100. Range: \[1, 1000\]. If VPC-SC or PSC-I is enabled, the acceptable range is \[1, 100\]. |
 | `container_concurrency` | `int32` Optional. Concurrency for each container and agent server. Recommended value: 2 \* cpu + 1. Defaults to 9. |
@@ -19039,9 +19059,9 @@ The identity type to use for the Reasoning Engine.
 
 | Enums ||
 |---|---|
-| `IDENTITY_TYPE_UNSPECIFIED` | Default value. Use a custom service account if the `service_account` field is set, otherwise use the default Agent Platform Reasoning Engine Service Agent in the project. Same behavior as SERVICE_ACCOUNT. |
-| `SERVICE_ACCOUNT` | Use a custom service account if the `service_account` field is set, otherwise use the default Agent Platform Reasoning Engine Service Agent in the project. |
-| `AGENT_IDENTITY` | Use Agent Identity. The `service_account` field must not be set. |
+| `IDENTITY_TYPE_UNSPECIFIED` | Default value. Use a custom service account if the `service_account` field is set, otherwise use the default Agent Platform Reasoning Engine Service Agent in the project. Same behavior as `SERVICE_ACCOUNT`. WARNING: The default service agent is shared across all Reasoning Engines in the project that do not specify an isolated identity or custom service account; see `identity_type` for security guidance. |
+| `SERVICE_ACCOUNT` | Use a custom service account if the `service_account` field is set, otherwise use the default Agent Platform Reasoning Engine Service Agent in the project. WARNING: The default service agent is shared across all Reasoning Engines in the project that do not specify an isolated identity or custom service account; see `identity_type` for security guidance. |
+| `AGENT_IDENTITY` | Use Agent Identity. The `service_account` field must not be set. Restrict `aiplatform.reasoningEngines.update` permissions on the engine because any principal permitted to update it can run code as its identity. |
 
 ## PackageSpec
 
@@ -22520,6 +22540,7 @@ Tool config. This config is shared for all tools provided in the request.
 |---|---|
 | `function_calling_config` | `FunctionCallingConfig` Optional. Function calling config. |
 | `retrieval_config` | `RetrievalConfig` Optional. Retrieval config. |
+| `include_server_side_tool_invocations` | `bool` Optional. If true, the API response will include the server-side tool calls and responses within the `Content` message. This allows clients to observe the server's tool interactions. |
 
 ## ToolNameMatchInput
 
@@ -22640,6 +22661,19 @@ Results for tool parameter key match metric.
 
 This type has no fields.
 Spec for tool parameter key match metric.
+
+## ToolType
+
+The type of tool in the function call.
+
+| Enums ||
+|---|---|
+| `TOOL_TYPE_UNSPECIFIED` | Unspecified tool type. |
+| `GOOGLE_SEARCH_WEB` | Google search tool, maps to Tool.google_search.search_types.web_search. |
+| `GOOGLE_SEARCH_IMAGE` | Image search tool, maps to Tool.google_search.search_types.image_search. |
+| `URL_CONTEXT` | URL context tool, maps to Tool.url_context. |
+| `GOOGLE_MAPS` | Google maps tool, maps to Tool.google_maps. |
+| `MEDIA_PROCESSING` | Media Processing tool types (e.g. video, audio, etc.). |
 
 ## ToolUseExample
 
@@ -23130,14 +23164,6 @@ Request message for `EndpointService.UndeployModel`.
 
 This type has no fields.
 Response message for `EndpointService.UndeployModel`.
-
-## UndeploySolverOperationMetadata
-
-Runtime operation information for `SolverService.UndeploySolver`.
-
-| Fields ||
-|---|---|
-| `generic_metadata` | `GenericOperationMetadata` The generic operation information. |
 
 ## UnmanagedContainerModel
 

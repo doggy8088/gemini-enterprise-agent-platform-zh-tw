@@ -96,7 +96,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     # Use content cache to generate text response
     # E.g cache_name = 'projects/.../locations/.../cachedContents/1111111111111111111'
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="Summarize the pdfs",
         config=GenerateContentConfig(
             cached_content=cache_name,
@@ -148,7 +148,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	}
 
     	resp, err := client.Models.GenerateContent(ctx,
-    		"gemini-2.5-flash",
+    		"gemini-3.8-flash",
     		genai.Text("Summarize the pdfs"),
     		&genai.GenerateContentConfig{
     			CachedContent: cacheName,
@@ -282,7 +282,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'Summarize the pdfs',
         config: {
           cachedContent: cacheName,

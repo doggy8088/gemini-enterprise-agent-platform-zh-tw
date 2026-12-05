@@ -2,7 +2,7 @@
 title: "設定運算資源"
 original_title: "Configure compute"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute"
-lastmod: "2026-11-20T22:55:07+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 Agent Platform 會分配 *節點* 來處理線上與批次推論。當您[將自訂訓練模型或 AutoML 模型部署至 `Endpoint` 資源以提供線上推論服務](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-console)，或[請求批次推論](https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/get-batch-predictions.md.txt)時，可以自訂推論服務為這些節點使用的虛擬機器類型。您也可以選擇性地將推論節點設定為使用 GPU。
@@ -163,6 +163,29 @@ Agent Platform 會分配 *節點* 來處理線上與批次推論。當您[將自
 | `n2d-highcpu-96` | 96 | 96 |
 | `n2d-highcpu-128` | 128 | 128 |
 | `n2d-highcpu-224` | 224 | 224 |
+
+### N4 系列
+
+| 名稱 | vCPU | 記憶體 (GB) |
+|---|---|---|
+| `n4-standard-8` | 8 | 32 |
+| `n4-standard-16` | 16 | 64 |
+| `n4-standard-32` | 32 | 128 |
+| `n4-standard-48` | 48 | 192 |
+| `n4-standard-64` | 64 | 256 |
+| `n4-standard-80` | 80 | 320 |
+| `n4-highcpu-8` | 8 | 16 |
+| `n4-highcpu-16` | 16 | 32 |
+| `n4-highcpu-32` | 32 | 64 |
+| `n4-highcpu-48` | 48 | 96 |
+| `n4-highcpu-64` | 64 | 128 |
+| `n4-highcpu-80` | 80 | 160 |
+| `n4-highmem-8` | 8 | 64 |
+| `n4-highmem-16` | 16 | 128 |
+| `n4-highmem-32` | 32 | 256 |
+| `n4-highmem-48` | 48 | 384 |
+| `n4-highmem-64` | 64 | 512 |
+| `n4-highmem-80` | 80 | 640 |
 
 ### C2 系列
 

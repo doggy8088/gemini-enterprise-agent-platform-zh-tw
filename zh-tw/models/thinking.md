@@ -2,7 +2,7 @@
 title: "思考"
 original_title: "Thinking"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking"
-lastmod: "2026-11-25T00:30:40+00:00"
+lastmod: "2026-12-04T22:41:38+00:00"
 ---
 
 思考模型會在傳回回應之前，先在內部生成一段「思考」過程。這項能力有助於
@@ -25,6 +25,8 @@ lastmod: "2026-11-25T00:30:40+00:00"
 - [Gemini Omni 1.2 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-2-flash.md.txt)
 - [Gemini Omni 1.1 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/omni-1-1-flash.md.txt) preview
 - [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt)
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -117,7 +119,7 @@ print(response.text)
 - **`LOW`**：使用較少的思考 token，回應速度更快。最適合任務複雜度低的高輸送量應用程式。
 - **`MEDIUM`**：在推理品質與延遲之間取得平衡。適合複雜度中等、可受益於中間推理步驟的任務。
 - **`HIGH`**：使用較高的思考預算，適合需要深度推理、多步驟解題、形式化程式碼驗證或多輪工具執行的複雜提示詞。
-- **`XHIGH`**：配置最大的思考容量，用於最困難的數學、科學、形式化驗證和長程軟體工程任務。[Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) 支援此值。
+- **`XHIGH`**：配置最大的思考容量，用於最困難的數學、科學、形式化驗證和長程軟體工程任務。[Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)、[Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) 與 [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) 支援此值。
 
 #### 各模型支援的思考層級
 
@@ -127,6 +129,8 @@ print(response.text)
 |---|---|---|
 | [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview | `MINIMAL`, `LOW`, `MEDIUM`, `HIGH` | `HIGH` |
 | [Gemini Nano Banana 2.1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/nano-banana-2-1.md.txt) | `MINIMAL`, `MEDIUM`, `HIGH` | `MEDIUM` |
+| [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber) | `LOW`, `MEDIUM`, `HIGH`, `XHIGH` | `HIGH` |
+| [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | `LOW`, `MEDIUM`, `HIGH`, `XHIGH` | `HIGH` |
 | [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | `LOW`, `MEDIUM`, `HIGH`, `XHIGH` | `HIGH` |
 | [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber) | `LOW`, `MEDIUM`, `HIGH` | `HIGH` |
 | [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) | `LOW`, `MEDIUM`, `HIGH` | `MEDIUM` |
@@ -144,6 +148,15 @@ print(response.text)
 | [Gemini 3.1 Flash Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-image.md.txt) | `MINIMAL`, `HIGH` | `MINIMAL` |
 | [Gemini 3 Pro Image](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-pro-image.md.txt) | `HIGH` | `HIGH` |
 | [Gemini 3 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-flash.md.txt) preview | `MINIMAL`, `LOW`, `MEDIUM`, `HIGH` | `HIGH` |
+
+#### 圖片生成模型
+
+以下說明圖片生成模型如何處理 `thinking_level`：
+
+- **Gemini 3 Pro Image（Nano Banana Pro）**：一律以 `HIGH` 思考層級進行思考。您無法在此模型上關閉思考或降低 `thinking_level`。
+- **Gemini 3.1 Flash Image、Gemini 3.1 Flash-Lite Image 與 Gemini Nano Banana 2.1**：支援如前表所列的可設定 `thinking_level` 值。
+
+在思考過程中，這些圖片生成模型可能會產生中間文字與圖片思考內容。回應預設會以標示為 `thought: true` 的 `Part` 物件包含思考內容。對於 Gemini 3.1 Flash Image 與 Gemini 3.1 Flash-Lite Image，在 `MINIMAL` 層級（其預設值）的回應不包含中間圖片思考內容。如要在不關閉思考的情況下，從回應中省略中間思考部分，請在 `ThinkingConfig` 中將 `include_thoughts` 設為 `false`（REST 中為 `includeThoughts` 設為 `false`）。如要在多輪圖片編輯請求之間保留推理脈絡，請將先前回應中的 `thought_signature` 值傳回後續輪次。詳情請參閱[多輪圖片編輯的思考簽章](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures#multi-turn-image-editing)。
 
 ### Gemini 2.5 及更早模型
 
@@ -192,7 +205,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="solve x^2 + 4x + 4 = 0",
         config=GenerateContentConfig(
             thinking_config=ThinkingConfig(
@@ -263,7 +276,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'solve x^2 + 4x + 4 = 0',
         config: {
           thinkingConfig: {
@@ -335,7 +348,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	thinkingBudget := int32(1024) //Use `0` to turn off thinking
     	contents := []*genai.Content{
     		{
@@ -490,10 +503,16 @@ Gemini 2.5 Flash-Lite 的思考功能。雖然回應中不會傳回思考內容�
 
 Gemini 2.5 Pro 無法關閉思考功能。
 
+### token 上限
+
+`max_output_tokens` 參數會限制模型在回應中可生成的 token 總數，包括思考 token 與最終輸出 token。設定 `max_output_tokens` 會強制執行硬性截斷，但不會改變模型分配推理工作量（`thinking_level`）或預算（`thinking_budget`）的方式。
+
+如果模型在思考期間達到 `max_output_tokens`，生成會以 `finish_reason: MAX_TOKENS` 停止，並傳回截斷或空白的輸出。截斷前生成的思考 token 仍會計費。如要降低延遲或 token 用量而不截斷回應，請降低 `thinking_level`（Gemini 2.5 則為 `thinking_budget`），而不是降低 `max_output_tokens`。詳情請參閱[輸出 token 上限](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/content-generation-parameters.md.txt#max-output-tokens)。
+
 ## 查看思考摘要
 
 *思考摘要*會在模型的最終回應旁，顯示中間的推理步驟。Gemini 2.5 及後續
-模型支援思考摘要。
+模型支援思考摘要。圖片生成模型（例如 Gemini 3 Pro Image）預設會傳回中間文字與圖片思考內容（每個 `Part` 上的 `thought: true`）。將 `include_thoughts` 設為 `false` 即可省略這些內容。詳情請參閱[圖片生成模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#image-generation-models)。
 
 ### 主控台
 
@@ -625,7 +644,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       });
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-pro',
+        model: 'gemini-3.8-flash',
         contents: 'solve x^2 + 4x + 4 = 0',
         config: {
           thinkingConfig: {
@@ -726,7 +745,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-pro"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{
     			Parts: []*genai.Part{

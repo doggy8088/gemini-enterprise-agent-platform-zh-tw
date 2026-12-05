@@ -2,7 +2,7 @@
 title: "在 Live API 中使用 RAG"
 original_title: "Use RAG in Live API"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-rag-in-live-api"
-lastmod: "2026-11-20T00:25:09+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 > [!WARNING]
@@ -18,7 +18,7 @@ Gemini Enterprise Agent Platform 上的 RAG Engine 支援 [VPC-SC 安全控制](
 
 檢索增強生成（RAG）是一種用來擷取並提供相關資訊給 LLM、以產生可驗證回應的技術。這些資訊可以包括最新資訊、主題與上下文，或真實依據（ground truth）。
 
-本頁說明如何搭配 [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-gemini-capabilities.md.txt#use-rag-with-live-api) 使用 RAG Engine，讓您能從 RAG 語料庫指定並擷取資訊。
+本頁說明如何搭配 [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) 使用 RAG Engine，讓您能從 RAG 語料庫指定並擷取資訊。
 
 ## 必要條件
 
@@ -48,29 +48,37 @@ LOCATION = "YOUR_LOCATION"
 TOOLS = {
   "retrieval": {
     "vertex_rag_store": {
-        "rag_resources": {
-        "rag_corpus": "projects/${PROJECT_ID}/locations/${LOCATION}/ragCorpora/${RAG_CORPUS_ID}"
-      }
+      "rag_resources": [
+        {
+          "rag_corpus": f"projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_ID}"
+        }
+      ]
     }
   }
 }
 ```
 
-## 使用 `Websocket` 進行即時通訊
+## 使用 WebSocket 進行即時通訊
 
-若要啟用用戶端與伺服器之間的即時通訊，您必須使用 `Websocket`。下列程式碼範例示範如何使用 Python API 與 Python SDK 操作 `Websocket`。
+若要啟用用戶端與伺服器之間的即時通訊，您必須使用 WebSocket。下列程式碼範例示範如何透過 WebSocket 連線，使用 Python API 與 Python SDK。由於對話型 Gemini Live API 模型在 `response_modalities` 中不支援 `TEXT`，每個範例都會請求 `AUDIO` 回應，並從[輸出音訊轉錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt#enable-audio-transcription)讀取回應文字。
+
+請將 `MODEL_ID` 替換為對話型 Gemini Live API 模型 ID（`gemini-3.8-live` 或 `gemini-live-2.5-flash-native-audio`）。如需 Gemini Live API 模型的清單，請參閱[支援的模型](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api#supported-models)。
 
 ### Python API
 
 ```python
-CONFIG = {"response_modalities": ["TEXT"], "speech_config": { "language_code": "en-US" }}
+CONFIG = {
+    "response_modalities": ["AUDIO"],
+    "speech_config": {"language_code": "en-US"},
+}
 headers = {
   "Content-Type": "application/json",
   "Authorization": f"Bearer {bearer_token[0]}",
 }
-HOST= "${LOCATION}-aiplatform.googleapis.com"
+HOST = f"{LOCATION}-aiplatform.googleapis.com"
 SERVICE_URL = f"wss://{HOST}/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent"
-MODEL = "YOUR_MODEL_NAME"
+MODEL_ID = "MODEL_ID"
+MODEL = f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}"
 
 # Connect to the server
 async with connect(SERVICE_URL, additional_headers=headers) as ws:
@@ -81,8 +89,9 @@ json.dumps(
               "setup": {
                   "model": MODEL,
                   "generation_config": CONFIG,
+                  "output_audio_transcription": {},
                   # Setup RAG as a retrieval tool
-                  "tools": TOOLS,
+                  "tools": [TOOLS],
               }
           }
       )
@@ -112,14 +121,14 @@ json.dumps(
       response = json.loads(raw_response.decode())
       server_content = response.pop("serverContent", None)
       if server_content is None:
-          break
+          continue
 
-      model_turn = server_content.pop("modelTurn", None)
-      if model_turn is not None:
-          parts = model_turn.pop("parts", None)
-          if parts is not None:
-              display(Markdown(f"**parts >** {parts}"))
-              responses.append(parts[0]["text"])
+      output_transcription = server_content.pop("outputTranscription", None)
+      if output_transcription and output_transcription.get("text"):
+          display(
+              Markdown(f"**outputTranscription >** {output_transcription}")
+          )
+          responses.append(output_transcription["text"])
 
       # End of turn
       turn_complete = server_content.pop("turnComplete", None)
@@ -146,7 +155,7 @@ from google.genai import types
 from google.genai.types import (Content, LiveConnectConfig, HttpOptions, Modality, Part,)
 from IPython import display
 
-MODEL = "YOUR_MODEL_NAME"
+MODEL = "MODEL_ID"
 
 client = genai.Client(
   vertexai=True,
@@ -156,8 +165,11 @@ client = genai.Client(
 
 async with client.aio.live.connect(
   model=MODEL,
-  config=LiveConnectConfig(response_modalities=[Modality.TEXT],
-                            tools=TOOLS),
+  config=LiveConnectConfig(
+      response_modalities=[Modality.AUDIO],
+      output_audio_transcription=types.AudioTranscriptionConfig(),
+      tools=[TOOLS],
+  ),
 ) as session:
   text_input = "\'What are core LLM techniques?\'"
   print("> ", text_input, "\n")
@@ -165,9 +177,14 @@ async with client.aio.live.connect(
       turns=Content(role="user", parts=[Part(text=text_input)])
   )
 
-  async for message in session.receive()
-      if message.text:
-          display.display(display.Markdown(message.text))
+  async for message in session.receive():
+      if (
+          message.server_content
+          and message.server_content.output_transcription
+          and message.server_content.output_transcription.text
+      ):
+          transcript = message.server_content.output_transcription.text
+          display.display(display.Markdown(transcript))
           continue
 ```
 
@@ -215,7 +232,7 @@ memory_corpus = rag.create_corpus(
 
 搭配 Gemini Live API 使用記憶語料庫時，您必須將記憶語料庫指定為擷取工具，然後將 `store_context` 設為 `true`，讓 Gemini Live API 能儲存工作階段上下文。
 
-下列程式碼範例示範如何指定記憶語料庫以儲存上下文。不過，請先將變數替換為實際值。
+下列程式碼範例示範如何指定記憶語料庫以儲存上下文、請求 `AUDIO` 回應，並從[輸出音訊轉錄](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session.md.txt#enable-audio-transcription)讀取回應文字。使用 `store_context=True` 儲存工作階段上下文時，支援 `gemini-live-2.5-flash-native-audio`（不支援 `gemini-3.8-live`）。執行範例之前，請先將預留位置變數替換為實際值。
 
 ```python
 from google import genai
@@ -223,10 +240,11 @@ from google.genai import types
 from google.genai.types import (Content, LiveConnectConfig, HttpOptions, Modality, Part)
 from IPython import display
 
-PROJECT_ID=YOUR_PROJECT_ID
-LOCATION=YOUR_LOCATION
-TEXT_INPUT=YOUR_TEXT_INPUT
-MODEL_NAME=YOUR_MODEL_NAME
+PROJECT_ID = "YOUR_PROJECT_ID"
+LOCATION = "YOUR_LOCATION"
+TEXT_INPUT = "YOUR_TEXT_INPUT"
+MODEL_ID = "gemini-live-2.5-flash-native-audio"
+MODEL_NAME = f"projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}"
 
 client = genai.Client(
    vertexai=True,
@@ -245,10 +263,15 @@ memory_store=types.VertexRagStore(
 
 async with client.aio.live.connect(
    model=MODEL_NAME,
-   config=LiveConnectConfig(response_modalities=[Modality.TEXT],
-                            tools=[types.Tool(
-                                retrieval=types.Retrieval(
-                                    vertex_rag_store=memory_store))]),
+   config=LiveConnectConfig(
+       response_modalities=[Modality.AUDIO],
+       output_audio_transcription=types.AudioTranscriptionConfig(),
+       tools=[
+           types.Tool(
+               retrieval=types.Retrieval(vertex_rag_store=memory_store)
+           )
+       ],
+   ),
 ) as session:
    text_input=TEXT_INPUT
    await session.send_client_content(
@@ -256,8 +279,13 @@ async with client.aio.live.connect(
    )
 
    async for message in session.receive():
-       if message.text:
-           display.display(display.Markdown(message.text))
+       if (
+           message.server_content
+           and message.server_content.output_transcription
+           and message.server_content.output_transcription.text
+       ):
+           transcript = message.server_content.output_transcription.text
+           display.display(display.Markdown(transcript))
            continue
 ```
 

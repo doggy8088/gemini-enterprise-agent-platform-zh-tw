@@ -2,7 +2,7 @@
 title: "映像檔版本設定與生命週期"
 original_title: "Image versioning and lifecycle"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/notebooks/workbench/instances/image-versioning"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:20+00:00"
 ---
 
 # 映像檔版本設定與生命週期
@@ -67,7 +67,7 @@ Agent Platform Workbench VM 映像檔是 Google 建置的開機映像檔，發�
 | Image family | OS | Python | Kernels | CUDA | Release date | End of support |
 |---|---|---|---|---|---|---|
 | `workbench-instances-2603` (26.03) | Debian 12 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | 13.0 | March 2026 | March 2028 |
-| `workbench-instances` (Legacy) | Debian 11 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 11.8 | July 2023 | March 2027 |
+| `workbench-instances` (Legacy) | Debian 11 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 11.8 | July 2023 | December 2026 |
 
 ## 自訂容器映像檔
 
@@ -83,8 +83,8 @@ Agent Platform Workbench 提供兩種變體的 Google 建置基礎容器映像�
 |---|---|---|---|---|---|---|---|
 | `workbench-container-2606` | Standard | Ubuntu 24.04 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | 12.8.1 | June 2026 | June 2028 |
 | `workbench-container-slim-2606` | Slim | Ubuntu 24.04 | 3.12 | Single Kernel: Python 3.12, TensorFlow 2.21.0, PyTorch 2.12.1 | N/A | June 2026 | June 2028 |
-| `workbench-container` | Standard | Ubuntu 24.04 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 12.8.1 | August 2024 | March 2027 |
-| `workbench-container-slim` | Slim | Ubuntu 24.04 | 3.10 | Single Kernel: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | N/A | August 2024 | March 2027 |
+| `workbench-container` | Standard | Ubuntu 24.04 | 3.10 | Multiple Kernels: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | 12.8.1 | August 2024 | December 2026 |
+| `workbench-container-slim` | Slim | Ubuntu 24.04 | 3.10 | Single Kernel: Python 3.10, TensorFlow 2.11.0, PyTorch 1.13.1 | N/A | August 2024 | December 2026 |
 
 ### 容器主機映像檔
 

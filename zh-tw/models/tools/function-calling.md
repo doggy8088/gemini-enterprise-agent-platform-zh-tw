@@ -2,7 +2,7 @@
 title: "函式呼叫"
 original_title: "Function calling"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling"
-lastmod: "2026-11-24T18:01:21+00:00"
+lastmod: "2026-12-04T22:47:06+00:00"
 ---
 > [!NOTE]
 > 如需查看函式呼叫的範例，
@@ -49,6 +49,8 @@ lastmod: "2026-11-24T18:01:21+00:00"
 #### 點擊展開支援的模型
 
 - [Gemini Robotics ER 2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/robotics-er-2.md.txt) preview
+- [Gemini 4 Neon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt#cyber)
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
 - [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon for cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt#cyber)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
@@ -72,6 +74,7 @@ lastmod: "2026-11-24T18:01:21+00:00"
 - 開放模型：
 
   - [DeepSeek-V4.1-Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash.md.txt)
+  - [DeepSeek-V4.1-Flash-1017](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/deepseek/deepseek-v41-flash-1017.md.txt)
   - [Gemma 4 26B A4B IT](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/google/gemma-4-26b-a4b-it.md.txt)
   - [GLM 5.2](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/zaiorg/glm-52.md.txt)
   - [Llama 4 Maverick](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/llama/llama4-maverick.md.txt)
@@ -503,8 +506,8 @@ const functionResponseParts = [
  */
 async function functionCallingStreamContent(
   projectId = 'PROJECT_ID',
-  location = 'us-central1',
-  model = 'gemini-2.5-flash'
+  location = 'global',
+  model = 'gemini-3.8-flash'
 ) {
   // Initialize client with your Cloud project and location
   const client = new GoogleGenAI({
@@ -513,19 +516,26 @@ async function functionCallingStreamContent(
     location: location,
   });
 
+  const userTurn = {
+    role: 'user',
+    parts: [{text: 'What is the weather in Boston?'}],
+  };
+
+  // First turn: let the model request the function call so its response
+  // preserves the thought signature required by Gemini 3.8.
+  const firstResponse = await client.models.generateContent({
+    model: model,
+    contents: [userTurn],
+    config: {tools: tools},
+  });
+
+  if (!firstResponse.candidates?.[0]?.content) {
+    throw new Error('No content returned from the model.');
+  }
+
   const request = [
-    {role: 'user', parts: [{text: 'What is the weather in Boston?'}]},
-    {
-      role: 'model',
-      parts: [
-        {
-          functionCall: {
-            name: 'get_current_weather',
-            args: {location: 'Boston'},
-          },
-        },
-      ],
-    },
+    userTurn,
+    firstResponse.candidates[0].content,
     {role: 'user', parts: functionResponseParts},
   ];
 
@@ -605,7 +615,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		Temperature: genai.Ptr(float32(0.0)),
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is the weather like in Boston?"},
@@ -647,17 +657,17 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     	}
 
     	// Return conversation turns and API response to complete the model's response.
+    	// Preserve resp.Candidates[0].Content so thought signatures from Gemini 3.8 are retained.
     	contents = []*genai.Content{
     		{Parts: []*genai.Part{
     			{Text: "What is the weather like in Boston?"},
     		},
     			Role: genai.RoleUser},
-    		{Parts: []*genai.Part{
-    			{FunctionCall: funcCall},
-    		}},
+    		resp.Candidates[0].Content,
     		{Parts: []*genai.Part{
     			{FunctionResponse: funcResp},
-    		}},
+    		},
+    			Role: genai.RoleUser},
     	}
 
     	resp, err = client.Models.GenerateContent(ctx, modelName, contents, config)
@@ -1092,6 +1102,8 @@ Invoke-WebRequest `
 請先進行下列替換：
 
 - <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的[專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。
+- <var class="edit" scope="PREVIOUS_INTERACTION_ID" translate="no">PREVIOUS_INTERACTION_ID</var>：步驟 1 回傳的互動 ID。
+- <var class="edit" scope="CALL_ID" translate="no">CALL_ID</var>：步驟 1 回傳的 `function_call` 步驟的 `id`。
 
 
 HTTP 方法與 URL：
@@ -1106,27 +1118,11 @@ POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/i
 ```
 {
   "model": "gemini-3.8-flash",
+  "previous_interaction_id": "PREVIOUS_INTERACTION_ID",
   "input": [
     {
-      "type": "user_input",
-      "content": [
-        {
-          "type": "text",
-          "text": "What is the weather in Boston?"
-        }
-      ]
-    },
-    {
-      "type": "function_call",
-      "id": "call_98231",
-      "name": "get_current_weather",
-      "arguments": {
-        "location": "Boston, MA"
-      }
-    },
-    {
       "type": "function_result",
-      "call_id": "call_98231",
+      "call_id": "CALL_ID",
       "name": "get_current_weather",
       "result": {
         "temperature": 20,
@@ -1523,14 +1519,14 @@ print(final_interaction.output_text)
 使用任何請求資料之前，
 請先進行下列替換：
 
-- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，例如 `global`、`us` 或 `en`。
+- <var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，例如 `us-central1`。
 - <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的[專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。
 
 
 HTTP 方法與 URL：
 
 ```
-POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent
+POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent
 ```
 
 
@@ -1631,7 +1627,7 @@ curl -X POST \
      -H "Authorization: Bearer $(gcloud auth print-access-token)" \
      -H "Content-Type: application/json; charset=utf-8" \
      -d @request.json \
-     "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent"
+     "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent"
 ```
 
 #### PowerShell
@@ -1652,7 +1648,7 @@ Invoke-WebRequest `
     -Headers $headers `
     -ContentType: "application/json; charset=utf-8" `
     -InFile request.json `
-    -Uri "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent" | Select-Object -Expand Content
+    -Uri "https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent" | Select-Object -Expand Content
 ```
 
 模型建立的自然語言回應類似如下：
@@ -1687,6 +1683,9 @@ Invoke-WebRequest `
 請先進行下列替換：
 
 - <var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的[專案 ID](https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers)。
+- <var class="edit" scope="PREVIOUS_INTERACTION_ID" translate="no">PREVIOUS_INTERACTION_ID</var>：前一輪回傳的互動 ID。
+- <var class="edit" scope="CALL_ID_1" translate="no">CALL_ID_1</var>：前一輪回傳的第一個 `function_call` 步驟的 `id`。
+- <var class="edit" scope="CALL_ID_2" translate="no">CALL_ID_2</var>：前一輪回傳的第二個 `function_call` 步驟的 `id`。
 
 
 HTTP 方法與 URL：
@@ -1701,35 +1700,11 @@ POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/i
 ```
 {
   "model": "gemini-3.8-flash",
+  "previous_interaction_id": "PREVIOUS_INTERACTION_ID",
   "input": [
     {
-      "type": "user_input",
-      "content": [
-        {
-          "type": "text",
-          "text": "What is difference in temperature in Boston and San Francisco?"
-        }
-      ]
-    },
-    {
-      "type": "function_call",
-      "id": "call_98231",
-      "name": "get_current_weather",
-      "arguments": {
-        "location": "Boston"
-      }
-    },
-    {
-      "type": "function_call",
-      "id": "call_98232",
-      "name": "get_current_weather",
-      "arguments": {
-        "location": "San Francisco"
-      }
-    },
-    {
       "type": "function_result",
-      "call_id": "call_98231",
+      "call_id": "CALL_ID_1",
       "name": "get_current_weather",
       "result": {
         "temperature": 30.5,
@@ -1738,7 +1713,7 @@ POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/i
     },
     {
       "type": "function_result",
-      "call_id": "call_98232",
+      "call_id": "CALL_ID_2",
       "name": "get_current_weather",
       "result": {
         "temperature": 20,
@@ -2107,7 +2082,7 @@ func generateWithParallelFunctionCalling(w io.Writer) error {
 		},
 	}
 
-	modelName := "gemini-2.5-flash"
+	modelName := "gemini-3.8-flash"
 
 	// First API call: The model determines it needs to call tools based on the prompt.
 	resp, err := client.Models.GenerateContent(ctx, modelName, contents, config)

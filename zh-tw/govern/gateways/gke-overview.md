@@ -2,7 +2,7 @@
 title: "GKE 總覽"
 original_title: "GKE Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 > [!WARNING]
@@ -29,7 +29,7 @@ lastmod: "2026-11-20T00:25:38+00:00"
 
 ## 為什麼要使用 Agent Gateway？
 
-Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理、託管於 GKE 的代理程式，並在整個機群的所有代理程式互動中集中強制執行治理與存取政策。
+Agent Gateway for GKE 提供一致的使用者體驗，用於治理託管於 GKE 的代理程式，並在整個機群的所有代理程式互動中集中強制執行治理與存取政策。
 
 - **套用語意脈絡：** 落實零信任原則。Gateway 不再侷限於防火牆規則，而是將每次互動的語意脈絡、意圖與酬載內容（提示詞／回應）一併納入考量。
 - **複合授權：** 解決「身分必要性」問題。安全模型可處理複合授權，強制執行同時驗證代理程式身分（程式碼是否可信？）與使用者身分（該使用者是否具有權限？）的政策，適用於代理程式代表使用者行事的情境。
@@ -55,10 +55,10 @@ Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理�
 
 ## 運作方式
 
-您可以將 Agent Gateway 與 Google Cloud 網路服務組合使用，針對輸入與輸出兩種流量模式，保護特定的代理式互動流程。
+您可以將 Agent Gateway 與 Google Cloud 網路服務組合使用，以兩個方向保護代理式互動流程。
 
-- **輸出（代理程式至任意位置）：** 將代理程式的輸出請求安全地路由至外部服務、工具與其他代理程式。您可以設定 GKE ambient proxy，攔截流量並將其重新導向至 Google Cloud Secure Web Proxy (SWP)。SWP 會強制執行您的安全政策、執行 TLS 檢查，並讓您將存取決策委派給 Google Cloud Identity-Aware Proxy (IAP) (IAP) 或自訂擴充功能。
-- **輸入（用戶端至代理程式或 MCP 伺服器）：** 管理外部用戶端與 Google 託管服務如何與您在 GKE 叢集中自行管理的代理程式互動。您可以佈建標準的 Google Cloud Application Load Balancer (GKE Gateway)，並使用 Kubernetes 自訂資源套用全方位的防護措施。您可以使用 `GCPAuthzPolicy` 強制執行身分、中繼資料與 MCP 工具 RBAC 控制，並使用 `GCPExtensionBinding` 進行酬載評估與委派式防護措施（例如 Model Armor）。
+- **用於受治理的代理程式對外存取的 Agent Gateway（代理程式至任意位置）：** 將代理程式的輸出請求安全地路由至外部服務、工具與其他代理程式。您可以設定 GKE ambient proxy，攔截流量並將其重新導向至 Google Cloud Secure Web Proxy (SWP)。SWP 會強制執行您的安全政策、執行 TLS 檢查，並讓您將存取決策委派給 Google Cloud Identity-Aware Proxy (IAP) (IAP) 或自訂擴充功能。
+- **用於受治理的用戶端存取的 Agent Gateway（用戶端至代理程式或 MCP 伺服器）：** 管理外部用戶端與 Google 託管服務如何與您在 GKE 叢集中的代理程式互動。您可以佈建標準的 Google Cloud Application Load Balancer (GKE Gateway)，並使用 Kubernetes 自訂資源套用全方位的防護措施。您可以使用 `GCPAuthzPolicy` 強制執行身分、中繼資料與 MCP 工具 RBAC 控制，並使用 `GCPExtensionBinding` 進行酬載評估與委派式防護措施（例如 Model Armor）。
 
 ## 支援的版本與區域
 
@@ -71,7 +71,7 @@ Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理�
 
 ## 何時使用 Agent Gateway
 
-如果您要在 GKE 叢集上部署自行管理的 AI 代理程式，且需要達成下列任一目標，就適合使用 Agent Gateway：
+如果您要在 GKE 叢集上部署 AI 代理程式，且需要達成下列任一目標，就適合使用 Agent Gateway：
 
 - 保護並治理代理程式與使用者、其他代理程式，以及外部工具與服務的互動方式。
 - 維持嚴格的安全態勢，同時不拖慢開發人員的速度。
@@ -81,7 +81,7 @@ Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理�
 
 ## 必要條件與需求
 
-在設定輸入或輸出治理之前，請先完成下列必要條件：
+在設定用於受治理的用戶端存取或受治理的代理程式對外存取的 Agent Gateway 之前，請先完成下列必要條件：
 
 1. 啟用必要的 API：
 
@@ -132,6 +132,6 @@ Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理�
 ## 後續步驟
 
 - 如要向 Agent Registry 註冊您的代理程式，請參閱[註冊 GKE 託管的代理程式](https://docs.cloud.google.com/agent-registry/register-agents.md.txt)。
-- 如要保護並治理代理程式的輸出流量，請參閱[在 GKE 上設定代理程式輸出治理](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt)。
-- 如要保護並治理代理程式的輸入流量，請參閱[在 GKE 上設定代理程式輸入治理](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-ingress.md.txt)。
+- 如要保護並治理代理程式的輸出流量，請參閱[在 GKE 上設定用於受治理的代理程式對外存取的 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress)。
+- 如要保護並治理代理程式的輸入流量，請參閱[在 GKE 上設定用於受治理的用戶端存取的 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-ingress)。
 - 如要監控代理程式的流量與行為，請參閱[監控 Agent Gateway 流量](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/monitor-agent-gateway.md.txt)。

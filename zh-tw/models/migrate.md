@@ -2,7 +2,7 @@
 title: "遷移至最新版 Gemini"
 original_title: "Migrate"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/migrate"
-lastmod: "2026-11-24T18:14:55+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 <br />
@@ -28,23 +28,24 @@ Vertex AI SDK 切換至目前的 Google Gen AI SDK。如需該資訊，請參閱
 
 您使用的 Gemini 模型取決於應用程式的需求：
 
-| Feature | [3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) | [3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) | [3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) | [3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | [3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | [3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) | [4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | [4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) | [4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) |
-|---|---|---|---|---|---|---|---|---|---|
-| Launch stage | Preview | GA | GA | GA | GA | GA | GA | GA | GA |
-| Input modalities | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video |
-| Output modalities | Text | Text | Text | Text | Text | Text | Text | Text | Text |
-| Context window, total token limit | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
-| Output context length | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 1,048,576 | 1,048,576 | 1,048,576 |
-| [Grounding with Google Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Implicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Explicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) |   |   |   |   |   |   |   |   |   |
-| [Fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) |   |   |   |   |   |   |   |   |   |
-| Latency |   |   |   |   |   |   |   |   |   |
-| [Retirement date](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt) |   | July 21, 2027 or later | May 19, 2027 or later | November 19, 2026 | January 28, 2027 | September 2, 2027 or later |   | October 13, 2027 or later |   |
+| Feature | [3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-pro.md.txt) | [3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt) | [3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt) | [3.6 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-6-flash.md.txt) | [3.7 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-7-flash.md.txt) | [3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt) | [4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt) | [4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt) | [4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt) | [4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Launch stage | Preview | GA | GA | GA | GA | GA | GA | GA | GA | GA |
+| Input modalities | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video | Text, Image, Audio, Video |
+| Output modalities | Text | Text | Text | Text | Text | Text | Text | Text | Text | Text |
+| Context window, total token limit | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
+| Output context length | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 65,536 | 1,048,576 | 1,048,576 | 1,048,576 | 1,048,576 |
+| [Grounding with Google Search](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/grounding/grounding-with-google-search.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Function calling](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Code execution](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/code-execution.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Implicit context caching (in-memory)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Implicit context caching (durable)](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Explicit context caching](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Batch inference](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/batch-inference.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Gemini Live API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| [Fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning.md.txt) |   |   |   |   |   |   |   |   |   |   |
+| Latency |   |   |   |   |   |   |   |   |   |   |
+| [Retirement date](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt) |   | July 21, 2027 or later | May 19, 2027 or later | January 28, 2027 | January 28, 2027 | September 2, 2027 or later |   |   | October 13, 2027 or later |   |
 
 ## 開始遷移前
 
@@ -272,29 +273,41 @@ limited action budget of <n> tool calls. Use them efficiently."`)。
 
 遷移自先前模型版本時，請使用下列檢查清單作為快速參考：
 
-### 從 Gemini 3.8 Flash 與更早的 Gemini 3 Flash 模型遷移至 Gemini 4 Hydrogen
+### 從 Gemini 3.8 Flash 與更早的 Gemini 3 Flash 模型遷移至 Gemini 4 Neon 或 Gemini 4 Hydrogen
 
 如要從 Gemini 3.8 Flash 或更早的 Gemini 3 Flash 模型遷移，請完成下列步驟：
 
-- 更新模型名稱：將 `gemini-3.8-flash` 改為 `gemini-4-hydrogen`，並升級至最新版 Google Gen AI SDK (Python 需 `google-genai >= 2.34.0`，JavaScript/TypeScript 需 `@google/genai >= 2.32.0`)。
-- 考量統一的 1,048,576-token 輸入與輸出上限 (其中輸出包括思考、函式呼叫與最終回應)，以及 65,536-token 的單段輸出上限 (串流或非串流)。如需單回合輸出多達 1,048,576 個 token，請在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent` (`v1beta1`) 上設定[長解碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes) (在 Google Gen AI SDK 中，當 `max_output_tokens` 設為大於 65,536 時會自動處理，並在 Interactions API 上使用 `background=true`，或在自訂迴圈中使用 `continuation_token`)。
-- 以設為 `LOW`、`MEDIUM`、`HIGH` (`gemini-4-hydrogen` 的預設值) 或 `XHIGH` 的 `thinking_level`，取代 `thinking_budget` 與 `thinking_level="MINIMAL"` (兩者都會傳回 HTTP `400` 錯誤)。
-- 移除明確的 `cached_content` 呼叫；將靜態提示詞前綴 (4,096 個 token 或以上) 放在提示詞開頭，以便自動進行隱含快取。
-- 在所有先前的回合中保留 `thought_signature` (包括 `functionCall` 與最終 `text` 部分)，而非在回合之間移除簽章，且在平行工具呼叫中，只將其保留在第一個 `functionCall` 部分上。
-- 移除 `temperature`、`top_p`、`top_k`、`frequency_penalty`、`presence_penalty`、`candidate_count` (大於 `1` 的值)，以及預先填入的 `model` 回合。
-- 如需完整詳細資訊，請參閱 [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate) 與 [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#migration-guide)。
+- 更新模型名稱：將 `gemini-3.8-flash` 改為 `gemini-4-neon` 或 `gemini-4-hydrogen`（或針對透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 核准的網路安全工作負載，使用 `gemini-4-neon-cyber-permissive`），並升級 Google Gen AI SDK（Python 需 `google-genai >= 2.34.0`，JavaScript/TypeScript 需 `@google/genai >= 2.32.0`）。
 
-### 從 Gemini 3.1 Pro Preview 遷移至 Gemini 4 Carbon 或 Gemini 4 Argon
+- 考量統一的 1,048,576-token 輸入與輸出上限（其中輸出包括思考、函式呼叫與最終回應），以及 65,536-token 的單段輸出上限。如需在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent`（`v1beta1`）上單回合輸出多達 1,048,576 個 token，請將 `max_output_tokens` 設為大於 65,536，以便 SDK 自動接續。您也可以在 Interactions API 上使用 `background=true`，或在自訂迴圈中傳遞 `continuation_token`；請參閱[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#long-decodes)或[developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#long-decodes)。
+
+- 以設為 `LOW`、`MEDIUM`、`HIGH`（`gemini-4-neon`、`gemini-4-neon-cyber-permissive` 與 `gemini-4-hydrogen` 的預設值）或 `XHIGH` 的 `thinking_level`，取代 `thinking_budget` 與 `thinking_level="MINIMAL"`（兩者都會傳回 HTTP `400` 錯誤）。
+
+- 移除明確的 `cached_content` 呼叫；將靜態提示詞前綴（4,096 個 token 或以上）放在提示詞開頭，以便自動進行隱含快取。
+
+- 在所有先前的回合中保留 `thought_signature`（包括 `functionCall` 與最終 `text` 部分），而非在回合之間移除簽章，且在平行工具呼叫中，只將其保留在第一個 `functionCall` 部分上。
+
+- 移除 `temperature`、`top_p`、`top_k`、`frequency_penalty`、`presence_penalty`、`candidate_count`（大於 `1` 的值），以及預先填入的 `model` 回合。
+
+- 如需完整詳細資訊，請參閱 [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate)、[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide) 與 [developer's guide to Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-hydrogen.md.txt#migration-guide)。
+
+### 從 Gemini 3.1 Pro Preview 遷移至 Gemini 4 Neon、Gemini 4 Carbon 或 Gemini 4 Argon
 
 如要從 Gemini 3.1 Pro Preview 遷移，請完成下列步驟：
 
-- 更新模型名稱：將 `gemini-3.1-pro-preview` 改為 `gemini-4-carbon` 或 `gemini-4-argon` (或針對透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 核准的網路安全工作負載，使用 `gemini-4-carbon-cyber-permissive` / `gemini-4-argon-cyber-permissive`)，並升級至最新版 Google Gen AI SDK (Python 需 `google-genai >= 2.34.0`，JavaScript/TypeScript 需 `@google/genai >= 2.32.0`)。
-- 考量統一的 1,048,576-token 輸入與輸出上限 (其中輸出包括思考、函式呼叫與最終回應)，以及 65,536-token 的單次請求輸出上限 (非串流前景呼叫為 32,768 個 token)。如需單回合輸出多達 1,048,576 個 token，請在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent` (`v1beta1`) 上設定[長解碼](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes) (在 Google Gen AI SDK 中，當 `max_output_tokens` 設為大於 65,536 時會自動處理，並在 Interactions API 上使用 `background=true`，或在自訂迴圈中使用 `continuation_token`)。
-- 以設為 `LOW`、`MEDIUM` (`gemini-4-carbon` 與 `gemini-4-argon` 的預設值) 或 `HIGH` (`gemini-4-carbon-cyber-permissive` 與 `gemini-4-argon-cyber-permissive` 的預設值) 的 `thinking_level`，取代 `thinking_budget` 與 `thinking_level="MINIMAL"` (兩者都會傳回 HTTP `400` 錯誤)。
-- 移除明確的 `cached_content` 呼叫；將靜態提示詞前綴 (4,096 個 token 或以上) 放在提示詞開頭，以便自動進行隱含快取。
-- 在所有先前的回合中保留 `thought_signature` (包括 `functionCall` 與最終 `text` 部分)，而非在回合之間移除簽章，且在平行工具呼叫中，只將其保留在第一個 `functionCall` 部分上。
-- 移除 `temperature`、`top_p`、`top_k`、`frequency_penalty`、`presence_penalty`、`candidate_count`，以及預先填入的 `model` 回合。
-- 如需完整詳細資訊，請參閱 [Migrate from Gemini 3.1 Pro](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate)、[developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#migration-guide) 與 [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt#migration-guide)。
+- 更新模型名稱：將 `gemini-3.1-pro-preview` 改為 `gemini-4-neon`、`gemini-4-carbon` 或 `gemini-4-argon`（或針對透過 [Fairwind Program](https://deepmind.google/fairwind-program/) 核准的網路安全工作負載，使用 `gemini-4-neon-cyber-permissive`、`gemini-4-carbon-cyber-permissive` 或 `gemini-4-argon-cyber-permissive`），並升級至最新版 Google Gen AI SDK（Python 需 `google-genai >= 2.34.0`，JavaScript/TypeScript 需 `@google/genai >= 2.32.0`）。
+
+- 考量統一的 1,048,576-token 輸入與輸出上限（其中輸出包括思考、函式呼叫與最終回應），以及 65,536-token 的單次請求輸出上限（Gemini 4 Carbon 與 Gemini 4 Argon 的非串流 token 為 32,768 個）。如需在 [Interactions API](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/interactions.md.txt) 或 `GenerateContent`（`v1beta1`）上單回合輸出多達 1,048,576 個 token，請將 `max_output_tokens` 設為大於 65,536，以便 SDK 自動接續。您也可以在 Interactions API 上使用 `background=true`，或在自訂迴圈中傳遞 `continuation_token`；請參閱[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#long-decodes)或[developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#long-decodes)。
+
+- 以設為 `LOW`、`MEDIUM`（`gemini-4-carbon` 與 `gemini-4-argon` 的預設值）、`HIGH`（`gemini-4-neon`、`gemini-4-neon-cyber-permissive`、`gemini-4-carbon-cyber-permissive` 與 `gemini-4-argon-cyber-permissive` 的預設值）或 `XHIGH`（`gemini-4-neon` 與 `gemini-4-neon-cyber-permissive` 支援）的 `thinking_level`，取代 `thinking_budget` 與 `thinking_level="MINIMAL"`（兩者都會傳回 HTTP `400` 錯誤）。
+
+- 移除明確的 `cached_content` 呼叫；將靜態提示詞前綴（4,096 個 token 或以上）放在提示詞開頭，以便自動進行隱含快取。
+
+- 在所有先前的回合中保留 `thought_signature`（包括 `functionCall` 與最終 `text` 部分），而非在回合之間移除簽章，且在平行工具呼叫中，只將其保留在第一個 `functionCall` 部分上。
+
+- 移除 `temperature`、`top_p`、`top_k`、`frequency_penalty`、`presence_penalty`、`candidate_count`（大於 `1` 的值），以及預先填入的 `model` 回合。
+
+- 如需完整詳細資訊，請參閱 [Migrate from Gemini 3 models](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4.md.txt#migrate)、[developer's guide to Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-neon.md.txt#migration-guide)、[developer's guide to Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-carbon.md.txt#migration-guide) 與 [developer's guide to Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/guides/gemini-4-argon.md.txt#migration-guide)。
 
 ### 從 Gemini 3 Flash Preview 遷移
 

@@ -57,6 +57,7 @@ The following Gemini models support supervised fine-tuning:
 
 #### Click to expand supported models
 
+- [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
 - [Gemini 3.5 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash-lite.md.txt)
 - [Gemini 3.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-flash.md.txt)
 - [Gemini 3.1 Flash-Lite](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-1-flash-lite.md.txt)
@@ -65,7 +66,7 @@ The following Gemini models support supervised fine-tuning:
 - [Gemini 2.5 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/2-5-flash.md.txt)
 
 > [!IMPORTANT]
-> **Important:** For models that support [thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt), set the thinking budget to `0` (for Gemini 2.5 and earlier models) or the thinking level to `MINIMAL` (for Gemini 3 and later models). This can improve performance and reduce costs for tuned tasks. During supervised fine-tuning, the model learns from the training data and omits the thinking process. As a result, the tuned model can perform tuned tasks effectively with little to no thinking budget. To tune multi-step reasoning capabilities with `HIGH` thinking level, use [reinforcement learning fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt).
+> **Important:** For models that support [thinking](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt), set the thinking budget to `0` (for Gemini 2.5 and earlier models), the thinking level to `LOW` (for Gemini 3.8 Flash), or the thinking level to `MINIMAL` (for other Gemini 3 models). This can improve performance and reduce costs for tuned tasks. During supervised fine-tuning, the model adapts to the training data and omits the thinking process. As a result, the tuned model can perform tuned tasks effectively with little to no thinking budget. To tune multi-step reasoning capabilities with `HIGH` thinking level, use [reinforcement learning fine-tuning](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/reinforcement-tuning.md.txt).
 
 ## Limitations
 
@@ -76,6 +77,20 @@ any Service Level Agreement.
 > **Note:** The global region does not support Customer-Managed Encryption Keys (CMEK) and does not support Data Residency Zones (DRZ). Tuned model artifacts (adapters) for global models are stored in the US region because Cloud Storage does not offer a global bucket location.
 
 The following table shows the limitations on supervised fine-tuning datasets:
+
+### Gemini 3.8 Flash
+
+| Specification | Value |
+|---|---|
+| Maximum input and output tokens per training example | 131,072 |
+| Maximum input and output serving tokens | Same as base Gemini model |
+| Maximum number of examples in a validation dataset | 5000 examples or 30% of the number of training examples if there are more than 1000 validation examples |
+| Maximum training dataset file size | 1GB for JSONL |
+| Maximum training dataset size | 10M text-only examples or 300K multimodal examples |
+| Adapter size | Supported values are 1, 2, 4, 8, and 16 |
+| Supported endpoint for model tuning | `us` and `eu` multi-region endpoints only |
+| Supported endpoint for tuned model serving | `us` and `eu` multi-region endpoints, and `global` |
+| UI support | No |
 
 ### Gemini 3.5 Flash
 Gemini 3.5 Flash-Lite
@@ -248,7 +263,7 @@ If you configure the [Gen AI evaluation service](https://docs.cloud.google.com/g
 ## Pricing
 
 Pricing for Gemini supervised fine-tuning
-can be found here: [Gemini Enterprise Agent Platform pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning).
+can be found here: [Gemini Enterprise Agent Platform pricing](https://cloud.google.com/model-garden/pricing#model-tuning).
 
 The number of training tokens is calculated by multiplying the number of tokens in your training dataset
 by the number of epochs. After tuning, inference (prediction request) costs
@@ -256,7 +271,7 @@ for the tuned model still apply. Inference pricing is the same for each stable v
 For more information, see
 [Available Gemini stable model versions](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions.md.txt#stable-versions-available).
 
-If you configure the Gen AI evaluation service to run automatically during tuning, evaluations are charged as batch prediction jobs. For more information, see [Pricing](https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#prediction-prices).
+If you configure the Gen AI evaluation service to run automatically during tuning, evaluations are charged as batch prediction jobs. For more information, see [Pricing](https://cloud.google.com/model-garden/pricing#prediction-prices).
 
 ## What's next
 

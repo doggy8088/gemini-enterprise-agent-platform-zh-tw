@@ -2,7 +2,7 @@
 title: "設定客戶自行管理加密金鑰 (CMEK)"
 original_title: "Configure CMEK"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/sandbox/configure-cmek"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T14:26:15+00:00"
 ---
 
 使用您擁有並控制的 Cloud Key Management Service 金鑰，加密沙箱的靜止資料。
@@ -81,6 +81,9 @@ gcloud kms keys add-iam-policy-binding sandbox-key \
 請替換下列內容：
 
 - `PROJECT_NUMBER`：您的 Google Cloud 專案編號。
+
+> [!CAUTION]
+> **注意：**由於 `service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com` 是專案中所有預設身分代理程式共用的服務帳戶，請在特定的 CMEK 金鑰上授予 `roles/cloudkms.cryptoKeyEncrypterDecrypter`，而非在專案層級授予。
 
 ## 在 Agent Platform 執行個體上啟用 CMEK
 

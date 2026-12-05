@@ -2,7 +2,7 @@
 title: "使用 Terraform"
 original_title: "Use Terraform"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-terraform"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:26+00:00"
 ---
 
 您可以使用 Terraform 以宣告式方式佈建及管理 Agent Runtime 執行個體。使用 Terraform 部署代理程式時，您會透過官方 Google Cloud Terraform provider（[GA provider](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/vertex_ai_reasoning_engine) 或 [Beta provider](https://registry.terraform.io/providers/hashicorp/google-beta/latest/docs/resources/vertex_ai_reasoning_engine)）管理 [`google_vertex_ai_reasoning_engine` 資源](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/projects.locations.reasoningEngines.md.txt)。
@@ -49,11 +49,13 @@ lastmod: "2026-11-20T00:25:38+00:00"
      - **Service Account User**（`roles/iam.serviceAccountUser`）：授予於附加在代理程式上的自訂 runtime 服務帳戶（`google_service_account.agent_runtime_sa`）。授權部署者將該服務帳戶身分附加至已佈建的 `google_vertex_ai_reasoning_engine` 資源。
      - **Storage Object Admin**（`roles/storage.objectAdmin`）或 **Storage Object Viewer**（`roles/storage.objectViewer`）：使用 Python 套件暫存（`package_spec`）將序列化後的代理程式 pickle（`agent.pkl`）與依附元件資訊清單上傳至 Cloud Storage 或從中讀取時需要。
      - **Artifact Registry Writer**（`roles/artifactregistry.writer`）：預先建置自訂容器映像檔並推送（`docker push`）至 Artifact Registry 存放區時需要。
-   - 系統代管的 Agent Runtime Service Agent（`service-<var>PROJECT_NUMBER</var>@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）。
+   - 系統代管的 AI Platform Reasoning Engine Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）。
 
      #### 點按查看必要權限
 
      - **Artifact Registry Reader**（`roles/artifactregistry.reader`）：授權背景的 Agent Runtime 平台基礎架構向 Artifact Registry 驗證，並在 Pod 部署與容器冷啟動期間拉取您的自訂容器映像檔。
+
+     這個服務代理程式由專案中所有未設定[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)或專用[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)的代理程式共用，因此任何獲准在專案中部署或更新代理程式的主體，都能存取授予它的資源。請僅授予它所需的最低平台角色（例如 `roles/artifactregistry.reader`），並為 Secret Manager 密鑰等敏感資源使用專用的自訂服務帳戶或隔離的代理程式身分。
 
      **重要事項：** 在 Terraform 中，您必須明確管理服務代理程式的 IAM 繫結，並確保 `google_vertex_ai_reasoning_engine` 資源包含指向該 IAM 繫結的 `depends_on` 參照。否則，Pod 佈建可能會因競態條件而失敗，並出現 `IMAGE_PULL_BACKOFF`。
 
@@ -402,6 +404,9 @@ Terraform 支援下列 Agent Runtime 部署路徑：
 ## 設定環境變數與密鑰
 
 部署之前，您可以將自訂 runtime 服務帳戶附加至您的代理程式，並傳入環境變數（`env`）或 Secret Manager 參照（`secret_env`）。
+
+> [!CAUTION]
+> **警告：**請將特定密鑰的 `roles/secretmanager.secretAccessor` 授予專用的[自訂服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup.md.txt#custom-service-account)（例如下方的 `agent_runtime_sa`）或隔離的[代理程式身分](https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity.md.txt)，而非共用的預設 AI Platform Reasoning Engine Service Agent（`service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com`）。該服務代理程式由專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用，因此任何獲准在專案中部署或更新代理程式的主體，都能存取授予它的密鑰（即使未使用 `secret_env`，也可直接從代理程式程式碼呼叫 Secret Manager）。對於包含 `secret_env` 的單步驟 `terraform apply` 部署，請使用專用的自訂服務帳戶（例如下方的 `agent_runtime_sa`）；由於 `AGENT_IDENTITY` 主體會在建立代理程式時佈建，因此將 `AGENT_IDENTITY` 與 `secret_env` 搭配使用需要兩步驟套用（先在不含 `secret_env` 的情況下建立引擎，再以 `principal://` 前置詞將密鑰存取權繫結至其已佈建的 `spec[0].effective_identity`，例如 `\"principal://${google_vertex_ai_reasoning_engine.ENGINE_NAME.spec[0].effective_identity}\"`，然後再套用 `secret_env`），並限制引擎的 `aiplatform.reasoningEngines.update` 權限。
 
 下列範例透過 `terraform/main.tf` 檔案設定環境變數（`LOCATION`、`MODEL`、`MODEL_REGION`），並將 API 金鑰從 Secret Manager 安全地傳遞給 runtime 服務帳戶：
 

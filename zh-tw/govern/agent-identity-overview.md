@@ -2,12 +2,10 @@
 title: "Agent Identity 總覽"
 original_title: "Agent Identity Overview"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview"
-lastmod: "2026-11-20T00:25:38+00:00"
+lastmod: "2026-12-04T00:47:31+00:00"
 ---
 
 Agent Identity 為每個代理程式提供以 [SPIFFE 標準](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt#spiffe-identity)為基礎、經過強力證明（attested）的加密身分。透過 Agent Identity，您的代理程式可以安全地向 MCP 伺服器、雲端資源、端點及其他代理程式驗證身分，無論是代表自身行事，或是代表終端使用者行事。Agent Identity 使用[代理程式自身的憑證](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt#agent-credentials)與 [Agent Identity 驗證管理工具](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt#agent-auth-manager)。您可以使用驗證管理工具建立並管理*驗證提供者*（auth providers），也就是用來取得、管理與保護 API 金鑰、OAuth 用戶端 ID、OAuth 用戶端密鑰，以及委派的終端使用者 OAuth token 的特定設定。
-
-與服務帳戶不同，代理程式身分預設不會由多個工作負載共用、無法被模擬（impersonated），也不允許開發人員產生長效的服務帳戶金鑰。為 Google Cloud 產生的存取 token 會以加密方式繫結至代理程式獨一無二的 X.509 憑證，防止 token 遭竊。
 
 Agent Identity 與 [Agent Registry](https://docs.cloud.google.com/agent-registry/overview.md.txt) 及 [Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview.md.txt) 協同運作，協助保護並治理 AI 代理程式。Agent Identity 負責佈建加密身分並管理憑證，Agent Registry 負責編目您環境中的工具與目的地，Agent Gateway 則在代理程式呼叫這些目的地時強制執行存取政策並檢查網路流量。
 
@@ -17,6 +15,12 @@ Agent Identity 與 [Agent Registry](https://docs.cloud.google.com/agent-registry
 - [Gemini Enterprise](https://docs.cloud.google.com/gemini/enterprise/docs.md.txt)
 - [Cloud Run](https://docs.cloud.google.com/run/docs/ai/agent-platform-features.md.txt)
 - [Google Kubernetes Engine](https://docs.cloud.google.com/kubernetes-engine/security/about-agent-identity.md.txt)
+
+## Agent Identity 與服務帳戶的差異
+
+與[服務帳戶](https://docs.cloud.google.com/iam/docs/service-account-overview.md.txt)不同，代理程式身分預設不會由多個工作負載共用、無法被模擬（impersonated），也不允許開發人員產生長效的服務帳戶金鑰。為 Google Cloud 產生的存取 token 會以加密方式繫結至代理程式獨一無二的 X.509 憑證，防止 token 遭竊。
+
+傳統服務帳戶負責驗證確定性的後端工作負載，而 AI 代理程式的行為則像*數位工作者*，會動態推理、呼叫外部工具，並自主行事或代表使用者行事。Agent Identity 不依賴共用憑證或服務帳戶模擬，而是為每個代理程式指派專屬主體，透過 [Agent Identity 驗證管理工具](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview.md.txt#agent-auth-manager)仲介使用者委派的 OAuth token，並在稽核記錄中同時記錄代理程式與委派的使用者。如需詳細比較，請參閱[比較 Agent Identity 與服務帳戶](https://docs.cloud.google.com/iam/docs/compare-agent-identity-service-accounts.md.txt)。
 
 ## 驗證模型
 
@@ -145,6 +149,8 @@ Agent Identity 透過旨在強化安全性的工作流程，驗證並授權代�
 對於在 Google Kubernetes Engine（GKE）以外的 Kubernetes 叢集上執行的代理程式，例如 Amazon Elastic Kubernetes Service（Amazon EKS）、Azure Kubernetes Service（AKS）或 Red Hat OpenShift，您可以使用 [Agent Gateway for cross-cloud](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/governance/agent-gateway-cross-cloud/overview)（有限預覽版）搭配 Workload Identity Federation。您的 Pod 會投射 Kubernetes Service Account（KSA）OpenID Connect（OIDC）token，並透過 Workload Identity Federation 將其交換為 Google Cloud Agent Identity token。設定說明請參閱[為 Agent Gateway for cross-cloud 設定 Workload Identity Federation](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/governance/agent-gateway-cross-cloud/setup#configure-identity-federation)與[附加投射的 KSA OIDC token](https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/governance/agent-gateway-cross-cloud/deploy-agents#attach-projected-tokens)。
 
 ## 後續步驟
+
+- 瞭解如何[比較 Agent Identity 與服務帳戶](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/compare-agent-identity-service-accounts.md.txt)。
 
 - 進一步瞭解[身分委派架構](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture.md.txt)。
 

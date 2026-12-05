@@ -2,7 +2,7 @@
 title: "沙箱環境"
 original_title: "Sandbox Environment"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/managed-agents/sandbox-environment"
-lastmod: "2026-11-21T01:30:52+00:00"
+lastmod: "2026-12-04T00:47:42+00:00"
 ---
 
 > [!WARNING]
@@ -18,7 +18,7 @@ Agent Platform 上的 Managed Agents API 採用標準、隔離的 Linux 沙箱�
 
 - **Bash 終端機：** 提供安全的環境，可執行終端機指令、執行自訂指令碼，以及處理本機檔案。
 
-- **網路隔離：** 預設停用。您可以明確宣告網路 `allowlist`，讓代理程式存取公開網際網路資源或下載外部程式庫。
+- **網路隔離：** 預設停用外部網路存取。您可以明確宣告網路 `allowlist`，讓代理程式存取公開網際網路資源或下載外部程式庫。
 
 - **可擴充的整合功能：** 支援動態匯入自訂功能，包括標準 Web API、Model Context Protocol (MCP) 伺服器，或來自 Skill Registry 的技能。
 

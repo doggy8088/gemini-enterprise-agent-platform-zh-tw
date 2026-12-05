@@ -2,7 +2,7 @@
 title: "代理程式配額"
 original_title: "Agent Quotas"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-quotas"
-lastmod: "2026-11-20T00:25:16+00:00"
+lastmod: "2026-12-04T00:47:48+00:00"
 ---
 
 Gemini Enterprise Agent Platform 使用配額與系統限制，以維持公平的資源
@@ -51,11 +51,11 @@ Cloud Quotas 系統會執行下列工作：
 |---|---|---|
 | 每分鐘建立、刪除或更新 Agent Platform 資源 | 10 | `aiplatform.googleapis.com/reasoning_engine_service_write_requests` |
 | 每分鐘建立、刪除或更新 Agent Platform 非區域（全域或多區域）資源 | 10 | `aiplatform.googleapis.com/non_regional_reasoning_engine_service_write_requests` |
-| 每分鐘建立、刪除或更新 Agent Platform 工作階段 | 100 | `aiplatform.googleapis.com/session_write_requests` |
+| 每分鐘建立、刪除或更新 Agent Platform 工作階段 | 500 | `aiplatform.googleapis.com/session_write_requests` |
 | 每分鐘 `Query` 或 `StreamQuery` Agent Platform | 90 | `aiplatform.googleapis.com/reasoning_engine_service_query_requests` |
-| 每分鐘將事件附加至 Agent Platform 工作階段 | 300 | `aiplatform.googleapis.com/session_event_append_requests` |
-| 每分鐘建立、刪除或更新 Agent Platform 非區域（全域或多區域）工作階段 | 100 | `aiplatform.googleapis.com/non_regional_session_write_requests` |
-| 每分鐘將事件附加至 Agent Platform 非區域（全域或多區域）工作階段 | 300 | `aiplatform.googleapis.com/non_regional_session_event_append_requests` |
+| 每分鐘將事件附加至 Agent Platform 工作階段 | 1000 | `aiplatform.googleapis.com/session_event_append_requests` |
+| 每分鐘建立、刪除或更新 Agent Platform 非區域（全域或多區域）工作階段 | 500 | `aiplatform.googleapis.com/non_regional_session_write_requests` |
+| 每分鐘將事件附加至 Agent Platform 非區域（全域或多區域）工作階段 | 1000 | `aiplatform.googleapis.com/non_regional_session_event_append_requests` |
 | Agent Platform 資源數量上限 | 100 | `aiplatform.googleapis.com/reasoning_engine_service_entities` |
 | Agent Platform 非區域（全域或多區域）資源數量上限 | 100 | `aiplatform.googleapis.com/non_regional_reasoning_engine_service_entities` |
 | 每分鐘建立、刪除或更新 Agent Platform 記憶體資源 | 100 | `aiplatform.googleapis.com/memory_bank_write_requests` |

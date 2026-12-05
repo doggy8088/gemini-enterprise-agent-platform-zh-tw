@@ -2,7 +2,7 @@
 title: "CodeMender"
 original_title: "CodeMender"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender"
-lastmod: "2026-11-24T18:01:27+00:00"
+lastmod: "2026-12-04T00:47:36+00:00"
 ---
 
 > [!WARNING]
@@ -152,6 +152,8 @@ CodeMender 支援下列模型：
 
 #### 點按展開支援的模型
 
+- [Gemini 4 Neon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-neon.md.txt)
+- [Gemini 4 Hydrogen](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-hydrogen.md.txt)
 - [Gemini 4 Carbon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-carbon.md.txt)
 - [Gemini 4 Argon](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/4-argon.md.txt)
 - [Gemini 3.8 Flash](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash.md.txt)
@@ -164,11 +166,12 @@ CodeMender 也支援
 [Gemini 3.8 Flash Cyber](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-cyber.md.txt)、Gemini 4 Argon Cyber Permissive 與 Gemini 4 Carbon for cyber，適用於透過
 [Fairwind Program](https://deepmind.google/fairwind-program/) 取得存取權的客戶。
 
-Gemini 4 Argon（`gemini-4-argon`）與 Gemini 4 Carbon
-（`gemini-4-carbon`）包含內建的網路安全防護功能，
+Gemini 4 Argon（`gemini-4-argon`）、Gemini 4 Carbon
+（`gemini-4-carbon`）與 Gemini 4 Hydrogen
+（`gemini-4-hydrogen`）包含內建的網路安全防護功能，
 可能會封鎖涉及攻擊程式產生或弱點驗證的請求。
-`gemini-4-argon` 或 `gemini-4-carbon` 上的任何安全性封鎖
-都會自動觸發對 Gemini 3.8 Flash Cyber
+`gemini-4-argon`、`gemini-4-carbon` 或 `gemini-4-hydrogen`
+上的任何安全性封鎖都會自動觸發對 Gemini 3.8 Flash Cyber
 （`gemini-3.8-flash-cyber`）的重試，如果您的專案
 無法存取 Gemini 3.8 Flash Cyber，則會改為退回
 Gemini 3.8 Flash（`gemini-3.8-flash`）。
@@ -242,12 +245,14 @@ Tokens: 40k in / 12k out / 60k total
 - Gemini 4 Argon Cyber Permissive：`--model gemini-4-argon-cyber-permissive`
 - Gemini 4 Carbon：`--model gemini-4-carbon`
 - Gemini 4 Carbon for cyber：`--model gemini-4-carbon-cyber-permissive`
+- Gemini 4 Hydrogen：`--model gemini-4-hydrogen`
+- Gemini 4 Neon：`--model gemini-4-neon`
 - Gemini 3.7 Flash：`--model gemini-3.7-flash`（於 2027 年 1 月 28 日淘汰）
-- Gemini 3.6 Flash：`--model gemini-3.6-flash`（已淘汰；於 2026 年 11 月 19 日淘汰）
+- Gemini 3.6 Flash：`--model gemini-3.6-flash`（已淘汰；自 2026 年 11 月 19 日起封鎖新專案與未啟用的專案；於 2027 年 1 月 28 日淘汰）
 - Gemini 3.5 Flash：`--model gemini-3.5-flash`
 - Gemini 3.1 Pro Preview：`--model gemini-3.1-pro-preview`
 
-已淘汰的模型在淘汰日期前仍可使用，CLI 在您使用時會列印
+對於啟用中的專案，已淘汰的模型在淘汰日期前仍可使用，CLI 在您使用時會列印
 警告。模型淘汰後，使用該模型的請求將會失敗。
 請在淘汰日期前切換到 Gemini 3.8 Flash。
 

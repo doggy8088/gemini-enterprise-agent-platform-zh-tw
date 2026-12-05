@@ -2,7 +2,7 @@
 title: "Content"
 original_title: "Content"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Content"
-lastmod: "2026-11-16T17:38:26+00:00"
+lastmod: "2026-12-02T17:02:43+00:00"
 ---
 
 訊息的結構化資料內容。
@@ -31,7 +31,9 @@ lastmod: "2026-11-16T17:38:26+00:00"
 
 Base64 編碼的字串。
 `mediaResolution` ``object (`MediaResolution`)`` 每個部分的媒體解析度。輸入媒體的媒體解析度。
-`mediaProcessing` ``enum (`MediaProcessing`)`` 選填。模型處理此部分的媒體以利理解的方式。僅對影片部分有意義（`inlineData` 或 `fileData` 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+`mediaProcessing` ``enum (`MediaProcessing`)`` 選填。模型用來處理此部分媒體的策略。僅對影片部分有意義（`inlineData` 或 `fileData` 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+`toolCall` ``object (`ToolCall`)`` 選填。伺服器端工具呼叫。當模型預測應在伺服器上執行的工具呼叫時，便會填入此欄位。用戶端應將此訊息回傳給 API。
+`toolResponse` ``object (`ToolResponse`)`` 選填。伺服器端 `ToolCall` 執行的輸出。用戶端會以執行對應 `ToolCall` 的結果填入此欄位。
 `data` `Union type` 必要。具有相關資料類型的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `text` `string` 選填。此部分的文字內容。從 VSCode Gemini Code Assist 擴充功能傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。例如 `@my-repo` 會由 IDE 代理程式轉換為 `**my-repo**` 並傳送。
 `inlineData` ``object (`Blob`)`` 選填。此部分的內嵌資料內容。可用於在請求中加入圖片、音訊或影片。
 `fileData` ``object (`FileData`)`` 選填。此部分以 URI 為基礎的資料。可用於加入 Google Cloud Storage 中的檔案。
@@ -44,7 +46,7 @@ Base64 編碼的字串。
 
 | JSON representation |
 |---|
-| ``` { "thought": boolean, "thoughtSignature": string, "mediaResolution": { object (`MediaResolution`) }, "mediaProcessing": enum (`MediaProcessing`), // data "text": string, "inlineData": { object (`Blob`) }, "fileData": { object (`FileData`) }, "functionCall": { object (`FunctionCall`) }, "functionResponse": { object (`FunctionResponse`) }, "executableCode": { object (`ExecutableCode`) }, "codeExecutionResult": { object (`CodeExecutionResult`) } // Union type // metadata "videoMetadata": { object (`VideoMetadata`) } // Union type } ``` |
+| ``` { "thought": boolean, "thoughtSignature": string, "mediaResolution": { object (`MediaResolution`) }, "mediaProcessing": enum (`MediaProcessing`), // data "text": string, "inlineData": { object (`Blob`) }, "fileData": { object (`FileData`) }, "functionCall": { object (`FunctionCall`) }, "functionResponse": { object (`FunctionResponse`) }, "executableCode": { object (`ExecutableCode`) }, "codeExecutionResult": { object (`CodeExecutionResult`) }, "toolCall": { object (`ToolCall`) }, "toolResponse": { object (`ToolResponse`) } // Union type // metadata "videoMetadata": { object (`VideoMetadata`) } // Union type } ``` |
 
 ## FileData
 
@@ -108,13 +110,14 @@ Base64 編碼的字串。
 `FunctionResponsePart` 由具有相關資料類型的資料組成。`FunctionResponsePart` 只能包含 `FunctionResponsePart.data` 中可接受的類型之一。
 
 若 `inlineData` 欄位填入原始位元組，`FunctionResponsePart` 必須具有固定的 IANA MIME 類型，以識別媒體的類型與子類型。
-欄位 `data` `Union type` 函式回應部分的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `inlineData` ``object (`FunctionResponseBlob`)`` 內嵌媒體位元組。
+欄位 `mediaProcessing` ``enum (`MediaProcessing`)`` 選填。模型用來處理此部分媒體的策略。此欄位僅對影片部分有意義（`inlineData` 或 `fileData` 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+`data` `Union type` 函式回應部分的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： `inlineData` ``object (`FunctionResponseBlob`)`` 內嵌媒體位元組。
 `fileData` ``object (`FunctionResponseFileData`)`` 以 URI 為基礎的資料。
 互斥欄位結束。
 
 | JSON representation |
 |---|
-| ``` { // data "inlineData": { object (`FunctionResponseBlob`) }, "fileData": { object (`FunctionResponseFileData`) } // Union type } ``` |
+| ``` { "mediaProcessing": enum (`MediaProcessing`), // data "inlineData": { object (`FunctionResponseBlob`) }, "fileData": { object (`FunctionResponseFileData`) } // Union type } ``` |
 
 ## FunctionResponseBlob
 
@@ -158,6 +161,28 @@ Base64 編碼的字串。
 | JSON representation |
 |---|
 | ``` { "language": enum (`Language`), "code": string, "id": string } ``` |
+
+## ToolCall
+
+模型傳回的預測伺服器端 `ToolCall`。此訊息包含模型想要呼叫的工具相關資訊。用戶端不應執行此 `ToolCall`。相反地，用戶端應在後續回合中，於 `Content` 訊息內將此 `ToolCall` 連同對應的 `ToolResponse` 一併傳回 API。
+欄位 `id` `string` 選填。工具呼叫的唯一識別碼。伺服器會傳回具有相符 `id` 的工具回應。
+`toolType` ``enum (`ToolType`)`` 選填。所呼叫工具的類型。
+`args` ``object (`Struct` format)`` 選填。工具呼叫引數。範例：{"arg1" : "value1", "arg2" : "value2" , ...}
+
+| JSON representation |
+|---|
+| ``` { "id": string, "toolType": enum (`ToolType`), "args": { object } } ``` |
+
+## ToolResponse
+
+伺服器端 `ToolCall` 執行的輸出。此訊息包含由模型的 `ToolCall` 所啟動的工具呼叫結果。用戶端應在後續回合中，於 `Content` 訊息內將此 `ToolResponse` 連同對應的 `ToolCall` 一併傳回 API。
+欄位 `id` `string` 選填。此回應所對應的工具呼叫識別碼。
+`toolType` ``enum (`ToolType`)`` 選填。所呼叫工具的類型，與對應 `ToolCall` 中的 `toolType` 相符。
+`response` ``object (`Struct` format)`` 選填。工具回應。
+
+| JSON representation |
+|---|
+| ``` { "id": string, "toolType": enum (`ToolType`), "response": { object } } ``` |
 
 ## VideoMetadata
 

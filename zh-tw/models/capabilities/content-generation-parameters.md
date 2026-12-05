@@ -2,7 +2,7 @@
 title: "內容生成參數"
 original_title: "Content Generation Parameters"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/content-generation-parameters"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T15:36:56+00:00"
 ---
 
 本頁說明您可以對模型發出請求時設定的選用取樣參數。每個模型可用的參數可能不同。詳情請參閱[參考文件](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt#generationconfig)。
@@ -66,7 +66,9 @@ temperature 至至少 `0.1` 可能改善結果。
 ### 輸出 token 上限
 
 設定 [`maxOutputTokens`](https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/inference.md.txt#maxOutputTokens) 可限制回應中生成的 token 數量。一個 token 約為四個字元，因此 100
-個 token 約相當於 60 到 80 個單字。設定較低的值可限制回應的長度。
+個 token 約相當於 60 到 80 個單字。對於非思考模型，設定較低的值可限制回應的長度。
+
+對於思考模型，`maxOutputTokens` 同時涵蓋內部思考 token 與可見輸出 token。如果思考過程耗盡整個上限，模型會以 `MAX_TOKENS` 完成原因停止，並回傳截斷或空白的輸出。如要在不截斷回應的前提下降低延遲或 token 用量，請降低思考層級或預算，而非設定較低的 `maxOutputTokens` 值。詳情請參閱[Token 限制](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking.md.txt#token-limits)。
 
 ### 停止序列
 
@@ -185,7 +187,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 
     client = genai.Client(http_options=HttpOptions(api_version="v1"))
     response = client.models.generate_content(
-        model="gemini-3.5-flash",
+        model="gemini-3.8-flash",
         contents="Why is the sky blue?",
         # See the SDK documentation at
         # https://googleapis.github.io/python-genai/genai.html#genai.types.GenerateContentConfig
@@ -248,7 +250,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
     		return fmt.Errorf("failed to create genai client: %w", err)
     	}
 
-    	modelName := "gemini-2.5-flash"
+    	modelName := "gemini-3.8-flash"
     	contents := genai.Text("Why is the sky blue?")
     	// See the documentation: https://pkg.go.dev/google.golang.org/genai#GenerateContentConfig
     	config := &genai.GenerateContentConfig{
@@ -327,7 +329,7 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
       };
 
       const response = await client.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: 'Why is the sky blue?',
         config: config,
       });

@@ -2,7 +2,7 @@
 title: "設定 GKE 輸出"
 original_title: "Set Up GKE Egress"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress"
-lastmod: "2026-11-20T00:25:24+00:00"
+lastmod: "2026-12-04T00:47:13+00:00"
 ---
 
 > [!WARNING]
@@ -21,16 +21,16 @@ lastmod: "2026-11-20T00:25:24+00:00"
 > For more information, see the
 > [launch stage descriptions](https://cloud.google.com/products/#product-launch-stages).
 
-本文件說明如何為 Google Kubernetes Engine (GKE) 設定 Agent Gateway，以治理並保護來自您 GKE 叢集上執行的自行管理 AI 代理程式的對外（輸出）流量。
+本文件說明如何在 Google Kubernetes Engine (GKE) 上設定 Agent Gateway，以對您 GKE 叢集上執行的 AI 代理程式提供受治理的代理程式對外存取。
 
-若要建立完整的輸出資料路徑，您會結合多項 Google Cloud 與 GKE 網路服務。此設定會將您的代理程式流量路由至安全的正向 Proxy，由其執行您的政策並淨化內容。
+若要建立完整的對外資料路徑，您會結合多項 Google Cloud 與 GKE 網路服務。此設定會將您的代理程式流量路由至安全的正向 Proxy，由其執行您的政策並淨化內容。
 
 若要保護對外代理程式流量，請完成下列步驟：
 
 1. [啟用 GKE 環境 Proxy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#enable-gke-ambient)。
 2. [建立 Secure Web Proxy](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#create-swp-name)。
 3. [設定 mTLS 驗證](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-mtls)。
-4. [建立輸出 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#create-egress-gateway)。
+4. [建立用於受治理的代理程式對外存取的 Agent Gateway](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress#create-egress-gateway)。
 5. [在 GKE 中設定輸出重新導向](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-egress-redirection)。
 6. [設定授權與內容安全政策](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress.md.txt#configure-auth-csp)。
 
@@ -38,7 +38,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
 
 ## 事前準備
 
-在設定輸出治理之前，請先完成下列先決條件：
+在設定用於受治理的代理程式對外存取的 Agent Gateway 之前，請先完成下列先決條件：
 
 1. 完成 [Agent Gateway on GKE 總覽](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview.md.txt#prereqs)中的共通先決條件。
 2. 工作負載設定：向 Agent Registry 註冊您的工作負載，並以 SPIFFE 身分部署。將下列內容儲存為 `agent.yaml`，並套用到您的叢集：
@@ -87,9 +87,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
    - `KSA_NAME`：Kubernetes 服務帳戶的名稱。
    - `NAMESPACE`：服務帳戶所在的命名空間。
    - `AGENT_NAME`：代理程式部署的名稱。
-   - `AGENT_IMAGE`：代理程式的容器映像。
-   - `CONTAINER_NAME`：代理程式容器的名稱。
-   - `ORG_ID`：您的 Google Cloud 機構 ID。
+   - `TRUST_DOMAIN`：您的資源階層的信任網域。若專案屬於某機構，請使用 `agents.global.org-ORGANIZATION_ID.system.id.goog`。若專案不屬於任何機構，請使用 `agents.global.proj-PROJECT_NUMBER.system.id.goog`。
 
    > [!NOTE]
    > **注意：** 如果您的代理程式應用程式程式碼需要使用來自中繼資料伺服器的繫結 token 直接呼叫 Google Cloud API，或執行直接的 Agent-to-Agent (A2A) mTLS 驗證，您也必須在 Pod 範本中加入 `iam.gke.io/inject-podcertificates: "true"` 註解。
@@ -199,7 +197,7 @@ lastmod: "2026-11-20T00:25:24+00:00"
    ```
 
    請替換下列項目：
-   - `PROJECT_NUMBER`：您的專案編號。將 `PROJECT_NUMBER` 換成您的專案編號。
+   - `PROJECT_NUMBER`：您的專案編號。
    - `REGION`：CA 集區所在的區域。
    - `CA_POOL_NAME`：CA 集區的名稱。
 6. 匯出 CA 憑證。TrustConfig 會在後續步驟中使用它：
@@ -339,10 +337,11 @@ lastmod: "2026-11-20T00:25:24+00:00"
        ```
 
     請替換下列項目：
-    - `IP_ADDRESS`：Proxy 的 IP 位址。
+    - `SWP_NAME`：您的 Secure Web Proxy 名稱。
+    - `IP_ADDRESS`：`SUBNETWORK` 主要 IP 範圍中未使用的內部 IPv4 位址。或者，您也可以省略 `addresses` 欄位，讓 Secure Web Proxy 自動從 `SUBNETWORK` 分配未使用的 IP 位址。
     - `CERTIFICATE_NAME`：您先前建立的 Certificate Manager 憑證名稱（例如 `swp-cert`）。
-    - `NETWORK`：VPC 網路的名稱。
-    - `SUBNETWORK`：子網路的名稱。
+    - `NETWORK`：您的 GKE 叢集與僅供 Proxy 使用的子網路所在的 VPC 網路名稱（例如 `default`）。
+    - `SUBNETWORK`：`REGION` 中標準（`PRIVATE`）VPC 子網路的名稱，Secure Web Proxy 會從該子網路分配 Proxy IP 位址（例如 `default`）。請勿在此指定 `REGIONAL_MANAGED_PROXY` 僅供 Proxy 使用的子網路；Secure Web Proxy 會自動探索 `REGION` 中的僅供 Proxy 使用的子網路。
     - `EXPLICIT_ROUTING_MODE`：路由模式。對於 Agent Gateway，此值必須為 `EXPLICIT_ROUTING_MODE`。
     - `SERVER_TLS_POLICY_NAME`：您的 Server TLS 政策名稱。
 
@@ -378,9 +377,9 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
     --use-default-shared-ca
 ```
 
-## 建立輸出 Agent Gateway
+## 建立用於受治理的代理程式對外存取的 Agent Gateway
 
-在 Agent Platform 中建立輸出 Agent Gateway 資源，並將其連線至您的 Secure Web Proxy。
+在 Agent Platform 中建立 Agent Gateway 資源，並將其連線至您的 Secure Web Proxy。
 
 1. 將下列資訊清單儲存為名為 `agent-gateway.yaml` 的檔案：
 
@@ -393,6 +392,8 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
      resourceUris:
      - "projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME"
    ```
+
+   `selfManaged` 區塊會將 Agent Gateway 附加至由您部署與執行的 Proxy，在此即為您的 Secure Web Proxy 執行個體。`resourceUris` 欄位會列出該 Secure Web Proxy 執行個體。
 
    請替換下列項目：
    - 將 `GATEWAY_NAME` 換成 Gateway 的名稱——例如 `my-agent-egress-gateway`。
@@ -625,9 +626,18 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
 3. 若要驗證 IAP 回應，請執行下列測試指令：
 
    ```bash
-   echo -n "no identity -> example.com: "; kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b; echo
-   echo -n "agent       -> example.com: "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b; echo
-   echo -n "agent       -> www.google.com (no IAP match): "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem https://www.google.com/
+   echo -n "no identity -> example.com: "
+   kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b
+   echo
+
+   echo -n "agent       -> example.com: "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b
+   echo
+
+   echo -n "agent       -> www.google.com (no IAP match): "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem "https://www.google.com/"
    ```
 
    預期輸出：
@@ -637,12 +647,12 @@ gcloud iam workload-identity-pools update PROJECT_ID.svc.id.goog \
 
 ### 將內容安全委派給 Model Armor
 
-若要防範對外流量中的提示詞注入與機敏資料外洩，您可以將 Google Cloud Model Armor 綁定到您的輸出 Gateway。
+若要防範對外流量中的提示詞注入與敏感資料外洩，您可以將 Google Cloud Model Armor 繫結至您的 Agent Gateway。
 
 1. 將必要角色授予 Agent Gateway 服務帳戶或 Service Extensions 服務帳戶。
 
    > [!NOTE]
-   > **注意：** 對於自我管理的 Gateway，此帳戶使用 `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com` 格式。
+   > **注意：** 此帳戶使用 `service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com` 格式。
 
    ```bash
    gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \

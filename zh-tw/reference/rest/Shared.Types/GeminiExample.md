@@ -2,7 +2,7 @@
 title: "GeminiExample"
 original_title: "GeminiExample"
 source_url: "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/GeminiExample"
-lastmod: "2026-11-16T17:38:26+00:00"
+lastmod: "2026-12-02T17:02:43+00:00"
 ---
 
 Vertex Multimodal 資料集所使用的 Gemini 範例格式。
@@ -289,10 +289,11 @@ ExaAiSearch 工具類型。使用 Exa.ai 搜尋引擎進行接地的工具。
 工具設定。此設定供請求中提供的所有工具共用。
 欄位 `functionCallingConfig` ``object (`FunctionCallingConfig`)`` 選填。函式呼叫設定。
 `retrievalConfig` ``object (`RetrievalConfig`)`` 選填。擷取設定。
+`includeServerSideToolInvocations` `boolean` 選填。若為 true，API 回應會在 `Content` 訊息中包含伺服器端工具呼叫與回應。如此一來，用戶端便可觀察伺服器的工具互動情形。
 
 | JSON representation |
 |---|
-| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) } } ``` |
+| ``` { "functionCallingConfig": { object (`FunctionCallingConfig`) }, "retrievalConfig": { object (`RetrievalConfig`) }, "includeServerSideToolInvocations": boolean } ``` |
 
 ## RetrievalConfig
 
