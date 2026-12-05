@@ -110,7 +110,7 @@ Terms</a>.</p>
 <p>由於 AI 代理程式會根據使用者提示詞動態決定執行路徑，其網路相依關係會即時變化。Agent Gateway 提供集中式治理模型，用於保護、管理與監控這類動態的代理程式流量。</p>
 <p>本文件適用對象為負責管理與保護 GKE 基礎架構的平台工程師，以及在 GKE 上建構與部署 AI 代理程式的開發人員。</p>
 <h2 id="agent-gateway">為什麼要使用 Agent Gateway？</h2>
-<p>Agent Gateway for GKE 提供一致的使用者體驗，用於治理自行管理、託管於 GKE 的代理程式，並在整個機群的所有代理程式互動中集中強制執行治理與存取政策。</p>
+<p>Agent Gateway for GKE 提供一致的使用者體驗，用於治理託管於 GKE 的代理程式，並在整個機群的所有代理程式互動中集中強制執行治理與存取政策。</p>
 <ul>
 <li><strong>套用語意脈絡：</strong> 落實零信任原則。Gateway 不再侷限於防火牆規則，而是將每次互動的語意脈絡、意圖與酬載內容（提示詞／回應）一併納入考量。</li>
 <li><strong>複合授權：</strong> 解決「身分必要性」問題。安全模型可處理複合授權，強制執行同時驗證代理程式身分（程式碼是否可信？）與使用者身分（該使用者是否具有權限？）的政策，適用於代理程式代表使用者行事的情境。</li>
@@ -134,10 +134,10 @@ Terms</a>.</p>
   binding</a>：</strong> 用於將可自訂的授權與內容安全擴充功能（例如 Model Armor）附加至 Agent Gateway 以評估酬載的機制。</li>
 </ul>
 <h2 id="_2">運作方式</h2>
-<p>您可以將 Agent Gateway 與 Google Cloud 網路服務組合使用，針對輸入與輸出兩種流量模式，保護特定的代理式互動流程。</p>
+<p>您可以將 Agent Gateway 與 Google Cloud 網路服務組合使用，以兩個方向保護代理式互動流程。</p>
 <ul>
-<li><strong>輸出（代理程式至任意位置）：</strong> 將代理程式的輸出請求安全地路由至外部服務、工具與其他代理程式。您可以設定 GKE ambient proxy，攔截流量並將其重新導向至 Google Cloud Secure Web Proxy (SWP)。SWP 會強制執行您的安全政策、執行 TLS 檢查，並讓您將存取決策委派給 Google Cloud Identity-Aware Proxy (IAP) (IAP) 或自訂擴充功能。</li>
-<li><strong>輸入（用戶端至代理程式或 MCP 伺服器）：</strong> 管理外部用戶端與 Google 託管服務如何與您在 GKE 叢集中自行管理的代理程式互動。您可以佈建標準的 Google Cloud Application Load Balancer (GKE Gateway)，並使用 Kubernetes 自訂資源套用全方位的防護措施。您可以使用 <code>GCPAuthzPolicy</code> 強制執行身分、中繼資料與 MCP 工具 RBAC 控制，並使用 <code>GCPExtensionBinding</code> 進行酬載評估與委派式防護措施（例如 Model Armor）。</li>
+<li><strong>用於受治理的代理程式對外存取的 Agent Gateway（代理程式至任意位置）：</strong> 將代理程式的輸出請求安全地路由至外部服務、工具與其他代理程式。您可以設定 GKE ambient proxy，攔截流量並將其重新導向至 Google Cloud Secure Web Proxy (SWP)。SWP 會強制執行您的安全政策、執行 TLS 檢查，並讓您將存取決策委派給 Google Cloud Identity-Aware Proxy (IAP) (IAP) 或自訂擴充功能。</li>
+<li><strong>用於受治理的用戶端存取的 Agent Gateway（用戶端至代理程式或 MCP 伺服器）：</strong> 管理外部用戶端與 Google 託管服務如何與您在 GKE 叢集中的代理程式互動。您可以佈建標準的 Google Cloud Application Load Balancer (GKE Gateway)，並使用 Kubernetes 自訂資源套用全方位的防護措施。您可以使用 <code>GCPAuthzPolicy</code> 強制執行身分、中繼資料與 MCP 工具 RBAC 控制，並使用 <code>GCPExtensionBinding</code> 進行酬載評估與委派式防護措施（例如 Model Armor）。</li>
 </ul>
 <h2 id="_3">支援的版本與區域</h2>
 <p>您的叢集必須執行 GKE 1.37.2-gke.1042000 以上版本，該版本可在 Rapid 發布管道取得。</p>
@@ -147,7 +147,7 @@ Terms</a>.</p>
 <li><code>us-central1</code></li>
 </ul>
 <h2 id="agent-gateway_1">何時使用 Agent Gateway</h2>
-<p>如果您要在 GKE 叢集上部署自行管理的 AI 代理程式，且需要達成下列任一目標，就適合使用 Agent Gateway：</p>
+<p>如果您要在 GKE 叢集上部署 AI 代理程式，且需要達成下列任一目標，就適合使用 Agent Gateway：</p>
 <ul>
 <li>保護並治理代理程式與使用者、其他代理程式，以及外部工具與服務的互動方式。</li>
 <li>維持嚴格的安全態勢，同時不拖慢開發人員的速度。</li>
@@ -156,7 +156,7 @@ Terms</a>.</p>
 <li>套用 AI 專屬的防護措施，例如提示詞淨化。</li>
 </ul>
 <h2 id="_4">必要條件與需求</h2>
-<p>在設定輸入或輸出治理之前，請先完成下列必要條件：</p>
+<p>在設定用於受治理的用戶端存取或受治理的代理程式對外存取的 Agent Gateway 之前，請先完成下列必要條件：</p>
 <ol>
 <li>啟用必要的 API：</li>
 </ol>
@@ -198,11 +198,11 @@ Terms</a>.</p>
 <h2 id="_5">後續步驟</h2>
 <ul>
 <li>如要向 Agent Registry 註冊您的代理程式，請參閱<a href="https://docs.cloud.google.com/agent-registry/register-agents.md.txt">註冊 GKE 託管的代理程式</a>。</li>
-<li>如要保護並治理代理程式的輸出流量，請參閱<a href="../../govern/gateways/set-up-gke-egress.html">在 GKE 上設定代理程式輸出治理</a>。</li>
-<li>如要保護並治理代理程式的輸入流量，請參閱<a href="../../govern/gateways/set-up-gke-ingress.html">在 GKE 上設定代理程式輸入治理</a>。</li>
+<li>如要保護並治理代理程式的輸出流量，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress">在 GKE 上設定用於受治理的代理程式對外存取的 Agent Gateway</a>。</li>
+<li>如要保護並治理代理程式的輸入流量，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-ingress">在 GKE 上設定用於受治理的用戶端存取的 Agent Gateway</a>。</li>
 <li>如要監控代理程式的流量與行為，請參閱<a href="../../govern/gateways/monitor-agent-gateway.html">監控 Agent Gateway 流量</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview" target="_blank" rel="noopener">GKE Overview</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview" target="_blank" rel="noopener">GKE Overview</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-gateway">為什麼要使用 Agent Gateway？</a></li><li class="l2"><a href="#_1">核心概念</a></li><li class="l2"><a href="#_2">運作方式</a></li><li class="l2"><a href="#_3">支援的版本與區域</a></li><li class="l2"><a href="#agent-gateway_1">何時使用 Agent Gateway</a></li><li class="l2"><a href="#_4">必要條件與需求</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
 </div>

@@ -130,6 +130,7 @@ Gemini</a>。</p>
 <p>下列 Gemini 模型支援監督式微調：</p>
 <h4 id="click-to-expand-supported-models">Click to expand supported models</h4>
 <ul>
+<li><a href="../../models/gemini/3-8-flash.html">Gemini 3.8 Flash</a></li>
 <li><a href="../../models/gemini/3-5-flash-lite.html">Gemini 3.5 Flash-Lite</a></li>
 <li><a href="../../models/gemini/3-5-flash.html">Gemini 3.5 Flash</a></li>
 <li><a href="../../models/gemini/3-1-flash-lite.html">Gemini 3.1 Flash-Lite</a></li>
@@ -139,7 +140,7 @@ Gemini</a>。</p>
 </ul>
 <blockquote>
 <p>[!IMPORTANT]
-<strong>重要：</strong> 對於支援<a href="../../models/thinking.html">思考</a>的模型，請將思考預算設為 <code>0</code>（Gemini 2.5 與更早的模型），或將思考等級設為 <code>MINIMAL</code>（Gemini 3 與更新的模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會從訓練資料中學習，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 <code>HIGH</code> 思考等級微調多步驟推理能力，請使用<a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>。</p>
+<strong>重要：</strong> 對於支援<a href="../../models/thinking.html">思考</a>的模型，請將思考預算設為 <code>0</code>（Gemini 2.5 與更早的模型）、將思考等級設為 <code>LOW</code>（Gemini 3.8 Flash），或將思考等級設為 <code>MINIMAL</code>（其他 Gemini 3 模型）。這可以提升微調任務的效能並降低成本。在監督式微調期間，模型會適應訓練資料，並省略思考過程。因此，微調過的模型只需很少甚至不需思考預算，就能有效執行微調任務。如要以 <code>HIGH</code> 思考等級微調多步驟推理能力，請使用<a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>。</p>
 </blockquote>
 <h2 id="limitations">Limitations</h2>
 <p>監督式微調不是 Covered Service，且不在任何服務等級協議的 SLO 涵蓋範圍內。</p>
@@ -148,6 +149,53 @@ Gemini</a>。</p>
 <strong>注意：</strong> 全域區域不支援客戶管理的加密金鑰（CMEK），也不支援資料駐留區（DRZ）。由於 Cloud Storage 不提供全域值區位置，全域模型的微調模型產物（adapter）會儲存在 US 區域。</p>
 </blockquote>
 <p>下表顯示監督式微調資料集的限制：</p>
+<h3 id="gemini-38-flash">Gemini 3.8 Flash</h3>
+<table>
+<thead>
+<tr>
+<th>Specification</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maximum input and output tokens per training example</td>
+<td>131,072</td>
+</tr>
+<tr>
+<td>Maximum input and output serving tokens</td>
+<td>Same as base Gemini model</td>
+</tr>
+<tr>
+<td>Maximum number of examples in a validation dataset</td>
+<td>5000 examples or 30% of the number of training examples if there are more than 1000 validation examples</td>
+</tr>
+<tr>
+<td>Maximum training dataset file size</td>
+<td>1GB for JSONL</td>
+</tr>
+<tr>
+<td>Maximum training dataset size</td>
+<td>10M text-only examples or 300K multimodal examples</td>
+</tr>
+<tr>
+<td>Adapter size</td>
+<td>Supported values are 1, 2, 4, 8, and 16</td>
+</tr>
+<tr>
+<td>Supported endpoint for model tuning</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints only</td>
+</tr>
+<tr>
+<td>Supported endpoint for tuned model serving</td>
+<td><code>us</code> and <code>eu</code> multi-region endpoints, and <code>global</code></td>
+</tr>
+<tr>
+<td>UI support</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
 <h3 id="gemini-35-flash">Gemini 3.5 Flash</h3>
 <p>Gemini 3.5 Flash-Lite</p>
 <table>
@@ -397,19 +445,19 @@ Gemini</a>。</p>
 <p>配額會針對同時執行的微調工作數量強制執行。每個專案都附有預設配額，至少可執行一個微調工作。這是全域配額，由所有可用區域與支援的模型共用。如果你想同時執行更多工作，需要為 <code>Global concurrent tuning jobs</code> <a href="https://docs.cloud.google.com/docs/quota_detail/view_manage#requesting_higher_quota">申請額外配額</a>。</p>
 <p>如果你設定 <a href="../../models/evaluation-overview.html">Gen AI evaluation service</a> 在微調期間自動執行評估，請參閱 <a href="../../models/quotas.html#eval-quotas">Gen AI evaluation service quotas</a>。</p>
 <h2 id="pricing">Pricing</h2>
-<p>Gemini 監督式微調的定價可在此處查看：<a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#model-tuning">Gemini Enterprise Agent Platform pricing</a>。</p>
+<p>Gemini 監督式微調的定價可在此處查看：<a href="https://cloud.google.com/model-garden/pricing#model-tuning">Gemini Enterprise Agent Platform pricing</a>。</p>
 <p>訓練 token 數的計算方式，是將訓練資料集中的 token 數乘以 epoch 數。微調之後，微調過模型的推論（預測請求）費用仍會適用。每個 Gemini 穩定版本的推論定價都相同。如需更多資訊，請參閱
 <a href="../../models/model-versions.html#stable-versions-available">Available Gemini stable model versions</a>。</p>
-<p>如果你設定 Gen AI evaluation service 在微調期間自動執行，評估會以批次預測工作的形式計費。如需更多資訊，請參閱 <a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing#prediction-prices">Pricing</a>。</p>
+<p>如果你設定 Gen AI evaluation service 在微調期間自動執行，評估會以批次預測工作的形式計費。如需更多資訊，請參閱 <a href="https://cloud.google.com/model-garden/pricing#prediction-prices">Pricing</a>。</p>
 <h2 id="whats-next">What's next</h2>
 <ul>
 <li>了解如何<a href="../../models/tuning/supervised-tuning/use.html">使用監督式微調來微調 Gemini 模型</a>。</li>
 <li>了解<a href="../../models/tuning/reinforcement-tuning.html">強化學習微調</a>。</li>
 <li>了解如何<a href="../../models/deploy/overview.html#deploy-a-tuned-model">部署微調過的 Gemini 模型</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning" target="_blank" rel="noopener">Supervised Tuning</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tuning/supervised-tuning" target="_blank" rel="noopener">Supervised Tuning</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#supported-models">Supported models</a></li><li class="l3"><a href="#click-to-expand-supported-models">Click to expand supported models</a></li><li class="l2"><a href="#limitations">Limitations</a></li><li class="l3"><a href="#gemini-35-flash">Gemini 3.5 Flash</a></li><li class="l3"><a href="#gemini-31-flash-lite">Gemini 3.1 Flash-Lite</a></li><li class="l3"><a href="#gemini-25-flash">Gemini 2.5 Flash</a></li><li class="l3"><a href="#gemini-25-pro">Gemini 2.5 Pro</a></li><li class="l2"><a href="#known-issues">Known issues</a></li><li class="l2"><a href="#use-cases-for-using-supervised-fine-tuning">Use cases for using supervised fine-tuning</a></li><li class="l2"><a href="#configure-a-tuning-job-region">Configure a tuning job region</a></li><li class="l2"><a href="#evaluating-tuned-models">Evaluating tuned models</a></li><li class="l2"><a href="#quota">Quota</a></li><li class="l2"><a href="#pricing">Pricing</a></li><li class="l2"><a href="#whats-next">What&#x27;s next</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#supported-models">Supported models</a></li><li class="l3"><a href="#click-to-expand-supported-models">Click to expand supported models</a></li><li class="l2"><a href="#limitations">Limitations</a></li><li class="l3"><a href="#gemini-38-flash">Gemini 3.8 Flash</a></li><li class="l3"><a href="#gemini-35-flash">Gemini 3.5 Flash</a></li><li class="l3"><a href="#gemini-31-flash-lite">Gemini 3.1 Flash-Lite</a></li><li class="l3"><a href="#gemini-25-flash">Gemini 2.5 Flash</a></li><li class="l3"><a href="#gemini-25-pro">Gemini 2.5 Pro</a></li><li class="l2"><a href="#known-issues">Known issues</a></li><li class="l2"><a href="#use-cases-for-using-supervised-fine-tuning">Use cases for using supervised fine-tuning</a></li><li class="l2"><a href="#configure-a-tuning-job-region">Configure a tuning job region</a></li><li class="l2"><a href="#evaluating-tuned-models">Evaluating tuned models</a></li><li class="l2"><a href="#quota">Quota</a></li><li class="l2"><a href="#pricing">Pricing</a></li><li class="l2"><a href="#whats-next">What&#x27;s next</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

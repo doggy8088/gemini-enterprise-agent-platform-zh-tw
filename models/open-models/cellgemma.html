@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CellGemma | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="models/open-models/cellgemma">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#models">模型</a><span class="sep">›</span><a href="/catalog.html#models">Open Models</a><span class="sep">›</span>CellGemma</div>
+<article><h1>CellGemma</h1>
+<blockquote>
+<p>[!IMPORTANT]
+<strong>Important:</strong> CellGemma is a research tool and is <strong>not</strong> intended or cleared for clinical diagnosis, patient care, or medical decision-making. Validate all biological predictions in laboratory settings.</p>
+</blockquote>
+<p><a href="https://www.youtube.com/watch?v=OMJP67YRNXc">Video</a></p>
+<p><a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">CellGemma</a>
+(<code>google/cellgemma-e4b</code>) 是 Google DeepMind 以 Gemma 4 E4B 架構開發的開放式生物基礎模型。給定一個人類細胞的基準基因表現量，以及一項生物或化學介入，CellGemma 會將轉錄變化預測為排序後的殘差差異表現基因（上調為 <code>+GENE</code>，下調為 <code>-GENE</code>）。輕量且針對特定資料集的 <code>ExpressionDecoder</code> 接著會將這些排序後的基因 token 對應為連續的介入後基因表現量與對數倍數變化（LFC）向量。如需完整的架構、基準測試與濕實驗驗證細節，請參閱 <a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">CellGemma 技術報告（PDF）</a>。</p>
+<p>本文件說明如何使用 Gemini Enterprise Agent Platform 上的 Model Garden 部署與查詢 CellGemma，包括用於前處理、路由、批次回應解析與第二階段重建的用戶端防護措施。</p>
+<p>CellGemma 權重依 <a href="https://gemma.ai/resources/apache-2/">Apache 2.0 授權</a>在
+<a href="https://huggingface.co/google/cellgemma-e4b">Hugging Face</a> 上發佈，可透過 Model Garden
+(<code>publishers/hf-google/models/cellgemma-e4b</code>) 用於開放研究與商業用途。如要在不部署端點的情況下直接在瀏覽器中執行 CellGemma，請試用 <a href="https://aistudio.google.com/apps/bundled/cellgemma-studio?showAssistant=true&amp;showPreview=true&amp;fullscreenApplet=true">Google AI Studio 中的 CellGemma Studio 小程式</a>。</p>
+<h2 id="_1">功能</h2>
+<p>CellGemma 以來自 CZ CELLxGENE Discover、Human Cell Atlas (HCA)、scBaseCount 與 WikiCrow 的單細胞圖譜進行預訓練，接著在 10 個公開擾動資料集上進行微調，涵蓋 32 個保留的泛化切分。在全部 32 個切分中，CellGemma 恢復了 48.9% 可達成的生物訊號（Pearson delta），優於族群平均位移基準（32.7%）。</p>
+<p>在 Agent Platform 上部署 CellGemma 後，單一檢查點即可支援四種擾動模式：</p>
+<ul>
+<li>
+<p><strong>小分子藥物</strong>：根據藥物名稱、標準 SMILES 結構與濃度，預測細胞反應。</p>
+</li>
+<li>
+<p><strong>單一與組合 CRISPR 擾動</strong>：根據知識圖譜基因摘要，建模單一與成對 CRISPRi/CRISPRa 敲低與活化。</p>
+</li>
+<li>
+<p><strong>免疫細胞激素</strong>：預測單一與組合細胞激素刺激下的轉錄變化，例如 <code>IFNG</code>、<code>IFNB1</code> 與 <code>TNF</code>。</p>
+</li>
+<li>
+<p><strong>臨床療法</strong>：建模患者腫瘤微環境對臨床治療的反應。</p>
+</li>
+</ul>
+<h3 id="_2">兩階段殘差架構</h3>
+<p>CellGemma 不從頭預測完整的介入後表現量，而是預測相對於資料集整體平均位移基準的殘差：</p>
+<ul>
+<li>
+<p><strong>第一階段（<code>CellGemma</code>，Agent Platform 上的 GPU）</strong>：42 層 Gemma 4 E4B 解碼器（總參數 8B，採用 Per-Layer Embeddings，有效參數 4.5B，<code>bfloat16</code> 下約 14.4 GiB，16,384 個 token 的上下文），其 282,240 個 token 的詞彙新增了 19,881 個人類蛋白質編碼基因符號。輸出排序後的 <code>+GENE</code> 與 <code>-GENE</code> 殘差 token。</p>
+</li>
+<li>
+<p><strong>第二階段（<code>ExpressionDecoder</code>，用戶端 CPU）</strong>：預訓練的三層 MLP 解碼器（位於 <code>google/cellgemma-e4b</code> 中的 <code>decoders/&lt;dataset&gt;/</code>），可將第一階段的排序結果與基準表現量轉換為非負連續表現量與 LFC 向量。</p>
+</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model Garden ID</td>
+<td><code>publishers/hf-google/models/cellgemma-e4b</code> (version <code>001</code>)</td>
+</tr>
+<tr>
+<td>基礎架構</td>
+<td>Gemma 4 E4B（Dense、42 層、Per-Layer Embeddings、512 個 token 的滑動視窗與全域 p-RoPE 注意力）</td>
+</tr>
+<tr>
+<td>參數</td>
+<td>總計 8B／有效 4.5B（<code>bfloat16</code> 下約 14.4 GiB）</td>
+</tr>
+<tr>
+<td>上下文長度</td>
+<td>16,384 個 token（建議輸出 token 上限為 8,192 個）</td>
+</tr>
+<tr>
+<td>詞彙大小</td>
+<td>282,240（包含 19,881 個人類蛋白質編碼基因符號）</td>
+</tr>
+<tr>
+<td>授權</td>
+<td>Apache 2.0</td>
+</tr>
+<tr>
+<td>預訓練解碼器（13 個）</td>
+<td>小分子：<code>tahoe</code>、<code>l1000</code>、<code>emeraldbay</code>、<code>sciplex</code> CRISPR：<code>hepg2</code>、<code>jurkat</code>、<code>k562</code>、<code>rpe1</code>、<code>vcc</code>、<code>norman</code> 細胞激素與臨床：<code>parse</code>、<code>dong</code>、<code>tisch</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">注意事項與必要的用戶端防護措施</h2>
+<p>預設的 Model Garden 部署會在 <code>vllm.entrypoints.api_server</code> 上提供 CellGemma，該服務接受未經領域驗證的原始文字提示詞。請留意下列限制，並在你的用戶端或包裝服務中套用所列的緩解措施：</p>
+<ul>
+<li>
+<p><strong>非對話式服務路由</strong>：CellGemma 出廠時未附 <code>chat_template</code>，僅輸出 <code>+GENE</code>／<code>-GENE</code> 基因符號。OpenAI <code>/chat/completions</code> 會傳回 <code>HTTP 400</code>，<code>/completions</code> 與 <code>/models</code> 會傳回 <code>HTTP 404</code>。請將所有請求傳送至 <code>:predict</code>、<code>:rawPredict</code> 或 <code>:streamRawPredict</code>。</p>
+</li>
+<li>
+<p><strong>專用端點 DNS 路由</strong>：一鍵部署會啟用專用端點。請使用具名端點 ID（<code>mg-endpoint-...</code>）將請求傳送至端點的 <code>dedicatedEndpointDns</code>。呼叫共用的 <code>aiplatform.googleapis.com</code> 網域會傳回 <code>HTTP 400</code>。</p>
+</li>
+</ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>警告：</strong> 共用網域的 <code>HTTP 400</code> 錯誤訊息可能會顯示無法在 DNS 中解析的數字主機名稱（<code>{numeric_id}.{region}-{project_number}.prediction.vertexai.goog</code>）。請使用 <code>gcloud ai endpoints describe</code> 取得確切的 <code>dedicatedEndpointDns</code> 主機名稱。</p>
+</blockquote>
+<ul>
+<li>
+<p><strong>必須明確提供 <code>&lt;bos&gt;</code> token</strong>：vLLM 容器不會自動加上 <code>&lt;bos&gt;</code>。省略 <code>&lt;bos&gt;</code> 會改變基因排序（在 K562 <code>GATA1</code> 敲低實驗中，前 64 個上調基因最多偏移 42%）。請一律將提示詞包裝為 <code>&lt;bos&gt;&lt;|turn&gt;user\n{prompt}&lt;turn|&gt;\n&lt;|turn&gt;model\n</code>，並傳遞 <code>raw_response: true</code> 與 <code>stop: ["&lt;turn|&gt;", "&lt;eos&gt;"]</code>。</p>
+</li>
+<li>
+<p><strong>非標準 SMILES 或小寫基因造成的無聲生物學劣化</strong>：即使格式破壞了模型假設，端點仍會傳回 <code>HTTP 200</code> 與語法有效的基因 token：</p>
+</li>
+<li>
+<p><strong>使用 RDKit 將 SMILES 標準化</strong>：傳遞非標準的 Kekule SMILES 可能會使預測劣化為通用的核糖體反應。請一律使用 <code>Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True)</code> 將 SMILES 正規化，並在呼叫端點前拒絕無法解析的結構。</p>
+</li>
+<li><strong>使用大寫 HGNC 基因符號</strong>：小寫符號會被切分為子詞 token，而非基因原生 token，導致與大寫提示詞的輸出重疊幾近於零。請將 <code>Source:</code> 與 <code>Mean Global prediction:</code> 中的所有符號轉換為大寫 HGNC 格式。</li>
+<li>
+<p><strong>上下文限制與每個基因 2 個 token 的預算</strong>：以空格分隔的基因符號每個消耗兩個 token（空格加上基因 token）。標準的 1,000 個基因 <code>Source:</code> 與 1,000 個基因 <code>Mean Global prediction:</code> 提示詞約使用 4,127 個 token，在 16,384 個 token 的視窗內，生成部分約剩 12,257 個 token。<code>prompt_tokens + max_tokens &gt; 16384</code> 的請求會失敗並傳回 <code>HTTP 400</code>。</p>
+</li>
+<li>
+<p><strong>單一請求延遲與逾時</strong>：在預設的 1x <code>NVIDIA_RTX_PRO_6000</code>（<code>--enforce-eager</code>）上，單一請求的解碼速度約為每秒 65 個 token。生成 8,192 個 token 約需 127 秒，超過預設的 60 秒用戶端逾時。請將用戶端 HTTP 逾時設為至少 180 秒、使用 <code>:streamRawPredict</code> 進行串流（首個 token 約 0.20 秒），或在一次 <code>:predict</code> 呼叫中批次處理 16–32 個細胞（總計約每秒 1,646 個 token）。</p>
+</li>
+<li>
+<p><strong>多型 <code>:predict</code> 回應結構描述</strong>：包含 1 個執行個體的 <code>:predict</code> 請求會傳回 <code>predictions</code> 為 <code>list[str]</code>，並在頂層附上 <code>output_token_counts</code> 與 <code>cumulative_logprobs</code>。包含 2 個以上執行個體的請求則會傳回 <code>predictions</code> 為 <code>list[dict]</code>，將這些欄位巢狀置於每個項目內。請一律在回應剖析器中將兩種形狀正規化。</p>
+</li>
+<li>
+<p><strong>第二階段重建前的重複 token</strong>：較長的生成（4,096–8,192 個 token）會發出重複的基因 token（重複率 10%–19%），偶爾還會出現符號衝突（同一基因同時以 <code>+GENE</code> 與 <code>-GENE</code> 發出）。將原始輸出直接餵入不會去重的 <code>ExpressionDecoder</code>，會以較低排序的重複項目覆寫高排序的預測結果。請在執行 <code>ExpressionDecoder</code> 之前，一律只保留每個基因的首次出現，並捨棄後續的重複項目或符號衝突。</p>
+</li>
+<li>
+<p><strong>傳回 <code>HTTP 500</code> 的驗證錯誤</strong>：無效的取樣參數（<code>temperature &lt; 0</code>、<code>max_tokens &lt;= 0</code>）、未知欄位（例如 <code>echo</code>）、清單型別的 <code>prompt</code>，或混合有效與無效執行個體的批次，都會傳回 <code>HTTP 500</code> 而非 <code>HTTP 400</code>。請在用戶端驗證所有欄位，並避免重試驗證錯誤。</p>
+</li>
+<li>
+<p><strong>正式環境架構建議</strong>：對於多團隊或代理式工作負載，請在原始 vLLM 端點前方放置輕量的具型別生物包裝服務或內部 SDK。在該單一層級中強制執行 RDKit SMILES 標準化、大寫 HGNC 驗證、<code>&lt;bos&gt;</code> 提示詞包裝、參數檢查、批次結構描述正規化，以及去重後的第二階段重建，讓下游呼叫者無法觸發無聲失敗。</p>
+</li>
+</ul>
+<h2 id="_4">部署操作說明</h2>
+<p>本節說明如何在 Google Cloud 專案中，將 CellGemma 部署至 Agent Platform 上的端點。</p>
+<h3 id="_5">開始之前</h3>
+<p>在部署 CellGemma 之前，請確認下列先決條件：</p>
+<ul>
+<li>請確認目標區域（例如 <code>europe-west4</code> 或 <code>us-central1</code>）的 GPU 服務配額。</li>
+<li>設定必要的 Identity and Access Management (IAM) 角色：</li>
+<li><strong>模型部署者</strong>：<code>roles/aiplatform.admin</code>（<strong>Agent Platform Administrator</strong>），用於建立端點與部署模型。</li>
+<li><strong>模型呼叫者</strong>：<code>roles/aiplatform.user</code>（<strong>Agent Platform User</strong>），用於向已部署的端點傳送預測請求。</li>
+<li>安裝並初始化 Google Cloud CLI（<code>gcloud</code>），並設定 Application Default Credentials（<code>gcloud auth application-default login</code>）以進行用戶端驗證。</li>
+<li>如果以程式化方式部署，請安裝 <code>google-cloud-aiplatform</code> Python SDK（<code>pip install google-cloud-aiplatform</code>）。</li>
+</ul>
+<h3 id="_6">資源需求</h3>
+<p>CellGemma 權重在 <code>bfloat16</code> 下約佔 14.4 GiB（執行階段約需 18 GB VRAM），可在單一 24 GB 以上的 GPU 上執行。預設的 Model Garden 16K 上下文部署（<code>vllm-16k-context</code>）使用：</p>
+<ul>
+<li><strong>機器類型</strong>：<code>g4-standard-48</code></li>
+<li><strong>加速器</strong>：1x <code>NVIDIA_RTX_PRO_6000</code></li>
+<li><strong>必要的 vLLM 上下文旗標</strong>：<code>--max-model-len=16384</code>（可避免標準約 4,127 個 token 的提示詞加上 8,192 個 token 的生成內容遭到截斷）</li>
+</ul>
+<h3 id="cellgemma">部署 CellGemma</h3>
+<p>你可以在 Google Cloud 控制台中，透過 Model Garden 一鍵部署 CellGemma（<code>publishers/hf-google/models/cellgemma-e4b</code>，工作 <code>vllm-16k-context</code>），或使用 <code>google-cloud-aiplatform</code> Python SDK 以程式化方式部署：</p>
+<pre><code class="language-python">import vertexai
+from vertexai import model_garden
+
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+LOCATION = &quot;europe-west4&quot;
+
+vertexai.init(project=PROJECT_ID, location=LOCATION)
+
+model = model_garden.OpenModel(&quot;publishers/hf-google/models/cellgemma-e4b@001&quot;)
+# Uses the verified Model Garden vllm-16k-context container spec (--max-model-len=16384).
+# Call model.list_deploy_options() to inspect or override the container spec.
+endpoint = model.deploy(
+    machine_type=&quot;g4-standard-48&quot;,
+    accelerator_type=&quot;NVIDIA_RTX_PRO_6000&quot;,
+    accelerator_count=1,
+    use_dedicated_endpoint=True,
+)
+print(f&quot;Endpoint resource name: {endpoint.resource_name}&quot;)
+</code></pre>
+<p>部署完成後，請取得 <code>dedicatedEndpointDns</code> 主機名稱與具名端點 ID（<code>mg-endpoint-...</code>）：</p>
+<pre><code class="language-bash">gcloud ai endpoints list \
+  --region=europe-west4 \
+  --project=YOUR_PROJECT_ID \
+  --format=&quot;table(name,displayName,dedicatedEndpointDns)&quot;
+</code></pre>
+<h2 id="api">API 參考資料</h2>
+<p>本節說明 CellGemma 的端點 URL 格式、請求欄位、提示詞範本與回應結構描述。</p>
+<h3 id="http">HTTP 請求</h3>
+<p>請將請求傳送至專用端點主機名稱（<code>dedicatedEndpointDns</code>）：</p>
+<pre><code class="language-console">POST https://DEDICATED_HOST/v1/projects/PROJECT_NUMBER/locations/LOCATION/endpoints/ENDPOINT_ID:predict
+</code></pre>
+<p>端點在相同的基底 URL 上也支援 <code>:rawPredict</code>（單一執行個體）與 <code>:streamRawPredict</code>（以 NUL 分隔的串流 JSON 區塊）。</p>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>DEDICATED_HOST</code>：來自 <code>gcloud ai endpoints list</code> 或 <code>gcloud ai endpoints describe</code> 的 <code>dedicatedEndpointDns</code> 值。</li>
+<li><code>PROJECT_NUMBER</code>：代管端點的 Google Cloud 專案數字編號。</li>
+<li><code>LOCATION</code>：部署端點的 Google Cloud 區域（例如 <code>europe-west4</code>）。</li>
+<li><code>ENDPOINT_ID</code>：具名端點 ID（<code>mg-endpoint-...</code>）。在專用主機上使用數字端點 ID 會傳回 <code>HTTP 404</code>。</li>
+</ul>
+<h3 id="_7">請求主體</h3>
+<pre><code class="language-json">{
+  &quot;instances&quot;: [
+    {
+      &quot;prompt&quot;: &quot;&lt;bos&gt;&lt;|turn&gt;user\n...&lt;turn|&gt;\n&lt;|turn&gt;model\n&quot;,
+      &quot;max_tokens&quot;: 8192,
+      &quot;temperature&quot;: 0.7,
+      &quot;stop&quot;: [&quot;&lt;turn|&gt;&quot;, &quot;&lt;eos&gt;&quot;],
+      &quot;raw_response&quot;: true
+    }
+  ]
+}
+</code></pre>
+<h3 id="_8">執行個體欄位</h3>
+<table>
+<thead>
+<tr>
+<th>欄位</th>
+<th>型別</th>
+<th>預設值</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>prompt</code></td>
+<td><code>string</code></td>
+<td>必要</td>
+<td>不可為空的提示詞，包裝為 <code>&lt;bos&gt;&lt;|turn&gt;user\n...&lt;turn|&gt;\n&lt;|turn&gt;model\n</code>。傳遞非字串清單會觸發 <code>HTTP 500</code>。</td>
+</tr>
+<tr>
+<td><code>max_tokens</code></td>
+<td><code>integer</code></td>
+<td><code>16</code></td>
+<td>要生成的 token 數量上限。必須 <code>&gt;= 1</code>，且須滿足 <code>prompt_tokens + max_tokens &lt;= 16384</code>。完整殘差預測請使用 <code>8192</code>，排名最高的 DEG 請使用 <code>1024</code>–<code>2048</code>。小於或等於 <code>0</code> 的值會傳回 <code>HTTP 500</code>。</td>
+</tr>
+<tr>
+<td><code>temperature</code></td>
+<td><code>float</code></td>
+<td><code>1.0</code></td>
+<td>取樣溫度（<code>&gt;= 0.0</code>）。標準評估請使用 <code>0.7</code>，確定性貪心解碼請使用 <code>0.0</code>。負值會傳回 <code>HTTP 500</code>。</td>
+</tr>
+<tr>
+<td><code>raw_response</code></td>
+<td><code>boolean</code></td>
+<td><code>false</code></td>
+<td>設為 <code>true</code> 時，僅傳回生成的 token，以及 <code>output_token_counts</code> 與 <code>cumulative_logprobs</code>。維持 <code>false</code> 時會回傳整個提示詞。</td>
+</tr>
+<tr>
+<td><code>stop</code></td>
+<td><code>array[string]</code></td>
+<td><code>null</code></td>
+<td>停止序列。請傳遞 <code>["&lt;turn|&gt;", "&lt;eos&gt;"]</code>。</td>
+</tr>
+<tr>
+<td><code>stop_token_ids</code></td>
+<td><code>array[integer]</code></td>
+<td><code>null</code></td>
+<td>選用的停止 token ID（例如 <code>[1, 106]</code>）。</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>integer</code></td>
+<td><code>null</code></td>
+<td>當 <code>temperature &gt; 0</code> 時，用於可重現取樣的隨機種子。</td>
+</tr>
+<tr>
+<td><code>top_p</code></td>
+<td><code>float</code></td>
+<td><code>1.0</code></td>
+<td>核心取樣閾值，範圍為 <code>(0, 1]</code>。</td>
+</tr>
+<tr>
+<td><code>top_k</code></td>
+<td><code>integer</code></td>
+<td><code>-1</code></td>
+<td>Top-k 取樣上限（<code>-1</code> 表示停用）。</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td><code>integer</code></td>
+<td><code>1</code></td>
+<td>每個執行個體要生成的完成序列數量。</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 端點接受 <code>logprobs</code> 並傳回 <code>HTTP 200</code>，但會在回應中省略每個 token 的 logprobs。端點會針對未知欄位（包括 <code>echo</code>）傳回 <code>HTTP 500</code>。</p>
+</blockquote>
+<h3 id="_9">提示詞範本與擾動格式</h3>
+<p>請保留訓練時使用的確切前言、區段順序與欄位標籤：</p>
+<pre><code class="language-text">&lt;bos&gt;&lt;|turn&gt;user
+Examine how the single-cell sample, captured in 'Source:', responds transcriptionally to the perturbation under the stated experimental conditions. You are given the dataset-wide average prediction in 'Mean Global prediction:' and you need to predict the residual from that mean to the true final expression.
+
+PERTURBATION_BLOCK
+
+Source: TOP_1000_UPPERCASE_CONTROL_GENES
+
+Mean Global prediction: TOP_1000_UPPERCASE_MEAN_SHIFT_GENES
+Target: &lt;turn|&gt;
+&lt;|turn&gt;model
+</code></pre>
+<p>請依模式設定 <code>PERTURBATION_BLOCK</code> 的格式：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>格式</th>
+<th>範例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>小分子</td>
+<td><code>Drug name:</code>、<code>Drug SMILES:</code>（RDKit 標準異構物）、<code>Concentration:</code>（須附明確單位）</td>
+<td><code>Drug name: Panobinostat</code> <code>Drug SMILES: Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1</code> <code>Concentration: 0.5 uM</code></td>
+</tr>
+<tr>
+<td>單一 CRISPR 敲低</td>
+<td><code>Gene knockdown:</code>，後接該基因在 <code>kg_sentences.json</code> 中的條目</td>
+<td><code>Gene knockdown: MYC\nMYC functional EP300\n...</code></td>
+</tr>
+<tr>
+<td>組合 CRISPR</td>
+<td>逐一完整寫出每個 <code>Gene knockdown:</code> 條目</td>
+<td><code>Gene knockdown: &lt;MYC KG&gt;\nGene knockdown: &lt;TP53 KG&gt;</code></td>
+</tr>
+<tr>
+<td>細胞激素</td>
+<td>該基因在 <code>kg_sentences.json</code> 中的條目（以大寫基因符號開頭）</td>
+<td><code>IFNG\nIFNG functional IFNGR1\n...</code></td>
+</tr>
+<tr>
+<td>臨床治療</td>
+<td>純文字療法名稱</td>
+<td><code>anti-PD-1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="predictraw_response-true">回應主體（<code>:predict</code>，<code>raw_response: true</code>）</h3>
+<p>用戶端剖析器必須同時處理單一執行個體與批次回應形狀：</p>
+<p><strong>單一執行個體（<code>len(instances) == 1</code>）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_NUMBER/locations/europe-west4/models/MODEL_ID&quot;,
+  &quot;modelDisplayName&quot;: &quot;cellgemma-e4b&quot;,
+  &quot;modelVersionId&quot;: &quot;1&quot;,
+  &quot;predictions&quot;: [&quot;+HSP90AA1 -MDM2 +H1-0 -CA12&quot;],
+  &quot;output_token_counts&quot;: [8],
+  &quot;cumulative_logprobs&quot;: [-4.874793708300331]
+}
+</code></pre>
+<p><strong>批次執行個體（<code>len(instances) &gt;= 2</code>）</strong>：</p>
+<pre><code class="language-json">{
+  &quot;deployedModelId&quot;: &quot;DEPLOYED_MODEL_ID&quot;,
+  &quot;model&quot;: &quot;projects/PROJECT_NUMBER/locations/europe-west4/models/MODEL_ID&quot;,
+  &quot;modelDisplayName&quot;: &quot;cellgemma-e4b&quot;,
+  &quot;modelVersionId&quot;: &quot;1&quot;,
+  &quot;predictions&quot;: [
+    {
+      &quot;predictions&quot;: [&quot;+HSP90AA1 -MDM2 +H1-0 -CA12&quot;],
+      &quot;output_token_counts&quot;: [8],
+      &quot;cumulative_logprobs&quot;: [-4.874793708300331]
+    },
+    {
+      &quot;predictions&quot;: [&quot;+HSPA5 -EFNA5 +HSP90B1 -SMAD3&quot;],
+      &quot;output_token_counts&quot;: [8],
+      &quot;cumulative_logprobs&quot;: [-5.120411284192011]
+    }
+  ]
+}
+</code></pre>
+<h2 id="_10">進行預測</h2>
+<p>請安裝用戶端相依性：</p>
+<pre><code class="language-bash">pip install requests numpy torch safetensors huggingface_hub rdkit google-auth
+</code></pre>
+<h3 id="_11">共用用戶端輔助程式</h3>
+<p>下列輔助程式會強制執行 RDKit SMILES 標準化、大寫 HGNC 符號、明確的 <code>&lt;bos&gt;</code> 包裝、用戶端參數驗證、多型批次回應解析，以及去重後的第二階段重建：</p>
+<pre><code class="language-python">import json
+import google.auth
+import google.auth.transport.requests
+from huggingface_hub import hf_hub_download
+import numpy as np
+from rdkit import Chem
+import requests
+import safetensors.torch
+import torch
+from torch import nn
+
+MODEL_REPO = &quot;google/cellgemma-e4b&quot;
+DEDICATED_HOST = &quot;https://YOUR_DEDICATED_ENDPOINT_DNS&quot;
+PROJECT_NUMBER = &quot;YOUR_PROJECT_NUMBER&quot;
+LOCATION = &quot;europe-west4&quot;
+ENDPOINT_ID = &quot;YOUR_ENDPOINT_ID&quot;
+
+PREDICT_URL = (
+    f&quot;{DEDICATED_HOST}/v1/projects/{PROJECT_NUMBER}/locations/{LOCATION}&quot;
+    f&quot;/endpoints/{ENDPOINT_ID}:predict&quot;
+)
+STREAM_URL = (
+    f&quot;{DEDICATED_HOST}/v1/projects/{PROJECT_NUMBER}/locations/{LOCATION}&quot;
+    f&quot;/endpoints/{ENDPOINT_ID}:streamRawPredict&quot;
+)
+
+PREAMBLE = (
+    &quot;Examine how the single-cell sample, captured in 'Source:', responds &quot;
+    &quot;transcriptionally to the perturbation under the stated experimental &quot;
+    &quot;conditions. You are given the dataset-wide average prediction in 'Mean &quot;
+    &quot;Global prediction:' and you need to predict the residual from that mean &quot;
+    &quot;to the true final expression.&quot;
+)
+
+
+def get_access_token() -&gt; str:
+  creds, _ = google.auth.default(
+      scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+  )
+  creds.refresh(google.auth.transport.requests.Request())
+  return creds.token
+
+
+def canonicalize_smiles(smiles: str) -&gt; str:
+  mol = Chem.MolFromSmiles(smiles)
+  if mol is None:
+    raise ValueError(f&quot;Invalid SMILES string: {smiles!r}&quot;)
+  return Chem.MolToSmiles(mol, canonical=True, isomericSmiles=True)
+
+
+def top_genes_sentence(expr: np.ndarray, genes: list[str], k: int = 1000) -&gt; str:
+  # Extended gene vocabulary requires uppercase HGNC symbols.
+  upper_genes = [g.upper() for g in genes]
+  ranked = [upper_genes[i] for i in np.argsort(expr)[::-1] if expr[i] &gt; 0]
+  return &quot; &quot;.join(ranked[:k])
+
+
+def build_wrapped_prompt(
+    perturbation_text: str,
+    genes: list[str],
+    ctrl_expr: np.ndarray,
+    baseline: np.ndarray,
+) -&gt; str:
+  body = (
+      f&quot;{PREAMBLE}\n\n{perturbation_text}\n\n&quot;
+      f&quot;Source: {top_genes_sentence(ctrl_expr, genes)}\n\n&quot;
+      f&quot;Mean Global prediction: {top_genes_sentence(baseline, genes)}\n&quot;
+      &quot;Target: &quot;
+  )
+  # Prepend &lt;bos&gt; explicitly because the vLLM container does not add it.
+  return f&quot;&lt;bos&gt;&lt;|turn&gt;user\n{body}&lt;turn|&gt;\n&lt;|turn&gt;model\n&quot;
+
+
+def predict_batch(
+    prompts: list[str],
+    max_tokens: int = 8192,
+    temperature: float = 0.7,
+    seed: int | None = None,
+    timeout_s: int = 240,
+) -&gt; list[str]:
+  if not prompts:
+    return []
+  if max_tokens &lt; 1:
+    raise ValueError(f&quot;max_tokens must be &gt;= 1, got {max_tokens}&quot;)
+  if temperature &lt; 0.0:
+    raise ValueError(f&quot;temperature must be &gt;= 0.0, got {temperature}&quot;)
+
+  instances = []
+  for p in prompts:
+    if not isinstance(p, str) or not p.strip():
+      raise ValueError(&quot;Each prompt must be a non-empty string.&quot;)
+    inst = {
+        &quot;prompt&quot;: p,
+        &quot;max_tokens&quot;: max_tokens,
+        &quot;temperature&quot;: temperature,
+        &quot;stop&quot;: [&quot;&lt;turn|&gt;&quot;, &quot;&lt;eos&gt;&quot;],
+        &quot;raw_response&quot;: True,
+    }
+    if seed is not None:
+      inst[&quot;seed&quot;] = seed
+    instances.append(inst)
+
+  resp = requests.post(
+      PREDICT_URL,
+      headers={
+          &quot;Authorization&quot;: f&quot;Bearer {get_access_token()}&quot;,
+          &quot;Content-Type&quot;: &quot;application/json&quot;,
+      },
+      json={&quot;instances&quot;: instances},
+      timeout=timeout_s,
+  )
+  resp.raise_for_status()
+  preds = resp.json()[&quot;predictions&quot;]
+
+  # Normalize polymorphic schema: list[str] for batch=1, list[dict] for batch&gt;=2.
+  if isinstance(preds[0], str):
+    return preds
+  return [item[&quot;predictions&quot;][0] for item in preds]
+
+
+class ExpressionDecoder(nn.Module):
+
+  def __init__(
+      self, input_dim: int, hidden_dims: list[int], max_exp_arg: float = 88.0
+  ):
+    super().__init__()
+    self.max_exp_arg = max_exp_arg
+    self.bn0 = nn.BatchNorm1d(input_dim + 1)
+    layers, d = [self.bn0], input_dim + 1
+    for h in hidden_dims:
+      layers += [nn.Linear(d, h), nn.ReLU()]
+      d = h
+    self.mlp = nn.Sequential(*layers, nn.Linear(d, 1))
+
+  def forward(
+      self, features: torch.Tensor, control_expression: torch.Tensor
+  ) -&gt; torch.Tensor:
+    eps, ctrl = 1e-6, control_expression.view(-1, 1)
+    x = self.mlp(torch.cat([features, ctrl], dim=1))
+    ctrl_safe = ctrl - torch.where(x &gt;= 0, eps, -eps)
+    exp_term = (x / ctrl_safe).clamp(max=self.max_exp_arg)
+    neg_delta = ctrl_safe * (torch.exp(exp_term) - 1.0)
+    return torch.where(x &gt; 0, x, neg_delta) + eps
+
+
+def load_decoder(dataset: str):
+  with open(hf_hub_download(MODEL_REPO, f&quot;decoders/{dataset}/config.json&quot;)) as f:
+    cfg = json.load(f)
+  decoder = ExpressionDecoder(cfg[&quot;input_dim&quot;], cfg[&quot;hidden_dims&quot;])
+  weights = hf_hub_download(
+      MODEL_REPO, f&quot;decoders/{dataset}/model.safetensors&quot;
+  )
+  decoder.load_state_dict(safetensors.torch.load_file(weights))
+  with open(
+      hf_hub_download(MODEL_REPO, f&quot;decoders/{dataset}/mean_delta_global.json&quot;)
+  ) as f:
+    mean_deltas = {k.upper(): float(v) for k, v in json.load(f).items()}
+  return decoder.eval(), mean_deltas
+
+
+def parse_and_deduplicate_genes(
+    text: str, gene_to_idx: dict[str, int]
+) -&gt; tuple[list[str], list[str]]:
+  &quot;&quot;&quot;Keeps the first occurrence of each gene and drops repeats or sign conflicts.&quot;&quot;&quot;
+  up, down = [], []
+  seen = set()
+  for tok in text.split():
+    if len(tok) &lt; 2 or tok[0] not in (&quot;+&quot;, &quot;-&quot;):
+      continue
+    gene = tok[1:].upper()
+    if gene in gene_to_idx and gene not in seen:
+      seen.add(gene)
+      (up if tok[0] == &quot;+&quot; else down).append(gene)
+  return up, down
+
+
+def reconstruct_expression(
+    stage1_text: str,
+    genes: list[str],
+    ctrl_expr: np.ndarray,
+    baseline: np.ndarray,
+    decoder: ExpressionDecoder,
+) -&gt; tuple[np.ndarray, np.ndarray]:
+  gene_to_idx = {g.upper(): i for i, g in enumerate(genes)}
+  up, down = parse_and_deduplicate_genes(stage1_text, gene_to_idx)
+  residual_vec = np.zeros_like(baseline, dtype=np.float32)
+  if up or down:
+    task_oh = [0.0] * 7 + [1.0]
+    feats, ctrl_vals, idxs = [], [], []
+    for is_up, gene_list in ((1.0, up), (0.0, down)):
+      for rank, g in enumerate(gene_list):
+        idx = gene_to_idx[g]
+        feats.append(
+            [is_up, float(rank), float(len(up)), float(len(down))] + task_oh
+        )
+        ctrl_vals.append(float(baseline[idx]))
+        idxs.append(idx)
+    with torch.no_grad():
+      deltas = decoder(torch.tensor(feats), torch.tensor(ctrl_vals))
+    residual_vec[idxs] = deltas.cpu().numpy().flatten()
+  predicted_expr = baseline + residual_vec
+  return predicted_expr, predicted_expr - ctrl_expr
+</code></pre>
+<h3 id="_12">連線檢查</h3>
+<p>在執行完整的 8,192 個 token 生成之前，請先驗證驗證、專用端點路由與提示詞包裝：</p>
+<pre><code class="language-python">out = predict_batch(
+    [&quot;&lt;bos&gt;&lt;|turn&gt;user\nSource: GAPDH ACTB TP53\nTarget: &lt;turn|&gt;\n&lt;|turn&gt;model\n&quot;],
+    max_tokens=16,
+    temperature=0.0,
+    timeout_s=30,
+)
+print(&quot;Connectivity check output:&quot;, out[0])
+</code></pre>
+<h3 id="_13">使用第二階段重建進行藥物擾動預測</h3>
+<pre><code class="language-python">with open(hf_hub_download(MODEL_REPO, &quot;controls_sample.json&quot;)) as f:
+  controls_all = json.load(f)
+
+decoder, mean_deltas = load_decoder(&quot;tahoe&quot;)
+genes = [g.upper() for g in controls_all[&quot;tahoe&quot;][&quot;genes&quot;]]
+ctrl_expr = np.array(
+    controls_all[&quot;tahoe&quot;][&quot;cells&quot;][0][&quot;expression&quot;], dtype=np.float32
+)
+mean_vec = np.array([mean_deltas.get(g, 0.0) for g in genes], dtype=np.float32)
+baseline = np.maximum(0.0, ctrl_expr + mean_vec)
+
+smiles = canonicalize_smiles(&quot;Cc1[nH]c2ccccc2c1CCNCc1ccc(/C=C/C(=O)NO)cc1&quot;)
+pert = f&quot;Drug name: Panobinostat\nDrug SMILES: {smiles}\nConcentration: 0.5 uM&quot;
+prompt = build_wrapped_prompt(pert, genes, ctrl_expr, baseline)
+
+stage1_text = predict_batch([prompt], max_tokens=8192, temperature=0.7, seed=42)[0]
+pred_expr, pred_lfc = reconstruct_expression(
+    stage1_text, genes, ctrl_expr, baseline, decoder
+)
+
+top_up = np.argsort(pred_lfc)[::-1][:10]
+print(
+    &quot;Top 10 upregulated genes:&quot;,
+    [(genes[i], round(float(pred_lfc[i]), 3)) for i in top_up],
+)
+</code></pre>
+<h3 id="crispr">基因敲低（單一與組合 CRISPR）</h3>
+<pre><code class="language-python">with open(hf_hub_download(MODEL_REPO, &quot;kg_sentences.json&quot;)) as f:
+  kg = json.load(f)
+
+decoder_k562, mean_deltas_k562 = load_decoder(&quot;k562&quot;)
+genes_k562 = [g.upper() for g in controls_all[&quot;k562&quot;][&quot;genes&quot;]]
+ctrl_k562 = np.array(
+    controls_all[&quot;k562&quot;][&quot;cells&quot;][0][&quot;expression&quot;], dtype=np.float32
+)
+baseline_k562 = np.maximum(
+    0.0,
+    ctrl_k562
+    + np.array(
+        [mean_deltas_k562.get(g, 0.0) for g in genes_k562], dtype=np.float32
+    ),
+)
+
+# Always pass the knowledge-graph sentence rather than a bare gene symbol.
+single_prompt = build_wrapped_prompt(
+    f&quot;Gene knockdown: {kg['MYC'].strip()}&quot;, genes_k562, ctrl_k562, baseline_k562
+)
+
+# Combinatorial dual knockdown.
+dual_prompt = build_wrapped_prompt(
+    f&quot;Gene knockdown: {kg['MYC'].strip()}\nGene knockdown: {kg['TP53'].strip()}&quot;,
+    genes_k562,
+    ctrl_k562,
+    baseline_k562,
+)
+
+# Submit both perturbations in one batched :predict request.
+single_out, dual_out = predict_batch(
+    [single_prompt, dual_prompt], max_tokens=2048, temperature=0.7
+)
+</code></pre>
+<h3 id="streamrawpredict">串流預測（<code>:streamRawPredict</code>）</h3>
+<p>使用 <code>:streamRawPredict</code> 可在約 0.20 秒內讀取排名最高的基因，並避免長時間閒置的 HTTP 連線：</p>
+<pre><code class="language-python">resp = requests.post(
+    STREAM_URL,
+    headers={
+        &quot;Authorization&quot;: f&quot;Bearer {get_access_token()}&quot;,
+        &quot;Content-Type&quot;: &quot;application/json&quot;,
+    },
+    json={
+        &quot;prompt&quot;: prompt,
+        &quot;max_tokens&quot;: 1024,
+        &quot;temperature&quot;: 0.7,
+        &quot;stop&quot;: [&quot;&lt;turn|&gt;&quot;, &quot;&lt;eos&gt;&quot;],
+        &quot;stream&quot;: True,
+    },
+    stream=True,
+    timeout=180,
+)
+resp.raise_for_status()
+
+buf = b&quot;&quot;
+for chunk in resp.iter_content(chunk_size=128):
+  buf += chunk
+  while b&quot;\x00&quot; in buf:
+    part, buf = buf.split(b&quot;\x00&quot;, 1)
+    token_text = json.loads(part.decode(&quot;utf-8&quot;))[&quot;predictions&quot;][0]
+    print(token_text, end=&quot;&quot;, flush=True)
+</code></pre>
+<h2 id="_14">最佳做法</h2>
+<ul>
+<li>
+<p><strong>每個 <code>:predict</code> 呼叫批次處理 16–32 個細胞以進行虛擬篩選</strong>：單一請求的解碼速度約為每秒 65 個 token。在單一 <code>:predict</code> 呼叫中批次處理 32 個細胞，可達到總計約每秒 1,646 個 token（32 x 128 個 token 需 2.49 秒），承載約 406 KB。</p>
+</li>
+<li>
+<p><strong>依下游分析調整 <code>max_tokens</code></strong>：由於 CellGemma 會依殘差大小對預測結果排序，<code>max_tokens=1024</code> 或 <code>2048</code>（排名最高的 256–512 個上調與下調基因，單一請求需 15.8 秒至 31.5 秒）相較於 8,192 個 token（約 127 秒），可將延遲降低 4 倍至 8 倍，並減少重複的 token。</p>
+</li>
+<li>
+<p><strong>將 <code>ExpressionDecoder</code> 與你的檢測方法配對</strong>：請選擇與檢測技術、細胞背景及正規化方式相符的解碼器（例如，癌症細胞株藥物篩選使用 <code>tahoe</code>、K562 CRISPRi 使用 <code>k562</code>、PBMC 細胞激素使用 <code>parse</code>）。請勿將大量解碼器（<code>l1000</code>）套用於單細胞圖譜；針對新的檢測方法，請重新訓練解碼器。</p>
+</li>
+<li>
+<p><strong>預先處理自訂 <code>.h5ad</code> 輸入以符合訓練設定</strong>：使用偽大量原始計數、取蛋白質編碼基因子集、依文庫大小正規化、套用 <code>log1p</code>、將所有 HGNC 符號轉為大寫，並在取表現量最高的 1,000 個基因（<code>&gt; 0</code>）之前，先計算 <code>baseline = max(0, control + mean_delta_global)</code>。</p>
+</li>
+<li>
+<p><strong>一律為基因與細胞激素附上知識圖譜語句</strong>：傳遞裸符號（<code>Gene knockdown: MYC</code>）而非其 <code>kg_sentences.json</code> 摘要，會降低與完整提示詞的一致性（Jaccard：上調 0.356／下調 0.238）。</p>
+</li>
+</ul>
+<h2 id="_15">疑難排解</h2>
+<table>
+<thead>
+<tr>
+<th>症狀</th>
+<th>原因</th>
+<th>解決方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在 <code>aiplatform.googleapis.com</code> 上發生 <code>HTTP 400</code>，並提及無法解析的主機名稱</td>
+<td>使用共用網域呼叫專用端點</td>
+<td>執行 <code>gcloud ai endpoints describe</code>，並使用具名端點 ID（<code>mg-endpoint-...</code>）將請求傳送至 <code>dedicatedEndpointDns</code>。</td>
+</tr>
+<tr>
+<td><code>HTTP 400</code>：<code>default chat template is no longer allowed</code></td>
+<td>呼叫 OpenAI <code>/chat/completions</code></td>
+<td>CellGemma 是非對話式模型。請使用 <code>:predict</code>、<code>:rawPredict</code> 或 <code>:streamRawPredict</code>。</td>
+</tr>
+<tr>
+<td><code>HTTP 400</code>：<code>maximum context length is 16384 tokens</code></td>
+<td><code>prompt_tokens + max_tokens &gt; 16384</code></td>
+<td>標準的 1,000 + 1,000 個基因提示詞約使用 4,127 個 token。請將 <code>max_tokens</code> 維持在 <code>&lt;= 8192</code>，並確認較長的組合 KG 提示詞可容納於 <code>16384 - max_tokens</code> 內。</td>
+</tr>
+<tr>
+<td>健康端點上發生 <code>HTTP 500</code></td>
+<td>無效的 <code>temperature &lt; 0</code>、<code>max_tokens &lt;= 0</code>、不支援的關鍵字引數（<code>echo</code>），或清單型別的 <code>prompt</code></td>
+<td>請在傳送前於用戶端驗證參數，並避免對驗證錯誤進行盲目重試。</td>
+</tr>
+<tr>
+<td>在批次呼叫中剖析 <code>predictions</code> 時發生 <code>TypeError</code></td>
+<td><code>:predict</code> 會針對 1 個執行個體傳回 <code>list[str]</code>，針對 2 個以上執行個體傳回 <code>list[dict]</code></td>
+<td>如 <code>predict_batch()</code> 所示，請檢查 <code>isinstance(preds[0], str)</code>。</td>
+</tr>
+<tr>
+<td>藥物預測塌陷為通用核糖體基因</td>
+<td>缺少 <code>Drug SMILES:</code>，或 SMILES 非標準（Kekule）</td>
+<td>使用 RDKit 將 SMILES 標準化（<code>canonical=True, isomericSmiles=True</code>），並附上 <code>Drug SMILES:</code>。</td>
+</tr>
+<tr>
+<td>儘管傳回 <code>HTTP 200</code>，仍傳回不相關的基因</td>
+<td>小寫基因符號，或缺少 <code>&lt;bos&gt;</code>／對話包裝</td>
+<td>請將所有 HGNC 符號轉為大寫，並將提示詞包裝為 <code>&lt;bos&gt;&lt;|turn&gt;user\n...&lt;turn|&gt;\n&lt;|turn&gt;model\n</code>。</td>
+</tr>
+<tr>
+<td>第二階段後，排名最高的基因失去 LFC 幅度</td>
+<td>重複的第一階段基因 token 在 <code>ExpressionDecoder</code> 中覆寫了較早的排序</td>
+<td>請將第一階段 token 去重（以首次出現為準），並在重建前捨棄符號衝突。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_16">限制</h2>
+<p>除了<a href="../../models/open-models/cellgemma.html#considerations">注意事項與必要的用戶端防護措施</a>中的服務限制之外，CellGemma 還有下列建模與使用限制：</p>
+<ul>
+<li><strong>僅限研究使用</strong>：CellGemma 嚴格限於研究用途，不適用於臨床診斷、患者照護或醫療決策。所有預測的基因變化與候選介入措施，都需要在實驗室環境中進行實驗驗證。</li>
+<li><strong>特定資料集的第二階段校準</strong>：第一階段輸出的是排序後的殘差基因符號（<code>+GENE</code> 與 <code>-GENE</code>），而非絕對表現量水準。重建連續表現量與 LFC 需要基準對照圖譜、相符的 <code>mean_delta_global.json</code>，以及適合該資料集的 <code>ExpressionDecoder</code>。預訓練解碼器無法跨越正規化或定序技術不同的檢測方法轉移（例如大量 L1000 與單細胞 RNA-seq）；新的檢測方法需要在相符的資料上重新訓練解碼器。</li>
+<li><strong>第一階段沒有校準的不確定性或效應量</strong>：第一階段輸出的是有序的基因符號，沒有信賴區間、p 值或校準後的幅度分數。較長的生成（4,096–8,192 個 token）可能會發出重複的基因符號或衝突的符號，除非在第二階段重建前先去重。</li>
+<li><strong>對輸入條件敏感</strong>：小分子條件取決於 RDKit 標準異構 SMILES（僅使用藥物名稱或非標準 SMILES 會使預測劣化），基因與細胞激素擾動需要知識圖譜描述而非裸符號，且基準圖譜必須使用大寫 HGNC 蛋白質編碼基因符號（表現量最高的 1,000 個基因）。劑量反應較為粗略，超出範圍的濃度仍會傳回語法有效的基因清單。</li>
+<li><strong>跨領域泛化能力不一</strong>：在 32 個保留的基準切分中，差異表現相關性（Pearson delta）從 Tahoe 未見擾動與細胞切分的 0.76，到較困難的分布外切分（例如 L1000 未見細胞株、Parse 未見擾動與 VCC 未見擾動）的 0.15–0.16 不等。</li>
+<li><strong>非對話式介面</strong>：CellGemma 僅輸出基因符號。不支援自然語言對話、系統指示、思考模式或機制說明。</li>
+</ul>
+<h2 id="_17">科學參考目錄</h2>
+<p>下表列出 CellGemma 的主要參考資料與資源：</p>
+<table>
+<thead>
+<tr>
+<th>資源類型</th>
+<th>標題與連結</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技術報告</td>
+<td><a href="https://storage.googleapis.com/deepmind-media/gemma/cellgemma-report.pdf">使用 CellGemma 預測對多種擾動的轉錄反應（PDF）</a></td>
+<td>詳細說明架構、基因原生 token 化、32 切分基準測試與臨床前 CAR T 驗證的技術報告。</td>
+</tr>
+<tr>
+<td>公告</td>
+<td><a href="https://blog.google/innovation-and-ai/models-and-research/google-deepmind/cellgemma/">CellGemma：預測細胞反應以協助加速癌症研究</a></td>
+<td>介紹 CellGemma 與實驗室概念驗證結果的 Google DeepMind 發佈部落格。</td>
+</tr>
+<tr>
+<td>影片總覽</td>
+<td><a href="https://www.youtube.com/watch?v=OMJP67YRNXc">CellGemma：模擬細胞如何對藥物產生反應</a></td>
+<td>介紹 CellGemma 如何模擬細胞反應的 Google DeepMind 官方 YouTube 影片。</td>
+</tr>
+<tr>
+<td>模型卡與推論指南</td>
+<td><a href="https://gemma.ai/models/cellgemma/model-card/">CellGemma 模型卡</a>與<a href="https://gemma.ai/models/cellgemma/inference/">推論指南</a></td>
+<td>涵蓋模型規格、資料前處理、基準測試與安全指引的官方 Gemma 文件。</td>
+</tr>
+<tr>
+<td>模型權重與解碼器</td>
+<td><a href="https://huggingface.co/google/cellgemma-e4b">Hugging Face 上的 google/cellgemma-e4b</a></td>
+<td>開放式 Apache 2.0 檢查點、13 個預訓練 <code>ExpressionDecoder</code> MLP、<code>controls_sample.json</code> 與 <code>kg_sentences.json</code>。</td>
+</tr>
+<tr>
+<td>互動式展示與筆記本</td>
+<td><a href="https://aistudio.google.com/apps/bundled/cellgemma-studio?showAssistant=true&amp;showPreview=true&amp;fullscreenApplet=true">AI Studio 小程式（在瀏覽器中執行）</a>、<a href="https://huggingface.co/spaces/google/cellgemma">Hugging Face Space</a>與 <a href="https://colab.research.google.com/github/google-gemma/docs/blob/main/docs/notebooks/cellgemma-inference.ipynb">Colab 快速入門</a></td>
+<td>用於藥物與 CRISPR 擾動預測的互動式瀏覽器展示與可執行筆記本。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_18">後續步驟</h2>
+<ul>
+<li>探索<a href="../../models/open-models/deploy-model-garden.html">從 Model Garden 部署開放模型</a>。</li>
+<li>瞭解 Agent Platform 上的 <a href="../../models/open-models/alphafold-3.html">AlphaFold 3</a> 與 <a href="../../models/open-models/alphagenome.html">AlphaGenome</a>。</li>
+<li>查看 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Agent Platform 定價</a>，瞭解 GPU 基礎架構計費方式。</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/cellgemma" target="_blank" rel="noopener">CellGemma</a>｜最後更新：2026-12-04</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">功能</a></li><li class="l3"><a href="#_2">兩階段殘差架構</a></li><li class="l2"><a href="#_3">注意事項與必要的用戶端防護措施</a></li><li class="l2"><a href="#_4">部署操作說明</a></li><li class="l3"><a href="#_5">開始之前</a></li><li class="l3"><a href="#_6">資源需求</a></li><li class="l3"><a href="#cellgemma">部署 CellGemma</a></li><li class="l2"><a href="#api">API 參考資料</a></li><li class="l3"><a href="#http">HTTP 請求</a></li><li class="l3"><a href="#_7">請求主體</a></li><li class="l3"><a href="#_8">執行個體欄位</a></li><li class="l3"><a href="#_9">提示詞範本與擾動格式</a></li><li class="l3"><a href="#predictraw_response-true">回應主體（:predict，raw_response: true）</a></li><li class="l2"><a href="#_10">進行預測</a></li><li class="l3"><a href="#_11">共用用戶端輔助程式</a></li><li class="l3"><a href="#_12">連線檢查</a></li><li class="l3"><a href="#_13">使用第二階段重建進行藥物擾動預測</a></li><li class="l3"><a href="#crispr">基因敲低（單一與組合 CRISPR）</a></li><li class="l3"><a href="#streamrawpredict">串流預測（:streamRawPredict）</a></li><li class="l2"><a href="#_14">最佳做法</a></li><li class="l2"><a href="#_15">疑難排解</a></li><li class="l2"><a href="#_16">限制</a></li><li class="l2"><a href="#_17">科學參考目錄</a></li><li class="l2"><a href="#_18">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

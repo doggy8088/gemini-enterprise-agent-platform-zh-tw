@@ -133,6 +133,8 @@ Agent Platform Workbench 中開啟</a></p>
 <h4 id="_2">點擊展開支援的模型</h4>
 <ul>
 <li><a href="../../models/gemini/robotics-er-2.html">Gemini Robotics ER 2</a> preview</li>
+<li><a href="../../models/gemini/4-neon.html#cyber">Gemini 4 Neon for cyber</a></li>
+<li><a href="../../models/gemini/4-neon.html">Gemini 4 Neon</a></li>
 <li><a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a></li>
 <li><a href="../../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a></li>
 <li><a href="../../models/gemini/4-carbon.html">Gemini 4 Carbon</a></li>
@@ -160,6 +162,7 @@ Agent Platform Workbench 中開啟</a></p>
 <li>
 <p><a href="../../models/maas/deepseek/deepseek-v41-flash.html">DeepSeek-V4.1-Flash</a></p>
 </li>
+<li><a href="../../models/maas/deepseek/deepseek-v41-flash-1017.html">DeepSeek-V4.1-Flash-1017</a></li>
 <li><a href="../../models/maas/google/gemma-4-26b-a4b-it.html">Gemma 4 26B A4B IT</a></li>
 <li><a href="../../models/maas/zaiorg/glm-52.html">GLM 5.2</a></li>
 <li><a href="../../models/partner-models/llama/llama4-maverick.html">Llama 4 Maverick</a></li>
@@ -532,8 +535,8 @@ const functionResponseParts = [
  */
 async function functionCallingStreamContent(
   projectId = 'PROJECT_ID',
-  location = 'us-central1',
-  model = 'gemini-2.5-flash'
+  location = 'global',
+  model = 'gemini-3.8-flash'
 ) {
   // Initialize client with your Cloud project and location
   const client = new GoogleGenAI({
@@ -542,19 +545,26 @@ async function functionCallingStreamContent(
     location: location,
   });
 
+  const userTurn = {
+    role: 'user',
+    parts: [{text: 'What is the weather in Boston?'}],
+  };
+
+  // First turn: let the model request the function call so its response
+  // preserves the thought signature required by Gemini 3.8.
+  const firstResponse = await client.models.generateContent({
+    model: model,
+    contents: [userTurn],
+    config: {tools: tools},
+  });
+
+  if (!firstResponse.candidates?.[0]?.content) {
+    throw new Error('No content returned from the model.');
+  }
+
   const request = [
-    {role: 'user', parts: [{text: 'What is the weather in Boston?'}]},
-    {
-      role: 'model',
-      parts: [
-        {
-          functionCall: {
-            name: 'get_current_weather',
-            args: {location: 'Boston'},
-          },
-        },
-      ],
-    },
+    userTurn,
+    firstResponse.candidates[0].content,
     {role: 'user', parts: functionResponseParts},
   ];
 
@@ -624,7 +634,7 @@ func generateWithFuncCall(w io.Writer) error {
         Temperature: genai.Ptr(float32(0.0)),
     }
 
-    modelName := "gemini-2.5-flash"
+    modelName := "gemini-3.8-flash"
     contents := []*genai.Content{
         {Parts: []*genai.Part{
             {Text: "What is the weather like in Boston?"},
@@ -666,17 +676,17 @@ func generateWithFuncCall(w io.Writer) error {
     }
 
     // Return conversation turns and API response to complete the model's response.
+    // Preserve resp.Candidates[0].Content so thought signatures from Gemini 3.8 are retained.
     contents = []*genai.Content{
         {Parts: []*genai.Part{
             {Text: "What is the weather like in Boston?"},
         },
             Role: genai.RoleUser},
-        {Parts: []*genai.Part{
-            {FunctionCall: funcCall},
-        }},
+        resp.Candidates[0].Content,
         {Parts: []*genai.Part{
             {FunctionResponse: funcResp},
-        }},
+        },
+            Role: genai.RoleUser},
     }
 
     resp, err = client.Models.GenerateContent(ctx, modelName, contents, config)
@@ -1065,6 +1075,8 @@ Invoke-WebRequest `
 請先進行下列替換：</p>
 <ul>
 <li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="PREVIOUS_INTERACTION_ID" translate="no">PREVIOUS_INTERACTION_ID</var>：步驟 1 回傳的互動 ID。</li>
+<li><var class="edit" scope="CALL_ID" translate="no">CALL_ID</var>：步驟 1 回傳的 <code>function_call</code> 步驟的 <code>id</code>。</li>
 </ul>
 <p>HTTP 方法與 URL：</p>
 <pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions
@@ -1072,27 +1084,11 @@ Invoke-WebRequest `
 <p>請求 JSON 主體：</p>
 <pre><code>{
   &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+  &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
   &quot;input&quot;: [
     {
-      &quot;type&quot;: &quot;user_input&quot;,
-      &quot;content&quot;: [
-        {
-          &quot;type&quot;: &quot;text&quot;,
-          &quot;text&quot;: &quot;What is the weather in Boston?&quot;
-        }
-      ]
-    },
-    {
-      &quot;type&quot;: &quot;function_call&quot;,
-      &quot;id&quot;: &quot;call_98231&quot;,
-      &quot;name&quot;: &quot;get_current_weather&quot;,
-      &quot;arguments&quot;: {
-        &quot;location&quot;: &quot;Boston, MA&quot;
-      }
-    },
-    {
       &quot;type&quot;: &quot;function_result&quot;,
-      &quot;call_id&quot;: &quot;call_98231&quot;,
+      &quot;call_id&quot;: &quot;CALL_ID&quot;,
       &quot;name&quot;: &quot;get_current_weather&quot;,
       &quot;result&quot;: {
         &quot;temperature&quot;: 20,
@@ -1426,11 +1422,11 @@ print(final_interaction.output_text)
 <p>使用任何請求資料之前，
 請先進行下列替換：</p>
 <ul>
-<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，例如 <code>global</code>、<code>us</code> 或 <code>en</code>。</li>
+<li><var class="edit" scope="LOCATION" translate="no">LOCATION</var>：處理請求的區域，例如 <code>us-central1</code>。</li>
 <li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
 </ul>
 <p>HTTP 方法與 URL：</p>
-<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent
+<pre><code>POST https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent
 </code></pre>
 <p>請求 JSON 主體：</p>
 <pre><code>{
@@ -1522,7 +1518,7 @@ print(final_interaction.output_text)
      -H &quot;Authorization: Bearer $(gcloud auth print-access-token)&quot; \
      -H &quot;Content-Type: application/json; charset=utf-8&quot; \
      -d @request.json \
-     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent&quot;
+     &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent&quot;
 </code></pre>
 <h4 id="powershell_4">PowerShell</h4>
 <blockquote>
@@ -1539,7 +1535,7 @@ Invoke-WebRequest `
     -Headers $headers `
     -ContentType: &quot;application/json; charset=utf-8&quot; `
     -InFile request.json `
-    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-4-argon:generateContent&quot; | Select-Object -Expand Content
+    -Uri &quot;https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCATION/publishers/google/models/gemini-2.5-flash:generateContent&quot; | Select-Object -Expand Content
 </code></pre>
 <p>模型建立的自然語言回應類似如下：</p>
 <h4 id="_6">回應</h4>
@@ -1567,6 +1563,9 @@ Invoke-WebRequest `
 請先進行下列替換：</p>
 <ul>
 <li><var class="edit" scope="PROJECT_ID" translate="no">PROJECT_ID</var>：您的<a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
+<li><var class="edit" scope="PREVIOUS_INTERACTION_ID" translate="no">PREVIOUS_INTERACTION_ID</var>：前一輪回傳的互動 ID。</li>
+<li><var class="edit" scope="CALL_ID_1" translate="no">CALL_ID_1</var>：前一輪回傳的第一個 <code>function_call</code> 步驟的 <code>id</code>。</li>
+<li><var class="edit" scope="CALL_ID_2" translate="no">CALL_ID_2</var>：前一輪回傳的第二個 <code>function_call</code> 步驟的 <code>id</code>。</li>
 </ul>
 <p>HTTP 方法與 URL：</p>
 <pre><code>POST https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/interactions
@@ -1574,35 +1573,11 @@ Invoke-WebRequest `
 <p>請求 JSON 主體：</p>
 <pre><code>{
   &quot;model&quot;: &quot;gemini-3.8-flash&quot;,
+  &quot;previous_interaction_id&quot;: &quot;PREVIOUS_INTERACTION_ID&quot;,
   &quot;input&quot;: [
     {
-      &quot;type&quot;: &quot;user_input&quot;,
-      &quot;content&quot;: [
-        {
-          &quot;type&quot;: &quot;text&quot;,
-          &quot;text&quot;: &quot;What is difference in temperature in Boston and San Francisco?&quot;
-        }
-      ]
-    },
-    {
-      &quot;type&quot;: &quot;function_call&quot;,
-      &quot;id&quot;: &quot;call_98231&quot;,
-      &quot;name&quot;: &quot;get_current_weather&quot;,
-      &quot;arguments&quot;: {
-        &quot;location&quot;: &quot;Boston&quot;
-      }
-    },
-    {
-      &quot;type&quot;: &quot;function_call&quot;,
-      &quot;id&quot;: &quot;call_98232&quot;,
-      &quot;name&quot;: &quot;get_current_weather&quot;,
-      &quot;arguments&quot;: {
-        &quot;location&quot;: &quot;San Francisco&quot;
-      }
-    },
-    {
       &quot;type&quot;: &quot;function_result&quot;,
-      &quot;call_id&quot;: &quot;call_98231&quot;,
+      &quot;call_id&quot;: &quot;CALL_ID_1&quot;,
       &quot;name&quot;: &quot;get_current_weather&quot;,
       &quot;result&quot;: {
         &quot;temperature&quot;: 30.5,
@@ -1611,7 +1586,7 @@ Invoke-WebRequest `
     },
     {
       &quot;type&quot;: &quot;function_result&quot;,
-      &quot;call_id&quot;: &quot;call_98232&quot;,
+      &quot;call_id&quot;: &quot;CALL_ID_2&quot;,
       &quot;name&quot;: &quot;get_current_weather&quot;,
       &quot;result&quot;: {
         &quot;temperature&quot;: 20,
@@ -1949,7 +1924,7 @@ func generateWithParallelFunctionCalling(w io.Writer) error {
         },
     }
 
-    modelName := &quot;gemini-2.5-flash&quot;
+    modelName := &quot;gemini-3.8-flash&quot;
 
     // First API call: The model determines it needs to call tools based on the prompt.
     resp, err := client.Models.GenerateContent(ctx, modelName, contents, config)
@@ -2930,7 +2905,7 @@ Gemini Enterprise Agent Platform 會將對話記錄截斷為 32,000 個字元。
 <ul>
 <li>請參閱<a href="../../reference/models/function-calling.html">函式呼叫的 API 參考</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling" target="_blank" rel="noopener">Function calling</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/tools/function-calling" target="_blank" rel="noopener">Function calling</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">功能與限制</a></li><li class="l3"><a href="#_2">點擊展開支援的模型</a></li><li class="l2"><a href="#_3">如何建立函式呼叫應用程式</a></li><li class="l3"><a href="#1">步驟 1：將提示詞與函式宣告提交給模型</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#google-gen-ai-sdk-for-python">Google Gen AI SDK for Python</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#c">C</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#2-api">步驟 2：將 API 輸出提供給模型</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#google-gen-ai-sdk-for-python_1">Google Gen AI SDK for Python</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l2"><a href="#_4">搭配思考的函式呼叫</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_5">平行函式呼叫</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#go_1">Go</a></li><li class="l2"><a href="#_8">多模態函式回應</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l2"><a href="#_9">串流函式呼叫引數</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l2"><a href="#_10">函式呼叫模式</a></li><li class="l3"><a href="#_11">強制函式呼叫</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l2"><a href="#_12">函式結構描述範例</a></li><li class="l3"><a href="#_13">帶有物件與陣列參數的函式</a></li><li class="l3"><a href="#generatecontent-api_11">GenerateContent API</a></li><li class="l3"><a href="#interactions-api_11">Interactions API</a></li><li class="l3"><a href="#enum">帶有 enum 參數的函式</a></li><li class="l3"><a href="#generatecontent-api_12">GenerateContent API</a></li><li class="l3"><a href="#interactions-api_12">Interactions API</a></li><li class="l3"><a href="#ref-def">帶有 ref 與 def 的函式</a></li><li class="l3"><a href="#generatecontent-api_13">GenerateContent API</a></li><li class="l3"><a href="#interactions-api_13">Interactions API</a></li><li class="l3"><a href="#from_func">帶有陣列參數的 from_func</a></li><li class="l2"><a href="#_14">函式呼叫的最佳做法</a></li><li class="l3"><a href="#_15">撰寫清楚且詳細的函式名稱、參數說明與指示</a></li><li class="l3"><a href="#_16">使用強型別參數</a></li><li class="l3"><a href="#_17">工具選擇</a></li><li class="l3"><a href="#_18">使用系統指示</a></li><li class="l3"><a href="#_19">提示詞工程</a></li><li class="l3"><a href="#_20">使用生成設定</a></li><li class="l3"><a href="#_21">使用結構化輸出</a></li><li class="l3"><a href="#api">驗證 API 呼叫</a></li><li class="l3"><a href="#_22">使用思考簽章</a></li><li class="l2"><a href="#_23">定價</a></li><li class="l2"><a href="#_24">函式呼叫的使用案例</a></li><li class="l2"><a href="#_25">後續步驟</a></li></ul></aside>
 </div>

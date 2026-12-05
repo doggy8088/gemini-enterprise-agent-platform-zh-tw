@@ -95,7 +95,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
 <main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#govern">治理</a><span class="sep">›</span><a href="/catalog.html#govern">Gateways</a><span class="sep">›</span>為 Gemini Enterprise 部署 Agent Gateway</div>
 <article><h1>為 Gemini Enterprise 部署 Agent Gateway</h1>
-<p>本頁說明如何將 Gemini Enterprise 流量透過 Agent Gateway 路由。Agent Gateway 是 Gemini Enterprise Agent Platform 生態系統的核心網路與安全元件。它為所有代理式互動提供安全且受治理的連線，無論互動發生在使用者與代理程式之間、代理程式與工具之間，或是代理程式彼此之間。</p>
+<p>本頁說明如何將 Gemini Enterprise 流量透過 Agent Gateway 路由。Agent Gateway 是 Gemini Enterprise Agent Platform 生態系統的核心網路與安全元件。它為所有代理式互動提供安全且受治理的連線，無論互動發生在代理程式與工具之間，或是代理程式彼此之間。</p>
 <h2 id="_1">事前準備</h2>
 <ul>
 <li>確認您已熟悉 <a href="https://docs.cloud.google.com/gemini/enterprise/docs/concepts.md.txt">Gemini Enterprise 概念</a>。</li>
@@ -143,11 +143,25 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table>
+<p>若您的 Gemini Enterprise 應用程式與 Agent Gateway 位於不同的專案，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#cross-project-integration">將 Gemini Enterprise 連線至跨專案 Agent Gateway</a>。</p>
 <h2 id="gemini-enterprise-agent-gateway">將 Gemini Enterprise 流量透過 Agent Gateway 路由</h2>
 <blockquote>
 <p>[!IMPORTANT]
-<strong>重要：</strong> 啟用 Agent Gateway 會將所有 Gemini Enterprise 流量（包括 LLM 呼叫）透過閘道路由。您接著可以使用授權政策保護此流量。</p>
+<strong>重要：</strong> 在應用程式上設定預設輸出 Agent Gateway，並不會將所有 Gemini Enterprise 流量都透過閘道路由。</p>
 </blockquote>
+<p>閘道會將您應用程式的查詢階段流量路由至下列資源：</p>
+<ul>
+<li>從 Agent Registry 匯入的 MCP 伺服器與 A2A 代理程式，如本程序稍後所述。</li>
+<li>您設定為使用 Agent Gateway VPC 輸出的自訂 MCP 伺服器。如需更多資訊，請參閱<a href="https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/set-up-vpc-custom-mcp-server.md.txt">設定具備 VPC 連線能力的自訂 MCP 伺服器資料存放區的先決條件</a>。</li>
+<li>由 Agent Registry 支援的動作連接器。</li>
+</ul>
+<p>閘道不會路由下列流量：</p>
+<ul>
+<li>未使用 Agent Gateway VPC 輸出、而以網址連線的自訂 MCP 伺服器流量。</li>
+<li>未從 Agent Registry 匯入的 A2A 代理程式流量。</li>
+<li>生成式模型推論呼叫、資料存放區擷取、內建助理工具與連接器擷取流量。</li>
+</ul>
+<p>您可以使用授權政策來保護閘道所路由的流量。</p>
 <p>若要將 Gemini Enterprise 流量透過 Agent Gateway 路由，請執行下列步驟：</p>
 <ol>
 <li>建立 Agent Gateway 資源，並確保遵守上一節選定的區域與登錄服務。操作說明請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway">設定 Agent Gateway</a>。</li>
@@ -250,9 +264,176 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li>提交一個旨在觸發外部工具的查詢（例如「Give me a list of recent issues from GitHub」）。</li>
 <li>監控執行過程，確保成功擷取回應。在幕後，Gemini Enterprise 代理程式會封裝請求、透過您的 Agent Gateway 路由（閘道會強制執行任何已設定的授權政策），並從目的地擷取回應。</li>
 </ol>
-<h2 id="gemini-enterprise-agent-gateway_1">限制 Gemini Enterprise 只能繫結至已核准的 Agent Gateway</h2>
+<h2 id="gemini-enterprise-agent-gateway_1">將 Gemini Enterprise 連線至跨專案 Agent Gateway</h2>
+<p>平台團隊通常會在治理專案中代管中央 Agent Gateway 與 Agent Registry，而應用程式團隊則在各自的消費者專案中執行 Gemini Enterprise 應用程式。</p>
+<p>請使用本程序，將一個專案中的 Gemini Enterprise 應用程式 (<code>GE_PROJECT_ID</code>) 繫結至另一個專案中的 Agent Gateway (<code>AGENT_GATEWAY_PROJECT_ID</code>)。開始之前，請先在與應用程式位置相符的區域部署 Agent Gateway（<code>global</code> 或 <code>us</code> 應用程式使用 <code>us-central1</code>；<code>eu</code> 應用程式使用 <code>europe-west1</code>），如<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#plan-ge-agw">規劃位置與 Agent Registry 對應</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-agent-gateway">設定 Agent Gateway</a>所述。</p>
+<h3 id="_2">設定跨專案繫結</h3>
+<ol>
+<li><strong>在閘道專案上授予跨專案身分識別與存取權管理 (IAM) 角色</strong></li>
+</ol>
+<p>授予 Gemini Enterprise 專案的 Discovery Engine 服務代理程式讀取及繫結閘道與其 Agent Registry 的權限（<code>roles/networkservices.viewer</code>、<code>roles/agentregistry.viewer</code>，以及 <code>networkservices.agentGateways.use</code>，該權限包含於 <code>roles/compute.networkUser</code> 或自訂角色中）：</p>
+<p>```bash
+   gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="serviceAccount:service-GE_PROJECT_NUMBER@gcp-sa-discoveryengine.iam.gserviceaccount.com" \
+    --role="roles/networkservices.viewer"</p>
+<p>gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="serviceAccount:service-GE_PROJECT_NUMBER@gcp-sa-discoveryengine.iam.gserviceaccount.com" \
+    --role="roles/compute.networkUser"</p>
+<p>gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="serviceAccount:service-GE_PROJECT_NUMBER@gcp-sa-discoveryengine.iam.gserviceaccount.com" \
+    --role="roles/agentregistry.viewer"
+   ```</p>
+<p>授予 Gemini Enterprise 工作負載身分識別主體集存取閘道專案 Agent Registry 的權限（若閘道使用 Model Armor 或 Sensitive Data Protection，也請授予 <code>roles/modelarmor.user</code> 與 <code>roles/dlp.user</code>）：</p>
+<p>```bash
+   gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/discoveryengine/projects/GE_PROJECT_NUMBER" \
+    --role="roles/agentregistry.viewer"</p>
+<p># Optional: required only if your gateway uses Model Armor or Sensitive Data Protection
+   gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/discoveryengine/projects/GE_PROJECT_NUMBER" \
+    --role="roles/modelarmor.user"</p>
+<p>gcloud projects add-iam-policy-binding "AGENT_GATEWAY_PROJECT_ID" \
+    --member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/discoveryengine/projects/GE_PROJECT_NUMBER" \
+    --role="roles/dlp.user"
+   ```</p>
+<p>請替換下列項目：
+   - <code>AGENT_GATEWAY_PROJECT_ID</code>：代管 Agent Gateway 的專案 ID。
+   - <code>GE_PROJECT_NUMBER</code>：代管 Gemini Enterprise 應用程式的專案編號。
+   - <code>ORGANIZATION_ID</code>：您的組織 ID。</p>
+<p>若您的閘道將授權委派給 Identity-Aware Proxy (IAP) 授權擴充功能，也請在 IAM 統一存取政策 (UAP) 中以 <code>iap.googleapis.com/resources.egressViaIAP</code> 授權此主體集（舊版 V1 政策則授予 <code>roles/iap.egressor</code>）。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap">建立 IAM 代理程式政策</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/delegate-authorization">使用 Service Extensions 委派授權</a>。</p>
+<p>請等待約 60 秒，讓 IAM 變更生效後再繼續。
+2. <strong>將 Gemini Enterprise 應用程式繫結至跨專案閘道</strong></p>
+<p>將 Gemini Enterprise 應用程式繫結至另一個專案中的閘道時，<code>UpdateEngine</code> 會拒絕已列出其他專案登錄服務的閘道。請暫時清除閘道上的 <code>registries</code>、繫結應用程式，然後再還原 <code>registries</code>：</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 暫時清除 <code>registries</code> 會暫停共用此閘道的其他工作負載以登錄服務為基礎的治理，直到您在下方最後一個指令中還原 <code>registries</code> 為止。若您使用 Terraform 或其他自動化工具管理此閘道，請在此期間暫停自動協調。</p>
+</blockquote>
+<p>```bash
+   # 1. Clear registries on the central gateway (skip if the gateway has no registries yet)
+   curl -sS -X PATCH \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "Content-Type: application/json" \
+    -H "X-Goog-User-Project: AGENT_GATEWAY_PROJECT_ID" \
+    -d '{"registries": []}' \
+    "https://networkservices.googleapis.com/v1/projects/AGENT_GATEWAY_PROJECT_ID/locations/AGENT_GATEWAY_REGION/agentGateways/AGENT_GATEWAY_NAME?updateMask=registries"</p>
+<p># 2. Bind the Gemini Enterprise app cross-project to the gateway
+   curl -sS -X PATCH \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "Content-Type: application/json" \
+    -H "X-Goog-User-Project: GE_PROJECT_ID" \
+    -d '{
+      "agentGatewaySetting": {
+        "defaultEgressAgentGateway": {
+          "name": "projects/AGENT_GATEWAY_PROJECT_NUMBER/locations/AGENT_GATEWAY_REGION/agentGateways/AGENT_GATEWAY_NAME"
+        }
+      }
+    }' \
+    "https://ENDPOINT_LOCATION-discoveryengine.googleapis.com/v1/projects/GE_PROJECT_NUMBER/locations/GE_APP_LOCATION/collections/default_collection/engines/GE_APP_ID?updateMask=agentGatewaySetting.defaultEgressAgentGateway.name"</p>
+<p># 3. Restore registries on the central gateway
+   curl -sS -X PATCH \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "Content-Type: application/json" \
+    -H "X-Goog-User-Project: AGENT_GATEWAY_PROJECT_ID" \
+    -d '{
+      "registries": [
+        "//agentregistry.googleapis.com/projects/AGENT_GATEWAY_PROJECT_NUMBER/locations/AGENT_GATEWAY_REGION"
+      ]
+    }' \
+    "https://networkservices.googleapis.com/v1/projects/AGENT_GATEWAY_PROJECT_ID/locations/AGENT_GATEWAY_REGION/agentGateways/AGENT_GATEWAY_NAME?updateMask=registries"
+   ```</p>
+<p>請替換下列項目：
+   - <code>AGENT_GATEWAY_PROJECT_NUMBER</code>：閘道專案編號。
+   - <code>AGENT_GATEWAY_REGION</code>：閘道及其單一區域 Agent Registry 執行個體所在的區域（<code>global</code> 或 <code>us</code> 應用程式使用 <code>us-central1</code>；<code>eu</code> 應用程式使用 <code>europe-west1</code>，如<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy#plan-ge-agw">規劃位置與 Agent Registry 對應</a>所列）。閘道上請只設定一個登錄服務。若 <code>eu</code> 應用程式匯入 <code>REGISTRY_MCP</code> 連接器，請使用 <code>locations/global</code> 而非 <code>locations/europe-west1</code> 做為該單一登錄服務，因為 Agent Gateway 與 Discovery Engine 連接器驗證都接受 <code>global</code>。
+   - <code>AGENT_GATEWAY_NAME</code>：閘道名稱。
+   - <code>GE_PROJECT_ID</code>、<code>ENDPOINT_LOCATION</code>、<code>GE_APP_LOCATION</code> 與 <code>GE_APP_ID</code>：您的 Gemini Enterprise 專案 ID、API 端點前綴（<code>global</code>、<code>us</code> 或 <code>eu</code>）、應用程式位置與應用程式 ID。</p>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong> 若您日後在閘道上已填入 <code>registries</code> 的情況下解除連結並重新連結閘道，<code>UpdateEngine</code> 會失敗並傳回 HTTP <code>400 FAILED_PRECONDITION</code>。請先清除閘道上的 <code>registries</code>、重新連結應用程式，然後再還原 <code>registries</code>。</p>
+</blockquote>
+<ol start="3">
+<li><strong>讓自訂連接器選擇加入跨專案閘道輸出</strong></li>
+</ol>
+<p>使用 <code>:setUpDataConnector</code> 為閘道專案 Agent Registry 中的資源建立自訂 MCP 資料連接器時，請在 <code>actionConfig.actionParams</code> 中將 <code>use_agent_gateway_egress</code> 設為 <code>true</code>：</p>
+<p><code>json
+   "actionConfig": {
+    "isActionConfigured": true,
+    "createBapConnection": true,
+    "actionParams": {
+      "auth_type": "NO_AUTH",
+      "instance_uri": "MCP_SERVER_URL",
+      "mcp_server_source": "REGISTRY_MCP",
+      "registry_mcp_server_name": "projects/AGENT_GATEWAY_PROJECT_ID/locations/REGISTRY_LOCATION/mcpServers/MCP_SERVER_ID",
+      "use_agent_gateway_egress": true,
+      "agent_gateway_engine": "projects/GE_PROJECT_ID/locations/GE_APP_LOCATION/collections/default_collection/engines/GE_APP_ID"
+    }
+   }</code></p>
+<p>請將 <code>MCP_SERVER_URL</code>、<code>REGISTRY_LOCATION</code>（須與閘道的單一登錄服務相符：<code>global</code> 與 <code>us</code> 應用程式使用 <code>us-central1</code>；<code>eu</code> 應用程式使用 <code>global</code>，以同時滿足 Agent Gateway 與 Discovery Engine 連接器驗證）與 <code>MCP_SERVER_ID</code> 替換為閘道專案 Agent Registry 中目標資源的值。
+   在 <code>:setUpDataConnector</code> 期間設定 <code>agent_gateway_engine</code>，會自動將建立的資料存放區連結至該 Gemini Enterprise 應用程式。
+   若要為已連結的連接器啟用閘道輸出，請呼叫 <code>PATCH .../dataConnector?updateMask=actionConfig.actionParams</code>，並將 <code>use_agent_gateway_egress</code> 設為 <code>true</code>；更新會保留現有的 <code>mcp_server_source</code> 與 <code>registry_mcp_server_name</code>，不會將連接器重新連結至其他應用程式。完整匯入操作說明請參閱<a href="https://docs.cloud.google.com/gemini/enterprise/docs/connectors/custom-mcp-server/import-govern-mcp-server-agent-registry">從 Agent Registry 匯入 MCP 伺服器</a>與<a href="https://docs.cloud.google.com/gemini/enterprise/docs/import-govern-agent-registry">從 Agent Registry 匯入 A2A 代理程式</a>。</p>
+<h3 id="_3">驗證跨專案繫結與流量</h3>
+<ol>
+<li><strong>驗證跨專案應用程式繫結</strong></li>
+</ol>
+<p>檢查 Gemini Enterprise 應用程式，並確認 <code>agentGatewaySetting.defaultEgressAgentGateway.name</code> 參照的是閘道專案中的閘道：</p>
+<p><code>bash
+   curl -sS -X GET \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "X-Goog-User-Project: GE_PROJECT_ID" \
+    "https://ENDPOINT_LOCATION-discoveryengine.googleapis.com/v1/projects/GE_PROJECT_NUMBER/locations/GE_APP_LOCATION/collections/default_collection/engines/GE_APP_ID" \
+    | jq '{name: .name, displayName: .displayName, agentGatewaySetting: .agentGatewaySetting}'</code>
+2. <strong>驗證已還原的閘道登錄服務</strong></p>
+<p>確認中央閘道上已填入 <code>registries</code>：</p>
+<p><code>bash
+   curl -sS -X GET \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "X-Goog-User-Project: AGENT_GATEWAY_PROJECT_ID" \
+    "https://networkservices.googleapis.com/v1/projects/AGENT_GATEWAY_PROJECT_ID/locations/AGENT_GATEWAY_REGION/agentGateways/AGENT_GATEWAY_NAME" \
+    | jq '{name: .name, registries: .registries}'</code>
+3. <strong>驗證跨專案輸出流量</strong></p>
+<p>開啟 Gemini Enterprise 網頁應用程式，傳送一個會叫用已匯入工具或代理程式的查詢，然後檢查閘道專案中的 Agent Gateway 請求記錄：</p>
+<p><code>bash
+   gcloud logging read \
+    'logName:"networkservices.googleapis.com%2Fgateway_requests"' \
+    --project="AGENT_GATEWAY_PROJECT_ID" \
+    --freshness="30m" \
+    --limit=10 \
+    --format="table(timestamp,httpRequest.status,jsonPayload.agentGatewayInfo.mcpInfo.method,jsonPayload.authzPolicyInfo.result)"</code></p>
+<p>確認請求傳回 HTTP <code>200</code>，且 <code>authzPolicyInfo.result</code> 為 <code>ALLOWED</code>。</p>
+<h3 id="_4">疑難排解跨專案繫結</h3>
+<table>
+<thead>
+<tr>
+<th>症狀</th>
+<th>原因</th>
+<th>解決方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UpdateEngine</code> 失敗並傳回 HTTP <code>400 FAILED_PRECONDITION</code>。</td>
+<td>繫結時，閘道已列出跨專案登錄服務。</td>
+<td>清除閘道上的 <code>registries</code>，呼叫 <code>UpdateEngine</code> 繫結應用程式，然後再還原 <code>registries</code>。</td>
+</tr>
+<tr>
+<td>閘道繫結或登錄服務探索失敗並傳回 HTTP <code>403</code>。</td>
+<td>Discovery Engine 服務代理程式在閘道專案上缺少 <code>roles/networkservices.viewer</code>、<code>roles/agentregistry.viewer</code> 或 <code>networkservices.agentGateways.use</code>。</td>
+<td>在閘道專案上將這些角色授予 <code>service-GE_PROJECT_NUMBER@gcp-sa-discoveryengine.iam.gserviceaccount.com</code>，並等待 60 秒。</td>
+</tr>
+<tr>
+<td>閘道記錄在查詢時顯示 HTTP <code>403</code>。</td>
+<td>閘道的授權政策或 IAP UAP 未授權跨專案 Gemini Enterprise 工作負載身分識別主體集。</td>
+<td>在閘道政策或 UAP 中授權 <code>principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/discoveryengine/projects/GE_PROJECT_NUMBER</code>。</td>
+</tr>
+<tr>
+<td>[<strong>表格：</strong> 常見的跨專案 Gemini Enterprise 繫結問題]</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="gemini-enterprise-agent-gateway_2">限制 Gemini Enterprise 只能繫結至已核准的 Agent Gateway</h2>
 <p>您可以建立自訂組織政策限制條件，限制 Gemini Enterprise 應用程式是否能繫結至任何或所有 Agent Gateway。</p>
-<h3 id="_2">建立自訂組織政策限制條件</h3>
+<h3 id="_5">建立自訂組織政策限制條件</h3>
 <p>此範例建立一個自訂限制條件，封鎖 Gemini Enterprise 應用程式與 Agent Gateway 之間的所有繫結。</p>
 <h3 id="agent-to-anywhere">Agent-to-Anywhere</h3>
 <ol>
@@ -296,7 +477,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p><code>gcloud org-policies set-policy EGRESS_POLICY_PATH</code></p>
 <p>將 <var translate="no">EGRESS_POLICY_PATH</var> 替換為上一個步驟所建立之組織政策 YAML 檔案的完整路徑。此政策最多需要 15 分鐘才會生效。</p>
 <p>如需使用自訂組織政策限制條件的詳細資訊，請參閱<a href="https://docs.cloud.google.com/organization-policy/create-custom-constraints.md.txt">建立自訂限制條件</a>。</p>
-<h2 id="_3">後續步驟</h2>
+<h2 id="_6">後續步驟</h2>
 <p>程式碼研究室（Codelab）</p>
 <h3 id="codelab-govern-agentic-workloads-with-agent-platform"><a href="https://codelabs.developers.google.com/cloudnet-agent-gateway">Codelab: Govern agentic workloads with Agent Platform</a></h3>
 <p>瞭解如何使用 Gemini Enterprise Agent Platform 上的 Agent Gateway 治理代理式工作負載。</p>
@@ -312,9 +493,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>疑難排解</p>
 <h3 id="troubleshoot-agent-gateway"><a href="../../troubleshooting/troubleshoot-agent-gateway.html">Troubleshoot Agent Gateway</a></h3>
 <p>瞭解如何排解 Agent Gateway 連線問題。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy" target="_blank" rel="noopener">Deploy Agent Gateway for Gemini Enterprise</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-ge-deploy" target="_blank" rel="noopener">Deploy Agent Gateway for Gemini Enterprise</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#agent-registry">規劃位置與 Agent Registry 對應</a></li><li class="l2"><a href="#gemini-enterprise-agent-gateway">將 Gemini Enterprise 流量透過 Agent Gateway 路由</a></li><li class="l2"><a href="#gemini-enterprise-agent-gateway_1">限制 Gemini Enterprise 只能繫結至已核准的 Agent Gateway</a></li><li class="l3"><a href="#_2">建立自訂組織政策限制條件</a></li><li class="l3"><a href="#agent-to-anywhere">Agent-to-Anywhere</a></li><li class="l2"><a href="#_3">後續步驟</a></li><li class="l3"><a href="#codelab-govern-agentic-workloads-with-agent-platform">Codelab: Govern agentic workloads with Agent Platform</a></li><li class="l3"><a href="#delegate-authorization-for-agent-gateway">Delegate authorization for Agent Gateway</a></li><li class="l3"><a href="#manage-agent-gateway">Manage Agent Gateway</a></li><li class="l3"><a href="#monitor-agent-gateway">Monitor Agent Gateway</a></li><li class="l3"><a href="#troubleshoot-agent-gateway">Troubleshoot Agent Gateway</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#agent-registry">規劃位置與 Agent Registry 對應</a></li><li class="l2"><a href="#gemini-enterprise-agent-gateway">將 Gemini Enterprise 流量透過 Agent Gateway 路由</a></li><li class="l2"><a href="#gemini-enterprise-agent-gateway_1">將 Gemini Enterprise 連線至跨專案 Agent Gateway</a></li><li class="l3"><a href="#_2">設定跨專案繫結</a></li><li class="l3"><a href="#_3">驗證跨專案繫結與流量</a></li><li class="l3"><a href="#_4">疑難排解跨專案繫結</a></li><li class="l2"><a href="#gemini-enterprise-agent-gateway_2">限制 Gemini Enterprise 只能繫結至已核准的 Agent Gateway</a></li><li class="l3"><a href="#_5">建立自訂組織政策限制條件</a></li><li class="l3"><a href="#agent-to-anywhere">Agent-to-Anywhere</a></li><li class="l2"><a href="#_6">後續步驟</a></li><li class="l3"><a href="#codelab-govern-agentic-workloads-with-agent-platform">Codelab: Govern agentic workloads with Agent Platform</a></li><li class="l3"><a href="#delegate-authorization-for-agent-gateway">Delegate authorization for Agent Gateway</a></li><li class="l3"><a href="#manage-agent-gateway">Manage Agent Gateway</a></li><li class="l3"><a href="#monitor-agent-gateway">Monitor Agent Gateway</a></li><li class="l3"><a href="#troubleshoot-agent-gateway">Troubleshoot Agent Gateway</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

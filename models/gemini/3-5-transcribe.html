@@ -172,15 +172,57 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <td>支援</td>
 <td>啟用說話者分離或時間戳記等功能時，檔案處理限制為 15 分鐘。</td>
 </tr>
+<tr>
+<td><strong>語音編輯（<code>source_text</code>）</strong></td>
+<td>支援（搭配 <code>SMART</code> 模式與手動端點偵測）</td>
+<td>支援（搭配 <code>SMART</code> 模式）</td>
+<td>實驗性</td>
+<td>設定 <code>mode="SMART"</code> 時預設啟用。最多可接受 64 KB 的現有 <code>source_text</code>，以口述指令進行編輯、重寫或重新格式化。與單字層級時間戳記及說話者分離不相容。</td>
+</tr>
 </tbody>
 </table>
-<h2 id="_2">即時串流轉錄</h2>
+<h2 id="_2">轉錄模式</h2>
+<p>Gemini 3.5 Transcribe 透過 <code>AudioTranscriptionConfig</code> 中的 <code>mode</code> 參數支援兩種轉錄模式：</p>
+<ul>
+<li><strong><code>VERBATIM</code>（預設）：</strong> 傳回所說內容一字不漏的精確轉錄，保留原始贅字（"um"、"uh"、"like"、"you know"）、重複、停頓與說錯重說的部分。</li>
+<li><strong><code>SMART</code>（智慧轉錄）：</strong> 透過智慧後處理，讓轉錄結果更易於閱讀：</li>
+<li><strong>不流暢內容移除：</strong> 去除對話贅字、口吃與說錯重說的部分。</li>
+<li><strong>行內自我修正：</strong> 直接解決口語中的修正（例如 <em>"Let's meet on Tuesday, actually no, Wednesday at two"</em> 變成 <em>"Let's meet on Wednesday at 2:00 PM"</em>）。</li>
+<li><strong>自動結構化格式設定：</strong> 自動將口述想法整理成段落、編號清單、項目符號清單，以及格式化的日期、貨幣與數字。</li>
+<li><strong>文法清理：</strong> 套用自然的標點符號、句子大小寫與流暢度。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>口述音訊</th>
+<th><code>VERBATIM</code> 輸出</th>
+<th><code>SMART</code>（智慧轉錄）輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Um, so for the meeting, I think we should, uh, invite Alice and, wait no, Bob and Carol."</td>
+<td>"Um so for the meeting I think we should uh invite Alice and wait no Bob and Carol."</td>
+<td>"For the meeting, I think we should invite Bob and Carol."</td>
+</tr>
+<tr>
+<td>"First item review budget second item finalize timeline third item send recap"</td>
+<td>"first item review budget second item finalize timeline third item send recap"</td>
+<td>"1. Review budget 2. Finalize timeline 3. Send recap"</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 智慧轉錄（<code>SMART</code>）與 <code>word_timestamp</code> 及 <code>diarization</code> 不相容。若您需要單字層級時間戳記或說話者分離，請使用 <code>VERBATIM</code> 模式。</p>
+</blockquote>
+<h2 id="_3">即時串流轉錄</h2>
 <p><code>BidiGenerateContent (Live) API</code> 在您將小段音訊串流至模型的同時保持連線開啟，並在轉錄結果產生時逐步接收。此方式用於近即時字幕或麥克風輸入的轉錄。</p>
 <p>如需在不撰寫任何程式碼的情況下試用串流轉錄，請在 Agent Studio 的 Gemini Live API 頁面開啟
 <code>gemini-3.5-transcribe-live</code>，接著錄製或上傳音訊，
 並觀看轉錄文字即時串流回傳。</p>
 <p><a href="https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live">在 Agent Studio 中試用 Gemini 3.5 Transcribe</a></p>
-<p>如需轉錄串流音訊，請建立一個 <code>LiveConnectConfig</code>，並將 response_modalities 設為 ["TEXT"]，同時設定您的 input_audio_transcription 組態。</p>
+<p>如需轉錄串流音訊，請建立一個 <code>LiveConnectConfig</code>，並將 <code>response_modalities</code> 設為 <code>["TEXT"]</code>，同時設定您的 <code>input_audio_transcription</code> 組態。</p>
 <pre><code class="language-python">import asyncio
 from google import genai
 from google.genai import types
@@ -219,7 +261,7 @@ async def streaming_main(audio_file, config):
 <p>[!NOTE]
 <strong>注意：</strong> 建立 Gemini Live API 連線時，用戶端必須先等到收到伺服器傳來的 <code>setup_complete</code> 訊息，才能開始串流音訊資料。在收到 <code>setup_complete</code> 之前就送出音訊請求，可能導致工作階段意外取消，並可能產生空白的轉錄結果，在短音訊片段上尤其如此。</p>
 </blockquote>
-<h3 id="_3">調整端點偵測靈敏度</h3>
+<h3 id="_4">調整端點偵測靈敏度</h3>
 <p>Agent Platform 讓您能針對串流與即時應用程式，使用
 <code>gemini-3.5-transcribe-live</code> 控制延遲與準確度之間的取捨。依預設，辨識模型使用
 自動語音活動偵測（VAD），並在偵測到語音後等待一小段靜默，
@@ -238,7 +280,7 @@ async def streaming_main(audio_file, config):
 <p>[!NOTE]
 <strong>注意：</strong> 若使用者在說話時短暫停頓，提高語音結束靈敏度或降低 <code>silence_duration_ms</code> 以減少延遲，可能導致系統「打斷」使用者並提早提交轉錄結果。</p>
 </blockquote>
-<h3 id="_4">靈敏度等級</h3>
+<h3 id="_5">靈敏度等級</h3>
 <p>當您在 <code>RealtimeInputConfig</code> 中使用自動 VAD 時，可以依您的使用情境在 <code>AutomaticActivityDetection</code> 中設定下列參數：</p>
 <ul>
 <li><strong>語音開始靈敏度（<code>start_of_speech_sensitivity</code>）：</strong> 控制模型偵測語音開始的積極程度。</li>
@@ -298,9 +340,85 @@ async def streaming_with_sensitivity(audio_file, config):
                 if final and final.text:
                     print(f&quot;Final: {final.text}&quot;)
 </code></pre>
-<h2 id="_5">同步轉錄</h2>
+<h3 id="smart">使用 <code>SMART</code> 模式與手動端點偵測的即時轉錄</h3>
+<p>將 <code>SMART</code> 模式用於即時串流轉錄（<code>gemini-3.5-transcribe-live</code>）時，您應使用<strong>手動端點偵測</strong>（手動語音活動偵測）而非自動 VAD。由於 <code>SMART</code> 模式會套用話語層級的後處理——例如解決行內自我修正、整理清單或段落結構——自動 VAD 可能會在自然停頓時過早切分使用者的想法。</p>
+<p>如需設定手動端點偵測，請在 <code>RealtimeInputConfig</code> 中停用 <code>automatic_activity_detection</code>，並使用 <code>activity_start</code> 與 <code>activity_end</code> 明確標示使用者語音回合的開始與結束：</p>
+<pre><code class="language-python">config = types.LiveConnectConfig(
+    response_modalities=[&quot;TEXT&quot;],
+    realtime_input_config=types.RealtimeInputConfig(
+        automatic_activity_detection=types.AutomaticActivityDetection(
+            disabled=True,
+        ),
+    ),
+    input_audio_transcription=types.AudioTranscriptionConfig(
+        mode=&quot;SMART&quot;,
+    ),
+)
+
+async with client.aio.live.connect(
+    model=&quot;gemini-3.5-transcribe-live&quot;, config=config
+) as session:
+    # Signal start of speech turn
+    await session.send_realtime_input(activity_start=types.ActivityStart())
+
+    # Stream audio chunks...
+    await session.send_realtime_input(
+        audio=types.Blob(data=audio_bytes, mime_type=&quot;audio/pcm;rate=16000&quot;)
+    )
+
+    # Signal end of speech turn so SMART mode can process the complete utterance
+    await session.send_realtime_input(activity_end=types.ActivityEnd())
+</code></pre>
+<h3 id="_6">即時語音編輯</h3>
+<p>在搭配 <code>mode="SMART"</code> 與手動端點偵測（<code>automatic_activity_detection.disabled=True</code>）使用 <code>gemini-3.5-transcribe-live</code> 時，每個工作階段回合都會啟用語音編輯：</p>
+<ul>
+<li><strong>空白起點</strong>：在 <code>LiveConnectConfig</code> 欄位中省略 <code>source_text</code>，從空白狀態開始聽寫。後續的口述修正或格式設定指令會自動編輯累積的工作階段轉錄內容。</li>
+<li><strong>預載起點</strong>：在工作階段設定期間，於 <code>input_audio_transcription</code> 中傳入初始 <code>source_text</code>（最多 64 KB），讓第一個口述回合立即編輯既有的文字。</li>
+<li><strong>狀態延續</strong>：與同步請求不同，Live 工作階段會保留最新定稿的 <code>input_transcription</code>，作為下一個回合的有效文字上下文——您不需要在回合之間重新傳送 <code>source_text</code>。若使用者在語音回合之間用鍵盤手動編輯文字緩衝區，請關閉目前的工作階段，並開啟一個以更新後緩衝區作為 <code>source_text</code> 預載的新工作階段。</li>
+</ul>
+<pre><code class="language-python">import asyncio
+from google import genai
+from google.genai import types
+
+client = genai.Client(enterprise=True, project=PROJECT_ID, location=LOCATION)
+
+config = types.LiveConnectConfig(
+    response_modalities=[&quot;TEXT&quot;],
+    realtime_input_config=types.RealtimeInputConfig(
+        automatic_activity_detection=types.AutomaticActivityDetection(
+            disabled=True,
+        ),
+    ),
+    input_audio_transcription=types.AudioTranscriptionConfig(
+        mode=&quot;SMART&quot;,
+        source_text=&quot;Draft agenda: 1. Q3 metrics 2. Hiring plan&quot;,
+    ),
+)
+
+async def live_voice_edit(audio_bytes: bytes):
+    async with client.aio.live.connect(
+        model=&quot;gemini-3.5-transcribe-live&quot;,
+        config=config,
+    ) as session:
+        # Signal start of spoken edit command
+        await session.send_realtime_input(activity_start=types.ActivityStart())
+
+        # Stream 16kHz mono PCM audio chunks
+        await session.send_realtime_input(
+            audio=types.Blob(data=audio_bytes, mime_type=&quot;audio/pcm;rate=16000&quot;)
+        )
+
+        # Signal end of utterance so SMART mode finalizes the edited text
+        await session.send_realtime_input(activity_end=types.ActivityEnd())
+
+        async for message in session.receive():
+            if message.server_content and message.server_content.input_transcription:
+                # Contains the full updated text after applying the voice edit
+                print(f&quot;Updated text: {message.server_content.input_transcription.text}&quot;)
+</code></pre>
+<h2 id="_7">同步轉錄</h2>
 <p>您可以使用標準的 <code>generate_content</code> 方法，轉錄已錄製完成的完整音訊檔案。透過在 <code>GenerateContentConfig</code> 內建立 <code>AudioTranscriptionConfig</code> 來設定參數。</p>
-<h3 id="_6">單字層級時間戳記</h3>
+<h3 id="_8">單字層級時間戳記</h3>
 <p>設定 <code>word_timestamp=True</code> 會傳回單字層級的時間資訊。回應的 <code>audio_transcription.words</code> 清單包含每個辨識出的單字，以及其 <code>start_offset</code> 與 <code>end_offset</code>。</p>
 <pre><code class="language-python">from google import genai
 from google.genai import types
@@ -334,8 +452,8 @@ if parts and (audio_tx := getattr(parts[0], &quot;audio_transcription&quot;, Non
 if text := &quot;&quot;.join(p.text for p in parts if getattr(p, &quot;text&quot;, None)):
     print(f&quot;**{text}**&quot;)
 </code></pre>
-<h3 id="_7">說話者分離與自訂詞彙</h3>
-<p>設定 diarization=True 會要求模型識別並標示個別說話者。您也可以提供 custom_vocabulary 欄位，內含一組詞組清單，讓 Gemini 3.5 Transcribe 偏向辨識特定詞彙。當同時使用 language_codes 指定語言時，模型通常能更可靠地遵循自訂詞彙指示。</p>
+<h3 id="_9">說話者分離與自訂詞彙</h3>
+<p>設定 <code>diarization=True</code> 會要求模型識別並標示個別說話者。您也可以提供 <code>custom_vocabulary</code> 欄位，內含一組詞組清單，讓 <code>Gemini 3.5 Transcribe</code> 偏向辨識特定詞彙。當同時使用 <code>language_codes</code> 指定語言時，模型通常能更可靠地遵循自訂詞彙指示。</p>
 <pre><code class="language-python">response = client.models.generate_content(
     model=&quot;gemini-3.5-transcribe&quot;,
     contents=[
@@ -362,38 +480,7 @@ for p in parts:
     if text:
         print(f&quot;**{speaker}**: {text}&quot;)
 </code></pre>
-<h2 id="_8">轉錄模式</h2>
-<p>Gemini 3.5 Transcribe 透過 <code>AudioTranscriptionConfig</code> 中的 <code>mode</code> 參數支援兩種轉錄模式：</p>
-<ul>
-<li><strong><code>VERBATIM</code>（預設）：</strong> 傳回所說內容一字不漏的精確轉錄，保留原始贅字（"um"、"uh"、"like"、"you know"）、重複、停頓與說錯重說的部分。</li>
-<li><strong><code>SMART</code>（智慧轉錄）：</strong> 透過智慧後處理，讓轉錄結果更易於閱讀：</li>
-<li><strong>不流暢內容移除：</strong> 去除對話贅字、口吃與說錯重說的部分。</li>
-<li><strong>行內自我修正：</strong> 直接解決口語中的修正（例如 <em>"Let's meet on Tuesday, actually no, Wednesday at two"</em> 變成 <em>"Let's meet on Wednesday at 2:00 PM"</em>）。</li>
-<li><strong>自動結構化格式設定：</strong> 自動將口述想法整理成段落、編號清單、項目符號清單，以及格式化的日期、貨幣與數字。</li>
-<li><strong>文法清理：</strong> 套用自然的標點符號、句子大小寫與流暢度。</li>
-</ul>
-<table>
-<thead>
-<tr>
-<th>口述音訊</th>
-<th><code>VERBATIM</code> 輸出</th>
-<th><code>SMART</code>（智慧轉錄）輸出</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>"Um, so for the meeting, I think we should, uh, invite Alice and, wait no, Bob and Carol."</td>
-<td>"Um so for the meeting I think we should uh invite Alice and wait no Bob and Carol."</td>
-<td>"For the meeting, I think we should invite Bob and Carol."</td>
-</tr>
-<tr>
-<td>"First item review budget second item finalize timeline third item send recap"</td>
-<td>"first item review budget second item finalize timeline third item send recap"</td>
-<td>"1. Review budget 2. Finalize timeline 3. Send recap"</td>
-</tr>
-</tbody>
-</table>
-<h3 id="smart">使用 <code>SMART</code> 模式的同步轉錄</h3>
+<h3 id="smart_1">使用 <code>SMART</code> 模式的同步轉錄</h3>
 <pre><code class="language-python">response = client.models.generate_content(
     model=&quot;gemini-3.5-transcribe&quot;,
     contents=[
@@ -409,40 +496,40 @@ for p in parts:
     ),
 )
 </code></pre>
-<h3 id="smart_1">使用 <code>SMART</code> 模式與手動端點偵測的即時轉錄</h3>
-<p>將 <code>SMART</code> 模式用於即時串流轉錄（<code>gemini-3.5-transcribe-live</code>）時，您應使用<strong>手動端點偵測</strong>（手動語音活動偵測）而非自動 VAD。由於 <code>SMART</code> 模式會套用話語層級的後處理——例如解決行內自我修正、整理清單或段落結構——自動 VAD 可能會在自然停頓時過早切分使用者的想法。</p>
-<p>如需設定手動端點偵測，請在 <code>RealtimeInputConfig</code> 中停用 <code>automatic_activity_detection</code>，並使用 <code>activity_start</code> 與 <code>activity_end</code> 明確標示使用者語音回合的開始與結束：</p>
-<pre><code class="language-python">config = types.LiveConnectConfig(
-    response_modalities=[&quot;TEXT&quot;],
-    realtime_input_config=types.RealtimeInputConfig(
-        automatic_activity_detection=types.AutomaticActivityDetection(
-            disabled=True,
+<h3 id="_10">同步語音編輯</h3>
+<p>只要設定 <code>mode="SMART"</code>，語音編輯預設即為啟用。除了在全新聽寫期間清理口述的不流暢內容與行內自我修正之外，您還可以在 <code>source_text</code> 中傳入既有文字（最多 64 KB），讓模型直接對該草稿套用口述的編輯、重寫或格式設定指示。</p>
+<p><code>gemini-3.5-transcribe</code> 不會傳回差異內容，而是會在 <code>response.text</code> 中傳回完整的更新後文字。由於 <code>generate_content</code> 請求是無狀態的，如需實作多輪語音編輯，請在下一個請求中將前一輪的輸出傳回作為 <code>source_text</code>：</p>
+<pre><code class="language-python">from google import genai
+from google.genai import types
+
+client = genai.Client(enterprise=True, project=PROJECT_ID, location=LOCATION)
+
+current_text = &quot;The project sync is scheduled for Tuesday at 2 PM in Room 4B.&quot;
+
+with open(&quot;edit_instruction.wav&quot;, &quot;rb&quot;) as f:
+    audio_bytes = f.read()
+
+# Example spoken audio: &quot;Change Tuesday to Wednesday and make it sound more formal.&quot;
+response = client.models.generate_content(
+    model=&quot;gemini-3.5-transcribe&quot;,
+    contents=[
+        types.Part.from_bytes(
+            data=audio_bytes,
+            mime_type=&quot;audio/wav&quot;,
         ),
-    ),
-    input_audio_transcription=types.AudioTranscriptionConfig(
-        mode=&quot;SMART&quot;,
+    ],
+    config=types.GenerateContentConfig(
+        audio_transcription_config=types.AudioTranscriptionConfig(
+            mode=&quot;SMART&quot;,
+            source_text=current_text,
+        ),
     ),
 )
 
-async with client.aio.live.connect(
-    model=&quot;gemini-3.5-transcribe-live&quot;, config=config
-) as session:
-    # Signal start of speech turn
-    await session.send_realtime_input(activity_start=types.ActivityStart())
-
-    # Stream audio chunks...
-    await session.send_realtime_input(
-        audio=types.Blob(data=audio_bytes, mime_type=&quot;audio/pcm;rate=16000&quot;)
-    )
-
-    # Signal end of speech turn so SMART mode can process the complete utterance
-    await session.send_realtime_input(activity_end=types.ActivityEnd())
+updated_text = response.text
+print(updated_text)
 </code></pre>
-<blockquote>
-<p>[!NOTE]
-<strong>注意：</strong> 智慧轉錄（<code>SMART</code>）與 <code>word_timestamp</code> 及 <code>diarization</code> 不相容。若您需要單字層級時間戳記或說話者分離，請使用 <code>VERBATIM</code> 模式。</p>
-</blockquote>
-<h2 id="_9">語言支援</h2>
+<h2 id="_11">語言支援</h2>
 <p>Gemini 3.5 Transcribe 支援下列語言與 BCP-47 語言代碼：</p>
 <table>
 <thead>
@@ -802,7 +889,7 @@ async with client.aio.live.connect(
 </tr>
 </tbody>
 </table>
-<h2 id="_10">區域可用性</h2>
+<h2 id="_12">區域可用性</h2>
 <p>Gemini 3.5 Transcribe 可在下列 Google Cloud 位置使用：</p>
 <table>
 <thead>
@@ -845,29 +932,29 @@ async with client.aio.live.connect(
 </tr>
 </tbody>
 </table>
-<h2 id="_11">最佳做法</h2>
+<h2 id="_13">最佳做法</h2>
 <ul>
 <li><strong>提供乾淨的音訊：</strong> 確保錄音中的人聲分離清晰，並避免嚴重的削波失真。</li>
 <li><strong>在已知語言時提供語言提示：</strong> 若您預先知道音訊的語言，請指定 <code>language_codes</code> 以最大化準確度。</li>
 <li><strong>精準鎖定自訂詞彙：</strong> 在 <code>custom_vocabulary</code> 中只放入獨特的領域詞彙、品牌名稱或專有名詞，而非日常常見詞語。</li>
 <li><strong>在即時轉錄中將 <code>SMART</code> 模式搭配手動端點偵測使用：</strong> 停用自動 VAD（<code>automatic_activity_detection</code>），並明確送出 <code>activity_start</code> 與 <code>activity_end</code> 訊號，讓模型能對完整話語套用不流暢內容移除、自我修正與格式設定。</li>
 </ul>
-<p><a href="https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live-preview">在 Agent Studio 中試用</a></p>
-<p><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">定價</a></p>
+<p><a href="https://console.cloud.google.com/agent-platform/studio/multimodal-live?model=gemini-3.5-transcribe-live">在 Agent Studio 中試用</a></p>
+<p><a href="https://cloud.google.com/model-garden/pricing">定價</a></p>
 <p>| 模型 ID | <code>['gemini-3.5-transcribe', 'gemini-3.5-transcribe-live']</code> ||
 | 模態 | 文字 僅供輸出 圖片 不支援 音訊 僅輸入 影片 不支援 ||
 | 功能 | - <a href="../../models/thinking.html">思考</a> 不支援 - <a href="../../models/prompts/system-instruction-introduction.html">系統指令</a> 不支援 - <a href="../../models/capabilities/control-generated-output.html">結構化輸出</a> 不支援 - <a href="../../models/context-cache/context-cache-overview.html">上下文快取</a> 不支援 - <a href="../../build/rag-engine/rag-overview.html">RAG Engine</a> 不支援 - <a href="../../models/tuning.html">微調</a> 不支援 - <a href="../../models/capabilities/video-understanding.html#agentic-video-processing">代理式影片理解</a> 不支援 ||
 | 工具 | - <a href="../../models/grounding/overview.html">接地</a> 不支援 - <a href="../../models/tools/code-execution.html">程式碼執行</a> 不支援 - <a href="../../models/tools/function-calling.html">函式呼叫</a> 不支援 - <a href="../../models/url-context.html">URL 上下文</a> 不支援 - <a href="../../models/computer-use.html">電腦使用</a> 不支援 ||
 | API | - <a href="../../reference/models/inference.html">GenerateContent API</a> 支援 - <a href="../../models/capabilities/interactions.html">Interactions API</a> 不支援 - <a href="../../models/live-api.html">Gemini Live API</a> 支援 - <a href="../../models/capabilities/get-token-count.html">Count Tokens API</a> 不支援 - <a href="../../models/migrate/openai/overview.html">Chat Completions API</a> 不支援 ||
-| 使用選項 | - <a href="../../models/provisioned-throughput.html">Provisioned Throughput</a> 不支援 - <a href="../../models/capabilities/batch-inference.html">批次推論</a> 不支援 - <a href="../../models/deploy/consumption-options.html">Pay-as-you-go</a> 支援 Standard PayGo - <a href="../../models/quotas.html">固定配額</a> 不支援 ||
+| 使用選項 | - <a href="../../models/provisioned-throughput.html">Provisioned Throughput</a> 不支援 - <a href="../../models/capabilities/batch-inference.html">批次推論</a> 不支援 - <a href="../../models/deploy/consumption-options.html">Pay-as-you-go</a> 支援 Standard PayGo - <a href="../../models/deferred-tier.html">Deferred tier</a> 不支援 - <a href="../../models/quotas.html">固定配額</a> 不支援 ||
 | 支援的區域 | <strong><a href="../../resources/locations.html">模型可用性</a></strong> | - 全球：<code>global</code> - 多區域：<code>us</code>、<code>eu</code> |
 | 支援的區域 |
 |---|---|---|
 | <strong><a href="../../resources/data-residency.html">ML 處理</a></strong> | - 美國：<code>Multi-region</code> - 歐洲：<code>Multi-region</code> |
 | 詳情請參閱 <a href="../../models/security-controls.html">Security controls</a>。 ||</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe" target="_blank" rel="noopener">Gemini 3.5 Transcribe</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe" target="_blank" rel="noopener">Gemini 3.5 Transcribe</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">功能支援與限制</a></li><li class="l2"><a href="#_2">即時串流轉錄</a></li><li class="l3"><a href="#_3">調整端點偵測靈敏度</a></li><li class="l3"><a href="#_4">靈敏度等級</a></li><li class="l2"><a href="#_5">同步轉錄</a></li><li class="l3"><a href="#_6">單字層級時間戳記</a></li><li class="l3"><a href="#_7">說話者分離與自訂詞彙</a></li><li class="l2"><a href="#_8">轉錄模式</a></li><li class="l3"><a href="#smart">使用 SMART 模式的同步轉錄</a></li><li class="l3"><a href="#smart_1">使用 SMART 模式與手動端點偵測的即時轉錄</a></li><li class="l2"><a href="#_9">語言支援</a></li><li class="l2"><a href="#_10">區域可用性</a></li><li class="l2"><a href="#_11">最佳做法</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">功能支援與限制</a></li><li class="l2"><a href="#_2">轉錄模式</a></li><li class="l2"><a href="#_3">即時串流轉錄</a></li><li class="l3"><a href="#_4">調整端點偵測靈敏度</a></li><li class="l3"><a href="#_5">靈敏度等級</a></li><li class="l3"><a href="#smart">使用 SMART 模式與手動端點偵測的即時轉錄</a></li><li class="l3"><a href="#_6">即時語音編輯</a></li><li class="l2"><a href="#_7">同步轉錄</a></li><li class="l3"><a href="#_8">單字層級時間戳記</a></li><li class="l3"><a href="#_9">說話者分離與自訂詞彙</a></li><li class="l3"><a href="#smart_1">使用 SMART 模式的同步轉錄</a></li><li class="l3"><a href="#_10">同步語音編輯</a></li><li class="l2"><a href="#_11">語言支援</a></li><li class="l2"><a href="#_12">區域可用性</a></li><li class="l2"><a href="#_13">最佳做法</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

@@ -98,7 +98,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>您可以建立 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap#uaps">Identity and Access Management（IAM）統一存取政策（UAP）</a>，用來治理代理程式與目的地資源之間的代理式通訊，例如 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">agent registries</a>、MCP 伺服器、代理程式，以及已註冊和未註冊的端點。</p>
 <p><a href="../../govern/gateways/agent-gateway-overview.html">Agent Gateway</a> 使用 Identity-Aware Proxy（IAP）來評估並強制執行 UAP。</p>
 <p>在 Google Cloud 控制台中，您可以使用 <strong>Policies</strong> 頁面建立 Agent Gateway IAM UAP。UAP 可以包含允許規則、拒絕規則，或兩者兼具。</p>
-<p>您可以使用 Google Cloud CLI、REST API 或 Terraform 建立 IAM UAP，並將其繫結至包含 Agent Gateway 執行個體的專案。</p>
+<p>您可以使用 Google Cloud CLI、REST API 或 Terraform 建立 IAM UAP，並將其繫結至專案或直接繫結至 Agent Gateway 執行個體。</p>
 <p>如要了解如何更新與刪除 UAP，請參閱
 <a href="../../govern/policies/manage-iam-policies-uap.html">管理 IAM UAP</a>。</p>
 <h2 id="_1">事前準備</h2>
@@ -141,6 +141,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li>建立 Agent Gateway 執行個體：IAP Policy Admin（<code>roles/iap.admin</code>）或 Network Security Admin（<code>roles/networksecurity.admin</code>）</li>
 <li>建立並繫結 UAP：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyAdmin">Access Policy Admin</a>（<code>roles/iam.accessPolicyAdmin</code>）</li>
 <li>將政策繫結至專案：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin">Project IAM Admin</a>（<code>roles/resourcemanager.projectIamAdmin</code>）</li>
+<li>將政策繫結至 Agent Gateway 執行個體：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/networkservices.md.txt#networkservices.admin">Network Services Admin</a>（<code>roles/networkservices.admin</code>）</li>
 </ul>
 <p>如需更多授予角色的資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾和組織的存取權</a>。</p>
 <p>您可能也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得必要權限。</p>
@@ -165,12 +166,12 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
    3. 在 <strong>Policy name</strong> 欄位中，輸入政策名稱。政策 ID 會根據政策名稱自動產生。
    4. 選用：按一下 <strong>Edit</strong> 以編輯政策 ID。在 <strong>Policy ID</strong> 欄位中，您可以變更政策 ID 的名稱。
    5. 在 <strong>Add Rules</strong> 中，展開預設規則 <strong>Rule 1</strong>，或按一下 <strong>Add a rule</strong>。
-5. 為您的 <a href="../../govern/policies/configure-iam-policies-uap.html#create-ag-iam-policy">UAP</a> 建立一條或多條<a href="../../govern/policies/configure-iam-policies-uap.html#rules">規則</a>。請查看<a href="../../govern/policies/configure-iam-policies-uap.html#example-policies">不同政策的範例</a>。
+5. 為您的 UAP 建立一條或多條<a href="../../govern/policies/configure-iam-policies-uap.html#rules">規則</a>，然後按一下 <strong>Save</strong>。請查看<a href="../../govern/policies/configure-iam-policies-uap.html#example-policies">不同政策的範例</a>。
 6. 如要建立政策，請按一下 <strong>Create</strong>。</p>
 <p>儲存政策後，會發生下列情況：</p>
 <ul>
 <li>
-<p>IAM <code>iap.resources.egressViaIAP</code> 權限會授予您政策中的主體。</p>
+<p>您的政策規則會針對您政策中的主體，允許或拒絕 IAM <code>iap.googleapis.com/resources.egressViaIAP</code> 權限。</p>
 </li>
 <li>
 <p>政策會自動繫結至所選專案。</p>
@@ -242,7 +243,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </ul>
 <p><br /></p>
 <p>在所有代理程式輸出流量政策中，您都必須將權限設為
-   <code>iap.resources.egressViaIAP</code>。</p>
+   <code>iap.googleapis.com/resources.egressViaIAP</code>。</p>
 <p>如需更多資訊，請參閱 <a href="../../govern/policies/configure-iam-policies-uap.html#rules">UAP 規則</a> 與<a href="../../govern/policies/configure-iam-policies-uap.html#example-policies">政策範例</a>。
 2. 如要建立 UAP，請執行下列指令：</p>
 <p><code>sh
@@ -252,11 +253,14 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
        --location=global</code></p>
 <p>請替換下列項目：
    - <code>POLICY_NAME</code>：政策名稱
-   - <code>POLICY_FILE</code>：政策檔案的路徑——例如：<code>my-policy.json</code>
+   - <code>POLICY_FILE</code>：政策檔案的路徑——例如，<code>my-policy.json</code>
    - <code>PROJECT_ID</code>：包含政策的專案 ID</p>
 <p><br /></p>
+<ol start="3">
+<li>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</li>
+</ol>
 <h3 id="rest-api">REST API</h3>
-<p>如要使用 REST API 建立並繫結政策，請按照下列步驟操作：</p>
+<p>如要使用 REST API 建立 UAP，請按照下列步驟操作：</p>
 <ol>
 <li>將 JSON 格式的政策詳細資料儲存至名為
    <code>agent-access-policy.json</code> 的檔案：</li>
@@ -281,8 +285,11 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>請替換下列項目：
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱</p>
+<ol start="3">
+<li>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</li>
+</ol>
 <h3 id="terraform">Terraform</h3>
-<p>如要以宣告方式建立 UAP 並將其繫結至託管 Agent Gateway 的專案，請設定
+<p>如要以宣告方式建立 UAP 並將其繫結至目標資源，請設定
 <code>google_iam_project_access_policy</code> 與 <code>google_iam_projects_policy_binding</code>
 資源：</p>
 <pre><code class="language-terraform">resource &quot;google_iam_project_access_policy&quot; &quot;agent_egress_policy&quot; {
@@ -320,7 +327,7 @@ policy_kind       = &quot;ACCESS&quot;
 policy            = &quot;projects/PROJECT_ID/locations/global/accessPolicies/${google_iam_project_access_policy.agent_egress_policy.access_policy_id}&quot;
 
 target {
-  resource = &quot;//cloudresourcemanager.googleapis.com/projects/PROJECT_ID&quot;
+  resource = &quot;TARGET_RESOURCE&quot;
 }
 }
 </code></pre>
@@ -351,9 +358,24 @@ target {
 <p><code>TOOL_NAME</code>：允許使用的 MCP 工具名稱</p>
 </li>
 <li>
-<p><code>POLICY_BINDING_ID</code>：專案政策繫結的 ID</p>
+<p><code>POLICY_BINDING_ID</code>：政策繫結的 ID</p>
+</li>
+<li>
+<p><code>TARGET_RESOURCE</code>：繫結目標的完整資源 URI，格式如下：</p>
+</li>
+<li>
+<p><strong>專案</strong>：
+  <code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code>——例如，<code>//cloudresourcemanager.googleapis.com/projects/my-project</code></p>
+</li>
+<li>
+<p><strong>Agent Gateway</strong>：
+  <code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code>——例如，
+  <code>//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway</code></p>
 </li>
 </ul>
+<p>請替換下列項目：
+  - <code>LOCATION</code>：Agent Gateway 執行個體所在的位置——例如，<code>us-central1</code>
+  - <code>GATEWAY_NAME</code>：Agent Gateway 執行個體的名稱——例如，<code>my-agent-gateway</code></p>
 <h3 id="uap_1">建立同時包含允許與拒絕規則的 UAP</h3>
 <p>您可以使用 Google Cloud 控制台、gcloud CLI 與 REST API，設定同時包含允許與拒絕規則的 UAP。</p>
 <blockquote>
@@ -428,11 +450,11 @@ target {
        --location=global</code></p>
 <p>請替換下列項目：
    - <code>POLICY_NAME</code>：政策名稱
-   - <code>POLICY_FILE</code>：政策檔案的路徑——例如：<code>my-policy.json</code>
+   - <code>POLICY_FILE</code>：政策檔案的路徑——例如，<code>my-policy.json</code>
    - <code>PROJECT_ID</code>：包含政策的專案 ID</p>
 <p><br /></p>
 <ol start="3">
-<li>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</li>
+<li>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</li>
 </ol>
 <h3 id="rest-api_1">REST API</h3>
 <p>如要使用 REST API 建立包含允許與拒絕規則的 UAP，請按照下列步驟操作：</p>
@@ -494,13 +516,15 @@ target {
 <p>請替換下列項目：
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱
-3. 如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
-<h3 id="uap_2">將 UAP 繫結至專案</h3>
+3. 如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
+<h3 id="uap_2">將 UAP 繫結至目標資源</h3>
+<p>如要強制執行 UAP，請將其繫結至目標資源，例如專案或 Agent Gateway 執行個體。如果您使用 Terraform，請按照<a href="../../govern/policies/configure-iam-policies-uap.html#create-ag-iam-policy-allow">建立包含允許規則的 UAP</a>中的說明設定 <code>google_iam_projects_policy_binding</code> 資源。</p>
+<p>請選擇下列其中一個選項：</p>
 <h3 id="console_2">Console</h3>
 <p>儲存政策後，會發生下列情況：</p>
 <ul>
 <li>
-<p>IAM <code>iap.resources.egressViaIAP</code> 權限會授予您政策中的主體。</p>
+<p>您的政策規則會針對您政策中的主體，允許或拒絕 IAM <code>iap.googleapis.com/resources.egressViaIAP</code> 權限。</p>
 </li>
 <li>
 <p>政策會自動繫結至所選專案。</p>
@@ -519,14 +543,18 @@ target {
 </code></pre>
 <p>請替換下列項目：</p>
 <ul>
-<li><code>BINDING_NAME</code>：政策繫結的名稱</li>
-<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID</li>
-<li><code>POLICY_NAME</code>：存取政策的名稱</li>
-<li><code>TARGET_RESOURCE</code>：專案的完整資源 URI，格式如下：</li>
+<li><code>BINDING_NAME</code>：您的政策繫結名稱——例如，<code>my-policy-binding</code></li>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID——例如，<code>my-project</code></li>
+<li><code>POLICY_NAME</code>：您的 UAP 名稱——例如，<code>my-access-policy</code></li>
+<li><code>TARGET_RESOURCE</code>：繫結目標的完整資源 URI，格式如下：</li>
+<li><strong>專案</strong>：<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code>——例如，<code>//cloudresourcemanager.googleapis.com/projects/my-project</code></li>
+<li>
+<p><strong>Agent Gateway</strong>：<code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code>——例如，<code>//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway</code></p>
+<p>請替換下列項目：
+- <code>LOCATION</code>：Agent Gateway 執行個體所在的位置——例如，<code>us-central1</code>
+- <code>GATEWAY_NAME</code>：Agent Gateway 執行個體的名稱——例如，<code>my-agent-gateway</code></p>
+</li>
 </ul>
-<p>```html
-      //cloudresourcemanager.googleapis.com/projects/PROJECT_ID</p>
-<p>```</p>
 <p><br /></p>
 <h3 id="rest-api_2">REST API</h3>
 <p>如要將政策繫結至目標資源，請向
@@ -544,13 +572,18 @@ target {
 </code></pre>
 <p>請替換下列項目：</p>
 <ul>
-<li><code>PROJECT_ID</code>：專案 ID</li>
-<li><code>BINDING_NAME</code>：繫結的名稱</li>
-<li><code>POLICY_NAME</code>：您在本文件稍早建立的政策名稱</li>
-<li><code>TARGET_RESOURCE</code>：繫結目標的完整資源 URI，可為下列其中之一：</li>
-<li>專案：<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code></li>
-<li>Agent Gateway：<code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code></li>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID——例如，<code>my-project</code></li>
+<li><code>BINDING_NAME</code>：政策繫結的名稱——例如，<code>my-policy-binding</code></li>
+<li><code>POLICY_NAME</code>：您在本文件稍早建立的 UAP 名稱——例如，<code>my-access-policy</code></li>
+<li><code>TARGET_RESOURCE</code>：繫結目標的完整資源 URI，格式如下：</li>
+<li><strong>專案</strong>：<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code>——例如，<code>//cloudresourcemanager.googleapis.com/projects/my-project</code></li>
+<li><strong>Agent Gateway</strong>：
+  <code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code>——例如，
+  <code>//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway</code></li>
 </ul>
+<p>請替換下列項目：
+  - <code>LOCATION</code>：Agent Gateway 執行個體所在的位置——例如，<code>us-central1</code>
+  - <code>GATEWAY_NAME</code>：Agent Gateway 執行個體的名稱——例如，<code>my-agent-gateway</code></p>
 <h3 id="_3">建立規則</h3>
 <p>UAP 可以包含一條或多條規則。每條規則控管一或多個代理程式主體對一或多個目標資源的存取權。</p>
 <h3 id="console_3">Console</h3>
@@ -691,10 +724,18 @@ target {
      }
    }'</code></p>
 <p>請替換下列項目：
-   - <code>PROJECT_ID</code>：專案 ID
-   - <code>BINDING_NAME</code>：繫結的名稱
-   - <code>POLICY_NAME</code>：您在本文件稍早建立的政策名稱
-   - <code>TARGET_RESOURCE</code>：專案的完整資源 URI，格式如下：<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code></p>
+   - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID——例如，<code>my-project</code>
+   - <code>BINDING_NAME</code>：政策繫結的名稱——例如，<code>my-policy-binding</code>
+   - <code>POLICY_NAME</code>：您在本文件稍早建立的 UAP 名稱——例如，<code>my-access-policy</code>
+   - <code>TARGET_RESOURCE</code>：繫結目標的完整資源 URI，格式如下：
+   - <strong>專案</strong>：<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code>——例如，<code>//cloudresourcemanager.googleapis.com/projects/my-project</code>
+   - <strong>Agent Gateway</strong>：
+     <code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code>——例如，
+     <code>//networkservices.googleapis.com/projects/my-project/locations/us-central1/agentGateways/my-agent-gateway</code></p>
+<pre><code> 請替換下列項目：
+ - `LOCATION`：Agent Gateway 執行個體所在的位置——例如，`us-central1`
+ - `GATEWAY_NAME`：Agent Gateway 執行個體的名稱——例如，`my-agent-gateway`
+</code></pre>
 <h3 id="_4">建立條件</h3>
 <p>條件是布林 CEL 運算式，用來決定代理程式主體對特定資源的存取權。</p>
 <h3 id="console_4">Console</h3>
@@ -802,7 +843,7 @@ target {
   }
 ]
 </code></pre>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h3 id="rest-api_5">REST API</h3>
 <p>如要建立 UAP，允許專案中的所有代理程式存取特定登錄庫中的所有目的地資源，請按照下列步驟操作：</p>
 <ol>
@@ -841,7 +882,7 @@ target {
 <p>請替換下列項目：
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱</p>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h4 id="cel">代理程式對登錄庫 CEL 屬性</h4>
 <p>下表說明您可以在代理程式對登錄庫規則條件中使用的 CEL 屬性：
 屬性 詳細資料 <code>destination.is_registered</code> 值類型 Boolean 支援的值 <code>true</code>、<code>false</code> 支援的運算 <code>==</code>、<code>!=</code> <code>destination.agent_registry.resource_type</code> 值類型 String 支援的值 <code>'AGENT'</code>、<code>'ENDPOINT'</code>、<code>'MCP_SERVER'</code>、<code>'SKILL'</code> 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code> <code>destination.agent_registry.location</code> 值類型 String 支援的值 Google Cloud 位置 ID（例如 <code>'global'</code>、<code>'us-central1'</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code> <code>destination.agent_registry.project_id</code> 值類型 String 支援的值 Google Cloud 專案 ID 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code></p>
@@ -861,7 +902,7 @@ target {
    - <strong>Select resource(s)</strong>：選取 <strong>Standard</strong> &gt; <strong>Agent</strong>，並選取 <code>customer-support-agent</code>。
 5. 如要儲存規則，請按一下 <strong>Save</strong>。
 6. 如要建立政策，請按一下 <strong>Create</strong>。</p>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>當您按一下 <strong>Create</strong> 時，IAM 會自動將政策繫結至所選專案。</p>
 <h3 id="gcloud_6">gcloud</h3>
 <p>下列政策範例顯示一條 IAM 允許規則，允許協調器代理程式呼叫在 Agent Registry 中註冊的特定子代理程式：</p>
 <pre><code class="language-json">[
@@ -922,7 +963,7 @@ target {
 <p>請替換下列項目：
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱</p>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h4 id="cel_1">代理程式對代理程式 CEL 屬性</h4>
 <p>下表說明您可以在代理程式對代理程式政策條件中使用的 CEL 屬性：
 屬性 詳細資料 <code>destination.agent_registry.agent.name</code> 值類型 String 支援的值 Agent 資源名稱（<code>projects/PROJECT_ID/locations/LOCATION/agents/AGENT_NAME</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code></p>
@@ -949,7 +990,7 @@ target {
 <li>如要儲存規則，請按一下 <strong>Save</strong>。</li>
 <li>如要建立政策，請按一下 <strong>Create</strong>。</li>
 </ol>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>當您按一下 <strong>Create</strong> 時，IAM 會自動將政策繫結至所選專案。</p>
 <h3 id="gcloud_7">gcloud</h3>
 <p>下列政策範例顯示一條 IAM 允許規則，允許採 Workload Identity Federation 格式的代理程式主體對名為 <code>GitHubTool</code> 的工具進行唯讀存取：</p>
 <pre><code class="language-json">[
@@ -1047,7 +1088,7 @@ target {
 <li>如要儲存規則，請按一下 <strong>Save</strong>。</li>
 <li>如要建立政策，請按一下 <strong>Create</strong>。</li>
 </ol>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>當您按一下 <strong>Create</strong> 時，IAM 會自動將政策繫結至所選專案。</p>
 <h3 id="gcloud_8">gcloud</h3>
 <p>下列範例顯示一條 IAM 允許政策，允許代理程式存取已註冊的服務端點：</p>
 <pre><code class="language-json">[
@@ -1068,7 +1109,7 @@ target {
   }
 ]
 </code></pre>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h3 id="rest-api_8">REST API</h3>
 <p>如要建立 IAM 允許政策，允許代理程式存取已註冊的服務端點，請按照下列步驟操作：</p>
 <ol>
@@ -1107,7 +1148,7 @@ target {
 <p>請替換下列項目：
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱</p>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h4 id="cel_2">代理程式對端點 CEL 屬性</h4>
 <p>下表說明您可以在代理程式對端點政策條件中使用的 CEL 屬性：
 屬性 詳細資料 <code>destination.agent_registry.endpoint.name</code> 值類型 String 支援的值 端點資源名稱（<code>projects/PROJECT_ID/locations/LOCATION/endpoints/ENDPOINT_NAME</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code></p>
@@ -1146,7 +1187,7 @@ target {
 <li>如要儲存規則，請按一下 <strong>Save</strong>。</li>
 <li>如要建立政策，請按一下 <strong>Create</strong>。</li>
 </ol>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>當您按一下 <strong>Create</strong> 時，IAM 會自動將政策繫結至所選專案。</p>
 <h3 id="gcloud_9">gcloud</h3>
 <p>下列範例顯示一條 UAP，允許代理程式僅能將 <code>POST</code> 請求傳送至 <code>/v2/process</code> 路徑下的明確網域允許清單（<code>api.example-ocr.com</code> 與 <code>ocr.example-ocr.com</code>）：</p>
 <pre><code class="language-json">[
@@ -1173,7 +1214,7 @@ target {
 <li><strong>Google 代管集區：</strong> <code>PROJECT_ID.svc.id.goog</code></li>
 <li><strong>自行管理集區：</strong> <code>POOL_NAME.global.POOL_HOST_PROJECT_NUMBER.workload.id.goog</code></li>
 </ul>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h3 id="rest-api_9">REST API</h3>
 <p>如要建立 UAP，允許代理程式僅能將 <code>POST</code> 請求傳送至 <code>/v2/process</code> 路徑下的明確網域允許清單（<code>api.example-ocr.com</code> 與 <code>ocr.example-ocr.com</code>），請按照下列步驟操作：</p>
 <ol>
@@ -1215,7 +1256,7 @@ target {
    - <strong>自行管理集區：</strong> <code>POOL_NAME.global.POOL_HOST_PROJECT_NUMBER.workload.id.goog</code>
    - <code>PROJECT_ID</code>：專案 ID
    - <code>POLICY_NAME</code>：政策名稱</p>
-<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至您的專案</a>。</p>
+<p>如要啟用政策，請<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#bind-uap">將 UAP 繫結至目標資源</a>。</p>
 <h4 id="cel_3">代理程式對未註冊端點 CEL 屬性</h4>
 <p>下表說明您可以在代理程式對未註冊端點政策條件中使用的 CEL 屬性：
 屬性 詳細資料 <code>destination.unregistered.host</code> 值類型 String 支援的值 主機名稱（例如 <code>'google.com'</code>、<code>'example.com'</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code>、<code>.startsWith()</code>、<code>.endsWith()</code>、<code>.contains()</code> <code>destination.unregistered.path</code> 值類型 String 支援的值 請求路徑（例如 <code>'/admin'</code>、<code>'/api/v1'</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code>、<code>.startsWith()</code>、<code>.endsWith()</code>、<code>.contains()</code> <code>destination.unregistered.method</code> 值類型 String 支援的值 HTTP 方法（例如 <code>'get'</code>、<code>'post'</code>、<code>'put'</code>、<code>'delete'</code>） 支援的運算 <code>==</code>、<code>!=</code>、<code>in</code></p>
@@ -1244,9 +1285,9 @@ target {
 <p>指南</p>
 <h3 id="_8"><a href="../../govern/gateways/set-up-agent-gateway.html#config-agent-to-anywhere">測試政策</a></h3>
 <p>了解如何測試政策。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap" target="_blank" rel="noopener">Create IAM UAPs</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap" target="_blank" rel="noopener">Create IAM UAPs</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#iam-uap">建立 IAM UAP</a></li><li class="l3"><a href="#uap">建立包含允許規則的 UAP</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#uap_1">建立同時包含允許與拒絕規則的 UAP</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l3"><a href="#uap_2">將 UAP 繫結至專案</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l3"><a href="#_3">建立規則</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#gcloud_3">gcloud</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l3"><a href="#_4">建立條件</a></li><li class="l3"><a href="#console_4">Console</a></li><li class="l3"><a href="#gcloud_4">gcloud</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l2"><a href="#uap_3">測試與驗證 UAP</a></li><li class="l2"><a href="#_5">政策範例</a></li><li class="l3"><a href="#uap_4">建立代理程式對登錄庫 UAP</a></li><li class="l3"><a href="#console_5">Console</a></li><li class="l3"><a href="#gcloud_5">gcloud</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l3"><a href="#uap_5">建立代理程式對代理程式輸出流量 UAP</a></li><li class="l3"><a href="#console_6">Console</a></li><li class="l3"><a href="#gcloud_6">gcloud</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#mcp-uap">建立代理程式對 MCP 伺服器輸出流量 UAP</a></li><li class="l3"><a href="#console_7">Console</a></li><li class="l3"><a href="#gcloud_7">gcloud</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li><li class="l3"><a href="#uap_6">建立代理程式對端點輸出流量 UAP</a></li><li class="l3"><a href="#console_8">Console</a></li><li class="l3"><a href="#gcloud_8">gcloud</a></li><li class="l3"><a href="#rest-api_8">REST API</a></li><li class="l3"><a href="#uap_7">建立代理程式對未註冊端點 UAP</a></li><li class="l3"><a href="#console_9">Console</a></li><li class="l3"><a href="#gcloud_9">gcloud</a></li><li class="l3"><a href="#rest-api_9">REST API</a></li><li class="l2"><a href="#_6">後續步驟</a></li><li class="l3"><a href="#agent-gateway">Agent Gateway 總覽</a></li><li class="l3"><a href="#_7">設定內容與業務政策</a></li><li class="l3"><a href="#_8">測試政策</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">必要角色</a></li><li class="l2"><a href="#iam-uap">建立 IAM UAP</a></li><li class="l3"><a href="#uap">建立包含允許規則的 UAP</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l3"><a href="#uap_1">建立同時包含允許與拒絕規則的 UAP</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l3"><a href="#uap_2">將 UAP 繫結至目標資源</a></li><li class="l3"><a href="#console_2">Console</a></li><li class="l3"><a href="#gcloud_2">gcloud</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l3"><a href="#_3">建立規則</a></li><li class="l3"><a href="#console_3">Console</a></li><li class="l3"><a href="#gcloud_3">gcloud</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l3"><a href="#_4">建立條件</a></li><li class="l3"><a href="#console_4">Console</a></li><li class="l3"><a href="#gcloud_4">gcloud</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l2"><a href="#uap_3">測試與驗證 UAP</a></li><li class="l2"><a href="#_5">政策範例</a></li><li class="l3"><a href="#uap_4">建立代理程式對登錄庫 UAP</a></li><li class="l3"><a href="#console_5">Console</a></li><li class="l3"><a href="#gcloud_5">gcloud</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l3"><a href="#uap_5">建立代理程式對代理程式輸出流量 UAP</a></li><li class="l3"><a href="#console_6">Console</a></li><li class="l3"><a href="#gcloud_6">gcloud</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#mcp-uap">建立代理程式對 MCP 伺服器輸出流量 UAP</a></li><li class="l3"><a href="#console_7">Console</a></li><li class="l3"><a href="#gcloud_7">gcloud</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li><li class="l3"><a href="#uap_6">建立代理程式對端點輸出流量 UAP</a></li><li class="l3"><a href="#console_8">Console</a></li><li class="l3"><a href="#gcloud_8">gcloud</a></li><li class="l3"><a href="#rest-api_8">REST API</a></li><li class="l3"><a href="#uap_7">建立代理程式對未註冊端點 UAP</a></li><li class="l3"><a href="#console_9">Console</a></li><li class="l3"><a href="#gcloud_9">gcloud</a></li><li class="l3"><a href="#rest-api_9">REST API</a></li><li class="l2"><a href="#_6">後續步驟</a></li><li class="l3"><a href="#agent-gateway">Agent Gateway 總覽</a></li><li class="l3"><a href="#_7">設定內容與業務政策</a></li><li class="l3"><a href="#_8">測試政策</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

@@ -96,7 +96,6 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#govern">治理</a><span class="sep">›</span>Agent Identity 總覽</div>
 <article><h1>Agent Identity 總覽</h1>
 <p>Agent Identity 為每個代理程式提供以 <a href="../govern/agent-identity-overview.html#spiffe-identity">SPIFFE 標準</a>為基礎、經過強力證明（attested）的加密身分。透過 Agent Identity，您的代理程式可以安全地向 MCP 伺服器、雲端資源、端點及其他代理程式驗證身分，無論是代表自身行事，或是代表終端使用者行事。Agent Identity 使用<a href="../govern/agent-identity-overview.html#agent-credentials">代理程式自身的憑證</a>與 <a href="../govern/agent-identity-overview.html#agent-auth-manager">Agent Identity 驗證管理工具</a>。您可以使用驗證管理工具建立並管理<em>驗證提供者</em>（auth providers），也就是用來取得、管理與保護 API 金鑰、OAuth 用戶端 ID、OAuth 用戶端密鑰，以及委派的終端使用者 OAuth token 的特定設定。</p>
-<p>與服務帳戶不同，代理程式身分預設不會由多個工作負載共用、無法被模擬（impersonated），也不允許開發人員產生長效的服務帳戶金鑰。為 Google Cloud 產生的存取 token 會以加密方式繫結至代理程式獨一無二的 X.509 憑證，防止 token 遭竊。</p>
 <p>Agent Identity 與 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 及 <a href="../govern/gateways/agent-gateway-overview.html">Agent Gateway</a> 協同運作，協助保護並治理 AI 代理程式。Agent Identity 負責佈建加密身分並管理憑證，Agent Registry 負責編目您環境中的工具與目的地，Agent Gateway 則在代理程式呼叫這些目的地時強制執行存取政策並檢查網路流量。</p>
 <p>下列服務支援 Agent Identity：</p>
 <ul>
@@ -105,6 +104,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><a href="https://docs.cloud.google.com/run/docs/ai/agent-platform-features.md.txt">Cloud Run</a></li>
 <li><a href="https://docs.cloud.google.com/kubernetes-engine/security/about-agent-identity.md.txt">Google Kubernetes Engine</a></li>
 </ul>
+<h2 id="agent-identity">Agent Identity 與服務帳戶的差異</h2>
+<p>與<a href="https://docs.cloud.google.com/iam/docs/service-account-overview.md.txt">服務帳戶</a>不同，代理程式身分預設不會由多個工作負載共用、無法被模擬（impersonated），也不允許開發人員產生長效的服務帳戶金鑰。為 Google Cloud 產生的存取 token 會以加密方式繫結至代理程式獨一無二的 X.509 憑證，防止 token 遭竊。</p>
+<p>傳統服務帳戶負責驗證確定性的後端工作負載，而 AI 代理程式的行為則像<em>數位工作者</em>，會動態推理、呼叫外部工具，並自主行事或代表使用者行事。Agent Identity 不依賴共用憑證或服務帳戶模擬，而是為每個代理程式指派專屬主體，透過 <a href="../govern/agent-identity-overview.html#agent-auth-manager">Agent Identity 驗證管理工具</a>仲介使用者委派的 OAuth token，並在稽核記錄中同時記錄代理程式與委派的使用者。如需詳細比較，請參閱<a href="https://docs.cloud.google.com/iam/docs/compare-agent-identity-service-accounts.md.txt">比較 Agent Identity 與服務帳戶</a>。</p>
 <h2 id="_1">驗證模型</h2>
 <p>為了向各種工具與服務驗證身分，Agent Identity 支援多種驗證模型。代理程式使用的模型取決於目標資源提供的驗證方式，以及代理程式是依自身權限行事，還是代表終端使用者行事。</p>
 <table>
@@ -207,7 +209,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><strong>個別區域</strong>：<code>https://www.gstatic.com/gcp_default_ca_certs/REGION/public_cert.pem</code>，適用於<a href="https://docs.cloud.google.com/iam/docs/agent-identity-locations.md.txt">支援的區域</a>（例如 <a href="https://www.gstatic.com/gcp_default_ca_certs/us-east1/public_cert.pem"><code>us-east1</code> 的預設 CA 憑證</a>）</li>
 </ul>
 <p>預設情況下，代理程式身分在直接與 Google Cloud API 通訊時，會使用帶有 X.509 憑證的雙向 TLS（mTLS）。當代理程式跨越 Agent Gateway 互動時，也會使用持有證明示範（Demonstrating Proof of Possession，DPoP），建立雙重繫結的憑證，實現端對端安全。這種雙重繫結意味著代理程式使用 mTLS 進行對閘道的第一方存取，並使用 DPoP 進行閘道之外的互動。</p>
-<h3 id="agent-identity">Agent Identity 驗證管理工具</h3>
+<h3 id="agent-identity_1">Agent Identity 驗證管理工具</h3>
 <p>Agent Identity 驗證管理工具是集中式的憑證保管庫與驗證仲介，簡化代理程式的對外工具驗證。它讓代理程式能使用 API 金鑰或 OAuth 用戶端 ID 與密鑰驗證身分，或透過 OAuth 委派、使用終端使用者存取 token 代表使用者行事。在驗證管理工具中，您可以設定驗證提供者，定義特定第三方應用程式的驗證類型與憑證。</p>
 <p>Agent Identity 驗證管理工具的存取由 IAM 治理，代理程式使用自身的 Agent SPIFFE ID 向驗證管理工具驗證身分。所有終端使用者存取事件也可歸因於代理程式的 SPIFFE ID，便於治理。</p>
 <p>Agent Identity 驗證管理工具可自動化 OAuth 憑證取得流程，例如開啟對話框讓使用者登入並同意。它也提供終端使用者存取的可見性，並允許撤銷存取權，確保對使用者委派權限有更好的治理。</p>
@@ -222,7 +224,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><strong>周邊防護：</strong> 您可以將 Agent Identity API（<code>agentidentity.googleapis.com</code>）與 Agent Identity Credentials API（<code>agentidentitycredentials.googleapis.com</code>）加入服務周邊，協助控制對這些 API 的存取。若要在服務周邊內使用這些 API，用戶端必須透過受限 VIP（<code>restricted.googleapis.com</code>）路由請求。</li>
 <li><strong>輸入與輸出規則：</strong> 支援在<a href="https://docs.cloud.google.com/vpc-service-controls/docs/ingress-egress-rules.md.txt">輸入與輸出規則</a>中將代理程式身分作為主體使用，以允許存取受服務周邊保護的資源。</li>
 </ul>
-<h2 id="agent-identity_1">Agent Identity 的運作方式</h2>
+<h2 id="agent-identity_2">Agent Identity 的運作方式</h2>
 <p>Agent Identity 透過旨在強化安全性的工作流程，驗證並授權代理程式的操作：</p>
 <ol>
 <li><strong>身分指派</strong>：當您部署代理程式時，Google Cloud 會為其指派獨一無二的 SPIFFE 身分與 X.509 憑證。每張 X.509 憑證的有效期為 24 小時，Google Cloud 會自動保持其為最新狀態，以維持安全性。</li>
@@ -230,7 +232,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
    - <strong>存取 Google Cloud 服務</strong>：代理程式請求一個繫結的存取 token。此 token 以加密方式繫結至代理程式獨一無二的 X.509 憑證，協助防止 token 遭竊。詳情請參閱<a href="../govern/agent-identity-overview.html#security-governance">安全性與治理</a>。
    - <strong>存取外部工具</strong>：若要以自身身分直接向外部服務驗證，代理程式會請求 OIDC ID token。若要從驗證提供者擷取儲存的憑證（例如 API 金鑰或 OAuth token），代理程式會使用 Agent Identity 驗證管理工具，該工具同時支援<strong>使用者委派權限</strong>與<strong>代理程式自身權限</strong>。</li>
 </ol>
-<h2 id="agent-identity_2">Agent Identity 的效益</h2>
+<h2 id="agent-identity_3">Agent Identity 的效益</h2>
 <p>相較於標準服務帳戶，Agent Identity 提升了安全性。</p>
 <ul>
 <li><strong>強力隔離：</strong> 與服務帳戶不同，代理程式身分預設不會由多個工作負載共用、無法被模擬，也不允許開發人員產生長效的服務帳戶金鑰。</li>
@@ -248,6 +250,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <h2 id="_8">後續步驟</h2>
 <ul>
 <li>
+<p>瞭解如何<a href="../govern/compare-agent-identity-service-accounts.html">比較 Agent Identity 與服務帳戶</a>。</p>
+</li>
+<li>
 <p>進一步瞭解<a href="../govern/identity-delegation-architecture.html">身分委派架構</a>。</p>
 </li>
 <li>
@@ -257,9 +262,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>進一步瞭解<a href="../scale/runtime/manage-deployed-agents.html">管理代理程式</a>。</p>
 </li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview" target="_blank" rel="noopener">Agent Identity Overview</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/agent-identity-overview" target="_blank" rel="noopener">Agent Identity Overview</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">驗證模型</a></li><li class="l2"><a href="#_2">身分委派架構</a></li><li class="l2"><a href="#_3">核心元件</a></li><li class="l3"><a href="#spiffe">以 SPIFFE 為基礎的身分</a></li><li class="l3"><a href="#_5">代理程式憑證</a></li><li class="l3"><a href="#agent-identity">Agent Identity 驗證管理工具</a></li><li class="l3"><a href="#_6">安全性與治理</a></li><li class="l2"><a href="#agent-identity_1">Agent Identity 的運作方式</a></li><li class="l2"><a href="#agent-identity_2">Agent Identity 的效益</a></li><li class="l2"><a href="#_7">限制</a></li><li class="l2"><a href="#kubernetes-agent-identity">適用於跨雲端 Kubernetes 工作負載的 Agent Identity</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-identity">Agent Identity 與服務帳戶的差異</a></li><li class="l2"><a href="#_1">驗證模型</a></li><li class="l2"><a href="#_2">身分委派架構</a></li><li class="l2"><a href="#_3">核心元件</a></li><li class="l3"><a href="#spiffe">以 SPIFFE 為基礎的身分</a></li><li class="l3"><a href="#_5">代理程式憑證</a></li><li class="l3"><a href="#agent-identity_1">Agent Identity 驗證管理工具</a></li><li class="l3"><a href="#_6">安全性與治理</a></li><li class="l2"><a href="#agent-identity_2">Agent Identity 的運作方式</a></li><li class="l2"><a href="#agent-identity_3">Agent Identity 的效益</a></li><li class="l2"><a href="#_7">限制</a></li><li class="l2"><a href="#kubernetes-agent-identity">適用於跨雲端 Kubernetes 工作負載的 Agent Identity</a></li><li class="l2"><a href="#_8">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

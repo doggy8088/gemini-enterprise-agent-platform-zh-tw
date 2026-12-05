@@ -455,7 +455,22 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
  # ...
 }
 </code></pre>
-<h3 id="_10">以多模態內容查詢代理程式</h3>
+<h3 id="_10">處理串流錯誤</h3>
+<p>如果串流開始前發生錯誤，<code>:streamQuery</code> 會傳回標準的非 <code>200</code> HTTP 錯誤回應。一旦 Agent Platform 開始串流事件，HTTP <code>200 OK</code> 狀態標頭便已傳送，無法再變更。如果串流中途發生錯誤（例如未處理的例外狀況、下游速率限制，或未經授權的輸出請求），Agent Platform 會寫入最後一個 JSON 錯誤區塊（終端錯誤框架）並關閉串流：</p>
+<pre><code class="language-json">{
+  &quot;code&quot;: 429,
+  &quot;message&quot;: &quot;429 RESOURCE_EXHAUSTED...&quot;,
+  &quot;errorCode&quot;: &quot;429&quot;,
+  &quot;errorMessage&quot;: &quot;429 RESOURCE_EXHAUSTED...&quot;
+}
+</code></pre>
+<p>解析回應時，請區分串流中可能出現的兩種錯誤：</p>
+<ul>
+<li><strong>終端執行階段錯誤框架</strong>：僅包含使用 <code>camelCase</code> 的錯誤欄位（<code>errorCode</code> 與 <code>errorMessage</code>，以及選擇性的 <code>code</code> 與 <code>message</code>），不含事件中繼資料。此框架之後，串流即關閉。</li>
+<li><strong>ADK 事件錯誤</strong>：在標準 ADK 事件物件內使用 <code>snake_case</code>（<code>error_code</code> 與 <code>error_message</code>），並附帶 <code>id</code>、<code>invocation_id</code> 與 <code>author</code> 等中繼資料欄位。</li>
+</ul>
+<p>如果您直接使用 <code>requests</code> 或 <code>curl</code> 呼叫 <code>:streamQuery</code>，請檢查每個解析後的區塊是否含有終端錯誤框架，不要假設 HTTP <code>200 OK</code> 就表示查詢成功。如需瞭解終端錯誤框架格式與重試指引，請參閱<a href="../../scale/runtime/use-a-custom-agent.html#handle-streaming-errors">處理串流錯誤</a>。</p>
+<h3 id="_11">以多模態內容查詢代理程式</h3>
 <p>若要將非文字或多模態內容（例如圖片、影片、音訊或
 文件）傳送給代理程式，請將表示
 <a href="https://googleapis.github.io/python-genai/genai.html#google.genai.types.Content"><code>types.Content</code></a>
@@ -559,13 +574,13 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
 <li><a href="../../models/capabilities/audio-understanding.html#supported-models">音訊</a></li>
 <li><a href="../../models/capabilities/document-understanding.html">文件</a></li>
 </ul>
-<h2 id="_11">長時間執行的查詢工作</h2>
+<h2 id="_12">長時間執行的查詢工作</h2>
 <p>對於可能需要較長時間才能完成的查詢（最長七天），您可以將其作為長時間執行的工作來執行。這些工作會以非同步方式執行。您可以稍後查看工作狀態並擷取結果。</p>
 <blockquote>
 <p>[!NOTE]
 <strong>注意：</strong> 長時間執行的工作只能在 2026 年 4 月 22 日（含）之後建立的 <code>reasoningEngine</code> 資源上執行。您無法更新先前建立的 <code>reasoningEngine</code> 資源來執行長時間執行的工作。</p>
 </blockquote>
-<h3 id="_12">為非同步查詢部署代理程式</h3>
+<h3 id="_13">為非同步查詢部署代理程式</h3>
 <p>若要部署代理程式，請依照
 <a href="../../scale/runtime/deploy-an-agent.html">部署代理程式</a>中的一般說明操作。
 若採來源型部署，請將 <code>deploymentSpec.agentFramework</code> 欄位設為
@@ -576,8 +591,12 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
     &quot;API_ENDPOINT_PREFIX&quot;: &quot;/api/myendpoint&quot;
 }
 </code></pre>
-<h3 id="_13">啟動長時間執行的查詢工作</h3>
-<p>開始之前，您必須將服務代理程式 <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code> 授予 <code>roles/storage.objectCreator</code> 角色，使其能存取輸出檔案的儲存空間 bucket。</p>
+<h3 id="_14">啟動長時間執行的查詢工作</h3>
+<p>開始之前，請將代理程式設定的執行階段身分（優先使用隔離的<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>或專用的<a href="../../build/runtime/setup.html#custom-service-account">自訂服務帳戶</a>；僅在代理程式使用預設服務代理程式時，才使用預設的 AI Platform Reasoning Engine Service Agent <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）授予 <code>roles/storage.objectCreator</code>（寫入輸出）與 <code>roles/storage.objectViewer</code>（讀取暫存的輸入查詢）角色，適用於輸入與輸出共用同一個 bucket 的儲存空間 bucket；若輸入與輸出分開，則在輸入 bucket 上授予 <code>roles/storage.objectViewer</code>，在輸出 bucket 上授予 <code>roles/storage.objectCreator</code>。（僅在輸入與輸出共用 bucket 的設定中，單獨使用 <code>roles/storage.objectCreator</code> 便已足夠，但前提是使用預設的 <code>gcp-sa-aiplatform-re</code> 服務代理程式，該服務代理程式在代理程式的專案中已具備 <code>storage.objects.get</code> 權限。）</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 如果您的代理程式使用預設的 <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code> 服務代理程式，請注意，它會由專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用。專案中有權部署或更新代理程式的任何主體，都可以存取授予它的資源，因此請僅在專用的 bucket 上授予 bucket 角色，而非在專案層級授予。</p>
+</blockquote>
 <p>若要啟動長時間執行的查詢工作：</p>
 <h3 id="agent-platform-sdk_8">Agent Platform SDK</h3>
 <pre><code class="language-python">import agentplatform
@@ -611,12 +630,11 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
 查詢的檔案。檔案內容必須是帶有 <code>input</code> 欄位的 JSON 物件，
 與 <code>QueryReasoningEngineRequest</code> 的 <code>input</code> 欄位相符（例如
 <code>{ "input": { "user_id": "hello", "message":"$QUERY"} }</code>）。若此輸入檔案位於
-與輸出位置不同的 bucket 中，您還必須將服務代理程式
+與輸出位置不同的 bucket 中（或您的代理程式使用隔離的<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>或專用的<a href="../../build/runtime/setup.html#custom-service-account">自訂服務帳戶</a>，而非預設的
 <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>
-授予 <code>roles/storage.objectReader</code> 角色，使其能存取輸入
-檔案所在的儲存空間 bucket。</p>
+服務代理程式），請確認代理程式設定的執行階段身分具備 <code>roles/storage.objectViewer</code> 角色，使其能存取輸入檔案所在的儲存空間 bucket。</p>
 <p><code>output_gcs_uri</code> 必須是檔案名稱。</p>
-<h3 id="_14">查看長時間執行查詢工作的狀態</h3>
+<h3 id="_15">查看長時間執行查詢工作的狀態</h3>
 <p>若要查看長時間執行查詢工作的狀態並擷取結果：</p>
 <h3 id="agent-platform-sdk_9">Agent Platform SDK</h3>
 <pre><code class="language-python">response = client.runtimes.check_query_job(
@@ -627,7 +645,7 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
 )
 print(response)
 </code></pre>
-<h3 id="_15">取消長時間執行的查詢工作</h3>
+<h3 id="_16">取消長時間執行的查詢工作</h3>
 <p>若要取消長時間執行的查詢工作，您必須持有長時間執行查詢工作回傳的 LRO 資源名稱。</p>
 <h3 id="agent-platform-sdk_10">Agent Platform SDK</h3>
 <pre><code class="language-python">response = client.runtimes.cancel_query_job(
@@ -655,20 +673,20 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
 會將每個以錯誤完成的操作回報為 <code>FAILED</code> 狀態，
 因此取消的工作會回報為 <code>FAILED</code>，而不是以獨立的
 取消狀態表示。請檢查錯誤碼，以區分取消與真正的失敗。</p>
-<h2 id="_16">管理記憶</h2>
+<h2 id="_17">管理記憶</h2>
 <p>若您在<a href="../../build/runtime/create-an-adk-agent.html#manage-memories">代理程式定義</a>中加入 <code>PreloadMemoryTool</code>
 並將代理程式部署至 Agent Platform，<code>AdkApp</code> 會使用 <a href="../../scale/memory-bank.html">Memory Bank</a>。本節
 說明如何透過
 <a href="https://google.github.io/adk-docs/sessions/memory/#vertex-ai-memory-bank">ADK 記憶服務</a>的預設實作，從代理程式產生與擷取記憶。</p>
 <p>記憶產生回呼、擷取工具與其他執行環境，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk">搭配 ADK 使用 Memory Bank</a>。</p>
-<h3 id="_17">將工作階段加入記憶</h3>
+<h3 id="_18">將工作階段加入記憶</h3>
 <p>若要保留工作階段中有意義資訊的記憶（可在未來的
 工作階段中使用），請使用 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_add_session_to_memory"><code>async_add_session_to_memory</code></a> 方法：</p>
 <h3 id="agent-platform-sdk_11">Agent Platform SDK</h3>
 <pre><code class="language-python">await adk_app.async_add_session_to_memory(session=&quot;SESSION_DICT&quot;)
 </code></pre>
 <p>其中 <code>SESSION_DICT</code> 是 <a href="https://google.github.io/adk-docs/sessions/session/#the-session-object">ADK 工作階段物件</a>的字典形式。</p>
-<h3 id="_18">搜尋記憶</h3>
+<h3 id="_19">搜尋記憶</h3>
 <p>若要搜尋代理程式的記憶，您可以使用
 <a href="https://docs.cloud.google.com/python/docs/reference/agentplatform/latest/agentplatform.frameworks.AdkApp#vertexai_agent_engines_AdkApp_async_search_memory"><code>async_search_memory</code></a> 方法：</p>
 <h3 id="agent-platform-sdk_12">Agent Platform SDK</h3>
@@ -683,16 +701,16 @@ print(response)
 <li><code>USER_ID</code> 是相關記憶的範圍。</li>
 <li><code>QUERY</code> 是要執行相似度搜尋的查詢。</li>
 </ul>
-<h2 id="_19">後續步驟</h2>
+<h2 id="_20">後續步驟</h2>
 <ul>
 <li><a href="../../scale/runtime/use-an-agent.html">使用代理程式</a>。</li>
 <li><a href="../../optimize/evaluation/agent-evaluation.html">評估代理程式</a>。</li>
 <li><a href="../../scale/runtime/manage-deployed-agents.html">管理已部署的代理程式</a>。</li>
 <li><a href="../../resources/agent-support.html">取得支援</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent" target="_blank" rel="noopener">Use an ADK agent</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent" target="_blank" rel="noopener">Use an ADK agent</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">取得代理程式的執行個體</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#_3">支援的操作</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_1">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l2"><a href="#_4">管理工作階段</a></li><li class="l3"><a href="#_5">建立工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_2">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l3"><a href="#_6">列出工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_3">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l3"><a href="#_7">取得工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_4">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l3"><a href="#_8">刪除工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_5">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_5">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l2"><a href="#_9">串流查詢的回應</a></li><li class="l3"><a href="#agent-platform-sdk_6">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_6">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#_10">以多模態內容查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk_7">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_7">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li><li class="l2"><a href="#_11">長時間執行的查詢工作</a></li><li class="l3"><a href="#_12">為非同步查詢部署代理程式</a></li><li class="l3"><a href="#_13">啟動長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_8">Agent Platform SDK</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_14">查看長時間執行查詢工作的狀態</a></li><li class="l3"><a href="#agent-platform-sdk_9">Agent Platform SDK</a></li><li class="l3"><a href="#_15">取消長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_10">Agent Platform SDK</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_16">管理記憶</a></li><li class="l3"><a href="#_17">將工作階段加入記憶</a></li><li class="l3"><a href="#agent-platform-sdk_11">Agent Platform SDK</a></li><li class="l3"><a href="#_18">搜尋記憶</a></li><li class="l3"><a href="#agent-platform-sdk_12">Agent Platform SDK</a></li><li class="l2"><a href="#_19">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">開始之前</a></li><li class="l2"><a href="#_2">取得代理程式的執行個體</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#_3">支援的操作</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_1">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_1">REST API</a></li><li class="l2"><a href="#_4">管理工作階段</a></li><li class="l3"><a href="#_5">建立工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_2">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_2">REST API</a></li><li class="l3"><a href="#_6">列出工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_3">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_3">REST API</a></li><li class="l3"><a href="#_7">取得工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_4">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_4">REST API</a></li><li class="l3"><a href="#_8">刪除工作階段</a></li><li class="l3"><a href="#agent-platform-sdk_5">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_5">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_5">REST API</a></li><li class="l2"><a href="#_9">串流查詢的回應</a></li><li class="l3"><a href="#agent-platform-sdk_6">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_6">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_6">REST API</a></li><li class="l3"><a href="#_10">處理串流錯誤</a></li><li class="l3"><a href="#_11">以多模態內容查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk_7">Agent Platform SDK</a></li><li class="l3"><a href="#python-requests_7">Python requests 程式庫</a></li><li class="l3"><a href="#rest-api_7">REST API</a></li><li class="l2"><a href="#_12">長時間執行的查詢工作</a></li><li class="l3"><a href="#_13">為非同步查詢部署代理程式</a></li><li class="l3"><a href="#_14">啟動長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_8">Agent Platform SDK</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#_15">查看長時間執行查詢工作的狀態</a></li><li class="l3"><a href="#agent-platform-sdk_9">Agent Platform SDK</a></li><li class="l3"><a href="#_16">取消長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk_10">Agent Platform SDK</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_17">管理記憶</a></li><li class="l3"><a href="#_18">將工作階段加入記憶</a></li><li class="l3"><a href="#agent-platform-sdk_11">Agent Platform SDK</a></li><li class="l3"><a href="#_19">搜尋記憶</a></li><li class="l3"><a href="#agent-platform-sdk_12">Agent Platform SDK</a></li><li class="l2"><a href="#_20">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

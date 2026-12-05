@@ -398,7 +398,27 @@ Checking Agents...
 <li><strong>逐資源政策（MCP 伺服器或端點）</strong>：在 Agent Registry 中<a href="https://docs.cloud.google.com/agent-registry/register-mcp-servers">註冊 MCP 伺服器</a>或<a href="https://docs.cloud.google.com/agent-registry/register-endpoints">註冊端點</a>，並建立<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-mcp-server">代理程式對 MCP 伺服器的政策</a>或<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/configure-iam-policies-uap#agent-to-endpoint">代理程式對端點的政策</a>。</li>
 <li><strong>針對未註冊端點的限定網域允許清單</strong>：<a href="../govern/policies/configure-iam-policies-uap.html#example-unregistered-endpoints">為未註冊端點設定政策</a>，在不註冊資源的情況下，授予對明確主機名稱清單的存取權。</li>
 </ul>
-<h3 id="_6">檢查授權政策與擴充功能</h3>
+<h3 id="_6">驗證政策繫結範圍</h3>
+<p>即使 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/iam-overview-uap">IAM UAP</a> 已將 <code>iap.resources.egressViaIAP</code> 授予目的地資源，政策也只有在繫結至專案或處理請求的特定 Agent Gateway 執行個體時才會被評估：</p>
+<ul>
+<li><strong>專案繫結</strong>：由專案中的所有 Agent Gateway 執行個體強制執行。</li>
+<li><strong>Agent Gateway 執行個體繫結</strong>：僅由該特定 Agent Gateway 執行個體強制執行。</li>
+</ul>
+<p>如要驗證哪些政策已繫結至您的專案或 Agent Gateway 執行個體，請執行下列指令：</p>
+<pre><code>gcloud iam policy-bindings search-target-policy-bindings \
+    --project=PROJECT_ID \
+    --location=global \
+    --target=TARGET_RESOURCE
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。</li>
+<li><code>TARGET_RESOURCE</code>：專案（<code>//cloudresourcemanager.googleapis.com/projects/PROJECT_ID</code>）或 Agent Gateway 執行個體（<code>//networkservices.googleapis.com/projects/PROJECT_ID/locations/LOCATION/agentGateways/GATEWAY_NAME</code>）的完整資源 URI。若目標為 Agent Gateway，請替換下列項目：</li>
+<li><code>LOCATION</code>：Agent Gateway 執行個體所在的區域，例如 <code>us-central1</code>。</li>
+<li><code>GATEWAY_NAME</code>：Agent Gateway 執行個體的名稱。</li>
+</ul>
+<p>如需 UAP 規則、CEL 條件與繫結錯誤的詳細疑難排解資訊，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-iam-policies-uap">疑難排解 IAM UAP</a>。</p>
+<h3 id="_7">檢查授權政策與擴充功能</h3>
 <p>在本節中，我們要確認有一項授權政策，明確以與代理程式相關聯的 Agent Gateway 為目標。</p>
 <ol>
 <li>取得與閘道相關聯之授權擴充功能的詳細資料，並確認您使用的擴充功能設定符合預期。</li>
@@ -409,7 +429,7 @@ Checking Agents...
 <p>請將 <var translate="no">AUTHORIZATION_EXTENSION_NAME</var> 替換為與閘道相關聯之擴充功能的名稱。如果您不知道擴充功能的名稱，可以前往 Google Cloud Google Cloud 控制台中的閘道詳細資料頁面，記下 Service Extensions 下 <strong>Extension name</strong> 欄位的值。
 2. 確認有一項授權政策明確以閘道資源為目標，並連結至同一個授權擴充功能。您可以前往 Google Cloud Google Cloud 控制台中的閘道詳細資料頁面，記下 Service Extensions 下 <strong>Policy name</strong> 欄位的值。</p>
 <p>如果沒有任何政策以閘道為目標，或閘道對政策的對應不正確，授權擴充功能將不會被執行。</p>
-<h3 id="_7">檢查主體存取邊界政策</h3>
+<h3 id="_8">檢查主體存取邊界政策</h3>
 <p>主體存取邊界政策的優先順序高於 IAM 允許政策。也就是說，即使您已正確設定所有 IAM 繫結，如果有生效中的主體存取邊界政策將目的地資源排除在代理程式的範圍之外，請求仍會失敗。</p>
 <p>如需列出整個機構的政策，請執行：</p>
 <pre><code>gcloud iam principal-access-boundary-policies list \
@@ -428,23 +448,23 @@ Checking Agents...
 <li><code>PRINCIPAL_SET</code>：代理程式身分的主體集。</li>
 </ul>
 <p>如果繫結存在，請檢查 <code>details.rules[].resources[]</code> 欄位，確認目的地在您代理程式的範圍內。</p>
-<h3 id="_8">測試主體與主體集繫結</h3>
+<h3 id="_9">測試主體與主體集繫結</h3>
 <p>如果權限運作不一致或意外失敗，問題可能與您代理程式的群組身分（<a href="https://docs.cloud.google.com/iam/docs/principals-overview#crm-principal-sets">主體集</a>）設定方式有關。主體集型權限可能因下列原因失敗：</p>
 <ul>
 <li><strong>同步延遲</strong>：當您將身分加入集合時，IAM 可能需要幾分鐘才能更新並辨識新成員。</li>
 <li><strong>缺少屬性</strong>：如果主體集的成員資格需要特定屬性，代理程式的身分必須帶有完全相同的屬性（例如部門或團隊標籤）。如果身分缺少這些屬性，代理程式可能會被無聲無息地排除在群組之外。</li>
 </ul>
 <p>如需測試群組成員資格是否為問題所在，請直接為特定代理程式授予權限：在受影響的資源上加入直接的 <code>principal://</code> 繫結。如果代理程式以直接繫結成功連線，根本原因很可能是主體集的屬性不符或同步延遲。如需解決此問題，請驗證並修正代理程式的身分屬性，或使用直接的 <code>principal://</code> 繫結。</p>
-<h2 id="_9">後續步驟</h2>
+<h2 id="_10">後續步驟</h2>
 <p>Codelab</p>
 <h3 id="codelab-govern-agentic-workloads-with-agent-platform"><a href="https://codelabs.developers.google.com/cloudnet-agent-gateway">Codelab: Govern agentic workloads with Agent Platform</a></h3>
 <p>瞭解如何透過 Gemini Enterprise Agent Platform 上的 Agent Gateway 治理代理程式工作負載。</p>
 <p>Guide</p>
 <h3 id="monitor-agent-gateway"><a href="../govern/gateways/monitor-agent-gateway.html">Monitor Agent Gateway</a></h3>
 <p>瞭解如何監控 Agent Gateway。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway" target="_blank" rel="noopener">Troubleshoot Agent Gateway</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway" target="_blank" rel="noopener">Troubleshoot Agent Gateway</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-platform-troubleshooting-skill">使用 Agent Platform Troubleshooting skill 進行疑難排解</a></li><li class="l2"><a href="#_1">輸出請求流程</a></li><li class="l2"><a href="#_2">常見問題</a></li><li class="l3"><a href="#agent-runtime">Agent Runtime 啟動期間發生錯誤</a></li><li class="l3"><a href="#403-forbidden">403 Forbidden 錯誤</a></li><li class="l3"><a href="#ca">自簽或私人 CA 目的地無法連線</a></li><li class="l3"><a href="#byoc-agent-gateway">以自訂容器 (BYOC) 部署的代理程式無法連線至 Agent Gateway</a></li><li class="l3"><a href="#_3">政策繫結失敗或模擬治理拒絕</a></li><li class="l3"><a href="#workforce-identity-federation-agent-gateway">使用 Workforce Identity Federation 管理 Agent Gateway 時發生失敗</a></li><li class="l2"><a href="#_4">除錯工作流程</a></li><li class="l3"><a href="#iap">檢視 IAP 決策</a></li><li class="l3"><a href="#agent-gateway">檢視 Agent Gateway 決策</a></li><li class="l3"><a href="#iam">驗證目的地註冊與 IAM 存取政策涵蓋範圍</a></li><li class="l3"><a href="#iam_1">驗證目的地資源上的 IAM 繫結</a></li><li class="l3"><a href="#_6">檢查授權政策與擴充功能</a></li><li class="l3"><a href="#_7">檢查主體存取邊界政策</a></li><li class="l3"><a href="#_8">測試主體與主體集繫結</a></li><li class="l2"><a href="#_9">後續步驟</a></li><li class="l3"><a href="#codelab-govern-agentic-workloads-with-agent-platform">Codelab: Govern agentic workloads with Agent Platform</a></li><li class="l3"><a href="#monitor-agent-gateway">Monitor Agent Gateway</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#agent-platform-troubleshooting-skill">使用 Agent Platform Troubleshooting skill 進行疑難排解</a></li><li class="l2"><a href="#_1">輸出請求流程</a></li><li class="l2"><a href="#_2">常見問題</a></li><li class="l3"><a href="#agent-runtime">Agent Runtime 啟動期間發生錯誤</a></li><li class="l3"><a href="#403-forbidden">403 Forbidden 錯誤</a></li><li class="l3"><a href="#ca">自簽或私人 CA 目的地無法連線</a></li><li class="l3"><a href="#byoc-agent-gateway">以自訂容器 (BYOC) 部署的代理程式無法連線至 Agent Gateway</a></li><li class="l3"><a href="#_3">政策繫結失敗或模擬治理拒絕</a></li><li class="l3"><a href="#workforce-identity-federation-agent-gateway">使用 Workforce Identity Federation 管理 Agent Gateway 時發生失敗</a></li><li class="l2"><a href="#_4">除錯工作流程</a></li><li class="l3"><a href="#iap">檢視 IAP 決策</a></li><li class="l3"><a href="#agent-gateway">檢視 Agent Gateway 決策</a></li><li class="l3"><a href="#iam">驗證目的地註冊與 IAM 存取政策涵蓋範圍</a></li><li class="l3"><a href="#iam_1">驗證目的地資源上的 IAM 繫結</a></li><li class="l3"><a href="#_6">驗證政策繫結範圍</a></li><li class="l3"><a href="#_7">檢查授權政策與擴充功能</a></li><li class="l3"><a href="#_8">檢查主體存取邊界政策</a></li><li class="l3"><a href="#_9">測試主體與主體集繫結</a></li><li class="l2"><a href="#_10">後續步驟</a></li><li class="l3"><a href="#codelab-govern-agentic-workloads-with-agent-platform">Codelab: Govern agentic workloads with Agent Platform</a></li><li class="l3"><a href="#monitor-agent-gateway">Monitor Agent Gateway</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

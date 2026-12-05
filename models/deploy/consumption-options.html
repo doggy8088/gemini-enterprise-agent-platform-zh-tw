@@ -98,7 +98,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>Gemini Enterprise Agent Platform 提供多種選項，讓您在使用生成式模型時取得並使用運算資源。這些<em>用量選項</em>旨在滿足各種工作負載的需求，從初期原型開發到正式環境部署。選擇正確的選項，對於在效能、可靠性與成本之間取得平衡至關重要。</p>
 <p>本指南詳述可用的用量選項，協助您將其對應到您特定的工作負載需求，並提供最佳化延遲、可用性與成本的策略。</p>
 <h2 id="_1">用量選項</h2>
-<p>Gemini Enterprise Agent Platform 提供五種用量選項，針對不同的流量模式與業務需求量身打造：</p>
+<p>Gemini Enterprise Agent Platform 提供六種用量選項，針對不同的流量模式與業務需求量身打造：</p>
 <table>
 <thead>
 <tr>
@@ -120,7 +120,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <tr>
 <td>PayGo</td>
 <td><a href="../../models/standard-paygo.html">Standard PayGo</a></td>
-<td>彈性的隨用隨付選項，無需預先承諾</td>
+<td>彈性的隨用隨付選項，無需預先承諾。以支出為基礎的<a href="../../models/standard-paygo.html#usage-tiers-and-throughput">使用層級</a>僅適用於 <code>global</code> 端點；<code>us</code> 與 <code>eu</code> 多區域端點及單一區域端點均不採用使用層級。</td>
 <td>日常使用情境的預設選項，可彈性因應變動的流量需求</td>
 <td>依 token 計價（標準費率）</td>
 </tr>
@@ -136,6 +136,13 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <td><a href="../../models/flex-paygo.html">Flex</a></td>
 <td>具成本效益的選項，適合可容忍延遲的工作負載</td>
 <td>可容忍較慢回應時間與較高節流，以換取較低價格的任務</td>
+<td>依 token 計價（折扣費率）</td>
+</tr>
+<tr>
+<td><a href="../../models/deferred-tier.html">Deferred 層級</a></td>
+<td></td>
+<td>在 Interactions API 上進行具狀態的非同步執行</td>
+<td>可容忍最長 24 小時週轉時間的多輪自訂與第三方代理程式迴圈</td>
 <td>依 token 計價（折扣費率）</td>
 </tr>
 <tr>
@@ -163,9 +170,11 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>這是大量推論最具成本效益的選項。</p>
 <h3 id="_5">可容忍延遲、對成本敏感的工作負載</h3>
 <p>如果您需要處理應用程式可以等待回應的請求，但降低成本是優先考量，您應使用 <a href="../../models/flex-paygo.html">Flex 隨用隨付</a>。Flex PayGo 為不需要立即執行的請求提供較低的每 token 定價。此選項適用於離線分析、資料註記、產品型錄建置或翻譯等使用情境。</p>
-<h2 id="_6">最佳化策略</h2>
+<h3 id="_6">非同步、多輪代理式工作負載</h3>
+<p>當自訂或第三方代理程式執行可容忍最長 24 小時週轉時間的多步驟工作流程時，請選擇 <a href="../../models/deferred-tier.html">Deferred 層級</a>。與批次推論不同，此層級不需要輸入檔案，且支援在 <a href="../../models/capabilities/interactions.html">Interactions API</a> 上以 <code>previous_interaction_id</code> 進行狀態鏈結。與 Flex PayGo 不同，它支援 Gemini 4 模型。如需計費詳情，請參閱<a href="../../models/deferred-tier.html#pricing">定價與計費</a>。</p>
+<h2 id="_7">最佳化策略</h2>
 <p>選定用量模型後，請使用下列策略進一步最佳化延遲、可用性與成本。</p>
-<h3 id="_7">延遲</h3>
+<h3 id="_8">延遲</h3>
 <p>當您建構互動式應用程式時，延遲在使用者體驗中扮演關鍵角色。<em>延遲</em>是指模型處理您的輸入提示詞並生成對應輸出回應所需的時間。檢視模型的延遲時，請考量下列事項：</p>
 <ul>
 <li><em>第一個 token 的時間（TTFT）</em>：模型在收到提示詞後，產生回應第一個 token 所需的時間。TTFT 對串流應用程式特別重要，因為在這類應用中，提供即時回饋至關重要。</li>
@@ -182,29 +191,30 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><strong>限制思考預算</strong>：如果您使用的模型支援<a href="../../models/thinking.html">思考</a>，您可以透過減少<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking#budget">思考預算</a>來降低延遲。透過限制模型在回答前生成的內部推理 token，您可以縮短整體處理時間。不過，您必須確保預算對任務的複雜度而言仍然足夠，以免降低答案品質。</li>
 <li><strong>為您的回應使用串流</strong>：<a href="../../reference/rest/v1/projects.locations.publishers.models/streamGenerateContent.html">串流</a>能提升感知到的回應速度，並創造更具互動性的使用者體驗。透過串流，模型會在生成完整輸出之前就開始傳送回應。這讓您能即時處理輸出，立即更新使用者介面，並同時執行其他工作。</li>
 </ul>
-<h3 id="_8">可用性</h3>
+<h3 id="_9">可用性</h3>
 <p>如要最佳化可用性：</p>
 <ul>
 <li><strong>實作重試邏輯</strong>：針對 429 錯誤實作指數退避，特別是在使用 Standard PayGo 時。</li>
 <li><strong>使用混合實作</strong>：如<a href="../../models/deploy/consumption-options.html#hybrid-strategy">為您的工作負載選擇正確的選項</a>所述，關鍵的正式環境應用程式不要只仰賴 PayGo。結合 Provisioned Throughput 與 PayGo，可提供對資源耗盡（429 錯誤）的最高保障。</li>
 <li><strong>管理您的 Provisioned Throughput 配額</strong>：定期監控您的 TPM 消耗量，並在預期的流量事件（例如產品發表）之前增加 PT GSU。您可以使用<a href="https://docs.cloud.google.com/monitoring/alerts.md.txt">警示政策</a>自動化監控。</li>
-<li><strong>使用全域端點</strong>：使用<a href="../../resources/locations.html#global-endpoint">全域端點</a>，運用 Google 的全球容量池，將區域容量限制造成的節流降到最低。</li>
+<li><strong>使用全域端點</strong>：使用<a href="../../resources/locations.html#global-endpoint">全域端點</a>，存取 Google 的全球容量池，減少區域容量限制造成的節流。以支出為基礎的 <a href="../../models/standard-paygo.html#usage-tiers-and-throughput">Standard PayGo 使用層級</a>也僅適用於 <code>global</code> 端點。</li>
 <li><strong>盡可能平滑化您的流量以減少尖峰</strong>：較高的 PayGo 流量速率（TPM）往往伴隨較高的節流率。</li>
 <li><strong>將流量轉移到離峰時段</strong>：模型使用量整體而言通常遵循日夜模式。將您的工作負載時間平移到離峰時段或週末，可大幅提升可用性。</li>
 </ul>
-<h3 id="_9">成本</h3>
+<h3 id="_10">成本</h3>
 <p>如要最佳化成本：</p>
 <ul>
 <li><strong>適當調整 Provisioned Throughput 的規模</strong>：您通常不需要佈建 PT 來涵蓋尖峰需求。為尖峰需求佈建會降低整體利用率並推高成本。請以涵蓋您流量中某個特定百分位數為目標，視您的風險容忍度而定，其餘部分交由 Standard PayGo 與 Priority PayGo 處理。</li>
 <li><strong>購買較長期的 Provisioned Throughput</strong>：與 1 個月 PT 相比，1 年 PT 承諾的價格享有 26% 折扣，可帶來可觀的成本節省。您可以隨時變更與所購買 Provisioned Throughput GSU 關聯的模型，以運用我們最新的模型能力。</li>
 <li><strong>使用 Flex PayGo</strong>：找出您管線中任何對延遲不敏感的部分（例如背景摘要、資料擷取），並將其移至 Flex PayGo，成本可降低約 50%。</li>
 <li><strong>使用批次處理</strong>：對於處理大型資料集等非同步工作，批次處理比使用 Standard PayGo 依序處理請求便宜許多（50%）。</li>
+<li><strong>使用 Deferred 層級</strong>：將非同步、多輪代理程式與背景呼叫路由至 <a href="../../models/deferred-tier.html">Deferred 層級</a>，無需準備批次輸入檔案即可降低 token 成本。</li>
 <li><strong>使用脈絡快取</strong>：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/context-cache/context-cache-overview">脈絡快取</a>有助於降低包含重複內容之請求的成本與延遲。將大型且常見的內容放在提示詞開頭，並在短時間內傳送具有相似前綴的請求，可提高快取命中率。</li>
 <li><strong>選擇價格較低的模型</strong>：如果您的使用情境允許，請使用我們較小的模型之一，例如 Gemini Flash-Lite，其每 token 價格低於我們功能完備的重型模型。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options" target="_blank" rel="noopener">Consumption Options</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deploy/consumption-options" target="_blank" rel="noopener">Consumption Options</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">用量選項</a></li><li class="l2"><a href="#_2">為您的工作負載選擇正確的選項</a></li><li class="l3"><a href="#_3">對延遲敏感的工作負載</a></li><li class="l3"><a href="#_4">非同步、大量工作負載</a></li><li class="l3"><a href="#_5">可容忍延遲、對成本敏感的工作負載</a></li><li class="l2"><a href="#_6">最佳化策略</a></li><li class="l3"><a href="#_7">延遲</a></li><li class="l3"><a href="#_8">可用性</a></li><li class="l3"><a href="#_9">成本</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">用量選項</a></li><li class="l2"><a href="#_2">為您的工作負載選擇正確的選項</a></li><li class="l3"><a href="#_3">對延遲敏感的工作負載</a></li><li class="l3"><a href="#_4">非同步、大量工作負載</a></li><li class="l3"><a href="#_5">可容忍延遲、對成本敏感的工作負載</a></li><li class="l3"><a href="#_6">非同步、多輪代理式工作負載</a></li><li class="l2"><a href="#_7">最佳化策略</a></li><li class="l3"><a href="#_8">延遲</a></li><li class="l3"><a href="#_9">可用性</a></li><li class="l3"><a href="#_10">成本</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

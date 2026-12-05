@@ -97,10 +97,10 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <article><h1>AlphaGenome</h1>
 <blockquote>
 <p>[!IMPORTANT]
-<strong>Important:</strong> AlphaGenome is a research tool and is <strong>not</strong> intended or cleared for clinical diagnostic use.</p>
+<strong>Important:</strong> AlphaGenome 1 is a research tool and is <strong>not</strong> intended or cleared for clinical diagnostic use.</p>
 </blockquote>
 <p><a href="https://www.youtube.com/watch?v=Xbvloe13nak">Video</a> <em>影片長度：30 分鐘</em></p>
-<p><a href="https://doi.org/10.1038/s41586-025-10014-0">AlphaGenome</a> 是
+<p><a href="https://doi.org/10.1038/s41586-025-10014-0">AlphaGenome 1</a> 是
 Google DeepMind 開發的深度學習基礎模型，可預測
 人類基因組中 DNA 序列的功能性調控效應。透過
 以單一鹼基解析度分析最長 100 萬個鹼基對（1 MB）的 DNA 序列，本模型可預測基因變異如何影響 11 種基因組模態的分子與
@@ -109,11 +109,48 @@ Google DeepMind 開發的深度學習基礎模型，可預測
 組蛋白修飾與轉錄因子結合（<code>CHIP_HISTONE</code>、
 <code>CHIP_TF</code>）、RNA 剪接（<code>SPLICE_SITES</code>、<code>SPLICE_SITE_USAGE</code>、
 <code>SPLICE_JUNCTIONS</code>），以及 3D 染色質接觸圖譜（<code>CONTACT_MAPS</code>）。</p>
-<p>本文件說明 AlphaGenome 的硬體與部署需求，
-並示範如何在
-Gemini Enterprise Agent Platform 上部署及查詢本模型。</p>
-<h2 id="_1">硬體與部署需求</h2>
-<p>由於 AlphaGenome 的深層架構與 1 MB 上下文視窗，本
+<p>本文件概述 Gemini Enterprise Agent Platform 上的 AlphaGenome 模型系列，
+並示範如何部署及查詢 AlphaGenome 1（<code>alphagenome-004</code> 與 <code>alphagenome-003</code>）。</p>
+<h2 id="_1">模型版本與服務選項</h2>
+<p>Gemini Enterprise Agent Platform 同時提供 AlphaGenome 2（Private Preview）與
+AlphaGenome 1（GA）：</p>
+<table>
+<thead>
+<tr>
+<th>Model and serving option</th>
+<th>Launch stage</th>
+<th>Model ID</th>
+<th>Billing model</th>
+<th>Documentation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>AlphaGenome 2 (MaaS)</strong></td>
+<td>Private Preview</td>
+<td><code>publishers/google/models/alphagenome2-maas</code></td>
+<td>無伺服器，依 Science Token 計費（<code>us-central1</code>）</td>
+<td><a href="../../models/open-models/alphagenome-2-maas.html">AlphaGenome 2 (MaaS)</a></td>
+</tr>
+<tr>
+<td><strong>AlphaGenome 2 (Self-deployed)</strong></td>
+<td>Private Preview</td>
+<td><code>publishers/google/models/alphagenome2</code> (<code>alphagenome2-001</code>)</td>
+<td>按 GPU 小時計收模型授權費，另加運算基礎架構費用</td>
+<td><a href="../../models/open-models/alphagenome-2-self-deployed.html">AlphaGenome 2 (Self-deployed)</a></td>
+</tr>
+<tr>
+<td><strong>AlphaGenome 1 (Self-deployed)</strong></td>
+<td>General Availability (GA)</td>
+<td><code>alphagenome-004</code>（預設，統一 gRPC 與 HTTP）與 <code>alphagenome-003</code>（舊版 HTTP）</td>
+<td>付費訂閱，另加運算基礎架構費用</td>
+<td>請參閱本頁說明</td>
+</tr>
+</tbody>
+</table>
+<p>AlphaGenome 2 具備更佳的細胞類型特異性、可在 2,799 個人類與 838 個小鼠生物條件下進行模態填補、彈性的上下文視窗（16 KB、100 KB、500 KB 與 1 MB）、DNA 甲基化與單細胞輸出模態，以及動態單細胞 RNA-seq 條件設定。本頁其餘章節說明如何部署及查詢 AlphaGenome 1。</p>
+<h2 id="_2">硬體與部署需求</h2>
+<p>由於 AlphaGenome 1 的深層架構與 1 MB 上下文視窗，本
 模型有嚴格的硬體與記憶體需求。本節涵蓋
 下列主題：</p>
 <ul>
@@ -122,13 +159,13 @@ Gemini Enterprise Agent Platform 上部署及查詢本模型。</p>
 <li><a href="../../models/open-models/alphagenome.html#quota-requirements">配額需求</a></li>
 </ul>
 <h3 id="vm-gpu">支援的 VM 與 GPU 設定</h3>
-<p>AlphaGenome 至少需要一個節點。你可以使用配備 NVIDIA
+<p>AlphaGenome 1 至少需要一個節點。你可以使用配備 NVIDIA
 A100 或 H100 加速器的機器類型，將模型部署至
 Agent Platform 端點。</p>
 <p>如果你需要額外容量來處理增加的請求量，你可以
 在 Agent Platform 端點上設定自動調度資源，自動新增節點。詳情請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/autoscaling">使用
 自動調度資源擴展推論節點</a>。</p>
-<h3 id="_2">支援的加速器與機器類型</h3>
+<h3 id="_3">支援的加速器與機器類型</h3>
 <p>從下列提供所需
 80 GB GPU 記憶體的支援機器類型中選擇：</p>
 <ul>
@@ -141,22 +178,22 @@ Agent Platform 端點。</p>
 <strong>注意：</strong> 不支援 40 GB A100 <code>a2-highgpu</code> 系列。</p>
 </blockquote>
 <p>詳細規格請參閱<a href="../../machine-learning/predictions/configure-compute.html#machine-types">設定推論的運算資源</a>。</p>
-<h3 id="_3">配額需求</h3>
+<h3 id="_4">配額需求</h3>
 <p>部署模型之前，請確認你的 Google Cloud 專案在目標區域有
 足夠的 GPU 服務配額，涵蓋下列指標：</p>
 <ul>
 <li><code>aiplatform.googleapis.com/custom_model_serving_nvidia_h100_gpus</code></li>
-<li><code>aiplatform.googleapis.com/custom_model_serving_nvidia_a100_gpus</code></li>
+<li><code>aiplatform.googleapis.com/custom_model_serving_nvidia_a100_80gb_gpus</code></li>
 <li><code>aiplatform.googleapis.com/custom_model_serving_nvidia_h100_mega_gpus</code></li>
 <li><code>compute.googleapis.com/gpus_per_gpu_family</code></li>
 </ul>
-<h2 id="alphagenome">部署 AlphaGenome</h2>
-<p>AlphaGenome 可從
+<h2 id="alphagenome-1">部署 AlphaGenome 1</h2>
+<p>AlphaGenome 1 可從
 Model Garden 以自行部署模型的形式取得。如需在 Google Cloud 專案中佈建端點
 基礎架構並部署模型的詳細操作說明，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/deploy-model-garden">從
 Model Garden 部署開放模型</a>。</p>
 <p>Model Garden 為
-AlphaGenome 提供下列服務版本：</p>
+AlphaGenome 1 提供下列服務版本：</p>
 <ul>
 <li><strong><code>alphagenome-004</code>（預設，統一 gRPC 與 HTTP）</strong>：從單一容器提供全部七個 <code>DnaModelService</code> 方法（<code>predict_sequence</code>、<code>predict_interval</code>、<code>predict_variant</code>、<code>score_variant</code>、<code>score_interval</code>、<code>score_ism_variants</code> 與 <code>output_metadata</code>），同時支援通訊埠 <code>8081</code> 上的 HTTP/2 gRPC 串流，以及通訊埠 <code>8080</code> 上的 HTTP 串流（<code>streamRawPredict</code>）：</li>
 <li><strong>公開（共用端點）（gRPC）</strong>：在 Model Garden 部署時，於 <strong>Endpoint access</strong> 下選取 <strong>Public (shared endpoint)</strong>，即可透過 gRPC 串流（使用 <code>dna_client_grpc.create_vertex_client</code> 的 <code>PredictionService.StreamDirectRawPredict</code>）查詢模型。透過 gRPC 呼叫模型會直接傳輸壓縮的二進位 tensor 區塊，沒有 JSON 或 base64 序列化額外負擔，可降低 1 MB 軌跡預測的延遲，並避免在高並行多變異工作負載（例如 in silico 飽和突變，<code>score_ism_variants</code>）上發生 HTTP 閘道逾時。</li>
@@ -165,12 +202,12 @@ AlphaGenome 提供下列服務版本：</p>
 <li><strong>Fold 選取</strong>：<code>alphagenome-004</code> 上的 gRPC 與 HTTP 用戶端都支援使用 <code>model_version</code> 參數選取模型 fold（預設為 <code>ALL_FOLDS</code>，或個別 fold <code>FOLD_0</code> 至 <code>FOLD_3</code>）。</li>
 <li><strong><code>alphagenome-003</code>（舊版 HTTP）</strong>：透過通訊埠 <code>8080</code> 上的 HTTP/1.1 串流（<code>streamRawPredict</code>）提供預測，並保留供現有 HTTP 用戶端部署向後相容使用。</li>
 </ul>
-<h2 id="alphagenome_1">使用 AlphaGenome</h2>
+<h2 id="alphagenome-1_1">使用 AlphaGenome 1</h2>
 <p>你可以使用 Python SDK（在共用端點上透過 gRPC，或在專用
-端點上透過 HTTP），以程式化方式與已部署的 AlphaGenome 端點互動。</p>
+端點上透過 HTTP），以程式化方式與已部署的 AlphaGenome 1 端點互動。</p>
 <p>完整的 API 參考、參數定義與詳細結構定義，請參閱
 <a href="https://www.alphagenomedocs.com">AlphaGenome 官方文件</a>。</p>
-<h3 id="_4">必要條件與驗證</h3>
+<h3 id="_5">必要條件與驗證</h3>
 <p>Agent Platform 使用 Identity and Access Management（IAM）管理對
 已部署端點的存取。請確認你的執行環境（例如本機
 終端機、VM 或 Colaboratory）已使用具備 Agent Platform User
@@ -180,7 +217,7 @@ AlphaGenome 提供下列服務版本：</p>
 <p>下列範例示範如何使用 Python SDK 查詢已部署的 <code>alphagenome-004</code> 端點：</p>
 <h3 id="python">Python</h3>
 <h4 id="sdk">安裝 SDK</h4>
-<p>AlphaGenome Cloud SDK（<code>alphagenome-004</code>）的 wheel 檔案
+<p>AlphaGenome 1 Cloud SDK（<code>alphagenome-004</code>）的 wheel 檔案
 可在
 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/alphagenome/whl/alphagenome_cloud_sdk-0.4.2.12-py3-none-any.whl">GoogleCloudPlatform GitHub 存放區</a>取得。
 執行下列指令下載並安裝 wheel 檔案：</p>
@@ -190,7 +227,7 @@ wget -q https://github.com/GoogleCloudPlatform/vertex-ai-samples/raw/main/notebo
 # Install the wheel file
 pip install alphagenome_cloud_sdk-0.4.2.12-py3-none-any.whl
 </code></pre>
-<h4 id="_5">初始化用戶端</h4>
+<h4 id="_6">初始化用戶端</h4>
 <p>查詢模型之前，請先為你已部署的
 <code>alphagenome-004</code> 端點初始化用戶端。gRPC 用戶端（<code>GrpcDnaClient</code>）與
 HTTP 用戶端（<code>HttpDnaClient</code>）都實作了標準的
@@ -249,7 +286,7 @@ output = dna_model.predict_sequence(
 dnase_signals = output.dnase.values
 dnase_metadata = output.dnase.metadata
 </code></pre>
-<h4 id="_6">預測參考基因組區間的軌跡</h4>
+<h4 id="_7">預測參考基因組區間的軌跡</h4>
 <p>使用 <code>predict_interval</code> 直接從參考基因組的特定
 染色體區域預測模態：</p>
 <pre><code class="language-python">from alphagenome.data.genome import Interval
@@ -269,7 +306,7 @@ output = dna_model.predict_interval(
     ontology_terms=['UBERON:0001114'],  # Right liver lobe
 )
 </code></pre>
-<h4 id="_7">預測變異對基因組軌跡的影響</h4>
+<h4 id="_8">預測變異對基因組軌跡的影響</h4>
 <p>使用 <code>predict_variant</code> 在一個區間內生成成對的參考（<code>reference</code>）與
 突變（<code>alternate</code>）軌跡預測：</p>
 <pre><code class="language-python">from alphagenome.data import genome
@@ -298,7 +335,7 @@ variant_output = dna_model.predict_variant(
 ref_rna_values = variant_output.reference.rna_seq.values
 alt_rna_values = variant_output.alternate.rna_seq.values
 </code></pre>
-<h4 id="_8">為變異效應評分</h4>
+<h4 id="_9">為變異效應評分</h4>
 <p>使用 <code>score_variant</code> 彙總遺傳變異的預測效應，
 比較參考（<code>REF</code>）序列與替代（<code>ALT</code>）
 突變序列：</p>
@@ -326,7 +363,7 @@ variant_scores = dna_model.score_variant(
 # Output is returned as a list of AnnData objects containing raw and quantile scores
 print(&quot;Scores shape:&quot;, variant_scores[0].X.shape)
 </code></pre>
-<h4 id="_9">為基因組區間評分</h4>
+<h4 id="_10">為基因組區間評分</h4>
 <p>使用 <code>score_interval</code> 計算基因組
 區域內的基因遮罩區間分數：</p>
 <pre><code class="language-python">from alphagenome.data import genome
@@ -379,7 +416,7 @@ print(&quot;Number of variants scored:&quot;, len(ism_scores))
 <h3 id="alphagenome-003">使用方式（<code>alphagenome-003</code>）</h3>
 <h3 id="python_1">Python</h3>
 <h4 id="sdk_1">安裝 SDK</h4>
-<p>AlphaGenome Cloud SDK 的 Wheel 檔案可在
+<p>AlphaGenome 1 Cloud SDK 的 Wheel 檔案可在
 <a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/alphagenome/whl/alphagenome_cloud_sdk-0.4.2.11-py3-none-any.whl">GoogleCloudPlatform GitHub 存放區</a>取得。
 你可以執行下列指令下載 Wheel 檔案：</p>
 <pre><code class="language-bash"># Download the whl file using - 
@@ -388,7 +425,7 @@ wget -q https://github.com/GoogleCloudPlatform/vertex-ai-samples/raw/main/notebo
 # Install the whl file
 pip install alphagenome_cloud_sdk-0.4.2.11-py3-none-any.whl
 </code></pre>
-<h4 id="_10">初始化用戶端</h4>
+<h4 id="_11">初始化用戶端</h4>
 <p>使用模型之前，你必須先初始化用戶端：</p>
 <pre><code class="language-python">from alphagenome.models import dna_client
 from alphagenome_cloud_sdk.models import dna_client_http
@@ -425,7 +462,7 @@ output = dna_model.predict_sequence(
 dnase_signals = output.dnase.values
 dnase_metadata = output.dnase.metadata
 </code></pre>
-<h4 id="_11">預測參考基因組區間的軌跡</h4>
+<h4 id="_12">預測參考基因組區間的軌跡</h4>
 <p>使用 <code>predict_interval</code> 直接從參考基因組的特定
 染色體區域預測模態：</p>
 <pre><code class="language-python">from alphagenome.data.genome import Interval
@@ -473,23 +510,23 @@ variant_scores = dna_model.score_variant(
 # Output is returned as an AnnData object containing raw and quantile scores
 print(&quot;Scores shape:&quot;, variant_scores[0].X.shape)
 </code></pre>
-<h2 id="_12">定價</h2>
-<p>AlphaGenome 需要付費訂閱。如需
-AlphaGenome 定價資訊，請<a href="https://cloud.google.com/contact">聯絡 Google Cloud 銷售
+<h2 id="_13">定價</h2>
+<p>AlphaGenome 1 需要付費訂閱。如需
+AlphaGenome 1 定價資訊，請<a href="https://cloud.google.com/contact">聯絡 Google Cloud 銷售
 專員</a>或與你的 Google Cloud
 客戶團隊合作。</p>
 <p>你需負擔用來託管模型的基礎架構費用，
 包括 Agent Platform 端點與部署模型所用的 GPU 執行個體。詳情請參閱 <a href="https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing">Agent Platform
 定價</a>。</p>
-<h2 id="_13">限制</h2>
-<p>AlphaGenome 有下列限制：</p>
+<h2 id="_14">限制</h2>
+<p>AlphaGenome 1 有下列限制：</p>
 <ul>
-<li><strong>僅限研究使用</strong>：AlphaGenome 是研究工具，不適用於也不得用於臨床診斷用途。</li>
+<li><strong>僅限研究使用</strong>：AlphaGenome 1 是研究工具，不適用於也不得用於臨床診斷用途。</li>
 <li><strong>1 MB 脈絡範圍</strong>：單一預測查詢無法捕捉距離超過 1 MB 的基因組交互作用。</li>
-<li><strong>不支援微調</strong>：AlphaGenome 不支援在私人訓練資料集上進行微調。本模型僅供推論使用。</li>
+<li><strong>不支援微調</strong>：AlphaGenome 1 不支援在私人訓練資料集上進行微調。本模型僅供推論使用。</li>
 </ul>
-<h2 id="_14">科學參考目錄</h2>
-<p>為支援科學與開發人員社群，下表列出 AlphaGenome 的主要參考資料、文獻與資源：</p>
+<h2 id="_15">科學參考目錄</h2>
+<p>為支援科學與開發人員社群，下表列出 AlphaGenome 1 的主要參考資料、文獻與資源：</p>
 <table>
 <thead>
 <tr>
@@ -526,20 +563,25 @@ AlphaGenome 定價資訊，請<a href="https://cloud.google.com/contact">聯絡 
 </tr>
 <tr>
 <td>Quickstart notebook</td>
-<td><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/alphagenome/cloudai_alphagenome_vai_quickstart.ipynb">AlphaGenome quickstart Colab notebook</a></td>
+<td><a href="https://github.com/GoogleCloudPlatform/vertex-ai-samples/blob/main/notebooks/community/alphagenome/cloudai_alphagenome_vai_quickstart.ipynb">AlphaGenome 1 quickstart Colab notebook</a></td>
 <td>提供 SDK 初始化與變異效應評分可執行範例的筆記本。</td>
 </tr>
 </tbody>
 </table>
-<h2 id="_15">支援與意見回饋</h2>
-<p>你可以透過下列方式取得 AlphaGenome 的支援：</p>
+<h2 id="_16">支援與意見回饋</h2>
+<p>你可以透過下列方式取得 AlphaGenome 1 的支援：</p>
 <ul>
 <li><strong>基因組科學與模型輸出支援</strong>：如需討論生物學、模型預測或可解釋性，或與 Google DeepMind 交流，請加入位於 <a href="https://alphagenomecommunity.com">alphagenomecommunity.com</a> 的公開 AlphaGenome 社群論壇。</li>
 <li><strong>基礎架構與平台支援</strong>：如有 Google Cloud 配額、加速器、用戶端程式庫問題或帳單方面的疑問，請聯絡你的 Google Cloud 客戶團隊，或向 Cloud Customer Care 提出案件。</li>
+</ul>
+<h2 id="_17">後續步驟</h2>
+<ul>
+<li>使用 <a href="../../models/open-models/alphagenome-2-maas.html">AlphaGenome 2 (MaaS)</a> 執行無伺服器預測。</li>
+<li>使用 <a href="../../models/open-models/alphagenome-2-self-deployed.html">AlphaGenome 2 (Self-deployed)</a> 部署專用 GPU 端點。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/alphagenome" target="_blank" rel="noopener">AlphaGenome</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/open-models/alphagenome" target="_blank" rel="noopener">AlphaGenome</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">硬體與部署需求</a></li><li class="l3"><a href="#vm-gpu">支援的 VM 與 GPU 設定</a></li><li class="l3"><a href="#_2">支援的加速器與機器類型</a></li><li class="l3"><a href="#_3">配額需求</a></li><li class="l2"><a href="#alphagenome">部署 AlphaGenome</a></li><li class="l2"><a href="#alphagenome_1">使用 AlphaGenome</a></li><li class="l3"><a href="#_4">必要條件與驗證</a></li><li class="l3"><a href="#alphagenome-004">使用方式（alphagenome-004）</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#alphagenome-003">使用方式（alphagenome-003）</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_12">定價</a></li><li class="l2"><a href="#_13">限制</a></li><li class="l2"><a href="#_14">科學參考目錄</a></li><li class="l2"><a href="#_15">支援與意見回饋</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">模型版本與服務選項</a></li><li class="l2"><a href="#_2">硬體與部署需求</a></li><li class="l3"><a href="#vm-gpu">支援的 VM 與 GPU 設定</a></li><li class="l3"><a href="#_3">支援的加速器與機器類型</a></li><li class="l3"><a href="#_4">配額需求</a></li><li class="l2"><a href="#alphagenome-1">部署 AlphaGenome 1</a></li><li class="l2"><a href="#alphagenome-1_1">使用 AlphaGenome 1</a></li><li class="l3"><a href="#_5">必要條件與驗證</a></li><li class="l3"><a href="#alphagenome-004">使用方式（alphagenome-004）</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#alphagenome-003">使用方式（alphagenome-003）</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_13">定價</a></li><li class="l2"><a href="#_14">限制</a></li><li class="l2"><a href="#_15">科學參考目錄</a></li><li class="l2"><a href="#_16">支援與意見回饋</a></li><li class="l2"><a href="#_17">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

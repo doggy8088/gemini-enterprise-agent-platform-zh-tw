@@ -98,6 +98,10 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>Gemini 4 模型系列包括下列模型：</p>
 <ul>
 <li>
+<p><strong><a href="../../models/gemini/4-neon.html">Gemini 4 Neon</a></strong>
+  (<code>gemini-4-neon</code>)：以低延遲為代理式工作流程提供高效能程式設計、多步驟推理與多模態理解。</p>
+</li>
+<li>
 <p><strong><a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen</a></strong>
   (<code>gemini-4-hydrogen</code>)：專為日常程式設計與代理程式工作流程、多模態分析及工具使用中的速度與效率而打造。</p>
 </li>
@@ -110,7 +114,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
   (<code>gemini-4-argon</code>)：Google 的前沿模型，擅長在程式設計、金融、法律、網路安全與科學等領域的複雜現實任務中進行深度工作。</p>
 </li>
 </ul>
-<p>本指南說明如何發出您的第一個 Gemini 4 請求、介紹 Gemini 4 的新功能，並說明從 Gemini 3.8 Flash 或 Gemini 3.1 Pro 遷移時會有哪些變化。如需各模型的詳細資訊，請參閱 <a href="../../models/guides/gemini-4-hydrogen.html">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html">Gemini 4 Carbon 開發人員指南</a>，以及 <a href="../../models/guides/gemini-4-argon.html">Gemini 4 Argon 開發人員指南</a>。</p>
+<p>本指南說明如何發出您的第一個 Gemini 4 請求、介紹 Gemini 4 的新功能，並說明從 Gemini 3.8 Flash 或 Gemini 3.1 Pro 遷移時會有哪些變化。如需各模型的詳細資訊，請參閱 <a href="../../models/guides/gemini-4-neon.html">Gemini 4 Neon 開發人員指南</a>、<a href="../../models/guides/gemini-4-hydrogen.html">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html">Gemini 4 Carbon 開發人員指南</a>，以及 <a href="../../models/guides/gemini-4-argon.html">Gemini 4 Argon 開發人員指南</a>。</p>
 <h2 id="_1">快速入門</h2>
 <p>開始之前，您必須使用 API 金鑰或應用程式預設憑證 (ADC) 向 Gemini Enterprise Agent Platform 進行驗證。如需更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start.md.txt?usertype=adc#choose_your_authentication_method">驗證方法</a>。</p>
 <h3 id="google-gen-ai-sdk">安裝 Google Gen AI SDK</h3>
@@ -118,7 +122,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <pre><code class="language-bash">pip install --upgrade &quot;google-genai&gt;=2.34.0&quot;
 </code></pre>
 <h3 id="_2">設定環境變數</h3>
-<p>將 <var translate="no">GOOGLE_CLOUD_PROJECT</var> 替換為您的 Google Cloud 專案 ID。Gemini 4 Hydrogen 與 Gemini 4 Carbon 可在 <code>global</code> 端點以及 <code>us</code> 和 <code>eu</code> 多區域使用（Gemini 4 Argon 另可在 <code>europe-west2</code> 和 <code>asia-southeast1</code> 使用）：</p>
+<p>將 <var translate="no">GOOGLE_CLOUD_PROJECT</var> 替換為您的 Google Cloud 專案 ID。Gemini 4 Neon、Gemini 4 Hydrogen 與 Gemini 4 Carbon 可在 <code>global</code> 端點以及 <code>us</code> 和 <code>eu</code> 多區域使用（Gemini 4 Argon 另可在 <code>europe-west2</code> 和 <code>asia-southeast1</code> 使用）：</p>
 <pre><code class="language-bash">export GOOGLE_CLOUD_PROJECT=GOOGLE_CLOUD_PROJECT
 export GOOGLE_CLOUD_LOCATION=global
 export GOOGLE_GENAI_USE_ENTERPRISE=True
@@ -150,16 +154,16 @@ https://aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/global/publis
 <h2 id="gemini-4">Gemini 4 的新功能</h2>
 <p>Gemini 4 模型引入了下列功能與 API 變更：</p>
 <h3 id="token">統一的輸入與輸出 token 上限</h3>
-<p>Gemini 4 模型具有統一的 1,048,576 token 上限，同時涵蓋輸入與輸出 tokens（其中輸出包括思考、函式呼叫與最終回應）。輸出最多可使用 1,048,576 個 tokens 減去您的輸入 tokens。依預設，單一同步請求最多產生 65,536 個輸出 tokens（在 4 Carbon 和 4 Argon 上，非串流的直接 HTTP 請求則為 32,768 個 tokens）。</p>
+<p>Gemini 4 模型具有統一的 1,048,576 token 上限，同時涵蓋輸入與輸出 tokens（其中輸出包括思考、函式呼叫與最終回應）。輸出最多可使用 1,048,576 個 tokens 減去您的輸入 tokens。依預設，單一同步請求最多產生 65,536 個輸出 tokens（在 Carbon 和 4 Argon 上，非串流的直接 HTTP 請求則為 32,768 個 tokens）。</p>
 <h3 id="_4">長解碼</h3>
-<p>當單一回合需要超過 65,536 個輸出 tokens（在 4 Carbon 和 4 Argon 上，非串流的前景呼叫則為超過 32,768 個 tokens）時，例如形式證明、複雜的數學或科學問題，或多檔案程式碼產生，Gemini 4 模型在 <a href="../../models/capabilities/interactions.html">Interactions API</a> 與 <code>GenerateContent</code> (<code>v1beta1</code>) 上皆支援最長達 1,048,576 個 tokens（減去您的輸入 tokens）的長解碼。使用最新的 Google Gen AI SDK（Python 的 <code>google-genai &gt;= 2.34.0</code>、JavaScript/TypeScript 的 <code>@google/genai &gt;= 2.32.0</code>、Go <code>&gt;= 1.77.0</code>、Java <code>&gt;= 1.80.0</code>），將 <code>max_output_tokens</code> 設為大於 65,536（在 4 Carbon 和 4 Argon 上的非串流呼叫則為大於 32,768），便會自動跨區段跟隨 <code>continuation_token</code>，以回傳單一回應或串流。在 Interactions API 上，您也可以使用 <code>background=true</code> 執行由伺服器管理的非同步長解碼，或在已儲存（<code>store=true</code>）或無狀態（<code>store=false</code>）的迴圈中手動串連 <code>continuation_token</code>。</p>
+<p>當單一回合需要超過 65,536 個輸出 tokens（在 Carbon 和 4 Argon 上，非串流的前景呼叫則為超過 32,768 個 tokens）時，例如形式證明、複雜的數學或科學問題，或多檔案程式碼產生，Gemini 4 模型在 <a href="../../models/capabilities/interactions.html">Interactions API</a> 與 <code>GenerateContent</code> (<code>v1beta1</code>) 上皆支援最長達 1,048,576 個 tokens（減去您的輸入 tokens）的長解碼。使用最新的 Google Gen AI SDK（Python 的 <code>google-genai &gt;= 2.34.0</code>、JavaScript/TypeScript 的 <code>@google/genai &gt;= 2.32.0</code>、Go <code>&gt;= 1.77.0</code>、Java <code>&gt;= 1.80.0</code>），將 <code>max_output_tokens</code> 設為大於 65,536（在 Carbon 和 4 Argon 上的非串流呼叫則為大於 32,768），便會自動跨區段跟隨 <code>continuation_token</code>，以回傳單一回應或串流。在 Interactions API 上，您也可以使用 <code>background=true</code> 執行由伺服器管理的非同步長解碼，或在已儲存（<code>store=true</code>）或無狀態（<code>store=false</code>）的迴圈中手動串連 <code>continuation_token</code>。</p>
 <blockquote>
 <p>[!NOTE]
 <strong>注意：</strong> <strong>已知問題</strong>：Interactions API 與 <code>GenerateContent</code>（<code>generateContent</code> 與 <code>streamGenerateContent</code>）的長解碼（<code>continuation_token</code>）在 Agent Platform 上僅支援 <code>v1beta1</code> API（不支援 <code>v1</code>）。Google Gen AI SDK 預設使用 <code>v1beta1</code>，除非您明確設定 <code>api_version='v1'</code>；若直接呼叫 REST，請使用 <code>/v1beta1/</code> 端點路徑。</p>
 </blockquote>
-<p>如需程式碼範例、SDK 版本需求與實作規則，請參閱 <a href="../../models/guides/gemini-4-hydrogen.html#long-decodes">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html#long-decodes">Gemini 4 Carbon 開發人員指南</a>，或 <a href="../../models/guides/gemini-4-argon.html#long-decodes">Gemini 4 Argon 開發人員指南</a>。</p>
+<p>如需程式碼範例、SDK 版本需求與實作規則，請參閱 <a href="../../models/guides/gemini-4-neon.html#long-decodes">Gemini 4 Neon 開發人員指南</a>、<a href="../../models/guides/gemini-4-hydrogen.html#long-decodes">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html#long-decodes">Gemini 4 Carbon 開發人員指南</a>，或 <a href="../../models/guides/gemini-4-argon.html#long-decodes">Gemini 4 Argon 開發人員指南</a>。</p>
 <h3 id="_5">思考層級</h3>
-<p>使用 <code>thinking_level</code> 控制模型在回應前進行多少推理。Gemini 4 模型支援 <code>LOW</code>、<code>MEDIUM</code>（<code>gemini-4-carbon</code> 與 <code>gemini-4-argon</code> 的預設值），以及 <code>HIGH</code>（<code>gemini-4-hydrogen</code>、<code>gemini-4-carbon-cyber-permissive</code> 與 <code>gemini-4-argon-cyber-permissive</code> 的預設值）。<code>gemini-4-hydrogen</code> 另支援 <code>XHIGH</code>，以提供更深的推理深度：</p>
+<p>使用 <code>thinking_level</code> 控制模型在回應前進行多少推理。Gemini 4 模型支援 <code>LOW</code>、<code>MEDIUM</code>（<code>gemini-4-carbon</code> 與 <code>gemini-4-argon</code> 的預設值），以及 <code>HIGH</code>（<code>gemini-4-neon</code>、<code>gemini-4-neon-cyber-permissive</code>、<code>gemini-4-hydrogen</code>、<code>gemini-4-carbon-cyber-permissive</code> 與 <code>gemini-4-argon-cyber-permissive</code> 的預設值）。<code>gemini-4-neon</code>、<code>gemini-4-neon-cyber-permissive</code> 與 <code>gemini-4-hydrogen</code> 另支援 <code>XHIGH</code>，以提供更深的推理深度：</p>
 <pre><code class="language-python">from google import genai
 from google.genai import types
 
@@ -183,7 +187,7 @@ print(response.text)
 <h3 id="_8">取樣參數</h3>
 <p>與 Gemini 3 模型一樣，Gemini 4 模型會忽略 <code>temperature</code>、<code>top_p</code> 與 <code>top_k</code> 的自訂值。若要控制輸出，請使用 <code>thinking_level</code> 與結構化輸出（<code>response_schema</code>）。</p>
 <h2 id="gemini-3">從 Gemini 3 模型遷移</h2>
-<p>從 Gemini 3.8 Flash 遷移到 Gemini 4 Hydrogen，或從 Gemini 3.1 Pro 遷移到 Gemini 4 Carbon 或 Gemini 4 Argon 時，請留意 Gemini 4 模型的下列行為差異：</p>
+<p>從 Gemini 3.8 Flash 遷移到 Gemini 4 Neon 或 Gemini 4 Hydrogen，或從 Gemini 3.1 Pro 遷移到 Gemini 4 Neon、Gemini 4 Carbon 或 Gemini 4 Argon 時，請留意 Gemini 4 模型的下列行為差異：</p>
 <table>
 <thead>
 <tr>
@@ -197,7 +201,7 @@ print(response.text)
 <tr>
 <td>輸入與輸出 token 上限</td>
 <td>輸入（1,048,576）與輸出（65,536）上限分開</td>
-<td>輸入與輸出統一為 1,048,576 token 上限（其中輸出包括思考、函式呼叫與最終回應）；單一請求輸出的預設上限為 65,536 個 tokens（在 4 Carbon 和 4 Argon 上，非串流的直接 HTTP 請求為 32,768 個 tokens），可使用長解碼擴充至 1,048,576 個 tokens</td>
+<td>輸入與輸出統一為 1,048,576 token 上限（其中輸出包括思考、函式呼叫與最終回應）；單一請求輸出的預設上限為 65,536 個 tokens（在 Carbon 和 4 Argon 上，非串流的直接 HTTP 請求為 32,768 個 tokens），可使用長解碼擴充至 1,048,576 個 tokens</td>
 <td>將輸入與輸出一起編列預算。升級至最新的 Google Gen AI SDK，並在 Interactions API 或 <code>GenerateContent</code> 上，將 <code>max_output_tokens</code> 設為大於 65,536（或在自訂迴圈中使用 <code>background=true</code> 或 <code>continuation_token</code>），以處理超過單一請求上限的輸出。</td>
 </tr>
 <tr>
@@ -235,13 +239,13 @@ print(response.text)
 <p>若要從 <code>gemini-3.8-flash</code> 或 <code>gemini-3.1-pro-preview</code> 遷移，請執行下列操作：</p>
 <ol>
 <li>
-<p>將模型 ID 改為 <code>gemini-4-hydrogen</code>（由 <code>gemini-3.8-flash</code> 而來）或 <code>gemini-4-carbon</code> 或 <code>gemini-4-argon</code>（由 <code>gemini-3.1-pro-preview</code> 而來），並升級至最新的 Google Gen AI SDK（Python 的 <code>google-genai &gt;= 2.34.0</code>、JavaScript/TypeScript 的 <code>@google/genai &gt;= 2.32.0</code>）。</p>
+<p>將模型 ID 改為 <code>gemini-4-neon</code> 或 <code>gemini-4-hydrogen</code>（由 <code>gemini-3.8-flash</code> 而來），或改為 <code>gemini-4-neon</code>、<code>gemini-4-carbon</code> 或 <code>gemini-4-argon</code>（由 <code>gemini-3.1-pro-preview</code> 而來），並升級 Google Gen AI SDK（Python 的 <code>google-genai &gt;= 2.34.0</code>、JavaScript/TypeScript 的 <code>@google/genai &gt;= 2.32.0</code>）。</p>
 </li>
 <li>
-<p>留意統一的 1,048,576 token 輸入與輸出上限，以及 65,536 token 的單一請求輸出上限（在 4 Carbon 和 4 Argon 上，非串流的前景呼叫為 32,768 個 tokens），或在 Interactions API 或 <code>GenerateContent</code> 上為較大的輸出設定 <a href="../../models/guides/gemini-4-hydrogen.html#long-decodes">長解碼</a>。</p>
+<p>留意統一的 1,048,576 token 輸入與輸出上限，以及 65,536 token 的單一請求輸出上限（在 Carbon 和 4 Argon 上，非串流的前景呼叫為 32,768 個 tokens），或在 Interactions API 或 <code>GenerateContent</code> 上為較大的輸出設定 <a href="../../models/start/get-started-with-gemini-4.html#long-decodes">長解碼</a>。</p>
 </li>
 <li>
-<p>將 <code>thinking_budget</code> 與 <code>thinking_level="MINIMAL"</code> 替換為設為 <code>LOW</code>、<code>MEDIUM</code>、<code>HIGH</code> 或 <code>XHIGH</code> 的 <code>thinking_level</code>（<code>gemini-4-hydrogen</code> 支援 <code>XHIGH</code>）。</p>
+<p>將 <code>thinking_budget</code> 與 <code>thinking_level="MINIMAL"</code> 替換為設為 <code>LOW</code>、<code>MEDIUM</code>、<code>HIGH</code> 或 <code>XHIGH</code> 的 <code>thinking_level</code>（<code>gemini-4-neon</code>、<code>gemini-4-neon-cyber-permissive</code> 與 <code>gemini-4-hydrogen</code> 支援 <code>XHIGH</code>）。</p>
 </li>
 <li>
 <p>移除明確的 <code>cached_content</code> 參照。</p>
@@ -253,15 +257,15 @@ print(response.text)
 <p>移除沒有效果的 <code>temperature</code>、<code>top_p</code> 與 <code>top_k</code>。</p>
 </li>
 </ol>
-<h2 id="gemini-4-carbon-for-cyber-gemini-4-argon-cyber-permissive">Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive</h2>
-<p>Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive 是 Gemini 4 Carbon 與 Gemini 4 Argon 針對防禦性網路安全使用情境的版本，透過許可清單提供。如需差異與存取方式，請參閱 <a href="../../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a> 與 <a href="../../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive</a>。</p>
+<h2 id="gemini-4-neon-for-cybergemini-4-carbon-for-cyber-gemini-4-argon-cyber-permissive">Gemini 4 Neon for cyber、Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive</h2>
+<p>Gemini 4 Neon for cyber、Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive 是 Gemini 4 Neon、Gemini 4 Carbon 與 Gemini 4 Argon 針對防禦性網路安全使用情境的版本，透過許可清單提供。如需差異與存取方式，請參閱 <a href="../../models/gemini/4-neon.html#cyber">Gemini 4 Neon for cyber</a>、<a href="../../models/gemini/4-carbon.html#cyber">Gemini 4 Carbon for cyber</a> 與 <a href="../../models/gemini/4-argon.html#cyber">Gemini 4 Argon Cyber Permissive</a>。</p>
 <h2 id="_9">後續步驟</h2>
 <ul>
 <li>
-<p>閱讀 <a href="../../models/guides/gemini-4-hydrogen.html">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html">Gemini 4 Carbon 開發人員指南</a>，以及 <a href="../../models/guides/gemini-4-argon.html">Gemini 4 Argon 開發人員指南</a>。</p>
+<p>閱讀 <a href="../../models/guides/gemini-4-neon.html">Gemini 4 Neon 開發人員指南</a>、<a href="../../models/guides/gemini-4-hydrogen.html">Gemini 4 Hydrogen 開發人員指南</a>、<a href="../../models/guides/gemini-4-carbon.html">Gemini 4 Carbon 開發人員指南</a>，以及 <a href="../../models/guides/gemini-4-argon.html">Gemini 4 Argon 開發人員指南</a>。</p>
 </li>
 <li>
-<p>查看 <a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen 模型頁面</a>、<a href="../../models/gemini/4-carbon.html">Gemini 4 Carbon 模型頁面</a> 與 <a href="../../models/gemini/4-argon.html">Gemini 4 Argon 模型頁面</a>，瞭解規格、支援的功能與可用地區。</p>
+<p>查看 <a href="../../models/gemini/4-neon.html">Gemini 4 Neon 模型頁面</a>、<a href="../../models/gemini/4-hydrogen.html">Gemini 4 Hydrogen 模型頁面</a>、<a href="../../models/gemini/4-carbon.html">Gemini 4 Carbon 模型頁面</a> 與 <a href="../../models/gemini/4-argon.html">Gemini 4 Argon 模型頁面</a>，瞭解規格、支援的功能與可用地區。</p>
 </li>
 <li>
 <p>試用 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_4_hydrogen.ipynb">Intro to Gemini 4 Hydrogen</a>、<a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_4_carbon.ipynb">Intro to Gemini 4 Carbon</a> 與 <a href="https://github.com/GoogleCloudPlatform/generative-ai/blob/main/gemini/getting-started/intro_gemini_4_argon.ipynb">Intro to Gemini 4 Argon</a> 筆記本教學。</p>
@@ -270,9 +274,9 @@ print(response.text)
 <p>瞭解更多關於 <a href="../../models/thinking.html">thinking</a> 的資訊。</p>
 </li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4" target="_blank" rel="noopener">Get Started with Gemini 4</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4" target="_blank" rel="noopener">Get Started with Gemini 4</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">快速入門</a></li><li class="l3"><a href="#google-gen-ai-sdk">安裝 Google Gen AI SDK</a></li><li class="l3"><a href="#_2">設定環境變數</a></li><li class="l3"><a href="#_3">發出您的第一個請求</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#gemini-4">Gemini 4 的新功能</a></li><li class="l3"><a href="#token">統一的輸入與輸出 token 上限</a></li><li class="l3"><a href="#_4">長解碼</a></li><li class="l3"><a href="#_5">思考層級</a></li><li class="l3"><a href="#_6">隱含式上下文快取</a></li><li class="l3"><a href="#_7">代理程式影片理解</a></li><li class="l3"><a href="#_8">取樣參數</a></li><li class="l2"><a href="#gemini-3">從 Gemini 3 模型遷移</a></li><li class="l2"><a href="#gemini-4-carbon-for-cyber-gemini-4-argon-cyber-permissive">Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">快速入門</a></li><li class="l3"><a href="#google-gen-ai-sdk">安裝 Google Gen AI SDK</a></li><li class="l3"><a href="#_2">設定環境變數</a></li><li class="l3"><a href="#_3">發出您的第一個請求</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#gemini-4">Gemini 4 的新功能</a></li><li class="l3"><a href="#token">統一的輸入與輸出 token 上限</a></li><li class="l3"><a href="#_4">長解碼</a></li><li class="l3"><a href="#_5">思考層級</a></li><li class="l3"><a href="#_6">隱含式上下文快取</a></li><li class="l3"><a href="#_7">代理程式影片理解</a></li><li class="l3"><a href="#_8">取樣參數</a></li><li class="l2"><a href="#gemini-3">從 Gemini 3 模型遷移</a></li><li class="l2"><a href="#gemini-4-neon-for-cybergemini-4-carbon-for-cyber-gemini-4-argon-cyber-permissive">Gemini 4 Neon for cyber、Gemini 4 Carbon for cyber 與 Gemini 4 Argon Cyber Permissive</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

@@ -106,7 +106,7 @@ Terms</a>.</p>
 <p>For more information, see the
 <a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
 </blockquote>
-<p>代管擷取管線會將資料存放區中的文件匯入 Agent Retrieval，轉換為您可以用文字查詢搜尋的 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a>，並自動為您處理剖析、切割、嵌入與索引建立。</p>
+<p>代管擷取管線會將資料存放區中的文件與影片檔案匯入 Agent Retrieval，轉換為您可以用文字查詢搜尋的 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a>，並自動為您處理剖析、切割、嵌入與索引建立。</p>
 <blockquote>
 <p>[!NOTE]
 如需查看在資料存放區中匯入並搜尋文件與影片的範例，請在您選擇的環境中執行下列筆記本：</p>
@@ -142,6 +142,14 @@ Terms</a>.</p>
 </thead>
 <tbody>
 <tr>
+<td>HTML</td>
+<td><code>.html</code>、<code>.htm</code></td>
+</tr>
+<tr>
+<td>JSON</td>
+<td><code>.json</code></td>
+</tr>
+<tr>
 <td>PDF</td>
 <td><code>.pdf</code></td>
 </tr>
@@ -150,8 +158,8 @@ Terms</a>.</p>
 <td><code>.txt</code></td>
 </tr>
 <tr>
-<td>Microsoft Word</td>
-<td><code>.docx</code></td>
+<td>Markdown</td>
+<td><code>.md</code></td>
 </tr>
 <tr>
 <td>Microsoft Excel</td>
@@ -165,26 +173,96 @@ Terms</a>.</p>
 <td>Microsoft PowerPoint</td>
 <td><code>.pptx</code></td>
 </tr>
+<tr>
+<td>Microsoft Word</td>
+<td><code>.docx</code></td>
+</tr>
+<tr>
+<td>XML</td>
+<td><code>.xml</code></td>
+</tr>
 </tbody>
 </table>
 <blockquote>
 <p>[!NOTE]
 <strong>注意：</strong> 代管擷取要求文件具有上表所示的正確副檔名。</p>
+<p>沒有字元集偵測。所有 UTF-8 字元皆有效。不支援 UTF-16。其他字元會盡可能解碼為 Latin-1，無效的位元組會以空格取代。UTF-8 BOM 會保留在搜尋結果中。</p>
 </blockquote>
-<h2 id="_2">事前準備</h2>
+<h2 id="_2">支援的影片格式與編解碼器</h2>
+<p>下表列出支援的影片檔案格式與副檔名。</p>
+<table>
+<thead>
+<tr>
+<th>影片格式</th>
+<th>副檔名</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AVI</td>
+<td><code>.avi</code></td>
+</tr>
+<tr>
+<td>Matroska</td>
+<td><code>.mkv</code></td>
+</tr>
+<tr>
+<td>MPEG 與 MPEG-2 傳輸串流</td>
+<td><code>.ts</code>、<code>.m2ts</code></td>
+</tr>
+<tr>
+<td>MPEG-4 Part 14</td>
+<td><code>.mp4</code></td>
+</tr>
+<tr>
+<td>MXF（僅 OP1A）</td>
+<td><code>.mxf</code></td>
+</tr>
+<tr>
+<td>QuickTime</td>
+<td><code>.mov</code></td>
+</tr>
+<tr>
+<td>WebM</td>
+<td><code>.webm</code></td>
+</tr>
+<tr>
+<td>Windows Media（ASF）</td>
+<td><code>.wmv</code></td>
+</tr>
+</tbody>
+</table>
+<p>下列編解碼器受到支援：</p>
+<ul>
+<li>DNxHD</li>
+<li>DV</li>
+<li>H.264、H.265</li>
+<li>MPEG-1、MPEG-2、MPEG-4 part 2</li>
+<li>ProRes</li>
+<li>Theora</li>
+<li>VC-1</li>
+<li>VP8、VP9</li>
+<li>XAVC</li>
+<li>XDCAM</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如要擷取影片檔案，影片格式必須受到支援並具有對應的副檔名，且影片編解碼器必須受到支援。如需最新的支援影片格式與影片編解碼器清單，請參閱<a href="https://docs.cloud.google.com/transcoder/docs/concepts/supported-input-and-output-formats.md.txt">支援的輸入格式</a>。</p>
+</blockquote>
+<h2 id="_3">事前準備</h2>
 <p>開始之前，您需要：</p>
 <ul>
 <li>
 <p>一個 Google Cloud 專案。如需瞭解如何建立 Google Cloud 專案，請參閱<a href="../../../machine-learning/start/cloud-environment.html">設定專案與開發環境</a>。</p>
 </li>
 <li>
-<p>一個 Cloud Storage <a href="https://docs.cloud.google.com/storage/docs/buckets.md.txt">值區</a>，其中包含您要搜尋的<a href="https://docs.cloud.google.com/storage/docs/objects.md.txt">檔案</a>。</p>
+<p>一個 Cloud Storage <a href="https://docs.cloud.google.com/storage/docs/buckets.md.txt">值區</a>，其中包含您要搜尋的<a href="https://docs.cloud.google.com/storage/docs/objects.md.txt">文件或影片檔案</a>。</p>
 </li>
 <li>
-<p>在值區所屬專案中，將 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/vectorsearch.md.txt#vectorsearch.serviceAgent"><code>roles/vectorsearch.serviceAgent</code></a> 權限授予服務代理程式 <code>service-PROJECT_NUMBER@gcp-sa-vectorsearch.iam.gserviceaccount.com</code>。</p>
+<p>在值區所屬專案中，將 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/vectorsearch.md.txt#vectorsearch.serviceAgent"><code>roles/vectorsearch.serviceAgent</code></a> 權限授予服務代理程式 <code>service-&lt;var&gt;PROJECT_NUMBER&lt;/var&gt;@gcp-sa-vectorsearch.iam.gserviceaccount.com</code>。</p>
 </li>
 </ul>
-<h2 id="_3">範例</h2>
+<h2 id="_4">範例</h2>
 <p>本頁的範例以下列範例檔案為基礎。</p>
 <h3 id="curl">curl</h3>
 <pre><code class="language-console">PROJECT=acme-prod
@@ -222,42 +300,62 @@ def wait(operation, poll_seconds=10):
         print(&quot;in progress:&quot;, meta)
         time.sleep(poll_seconds)
 </code></pre>
-<h2 id="_4">代管擷取管線</h2>
-<p>代管擷取管線會將您資料存放區中的文件匯入 Agent Retrieval，並為您完成大部分 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a> 的設定工作。</p>
+<h2 id="_5">代管擷取管線</h2>
+<p>代管擷取管線會將您資料存放區中的文件與影片匯入 Agent Retrieval，並為您完成大部分 <a href="../../../build/vector-search-2/data-objects/data-objects.html">Data Objects</a> 與 <a href="../../../build/vector-search-2/collections/collections.html">Collections</a> 的設定工作。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 每個資料存放區僅支援一種類型的檔案（文件或影片）。</p>
+</blockquote>
 <p>您只需要：</p>
 <ol>
 <li>
-<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#stage">準備您的檔案</a>。</p>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#stage">準備您的文件或影片檔案</a>。</p>
 </li>
 <li>
 <p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立資料存放區</a>。</p>
 </li>
 <li>
-<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#import">匯入您的檔案</a>。</p>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#import">匯入您的影片或文件檔案</a>。</p>
 </li>
 <li>
 <p>以文字查詢<a href="../../../build/vector-search-2/query-search/search-data-stores.html#search">搜尋</a>您的檔案。</p>
 </li>
 </ol>
-<blockquote>
-<p>[!NOTE]
-<strong>注意：</strong> \&lt;\&lt;../_includes/search-data-stores/document-encoding.md&gt;&gt;</p>
-</blockquote>
-<h2 id="1">1. 準備您的檔案</h2>
-<p><a href="https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt">建立值區</a>並<a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">加入您要搜尋的檔案</a>。您不需要建立資訊清單。</p>
+<h2 id="1">1. 準備您的文件或影片檔案</h2>
+<p><a href="https://docs.cloud.google.com/storage/docs/creating-buckets.md.txt">建立值區</a>並<a href="https://docs.cloud.google.com/storage/docs/uploading-objects.md.txt">加入您要搜尋的文件或影片檔案</a>。您不需要建立資訊清單。</p>
 <p>文件代管擷取會：</p>
 <ul>
 <li>
-<p>略過大於 200 MB 的文件。</p>
+<p>略過大於 200 MB 的文件檔案。</p>
 </li>
 <li>
-<p>忽略 Microsoft 啟用巨集的 Excel（<code>.xlsm</code>）文件中的巨集與指令碼。</p>
+<p>一次最多匯入 100,000 份文件。</p>
 </li>
 <li>
-<p>一次最多只匯入 100,000 份文件。</p>
+<p>忽略 Microsoft 啟用巨集的 Excel（<code>.xlsm</code>）文件檔案中的巨集與指令碼。</p>
 </li>
 </ul>
-<p>您也可以準備定義檔案中繼資料的 <a href="https://jsonlines.org/">JSONL</a>。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為您的檔案加入中繼資料</a>。</p>
+<p><br /></p>
+<p>影片代管擷取會：</p>
+<ul>
+<li>
+<p>略過大於 600 GB 的影片檔案。</p>
+</li>
+<li>
+<p>略過長度超過 15 小時的影片檔案。對於可串流的影片格式，如果預估長度超過上限或無法判斷，則會略過該檔案。</p>
+</li>
+<li>
+<p>一次最多匯入 100 部影片。</p>
+</li>
+<li>
+<p>忽略沒有影片串流的影片檔案。</p>
+</li>
+</ul>
+<p><br /></p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 您也可以準備定義文件與影片檔案中繼資料的 <a href="https://jsonlines.org/">JSONL</a>。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為您的檔案加入中繼資料</a>。</p>
+</blockquote>
 <h2 id="2">2. 建立資料存放區</h2>
 <p>準備好您要搜尋的檔案後，接著需要建立資料存放區。資料存放區是代管擷取管線的來源，並提供指定檔案擷取方式的設定。</p>
 <p>代管擷取僅適用於位於 <code>us-east4</code> 或 <code>europe-west4</code> 地區的資料存放區。</p>
@@ -265,14 +363,14 @@ def wait(operation, poll_seconds=10):
 <ul>
 <li><strong><code>data_store_id</code></strong>：要建立的資料存放區 ID。必須以小寫字母開頭、以小寫字母或數字結尾、僅包含小寫字母、數字與連字號，長度為 1 到 63 個字元。</li>
 </ul>
-<p>JSON 酬載包含代管擷取用來建立資料存放區並處理您所準備文件的 JSON 設定。</p>
+<p>JSON 酬載包含代管擷取用來建立資料存放區並處理您所準備檔案的 JSON 設定。</p>
 <p>JSON 酬載必須包含頂層屬性 <code>document_type</code>，用來指定要從資料存放區匯入的檔案類型。有效值為：</p>
 <ul>
 <li>
-<p><code>UNSTRUCTURED</code>：資料存放區包含文件。支援格式清單請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-formats-supported">支援的文件格式</a>。</p>
+<p><code>UNSTRUCTURED</code>：資料存放區包含文件檔案。支援格式清單請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-formats-supported">支援的文件格式</a>。</p>
 </li>
 <li>
-<p><code>VIDEO</code>：資料存放區包含影片。</p>
+<p><code>VIDEO</code>：資料存放區包含影片檔案。支援格式與編解碼器清單請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#video-formats-supported">支援的影片格式</a>。</p>
 </li>
 </ul>
 <p>下列屬性為選填：</p>
@@ -293,15 +391,21 @@ def wait(operation, poll_seconds=10):
 <p><code>document_metadata_schema</code>：（<code>OBJECT</code>）：與資料存放區中文件相關聯的中繼資料結構定義。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">加入中繼資料結構定義</a>。預設值為空物件（無中繼資料結構定義）。</p>
 </li>
 </ul>
-<h3 id="_5">文件檔案的選用設定</h3>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 代管擷取使用的嵌入模型固定為 <a href="../../../models/embeddings/get-multimodal-embeddings.html#use-gemini"><code>gemini-embedding-2</code></a>，輸出維度為 768，無法變更。</p>
+</blockquote>
+<h3 id="_6">文件資料存放區的選用設定</h3>
 <p>文件資料存放區可使用下列選用設定：</p>
 <ul>
-<li><code>processing_config.unstructured_processing_config.segmentation_config</code>：（<code>OBJECT</code>）如何切割文件的擷取設定（搜尋是以區段為單位，而非整份文件）。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-segmentation">文件切割</a>。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
+<li><code>processing_config.unstructured_processing_config.segmentation_config</code>：（<code>OBJECT</code>）如何切割文件的擷取設定（搜尋結果是以區段為單位，而非整份文件）。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-segmentation">文件切割</a>。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
 <li><code>page_segmentation_config</code>：（<code>OBJECT</code>）此物件沒有屬性。</li>
-<li><code>chunk_segmentation_config</code>：（<code>OBJECT</code>）具有下列屬性：</li>
+<li><code>chunk_segmentation_config</code>：（<code>OBJECT</code>）具有下列屬性：<ul>
 <li><code>chunk_size</code>：（<code>INTEGER</code>）區段中 token 的數量上限。最小值為 300，最大值為 500。預設值為 500。</li>
 <li><code>include_ancestor_headings</code>：（<code>BOOL</code>）在每個區塊前加上章節標題鏈以提供脈絡。預設值為 <code>false</code>。</li>
-<li><code>processing_config.unstructured_processing_config.parsing_config</code>：（<code>OBJECT</code>）如何剖析文件的擷取設定。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#document-parsing">文件剖析</a>。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
+</ul>
+</li>
+<li><code>processing_config.unstructured_processing_config.parsing_config</code>：（<code>OBJECT</code>）如何剖析文件的擷取設定。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，必須包含下列<em>其中一項</em>：</li>
 <li><code>layout_parsing_config</code>：（<code>OBJECT</code>）將使用版面剖析。此物件沒有屬性。</li>
 <li><code>digital_parsing_config</code>：（<code>OBJECT</code>）將使用數位剖析。此物件沒有屬性。</li>
 <li>
@@ -313,11 +417,7 @@ def wait(operation, poll_seconds=10):
 </ul>
 <p><br /></p>
 <p>您也可以為資料存放區加入中繼資料。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為您的檔案加入中繼資料</a>。</p>
-<blockquote>
-<p>[!NOTE]
-<strong>注意：</strong> 代管擷取使用的嵌入模型固定為 <a href="../../../models/embeddings/get-multimodal-embeddings.html#use-gemini"><code>gemini-embedding-2</code></a>，輸出維度為 768，無法變更。</p>
-</blockquote>
-<h4 id="_6">範例</h4>
+<h4 id="_7">範例</h4>
 <p>下列範例示範如何建立文件資料存放區。</p>
 <h3 id="curl_1">curl</h3>
 <pre><code class="language-console">  curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
@@ -364,13 +464,77 @@ def wait(operation, poll_seconds=10):
 wait(op)
 </code></pre>
 <p><strong>範例回應</strong></p>
-<pre><code class="language-json">  &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials&quot;,
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials&quot;,
   &quot;documentType&quot;: &quot;UNSTRUCTURED&quot;,
   &quot;state&quot;: &quot;ACTIVE&quot;,
   &quot;collectionName&quot;: &quot;projects/acme-prod/locations/us-east4/collections/google-acme-financials&quot;
 }
 </code></pre>
-<h3 id="_7">為您的檔案加入中繼資料</h3>
+<h3 id="_8">影片資料存放區的選用設定</h3>
+<p>下列選用設定適用於影片資料存放區：</p>
+<ul>
+<li><code>processing_config.video_processing_config.segmentation_config</code>：（<code>OBJECT</code>）如何切割影片的擷取設定。空物件會導致請求以 <code>INVALID_ARGUMENT</code> 狀態遭到拒絕。如果提供此設定，擷取設定必須包含：</li>
+<li><code>fixed_window_config</code>：（<code>OBJECT</code>）具有下列屬性：<ul>
+<li><code>segment_duration</code>：（<code>STRING</code>）區段中的秒數上限。最小值為 <code>5.01s</code>，最大值為 <code>80s</code>。預設值為 <code>30s</code>。</li>
+</ul>
+</li>
+<li><code>processing_config.video_processing_config.embedding_config.audio_mode</code>：（<code>STRING</code>）要使用的音訊模式。僅在 <code>document_type</code> 為 <code>VIDEO</code> 時受到支援。如果未指定，預設值為 <code>DISABLED</code>。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#video-audio">影片音訊</a>。可以是：</li>
+<li><code>ENABLED</code>：將第一個音軌與影格一起多工至嵌入中。</li>
+<li><code>DISABLED</code>：僅使用影格。</li>
+<li><code>AUDIO_MODE_UNSPECIFIED</code>：與 <code>DISABLED</code> 相同。</li>
+</ul>
+<h4 id="_9">範例</h4>
+<p>下列範例示範如何建立影片資料存放區。</p>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-console">  curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;${INGEST}/dataStores?data_store_id=acme-training-video&quot; \
+  -d '{
+    &quot;display_name&quot;: &quot;Acme training video&quot;,
+    &quot;document_type&quot;: &quot;VIDEO&quot;,
+    &quot;processing_config&quot;: {
+      &quot;video_processing_config&quot;: {
+        &quot;segmentation_config&quot;: {
+          &quot;fixed_window_config&quot;: {
+            &quot;segment_duration&quot;: &quot;20s&quot;
+          }
+        },
+        &quot;embedding_config&quot;: {
+          &quot;audio_mode&quot;: &quot;ENABLED&quot;
+        }
+      }
+    }
+  }'
+</code></pre>
+<h3 id="python_2">Python</h3>
+<pre><code class="language-python">  op = session.post(
+    INGEST + &quot;/dataStores&quot;,
+    params={&quot;data_store_id&quot;: &quot;acme-training-video&quot;},
+    json={
+        &quot;display_name&quot;: &quot;Acme training video&quot;,
+        &quot;document_type&quot;: &quot;VIDEO&quot;,
+        &quot;processing_config&quot;: {
+            &quot;video_processing_config&quot;: {
+                &quot;segmentation_config&quot;: {
+                    &quot;fixed_window_config&quot;: {&quot;segment_duration&quot;: &quot;20s&quot;}
+                },
+                &quot;embedding_config&quot;: {&quot;audio_mode&quot;: &quot;ENABLED&quot;},
+            }
+        },
+    },
+  ).json()
+
+  wait(op)
+</code></pre>
+<p><strong>範例回應</strong></p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-training-video&quot;,
+  &quot;documentType&quot;: &quot;VIDEO&quot;,
+  &quot;state&quot;: &quot;ACTIVE&quot;,
+  &quot;collectionName&quot;: &quot;projects/acme-prod/locations/us-east4/collections/google-acme-training-video&quot;
+}
+</code></pre>
+<h3 id="_10">為您的檔案加入中繼資料</h3>
 <p>您可以為希望代管擷取匯入的檔案定義中繼資料屬性。這些屬性可以從管線建立的對應 Data Objects 中擷取，對於<a href="../../../build/vector-search-2/query-search/query.html">篩選</a>搜尋結果很有幫助。</p>
 <p>如要定義中繼資料：</p>
 <ol>
@@ -386,10 +550,10 @@ wait(op)
 <p><strong><code>name</code></strong>：檔案在資料存放區中的名稱。名稱的最後一段會用作管線為該檔案建立的 Data Object 的 ID。</p>
 </li>
 <li>
-<p><strong><code>content.gcsUri</code></strong>：文件在 Cloud Storage 中的 URI。</p>
+<p><strong><code>content.gcsUri</code></strong>：檔案在 Cloud Storage 中的 URI。</p>
 </li>
 <li>
-<p><strong><code>metadata.value</code></strong>：文件的 中繼資料。中繼資料屬性定義在您建立資料存放區時指定的結構定義中。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata-schema">加入中繼資料結構定義</a>。</p>
+<p><strong><code>metadata.value</code></strong>：檔案的中繼資料。中繼資料屬性定義在您建立資料存放區時指定的結構定義中。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata-schema">加入中繼資料結構定義</a>。</p>
 </li>
 </ul>
 <p>下列範例示範包含 <code>category</code>、<code>year</code>、<code>tags</code> 與 <code>issuer</code> 中繼資料屬性的中繼資料 JSONL。</p>
@@ -398,8 +562,8 @@ wait(op)
 </code></pre>
 <p>這些屬性必須與您建立資料存放區時提供的結構定義相符。</p>
 <p>在<a href="../../../build/vector-search-2/query-search/search-data-stores.html#import">匯入檔案</a>時，您會將建立的 JSONL 檔案用作輸入 URI。</p>
-<h4 id="_8">加入中繼資料結構定義</h4>
-<p>您可以在資料存放區 JSON 設定的頂層 <code>document_metadata_schema</code> 屬性中提供中繼資料結構定義。這定義了您可以與文件相關聯的中繼資料契約，這些中繼資料可以依文件擷取，或用來<a href="../../../build/vector-search-2/query-search/query.html">篩選</a>搜尋結果。</p>
+<h4 id="_11">加入中繼資料結構定義</h4>
+<p>您可以在資料存放區 JSON 設定的頂層 <code>document_metadata_schema</code> 屬性中提供中繼資料結構定義。這定義了您可以與文件相關聯的中繼資料契約，這些中繼資料可以依檔案擷取，或用來<a href="../../../build/vector-search-2/query-search/query.html">篩選</a>搜尋結果。</p>
 <p>中繼資料屬性必須與您建立資料存放區時提供的結構定義相符。此結構定義大致遵循 JSON Schema Draft 7。支援下列資料類型：</p>
 <ul>
 <li><code>string</code></li>
@@ -409,7 +573,7 @@ wait(op)
 <li><code>object</code>（包括屬性）</li>
 <li><code>array</code></li>
 </ul>
-<p>屬性名稱只能使用字母、數字、底線（<code>_</code>）與連字號（<code>-</code>），且不得以 <code>google</code> 開頭（不區分大小寫）。此前綴保留給服務寫入的欄位。</p>
+<p>屬性名稱只能使用字母、數字、底線（<code>_</code>）與連字號（<code>-</code>），且不得以 <code>google</code> 開頭（不區分大小寫），這是服務寫入的屬性保留的前綴。</p>
 <p>您之後可以使用 <code>PATCH</code> 請求加入屬性。結構定義中的屬性無法移除，也無法變更其資料類型。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#update-processing-config">更新處理設定</a>。</p>
 <p>下列範例定義了包含 <code>category</code>、<code>year</code>、<code>tags</code> 與 <code>issuer</code> 中繼資料屬性的中繼資料結構定義。</p>
 <pre><code class="language-json">&quot;document_metadata_schema&quot;: {
@@ -424,7 +588,19 @@ wait(op)
   }
 }
 </code></pre>
-<h3 id="_9">更新處理設定</h3>
+<p>中繼資料對影片特別有用。下列範例定義了包含 <code>series</code>、<code>language</code> 與 <code>year</code> 中繼資料屬性的影片中繼資料結構定義。</p>
+<pre><code class="language-json">&quot;document_metadata_schema&quot;: {
+  &quot;schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;series&quot;:     {&quot;type&quot;: &quot;string&quot;},
+      &quot;language&quot;:   {&quot;type&quot;: &quot;string&quot;},
+      &quot;year&quot;:       {&quot;type&quot;: &quot;integer&quot;}
+    }
+  }
+}
+</code></pre>
+<h3 id="_12">更新處理設定</h3>
 <p>資料存放區建立後，您可以使用 <code>PATCH</code> 請求更新處理設定（<code>processing_config</code>）。</p>
 <p>可以更新下列屬性：</p>
 <ul>
@@ -439,7 +615,7 @@ wait(op)
 <strong>注意：</strong> 變更只會影響在更新請求之後匯入或修改的檔案。</p>
 </blockquote>
 <p>下列範例示範如何更新處理設定的 <code>display_name</code> 與 <code>document_metadata_schema</code> 屬性。</p>
-<h3 id="curl_2">curl</h3>
+<h3 id="curl_3">curl</h3>
 <pre><code class="language-console">curl -X PATCH -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
 &quot;${INGEST}/dataStores/acme-financials?update_mask=display_name,document_metadata_schema&quot; \
 -d '{&quot;display_name&quot;: &quot;Acme reports&quot;,
@@ -447,21 +623,21 @@ wait(op)
 &quot;category&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;year&quot;: {&quot;type&quot;: &quot;integer&quot;},
 &quot;region&quot;: {&quot;type&quot;: &quot;string&quot;}}}}}'
 </code></pre>
-<h3 id="_10">文件切割</h3>
-<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立資料存放區</a>時，您可以指定代管擷取管線應如何切割您的文件：</p>
+<h3 id="_13">文件檔案切割</h3>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立資料存放區</a>時，您可以指定代管擷取管線應如何切割您的文件檔案：</p>
 <ul>
 <li>
-<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>（<code>processing_config.segmentation_config.page_segmentation_config</code>）：代管擷取會嘗試依頁切割文件。</p>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>（<code>processing_config.segmentation_config.page_segmentation_config</code>）：代管擷取會嘗試依頁切割文件檔案。</p>
 </li>
 <li>
-<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#chunk-segmentation">區塊切割</a>（<code>processing_config.segmentation_config.chunk_segmentation_config</code>）：代管擷取會將文件切割成獨立的區塊。</p>
+<p><a href="../../../build/vector-search-2/query-search/search-data-stores.html#chunk-segmentation">區塊切割</a>（<code>processing_config.segmentation_config.chunk_segmentation_config</code>）：代管擷取會將文件檔案切割成獨立的區塊。</p>
 </li>
 </ul>
 <p>如果未指定，預設為區塊切割。如果兩者都指定，請求會失敗。</p>
-<h4 id="_11">依頁切割</h4>
+<h4 id="_14">依頁切割</h4>
 <p>指定依頁切割（<code>processing_config.segmentation_config.page_segmentation_config</code>）會指示代管擷取管線依頁或頁面範圍切割文件。如果文件不包含頁面資訊（例如文字檔），會切割為大小上限 2.5 MB 的頁面。</p>
-<p>依頁切割針對文件擷取進行最佳化，例如在每個搜尋結果中傳回 PDF 或 Word 文件的應用程式。詳細資訊請參閱<a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents#parse-chunk-rag">為 RAG 切割文件</a>。</p>
-<h4 id="_12">區塊切割</h4>
+<p>依頁切割針對文件擷取進行最佳化，例如在每個搜尋結果中傳回 PDF 或 Word 文件的應用程式。詳細資訊請參閱<a href="https://docs.cloud.google.com/generative-ai-app-builder/docs/parse-chunk-documents.md.txt#parse-chunk-rag">為 RAG 切割文件</a>。</p>
+<h4 id="_15">區塊切割</h4>
 <p>指定區塊切割（<code>processing_config.segmentation_config.chunk_segmentation_config</code>）會指示代管擷取管線將文件切割為最多 <code>processing_config.segmentation_config.chunk_segmentation_config.chunk_size</code> 個 token 的區塊。根據預設，區塊大小為 500 個 token（區塊大小上限）。區塊大小下限為 300。</p>
 <p>大型區塊：</p>
 <ul>
@@ -476,6 +652,18 @@ wait(op)
 <li>承載的脈絡較少，可能將相關資訊拆分到多個區段中。</li>
 </ul>
 <p>對於大多數長篇內容，500 個 token 的區塊大小效果很好。較小的區塊大小更適合簡短、以事實為主的內容，或擷取精簡、精確的文字段落。</p>
+<h3 id="_16">影片切割</h3>
+<p>較短的區段長度（<code>10s</code> 至 <code>20s</code>）能提供更精確的時間戳記與答案，適合查詢對應到特定時刻的情況：示範步驟、投影片、產品畫面。</p>
+<p>較長的區段長度（<code>60s</code> 至 <code>80s</code>）能讓每次嵌入承載更多脈絡，並大幅減少需要儲存與搜尋的區段數量。</p>
+<p>預設值（<code>30s</code>）在兩者之間取得平衡。</p>
+<p>擷取後若未重新匯入，您無法變更區段長度，但您可以 <code>PATCH</code> 資料存放區並重新匯入；每個檔案的文件 ID 是穩定的，因此重新匯入會取代舊區段，而非額外新增。</p>
+<h3 id="_17">影片音訊</h3>
+<p>當 <code>processing_config.video_processing_config.embedding_config.audio_mode</code> 設為 <code>ENABLED</code> 時，代管擷取會使用影片中的對話音訊內容來產生嵌入。第一個音軌會與其所在的影片檔案一起多工至同一個多模態嵌入中，搜尋查詢只要符合對話音訊或影片內容其中一者，就會符合該影片。</p>
+<p>僅會使用第一個音軌。如果影片有多個音軌，其他音軌會被忽略。如果您需要使用不同的音軌，請將其加入另一個影片檔案作為第一個音軌，然後重新匯入。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果音訊存在，一律會進行轉碼。將 <code>audio_mode</code> 設為 <code>ENABLED</code> 只會影響嵌入的產生。</p>
+</blockquote>
 <h3 id="uri">輸入 URI</h3>
 <p><code>gcs_source.input_uris</code> JSON 屬性是一個字串陣列，指定代管擷取請求的輸入，例如要從資料存放區匯入哪些檔案，或要從 Agent Retrieval 中清除哪些檔案。</p>
 <p>如果 <code>gcs_source.source_format</code> 未指定或設為 <code>SOURCE_FORMAT_UNSPECIFIED</code>（預設），輸入 URI 可以是：</p>
@@ -486,7 +674,7 @@ wait(op)
 <li>文件 ID 每行定義一個。空行會被忽略，每行前後的空白會被修剪。</li>
 </ul>
 <p>如果 <code>gcs_source.source_format</code> 設為 <code>SOURCE_FORMAT_DOCUMENT_JSON</code>，輸入 URI 會以 JSONL 格式定義。詳情請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為文件加入中繼資料</a>。</p>
-<h4 id="_13">萬用字元</h4>
+<h4 id="_18">萬用字元</h4>
 <table>
 <thead>
 <tr>
@@ -518,7 +706,7 @@ wait(op)
 <strong>警告：</strong> <code>importDocuments</code> 呼叫是<a href="https://developers.google.com/workspace/drive/api/guides/long-running-operations">長時間執行的作業</a>，會立即傳回，並在回應中包含作業名稱。請等候作業完成後，再次呼叫 <code>importDocuments</code>。否則，呼叫會以 <code>409 ABORTED</code> 狀態失敗（<code>unable to queue the operation</code>）。如需瞭解如何監控匯入工作的進度，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#tracking-import-progress">追蹤匯入進度</a>。</p>
 </blockquote>
 <p>下列範例示範如何匯入文件。</p>
-<h3 id="curl_3">curl</h3>
+<h3 id="curl_4">curl</h3>
 <pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
   &quot;${INGEST}/dataStores/acme-financials:importDocuments&quot; \
   -d '{
@@ -530,7 +718,7 @@ wait(op)
     }
   }'
 </code></pre>
-<h3 id="python_2">Python</h3>
+<h3 id="python_3">Python</h3>
 <pre><code class="language-python">op = session.post(
     INGEST + &quot;/dataStores/acme-financials:importDocuments&quot;,
     json={
@@ -547,7 +735,7 @@ print(result[&quot;metadata&quot;][&quot;successCount&quot;], &quot;imported&quo
 </code></pre>
 <p>您可以選擇連同中繼資料一起匯入。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#add-metadata">為文件加入中繼資料</a>。</p>
 <p>下列範例示範如何匯入中繼資料 JSONL 檔案。</p>
-<h3 id="curl_4">curl</h3>
+<h3 id="curl_5">curl</h3>
 <pre><code class="language-console">gcloud storage cp docs.jsonl gs://acme-docs/manifests/docs.jsonl
 curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
   &quot;${INGEST}/dataStores/acme-financials:importDocuments&quot; \
@@ -561,7 +749,7 @@ curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot
     }
   }'
 </code></pre>
-<h3 id="python_3">Python</h3>
+<h3 id="python_4">Python</h3>
 <pre><code class="language-python">op = session.post(
     INGEST + &quot;/dataStores/acme-financials:importDocuments&quot;,
     json={
@@ -579,55 +767,68 @@ result = wait(op)
 </code></pre>
 <h4 id="collection">代管擷取建立的 Collection</h4>
 <p>當您建立資料存放區時，代管擷取會使用公開的 Agent Retrieval API 在 Agent Retrieval 中建立一個 Collection，其使用方式與其他 Agent Retrieval Collection 相同。Collection 在匯入作業完成前是空的。</p>
-<p>如需瞭解如何查詢 Collection，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#search">搜尋您的文件</a>。</p>
+<p>如需瞭解如何查詢 Collection，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#search">搜尋您的檔案</a>。</p>
 <blockquote>
 <p>[!WARNING]
 <strong>警告：</strong> 請勿修改 Collection 結構定義。代管擷取管線會依此結構定義寫入。</p>
 </blockquote>
 <p>下列範例示範如何從資料存放區取得 Collection 名稱。</p>
-<h3 id="curl_5">curl</h3>
+<h3 id="curl_6">curl</h3>
 <pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${INGEST}/dataStores/acme-financials&quot;
 </code></pre>
-<h3 id="python_4">Python</h3>
+<h3 id="python_5">Python</h3>
 <pre><code class="language-python">data_store = session.get(INGEST + &quot;/dataStores/acme-financials&quot;).json()
 collection_name = data_store[&quot;collectionName&quot;]
 print(collection_name)
 </code></pre>
-<h4 id="_14">追蹤匯入進度</h4>
+<p>下列 JSON 範例示範典型的回應。</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials&quot;,
+  &quot;documentType&quot;: &quot;UNSTRUCTURED&quot;,
+  &quot;state&quot;: &quot;ACTIVE&quot;,
+  &quot;collectionName&quot;: &quot;projects/acme-prod/locations/us-east4/collections/google-acme-financials&quot;
+}
+</code></pre>
+<h4 id="_19">追蹤匯入進度</h4>
 <p>如要追蹤匯入工作的進度，請輪詢作業，而不是檢查值區的狀態。回應中的 <code>successCount</code> 欄位提供已成功匯入的檔案數量。</p>
 <p>您可以修正錯誤並再發出一次匯入請求重試。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#rerun-import">重新執行匯入作業</a>。</p>
 <p>下列範例示範如何輪詢作業。</p>
-<h3 id="curl_6">curl</h3>
+<h3 id="curl_7">curl</h3>
 <pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${BASE}/{OPERATION_NAME}&quot;
 </code></pre>
-<h3 id="python_5">Python</h3>
+<h3 id="python_6">Python</h3>
 <pre><code class="language-python"># To check once, without blocking, using the op returned by the import call:
 status = session.get(BASE + &quot;/&quot; + op[&quot;name&quot;]).json()
 print(status.get(&quot;done&quot;), status.get(&quot;metadata&quot;, {}))
 </code></pre>
 <p>下列範例示範如何在匯入作業完成後，取得已匯入檔案的清單。</p>
-<h3 id="curl_7">curl</h3>
+<h3 id="curl_8">curl</h3>
 <pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${INGEST}/dataStores/acme-financials/documents&quot;
 </code></pre>
-<h3 id="python_6">Python</h3>
+<h3 id="python_7">Python</h3>
 <pre><code class="language-python">docs = session.get(INGEST + &quot;/dataStores/acme-financials/documents&quot;).json()
 print(len(docs.get(&quot;documents&quot;, [])))
 </code></pre>
-<h4 id="_15">重新執行匯入作業</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 匯入影片檔案預計會比匯入文件檔案花費大幅更長的時間。影片會逐段轉碼與嵌入。請注意，計數是以檔案為單位，長時間的影片匯入在轉碼與嵌入進行期間可能看起來像是停滯。</p>
+</blockquote>
+<h4 id="_20">重新執行匯入作業</h4>
 <p>在同一個值區上執行額外的匯入作業，只會處理已修改或新增的檔案。已匯入且未變更的檔案會被略過。</p>
 <blockquote>
 <p>[!NOTE]
-<strong>注意：</strong> 如果文件已匯入後又被重新命名或移動，會再次被匯入。這可能導致文件內容在搜尋結果中重複出現。如要修正此問題，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#purge">清除檔案</a>。</p>
+<strong>注意：</strong> 如果檔案已匯入後又被重新命名或移動，會再次被匯入。這可能導致檔案內容在搜尋結果中重複出現。如要修正此問題，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html#purge">清除檔案</a>。</p>
 </blockquote>
-<h2 id="_16">搜尋您的文件</h2>
+<h2 id="_21">搜尋您的檔案</h2>
 <p>代管擷取為您建立的 <a href="../../../build/vector-search-2/query-search/search-data-stores.html#collection">Collection</a> 就如同一般的 Agent Retrieval Collection。您可以<a href="../../../build/vector-search-2/query-search/query.html">查詢它並篩選結果</a>、<a href="../../../build/vector-search-2/query-search/reranking.html">重新排名</a>、建立<a href="../../../build/vector-search-2/indexes/indexes.html">索引</a>等等。</p>
+<p>您可以使用底層的 Agent Retrieval API，或使用代管擷取 SearchDocuments API，簡化許多常見的搜尋工作。詳細資訊請參閱<a href="../../../build/vector-search-2/query-search/searchdocuments-api.html">使用 SearchDocuments API 搜尋代管擷取資料</a>。</p>
 <blockquote>
 <p>[!IMPORTANT]
 <strong>重要：</strong> 您的請求應為 <code>task_type</code> 指定 <code>RETRIEVAL_QUERY</code>。您不需要指定嵌入模型；伺服器會從 Collection 讀取，並以嵌入區段時使用的相同模型嵌入您的查詢文字。嵌入呼叫會以您的憑證執行，因此您需要在專案中擁有 <code>roles/aiplatform.user</code>；否則搜尋會在 <code>aiplatform.endpoints.predict</code> 上以 <code>403 PERMISSION_DENIED</code> 失敗。</p>
 </blockquote>
-<h3 id="_17">範例</h3>
+<h3 id="_22">範例</h3>
 <p>下列範例示範如何搜尋從資料存放區匯入的檔案內容。</p>
-<h3 id="curl_8">curl</h3>
+<h3 id="curl_9">curl</h3>
 <pre><code class="language-console">COLLECTION=projects/${PROJECT}/locations/${LOCATION}/collections/google-acme-financials
 
 curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
@@ -644,7 +845,7 @@ curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot
     }
   }'
 </code></pre>
-<h3 id="python_7">Python</h3>
+<h3 id="python_8">Python</h3>
 <pre><code class="language-python">from google.cloud import vectorsearch_v1
 
 # Create the client
@@ -674,8 +875,11 @@ for hit in response.results:
     print(hit.distance, data[&quot;google_customer_uri&quot;][0])
     print(data[&quot;google_unstructured_details&quot;][&quot;content_snippet&quot;][:200])
 </code></pre>
-<h3 id="_18">搜尋結果</h3>
-<p>每個搜尋結果都包含下列屬性：</p>
+<p>父項是 Collection 的 ID，而非資料存放區的 ID。請使用<a href="../../../build/vector-search-2/query-search/search-data-stores.html#collection">上一節</a>取得的 Collection 名稱。</p>
+<p>不論資料存放區包含文件檔案或影片檔案，<code>search_field</code> 都必須是 <code>multimodal_embedding</code>。</p>
+<h3 id="_23">搜尋結果</h3>
+<p>您必須在搜尋請求中指定 <code>output_fields</code>，以指定要傳回的屬性。如果未指定 <code>output_fields</code>，只會傳回 <code>distance</code> 與 <code>data_object_id</code>。</p>
+<p>搜尋結果可以包含下列屬性：</p>
 <table>
 <thead>
 <tr>
@@ -692,13 +896,18 @@ for hit in response.results:
 </tr>
 <tr>
 <td><code>google_customer_uri</code></td>
-<td>string</td>
+<td>string array</td>
 <td>您原始的 <code>gs://</code> URI，用於引用。</td>
 </tr>
 <tr>
 <td><code>google_modality</code></td>
 <td>string</td>
 <td><code>UNSTRUCTURED</code> 或 <code>VIDEO</code>。</td>
+</tr>
+<tr>
+<td><code>google_unstructured_details</code></td>
+<td>object</td>
+<td>非結構化內容的詳細資訊。如果 <code>google_modality</code> 為 <code>VIDEO</code>，則為空。</td>
 </tr>
 <tr>
 <td><code>google_unstructured_details.content_snippet</code></td>
@@ -711,9 +920,14 @@ for hit in response.results:
 <td>區塊的頁面範圍。僅在依頁切割時填入，且需要數位剖析；區塊切割時為空。</td>
 </tr>
 <tr>
+<td><code>google_video_details</code></td>
+<td>object</td>
+<td>影片內容的詳細資訊。如果 <code>google_modality</code> 為 <code>UNSTRUCTURED</code>，則為空。</td>
+</tr>
+<tr>
 <td><code>google_video_details.start_offset_nanos</code> / <code>end_offset_nanos</code></td>
 <td>integer</td>
-<td>影片區段的時間範圍。</td>
+<td>影片區段的時間範圍（以奈秒為單位）。</td>
 </tr>
 <tr>
 <td><code>multimodal_embedding</code></td>
@@ -727,16 +941,17 @@ for hit in response.results:
 </tr>
 </tbody>
 </table>
-<p>不論指定的文件類型為何，<code>start_page</code>、<code>end_page</code>、<code>start_offset_nanos</code> 與 <code>end_offset_nanos</code> 屬性永遠都會傳回。</p>
-<p>對於文字文件，只有在資料存放區<a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立</a>時指定了<a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>，<code>start_page</code> 與 <code>end_page</code> 才會填入。</p>
+<p>對於文件檔案，只有在資料存放區<a href="../../../build/vector-search-2/query-search/search-data-stores.html#create-data-store">建立</a>時指定了<a href="../../../build/vector-search-2/query-search/search-data-stores.html#page-segmentation">依頁切割</a>，<code>start_page</code> 與 <code>end_page</code> 才會填入。</p>
+<p>偏移量以奈秒為單位，並相對於來源影片。除以 1,000,000,000 即可取得建立深層連結或播放器跳轉所需的秒數。</p>
 <p><code>metadata</code> 中的屬性對應<a href="../../../build/vector-search-2/query-search/search-data-stores.html#import-data-store">匯入</a>時提供的 JSON 結構定義。</p>
-<h2 id="_19">清除檔案</h2>
+<p>對於影片檔案，同一個查詢通常會符合同一部影片中數個連續的區段。請依 <code>google_document_id</code> 將相符項目分組，並在每個連續區段群組中保留最早的 <code>start_offset_nanos</code>，如果您希望每個場景只得到一個結果，而非每個區段一個結果。</p>
+<h2 id="_24">清除檔案</h2>
 <p>如要從資料存放區清除檔案，請將一或多個文字檔上傳至 Cloud Storage，每行包含一個您要清除的檔案 ID。將文字檔的 URI 傳入 <code>purgeDocuments</code>。</p>
-<p>回應不會指出哪些檔案已被清除。如要驗證檔案是否已清除，請呼叫 <code>GetDocument</code>，回應會傳回 404。</p>
+<p>回應不會指出哪些檔案已被清除。如要驗證檔案是否已清除，請呼叫 <code>GetDocument</code>，回應會傳回狀態 <code>404</code>。</p>
 <p>將 <code>force</code> 設為 <code>false</code>，可先測試清除作業。這會將將被清除的檔案記錄至您指定的 <code>error_gcs_prefix</code>。</p>
 <p>檔案清除後，您可以<a href="../../../build/vector-search-2/query-search/search-data-stores.html#delete-data-store">刪除包含已清除檔案的資料存放區</a>。</p>
 <p>下列範例示範如何清除檔案。</p>
-<h3 id="curl_9">curl</h3>
+<h3 id="curl_10">curl</h3>
 <pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
 &quot;${INGEST}/dataStores/acme:purgeDocuments&quot; \
 -d '{
@@ -749,7 +964,7 @@ for hit in response.results:
   &quot;force&quot;: true
 }'
 </code></pre>
-<h3 id="python_8">Python</h3>
+<h3 id="python_9">Python</h3>
 <pre><code class="language-python">op = session.post(
   INGEST + &quot;/dataStores/acme:purgeDocuments&quot;,
   json={
@@ -765,16 +980,16 @@ for hit in response.results:
 
 result = wait(op)
 </code></pre>
-<h2 id="_20">刪除資料存放區</h2>
+<h2 id="_25">刪除資料存放區</h2>
 <p>傳送帶有資料存放區 URI 的 <code>DELETE</code> 請求，即可刪除資料存放區。如果 <code>force</code> 設為 <code>true</code>，且資料存放區仍包含檔案，請求會以 <code>FAILED_PRECONDITION</code> 狀態失敗，並附帶訊息 <code>DataStore deletion is not allowed because it still contains documents. Set force=true to delete the DataStore and all its Documents.</code>。</p>
 <p>將 <code>backing_collection_deleted</code> 設為 <code>true</code>，即可刪除匯入資料存放區後建立的 Collection 與 Data Objects。如果不這麼做，Collection 與 Data Objects 會保留並持續占用配額，且任何以相同 ID 建立新資料存放區的請求都會以 <code>FAILED_PRECONDITION (BACKING_COLLECTION_ALREADY_EXISTS)</code> 訊息失敗。</p>
 <p>刪除請求執行期間，<code>get</code> 請求會傳回 <code>DELETING</code> 狀態，完成後則傳回 <code>404</code> 錯誤。</p>
 <p>下列範例示範如何刪除資料存放區。</p>
-<h3 id="curl_10">curl</h3>
+<h3 id="curl_11">curl</h3>
 <pre><code class="language-console">curl -X DELETE -H &quot;${AUTH}&quot; \
   &quot;${INGEST}/dataStores/acme-financials?force=true&amp;backing_collection_deleted=true&quot;
 </code></pre>
-<h3 id="python_9">Python</h3>
+<h3 id="python_10">Python</h3>
 <pre><code class="language-python">op = session.delete(
   INGEST + &quot;/dataStores/acme-financials&quot;,
   params={&quot;force&quot;: &quot;true&quot;, &quot;backing_collection_deleted&quot;: &quot;true&quot;},
@@ -782,9 +997,9 @@ result = wait(op)
 
 result = wait(op)
 </code></pre></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores" target="_blank" rel="noopener">Search Data Stores</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/search-data-stores" target="_blank" rel="noopener">Search Data Stores</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的文件格式</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#_3">範例</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_4">代管擷取管線</a></li><li class="l2"><a href="#1">1. 準備您的檔案</a></li><li class="l2"><a href="#2">2. 建立資料存放區</a></li><li class="l3"><a href="#_5">文件檔案的選用設定</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_7">為您的檔案加入中繼資料</a></li><li class="l3"><a href="#_9">更新處理設定</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#_10">文件切割</a></li><li class="l3"><a href="#uri">輸入 URI</a></li><li class="l2"><a href="#3">3. 匯入您的檔案</a></li><li class="l3"><a href="#curl_3">curl</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#curl_4">curl</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#curl_5">curl</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#curl_6">curl</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#curl_7">curl</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l2"><a href="#_16">搜尋您的文件</a></li><li class="l3"><a href="#_17">範例</a></li><li class="l3"><a href="#curl_8">curl</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l3"><a href="#_18">搜尋結果</a></li><li class="l2"><a href="#_19">清除檔案</a></li><li class="l3"><a href="#curl_9">curl</a></li><li class="l3"><a href="#python_8">Python</a></li><li class="l2"><a href="#_20">刪除資料存放區</a></li><li class="l3"><a href="#curl_10">curl</a></li><li class="l3"><a href="#python_9">Python</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的文件格式</a></li><li class="l2"><a href="#_2">支援的影片格式與編解碼器</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l2"><a href="#_4">範例</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_5">代管擷取管線</a></li><li class="l2"><a href="#1">1. 準備您的文件或影片檔案</a></li><li class="l2"><a href="#2">2. 建立資料存放區</a></li><li class="l3"><a href="#_6">文件資料存放區的選用設定</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#_8">影片資料存放區的選用設定</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#_10">為您的檔案加入中繼資料</a></li><li class="l3"><a href="#_12">更新處理設定</a></li><li class="l3"><a href="#curl_3">curl</a></li><li class="l3"><a href="#_13">文件檔案切割</a></li><li class="l3"><a href="#_16">影片切割</a></li><li class="l3"><a href="#_17">影片音訊</a></li><li class="l3"><a href="#uri">輸入 URI</a></li><li class="l2"><a href="#3">3. 匯入您的檔案</a></li><li class="l3"><a href="#curl_4">curl</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#curl_5">curl</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#curl_6">curl</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#curl_7">curl</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l3"><a href="#curl_8">curl</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l2"><a href="#_21">搜尋您的檔案</a></li><li class="l3"><a href="#_22">範例</a></li><li class="l3"><a href="#curl_9">curl</a></li><li class="l3"><a href="#python_8">Python</a></li><li class="l3"><a href="#_23">搜尋結果</a></li><li class="l2"><a href="#_24">清除檔案</a></li><li class="l3"><a href="#curl_10">curl</a></li><li class="l3"><a href="#python_9">Python</a></li><li class="l2"><a href="#_25">刪除資料存放區</a></li><li class="l3"><a href="#curl_11">curl</a></li><li class="l3"><a href="#python_10">Python</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

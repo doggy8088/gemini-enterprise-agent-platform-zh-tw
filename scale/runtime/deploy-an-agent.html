@@ -270,12 +270,11 @@ Terms</a>.</p>
 <p>若您的代理程式相依於某些環境變數，您可以在 <code>env_vars=</code> 引數中指定它們。若代理程式不相依於任何環境變數，您可以將其設為 <code>None</code>：</p>
 <pre><code class="language-python">env_vars = None
 </code></pre>
-<p>若您搭配設定為使用<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>的代理程式，將密鑰作為環境變數使用，請將 <code>secretmanager.versions.access</code> 權限（包含於 <code>roles/secretmanager.secretAccessor</code> 角色中）授予 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/general/access-control#aiplatform.serviceAgent">Agent Platform Service Agent</a>，其格式如下：</p>
-<p><code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code></p>
-<p>您設定的代理程式身分會在執行階段使用，但 Agent Platform Service Agent 會在部署期間用來擷取密鑰。加入的權限可讓服務代理程式在部署過程中從 Secret Manager 擷取密鑰值。</p>
+<p>當您將 Secret Manager 中的密鑰參照為環境變數時，代理程式會在容器啟動時（以及在使用服務帳戶部署時進行部署驗證期間），使用其設定的執行階段身分存取所參照的密鑰。請依<a href="https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets">管理密鑰存取權</a>中的說明，將 Secret Manager Secret Accessor 角色（<code>roles/secretmanager.secretAccessor</code>）授予特定密鑰上隔離的<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>（<code>AGENT_IDENTITY</code>）或代理程式上設定的專屬<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>。</p>
+<p>由於<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity">代理程式身分</a>主體是在建立代理程式時產生的，因此使用 <code>AGENT_IDENTITY</code> 參照密鑰（在 Python SDK 中使用 <code>env_vars</code> 設定，會對應到 API 中的 <code>secret_env</code>，並搭配 <code>identity_type</code> 與 <code>spec.effective_identity</code>）需要兩個步驟的工作流程：先建立 <code>identity_type</code> 設為 <code>AGENT_IDENTITY</code> 的代理程式（不含密鑰環境變數），將 <code>roles/secretmanager.secretAccessor</code> 授予特定密鑰上已佈建的主體（在 IAM 政策繫結中，將 <code>principal://</code> 加在 <code>spec.effective_identity</code> 前面，例如 <code>--member="principal://EFFECTIVE_IDENTITY"</code>），然後更新代理程式以附加密鑰環境變數。請限制代理程式上的 <code>aiplatform.reasoningEngines.update</code> 權限，因為任何獲准更新代理程式的主體都能以其身分執行程式碼。</p>
 <blockquote>
 <p>[!WARNING]
-<strong>警告：</strong> 您不應設定下列環境變數：<code>GOOGLE_CLOUD_PROJECT</code>、<code>GOOGLE_CLOUD_QUOTA_PROJECT</code>、<code>GOOGLE_CLOUD_LOCATION</code>、<code>PORT</code>、<code>K_SERVICE</code>、<code>K_REVISION</code>、<code>K_CONFIGURATION</code> 與 <code>GOOGLE_APPLICATION_CREDENTIALS</code>。此外，您應避免使用前置字元 <code>GOOGLE_CLOUD_AGENT_ENGINE</code>，以免與 Agent Runtime 環境變數發生命名衝突。</p>
+<strong>警告：</strong> 下列環境變數名稱為保留名稱，若設定這些名稱，部署將會失敗：<code>GOOGLE_CLOUD_PROJECT</code>、<code>GOOGLE_CLOUD_QUOTA_PROJECT</code>、<code>EXTENSION_APP_FILE</code>、<code>PORT</code>、<code>K_SERVICE</code>、<code>K_REVISION</code>、<code>K_CONFIGURATION</code> 與 <code>GOOGLE_APPLICATION_CREDENTIALS</code>。前置字元 <code>GOOGLE_CLOUD_AGENT_ENGINE</code> 與 <code>X_GOOGLE_</code> 也是保留的，但 <code>GOOGLE_CLOUD_AGENT_ENGINE_ENABLE_TELEMETRY</code> 與 <code>GOOGLE_CLOUD_AGENT_ENGINE_RUN_SYNC_IN_THREADPOOL</code> 例外，您可以設定這兩者。相同的保留名稱與前置字元也適用於密鑰環境變數。<code>GOOGLE_CLOUD_LOCATION</code> 並非保留名稱。根據預設，Agent Runtime 會將其設為部署代理程式的位置，您可以加以覆寫。</p>
 </blockquote>
 <p>若要指定環境變數，有幾種不同的選項可供使用：</p>
 <h3 id="dictionary">Dictionary</h3>
@@ -331,7 +330,11 @@ if secret:
 #     &quot;VARIABLE_2&quot;: os.environ[&quot;VARIABLE_2&quot;],
 #   }
 </code></pre>
-<p>您也需要依<a href="../../build/runtime/setup.html#identity-and-permissions">為您的代理程式設定身分與權限</a>中的說明，授予您的代理程式 Secret Manager Secret Accessor（<code>roles/secretmanager.secretAccessor</code>）權限。</p>
+<p>請依<a href="https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets">管理密鑰存取權</a>中的說明，將 Secret Manager Secret Accessor 角色（<code>roles/secretmanager.secretAccessor</code>）授予特定密鑰上您的代理程式的<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>或專屬<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>，而非共用的預設服務代理程式。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 請避免將 <code>roles/secretmanager.secretAccessor</code> 授予共用的預設 AI Platform Reasoning Engine Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）或 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）。預設的 AI Platform Reasoning Engine Service Agent 是專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用的，因此專案中任何有權部署或更新代理程式的主體，都能存取授予它的密鑰（即使未使用 <code>secret_env</code>，也可直接從代理程式程式碼呼叫 Secret Manager）。</p>
+</blockquote>
 <h4 id="_8">定義自訂資源控制</h4>
 <blockquote>
 <p>[!WARNING]</p>
@@ -1129,7 +1132,7 @@ CMD [&quot;java&quot;, &quot;-jar&quot;, &quot;target/app.jar&quot;]
 <p>指南</p>
 <h3 id="_24"><a href="../../scale/runtime/use-an-agent.html">使用代理程式</a></h3>
 <p>搭配 Agent Platform Runtime 使用代理程式。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent" target="_blank" rel="noopener">Deploy an Agent</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent" target="_blank" rel="noopener">Deploy an Agent</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#developer-connect">Developer Connect</a></li><li class="l2"><a href="#git">公開 Git 存放區</a></li><li class="l2"><a href="#_1">原始檔案</a></li><li class="l2"><a href="#dockerfile">Dockerfile</a></li><li class="l2"><a href="#_2">容器映像檔</a></li><li class="l2"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l2"><a href="#_3">事前準備</a></li><li class="l2"><a href="#_4">選用：為部署設定您的代理程式</a></li><li class="l3"><a href="#_5">定義套件需求</a></li><li class="l3"><a href="#adk">ADK</a></li><li class="l3"><a href="#a2a">A2A</a></li><li class="l3"><a href="#langchain">LangChain</a></li><li class="l3"><a href="#langgraph">LangGraph</a></li><li class="l3"><a href="#ag2">AG2</a></li><li class="l3"><a href="#llamaindex">LlamaIndex</a></li><li class="l3"><a href="#dictionary">Dictionary</a></li><li class="l3"><a href="#list">List</a></li><li class="l3"><a href="#dockerfile_1">自訂容器或 Dockerfile</a></li><li class="l3"><a href="#adk_1">受管理的 ADK 代理程式</a></li><li class="l3"><a href="#install_npxsh">install_npx.sh</a></li><li class="l3"><a href="#install_uvxsh">install_uvx.sh</a></li><li class="l3"><a href="#install_gcloud_clish">install_gcloud_cli.sh</a></li><li class="l2"><a href="#agent-platform">建立 Agent Platform 執行個體</a></li><li class="l3"><a href="#developer-connect_1">Developer Connect</a></li><li class="l3"><a href="#git_1">公開 Git 存放區</a></li><li class="l3"><a href="#_17">原始檔案</a></li><li class="l3"><a href="#dockerfile_2">Dockerfile</a></li><li class="l3"><a href="#_18">容器映像檔</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l2"><a href="#id">選用：取得代理程式資源 ID</a></li><li class="l2"><a href="#_19">選用：列出支援的操作</a></li><li class="l2"><a href="#_20">選用：授予已部署代理程式權限</a></li><li class="l2"><a href="#_21">選用：以企業基礎架構部署代理程式</a></li><li class="l2"><a href="#_22">後續步驟</a></li><li class="l3"><a href="#_23">管理已部署的代理程式</a></li><li class="l3"><a href="#_24">使用代理程式</a></li></ul></aside>
 </div>

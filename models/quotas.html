@@ -198,7 +198,7 @@ Google Cloud 資源量。配額
 </tr>
 <tr>
 <td>每分鐘建立、刪除或更新 Agent Runtime 工作階段</td>
-<td>100</td>
+<td>500</td>
 <td><code>aiplatform.googleapis.com/session_write_requests</code></td>
 </tr>
 <tr>
@@ -213,7 +213,7 @@ Google Cloud 資源量。配額
 </tr>
 <tr>
 <td>每分鐘將事件附加到 Agent Runtime 工作階段</td>
-<td>300</td>
+<td>1000</td>
 <td><code>aiplatform.googleapis.com/session_event_append_requests</code></td>
 </tr>
 <tr>
@@ -355,6 +355,62 @@ Agent Platform API</a>。如果尚未啟用該 API，Agent Platform 配額就不
 <li>按一下該列末尾的三個點，然後選取「編輯配額」。</li>
 <li>在窗格中輸入新的配額值，然後按一下「提交申請」。</li>
 </ol>
+<h2 id="deferred">Deferred 層級配額與限制</h2>
+<p><a href="../models/deferred-tier.html">Deferred tier</a> 沒有專屬的模型呼叫配額。Deferred 模型呼叫會共用 Flex 隨用隨付的每基礎模型請求配額。下表列出適用於延後互動的配額、酬載限制與保留限制：</p>
+<table>
+<thead>
+<tr>
+<th>配額或限制</th>
+<th>預設值</th>
+<th>範圍與強制執行方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>互動建立速率（<code>stateful_genai_interaction_creations</code>）</td>
+<td>每分鐘 100 次請求，或無上限，視專案的配額層級而定</td>
+<td>每個專案。呼叫 <code>interactions.create</code> 時檢查。</td>
+</tr>
+<tr>
+<td>模型請求速率（<code>flex_requests_per_minute_per_project_per_base_model</code>）</td>
+<td>每分鐘 3,000 次請求</td>
+<td>每個專案與基礎模型，與 Flex PayGo 共用。在回合排入佇列後，每次模型呼叫時檢查。</td>
+</tr>
+<tr>
+<td>並行互動生成數（<code>concurrent_interaction_generations</code>）</td>
+<td>最多 500，視專案的配額層級而定</td>
+<td>在專案中同時產生輸出的互動。</td>
+</tr>
+<tr>
+<td>有狀態建立輸送量</td>
+<td>每天 240 GiB</td>
+<td>每天寫入每個專案的互動資料。此限制為固定值，無法提高。</td>
+</tr>
+<tr>
+<td>有狀態擷取輸送量</td>
+<td>每天 480 GiB</td>
+<td>每天透過 <code>interactions.get</code> 或 <code>previous_interaction_id</code> 讀取的已儲存互動資料。此限制為固定值，無法提高。</td>
+</tr>
+<tr>
+<td>未壓縮的 HTTP 請求主體</td>
+<td>9.75 MiB</td>
+<td>每次 <code>interactions.create</code> 呼叫。較大的請求會傳回 HTTP <code>400</code>（<code>"code": "invalid_request"</code>）。</td>
+</tr>
+<tr>
+<td>Cloud Storage（<code>gs://</code>）URI 參照</td>
+<td>100 個 URI，每個 URI 最多 2 GiB 減 500 KiB</td>
+<td>依目前回合及其連結的 <code>previous_interaction_id</code> 記錄合計。</td>
+</tr>
+<tr>
+<td>伺服器端狀態保留</td>
+<td>7 天</td>
+<td><code>store=true</code> 互動的存留時間（TTL），自建立時起算。</td>
+</tr>
+</tbody>
+</table>
+<p>由於模型請求速率是在 <code>interactions.create</code> 傳回 <code>queued</code> 後才檢查，因此 <code>interactions.create</code> 不會因這項配額而傳回 <code>429</code>。這項配額的錯誤包括 <code>Flex API request quota exceeded</code>。</p>
+<p>在 Google Cloud 控制台中，前往「配額與系統限制」頁面，即可查看配額值、依配額名稱篩選，或為可調整的配額申請調整。</p>
+<p><a href="https://console.cloud.google.com/iam-admin/quotas">前往配額與系統限制</a></p>
 <h2 id="_6">語意治理政策配額</h2>
 <p>下列配額適用於特定專案在各區域的<a href="../govern/policies/semantic-governance-overview.html">語意治理政策</a>：</p>
 <table>
@@ -519,9 +575,9 @@ CMEK。不支援資料落地與 AXT 安全控制。
 <h3 id="google-cloud_2"><a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Google Cloud 配額</a></h3>
 <p>瞭解 Google Cloud 如何限制你的 Google Cloud 專案可以使用的資源量，以及配額如何適用於多種資源類型，包括硬體、軟體與網路元件。</p>
 <p><br /></p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas" target="_blank" rel="noopener">Quotas</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/quotas" target="_blank" rel="noopener">Quotas</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">微調模型的配額</a></li><li class="l2"><a href="#_2">嵌入限制</a></li><li class="l2"><a href="#agent-runtime">Agent Runtime 配額</a></li><li class="l2"><a href="#_3">多模態輸入配額</a></li><li class="l2"><a href="#_4">生成式媒體配額</a></li><li class="l2"><a href="#_5">批次推論</a></li><li class="l3"><a href="#gemini">Gemini 模型的並行批次推論工作限制</a></li><li class="l3"><a href="#gemini_1">非 Gemini 模型的並行批次推論工作配額</a></li><li class="l3"><a href="#google-cloud">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#_6">語意治理政策配額</a></li><li class="l3"><a href="#google-cloud_1">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-rag-engine">Gemini Enterprise Agent Platform 上的 RAG Engine</a></li><li class="l2"><a href="#gen-ai">Gen AI 評估服務</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-pipelines">Gemini Enterprise Agent Platform Pipelines 配額</a></li><li class="l2"><a href="#_7">後續步驟</a></li><li class="l3"><a href="#standard-paygo">Standard PayGo</a></li><li class="l3"><a href="#agent-platform">Agent Platform 配額與系統限制</a></li><li class="l3"><a href="#google-cloud_2">Google Cloud 配額</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">微調模型的配額</a></li><li class="l2"><a href="#_2">嵌入限制</a></li><li class="l2"><a href="#agent-runtime">Agent Runtime 配額</a></li><li class="l2"><a href="#_3">多模態輸入配額</a></li><li class="l2"><a href="#_4">生成式媒體配額</a></li><li class="l2"><a href="#_5">批次推論</a></li><li class="l3"><a href="#gemini">Gemini 模型的並行批次推論工作限制</a></li><li class="l3"><a href="#gemini_1">非 Gemini 模型的並行批次推論工作配額</a></li><li class="l3"><a href="#google-cloud">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#deferred">Deferred 層級配額與限制</a></li><li class="l2"><a href="#_6">語意治理政策配額</a></li><li class="l3"><a href="#google-cloud_1">在 Google Cloud 控制台中查看及編輯配額</a></li><li class="l2"><a href="#gemini-enterprise-agent-platform-rag-engine">Gemini Enterprise Agent Platform 上的 RAG Engine</a></li><li class="l2"><a href="#gen-ai">Gen AI 評估服務</a></li><li class="l3"><a href="#gemini-enterprise-agent-platform-pipelines">Gemini Enterprise Agent Platform Pipelines 配額</a></li><li class="l2"><a href="#_7">後續步驟</a></li><li class="l3"><a href="#standard-paygo">Standard PayGo</a></li><li class="l3"><a href="#agent-platform">Agent Platform 配額與系統限制</a></li><li class="l3"><a href="#google-cloud_2">Google Cloud 配額</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

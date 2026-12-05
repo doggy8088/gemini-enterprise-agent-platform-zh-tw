@@ -106,7 +106,7 @@ more information, see the <a href="https://cloud.google.com/products#product-lau
 <p>Gemini Enterprise Agent Platform 上的 RAG Engine 支援 <a href="../../models/security-controls.html">VPC-SC 安全控制</a> 與 CMEK。不支援資料落地（data residency）與 AXT 安全控制。</p>
 </blockquote>
 <p>檢索增強生成（RAG）是一種用來擷取並提供相關資訊給 LLM、以產生可驗證回應的技術。這些資訊可以包括最新資訊、主題與上下文，或真實依據（ground truth）。</p>
-<p>本頁說明如何搭配 <a href="../../models/live-api/configure-gemini-capabilities.html#use-rag-with-live-api">Gemini Live API</a> 使用 RAG Engine，讓您能從 RAG 語料庫指定並擷取資訊。</p>
+<p>本頁說明如何搭配 <a href="../../models/live-api.html">Gemini Live API</a> 使用 RAG Engine，讓您能從 RAG 語料庫指定並擷取資訊。</p>
 <h2 id="_1">必要條件</h2>
 <p>使用 RAG Engine 搭配 Gemini Live API 之前，必須先完成下列必要條件：</p>
 <ol>
@@ -135,24 +135,31 @@ LOCATION = &quot;YOUR_LOCATION&quot;
 TOOLS = {
   &quot;retrieval&quot;: {
     &quot;vertex_rag_store&quot;: {
-        &quot;rag_resources&quot;: {
-        &quot;rag_corpus&quot;: &quot;projects/${PROJECT_ID}/locations/${LOCATION}/ragCorpora/${RAG_CORPUS_ID}&quot;
-      }
+      &quot;rag_resources&quot;: [
+        {
+          &quot;rag_corpus&quot;: f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/ragCorpora/{RAG_CORPUS_ID}&quot;
+        }
+      ]
     }
   }
 }
 </code></pre>
-<h2 id="websocket">使用 <code>Websocket</code> 進行即時通訊</h2>
-<p>若要啟用用戶端與伺服器之間的即時通訊，您必須使用 <code>Websocket</code>。下列程式碼範例示範如何使用 Python API 與 Python SDK 操作 <code>Websocket</code>。</p>
+<h2 id="websocket">使用 WebSocket 進行即時通訊</h2>
+<p>若要啟用用戶端與伺服器之間的即時通訊，您必須使用 WebSocket。下列程式碼範例示範如何透過 WebSocket 連線，使用 Python API 與 Python SDK。由於對話型 Gemini Live API 模型在 <code>response_modalities</code> 中不支援 <code>TEXT</code>，每個範例都會請求 <code>AUDIO</code> 回應，並從<a href="../../models/live-api/start-manage-session.html#enable-audio-transcription">輸出音訊轉錄</a>讀取回應文字。</p>
+<p>請將 <code>MODEL_ID</code> 替換為對話型 Gemini Live API 模型 ID（<code>gemini-3.8-live</code> 或 <code>gemini-live-2.5-flash-native-audio</code>）。如需 Gemini Live API 模型的清單，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api#supported-models">支援的模型</a>。</p>
 <h3 id="python-api">Python API</h3>
-<pre><code class="language-python">CONFIG = {&quot;response_modalities&quot;: [&quot;TEXT&quot;], &quot;speech_config&quot;: { &quot;language_code&quot;: &quot;en-US&quot; }}
+<pre><code class="language-python">CONFIG = {
+    &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
+    &quot;speech_config&quot;: {&quot;language_code&quot;: &quot;en-US&quot;},
+}
 headers = {
   &quot;Content-Type&quot;: &quot;application/json&quot;,
   &quot;Authorization&quot;: f&quot;Bearer {bearer_token[0]}&quot;,
 }
-HOST= &quot;${LOCATION}-aiplatform.googleapis.com&quot;
+HOST = f&quot;{LOCATION}-aiplatform.googleapis.com&quot;
 SERVICE_URL = f&quot;wss://{HOST}/ws/google.cloud.aiplatform.v1beta1.LlmBidiService/BidiGenerateContent&quot;
-MODEL = &quot;YOUR_MODEL_NAME&quot;
+MODEL_ID = &quot;MODEL_ID&quot;
+MODEL = f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}&quot;
 
 # Connect to the server
 async with connect(SERVICE_URL, additional_headers=headers) as ws:
@@ -163,8 +170,9 @@ json.dumps(
               &quot;setup&quot;: {
                   &quot;model&quot;: MODEL,
                   &quot;generation_config&quot;: CONFIG,
+                  &quot;output_audio_transcription&quot;: {},
                   # Setup RAG as a retrieval tool
-                  &quot;tools&quot;: TOOLS,
+                  &quot;tools&quot;: [TOOLS],
               }
           }
       )
@@ -194,14 +202,14 @@ json.dumps(
       response = json.loads(raw_response.decode())
       server_content = response.pop(&quot;serverContent&quot;, None)
       if server_content is None:
-          break
+          continue
 
-      model_turn = server_content.pop(&quot;modelTurn&quot;, None)
-      if model_turn is not None:
-          parts = model_turn.pop(&quot;parts&quot;, None)
-          if parts is not None:
-              display(Markdown(f&quot;**parts &gt;** {parts}&quot;))
-              responses.append(parts[0][&quot;text&quot;])
+      output_transcription = server_content.pop(&quot;outputTranscription&quot;, None)
+      if output_transcription and output_transcription.get(&quot;text&quot;):
+          display(
+              Markdown(f&quot;**outputTranscription &gt;** {output_transcription}&quot;)
+          )
+          responses.append(output_transcription[&quot;text&quot;])
 
       # End of turn
       turn_complete = server_content.pop(&quot;turnComplete&quot;, None)
@@ -224,7 +232,7 @@ from google.genai import types
 from google.genai.types import (Content, LiveConnectConfig, HttpOptions, Modality, Part,)
 from IPython import display
 
-MODEL = &quot;YOUR_MODEL_NAME&quot;
+MODEL = &quot;MODEL_ID&quot;
 
 client = genai.Client(
   vertexai=True,
@@ -234,8 +242,11 @@ client = genai.Client(
 
 async with client.aio.live.connect(
   model=MODEL,
-  config=LiveConnectConfig(response_modalities=[Modality.TEXT],
-                            tools=TOOLS),
+  config=LiveConnectConfig(
+      response_modalities=[Modality.AUDIO],
+      output_audio_transcription=types.AudioTranscriptionConfig(),
+      tools=[TOOLS],
+  ),
 ) as session:
   text_input = &quot;\'What are core LLM techniques?\'&quot;
   print(&quot;&gt; &quot;, text_input, &quot;\n&quot;)
@@ -243,9 +254,14 @@ async with client.aio.live.connect(
       turns=Content(role=&quot;user&quot;, parts=[Part(text=text_input)])
   )
 
-  async for message in session.receive()
-      if message.text:
-          display.display(display.Markdown(message.text))
+  async for message in session.receive():
+      if (
+          message.server_content
+          and message.server_content.output_transcription
+          and message.server_content.output_transcription.text
+      ):
+          transcript = message.server_content.output_transcription.text
+          display.display(display.Markdown(transcript))
           continue
 </code></pre>
 <h2 id="rag-engine">將 RAG Engine 用作上下文儲存庫</h2>
@@ -283,16 +299,17 @@ memory_corpus = rag.create_corpus(
 </code></pre>
 <h3 id="_3">指定記憶語料庫以儲存上下文</h3>
 <p>搭配 Gemini Live API 使用記憶語料庫時，您必須將記憶語料庫指定為擷取工具，然後將 <code>store_context</code> 設為 <code>true</code>，讓 Gemini Live API 能儲存工作階段上下文。</p>
-<p>下列程式碼範例示範如何指定記憶語料庫以儲存上下文。不過，請先將變數替換為實際值。</p>
+<p>下列程式碼範例示範如何指定記憶語料庫以儲存上下文、請求 <code>AUDIO</code> 回應，並從<a href="../../models/live-api/start-manage-session.html#enable-audio-transcription">輸出音訊轉錄</a>讀取回應文字。使用 <code>store_context=True</code> 儲存工作階段上下文時，支援 <code>gemini-live-2.5-flash-native-audio</code>（不支援 <code>gemini-3.8-live</code>）。執行範例之前，請先將預留位置變數替換為實際值。</p>
 <pre><code class="language-python">from google import genai
 from google.genai import types
 from google.genai.types import (Content, LiveConnectConfig, HttpOptions, Modality, Part)
 from IPython import display
 
-PROJECT_ID=YOUR_PROJECT_ID
-LOCATION=YOUR_LOCATION
-TEXT_INPUT=YOUR_TEXT_INPUT
-MODEL_NAME=YOUR_MODEL_NAME
+PROJECT_ID = &quot;YOUR_PROJECT_ID&quot;
+LOCATION = &quot;YOUR_LOCATION&quot;
+TEXT_INPUT = &quot;YOUR_TEXT_INPUT&quot;
+MODEL_ID = &quot;gemini-live-2.5-flash-native-audio&quot;
+MODEL_NAME = f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}&quot;
 
 client = genai.Client(
    vertexai=True,
@@ -311,10 +328,15 @@ memory_store=types.VertexRagStore(
 
 async with client.aio.live.connect(
    model=MODEL_NAME,
-   config=LiveConnectConfig(response_modalities=[Modality.TEXT],
-                            tools=[types.Tool(
-                                retrieval=types.Retrieval(
-                                    vertex_rag_store=memory_store))]),
+   config=LiveConnectConfig(
+       response_modalities=[Modality.AUDIO],
+       output_audio_transcription=types.AudioTranscriptionConfig(),
+       tools=[
+           types.Tool(
+               retrieval=types.Retrieval(vertex_rag_store=memory_store)
+           )
+       ],
+   ),
 ) as session:
    text_input=TEXT_INPUT
    await session.send_client_content(
@@ -322,8 +344,13 @@ async with client.aio.live.connect(
    )
 
    async for message in session.receive():
-       if message.text:
-           display.display(display.Markdown(message.text))
+       if (
+           message.server_content
+           and message.server_content.output_transcription
+           and message.server_content.output_transcription.text
+       ):
+           transcript = message.server_content.output_transcription.text
+           display.display(display.Markdown(transcript))
            continue
 </code></pre>
 <h2 id="_4">後續步驟</h2>
@@ -344,9 +371,9 @@ async with client.aio.live.connect(
 <p>如需瞭解如何使用 Vertex AI SDK 執行 Gemini Enterprise Agent Platform 上的 RAG Engine 工作，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/rag-quickstart">Python 版 RAG 快速入門</a>。</p>
 </li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-rag-in-live-api" target="_blank" rel="noopener">Use RAG in Live API</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/rag-engine/use-rag-in-live-api" target="_blank" rel="noopener">Use RAG in Live API</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">必要條件</a></li><li class="l2"><a href="#_2">設定</a></li><li class="l2"><a href="#websocket">使用 Websocket 進行即時通訊</a></li><li class="l3"><a href="#python-api">Python API</a></li><li class="l3"><a href="#python-sdk">Python SDK</a></li><li class="l2"><a href="#rag-engine">將 RAG Engine 用作上下文儲存庫</a></li><li class="l3"><a href="#memorycorpus">建立 MemoryCorpus 類型的語料庫</a></li><li class="l3"><a href="#_3">指定記憶語料庫以儲存上下文</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">必要條件</a></li><li class="l2"><a href="#_2">設定</a></li><li class="l2"><a href="#websocket">使用 WebSocket 進行即時通訊</a></li><li class="l3"><a href="#python-api">Python API</a></li><li class="l3"><a href="#python-sdk">Python SDK</a></li><li class="l2"><a href="#rag-engine">將 RAG Engine 用作上下文儲存庫</a></li><li class="l3"><a href="#memorycorpus">建立 MemoryCorpus 類型的語料庫</a></li><li class="l3"><a href="#_3">指定記憶語料庫以儲存上下文</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

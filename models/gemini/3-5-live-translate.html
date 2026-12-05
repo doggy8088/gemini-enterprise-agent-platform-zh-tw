@@ -174,7 +174,42 @@ await session.send_realtime_input(
 <li><strong><code>input_audio_transcription</code></strong> <em>（AudioTranscriptionConfig）</em>：選用。為傳入的來源音訊啟用同步文字轉錄。</li>
 <li><strong><code>output_audio_transcription</code></strong> <em>（AudioTranscriptionConfig）</em>：選用。為傳出的翻譯音訊啟用同步文字轉錄。</li>
 </ul>
-<h2 id="_5">語言支援</h2>
+<h3 id="_5">系統指令</h3>
+<p>您可以在初始工作階段設定期間，使用 <code>system_instruction</code> 欄位（原始 WebSocket 設定訊息中為 <code>systemInstruction</code>）來引導模型翻譯語音的方式。使用系統指令指定下列事項：</p>
+<ul>
+<li><strong>領域詞彙與術語表</strong>：定義專業術語、縮寫或專有名詞應如何翻譯或保留不譯。</li>
+<li><strong>正式程度與語域</strong>：指定目標語氣、代名詞形式或受眾設定（例如在簡報中使用正式的單數或複數稱呼）。</li>
+<li><strong>說話者與聽眾脈絡</strong>：提供有關場景與參與者的脈絡，讓模型準確保留直接稱呼。</li>
+</ul>
+<pre><code class="language-python">config = types.LiveConnectConfig(
+    response_modalities=[&quot;AUDIO&quot;],
+    system_instruction=(
+        &quot;You are translating a live conference presentation into Spanish. &quot;
+        &quot;Use formal Spanish (usted/ustedes). Always translate 'deployment pipeline' &quot;
+        &quot;as 'canalización de despliegue' and keep product names like 'Cloud Run' untranslated.&quot;
+    ),
+    translation_config=types.TranslationConfig(
+        target_language_code=&quot;es&quot;,
+    ),
+)
+</code></pre>
+<h2 id="_6">限制</h2>
+<ul>
+<li><strong>輸入模態</strong>：翻譯僅支援音訊輸入，不支援文字輸入。</li>
+<li><strong>系統指令</strong>：系統指令只能在初始 <code>setup</code> 訊息中設定。工作階段中途無法更新系統指令（包括透過 <code>clientContent</code> 或 <code>realtimeInput</code> 文字訊息），如要變更指令，請開始新的工作階段。僅支援用於引導翻譯行為且與 <code>target_language_code</code> 相符的指令；與 <code>target_language_code</code> 衝突、變更輸出格式或要求非翻譯工作的指令不受支援，可能會被忽略或降低翻譯輸出品質。</li>
+<li><strong>聲音複製</strong>：聲音複製可能不一致。聲音可能在長時間停頓後轉變、根據語音開頭判斷錯誤的性別，或在快速的多人對話中固定在同一種聲音上。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> <strong>開發人員責任</strong>：開發人員有責任在需要時取得所有相關方的同意，且不得以違反適用法律、法規或第三方權利的方式使用 API。</p>
+</blockquote>
+<ul>
+<li><strong>語言偵測</strong>：語言偵測在口音濃重、語言相近（例如西班牙語與葡萄牙語）或快速切換語言時可能有困難。</li>
+<li><strong>注意</strong>：這只會影響輸入轉錄；語言代碼與最終翻譯仍保持準確。</li>
+<li><strong>背景音訊</strong>：模型會過濾噪音與音樂以產生清晰的語音，但並非所有背景音訊都能被忽略。</li>
+<li><strong>回放目標語言</strong>：當 <code>echo_target_language</code> 設為 <code>True</code>（<code>echoTargetLanguage: true</code>）時，若輸入音訊已是目標語言，背景噪音或音樂可能會在翻譯音訊中造成瑕疵。</li>
+</ul>
+<h2 id="_7">語言支援</h2>
 <p>Gemini 3.5 Live Translate 支援下列語言與 BCP-47 語言代碼：</p>
 <table>
 <thead>
@@ -422,7 +457,39 @@ await session.send_realtime_input(
 </tr>
 </tbody>
 </table>
-<h2 id="_6">最佳做法</h2>
+<h2 id="live-agent-live-translation">Live Agent 與 Live Translation</h2>
+<p>雖然兩者都使用 Gemini Live API，但 Live Translation 的心智模型與對話式即時代理程式互動不同：</p>
+<table>
+<thead>
+<tr>
+<th>Live Agent</th>
+<th>Live Translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>扮演助理</strong>：聆聽、推理並代表您採取行動。</td>
+<td><strong>扮演口譯員</strong>：如同即時翻譯管線般運作。</td>
+</tr>
+<tr>
+<td><strong>輪流互動</strong>：依賴停頓、意圖偵測與打斷處理。</td>
+<td><strong>連續串流處理</strong>：在說話者說話時即時翻譯，無需等待輪次。</td>
+</tr>
+<tr>
+<td><strong>支援工具與代理程式</strong>：原生支援函式呼叫、接地與一般指令。</td>
+<td><strong>僅支援翻譯</strong>：針對低延遲翻譯進行最佳化；支援系統指令來引導翻譯，但不支援工具。</td>
+</tr>
+<tr>
+<td><strong>多模態輸入</strong>：支援文字、音訊、影片與圖片輸入。</td>
+<td><strong>僅限音訊輸入</strong>：輸入僅限音訊，以維持嚴格的即時延遲門檻。</td>
+</tr>
+<tr>
+<td><strong>精細設定</strong>：設定生成、語音、工具與系統指令。</td>
+<td><strong>簡化設定</strong>：設定 <code>target_language_code</code>、<code>echo_target_language</code> 與選用的 <code>system_instruction</code>。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_8">最佳做法</h2>
 <ul>
 <li>
 <p>維持一致的取樣：確保音訊輸入嚴格遵循 16kHz 單聲道 PCM，以避免音調偏移與音訊瑕疵。</p>
@@ -431,22 +498,22 @@ await session.send_realtime_input(
 <p>處理聲學環境：雖然模型能過濾中等程度的環境噪音，但強烈的背景人聲或重疊的說話者可能會造成翻譯歧義。</p>
 </li>
 <li>
-<p>依使用情境評估回放模式：在單向口譯設定中，將 echo_target_language=False 可在說話者已使用目標語言時，抑制不必要的重播。</p>
+<p>依使用情境評估回放模式：在單向口譯設定中，將 <code>echo_target_language=False</code> 可在說話者已使用目標語言時，抑制不必要的重播。</p>
 </li>
 </ul>
-<p><a href="https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing">定價</a></p>
+<p><a href="https://cloud.google.com/model-garden/pricing">定價</a></p>
 <p>| 模型 ID | <code>['gemini-3.5-live-translate-preview']</code> ||
 | 模態 | 文字 僅供輸出 圖片 不支援 音訊 輸入與輸出 影片 不支援 ||
 | 功能 | - <a href="../../models/thinking.html">思考</a> 不支援 - <a href="../../models/prompts/system-instruction-introduction.html">系統指令</a> 不支援 - <a href="../../models/capabilities/control-generated-output.html">結構化輸出</a> 不支援 - <a href="../../models/context-cache/context-cache-overview.html">上下文快取</a> 不支援 - <a href="../../build/rag-engine/rag-overview.html">RAG Engine</a> 不支援 - <a href="../../models/tuning.html">微調</a> 不支援 - <a href="../../models/capabilities/video-understanding.html#agentic-video-processing">代理式影片理解</a> 不支援 ||
 | 工具 | - <a href="../../models/grounding/overview.html">接地</a> 不支援 - <a href="../../models/tools/code-execution.html">程式碼執行</a> 不支援 - <a href="../../models/tools/function-calling.html">函式呼叫</a> 不支援 - <a href="../../models/url-context.html">URL 上下文</a> 不支援 - <a href="../../models/computer-use.html">電腦使用</a> 不支援 ||
 | API | - <a href="../../reference/models/inference.html">GenerateContent API</a> 支援 - <a href="../../models/capabilities/interactions.html">Interactions API</a> 不支援 - <a href="../../models/live-api.html">Gemini Live API</a> 支援 - <a href="../../models/capabilities/get-token-count.html">Count Tokens API</a> 不支援 - <a href="../../models/migrate/openai/overview.html">Chat Completions API</a> 不支援 ||
-| 使用選項 | - <a href="../../models/provisioned-throughput.html">Provisioned Throughput</a> 不支援 - <a href="../../models/capabilities/batch-inference.html">批次推論</a> 不支援 - <a href="../../models/deploy/consumption-options.html">Pay-as-you-go</a> 支援 Standard PayGo - <a href="../../models/quotas.html">固定配額</a> 不支援 ||
+| 使用選項 | - <a href="../../models/provisioned-throughput.html">Provisioned Throughput</a> 不支援 - <a href="../../models/capabilities/batch-inference.html">批次推論</a> 不支援 - <a href="../../models/deploy/consumption-options.html">Pay-as-you-go</a> 支援 Standard PayGo - <a href="../../models/deferred-tier.html">Deferred 層級</a> 不支援 - <a href="../../models/quotas.html">固定配額</a> 不支援 ||
 | 支援的區域 | <strong><a href="../../resources/locations.html">模型可用性</a></strong> | - 全球：<code>global</code> |
 | 版本 | - <code>gemini-3.5-live-translate-preview</code> - 發布階段：Preview - 發布日期：2026 年 8 月 ||
 |---|---|---|</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-live-translate" target="_blank" rel="noopener">Gemini 3.5 Live Translate</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-live-translate" target="_blank" rel="noopener">Gemini 3.5 Live Translate</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">即時串流翻譯</a></li><li class="l2"><a href="#_2">音訊規格</a></li><li class="l2"><a href="#_3">設定</a></li><li class="l3"><a href="#_4">設定參數</a></li><li class="l2"><a href="#_5">語言支援</a></li><li class="l2"><a href="#_6">最佳做法</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">即時串流翻譯</a></li><li class="l2"><a href="#_2">音訊規格</a></li><li class="l2"><a href="#_3">設定</a></li><li class="l3"><a href="#_4">設定參數</a></li><li class="l3"><a href="#_5">系統指令</a></li><li class="l2"><a href="#_6">限制</a></li><li class="l2"><a href="#_7">語言支援</a></li><li class="l2"><a href="#live-agent-live-translation">Live Agent 與 Live Translation</a></li><li class="l2"><a href="#_8">最佳做法</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

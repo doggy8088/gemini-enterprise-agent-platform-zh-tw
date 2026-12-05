@@ -142,7 +142,7 @@ client = genai.Client(vertexai=True, project=&quot;PROJECT_ID&quot;, location=&q
 # Configuration
 MODEL = &quot;gemini-3.8-live&quot;
 config = {
-   &quot;response_modalities&quot;: [&quot;audio&quot;],
+   &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
 }
 
 async def main():
@@ -157,6 +157,7 @@ if __name__ == &quot;__main__&quot;:
 <h3 id="python_1">Python</h3>
 <p>使用 WebSockets 時，連線會以標準 WebSocket 交握建立。端點為區域端點，並使用 OAuth 2.0 bearer token 進行驗證。在此情境下，驗證 token 通常會在 WebSocket 標頭中傳遞（例如 <code>Authorization: Bearer [TOKEN]</code>）。</p>
 <pre><code class="language-python">import asyncio
+import json
 import websockets
 
 # Replace the PROJECT_ID and LOCATION with your Project ID and location.
@@ -171,7 +172,7 @@ ACCESS_TOKEN = token_list[0]
 MODEL_ID = &quot;gemini-3.8-live&quot;
 MODEL = f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/publishers/google/models/{MODEL_ID}&quot;
 config = {
-   &quot;response_modalities&quot;: [&quot;audio&quot;],
+   &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
 }
 
 # Construct the WSS URL
@@ -251,12 +252,12 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=[&quot;audio&quot;],
+                response_modalities=[&quot;AUDIO&quot;],
                 session_resumption=types.SessionResumptionConfig(handle=None),
             ),
         ) as session:
-            await session.send_content(
-                content=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;Hello!&quot;)])
+            await session.send_client_content(
+                turns=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;Hello!&quot;)])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -283,13 +284,13 @@ async def resumable_session_example():
         async with client.aio.live.connect(
             model=MODEL,
             config=types.LiveConnectConfig(
-                response_modalities=[&quot;audio&quot;],
+                response_modalities=[&quot;AUDIO&quot;],
                 session_resumption=types.SessionResumptionConfig(handle=session_handle),
             ),
         ) as session:
             print(&quot;Successfully resumed session.&quot;)
-            await session.send_content(
-                content=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;I am back!&quot;)])
+            await session.send_client_content(
+                turns=types.Content(role=&quot;user&quot;, parts=[types.Part(text=&quot;I am back!&quot;)])
             )
             async for message in session.receive():
                 if message.session_resumption_update:
@@ -314,9 +315,9 @@ if __name__ == &quot;__main__&quot;:
 <p>若要啟用透明模式：</p>
 <h3 id="python_4">Python</h3>
 <pre><code class="language-python">config = {
-   &quot;response_modalities&quot;: [&quot;audio&quot;],
-   &quot;session_resumption_config&quot;: {
-    &quot;transparent&quot;: True,
+   &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
+   &quot;session_resumption&quot;: {
+       &quot;transparent&quot;: True,
    }
 }
 
@@ -341,12 +342,12 @@ if __name__ == &quot;__main__&quot;:
 <a href="../../models/live-api/start-manage-session.html#update-context-3-8-live">使用 Gemini 3.8 Live 更新系統指令與工具</a>。</p>
 <p>若要在工作階段中途更新系統指令，您可以傳送角色為 <code>system</code> 的文字內容。更新後的系統指令將在工作階段的剩餘時間內持續生效。</p>
 <h3 id="python_5">Python</h3>
-<pre><code class="language-python">session.send_client_content(
-      content=types.Content(
-          role=&quot;system&quot;, parts=[types.Part(text=&quot;new system instruction&quot;)]
-      ),
-      turn_complete=False
-  )
+<pre><code class="language-python">await session.send_client_content(
+    turns=types.Content(
+        role=&quot;system&quot;, parts=[types.Part(text=&quot;new system instruction&quot;)]
+    ),
+    turn_complete=False,
+)
 
 </code></pre>
 <h2 id="gemini-38-live">使用 Gemini 3.8 Live 更新系統指令與工具</h2>
@@ -433,7 +434,7 @@ await session.send_context_update(tools=[])
 <code>context_window_compression.sliding_window.target_tokens</code>
 欄位：</p>
 <pre><code class="language-python">config = {
-   &quot;response_modalities&quot;: [&quot;audio&quot;],
+   &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
    # Configures compression
    &quot;context_window_compression&quot; : {
     &quot;trigger_tokens&quot;: 10000,
@@ -444,10 +445,10 @@ await session.send_context_update(tools=[])
 </code></pre>
 <h2 id="_9">為工作階段啟用音訊轉錄</h2>
 <p>您可以同時啟用輸入與輸出音訊的轉錄。</p>
-<p>若要接收轉錄，您必須更新工作階段設定。您需要加入 <code>input_audio_transcription</code> 與 <code>output_audio_transcription</code> 物件，並確保 <code>response_modalities</code> 中包含 <code>text</code>。</p>
-<p>若要提升多語言自動語音辨識（ASR）的轉錄品質，您可以在 <code>input_audio_transcription</code> 或 <code>output_audio_transcription</code> 中使用 <code>language_codes</code> 欄位提供語言提示。建議提供提示以提升轉錄品質，因為這能降低語言偵測錯誤的風險，特別是對於簡短的提示詞。<code>language_codes</code> 欄位接受 <a href="../../models/live-api/configure-language-voice.html#languages-supported">BCP-47 語言代碼</a>清單（例如 "en-US"、"es-US"）。</p>
+<p>若要接收轉錄，請將 <code>input_audio_transcription</code> 與 <code>output_audio_transcription</code> 物件加入工作階段設定。對話式 Gemini Live API 模型（<code>gemini-3.8-live</code> 與 <code>gemini-live-2.5-flash-native-audio</code>）在 <code>response_modalities</code> 中僅接受 <code>AUDIO</code>。對於即時虛擬化身，<code>gemini-3.8-live</code> 也接受 <code>VIDEO</code>。要求 <code>TEXT</code> 會傳回 <code>INVALID_ARGUMENT</code> 錯誤。</p>
+<p>若要提升多語言自動語音辨識（ASR）的轉錄品質，您可以在 <code>input_audio_transcription</code> 或 <code>output_audio_transcription</code> 中使用 <code>language_codes</code> 欄位提供語言提示。語言提示可降低語言偵測錯誤的風險，特別是對於簡短的提示詞。<code>language_codes</code> 欄位接受 <a href="../../models/live-api/configure-language-voice.html#languages-supported">BCP-47 語言代碼</a>清單（例如 <code>"en-US"</code>、<code>"es-US"</code>）。</p>
 <pre><code class="language-python">config = {
-    &quot;response_modalities&quot;: [&quot;audio&quot;, &quot;text&quot;],
+    &quot;response_modalities&quot;: [&quot;AUDIO&quot;],
     &quot;input_audio_transcription&quot;: {
         &quot;language_codes&quot;: [&quot;en-US&quot;]
     },
@@ -455,19 +456,29 @@ await session.send_context_update(tools=[])
 }
 </code></pre>
 <h3 id="_10">處理回應</h3>
-<p>下列程式碼範例示範如何使用已設定的工作階段連線，並在音訊資料之外擷取文字部分（轉錄內容）。</p>
+<p>下列程式碼範例示範如何使用已設定的工作階段連線，並在音訊資料之外擷取輸入與輸出轉錄內容。</p>
 <pre><code class="language-python"># Receive Output Loop
 async for message in session.receive():
     server_content = message.server_content
     if server_content:
-        # Handle Model Turns (Audio + Text)
+        # Handle input and output audio transcriptions
+        if (
+            server_content.input_transcription
+            and server_content.input_transcription.text
+        ):
+            input_text = server_content.input_transcription.text
+            print(f&quot;Input transcription: {input_text}&quot;)
+        if (
+            server_content.output_transcription
+            and server_content.output_transcription.text
+        ):
+            output_text = server_content.output_transcription.text
+            print(f&quot;Output transcription: {output_text}&quot;)
+
+        # Handle model turns (audio)
         model_turn = server_content.model_turn
         if model_turn and model_turn.parts:
             for part in model_turn.parts:
-                # Handle Text (Transcriptions)
-                if part.text:
-                    print(f&quot;Transcription: {part.text}&quot;)
-                # Handle Audio
                 if part.inline_data:
                     audio_data = part.inline_data.data
                     # Process audio bytes...
@@ -484,7 +495,7 @@ async for message in session.receive():
 <li><a href="../../models/capabilities/design-multimodal-prompts.html">設計多模態提示詞</a></li>
 <li><a href="../../models/tools/function-calling.html">函式呼叫簡介</a></li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session" target="_blank" rel="noopener">Start manage session</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session" target="_blank" rel="noopener">Start manage session</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">工作階段存續時間</a></li><li class="l2"><a href="#_2">同時進行的工作階段數量上限</a></li><li class="l2"><a href="#_3">開始工作階段</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_4">延長工作階段</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l2"><a href="#_5">恢復先前的工作階段</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#_6">以透明模式啟用無縫工作階段恢復</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l2"><a href="#cmek">使用 CMEK 加密工作階段資料</a></li><li class="l2"><a href="#_7">在工作階段期間更新系統指令</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l2"><a href="#gemini-38-live">使用 Gemini 3.8 Live 更新系統指令與工具</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l2"><a href="#_8">設定工作階段的上下文視窗</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#python_7">Python</a></li><li class="l2"><a href="#_9">為工作階段啟用音訊轉錄</a></li><li class="l3"><a href="#_10">處理回應</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
 </div>

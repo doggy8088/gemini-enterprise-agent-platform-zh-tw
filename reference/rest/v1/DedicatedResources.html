@@ -94,18 +94,18 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <div class="layout">
 <nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
 <main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#reference">參考文件</a><span class="sep">›</span><a href="/catalog.html#reference">Rest</a><span class="sep">›</span><a href="/catalog.html#reference">V1</a><span class="sep">›</span>DedicatedResources</div>
-<article><h1 id="dedicatedresources">DedicatedResources</h1>
+<article><h1>DedicatedResources</h1>
 <p>專屬於 DeployedModel 或 DeployedIndex 的資源說明，這類資源需要較高程度的手動設定。
-欄位 <code>machineSpec</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`)</code> 必填。不可變更。所使用單一機器的規格。
+欄位 <code>machineSpec</code> <code>object (`MachineSpec`)</code> 必填。不可變更。所使用單一機器的規格。
 <code>minReplicaCount</code> <code>integer</code> 必填。不可變更。將一律部署的機器副本數量下限。這個值必須大於或等於 1。</p>
 <p>如果流量增加，可能會動態部署到更多副本上；流量減少時，部分額外的副本可能會被釋放。
-<code>maxReplicaCount</code> <code>integer</code> 不可變更。流量增加時可能部署的副本數量上限。如果要求的值太大，部署會發生錯誤，但如果部署成功，就能保證可以擴充到該數量的副本（服務中斷的情況除外）。如果流量增加到超過最大副本數量所能處理的程度，部分流量將會被捨棄。如果未提供這個值，將使用 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources#FIELDS.min_replica_count</code> 做為預設值。</p>
+<code>maxReplicaCount</code> <code>integer</code> 不可變更。流量增加時可能部署的副本數量上限。如果要求的值太大，部署會發生錯誤，但如果部署成功，就能保證可以擴充到該數量的副本（服務中斷的情況除外）。如果流量增加到超過最大副本數量所能處理的程度，部分流量將會被捨棄。如果未提供這個值，將使用 <code>minReplicaCount</code> 做為預設值。</p>
 <p>這個欄位的值會影響 Agent Platform CPU 與 GPU 配額的計費。具體來說，系統會依據 (maxReplicaCount * 所選機器類型的核心數) 以及 (maxReplicaCount * 每個副本的 GPU 數量) 向您收費。
 <code>requiredReplicaCount</code> <code>integer</code> 選填。部署成功所需的可用副本數量。只有在需要部分部署／變更時才需要這個欄位。如果已設定，部署／變更作業會在 availableReplicaCount 達到 requiredReplicaCount 時成功，其餘副本將會重試。如果未設定，預設的 requiredReplicaCount 將為 minReplicaCount。
-<code>autoscalingMetricSpecs[]</code> <code>object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources#AutoscalingMetricSpec`)</code> 不可變更。覆寫資源使用率指標（CPU 使用率、加速器的工作週期等）目標值（若未設定，預設為 60）的指標規格。每個指標最多只允許一個項目。</p>
-<p>如果 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec.FIELDS.accelerator_count</code> 大於 0，自動擴縮會同時依據 CPU 使用率與加速器的工作週期指標，在任一指標超過目標值時擴充，在兩個指標都低於目標值時縮減。兩個指標的預設目標值都是 60。</p>
-<p>如果 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec.FIELDS.accelerator_count</code> 為 0，自動擴縮將只依據 CPU 使用率指標，預設目標值為 60（若未明確設定）。</p>
-<p>例如，在 Online Prediction 的情況下，如果您想將目標 CPU 使用率覆寫為 80，應該將 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources#AutoscalingMetricSpec.FIELDS.metric_name</code> 設定為 <code>aiplatform.googleapis.com/prediction/online/cpu/utilization</code>，並將 <code>https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources#AutoscalingMetricSpec.FIELDS.target</code> 設定為 <code>80</code>。
+<code>autoscalingMetricSpecs[]</code> <code>object (`AutoscalingMetricSpec`)</code> 不可變更。覆寫資源使用率指標（CPU 使用率、加速器的工作週期等）目標值（若未設定，預設為 60）的指標規格。每個指標最多只允許一個項目。</p>
+<p>如果 <code>machineSpec.accelerator_count</code> 大於 0，自動擴縮會同時依據 CPU 使用率與加速器的工作週期指標，在任一指標超過目標值時擴充，在兩個指標都低於目標值時縮減。兩個指標的預設目標值都是 60。</p>
+<p>如果 <code>machineSpec.accelerator_count</code> 為 0，自動擴縮將只依據 CPU 使用率指標，預設目標值為 60（若未明確設定）。</p>
+<p>例如，在 Online Prediction 的情況下，如果您想將目標 CPU 使用率覆寫為 80，應該將 <code>autoscalingMetricSpecs.metric_name</code> 設定為 <code>aiplatform.googleapis.com/prediction/online/cpu/utilization</code>，並將 <code>autoscalingMetricSpecs.target</code> 設定為 <code>80</code>。
 <code>spot</code> <code>boolean</code> 選填。如果為 true，請將部署工作負載安排在 <a href="https://cloud.google.com/kubernetes-engine/docs/concepts/spot-vms">spot VMs</a> 上。</p>
 <table>
 <thead>
@@ -115,7 +115,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </thead>
 <tbody>
 <tr>
-<td><code>{ "machineSpec": { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/CustomJobSpec#MachineSpec`) }, "minReplicaCount": integer, "maxReplicaCount": integer, "requiredReplicaCount": integer, "autoscalingMetricSpecs": [ { object (`https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources#AutoscalingMetricSpec`) } ], "spot": boolean }</code></td>
+<td><code>{ "machineSpec": { object (`MachineSpec`) }, "minReplicaCount": integer, "maxReplicaCount": integer, "requiredReplicaCount": integer, "autoscalingMetricSpecs": [ { object (`AutoscalingMetricSpec`) } ], "spot": boolean }</code></td>
 </tr>
 </tbody>
 </table>
@@ -126,7 +126,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li>針對 Online Prediction：</li>
 <li><code>aiplatform.googleapis.com/prediction/online/accelerator/duty_cycle</code></li>
 <li><code>aiplatform.googleapis.com/prediction/online/cpu/utilization</code></li>
-<li><code>aiplatform.googleapis.com/prediction/online/request_count</code></li>
+<li><code>aiplatform.googleapis.com/prediction/online/requestCount</code></li>
 <li><code>pubsub.googleapis.com/subscription/num_undelivered_messages</code></li>
 <li><code>prometheus.googleapis.com/vertex_dcgm_fi_dev_gpu_util</code></li>
 <li><code>prometheus.googleapis.com/vertex_vllm_gpu_cache_usage_perc</code></li>
@@ -145,9 +145,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources" target="_blank" rel="noopener">DedicatedResources</a>｜最後更新：2026-06-09</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/v1/DedicatedResources" target="_blank" rel="noopener">DedicatedResources</a>｜最後更新：2026-12-01</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#dedicatedresources">DedicatedResources</a></li><li class="l3"><a href="#autoscalingmetricspec">AutoscalingMetricSpec</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#autoscalingmetricspec">AutoscalingMetricSpec</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

@@ -145,7 +145,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><a href="../../scale/efficiency/autonomous-scheduling.html#schedule-deep-research">Gemini Deep Research Agent</a></li>
 </ul>
 <p>如要直接在 Gemini 模型上執行自訂或第三方代理程式迴圈，
-請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier">使用 Deferred tier</a>。</p>
+請參閱<a href="../../models/deferred-tier.html">使用 Deferred tier</a>。</p>
 <h2 id="adk">排程 ADK 代理程式</h2>
 <p>在 <a href="../../build/adk.html">ADK</a> 中，您是在每次呼叫時於 <code>RunConfig</code> 上設定 <code>service_tier</code>
 參數，而不是在代理程式或模型上設定固定層級。設定 <code>service_tier=ServiceTier.DEFERRED</code> 會將每次
@@ -313,9 +313,11 @@ ADK 工作負載的部署選項：</p>
 <p>將代理程式部署至
 <a href="../../scale/runtime/deploy-an-agent.html">Agent Runtime</a> 時，請設定
 <code>agent_framework="google-adk"</code>，並在
-<code>requirements</code> 中納入 <code>google-adk&gt;=2.10.0</code>。將 Reasoning Engine 服務代理程式
-(<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>)
-在輸出 bucket 上的 Storage Object Creator (<code>roles/storage.objectCreator</code>) 角色授予該代理程式。</p>
+<code>requirements</code> 中納入 <code>google-adk&gt;=2.10.0</code>。請將代理程式設定的執行階段身分（優先使用隔離的<a href="../../scale/runtime/agent-identity.html">代理程式身分</a>或專屬<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>；只有在代理程式使用預設服務代理程式時，才使用預設的 AI Platform Reasoning Engine Service Agent <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）同時授予 bucket 上的 Storage Object Creator（<code>roles/storage.objectCreator</code>）與 Storage Object Viewer（<code>roles/storage.objectViewer</code>），讓工作可以讀取已暫存的輸入查詢並寫入輸出（只有在使用預設的 <code>gcp-sa-aiplatform-re</code> 服務代理程式時，僅授予 <code>roles/storage.objectCreator</code> 就已足夠，因為該服務代理程式在代理程式的專案中已有 <code>storage.objects.get</code>）。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>注意：</strong> 預設的 <code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code> 服務代理程式，是專案中所有未設定代理程式身分或自訂服務帳戶的代理程式共用的。專案中任何獲准部署或更新代理程式的主體，都能存取授予它的資源，因此請優先使用隔離的代理程式身分或專屬自訂服務帳戶，並將儲存空間角色的範圍限縮至專屬 bucket，而非整個專案。</p>
+</blockquote>
 <p>如要提交非同步延遲的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-adk-agent#start-long-running-query-job">長時間執行查詢
 工作</a>，
 請呼叫 <code>client.runtimes.run_query_job()</code>，並在 <code>input</code> 內傳入
@@ -676,12 +678,12 @@ if final.usage:
 <h2 id="_9">後續步驟</h2>
 <p>探索非同步模型呼叫、有狀態互動與代管研究代理程式的相關指南：</p>
 <ul>
-<li>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/deferred-tier">使用 Deferred tier</a>中，為自訂與第三方代理程式執行非同步模型呼叫。</li>
+<li>在<a href="../../models/deferred-tier.html">使用 Deferred tier</a>中，為自訂與第三方代理程式執行非同步模型呼叫。</li>
 <li>在 <a href="../../models/capabilities/interactions.html">Interactions API 總覽</a>中，檢視核心工作階段、工具與狀態概念。</li>
 <li>在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/use-deep-research">使用
   Gemini Deep Research Agent</a>中，規劃並綜整多步驟研究工作流程。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling" target="_blank" rel="noopener">Autonomous Scheduling</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/efficiency/autonomous-scheduling" target="_blank" rel="noopener">Autonomous Scheduling</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">使用案例</a></li><li class="l2"><a href="#_2">支援的代理程式</a></li><li class="l2"><a href="#adk">排程 ADK 代理程式</a></li><li class="l3"><a href="#adk_1">ADK 代理程式的限制</a></li><li class="l3"><a href="#adk_2">在延遲層級上執行 ADK 代理程式</a></li><li class="l3"><a href="#adk_3">部署延遲 ADK 代理程式</a></li><li class="l3"><a href="#agent-runtime">Agent Runtime</a></li><li class="l3"><a href="#cloud-run">Cloud Run</a></li><li class="l3"><a href="#gke">GKE</a></li><li class="l3"><a href="#_3">強制執行用戶端期限</a></li><li class="l2"><a href="#gemini-deep-research-agent">排程 Gemini Deep Research Agent</a></li><li class="l3"><a href="#_4">建立延遲工作</a></li><li class="l3"><a href="#_5">監控工作進度</a></li><li class="l3"><a href="#_6">輪詢</a></li><li class="l3"><a href="#_7">串流</a></li><li class="l3"><a href="#_8">取消工作</a></li><li class="l3"><a href="#token">擷取最終輸出與 token 用量</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
 </div>

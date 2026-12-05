@@ -109,8 +109,8 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <ol>
 <li><strong>用戶端至代理程式的輸入邊界（使用者身分）：</strong> 人類使用者以 OAuth 2.0 或 OIDC token 向用戶端應用程式驗證身分。當流量透過 Agent Gateway（處於 <code>CLIENT_TO_AGENT</code> 輸入模式）進入時，附加在 Agent Gateway 上的授權政策會驗證使用者身分，確認該使用者有權呼叫目標代理程式，並將已驗證的使用者情境轉送至執行階段。</li>
 <li><strong>代理程式執行階段與憑證仲介（代理程式身分）：</strong> 在隔離的執行階段環境內，代理程式以自身的 SPIFFE 代理程式身分運作，並持有每 24 小時自動輪替的 X.509 憑證。當代理程式需要下游工具的憑證時，會以其代理程式身分向 Agent Identity auth manager 驗證身分。</li>
-<li><strong>自主輸出路徑（代理程式身分）：</strong> 當代理程式以自身權限呼叫 Google Cloud API 或機器對機器端點時，會使用由相互 TLS (mTLS) 與 Demonstrating Proof of Possession (DPoP) 強制執行的憑證綁定 token、OIDC ID token，或來自 auth manager 的雙方 OAuth (2LO) 憑證進行驗證。IAM 允許與拒絕政策、Principal Access Boundary (PAB) 政策以及 Context-Aware Access 政策，都會嚴格以代理程式身分評估請求。</li>
-<li><strong>使用者委派輸出路徑（委派身分）：</strong> 當代理程式代表人類使用者呼叫使用者範圍的 Model Context Protocol (MCP) 伺服器或第三方 API 時，auth manager 會仲介一個經同意的三方 OAuth 使用者 token，代表委派身分。輸出呼叫同時受代理程式的輸出政策、委派使用者的權限以及經同意的 OAuth 範圍所規範，稽核記錄則同時記錄代理程式身分與使用者身分。</li>
+<li><strong>自主輸出路徑（代理程式身分）：</strong> 當代理程式以自身權限呼叫 Google Cloud API 或機器對機器端點時，會使用由相互 TLS (mTLS) 與 Demonstrating Proof of Possession (DPoP) 強制執行的憑證綁定 token、OIDC ID token，或來自 auth manager 的雙方 OAuth (2LO) 憑證進行驗證。IAM 允許與拒絕政策、Principal Access Boundary (PAB) 政策以及 Context-Aware Access 政策，都會嚴格以代理程式身分評估請求。代理程式以自身已驗證的主體（<code>principal://agents.global...</code>）身分行事，不會模擬任何使用者或服務帳戶。</li>
+<li><strong>使用者委派輸出路徑（委派身分）：</strong> 當代理程式代表人類使用者呼叫使用者範圍的 Model Context Protocol (MCP) 伺服器或第三方 API 時，auth manager 會仲介一個經同意的三方 OAuth 使用者 token，代表委派身分。輸出呼叫同時受代理程式的輸出政策、委派使用者的權限以及經同意的 OAuth 範圍所規範，稽核記錄則同時記錄代理程式身分與使用者身分。原始使用者憑證與重新整理 token 絕不會暴露給代理程式模型或應用程式碼，代理程式也絕不會承擔使用者的帳戶憑證。</li>
 </ol>
 <h2 id="_2">身分層級比較</h2>
 <p>下表彙整三個身分層級如何規範存取與稽核能力：</p>
@@ -144,7 +144,13 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table>
-<h2 id="_3">後續步驟</h2>
+<h2 id="_3">何時使用各權限模型</h2>
+<p>請根據代理程式是執行自主系統工作，還是回應個別使用者的互動式請求，選擇權限模型：</p>
+<ul>
+<li><strong>代理程式自身權限：</strong> 當代理程式在沒有作用中使用者工作階段的情況下獨立執行時，請使用此模型。常見工作負載包括排程背景維護、事件驅動資料擷取、主動式基礎架構監控、自動化工單分類，以及系統對系統同步。</li>
+<li><strong>使用者委派權限：</strong> 當代理程式擔任互動式助理，執行個別使用者請求且範圍限於該使用者的工作時，請使用此模型。常見工作包括擷取個人電子郵件、搜尋私人文件、更新指派給使用者的 Jira 問題、建立日曆活動，以及查詢使用者存放區。</li>
+</ul>
+<h2 id="_4">後續步驟</h2>
 <ul>
 <li>
 <p>進一步瞭解 <a href="../govern/agent-identity-overview.html">Agent Identity 總覽</a>。</p>
@@ -156,9 +162,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>進一步瞭解 <a href="../govern/gateways/agent-gateway-overview.html">Agent Gateway</a>。</p>
 </li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture" target="_blank" rel="noopener">Identity Delegation Architecture</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/identity-delegation-architecture" target="_blank" rel="noopener">Identity Delegation Architecture</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">身分如何跨越信任邊界傳播</a></li><li class="l2"><a href="#_2">身分層級比較</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">身分如何跨越信任邊界傳播</a></li><li class="l2"><a href="#_2">身分層級比較</a></li><li class="l2"><a href="#_3">何時使用各權限模型</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

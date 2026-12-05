@@ -245,9 +245,13 @@ principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatfor
 <p><code>roles/browser</code>：授予存取基本 Google Cloud 功能的權限。</p>
 </li>
 <li>
-<p><code>roles/secretmanager.secretAccessor</code>：授予代理程式存取 Secret Manager 中密鑰的權限。若您將密鑰以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables">環境變數</a>方式引用，也必須將 <code>roles/secretmanager.secretAccessor</code> 授予 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>），讓它能在部署期間擷取密鑰值。</p>
+<p><code>roles/secretmanager.secretAccessor</code>：使用密鑰層級繫結（例如使用 <code>gcloud secrets add-iam-policy-binding</code>；請參閱<a href="https://docs.cloud.google.com/secret-manager/docs/manage-access-to-secrets">管理密鑰存取權</a>），授予代理程式身分存取 Secret Manager 中特定密鑰的權限，而非專案層級繫結。當您將密鑰以<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#environment-variables">環境變數</a>方式引用時，代理程式身分會在容器啟動時擷取所引用的密鑰。由於代理程式身分主體是在建立代理程式時產生，請先使用 <code>AGENT_IDENTITY</code> 建立代理程式（不含 <code>secret_env</code>），將特定密鑰的 <code>roles/secretmanager.secretAccessor</code> 授予其佈建的身分（繫結 IAM 政策時，在 <code>spec.effective_identity</code> 前方加上 <code>principal://</code>，例如 <code>--member="principal://EFFECTIVE_IDENTITY"</code>），再更新代理程式以附加 <code>secret_env</code>。請勿將 <code>roles/secretmanager.secretAccessor</code> 授予共用的 Agent Platform Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform.iam.gserviceaccount.com</code>）或預設的 AI Platform Reasoning Engine Service Agent（<code>service-PROJECT_NUMBER@gcp-sa-aiplatform-re.iam.gserviceaccount.com</code>）。</p>
 </li>
 </ul>
+<blockquote>
+<p>[!CAUTION]
+<strong>警告：</strong> 任何在設定為 <code>AGENT_IDENTITY</code> 的代理程式上擁有 <code>aiplatform.reasoningEngines.update</code> 權限的主體，都可以更新其程式碼，並以該代理程式的身分執行。請限制可存取 Secret Manager 密鑰等敏感資源的代理程式上的 <code>aiplatform.reasoningEngines.update</code> 權限。</p>
+</blockquote>
 <p>若您使用記錄、指標與 Cloud API registry，以及任何其他您想向代理程式公開的資源，可能還需要額外權限。更多範例請見後文。</p>
 <p>建立 <a href="https://docs.cloud.google.com/iam/docs/allow-policies.md.txt">IAM 允許政策</a>，將 IAM 角色授予代理程式：</p>
 <pre><code>  # Example: Grant the agent access to vision API.
@@ -319,6 +323,10 @@ gcloud RESOURCE_TYPE add-iam-policy-binding RESOURCE_ID \
 --role="ROLE_NAME"
 </code></pre>
 <p>將配額、記錄或模型存取等常見權限授予專案中的所有代理程式，可以簡化部署。接著再針對較敏感的權限（例如資料存取），授予個別代理程式特定的狹窄權限。在機構或專案內首次使用代理程式身分功能後的任何時間，都可以授予這類權限，因此也可以在代理程式部署之前進行。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>警告：</strong> 請勿將 <code>roles/secretmanager.secretAccessor</code> 或其他敏感資料角色授予專案範圍或機構範圍的 <code>principalSet://</code> 主體。這麼做會讓專案或機構中任何擁有 <code>aiplatform.reasoningEngines.create</code> 權限的主體部署新的 <code>AGENT_IDENTITY</code> 代理程式，並存取繫結至該 <code>principalSet://</code> 的每個密鑰。請改為僅在個別密鑰上授予個別代理程式身分密鑰存取權（使用先建立再授予的兩步驟工作流程），或使用專屬的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>。</p>
+</blockquote>
 <p>例如，下列指令會將基本角色授予專案中的所有代理程式：</p>
 <pre><code>gcloud projects add-iam-policy-binding PROJECT_ID \
 --member="principalSet://agents.global.org-ORGANIZATION_ID.system.id.goog/attribute.platformContainer/aiplatform/projects/PROJECT_NUMBER" \
@@ -524,7 +532,7 @@ Error Details: "Context-Aware Access requirements are not met"
 <p>指南</p>
 <h3 id="_12"><a href="../../scale/runtime/use-an-agent.html">使用代理程式</a></h3>
 <p>搭配 Agent Platform Runtime 使用代理程式。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity" target="_blank" rel="noopener">Agent Identity</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-identity" target="_blank" rel="noopener">Agent Identity</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">總覽</a></li><li class="l3"><a href="#_2">限制</a></li><li class="l2"><a href="#_3">建立具有代理程式身分的代理程式</a></li><li class="l2"><a href="#google-cloud-api">使用代理程式身分存取 Google Cloud API 與服務</a></li><li class="l3"><a href="#_4">授予代理程式存取權</a></li><li class="l3"><a href="#agent-to-agent-a2a">授予 Agent-to-Agent (A2A) 委派的存取權</a></li><li class="l3"><a href="#_5">授予多個代理程式存取權</a></li><li class="l3"><a href="#agent-to-agent-a2a_1">授予 agent-to-agent (A2A) 呼叫的存取權</a></li><li class="l3"><a href="#_6">拒絕代理程式的存取權</a></li><li class="l2"><a href="#cicd">CI/CD 與自動化指引</a></li><li class="l2"><a href="#_7">記錄代理程式活動</a></li><li class="l2"><a href="#_8">列出代理程式及其身分</a></li><li class="l3"><a href="#_9">主控台</a></li><li class="l3"><a href="#rest-api">REST API</a></li><li class="l2"><a href="#context-aware-access-caa">退出 Context-Aware Access (CAA)</a></li><li class="l2"><a href="#_10">後續步驟</a></li><li class="l3"><a href="#_11">管理已部署的代理程式</a></li><li class="l3"><a href="#_12">使用代理程式</a></li></ul></aside>
 </div>

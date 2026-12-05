@@ -360,7 +360,28 @@ https://LOCATION-aiplatform.googleapis.com/v1/projects/PROJECT_ID/locations/LOCA
 {'steps': [{'action': {'tool': 'get_exchange_rate', ...}}]}  # second response
 {'output': 'The exchange rate is 11.0117 SEK per USD as of 2024-12-03.'}  # final response
 </code></pre>
-<h3 id="_7">以非同步方式查詢代理程式</h3>
+<h4 id="_7">處理串流錯誤</h4>
+<p>如果錯誤發生在串流開始之前，<code>:streamQuery</code> 會傳回標準的非 <code>200</code> HTTP 錯誤回應。</p>
+<p>一旦 Agent Platform 開始串流區塊，HTTP <code>200 OK</code> 回應標頭便已送出且無法變更。如果錯誤發生在串流中途，Agent Platform 會將最後一個 JSON 錯誤區塊（終端錯誤框架）寫入串流並將其關閉。</p>
+<p>終端錯誤框架中的欄位取決於失敗的來源：</p>
+<ul>
+<li><strong>未處理的代理程式例外狀況或下游錯誤</strong>（例如速率限制）包含 <code>code</code>、<code>message</code>、<code>errorCode</code> 與 <code>errorMessage</code>：</li>
+</ul>
+<p><code>json
+  {
+    "code": 429,
+    "message": "429 RESOURCE_EXHAUSTED...",
+    "errorCode": "429",
+    "errorMessage": "429 RESOURCE_EXHAUSTED..."
+  }</code>
+- <strong>未經授權的對外（輸出）請求</strong>包含 <code>errorCode</code>（設為標準狀態字串）與 <code>errorMessage</code>：</p>
+<p><code>json
+  {
+    "errorCode": "PERMISSION_DENIED",
+    "errorMessage": "Egress request is not authorized."
+  }</code></p>
+<p>如果您直接透過 HTTP 呼叫 <code>:streamQuery</code>（例如使用 <code>requests</code> 或 <code>curl</code>），請檢查每個解析後的區塊是否含有 <code>errorCode</code> 與 <code>errorMessage</code>（舊版部署上則為 <code>code</code> 與 <code>message</code>），而不要只依賴 HTTP 狀態碼。對於 <code>429</code> 或 <code>503</code> 等暫時性錯誤，請使用指數退避重試請求。</p>
+<h3 id="_8">以非同步方式查詢代理程式</h3>
 <p>如果您在<a href="../../build/runtime/create-a-custom-agent.html#async-query">建立代理程式</a>時定義了 <code>async_query</code> 操作，Agent Platform SDK for Python 支援在用戶端以非同步方式查詢代理程式：</p>
 <h3 id="agent-platform-sdk-for-python">Agent Platform SDK for Python</h3>
 <pre><code class="language-python">agent = client.runtimes.get(&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;)
@@ -375,7 +396,7 @@ print(response)
  # ...
  &quot;output&quot;: &quot;For 1 US dollar you will get 10.7345 Swedish Krona.&quot;}
 </code></pre>
-<h3 id="_8">以非同步方式從代理程式串流回應</h3>
+<h3 id="_9">以非同步方式從代理程式串流回應</h3>
 <p>如果您在<a href="../../build/runtime/create-a-custom-agent.html#async-stream-responses">建立代理程式</a>時定義了 <code>async_stream_query</code> 操作，您可以使用代理程式的其中一個操作（例如 <code>async_stream_query</code>）以非同步方式串流回應：</p>
 <h3 id="agent-platform-sdk-for-python_1">Agent Platform SDK for Python</h3>
 <pre><code class="language-python">agent = client.runtimes.get(&quot;projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID&quot;)
@@ -390,10 +411,10 @@ async for response in agent.async_stream_query(
 {'steps': [{'action': {'tool': 'get_exchange_rate', ...}}]}  # second response
 {'output': 'The exchange rate is 11.0117 SEK per USD as of 2024-12-03.'}  # final response
 </code></pre>
-<p>這些回應應與<a href="../../build/runtime/create-a-custom-agent.html#test-async-stream-query">本機測試</a>期間產生的回應相同。</p>
-<h2 id="_9">長時間執行的查詢工作</h2>
+<p>這些回應應與<a href="../../build/runtime/create-a-custom-agent.html#test-async-stream-query">本機測試</a>期間產生的回應相同。如需串流中途的錯誤處理方式，請參閱<a href="../../scale/runtime/use-a-custom-agent.html#handle-streaming-errors">處理串流錯誤</a>。</p>
+<h2 id="_10">長時間執行的查詢工作</h2>
 <p>對於可能需要很長時間才能完成的查詢（最長七天），您可以將其作為長時間執行的工作來執行。詳情請參閱<a href="../../scale/runtime/use-an-adk-agent.html#long-running-query-jobs">使用 ADK 代理程式</a>。</p>
-<h3 id="_10">啟動長時間執行的查詢工作</h3>
+<h3 id="_11">啟動長時間執行的查詢工作</h3>
 <p>若要啟動長時間執行的查詢工作：</p>
 <h3 id="agent-platform-sdk-for-python_2">Agent Platform SDK for Python</h3>
 <pre><code class="language-python">import agentplatform
@@ -422,7 +443,7 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
   &quot;output_gcs_uri&quot;: &quot;gs://GCS_BUCKET_NAME/OUTPUT_FILE&quot;
 }'
 </code></pre>
-<h3 id="_11">檢查長時間執行查詢工作的狀態</h3>
+<h3 id="_12">檢查長時間執行查詢工作的狀態</h3>
 <p>若要檢查長時間執行查詢工作的狀態並擷取結果：</p>
 <h3 id="agent-platform-sdk_4">Agent Platform SDK</h3>
 <pre><code class="language-python">response = client.runtimes.check_query_job(
@@ -433,16 +454,16 @@ https://LOCATION-aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations
 )
 print(response)
 </code></pre>
-<h2 id="_12">後續步驟</h2>
+<h2 id="_13">後續步驟</h2>
 <ul>
 <li><a href="../../scale/runtime/use-an-agent.html">使用代理程式</a>。</li>
 <li><a href="../../optimize/evaluation/agent-evaluation.html">評估代理程式</a>。</li>
 <li><a href="../../scale/runtime/manage-deployed-agents.html">管理已部署的代理程式</a>。</li>
 <li><a href="../../resources/agent-support.html">取得支援</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent" target="_blank" rel="noopener">Use a Custom Agent</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-a-custom-agent" target="_blank" rel="noopener">Use a Custom Agent</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#_2">取得代理程式的執行個體</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#requests">requests</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_3">列出支援的操作</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#requests_1">requests</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_4">使用支援的操作查詢代理程式</a></li><li class="l3"><a href="#_5">查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#requests_2">requests</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#_6">從代理程式串流回應</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#requests_3">requests</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#_7">以非同步方式查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk-for-python">Agent Platform SDK for Python</a></li><li class="l3"><a href="#_8">以非同步方式從代理程式串流回應</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_1">Agent Platform SDK for Python</a></li><li class="l2"><a href="#_9">長時間執行的查詢工作</a></li><li class="l3"><a href="#_10">啟動長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_2">Agent Platform SDK for Python</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#_11">檢查長時間執行查詢工作的狀態</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l2"><a href="#_12">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#_2">取得代理程式的執行個體</a></li><li class="l3"><a href="#agent-platform-sdk">Agent Platform SDK</a></li><li class="l3"><a href="#requests">requests</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_3">列出支援的操作</a></li><li class="l3"><a href="#agent-platform-sdk_1">Agent Platform SDK</a></li><li class="l3"><a href="#requests_1">requests</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_4">使用支援的操作查詢代理程式</a></li><li class="l3"><a href="#_5">查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk_2">Agent Platform SDK</a></li><li class="l3"><a href="#requests_2">requests</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#_6">從代理程式串流回應</a></li><li class="l3"><a href="#agent-platform-sdk_3">Agent Platform SDK</a></li><li class="l3"><a href="#requests_3">requests</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l3"><a href="#_8">以非同步方式查詢代理程式</a></li><li class="l3"><a href="#agent-platform-sdk-for-python">Agent Platform SDK for Python</a></li><li class="l3"><a href="#_9">以非同步方式從代理程式串流回應</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_1">Agent Platform SDK for Python</a></li><li class="l2"><a href="#_10">長時間執行的查詢工作</a></li><li class="l3"><a href="#_11">啟動長時間執行的查詢工作</a></li><li class="l3"><a href="#agent-platform-sdk-for-python_2">Agent Platform SDK for Python</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l3"><a href="#_12">檢查長時間執行查詢工作的狀態</a></li><li class="l3"><a href="#agent-platform-sdk_4">Agent Platform SDK</a></li><li class="l2"><a href="#_13">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

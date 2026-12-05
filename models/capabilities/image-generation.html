@@ -148,27 +148,29 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 from io import BytesIO
 
 from google import genai
-from google.genai.types import GenerateContentConfig, Modality
+from google.genai.types import GenerateContentConfig, ImageConfig
 from PIL import Image
 
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-3.1-flash-image",
-    contents=("Generate an image of the Eiffel tower with fireworks in the background."),
+    model="gemini-nano-banana-2.1",
+    contents="Generate a high-contrast, grainy black and white street photography shot.",
     config=GenerateContentConfig(
-        response_modalities=[Modality.TEXT, Modality.IMAGE],
+        response_modalities=["IMAGE"],
+        image_config=ImageConfig(
+            aspect_ratio="3:2",
+            image_size="1K",
+        ),
     ),
 )
 for part in response.candidates[0].content.parts:
-    if part.text:
-        print(part.text)
-    elif part.inline_data:
+    if part.inline_data:
         image = Image.open(BytesIO((part.inline_data.data)))
         # Ensure the output directory exists
         output_dir = "output_folder"
         os.makedirs(output_dir, exist_ok=True)
-        image.save(os.path.join(output_dir, "example-image-eiffel-tower.png"))
+        image.save(os.path.join(output_dir, "example-image.png"))
 </code></pre>
 <h3 id="go">Go</h3>
 <p>瞭解如何安裝或更新 <a href="https://docs.cloud.google.com/vertex-ai/generative-ai/docs/sdks/overview">Go</a>。</p>
@@ -201,7 +203,7 @@ func generateMMFlashWithText(w io.Writer) error {
         return fmt.Errorf("failed to create genai client: %w", err)
     }
 
-    modelName := "gemini-2.5-flash-image"
+    modelName := "gemini-3.1-flash-lite-image"
     contents := []*genai.Content{
         {
             Parts: []*genai.Part{
@@ -480,19 +482,16 @@ export GOOGLE_GENAI_USE_ENTERPRISE=True
 </code></pre>
 <p><br /></p>
 <pre><code>from google import genai
-from google.genai.types import GenerateContentConfig, Modality
+from google.genai.types import GenerateContentConfig
 from PIL import Image
 from io import BytesIO
 
 client = genai.Client()
 
 response = client.models.generate_content(
-    model="gemini-3.1-flash-image",
-    contents=(
-        "Generate an illustrated recipe for a paella."
-        "Create images to go alongside the text as you generate the recipe"
-    ),
-    config=GenerateContentConfig(response_modalities=[Modality.TEXT, Modality.IMAGE]),
+    model="gemini-nano-banana-2.1",
+    contents="Generate an illustrated recipe for paella. Create images to go alongside the text as you generate the recipe.",
+    config=GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
 )
 with open("output_folder/paella-recipe.md", "w") as fp:
     for i, part in enumerate(response.candidates[0].content.parts):
@@ -626,7 +625,7 @@ func generateMMFlashTxtImgWithText(w io.Writer) error {
         return fmt.Errorf("failed to create genai client: %w", err)
     }
 
-    modelName := "gemini-2.5-flash-image"
+    modelName := "gemini-3.1-flash-lite-image"
     contents := []*genai.Content{
         {
             Parts: []*genai.Part{
@@ -906,7 +905,7 @@ async function generateImage(
 <p><a href="../../models/capabilities/gemini-image-responsible-ai.html">Gemini 圖片生成與負責任的 AI</a></p>
 </li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-generation" target="_blank" rel="noopener">Image Generation</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/capabilities/image-generation" target="_blank" rel="noopener">Image Generation</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">點按展開支援的模型</a></li><li class="l2"><a href="#_2">生成圖片</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#go">Go</a></li><li class="l3"><a href="#nodejs">Node.js</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_5">生成交錯的圖片與文字</a></li><li class="l3"><a href="#_6">點按展開支援的模型</a></li><li class="l3"><a href="#console_1">Console</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#java_1">Java</a></li><li class="l3"><a href="#go_1">Go</a></li><li class="l3"><a href="#nodejs_1">Node.js</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#cloud-storage">將生成的圖片儲存至 Cloud Storage</a></li><li class="l3"><a href="#_9">必要條件</a></li><li class="l3"><a href="#cloud-storage_1">送出啟用 Cloud Storage 輸出的請求</a></li><li class="l3"><a href="#_10">限制</a></li><li class="l2"><a href="#_11">後續步驟</a></li></ul></aside>
 </div>

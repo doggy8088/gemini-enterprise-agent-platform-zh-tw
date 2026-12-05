@@ -115,8 +115,16 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 支援全部三個端點。請查看從
 <a href="../models/google-models.html">Google 模型</a> 連結的各模型頁面，瞭解
 使用 Priority PayGo 時支援哪些端點。</p>
+<p>當您將 Priority PayGo 請求傳送至 <code>us</code> 或 <code>eu</code> 多區域端點時，機器學習（ML）處理會在該端點轄區的<a href="../resources/data-residency.html#ml-processing">資料落地</a>承諾下，保留在該轄區內。這項承諾在下列情況也適用：</p>
+<ul>
+<li>請求因該多區域沒有多餘的優先容量而降級至 Standard PayGo（<code>trafficType: ON_DEMAND</code>）。</li>
+<li>Provisioned Throughput 溢出流量以 <code>X-Vertex-AI-LLM-Shared-Request-Type: priority</code> 標頭傳送。</li>
+</ul>
+<p>如需支援區域與多區域 ML 處理的功能清單，請參閱<a href="../resources/supported-capabilities.html">支援的功能</a>。</p>
 <p>下列模型支援 Priority PayGo：</p>
 <ul>
+<li><a href="../models/gemini/4-neon.html"><code>gemini-4-neon</code></a></li>
+<li><a href="../models/gemini/4-neon.html#cyber"><code>gemini-4-neon-cyber-permissive</code></a></li>
 <li><a href="../models/gemini/4-hydrogen.html"><code>gemini-4-hydrogen</code></a></li>
 <li><a href="../models/gemini/4-carbon.html"><code>gemini-4-carbon</code></a></li>
 <li><a href="../models/gemini/4-carbon.html#cyber"><code>gemini-4-carbon-cyber-permissive</code></a></li>
@@ -400,9 +408,9 @@ Priority PayGo 處理，<code>trafficType</code> 欄位會設為
 </code></pre>
 <p><br /></p>
 <h2 id="_4">吞吐量限制</h2>
-<p>Priority PayGo 在機構層級為每個模型提供基準吞吐量限制：</p>
+<p>Priority PayGo 在機構層級為每個模型提供基準吞吐量限制，以經消耗率調整的 token 計算，每分鐘 token 數（TPM）：</p>
 <ul>
-<li><strong>Gemini Pro、Carbon 與 Argon 模型</strong>：每分鐘 10,000,000 個 token</li>
+<li><strong>Gemini Pro、Neon、Carbon 與 Argon 模型</strong>：每分鐘 10,000,000 個 token</li>
 <li><strong>Gemini Flash、Flash-Lite 與 Hydrogen 模型</strong>：每分鐘 50,000,000 個 token</li>
 </ul>
 <p>這些限制會立即提供給您的機構使用。沒有暖機
@@ -410,6 +418,12 @@ Priority PayGo 處理，<code>trafficType</code> 欄位會設為
 <a href="../models/standard-paygo.html#usage-tiers-and-throughput">Standard PayGo</a> 類似，
 模型系列顯示的吞吐量限制會獨立套用到該
 系列中的每個模型。</p>
+<p>這些 TPM 限制衡量的是<em>經消耗率調整的</em> token，而非原始 token 數量。Agent Platform 計算 token 用量的方式，與 Provisioned Throughput 使用的各模型<a href="../models/provisioned-throughput/measure-provisioned-throughput.html#gsu-burndown-rate">消耗率</a>相同：</p>
+<ul>
+<li><strong>快取的輸入 token</strong>：從隱式或顯式<a href="../models/context-cache/context-cache-overview.html">脈絡快取</a>讀取的內容，會以模型的快取消耗率按折扣費率計費。例如，快取折扣為 95% 時，每個快取的輸入 token 在計算 TPM 限制時只計為 0.05 個 token。快取命中可讓您在相同限制內處理更多的原始輸入 token。</li>
+<li><strong>輸出與多模態 token</strong>：輸出 token（包括思考 token）與非文字輸入 token，會以模型的消耗率乘數計費。</li>
+</ul>
+<p>如需各模型的確切乘數與快取折扣，請參閱<a href="../models/provisioned-throughput/supported-models.html">支援的模型與消耗率</a>。</p>
 <p>超出限制的流量不會自動降級。當容量
 可用時，Agent Platform 會繼續以優先方式處理該流量，
 並依 Priority PayGo 費率計費。只有在沒有多餘容量能以優先方式
@@ -431,7 +445,7 @@ Standard PayGo 費率計費。</p>
 <li>如要瞭解 Agent Platform 的配額與限制，請參閱 <a href="../models/quotas.html">Gemini Enterprise Agent Platform 配額與限制</a>。</li>
 <li>如要進一步瞭解 Google Cloud 配額與系統限制，請參閱 <a href="https://docs.cloud.google.com/docs/quotas/overview.md.txt">Cloud Quotas 文件</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo" target="_blank" rel="noopener">Priority Paygo</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo" target="_blank" rel="noopener">Priority Paygo</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#priority-paygo">何時使用 Priority PayGo</a></li><li class="l2"><a href="#_1">支援的模型與位置</a></li><li class="l2"><a href="#priority-paygo_1">使用 Priority PayGo</a></li><li class="l3"><a href="#priority-paygo-provisioned-throughput">使用 Priority PayGo，並以 Provisioned Throughput 為預設</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#priority-paygo_2">僅使用 Priority PayGo</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#priority-paygo_3">驗證 Priority PayGo 用量</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#_4">吞吐量限制</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
 </div>

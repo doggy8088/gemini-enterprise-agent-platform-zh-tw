@@ -127,12 +127,14 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <th>多講者</th>
 <th>串流</th>
 <th><a href="../../models/text-to-speech/voice-design.html">語音設計</a>（預覽版）</th>
+<th><a href="../../models/text-to-speech/voice-remixing.html">語音重混</a>（預覽版）</th>
 <th><a href="../../models/text-to-speech/voice-replication.html">語音複製</a>（預覽版）</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../models/gemini/3-8-flash-tts.html">Gemini 3.8 Flash TTS</a>（<code>gemini-3.8-flash-tts</code>）</td>
+<td>是</td>
 <td>是</td>
 <td>是</td>
 <td>是</td>
@@ -146,12 +148,14 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <td>是</td>
 <td>是</td>
 <td>是</td>
+<td>是</td>
 </tr>
 <tr>
 <td><a href="https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-3-1-flash-tts-preview">Gemini 3.1 Flash TTS Preview</a>（<code>gemini-3.1-flash-tts-preview</code>）</td>
 <td>是</td>
 <td>是</td>
 <td>是</td>
+<td>否</td>
 <td>否</td>
 <td>否</td>
 </tr>
@@ -162,12 +166,14 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <td>是</td>
 <td>否</td>
 <td>否</td>
+<td>否</td>
 </tr>
 <tr>
 <td><a href="https://docs.cloud.google.com/text-to-speech/docs/gemini-tts.md.txt#gemini-2-5-flash-tts">Gemini 2.5 Flash TTS</a>（<code>gemini-2.5-flash-tts</code>）</td>
 <td>是</td>
 <td>是</td>
 <td>是</td>
+<td>否</td>
 <td>否</td>
 <td>否</td>
 </tr>
@@ -219,7 +225,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>若要縮短串流請求的首段音訊延遲 (TTFA)，請使用 <code>us</code> 或 <code>eu</code> 多區域端點，而非 <code>global</code> 端點。<code>global</code> 端點會將請求路由至全球各區域，可能增加第一個音訊區塊送達前的網路延遲。</p>
 <blockquote>
 <p>[!NOTE]
-<strong>注意：</strong> 使用者自有的自訂語音（以語音設計或語音複製建立的語音）僅可在 <code>global</code> 位置使用。</p>
+<strong>注意：</strong> 使用者自有的自訂語音（以語音設計、語音重混或語音複製建立的語音）僅可在 <code>global</code> 位置使用。</p>
 </blockquote>
 <p>若要將請求導向區域端點，請在 SDK 中初始化用戶端時設定 <code>location="us"</code>（或 <code>location="eu"</code>），或將請求傳送至對應的多區域主機名稱（<code>https://aiplatform.us.rep.googleapis.com</code> 或 <code>https://aiplatform.eu.rep.googleapis.com</code>），並在 REST URL 中使用相符的位置路徑：</p>
 <h3 id="python">Python</h3>
@@ -272,7 +278,7 @@ with open(&quot;out.wav&quot;, &quot;wb&quot;) as f:
   }' | jq -r '.candidates[0].content.parts[0].inlineData.data' | base64 --decode &gt; out.wav
 </code></pre>
 <h2 id="tts">單一講者 TTS</h2>
-<p>若要將文字轉換為單一講者音訊，請在 <code>parts[].text</code> 中傳遞逐字稿，在 <code>parts[].speech_metadata</code> 中加入選用的回合層級風格，並在 <code>speechConfig.voiceConfig.voice</code> 中設定語音。<code>voice</code> 欄位接受<a href="../../models/text-to-speech/overview.html#prebuilt-voices">預建語音</a>名稱、<a href="../../models/text-to-speech/overview.html#voice-library">擴充語音庫</a>語音 ID、<a href="../../models/text-to-speech/voice-design.html">設計</a>或<a href="../../models/text-to-speech/voice-replication.html">複製</a>語音的 ID（<code>voice_...</code>），或選用的無狀態 <code>voicekey_...</code> 金鑰。</p>
+<p>若要將文字轉換為單一講者音訊，請在 <code>parts[].text</code> 中傳遞逐字稿，在 <code>parts[].speech_metadata</code> 中加入選用的回合層級風格，並在 <code>speechConfig.voiceConfig.voice</code> 中設定語音。<code>voice</code> 欄位接受<a href="../../models/text-to-speech/overview.html#prebuilt-voices">預建語音</a>名稱、<a href="../../models/text-to-speech/overview.html#voice-library">擴充語音庫</a>語音 ID、<a href="../../models/text-to-speech/voice-design.html">設計</a>、<a href="../../models/text-to-speech/voice-remixing.html">重混</a>，或<a href="../../models/text-to-speech/voice-replication.html">複製</a>語音的 ID（<code>voice_...</code>），或選用的無狀態 <code>voicekey_...</code> 金鑰。</p>
 <p>依預設，一元請求會傳回完整的 WAV 檔案（16 位元 PCM、24 kHz、單聲道），因此您可以將音訊位元組直接寫入 <code>.wav</code> 檔案。串流請求則傳回原始 PCM 區塊。如需詳細資訊與其他編碼，請參閱<a href="../../models/text-to-speech/overview.html#audio-output-formats">音訊輸出格式</a>。</p>
 <h3 id="_5">主控台</h3>
 <ol>
@@ -554,11 +560,12 @@ for chunk in response_stream:
 </ul>
 <p>如需更多指引，請參閱<a href="../../models/text-to-speech/prompting-guide.html">提示詞指南</a>。</p>
 <h2 id="_7">語音選項</h2>
-<p>Gemini 3.8 TTS 模型支援四種選取或建立語音的方式：</p>
+<p>Gemini 3.8 TTS 模型支援五種選取或建立語音的方式：</p>
 <ol>
 <li><strong><a href="../../models/text-to-speech/overview.html#prebuilt-voices">預建語音</a></strong>：30 個精心挑選的語音。</li>
 <li><strong><a href="../../models/text-to-speech/overview.html#voice-library">擴充語音庫</a></strong>：超過 2,000 個精心挑選的預設語音，涵蓋多種語言、地區口音與角色形象。</li>
 <li><strong><a href="../../models/text-to-speech/voice-design.html">語音設計</a></strong>（預覽版）：透過 Voices API 的 <code>create</code> 方法（Google Gen AI SDK 中的 <code>client.voices.create()</code>，或 <code>POST https://aiplatform.googleapis.com/v1beta1/projects/PROJECT_ID/locations/global/voices</code>），以自然語言描述建立自訂語音。將 <code>type</code> 設為 <code>VOICE_TYPE_PROMPTED</code>，並將 <code>store</code> 設為 <code>true</code>。回應會傳回已儲存的 <code>voice_...</code> ID 與該語音的範例。</li>
+<li><strong><a href="../../models/text-to-speech/voice-remixing.html">語音重混</a></strong>（預覽版）：使用相同的 <code>create</code> 方法，編輯現有語音以建立新的自訂語音。將 <code>type</code> 設為 <code>VOICE_TYPE_PROMPTED</code>、<code>store</code> 設為 <code>true</code>、<code>prompted.base_voice</code> 設為預建語音、擴充語音庫語音、設計語音或重混語音，並將 <code>prompted.input</code> 設為變更內容的描述。回應會傳回新的已儲存 <code>voice_...</code> ID 與該語音的範例。</li>
 <li><strong><a href="../../models/text-to-speech/voice-replication.html">語音複製</a></strong>（預覽版）：使用相同的 <code>create</code> 方法，根據參考音訊與同意音訊複製講者的語音。將 <code>type</code> 設為 <code>VOICE_TYPE_REPLICATED</code>。當 <code>store: true</code> 時，回應會傳回已儲存的 <code>voice_...</code> ID；當 <code>store: false</code> 時，則傳回無狀態的 <code>voicekey_...</code> 金鑰。</li>
 </ol>
 <h3 id="ttl">自訂語音的限制與 TTL</h3>
@@ -573,7 +580,7 @@ for chunk in response_stream:
 </thead>
 <tbody>
 <tr>
-<td><strong>已儲存語音</strong>（<code>voice_...</code>，設計或複製）</td>
+<td><strong>已儲存語音</strong>（<code>voice_...</code>，設計、重混或複製）</td>
 <td><code>store: true</code></td>
 <td>Voices API 的 <code>list</code>、<code>get</code> 與 <code>delete</code> 方法</td>
 <td><strong>最後使用後 1 年</strong></td>
@@ -586,7 +593,7 @@ for chunk in response_stream:
 </tr>
 </tbody>
 </table>
-<p>使用已儲存語音生成語音會重新起算其一年保留期，因此經常使用的語音不會到期。語音建立請求受每專案每分鐘配額限制。若超過限制，<code>create</code> 方法會傳回 <code>RESOURCE_EXHAUSTED</code> 錯誤。如需更多資訊，請參閱<a href="../../models/quotas.html">配額與系統限制</a>。</p>
+<p>使用已儲存語音生成語音，或將其作為重混的基礎語音，會重新起算其一年保留期，因此經常使用的語音不會到期。語音建立請求受每專案每分鐘配額限制。若超過限制，<code>create</code> 方法會傳回 <code>RESOURCE_EXHAUSTED</code> 錯誤。如需更多資訊，請參閱<a href="../../models/quotas.html">配額與系統限制</a>。</p>
 <h3 id="_8">資料儲存與保留</h3>
 <p>Google 會將您在建立已儲存語音時提供的輸入，連同由其衍生的語音成品，儲存並關聯至建立該語音的 Google Cloud 專案。</p>
 <p>當您根據講者的錄音建立<em>複製語音</em>時，會儲存下列內容：</p>
@@ -599,11 +606,16 @@ for chunk in response_stream:
 <li>您撰寫來描述語音的文字提示詞。</li>
 <li>模型根據該提示詞生成的語音音訊，作為該語音的參考。</li>
 </ul>
-<p>設計語音沒有同意音訊，因為它是根據描述生成，而非根據真人的錄音。</p>
+<p>當您根據基礎語音與文字提示詞建立<em>重混語音</em>時，會儲存下列內容：</p>
+<ul>
+<li>您撰寫來描述變更內容的文字提示詞。</li>
+<li>模型根據基礎語音與該提示詞生成的語音音訊，作為該語音的參考。</li>
+</ul>
+<p>設計或重混語音沒有同意音訊，因為它是根據描述生成，而非根據真人的錄音。</p>
 <p>儲存語音輸入是為了讓您的語音在模型更新後仍能持續運作。當底層模型更新時，語音成品會根據已儲存的輸入重新生成。如果某個語音找不到已儲存的輸入，其成品便無法重新生成，該語音將在模型更新後停止運作。屆時您必須重新建立該語音。</p>
 <p>已儲存的輸入僅用於在模型更新時重新生成語音。這些輸入在靜態儲存時會加密，並與建立該語音的專案隔離。</p>
 <h4 id="_9">保留期</h4>
-<p>語音及所有相關的已儲存資料，自您最後一次使用該語音合成語音起，最多保留一年（365 天）。保留期自您建立語音時開始起算，並在您每次傳送使用該語音的合成請求時重新起算。如果某個語音 365 天未使用，該語音、其已儲存的輸入與其衍生成品將被刪除。</p>
+<p>語音及所有相關的已儲存資料，自您最後一次使用該語音合成語音起，最多保留一年（365 天）。保留期自您建立語音時開始起算，並在您每次傳送使用該語音的合成請求，或將該語音作為重混的基礎語音時重新起算。如果某個語音 365 天未使用，該語音、其已儲存的輸入與其衍生成品將被刪除。</p>
 <h4 id="_10">由客戶刪除</h4>
 <p>您可以隨時使用 Voices API 的 <a href="../../models/text-to-speech/voice-design.html#manage"><code>delete</code> 方法</a>刪除語音。刪除語音會一併刪除其已儲存的輸入與衍生成品。刪除擁有該語音的 Google Cloud 專案也會將其刪除，並遵循標準的專案刪除程序。</p>
 <h3 id="_11">預建語音</h3>
@@ -644,7 +656,7 @@ for chunk in response_stream:
 <p>除了 30 個預建語音之外，擴充語音庫還提供超過 2,000 個精心挑選的預設語音，涵蓋多種語言、地區口音、角色形象與使用情境，例如有聲書、對話式代理程式與新聞。若要使用語音庫中的語音，請將其 ID 傳遞至 <code>speechConfig.voiceConfig.voice</code>，方式與傳遞預建語音名稱相同。</p>
 <p>若要瀏覽語音庫，請呼叫 Voices API 的 <code>list</code> 方法（<code>ListVoices</code>）。它會先傳回儲存在您專案中的自訂語音，接著是預建語音與擴充語音庫語音。每個語音庫語音都包含其 <code>id</code> 以及中繼資料，例如 <code>language_code</code>、<code>accent</code>、<code>gender</code>、<code>pitch</code>、<code>persona</code> 與 <code>description</code>。若要縮小結果範圍，請使用下列篩選條件：</p>
 <ul>
-<li><code>type</code>：語音來源：預建與語音庫語音為 <code>prebuilt</code>，設計語音為 <code>prompted</code>，複製語音為 <code>replicated</code>。如果您傳遞多個值，該方法會傳回符合其中任一值的語音。</li>
+<li><code>type</code>：語音來源：預建與語音庫語音為 <code>prebuilt</code>，設計與重混語音為 <code>prompted</code>，複製語音為 <code>replicated</code>。如果您傳遞多個值，該方法會傳回符合其中任一值的語音。</li>
 <li><code>search</code>：要比對的文字，不區分大小寫，會與每個語音的顯示名稱與描述比對。</li>
 </ul>
 <p>下列範例在語音庫中搜尋旁白語音：</p>
@@ -1440,7 +1452,7 @@ with open(&quot;out.mulaw&quot;, &quot;wb&quot;) as f:
 <li>以<a href="../../models/text-to-speech/voice-replication.html">語音複製</a>（預覽版）複製講者的語音。</li>
 <li>在 <a href="../../models/gemini/3-8-flash-tts.html">Gemini 3.8 Flash TTS</a> 與 <a href="../../models/gemini/3-8-flash-lite-tts.html">Gemini 3.8 Flash-Lite TTS</a> 模型頁面查看模型規格。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview" target="_blank" rel="noopener">Overview</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/overview" target="_blank" rel="noopener">Overview</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">支援的模型</a></li><li class="l3"><a href="#_2">何時使用哪個模型</a></li><li class="l2"><a href="#_3">開始之前</a></li><li class="l3"><a href="#_4">可用位置與區域端點</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#tts">單一講者 TTS</a></li><li class="l3"><a href="#_5">主控台</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#tts_1">單一講者串流 TTS</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l2"><a href="#tts_2">多講者 TTS</a></li><li class="l3"><a href="#python_3">Python</a></li><li class="l3"><a href="#rest_3">REST</a></li><li class="l2"><a href="#tts_3">多講者串流 TTS</a></li><li class="l3"><a href="#python_4">Python</a></li><li class="l3"><a href="#rest_4">REST</a></li><li class="l2"><a href="#_6">以中繼資料與標籤控制語音風格</a></li><li class="l2"><a href="#_7">語音選項</a></li><li class="l3"><a href="#ttl">自訂語音的限制與 TTL</a></li><li class="l3"><a href="#_8">資料儲存與保留</a></li><li class="l3"><a href="#_11">預建語音</a></li><li class="l3"><a href="#_12">擴充語音庫</a></li><li class="l3"><a href="#python_5">Python</a></li><li class="l3"><a href="#rest_5">REST</a></li><li class="l2"><a href="#_13">音訊輸出格式</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l3"><a href="#rest_6">REST</a></li><li class="l2"><a href="#_14">支援的語言</a></li><li class="l2"><a href="#_15">限制</a></li><li class="l2"><a href="#_16">後續步驟</a></li></ul></aside>
 </div>

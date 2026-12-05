@@ -114,6 +114,8 @@ Terms</a>.</p>
 檔案包含一組發現結果陣列，例如下列內容：</p>
 <pre><code class="language-json">[
   {
+    &quot;source_id&quot;: &quot;wiz-issue-001&quot;,
+    &quot;scanner&quot;: &quot;Wiz Green Agent&quot;,
     &quot;file_path&quot;: &quot;src/auth/session_manager.py&quot;,
     &quot;start_line&quot;: 42,
     &quot;end_line&quot;: 47,
@@ -121,24 +123,61 @@ Terms</a>.</p>
     &quot;title&quot;: &quot;SQL Injection&quot;,
     &quot;message&quot;: &quot;Raw user input concatenated in SQL query&quot;,
     &quot;severity&quot;: &quot;HIGH&quot;,
-    &quot;vuln_type&quot;: &quot;CWE-89&quot;
+    &quot;scanner_severity&quot;: &quot;HIGH&quot;,
+    &quot;vuln_type&quot;: &quot;CWE-89&quot;,
+    &quot;labels&quot;: [&quot;SAST&quot;, &quot;REACHABLE&quot;],
+    &quot;triage_status&quot;: &quot;OPEN&quot;,
+    &quot;remediation&quot;: [
+      &quot;Replace string concatenation with parameterized query bindings.&quot;
+    ],
+    &quot;suppression_guidance&quot;: &quot;&quot;
   }
 ]
 </code></pre>
-<p>每個發現結果包含下列欄位：</p>
+<p>每個發現結果支援下列欄位：</p>
 <ul>
-<li><code>file_path</code>（必填）：受影響檔案的路徑。</li>
+<li><code>file_path</code>（必填）：專案目錄內受影響檔案的路徑。</li>
 <li><code>start_line</code> 與 <code>end_line</code>：弱點程式碼的起始行與結束行。一個發現結果可以橫跨多行。若只有單行，您可以設定 <code>line</code>，而不使用 <code>start_line</code> 與 <code>end_line</code>。</li>
 <li><code>snippet</code>：弱點程式碼。如果發現結果既沒有行範圍，也沒有程式碼片段，它會涵蓋整個檔案，且 <code>cm fix</code> 會在檔案中搜尋弱點程式碼。</li>
-<li><code>title</code>、<code>message</code>、<code>analysis</code> 與 <code>vuln_type</code>：發現結果的說明。每個發現結果至少需要其中一個欄位。</li>
-<li><code>severity</code>：<code>CRITICAL</code>、<code>HIGH</code>、<code>MEDIUM</code> 或 <code>LOW</code>。預設值為 <code>MEDIUM</code>。</li>
+<li><code>title</code>、<code>message</code>、<code>analysis</code>、<code>vuln_type</code> 與 <code>vuln_id</code>：發現結果的說明。每個發現結果至少需要其中一個欄位。</li>
+<li><code>severity</code>：<code>CRITICAL</code>、<code>HIGH</code>、<code>MEDIUM</code>、<code>LOW</code> 或 <code>INFO</code>。預設值為 <code>MEDIUM</code>。</li>
+<li><code>source_id</code>（別名：<code>external_id</code>、<code>id</code>、<code>rule_id</code>、<code>ruleId</code>）：<code>cm report import --format json</code> 會連同產生的 <code>finding_id</code> 一併傳回的外部掃描器識別碼。</li>
+<li><code>scanner</code>（別名：<code>source</code>）、<code>scanner_severity</code>（別名：<code>external_severity</code>）、<code>labels</code>（別名：<code>tags</code>）、<code>triage_status</code>（別名：<code>triage</code>、<code>verdict</code>）、<code>remediation</code>（別名：<code>remediation_guidance</code>、<code>remediation_steps</code>、<code>recommendation</code>）與 <code>suppression_guidance</code>（別名：<code>suppression</code>、<code>suppression_steps</code>）：外部掃描器的分類與修補中繼資料。CodeMender 會將這些欄位保留在發現結果的分析中，並轉送給 <code>cm fix</code>，讓修補代理程式看到掃描器嚴重程度、標籤、修補步驟與抑制指引。</li>
 </ul>
-<p>您也可以匯入 SARIF 2.1.0 報告或 CSV 檔案。CSV 檔案需要
-標題列，其中包含 <code>file_path</code> 以及至少一個其他欄位，例如
-您以 <code>cm report --format csv</code> 匯出的檔案。如要查看您的 CLI 版本支援的格式，請執行 <code>cm report import --help</code>。</p>
+<p>您也可以匯入 SARIF 2.1.0 報告或 CSV 檔案。對於 SARIF 檔案，CodeMender 會讀取 <code>result.properties</code>（<code>id</code>、<code>external_id</code>、<code>source_id</code>、<code>severity</code>、<code>labels</code>、<code>tags</code>、<code>triage_status</code>、<code>remediation</code>、<code>suppression_guidance</code>）、<code>result.guid</code>、<code>result.ruleId</code>、<code>result.suppressions</code>、<code>run.tool.driver.name</code>，以及相符的 <code>rules[].help</code> 中繼資料。CSV 檔案需要標題列，其中包含 <code>file_path</code> 以及至少一個其他欄位，例如您以 <code>cm report --format csv</code> 匯出的檔案。如要查看您的 CLI 版本支援的格式，請執行 <code>cm report import --help</code>。</p>
 <p>執行匯入指令：</p>
 <pre><code class="language-bash">cm report import --file ./findings.json
 </code></pre>
+<h3 id="cicd-json">為 CI/CD 關聯輸出 JSON 對應</h3>
+<p>在自動化管線中，傳遞 <code>--format json</code> 來列印結構化對應，將每個輸入發現結果以 0 為起始的 <code>input_index</code> 與外部 <code>source_id</code> 對應至其已保存的 CodeMender <code>finding_id</code>：</p>
+<pre><code class="language-bash">cm report import --file ./findings.json --project-dir . --format json
+</code></pre>
+<p>使用 <code>--format json</code> 時，警告與略過發現結果的通知會輸出至標準錯誤，因此標準輸出只包含 JSON 承載：</p>
+<pre><code class="language-json">{
+  &quot;session_id&quot;: &quot;import_1732995000&quot;,
+  &quot;imported_count&quot;: 1,
+  &quot;findings&quot;: [
+    {
+      &quot;input_index&quot;: 0,
+      &quot;source_id&quot;: &quot;wiz-issue-001&quot;,
+      &quot;file_path&quot;: &quot;src/auth/session_manager.py&quot;,
+      &quot;line&quot;: 42,
+      &quot;start_line&quot;: 42,
+      &quot;end_line&quot;: 47,
+      &quot;severity&quot;: &quot;HIGH&quot;,
+      &quot;title&quot;: &quot;SQL Injection&quot;,
+      &quot;finding_id&quot;: &quot;d4a8e2bc-1234-4567-89ab-cdef01234567&quot;,
+      &quot;status&quot;: &quot;OPEN&quot;
+    }
+  ]
+}
+</code></pre>
+<p>如果發現結果已存在於本機資料庫中，<code>finding_id</code> 會傳回現有的去重後 ID，<code>status</code> 則反映其儲存狀態。您可以將輸出直接透過管道傳給 <code>jq</code> 與 <code>cm fix</code>：</p>
+<pre><code class="language-bash">FINDING_ID=$(cm report import -f ./findings.json --format json \
+    | jq -r '.findings[0].finding_id')
+cm fix &quot;$FINDING_ID&quot; --yes
+</code></pre>
+<p>如需完整的 GitHub Actions 工作流程（匯入 Wiz Green Agent 發現結果、轉送完整分類上下文、以存放區測試驗證修補程式，並尊重不修補的抑制結果），請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/integrate-with-cicd#wiz-github-actions">使用 GitHub Actions 修補 Wiz 發現結果</a>。</p>
 <h3 id="_2">互動式匯入模式</h3>
 <p>如果您沒有 JSON 檔案，可以在不使用 <code>--file</code> 旗標的情況下執行匯入指令，進入終端機中的互動式精靈：</p>
 <pre><code class="language-bash">cm report import
@@ -147,17 +186,17 @@ Terms</a>.</p>
 <h2 id="_3">處理已匯入的發現結果</h2>
 <p>匯入外部發現結果後：</p>
 <ol>
-<li>執行 <code>cm report</code> 查看已註冊發現結果的清單，並取得其產生的 <code>&lt;finding-id&gt;</code> 值。</li>
-<li>對已匯入的發現結果執行驗證，以產生概念驗證攻擊程式：</li>
+<li>使用 <code>cm report import --format json</code> 傳回的 <code>finding_id</code> 值，或執行 <code>cm report</code> 列出已註冊的發現結果並取得其 <code>&lt;finding-id&gt;</code> 值。</li>
+<li>選用：對已匯入的發現結果執行驗證，以產生概念驗證攻擊程式：</li>
 </ol>
 <p><code>bash
    cm verify FINDING_ID</code>
 3. 為該發現結果產生並驗證安全性修補程式：</p>
 <p><code>bash
    cm fix FINDING_ID</code></p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/import-findings" target="_blank" rel="noopener">Import Findings</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/import-findings" target="_blank" rel="noopener">Import Findings</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">匯入安全性報告</a></li><li class="l3"><a href="#json">匯入 JSON 發現結果檔案</a></li><li class="l3"><a href="#_2">互動式匯入模式</a></li><li class="l2"><a href="#_3">處理已匯入的發現結果</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">匯入安全性報告</a></li><li class="l3"><a href="#json">匯入 JSON 發現結果檔案</a></li><li class="l3"><a href="#cicd-json">為 CI/CD 關聯輸出 JSON 對應</a></li><li class="l3"><a href="#_2">互動式匯入模式</a></li><li class="l2"><a href="#_3">處理已匯入的發現結果</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

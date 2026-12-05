@@ -115,7 +115,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>在使用下列任何請求資料之前，請先進行以下替換：</p>
 <ul>
 <li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
-<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。 .</li>
+<li><var translate="no">PROJECT_ID</var>：您的 <a href="https://docs.cloud.google.com/resource-manager/docs/creating-managing-projects.md.txt#identifiers">專案 ID</a>。</li>
 <li><var translate="no">ENDPOINT_NAME</var>：端點的顯示名稱。</li>
 </ul>
 <p>HTTP 方法與網址：</p>
@@ -196,7 +196,8 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
 <li><var translate="no">LOCATION_ID</var>：您使用 Agent Platform 的區域。</li>
 <li><var translate="no">MODEL_ID</var>：要部署的模型的 ID。</li>
 <li><var translate="no">DEPLOYED_MODEL_NAME</var>：<code>DeployedModel</code> 的名稱。您也可以使用 <code>Model</code> 的顯示名稱作為 <code>DeployedModel</code> 的名稱。</li>
-<li><var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。</li>
+<li><var translate="no">MACHINE_TYPE</var>：選用。此部署中每個節點使用的機器資源，預設設定為 <code>n1-standard-2</code>。<a href="../../machine-learning/predictions/configure-compute.html">進一步瞭解機器類型。</a></li>
+<li><var translate="no">MIN_REPLICA_COUNT</var>：此部署的節點數量下限。節點數量可視推論負載需要增加或減少，最多不超過節點數量上限，最少不低於此節點數量。此值必須大於或等於 1。如果省略 <code>--min-replica-count</code> 旗標，值預設為 1。</li>
 <li><var translate="no">MAX_REPLICA_COUNT</var>：此部署的節點數量上限。節點數量可視推論負載需要增加或減少，最多不超過此節點數量，最少不低於節點數量下限。如果省略 <code>--max-replica-count</code> 旗標，節點數量上限會設為 <code>--min-replica-count</code> 的值。</li>
 </ul>
 <p>請執行</p>
@@ -211,6 +212,7 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID \
   --model=MODEL_ID \
   --display-name=DEPLOYED_MODEL_NAME \
+  --machine-type=MACHINE_TYPE \
   --min-replica-count=MIN_REPLICA_COUNT \
   --max-replica-count=MAX_REPLICA_COUNT \
   --traffic-split=0=100
@@ -224,6 +226,7 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID `
   --model=MODEL_ID `
   --display-name=DEPLOYED_MODEL_NAME `
+  --machine-type=MACHINE_TYPE `
   --min-replica-count=MIN_REPLICA_COUNT `
   --max-replica-count=MAX_REPLICA_COUNT `
   --traffic-split=0=100
@@ -237,6 +240,7 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID ^
   --model=MODEL_ID ^
   --display-name=DEPLOYED_MODEL_NAME ^
+  --machine-type=MACHINE_TYPE ^
   --min-replica-count=MIN_REPLICA_COUNT ^
   --max-replica-count=MAX_REPLICA_COUNT ^
   --traffic-split=0=100
@@ -260,6 +264,7 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID \
   --model=MODEL_ID \
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE \
   --min-replica-count=MIN_REPLICA_COUNT \
   --max-replica-count=MAX_REPLICA_COUNT \
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
@@ -273,6 +278,7 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID `
   --model=MODEL_ID `
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE `
   --min-replica-count=MIN_REPLICA_COUNT `
   --max-replica-count=MAX_REPLICA_COUNT `
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
@@ -286,10 +292,63 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
   --region=LOCATION_ID ^
   --model=MODEL_ID ^
   --display-name=DEPLOYED_MODEL_NAME \ 
+  --machine-type=MACHINE_TYPE ^
   --min-replica-count=MIN_REPLICA_COUNT ^
   --max-replica-count=MAX_REPLICA_COUNT ^
   --traffic-split=0=20,OLD_DEPLOYED_MODEL_ID=80
 </code></pre>
+<h4 id="gpu">指定 GPU</h4>
+<p>您可以選擇在 <code>DeployedModel</code> 的每個節點上使用 GPU，以加速提供預測。不過，GPU 只對特定類型的機器學習模型有用。<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/configure-compute#gpus">瞭解何時使用 GPU，以及哪些 GPU 設定適用於每種機器類型。</a></p>
+<p>使用 <code>--accelerator</code> 旗標指定要使用的 GPU 種類，以及每個副本要使用的 GPU 數量。例如，如要在每個節點上使用 2 個 NVIDIA Tesla T4 GPU，請執行下列指令：</p>
+<p>請執行</p>
+<p><a href="https://docs.cloud.google.com/sdk/gcloud/reference/ai/endpoints/deploy-model.md.txt">gcloud ai endpoints deploy-model</a></p>
+<p>指令：</p>
+<h4 id="linuxmacos-cloud-shell_2">Linux、macOS 或 Cloud Shell</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID\
+  --region=LOCATION_ID \
+  --model=MODEL_ID \
+  --display-name=DEPLOYED_MODEL_NAME \
+  --machine-type=MACHINE_TYPE \
+  --accelerator=count=2,type=nvidia-tesla-t4 \
+  --min-replica-count=MIN_REPLICA_COUNT \
+  --max-replica-count=MAX_REPLICA_COUNT \
+  --traffic-split=0=100
+</code></pre>
+<h4 id="windowspowershell_2">Windows（PowerShell）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID`
+  --region=LOCATION_ID `
+  --model=MODEL_ID `
+  --display-name=DEPLOYED_MODEL_NAME `
+  --machine-type=MACHINE_TYPE `
+  --accelerator=count=2,type=nvidia-tesla-t4 `
+  --min-replica-count=MIN_REPLICA_COUNT `
+  --max-replica-count=MAX_REPLICA_COUNT `
+  --traffic-split=0=100
+</code></pre>
+<h4 id="windowscmdexe_2">Windows（cmd.exe）</h4>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 請確認您已透過執行 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/init">gcloud init</a>；或 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/auth/login.md.txt">gcloud auth login</a> 與 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/config/set.md.txt">gcloud config set project</a>，使用驗證與專案初始化 Google Cloud CLI。</p>
+</blockquote>
+<pre><code class="language-bash">gcloud ai endpoints deploy-model ENDPOINT_ID^
+  --region=LOCATION_ID ^
+  --model=MODEL_ID ^
+  --display-name=DEPLOYED_MODEL_NAME ^
+  --machine-type=MACHINE_TYPE ^
+  --accelerator=count=2,type=nvidia-tesla-t4 ^
+  --min-replica-count=MIN_REPLICA_COUNT ^
+  --max-replica-count=MAX_REPLICA_COUNT ^
+  --traffic-split=0=100
+</code></pre>
+<p>如果您使用 GPU，<code>DeployedModel</code> 就不會根據預測流量自動擴縮，而是始終以您使用 <code>--min-replica-count</code> 旗標指定的節點數量執行。</p>
 <h3 id="rest_1">REST</h3>
 <p>部署模型。</p>
 <p>在使用下列任何請求資料之前，請先進行以下替換：</p>
@@ -319,21 +378,21 @@ endpoint_id = endpoint.name.split(&quot;/&quot;)[-1]
     &quot;model&quot;: &quot;projects/PROJECT/locations/us-central1/models/MODEL_ID&quot;,
     &quot;displayName&quot;: &quot;DEPLOYED_MODEL_NAME&quot;,
     &quot;dedicatedResources&quot;: {
-       &quot;machineSpec&quot;: {
-         &quot;machineType&quot;: &quot;MACHINE_TYPE&quot;,
-         &quot;acceleratorType&quot;: &quot;ACCELERATOR_TYPE&quot;,
-         &quot;acceleratorCount&quot;: &quot;ACCELERATOR_COUNT&quot;
-       },
-       &quot;minReplicaCount&quot;: MIN_REPLICA_COUNT,
-       &quot;maxReplicaCount&quot;: MAX_REPLICA_COUNT,
-       &quot;requiredReplicaCount&quot;: REQUIRED_REPLICA_COUNT
-     },
+      &quot;machineSpec&quot;: {
+        &quot;machineType&quot;: &quot;MACHINE_TYPE&quot;,
+        &quot;acceleratorType&quot;: &quot;ACCELERATOR_TYPE&quot;,
+        &quot;acceleratorCount&quot;: &quot;ACCELERATOR_COUNT&quot;
+      },
+      &quot;minReplicaCount&quot;: MIN_REPLICA_COUNT,
+      &quot;maxReplicaCount&quot;: MAX_REPLICA_COUNT,
+      &quot;requiredReplicaCount&quot;: REQUIRED_REPLICA_COUNT
+    }
   },
   &quot;trafficSplit&quot;: {
     &quot;0&quot;: TRAFFIC_SPLIT_THIS_MODEL,
     &quot;DEPLOYED_MODEL_ID_1&quot;: TRAFFIC_SPLIT_MODEL_1,
     &quot;DEPLOYED_MODEL_ID_2&quot;: TRAFFIC_SPLIT_MODEL_2
-  },
+  }
 }
 </code></pre>
 <p>如要傳送請求，請展開下列其中一個選項：</p>
@@ -517,7 +576,7 @@ public class DeployModelCustomTrainedModelSample {
 <li>瞭解如何 <a href="../../machine-learning/predictions/get-online-predictions.html">取得線上推論</a>。</li>
 <li>瞭解 <a href="../../machine-learning/predictions/using-private-endpoints.html">私人端點</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api" target="_blank" rel="noopener">Deploy a model by using the gcloud CLI or Gemini Enterprise API</a>｜最後更新：2026-11-23</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/deploy-model-api" target="_blank" rel="noopener">Deploy a model by using the gcloud CLI or Gemini Enterprise API</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#id">取得端點 ID</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#python">Python</a></li><li class="l2"><a href="#_1">部署模型</a></li><li class="l3"><a href="#gcloud_1">gcloud</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#java">Java</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l2"><a href="#_3">取得作業狀態</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
 </div>

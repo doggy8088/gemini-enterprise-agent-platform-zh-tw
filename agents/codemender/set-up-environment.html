@@ -127,6 +127,7 @@ Terms</a>.</p>
 <p>如要執行 CLI 指令，使用者應指派下列 IAM 角色：</p>
 <ul>
 <li><strong>Agent Platform User</strong>（<code>roles/aiplatform.user</code>）--- 允許使用者建立、串流及管理進行中的工作階段。</li>
+<li><strong><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/serviceusage.md.txt#serviceusage.serviceUsageConsumer">Service Usage Consumer</a></strong>（<code>roles/serviceusage.serviceUsageConsumer</code>）--- 讓 CLI 取得您專案的功能更新與目前的模型清單。沒有此角色時，CLI 會使用其內建設定與模型清單，且 <code>cm health</code> 會顯示授予該角色的指令。Owner 與 Editor 角色已包含所需權限。</li>
 </ul>
 <h3 id="codemender-cli">下載並安裝 CodeMender CLI</h3>
 <p>CodeMender CLI 執行檔託管於 Artifact Registry。請選擇您作業系統的分頁，下載並安裝 CLI。</p>
@@ -298,10 +299,13 @@ Terms</a>.</p>
 <p>將 <code>PROJECT_ID</code> 換成您的 Google Cloud 專案 ID。</p>
 <h2 id="_3">初始化工作區</h2>
 <p>設定好憑證與目標專案後，下一步是在本機環境中初始化 CodeMender。初始化 CodeMender 會建立狀態追蹤檔案，並建立與雲端託管推理引擎的連線設定，藉此準備您的本機工作區。</p>
-<p>從程式碼集的根目錄執行 <code>cm init</code>，建立本機狀態追蹤檔案並建立基準設定：</p>
+<p>從程式碼集的根目錄執行 <code>cm init</code>，建立本機狀態追蹤檔案並在 <code>~/.codemender/config.yaml</code> 中建立基準設定：</p>
 <pre><code class="language-bash">cm init
 </code></pre>
-<p>使用 <code>--verify</code> 旗標測試與雲端託管推理引擎的連線，並驗證工作區設定：</p>
+<p>如要建立存放庫範圍的 <code>.codemender/config.yaml</code> 檔案，放在您可以提交至版本控制並與團隊共用的<a href="../../agents/codemender/set-up-environment.html#project-root">專案根目錄</a>，請執行 <code>cm init --project</code>：</p>
+<pre><code class="language-bash">cm init --project
+</code></pre>
+<p>使用 <code>--verify</code> 旗標測試與雲端託管推理引擎的連線，並驗證工作區與專案設定：</p>
 <pre><code class="language-bash">cm init --verify
 </code></pre>
 <blockquote>
@@ -390,8 +394,8 @@ Terms</a>.</p>
 <p>由於託管 AI 代理程式會使用您的本機常駐程式用戶端執行本機指令（例如建置程式碼、執行測試或編輯檔案），此設定檔就是界定代理程式可以做什麼、不可以做什麼的邊界。</p>
 <h3 id="_5">用法</h3>
 <ul>
-<li><strong>位置：</strong>根據預設，CLI 從 <code>~/.codemender/config.yaml</code> 讀取此檔案。您可以設定 <code>CM_HOME</code> 環境變數，覆寫工作區與設定目錄（例如 <code>CM_HOME=/path/to/custom/dir</code>，即讀取 <code>/path/to/custom/dir/config.yaml</code>）。</li>
-<li><strong>執行：</strong>當您執行 <code>cm find</code>、<code>cm verify</code> 或 <code>cm fix</code> 等指令時，本機用戶端會讀取此檔案，設定安全參數、套用系統略過設定，並指定要忽略哪些檔案或目錄。</li>
+<li><strong>位置：</strong>根據預設，CLI 從 <code>~/.codemender/config.yaml</code> 讀取您的使用者層級設定。您可以設定 <code>CM_HOME</code> 環境變數，覆寫工作區與設定目錄（例如 <code>CM_HOME=/path/to/custom/dir</code>，即讀取 <code>/path/to/custom/dir/config.yaml</code>）。此外，當您在存放庫內執行 CodeMender，且該存放庫的專案根目錄包含 <code>.codemender/config.yaml</code> 檔案時，CLI 會使用方向性安全性合併規則，將該<a href="../../agents/codemender/set-up-environment.html#project-configuration">專案範圍設定</a>疊加到您的使用者設定之上。</li>
+<li><strong>執行：</strong>當您執行 <code>cm find</code>、<code>cm verify</code> 或 <code>cm fix</code> 等指令時，本機用戶端會讀取這些檔案，設定安全參數、套用系統略過設定，並指定要忽略哪些檔案或目錄。如要在某次執行中忽略 <code>.codemender/config.yaml</code>，請傳入 <code>--no-project-config</code> 或設定 <code>CM_IGNORE_PROJECT_CONFIG=true</code>。</li>
 </ul>
 <h3 id="_6">核心預設設定</h3>
 <p>核心預設參數的意義如下：</p>
@@ -525,8 +529,78 @@ Terms</a>.</p>
 不會略過此警告。如要略過，請傳入 <code>--bypass-warning</code>。在
 沒有 <code>--bypass-warning</code> 的非互動式環境中，<code>cm</code> 會以
 <code>warning not acknowledged</code> 失敗。<code>cm find</code> 在沙箱啟用且使用預設 <code>permissive-closed</code> 網路設定檔時，會略過此警告。</p>
+<h3 id="codemender">CodeMender 如何尋找您的專案根目錄</h3>
+<p>CodeMender 從目標路徑（或目前目錄）開始，向上尋找至您的主目錄。它會使用下列清單中的第一個相符項目：</p>
+<ol>
+<li>最近一個包含 <code>.git</code>、<code>.hg</code>、<code>.svn</code>、<code>MODULE.bazel</code>、<code>WORKSPACE.bazel</code> 或 <code>WORKSPACE</code> 的目錄。</li>
+<li>如果沒有這類標記，則為包含建置檔案（例如 <code>go.mod</code>、<code>package.json</code>、<code>pom.xml</code>、<code>Makefile</code> 或 <code>.gitignore</code>）的最高層目錄。</li>
+<li>如果兩者皆不存在，則為最近一個包含 <code>.cm_project</code>、<code>.codemender/config.yaml</code> 或 <code>.codemender/command_policy.yaml</code> 的目錄。</li>
+<li>如果皆無相符項目，則為目標目錄。</li>
+</ol>
+<p>如果 <code>~/.codemender/config.yaml</code> 中 <code>project_paths</code> 的某個路徑包含目標，CodeMender 會改用該路徑。</p>
+<p>在 Git 或 Mercurial 存放庫中，專案根目錄一定是存放庫根目錄。</p>
+<h3 id="codemenderconfigyaml">專案範圍設定（<code>.codemender/config.yaml</code>）</h3>
+<p>如要在團隊間共用存放庫專屬的掃描規則、建置指令與更嚴格的安全性設定，而不覆寫每位開發人員的 <code>~/.codemender/config.yaml</code> 檔案，您可以將 <code>.codemender/config.yaml</code> 檔案簽入存放庫根目錄。</p>
+<p>在所屬的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment#project-root">專案根目錄</a>產生一份入門用的 <code>.codemender/config.yaml</code> 範本：</p>
+<pre><code class="language-bash">cm init --project
+</code></pre>
+<p>當您執行 <code>cm find</code>、<code>cm verify</code>、<code>cm fix</code>、<code>cm build</code>、<code>cm session resume</code>、<code>cm report</code> 或 <code>cm vcs</code> 子指令時，CodeMender 會解析<a href="../../agents/codemender/set-up-environment.html#project-root">專案根目錄</a>。如果該專案根目錄包含 <code>.codemender/config.yaml</code>，CodeMender 會在套用環境變數與 CLI 旗標之前，將其疊加到您的 <code>~/.codemender/config.yaml</code> 檔案之上。</p>
+<p>由於 <code>.codemender/config.yaml</code> 位於已複製的存放庫內，CodeMender 會強制執行方向性合併規則，讓存放庫設定檔可以收緊安全性邊界或自訂掃描範圍，但無法弱化您的本機沙箱或確認設定。下表說明 CodeMender 如何將專案 <code>.codemender/config.yaml</code> 檔案中的每個欄位，與您的使用者 <code>~/.codemender/config.yaml</code> 檔案合併：</p>
+<table>
+<thead>
+<tr>
+<th>合併規則</th>
+<th>設定欄位</th>
+<th>行為</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>取代（<code>replace</code>）</strong></td>
+<td><code>output.format</code>、<code>output.plain</code>、<code>vcs.type</code>、<code>tools.cleanup_candidate_branches</code>、<code>scan.incremental</code></td>
+<td>當專案值已設定時，以專案值取代使用者設定值。<code>vcs.type</code> 僅允許 <code>"git"</code> 或 <code>"mercurial"</code>（<code>"custom"</code> 會被封鎖並顯示警告，其他未知的 <code>output.format</code> 或 <code>vcs.type</code> 值則會讓指令失敗）。</td>
+</tr>
+<tr>
+<td><strong>預設值（<code>default</code>）</strong></td>
+<td><code>team_id</code></td>
+<td>僅在 <code>~/.codemender/config.yaml</code>、環境變數或 CLI 旗標中未明確設定 <code>team_id</code> 時，才套用專案值。無效的 <code>team_id</code> 會讓指令失敗。</td>
+</tr>
+<tr>
+<td><strong>加法聯集（<code>union</code>）</strong></td>
+<td><code>scan.extensions.include</code>、<code>scan.extensions.exclude</code>、<code>scan.exclude_dirs</code>、<code>security.protected_files</code></td>
+<td>將 <code>.codemender/config.yaml</code> 中不重複的項目附加到使用者清單。敏感的密鑰副檔名（<code>.env</code>、<code>.pem</code>、<code>.key</code>、<code>.p12</code>、<code>.pfx</code>、<code>.crt</code> 與 <code>.credentials</code>）不得出現在 <code>scan.extensions.include</code> 中。<code>security.protected_files</code> 僅接受專案根目錄內的相對路徑；其他項目會被忽略並顯示警告。</td>
+</tr>
+<tr>
+<td><strong>收緊布林值（<code>tighten_bool</code>）</strong></td>
+<td><code>tools.confirm_commands</code>、<code>tools.confirm_writes</code>、<code>execution.interactive_mode</code>、<code>execution.stall_detection</code>、<code>sandbox.enabled</code>、<code>sandbox.read_only_workspace</code>、<code>scan.include_hidden</code></td>
+<td>允許專案檔案將安全性設定開啟（<code>true</code>），但若設為 <code>false</code>，則會封鎖並記錄警告。<code>scan.include_hidden</code> 只能設為 <code>false</code>（若全域已停用隱藏檔案掃描，則無法啟用）。專案收緊會設定組態預設值；您的 CLI 旗標與環境變數（例如 <code>--yes</code> 與 <code>CM_STALL_DETECTION</code>）仍優先於其上。</td>
+</tr>
+<tr>
+<td><strong>收緊上限（<code>tighten_max</code>）</strong></td>
+<td><code>execution.duration</code>、<code>scan.max_file_size_kb</code></td>
+<td>在使用者值未設定或為 <code>0</code> 時設定上限，或降低現有的使用者上限（取 <code>min(user, project)</code>）。高於正數使用者上限的值會被忽略並顯示警告。超出範圍的值（<code>execution.duration</code> <code>&lt;= 0</code> 或 <code>&gt; 24h</code>，或 <code>scan.max_file_size_kb</code> <code>&lt;= 0</code>）會讓指令失敗。您的 <code>--duration</code> 旗標與 <code>CM_DURATION</code> 環境變數仍會覆寫 <code>execution.duration</code>。</td>
+</tr>
+<tr>
+<td><strong>互動式同意（<code>consent</code>）</strong></td>
+<td><code>build.command</code></td>
+<td>在主機 OS 上執行未經沙箱隔離的專案提供 <code>build.command</code> 之前，要求確認。停用沙箱時，CodeMender 會在互動式終端機中提示確認（<code>--yes</code> 與 <code>--force</code> 不會略過此提示），而當 <code>execution.interactive_mode</code> 為 <code>false</code> 時則拒絕執行。含有控制字元或換行字元的指令會被拒絕。</td>
+</tr>
+<tr>
+<td><strong>封鎖（<code>block</code>）</strong></td>
+<td><code>vcs.commands</code>、<code>server.endpoint</code>、<code>location</code>、<code>kms_key</code>、<code>project_paths</code>、<code>sandbox.mounts.target_dir</code>、<code>sandbox.network.profile</code></td>
+<td>忽略 <code>.codemender/config.yaml</code> 中的這些欄位（以及任何未知鍵），並在 <code>stderr</code> 上記錄警告。存放庫檔案無法為 VCS 操作提供任意 Shell 指令、重新導向端點、掛載主機路徑，或變更沙箱網路隔離。</td>
+</tr>
+</tbody>
+</table>
+<p>如要檢查哪些專案覆寫正在生效，以及 <code>.codemender/config.yaml</code> 中是否有欄位遭到封鎖，請執行 <code>cm init --verify</code>：</p>
+<pre><code class="language-bash">cm init --verify
+</code></pre>
+<p>當您在專案內執行 <code>cm support-bundle</code> 時，它還會收集 <code>.codemender/config.yaml</code>、<code>.codemender/command_policy.yaml</code> 與 <code>project/overrides.json</code> 經遮罩處理的副本。</p>
+<p>如要讓單次指令呼叫忽略 <code>.codemender/config.yaml</code>，請傳入 <code>--no-project-config</code> 或設定 <code>CM_IGNORE_PROJECT_CONFIG=true</code> 環境變數：</p>
+<pre><code class="language-bash">cm --no-project-config find .
+</code></pre>
 <h3 id="command_policyyaml">指令政策（<code>command_policy.yaml</code>）</h3>
-<p>除了 OS 層級沙箱之外，您還可以在 <code>~/.codemender/command_policy.yaml</code>（全域）與 <code>&lt;project&gt;/.codemender/command_policy.yaml</code>（專案專屬）中定義指令拒絕清單。兩個檔案都存在時，CodeMender 會合併它們的規則。</p>
+<p>除了 OS 層級沙箱之外，您還可以在 <code>~/.codemender/command_policy.yaml</code>（全域）與位於<a href="../../agents/codemender/set-up-environment.html#project-root">專案根目錄</a>的 <code>&lt;project&gt;/.codemender/command_policy.yaml</code> 中定義指令拒絕清單。兩個檔案都存在時，CodeMender 會合併它們的規則。</p>
 <p>首次執行時，CodeMender 會在 <code>~/.codemender/command_policy.yaml</code> 建立一份附註解的範本。您可以在兩個鍵底下取消註解或新增規則：</p>
 <ul>
 <li><strong><code>block</code></strong>：要在所有 Shell 管道、子 Shell 與指令替換中封鎖的執行檔名稱清單（例如 <code>curl</code>、<code>wget</code>、<code>ssh</code>、<code>sudo</code>、<code>rm</code>）。</li>
@@ -690,9 +764,9 @@ Google 端點。遙測屬於服務資料，如
 <p>如果 CLI 安裝在需要提升權限的系統目錄中，請以 <code>sudo</code> 執行更新：</p>
 <pre><code class="language-bash">sudo cm update
 </code></pre></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment" target="_blank" rel="noopener">Set Up Environment</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/agents/codemender/set-up-environment" target="_blank" rel="noopener">Set Up Environment</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">架構與安全性模型</a></li><li class="l2"><a href="#_2">環境設定</a></li><li class="l3"><a href="#iam">專案設定與 IAM 權限</a></li><li class="l3"><a href="#codemender-cli">下載並安裝 CodeMender CLI</a></li><li class="l3"><a href="#linux-x86_64">Linux x86_64</a></li><li class="l3"><a href="#linux-arm64">Linux ARM64</a></li><li class="l3"><a href="#macos-intel">macOS Intel</a></li><li class="l3"><a href="#macos-apple-silicon">macOS Apple silicon</a></li><li class="l3"><a href="#windows-x86_64">Windows x86_64</a></li><li class="l3"><a href="#windows-arm64">Windows ARM64</a></li><li class="l3"><a href="#google-cloud">設定 Google Cloud 憑證與專案</a></li><li class="l2"><a href="#_3">初始化工作區</a></li><li class="l3"><a href="#_4">檢查服務連線與權限</a></li><li class="l2"><a href="#configyaml">設定參數（config.yaml）</a></li><li class="l3"><a href="#_5">用法</a></li><li class="l3"><a href="#_6">核心預設設定</a></li><li class="l3"><a href="#_7">確認提示</a></li><li class="l3"><a href="#command_policyyaml">指令政策（command_policy.yaml）</a></li><li class="l2"><a href="#_8">執行沙箱</a></li><li class="l3"><a href="#_9">沙箱行為</a></li><li class="l3"><a href="#_10">建置與驗證期間的網路存取</a></li><li class="l3"><a href="#_12">沙箱設定</a></li><li class="l3"><a href="#_13">選擇隔離層級</a></li><li class="l2"><a href="#_14">設定純文字輸出</a></li><li class="l2"><a href="#_15">遙測</a></li><li class="l2"><a href="#cli">更新 CLI</a></li><li class="l3"><a href="#_16">自動更新檢查</a></li><li class="l3"><a href="#cm-update">手動更新（cm update）</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">架構與安全性模型</a></li><li class="l2"><a href="#_2">環境設定</a></li><li class="l3"><a href="#iam">專案設定與 IAM 權限</a></li><li class="l3"><a href="#codemender-cli">下載並安裝 CodeMender CLI</a></li><li class="l3"><a href="#linux-x86_64">Linux x86_64</a></li><li class="l3"><a href="#linux-arm64">Linux ARM64</a></li><li class="l3"><a href="#macos-intel">macOS Intel</a></li><li class="l3"><a href="#macos-apple-silicon">macOS Apple silicon</a></li><li class="l3"><a href="#windows-x86_64">Windows x86_64</a></li><li class="l3"><a href="#windows-arm64">Windows ARM64</a></li><li class="l3"><a href="#google-cloud">設定 Google Cloud 憑證與專案</a></li><li class="l2"><a href="#_3">初始化工作區</a></li><li class="l3"><a href="#_4">檢查服務連線與權限</a></li><li class="l2"><a href="#configyaml">設定參數（config.yaml）</a></li><li class="l3"><a href="#_5">用法</a></li><li class="l3"><a href="#_6">核心預設設定</a></li><li class="l3"><a href="#_7">確認提示</a></li><li class="l3"><a href="#codemender">CodeMender 如何尋找您的專案根目錄</a></li><li class="l3"><a href="#codemenderconfigyaml">專案範圍設定（.codemender/config.yaml）</a></li><li class="l3"><a href="#command_policyyaml">指令政策（command_policy.yaml）</a></li><li class="l2"><a href="#_8">執行沙箱</a></li><li class="l3"><a href="#_9">沙箱行為</a></li><li class="l3"><a href="#_10">建置與驗證期間的網路存取</a></li><li class="l3"><a href="#_12">沙箱設定</a></li><li class="l3"><a href="#_13">選擇隔離層級</a></li><li class="l2"><a href="#_14">設定純文字輸出</a></li><li class="l2"><a href="#_15">遙測</a></li><li class="l2"><a href="#cli">更新 CLI</a></li><li class="l3"><a href="#_16">自動更新檢查</a></li><li class="l3"><a href="#cm-update">手動更新（cm update）</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

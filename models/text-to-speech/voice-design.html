@@ -152,7 +152,7 @@ in Agent Platform Workbench</a></p>
 <p>回應包含下列欄位：</p>
 <ul>
 <li><code>id</code>：新語音的 ID。</li>
-<li><code>sample_audio</code>：語音範例。<code>data</code> 欄位存放以 base64 編碼的音訊，<code>mime_type</code> 欄位則標示其編碼格式。例如 <code>audio/l16; rate=24000; channels=1</code> 表示無標頭的 16 位元 PCM、24 kHz、單聲道。</li>
+<li><code>sample_audio</code>：語音範例。<code>data</code> 欄位存放以 base64 編碼的音訊，<code>mime_type</code> 欄位則標示其編碼格式。預設情況下，範例是完整的 WAV 檔案（<code>audio/wav</code>），帶有 RIFF 標頭：16 位元 PCM、24 kHz、單聲道。有些語音可能會改為傳回無標頭的 16 位元 PCM（<code>audio/l16; rate=24000; channels=1</code>），因此請在儲存音訊前先檢查 <code>mime_type</code>。</li>
 <li><code>usage</code>：該請求使用的 token 數量。詳情請參閱
   <a href="../../models/text-to-speech/voice-design.html#pricing">定價</a>。</li>
 </ul>
@@ -184,7 +184,9 @@ voice = client.voices.create(
 print(f&quot;Created voice ID: {voice.id}&quot;)
 
 # Save the voice sample. The SDK returns sample_audio.data as a base64
-# string. Raw 16-bit PCM (audio/l16) needs a WAV header.
+# string. By default, it's a complete WAV file (audio/wav). For
+# compatibility, add a WAV header if the sample is raw 16-bit PCM
+# (audio/l16).
 sample = base64.b64decode(voice.sample_audio.data)
 if voice.sample_audio.mime_type.lower().startswith(&quot;audio/l16&quot;):
     with wave.open(&quot;voice_sample.wav&quot;, &quot;wb&quot;) as wf:
@@ -218,11 +220,10 @@ else:
 jq -r '.id, .sample_audio.mime_type' created_voice.json
 
 # Decode the voice sample.
-jq -r '.sample_audio.data' created_voice.json | base64 --decode &gt; voice_sample.pcm
+jq -r '.sample_audio.data' created_voice.json | base64 --decode &gt; voice_sample.wav
 </code></pre>
-<p>如果 <code>sample_audio.mime_type</code> 為 <code>audio/l16</code>，<code>voice_sample.pcm</code> 檔案
-包含的是無標頭的 16 位元 PCM 音訊（24 kHz、單聲道）。</p>
-<p>如要以你自己的文字試聽這個語音，請依下一節的說明用它來生成語音。</p>
+<p>預設情況下，<code>sample_audio.mime_type</code> 為 <code>audio/wav</code>，<code>voice_sample.wav</code> 檔案是完整的 WAV 檔案。如果 <code>mime_type</code> 為 <code>audio/l16</code>，檔案包含的是無標頭的 16 位元 PCM 音訊（24 kHz、單聲道），大多數播放器需要先加上 WAV 標頭才能開啟。</p>
+<p>如要以你自己的文字試聽這個語音，請依下一節的說明用它來生成語音。如要之後在不重新描述的情況下變更語音的某些特徵，請使用<a href="../../models/text-to-speech/voice-remixing.html">語音重混</a>來重混它。</p>
 <h2 id="_4">使用設計語音生成語音</h2>
 <p>在 <code>speechConfig.voiceConfig.voice</code> 中傳入語音 ID：</p>
 <h3 id="python_1">Python</h3>
@@ -276,13 +277,15 @@ with open(&quot;designed_voice.wav&quot;, &quot;wb&quot;) as f:
 </code></pre>
 <p>將 <var translate="no">VOICE_ID</var> 換成 <code>create</code> 方法傳回的語音 ID。</p>
 <h2 id="_5">管理已儲存的語音</h2>
-<p>你可以列出、取得及刪除儲存在專案中的語音，包括設計語音和
+<p>你可以列出、取得及刪除儲存在專案中的語音，包括設計語音、
+<a href="../../models/text-to-speech/voice-remixing.html">重混語音</a>，以及
 <a href="../../models/text-to-speech/voice-replication.html#create-stored">已儲存的複製語音</a>。
 <code>list</code> 方法會先傳回儲存在你專案中的語音，接著傳回預建語音和
 <a href="../../models/text-to-speech/overview.html#voice-library">Extended Voice Library</a>
 語音。如要只列出儲存在專案中的語音，請將 <code>type</code> 篩選條件設為
-<code>prompted</code> 和 <code>replicated</code>，如下列範例所示。<code>get</code> 方法也會在
-<code>sample_audio</code> 欄位中傳回設計語音的範例。</p>
+<code>prompted</code> 和 <code>replicated</code>，如下列範例所示。<code>prompted</code>
+類型同時包含設計語音與重混語音。<code>get</code> 方法也會在
+<code>sample_audio</code> 欄位中傳回設計語音或重混語音的範例。</p>
 <h3 id="python_2">Python</h3>
 <pre><code class="language-python">from google import genai
 
@@ -317,7 +320,7 @@ curl -X DELETE \
 </code></pre>
 <h3 id="_6">限制</h3>
 <ul>
-<li>已儲存的語音會在最後一次使用的一年後到期。使用語音生成語音會重新起算這段期間，因此經常使用的語音不會到期。請刪除不再需要的語音。</li>
+<li>已儲存的語音會在最後一次使用的一年後到期。使用語音生成語音，或將其作為<a href="../../models/text-to-speech/voice-remixing.html">重混</a>的基礎語音，會重新起算這段期間，因此經常使用的語音不會到期。請刪除不再需要的語音。</li>
 <li>語音建立請求受每專案每分鐘配額限制。超過配額時，<code>create</code> 方法會傳回 <code>RESOURCE_EXHAUSTED</code> 錯誤，請稍候再重試。詳情請參閱 <a href="../../models/quotas.html">配額與系統限制</a>。</li>
 </ul>
 <h2 id="_7">定價</h2>
@@ -338,10 +341,11 @@ token 計費。音訊輸出 token 涵蓋 Voices API 生成的語音範例。<cod
 </ul>
 <h2 id="_9">後續步驟</h2>
 <ul>
+<li>使用 <a href="../../models/text-to-speech/voice-remixing.html">語音重混</a> 編輯設計語音或預建語音。</li>
 <li>使用 <a href="../../models/text-to-speech/voice-replication.html">語音複製</a> 複製現有說話者的聲音。</li>
 <li>在 <a href="../../models/text-to-speech/overview.html">使用 Gemini TTS 生成語音</a> 中瞭解輪次層級的風格設定、行內標記和多說話者對話。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design" target="_blank" rel="noopener">Voice design</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/text-to-speech/voice-design" target="_blank" rel="noopener">Voice design</a>｜最後更新：2026-12-04</div>
 </main>
 <aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">語音設計的運作方式</a></li><li class="l2"><a href="#_2">事前準備</a></li><li class="l2"><a href="#_3">建立設計語音</a></li><li class="l3"><a href="#python">Python</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l2"><a href="#_4">使用設計語音生成語音</a></li><li class="l3"><a href="#python_1">Python</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l2"><a href="#_5">管理已儲存的語音</a></li><li class="l3"><a href="#python_2">Python</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#_6">限制</a></li><li class="l2"><a href="#_7">定價</a></li><li class="l2"><a href="#_8">提示詞最佳做法</a></li><li class="l2"><a href="#_9">後續步驟</a></li></ul></aside>
 </div>

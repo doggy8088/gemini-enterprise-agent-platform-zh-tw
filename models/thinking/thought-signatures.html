@@ -145,18 +145,34 @@ Go 或 Java），並使用標準的聊天記錄功能，或將完整的模型回
 <li><strong>複雜推理：</strong> 支援多步驟工作，讓一個工具的輸出成為下一個工具推理的依據。</li>
 </ul>
 <h2 id="_2">思考保留</h2>
-<p>對於 Gemini 3.5 Flash 及更新的模型，系統預設會保留先前輪次的思考。服務會在將對話上下文傳給模型之前，保留其中的思考記錄。</p>
+<p>對於 Gemini 3.5 Flash 及後續模型，系統預設會保留先前輪次的思考。服務會在將對話上下文傳給模型之前，保留其中的思考記錄。</p>
 <p>傳送對話記錄時，請與先前輪次保持一致：要嘛納入完整上下文（思考、函式呼叫與回應），要嘛完全省略。提供不完整的上下文可能會降低模型表現。</p>
 <h3 id="_3">來自其他模型的思考簽章</h3>
-<p>Gemini Flash-Lite 模型無法讀取非 Flash-Lite 模型產生的思考。如果傳送給 Flash-Lite 模型的請求包含非 Flash-Lite 模型產生的思考簽章，該請求不會失敗；相反地，服務會將這些思考從模型的上下文中移除。例如，當您將來自 Gemini Flash 或 Pro 模型的記錄傳送給 Flash-Lite 模型時，就會發生這種情況。</p>
-<h2 id="_4">輪次與步驟</h2>
+<p>思考簽章僅與產生它們的模型家族與層級相容。例如，Gemini Flash-Lite 模型無法處理 Gemini Flash 或 Gemini Pro 模型產生的思考，較早的模型家族也無法處理較晚的模型家族產生的思考。如果請求包含來自不相容模型的思考簽章，請求仍會成功，但服務會從模型的上下文中省略不相容的思考，並保留可見文字與工具呼叫。</p>
+<h2 id="_4">限制與上限</h2>
+<p>在正式環境應用程式中儲存並回傳思考簽章時，請留意下列限制：</p>
+<ul>
+<li>
+<p><strong>無到期日或 TTL</strong>：思考簽章不會過期，也沒有平台強制規定的存活時間（TTL）或效期。您可以保留包含思考簽章的對話記錄，並跨工作階段繼續多輪對話。</p>
+</li>
+<li>
+<p><strong>長度可變與承載完整性</strong>：<code>thought_signature</code> 欄位沒有固定的位元組或字元上限。其大小會隨該輪次產生的內部推理 token 動態調整，僅受模型 token 上限與整體 API 請求承載上限限制。請將 <code>thought_signature</code> 值儲存為長度可變的不透明承載（例如無上限的文字或二進位欄位），不要截斷、分割、合併或修改它們。傳送截斷或損毀的簽章會傳回 <code>400</code>（<code>INVALID_ARGUMENT</code>）錯誤。</p>
+</li>
+<li>
+<p><strong>對話、模型與專案範圍</strong>：請在同一個對話記錄、模型與 Google Cloud 專案內，原樣回傳思考簽章。修改 <code>contents</code> 中較早的輪次、在對話中途變更系統指令或工具宣告，或將簽章傳遞給<a href="../../models/thinking/thought-signatures.html#signatures-from-other-models">不相容的模型</a>或專案，會使服務從模型的上下文中省略不符的思考，而非讓請求失敗。不過，在 Gemini 3 及後續模型上，若在目前輪次的 <code>functionCall</code> 部分省略必要的 <code>thought_signature</code>，會傳回 <code>400</code> 錯誤。</p>
+</li>
+<li>
+<p><strong>Gemini 3 及後續模型一律產生</strong>：您無法為 Gemini 3 及後續模型關閉思考或停用 <code>thought_signature</code> 的產生。即使將 <code>thinking_level</code> 設為 <code>MINIMAL</code>，模型仍會產生 <code>thought_signature</code> 值，並對函式呼叫強制執行簽章驗證。將 <code>include_thoughts</code> 設為 <code>False</code> 會從回應中省略人類可讀的<a href="../../models/thinking.html#thought-summaries">思考摘要</a>，但 <code>thought_signature</code> 欄位仍會傳回。如要在支援的較早模型（Gemini 2.5 Flash 與 Gemini 2.5 Flash-Lite）上關閉思考，請參閱<a href="../../models/thinking.html#gemini-2-5-and-earlier-models">控制模型思考</a>。</p>
+</li>
+</ul>
+<h2 id="_5">輪次與步驟</h2>
 <p><img alt="使用函式呼叫 (FC) 與函式回應 (FR) 產生最終回應的大型語言模型 (LLM) 多輪對話流程。此過程分為兩個輪次：輪次 1 包含三個步驟。步驟 1：使用者提示詞導向模型 FC1。步驟 2：模型收到 FR1，導向模型 FC2。步驟 3：模型收到 FR2，導向輪次 1 的最終模型文字輸出。輪次 2 以新的使用者提示詞開始，利用輪次 1 的完整上下文產生輪次 2 的最終模型文字輸出。" src="https://docs.cloud.google.com/static/vertex-ai/images/Gemini3-Graph_16x9_RD1-V01.png" /> 搭配函式呼叫與回應的多輪對話流程。</p>
 <p>在函式呼叫的情境中，務必理解<strong>輪次</strong>與<strong>步驟</strong>之間的差異：</p>
 <ul>
 <li><strong>輪次</strong>代表一次完整的對話往來，從使用者的提示詞開始，到模型針對該提示詞提供最終的非函式呼叫回應為止。</li>
 <li><strong>步驟</strong>發生在單一輪次內，當模型叫用某個函式，且需要函式回應才能繼續其推理過程時。如圖所示，如果模型需要依序呼叫多個函式來滿足使用者的請求，單一輪次可包含多個步驟。</li>
 </ul>
-<h2 id="_5">如何使用思考簽章</h2>
+<h2 id="_6">如何使用思考簽章</h2>
 <p>處理思考簽章最簡單的方法，是在傳送新請求時，將對話記錄中所有先前訊息的所有
 <code>Part</code> 都納入，且與模型回傳時完全一致。</p>
 <p>如果您未使用 Google Gen AI SDK 之一，或需要修改或裁剪對話記錄，您必須確保思考簽章獲得保留並回傳給模型。</p>
@@ -254,7 +270,7 @@ print(f&quot;\nFinal model response: {response_2.text}&quot;)
 <li>不要將包含簽章的 <code>Part</code> 與不含簽章的 <code>Part</code> 合併。這會破壞思考的位置上下文。</li>
 <li>不要合併兩個都包含簽章的 <code>Part</code>，因為簽章字串無法合併。</li>
 </ul>
-<h3 id="_6">依序函式呼叫範例</h3>
+<h3 id="_7">依序函式呼叫範例</h3>
 <p>下列範例示範一個多步驟函式呼叫情境：使用者要求「Check flight status for AA100 and book a taxi if delayed」，這需要完成多項工作。</p>
 <h3 id="rest_1">REST</h3>
 <p>下列範例示範如何使用 REST API，在依序函式呼叫工作流程的多個步驟之間處理思考簽章。</p>
@@ -637,7 +653,7 @@ print(f&quot;\nFinal model response: {response_2.text}&quot;)
     }
   ]
 </code></pre>
-<h3 id="_7">平行函式呼叫範例</h3>
+<h3 id="_8">平行函式呼叫範例</h3>
 <p>下列範例示範一個平行函式呼叫情境：使用者要求「Check weather in Paris and London」。</p>
 <h3 id="rest_2">REST</h3>
 <p>下列範例示範如何使用 REST API，在平行函式呼叫工作流程中處理思考簽章。</p>
@@ -878,7 +894,7 @@ print(f&quot;\nFinal model response: {response_2.text}&quot;)
 <li><strong>要求：</strong> <em>建議</em>回傳此簽章，以確保模型維持高品質推理，對於複雜的指令遵循或模擬的代理工作流程尤其如此。</li>
 <li><strong>驗證：</strong> API <strong>不會</strong>對非 <code>functionCall</code> 部分中的簽章嚴格執行驗證。省略它們不會收到阻擋性錯誤，但表現可能會下降。</li>
 </ul>
-<h4 id="_8">模型回應範例：簽章位於文字部分：</h4>
+<h4 id="_9">模型回應範例：簽章位於文字部分：</h4>
 <p>下列範例示範一個在非 <code>functionCall</code> <code>Part</code> 中包含
 <code>thought_signature</code> 的模型回應，以及如何在後續請求中處理它。</p>
 <h5 id="1-1_8">輪次 1，步驟 1（模型回應）</h5>
@@ -907,7 +923,7 @@ print(f&quot;\nFinal model response: {response_2.text}&quot;)
   { &quot;role&quot;: &quot;user&quot;, &quot;parts&quot;: [{ &quot;text&quot;: &quot;Summarize it.&quot; }] }
 ]
 </code></pre>
-<h3 id="_9">使用思考簽章進行多輪圖片編輯的範例</h3>
+<h3 id="_10">使用思考簽章進行多輪圖片編輯的範例</h3>
 <p>下列範例說明如何在使用 Gemini 3 Pro Image 進行多輪圖片建立與編輯時，擷取並傳遞思考簽章。</p>
 <h4 id="1">輪次 1：取得回應並儲存包含思考簽章的資料</h4>
 <pre><code class="language-python">chat = client.chats.create(
@@ -942,20 +958,20 @@ for part in response.candidates[0].content.parts:
    if part.inline_data:
        display(Image(data=part.inline_data.data, width=500))
 </code></pre>
-<h2 id="_10">後續步驟</h2>
+<h2 id="_11">後續步驟</h2>
 <p>總覽</p>
-<h3 id="_11"><a href="../../models/thinking.html">思考</a></h3>
+<h3 id="_12"><a href="../../models/thinking.html">思考</a></h3>
 <p>瞭解 Gemini 的思考功能，以及如何設定思考層級。</p>
 <p>指南</p>
-<h3 id="_12"><a href="../../models/thinking/prompting-guide.html">思考提示詞指南</a></h3>
+<h3 id="_13"><a href="../../models/thinking/prompting-guide.html">思考提示詞指南</a></h3>
 <p>探索專為 Gemini 思考模型量身打造的提示詞工程技巧與最佳做法。</p>
 <p>指南</p>
-<h3 id="_13"><a href="../../models/tools/function-calling.html">函式呼叫簡介</a></h3>
+<h3 id="_14"><a href="../../models/tools/function-calling.html">函式呼叫簡介</a></h3>
 <p>瞭解如何透過函式呼叫，讓 Gemini 模型在產生回應時使用外部工具。</p>
 <p><br /></p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures" target="_blank" rel="noopener">Thought signatures</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/thinking/thought-signatures" target="_blank" rel="noopener">Thought signatures</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">為什麼思考簽章很重要？</a></li><li class="l2"><a href="#_2">思考保留</a></li><li class="l3"><a href="#_3">來自其他模型的思考簽章</a></li><li class="l2"><a href="#_4">輪次與步驟</a></li><li class="l2"><a href="#_5">如何使用思考簽章</a></li><li class="l3"><a href="#google-gen-ai-sdk">使用 Google Gen AI SDK 時（建議）</a></li><li class="l3"><a href="#rest">使用 REST 或手動處理時</a></li><li class="l3"><a href="#_6">依序函式呼叫範例</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#chat-completions">Chat Completions</a></li><li class="l3"><a href="#_7">平行函式呼叫範例</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#chat-completions_1">Chat Completions</a></li><li class="l3"><a href="#functioncall-part">非 functionCall Part 中的簽章</a></li><li class="l3"><a href="#_9">使用思考簽章進行多輪圖片編輯的範例</a></li><li class="l2"><a href="#_10">後續步驟</a></li><li class="l3"><a href="#_11">思考</a></li><li class="l3"><a href="#_12">思考提示詞指南</a></li><li class="l3"><a href="#_13">函式呼叫簡介</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">為什麼思考簽章很重要？</a></li><li class="l2"><a href="#_2">思考保留</a></li><li class="l3"><a href="#_3">來自其他模型的思考簽章</a></li><li class="l2"><a href="#_4">限制與上限</a></li><li class="l2"><a href="#_5">輪次與步驟</a></li><li class="l2"><a href="#_6">如何使用思考簽章</a></li><li class="l3"><a href="#google-gen-ai-sdk">使用 Google Gen AI SDK 時（建議）</a></li><li class="l3"><a href="#rest">使用 REST 或手動處理時</a></li><li class="l3"><a href="#_7">依序函式呼叫範例</a></li><li class="l3"><a href="#rest_1">REST</a></li><li class="l3"><a href="#chat-completions">Chat Completions</a></li><li class="l3"><a href="#_8">平行函式呼叫範例</a></li><li class="l3"><a href="#rest_2">REST</a></li><li class="l3"><a href="#chat-completions_1">Chat Completions</a></li><li class="l3"><a href="#functioncall-part">非 functionCall Part 中的簽章</a></li><li class="l3"><a href="#_10">使用思考簽章進行多輪圖片編輯的範例</a></li><li class="l2"><a href="#_11">後續步驟</a></li><li class="l3"><a href="#_12">思考</a></li><li class="l3"><a href="#_13">思考提示詞指南</a></li><li class="l3"><a href="#_14">函式呼叫簡介</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

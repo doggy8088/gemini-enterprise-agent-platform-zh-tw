@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP 伺服器 OAuth | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="govern/policies/mcp-server-oauth">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#govern">治理</a><span class="sep">›</span><a href="/catalog.html#govern">Policies</a><span class="sep">›</span>MCP 伺服器 OAuth</div>
+<article><h1>MCP 伺服器 OAuth</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>當代理程式呼叫已在 <a href="https://docs.cloud.google.com/agent-registry/overview.md.txt">Agent Registry</a> 註冊的 Model Context Protocol (MCP) 伺服器，且該伺服器會代表個別使用者存取資料時，您可以將透過 <a href="https://docs.cloud.google.com/iam/docs/agent-identity-overview.md.txt#agent-auth-manager">Agent Identity auth manager</a> 進行的三方 OAuth (3LO)，與透過 <a href="../../govern/gateways/agent-gateway-overview.html">Agent Gateway</a> 及 <a href="../../govern/policies/iam-overview-uap.html#uaps">Identity and Access Management (IAM) Unified Access Policies (UAPs)</a> 進行的輸出治理結合使用。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>Agent Gateway UAP 與 Agent Identity auth manager 目前為 Preview 版。Agent Registry 繫結（<code>gcloud agent-registry bindings</code>）與 IAM 存取政策（<code>gcloud iam access-policies</code>）已正式推出 (GA)。</p>
+</blockquote>
+<p>本文件說明工作負載輸出授權與使用者委派的三方 OAuth 驗證如何協同運作，以及如何為已透過三方 OAuth 驗證的 MCP 伺服器設定 IAM UAP。</p>
+<h2 id="oauth">三方 OAuth 驗證與輸出治理如何協同運作</h2>
+<p>當部署在 Gemini Enterprise Agent Platform 上 Agent Runtime 的代理程式，代表終端使用者呼叫已註冊的 MCP 伺服器時，請求會經過兩個各自獨立的安全層：</p>
+<ol>
+<li>
+<p><strong>Agent Gateway 的工作負載授權</strong>：您的代理程式會透過相互 TLS (mTLS)，向 Agent Gateway 出示其密碼編譯工作負載身分（<code>principal://agents.global.org-...</code>）。Identity-Aware Proxy (IAP) 會評估您的 UAP（<code>iap.googleapis.com/resources.egressViaIAP</code>），驗證該代理程式身分是否有權連線到已註冊的 MCP 伺服器，並呼叫所要求的 MCP 方法或工具。</p>
+</li>
+<li>
+<p><strong>MCP 伺服器的使用者委派驗證</strong>：Agent Development Kit (ADK) 會解析 MCP 伺服器在 Agent Registry 中的輸出端 <code>auth_provider_binding</code>，並使用 Agent Identity auth manager（<code>GcpAuthProvider</code>）管理終端使用者的 OAuth 2.0 授權碼流程。使用者授予同意後，auth manager 會將使用者的 OAuth token 儲存在 Google 代管的憑證保存庫中，而 ADK 會將使用者的 bearer token 附加到輸出的 MCP 工具呼叫上。</p>
+</li>
+</ol>
+<h2 id="_1">事前準備</h2>
+<p>在為已註冊的 MCP 伺服器設定三方 OAuth 驗證與輸出治理之前，請先完成下列先決條件：</p>
+<ol>
+<li>
+<p>如果您打算使用 UAP 強制執行輸出政策，請關閉 <strong>Disable binding access policy to resource</strong>（<code>constraints/iam.managed.disableAccessPolicyBindings</code>）機構政策限制條件的強制執行。操作說明請參閱<a href="https://docs.cloud.google.com/organization-policy/apply-policies.md.txt#boolean_constraints">使用布林規則更新政策</a>。</p>
+</li>
+<li>
+<p>在您的 Google Cloud 專案中啟用所需的 API：</p>
+</li>
+</ol>
+<p><code>sh
+   gcloud services enable \
+       agentidentity.googleapis.com \
+       agentregistry.googleapis.com \
+       iam.googleapis.com \
+       iap.googleapis.com \
+       networkservices.googleapis.com \
+       --project=PROJECT_ID</code></p>
+<p>請將 <code>PROJECT_ID</code> 替換為您的 Google Cloud 專案 ID。
+3. <a href="https://docs.cloud.google.com/agent-registry/register-mcp-servers.md.txt">在 Agent Registry 中註冊您的 MCP 伺服器</a>，並記錄其資源 ID（<code>MCP_SERVER_ID</code>）與統一資源名稱 (URN，<code>TARGET_MCP_URN</code>)。</p>
+<ol start="4">
+<li>
+<p>部署或佈建已啟用 <a href="../../scale/runtime/agent-identity.html">Agent Identity</a> 的代理程式，並記錄其代理程式資源 ID（<code>ENGINE_ID</code>）。</p>
+</li>
+<li>
+<p>在代理程式環境中安裝或升級 ADK，並加入 Agent Identity 與 MCP 附加功能：</p>
+</li>
+</ol>
+<p><code>sh
+   pip install --upgrade "google-adk[agent-identity,mcp]&gt;=1.29.0"</code></p>
+<h3 id="_2">所需角色</h3>
+<p>若要取得為 Agent Registry MCP 伺服器設定三方 OAuth 驗證與輸出治理所需的權限，請要求管理員授予您下列 IAM 角色：</p>
+<ul>
+<li>建立及管理三方 OAuth 驗證提供者：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/agentidentity.md.txt#agentidentity.admin">Agent Identity Admin</a>（<code>roles/agentidentity.admin</code>），套用於專案</li>
+<li>在執行階段從驗證提供者擷取終端使用者 OAuth 憑證（授予代理程式的工作負載身分）：</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/agentidentity.md.txt#agentidentity.user">Agent Identity User</a>（<code>roles/agentidentity.user</code>），套用於驗證提供者或專案</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/serviceusage.md.txt#serviceusage.serviceUsageConsumer">Service Usage Consumer</a>（<code>roles/serviceusage.serviceUsageConsumer</code>），套用於專案</li>
+<li>建立及管理 Agent Registry 驗證提供者繫結：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/agentregistry.md.txt#agentregistry.admin">Agent Registry Admin</a>（<code>roles/agentregistry.admin</code>），套用於專案</li>
+<li>在執行階段探索 MCP 伺服器並解析繫結（授予代理程式的工作負載身分）：<a href="https://docs.cloud.google.com/iam/docs/roles-permissions/agentregistry.md.txt#agentregistry.viewer">Agent Registry Viewer</a>（<code>roles/agentregistry.viewer</code>），套用於專案</li>
+<li>建立及繫結 IAM UAP：</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/iam.md.txt#iam.accessPolicyAdmin">Access Policy Admin</a>（<code>roles/iam.accessPolicyAdmin</code>），套用於目標專案</li>
+<li><a href="https://docs.cloud.google.com/iam/docs/roles-permissions/resourcemanager.md.txt#resourcemanager.projectIamAdmin">Project IAM Admin</a>（<code>roles/resourcemanager.projectIamAdmin</code>），套用於目標專案</li>
+</ul>
+<p>如需瞭解授予角色的詳細資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p>您或許也可以透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>取得所需權限。</p>
+<h2 id="1-oauth">步驟 1：建立三方 OAuth 驗證提供者</h2>
+<p>請在 Agent Identity auth manager 中建立三方 OAuth 驗證提供者，以便儲存您的 OAuth 2.0 用戶端憑證並仲介授權碼交換，並授予代理程式的工作負載身分（<code>principal://agents.global.org-...</code>）Agent Identity User（<code>roles/agentidentity.user</code>）、Service Usage Consumer（<code>roles/serviceusage.serviceUsageConsumer</code>）與 Agent Registry Viewer（<code>roles/agentregistry.viewer</code>）角色。</p>
+<blockquote>
+<p>[!CAUTION]
+<strong>警告：</strong>請為驗證提供者、已註冊的 MCP 伺服器與 Agent Registry 用戶端使用相同的區域位置。驗證提供者不支援 <code>global</code> 位置。如果位置不相符，建立繫結會失敗，並顯示 <code>Location of auth provider does not match location of binding</code>。</p>
+</blockquote>
+<p>如需註冊 OAuth 回呼 URI、建立三方 OAuth 驗證提供者（<code>gcloud agent-identity auth-providers create</code>），以及將執行階段角色授予代理程式工作負載身分的逐步操作說明，請參閱《使用 auth manager 透過三方 OAuth 進行驗證》中的<a href="https://docs.cloud.google.com/iam/docs/auth-with-3lo-v2.md.txt#create-connector">建立三方驗證提供者</a>。</p>
+<h2 id="2-oauth-mcp">步驟 2：將三方 OAuth 驗證提供者繫結至已註冊的 MCP 伺服器</h2>
+<p>請在 Agent Registry 中建立輸出端 <a href="https://docs.cloud.google.com/agent-registry/component-lifecycle-and-discovery.md.txt#bindings">binding</a>，將已註冊的 MCP 伺服器（<code>--target-identifier</code>）連結至三方 OAuth 驗證提供者（<code>--auth-provider-binding</code>）、所需的 OAuth 2.0 範圍（<code>--auth-provider-binding-scopes</code>），以及同意後的重新導向 URI（<code>--auth-provider-binding-continue-uri</code>）。當代理程式從 Agent Registry 擷取 MCP 工具組時，ADK 會自動偵測此繫結，不需要在代理程式程式碼中寫死驗證提供者 ID。</p>
+<p>如需完整的 <code>gcloud agent-registry bindings create</code> 與 Terraform（<code>google_agent_registry_binding</code>）操作說明，請參閱<a href="https://docs.cloud.google.com/agent-registry/authenticate-toolsets.md.txt#user-delegated-access">代表使用者存取工具</a>與<a href="https://docs.cloud.google.com/agent-registry/manage-bindings.md.txt#auth-provider">建立驗證提供者繫結</a>。</p>
+<h2 id="3-uap-mcp">步驟 3：使用 UAP 授權輸出的 MCP 伺服器呼叫</h2>
+<p>當代理程式透過 Agent Gateway 轉送輸出流量，且 <code>iapPolicyVersion</code> 設為 <code>V2</code> 時，IAP 預設會封鎖輸出呼叫，直到您繫結授予 <code>iap.googleapis.com/resources.egressViaIAP</code> 權限的 IAM UAP 為止。</p>
+<p>對於已透過三方 OAuth 驗證的 MCP 伺服器，請設定 UAP 以授權下列項目：</p>
+<ul>
+<li>
+<p><strong>已註冊的 MCP 伺服器存取</strong>：允許代理程式的工作負載身分連線到已註冊的 MCP 伺服器（<code>destination.agent_registry.mcp_server.name</code>）。您可以選擇將條件限定為唯讀工具（<code>destination.agent_registry.mcp_server.tool.annotations.read_only_hint == true</code>），或明確列出工具名稱（<code>destination.agent_registry.mcp_server.tool.name in [...]</code>）。</p>
+</li>
+<li>
+<p><strong>控制平面 API 存取</strong>：如果所有輸出代理程式流量都透過 Agent Gateway 轉送，請允許代理程式的工作負載身分連線到 <code>agentregistry.googleapis.com</code>、<code>agentidentity.googleapis.com</code> 與 <code>agentidentitycredentials.googleapis.com</code>，以便 ADK 在執行階段解析 MCP 繫結並擷取三方 OAuth token。</p>
+</li>
+</ul>
+<p>下列範例會建立並繫結專案範圍的 UAP，允許特定代理程式呼叫已註冊 MCP 伺服器上的唯讀工具，並連線到所需的 Agent Identity 與 Agent Registry 控制平面網域：</p>
+<h3 id="gcloud">gcloud</h3>
+<ol>
+<li>在代管 Agent Gateway 的專案中建立 UAP：</li>
+</ol>
+<p><code>sh
+   gcloud iam access-policies create POLICY_ID \
+       --project=PROJECT_ID \
+       --location=global \
+       --display-name="Allow 3LO MCP server egress" \
+       --details-rules='[
+         {
+           "description": "Allow agent to call read-only tools on the registered 3LO MCP server",
+           "effect": "ALLOW",
+           "principals": [
+             "principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/ENGINE_ID"
+           ],
+           "operation": {
+             "permissions": [
+               "iap.googleapis.com/resources.egressViaIAP"
+             ]
+           },
+           "conditions": {
+             "iap.googleapis.com": {
+               "title": "Allow registered MCP server read-only tools",
+               "expression": "(destination.is_registered == true) &amp;&amp; (destination.agent_registry.mcp_server.name == '\''projects/PROJECT_ID/locations/LOCATION/mcpServers/MCP_SERVER_ID'\'') &amp;&amp; ((destination.agent_registry.mcp_server.method != '\''tools/call'\'') || (destination.agent_registry.mcp_server.tool.annotations.read_only_hint == true))"
+             }
+           }
+         },
+         {
+           "description": "Allow agent to reach Agent Registry and Agent Identity token endpoints",
+           "effect": "ALLOW",
+           "principals": [
+             "principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/ENGINE_ID"
+           ],
+           "operation": {
+             "permissions": [
+               "iap.googleapis.com/resources.egressViaIAP"
+             ]
+           },
+           "conditions": {
+             "iap.googleapis.com": {
+               "title": "Scoped allowlist for registry and 3LO token broker APIs",
+               "expression": "(destination.is_registered == false) &amp;&amp; (destination.unregistered.host in ['\''agentregistry.googleapis.com'\'', '\''agentidentity.googleapis.com'\'', '\''agentidentitycredentials.googleapis.com'\''])"
+             }
+           }
+         }
+       ]'</code>
+2. 將 UAP 繫結至代管 Agent Gateway 的專案：</p>
+<p><code>sh
+   gcloud iam policy-bindings create POLICY_BINDING_ID \
+       --project=PROJECT_ID \
+       --location=global \
+       --policy-kind=ACCESS \
+       --target-resource="//cloudresourcemanager.googleapis.com/projects/PROJECT_ID" \
+       --policy="projects/PROJECT_ID/locations/global/accessPolicies/POLICY_ID"</code></p>
+<h3 id="terraform">Terraform</h3>
+<p>若要以宣告式方式建立 UAP 並將其繫結至代管 Agent Gateway 的專案，請設定 <code>google_iam_project_access_policy</code> 與 <code>google_iam_projects_policy_binding</code> 資源：</p>
+<pre><code class="language-terraform">resource &quot;google_iam_project_access_policy&quot; &quot;mcp_3lo_egress_policy&quot; {
+  project          = &quot;PROJECT_ID&quot;
+  location         = &quot;global&quot;
+  access_policy_id = &quot;POLICY_ID&quot;
+  display_name     = &quot;Allow 3LO MCP server egress&quot;
+
+  details {
+    rules {
+      description = &quot;Allow agent to call read-only tools on the registered 3LO MCP server&quot;
+      effect      = &quot;ALLOW&quot;
+
+      principals = [
+        &quot;principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/ENGINE_ID&quot;
+      ]
+
+      operation {
+        permissions = [&quot;iap.googleapis.com/resources.egressViaIAP&quot;]
+      }
+
+      conditions {
+        service    = &quot;iap.googleapis.com&quot;
+        expression = &quot;(destination.is_registered == true) &amp;&amp; (destination.agent_registry.mcp_server.name == 'projects/PROJECT_ID/locations/LOCATION/mcpServers/MCP_SERVER_ID') &amp;&amp; ((destination.agent_registry.mcp_server.method != 'tools/call') || (destination.agent_registry.mcp_server.tool.annotations.read_only_hint == true))&quot;
+      }
+    }
+
+    rules {
+      description = &quot;Allow agent to reach Agent Registry and Agent Identity token endpoints&quot;
+      effect      = &quot;ALLOW&quot;
+
+      principals = [
+        &quot;principal://agents.global.org-ORGANIZATION_ID.system.id.goog/resources/aiplatform/projects/PROJECT_NUMBER/locations/LOCATION/reasoningEngines/ENGINE_ID&quot;
+      ]
+
+      operation {
+        permissions = [&quot;iap.googleapis.com/resources.egressViaIAP&quot;]
+      }
+
+      conditions {
+        service    = &quot;iap.googleapis.com&quot;
+        expression = &quot;(destination.is_registered == false) &amp;&amp; (destination.unregistered.host in ['agentregistry.googleapis.com', 'agentidentity.googleapis.com', 'agentidentitycredentials.googleapis.com'])&quot;
+      }
+    }
+  }
+}
+
+resource &quot;google_iam_projects_policy_binding&quot; &quot;mcp_3lo_egress_binding&quot; {
+  project           = &quot;PROJECT_ID&quot;
+  location          = &quot;global&quot;
+  policy_binding_id = &quot;POLICY_BINDING_ID&quot;
+  policy_kind       = &quot;ACCESS&quot;
+  policy            = &quot;projects/PROJECT_ID/locations/global/accessPolicies/${google_iam_project_access_policy.mcp_3lo_egress_policy.access_policy_id}&quot;
+
+  target {
+    resource = &quot;//cloudresourcemanager.googleapis.com/projects/PROJECT_ID&quot;
+  }
+}
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>POLICY_ID</code>：UAP 的專屬 ID，例如 <code>mcp-3lo-egress-policy</code>。</li>
+<li><code>POLICY_BINDING_ID</code>：政策繫結的專屬 ID，例如 <code>mcp-3lo-egress-binding</code>。</li>
+<li><code>PROJECT_ID</code>：設定 Agent Gateway 與 MCP 伺服器的專案 ID。</li>
+<li><code>ORGANIZATION_ID</code>：您的 Google Cloud 機構 ID。</li>
+<li><code>PROJECT_NUMBER</code>：部署代理程式的專案編號。</li>
+<li><code>LOCATION</code>：部署代理程式與 MCP 伺服器的區域，例如 <code>us-central1</code>。</li>
+<li><code>ENGINE_ID</code>：已部署推理引擎代理程式的資源 ID。</li>
+<li><code>MCP_SERVER_ID</code>：Agent Registry 中已註冊 MCP 伺服器的資源 ID。在 <code>destination.agent_registry.mcp_server.name</code> 中，<code>projects/</code> 之前請勿加上前置斜線。</li>
+</ul>
+<h2 id="4-mcp-oauth">步驟 4：解析 MCP 工具組並完成三方 OAuth 同意流程</h2>
+<p>設定三方 OAuth 驗證提供者、Agent Registry 繫結與 UAP 後，請在 ADK 中使用 <code>AgentRegistry</code> 用戶端，搭配 <code>continue_uri</code> 擷取 MCP 工具組，並在 <code>AdkApp</code> 包裝函式的 <code>set_up()</code> 方法中註冊 <code>GcpAuthProvider()</code>，以便在已部署的容器啟動時初始化該提供者：</p>
+<pre><code class="language-python">import os
+from agentplatform.frameworks import AdkApp
+from google.adk.agents import Agent
+from google.adk.auth.credential_manager import CredentialManager
+from google.adk.integrations.agent_identity import GcpAuthProvider
+from google.adk.integrations.agent_registry import AgentRegistry
+
+PROJECT_ID = os.environ[&quot;GOOGLE_CLOUD_PROJECT&quot;]
+LOCATION = os.environ.get(&quot;GOOGLE_CLOUD_LOCATION&quot;, &quot;LOCATION&quot;)
+
+registry = AgentRegistry(project_id=PROJECT_ID, location=LOCATION)
+mcp_toolset = registry.get_mcp_toolset(
+    mcp_server_name=f&quot;projects/{PROJECT_ID}/locations/{LOCATION}/mcpServers/MCP_SERVER_ID&quot;,
+    continue_uri=&quot;CONTINUE_URI&quot;,
+)
+
+root_agent = Agent(
+    name=&quot;mcp_3lo_agent&quot;,
+    model=&quot;gemini-2.5-flash&quot;,
+    instruction=&quot;Use the registered MCP tools to assist the user.&quot;,
+    tools=[mcp_toolset],
+)
+
+
+class AuthenticatedAdkApp(AdkApp):
+
+  def set_up(self):
+    CredentialManager.register_auth_provider(GcpAuthProvider())
+    super().set_up()
+
+
+app = AuthenticatedAdkApp(agent=root_agent)
+</code></pre>
+<p>請替換下列項目：</p>
+<ul>
+<li><code>LOCATION</code>：驗證提供者與 MCP 伺服器的區域位置，例如 <code>us-central1</code>。</li>
+<li><code>MCP_SERVER_ID</code>：Agent Registry 中已註冊 MCP 伺服器的資源 ID。</li>
+<li><code>CONTINUE_URI</code>：使用者授予同意後重新導向的 HTTPS 驗證端點。</li>
+</ul>
+<p>當使用者查詢觸發需要三方 OAuth 同意的 MCP 工具，且 Agent Identity 保存庫中沒有該使用者的有效 token 時，您的用戶端應用程式會完成三步驟同意交接：</p>
+<ol>
+<li><strong>攔截 <code>adk_request_credential</code></strong>：記錄傳回的 <code>adk_request_credential</code> 函式呼叫中的 <code>consent_nonce</code>、<code>auth_config</code> 與函式呼叫 <code>id</code>，並將使用者瀏覽器重新導向至 <code>auth_uri</code>。</li>
+<li><strong>在 <code>continue_uri</code> 完成憑證設定</strong>：當 <code>/oauthcallback</code> 端點將使用者重新導向至您的 <code>continue_uri</code> 時，請驗證使用者工作階段，並使用 <code>userId</code>、<code>userIdValidationState</code> 與 <code>consentNonce</code> 呼叫 <code>credentials:finalize</code> 端點。</li>
+<li><strong>繼續代理程式對話</strong>：傳送 <code>FunctionResponse</code>，其中 <code>name="adk_request_credential"</code>，並包含原始函式呼叫的 <code>id</code> 與已儲存的 <code>auth_config</code>，以便代理程式擷取已完成設定的三方 OAuth 存取 token，並透過 Agent Gateway 呼叫 MCP 工具。</li>
+</ol>
+<p>如需完整的程式碼範例，請參閱<a href="https://docs.cloud.google.com/agent-registry/authenticate-toolsets.md.txt#bindings-in-code">在 ADK 程式碼中解析繫結</a>與<a href="https://docs.cloud.google.com/iam/docs/auth-with-3lo-v2.md.txt#update-client">更新用戶端應用程式</a>。</p>
+<h2 id="_3">後續步驟</h2>
+<ul>
+<li>
+<p><a href="https://docs.cloud.google.com/iam/docs/auth-with-3lo-v2.md.txt">使用 auth manager 透過三方 OAuth 進行驗證</a></p>
+</li>
+<li>
+<p><a href="https://docs.cloud.google.com/agent-registry/authenticate-toolsets.md.txt">在 Agent Registry 中向工具與資源進行驗證</a></p>
+</li>
+<li>
+<p><a href="../../govern/policies/configure-iam-policies-uap.html">建立 IAM UAP</a></p>
+</li>
+<li>
+<p><a href="../../govern/policies/cel-attributes-uap.html">UAP 的 CEL 屬性</a></p>
+</li>
+</ul></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/policies/mcp-server-oauth" target="_blank" rel="noopener">MCP Server OAuth</a>｜最後更新：2026-12-04</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#oauth">三方 OAuth 驗證與輸出治理如何協同運作</a></li><li class="l2"><a href="#_1">事前準備</a></li><li class="l3"><a href="#_2">所需角色</a></li><li class="l2"><a href="#1-oauth">步驟 1：建立三方 OAuth 驗證提供者</a></li><li class="l2"><a href="#2-oauth-mcp">步驟 2：將三方 OAuth 驗證提供者繫結至已註冊的 MCP 伺服器</a></li><li class="l2"><a href="#3-uap-mcp">步驟 3：使用 UAP 授權輸出的 MCP 伺服器呼叫</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#terraform">Terraform</a></li><li class="l2"><a href="#4-mcp-oauth">步驟 4：解析 MCP 工具組並完成三方 OAuth 同意流程</a></li><li class="l2"><a href="#_3">後續步驟</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

@@ -106,20 +106,20 @@ Terms</a>.</p>
 <p>For more information, see the
 <a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
 </blockquote>
-<p>本文件說明如何為 Google Kubernetes Engine (GKE) 設定 Agent Gateway，以治理並保護來自您 GKE 叢集上執行的自行管理 AI 代理程式的對外（輸出）流量。</p>
-<p>若要建立完整的輸出資料路徑，您會結合多項 Google Cloud 與 GKE 網路服務。此設定會將您的代理程式流量路由至安全的正向 Proxy，由其執行您的政策並淨化內容。</p>
+<p>本文件說明如何在 Google Kubernetes Engine (GKE) 上設定 Agent Gateway，以對您 GKE 叢集上執行的 AI 代理程式提供受治理的代理程式對外存取。</p>
+<p>若要建立完整的對外資料路徑，您會結合多項 Google Cloud 與 GKE 網路服務。此設定會將您的代理程式流量路由至安全的正向 Proxy，由其執行您的政策並淨化內容。</p>
 <p>若要保護對外代理程式流量，請完成下列步驟：</p>
 <ol>
 <li><a href="../../govern/gateways/set-up-gke-egress.html#enable-gke-ambient">啟用 GKE 環境 Proxy</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-egress.html#create-swp-name">建立 Secure Web Proxy</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-egress.html#configure-mtls">設定 mTLS 驗證</a>。</li>
-<li><a href="../../govern/gateways/set-up-gke-egress.html#create-egress-gateway">建立輸出 Agent Gateway</a>。</li>
+<li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress#create-egress-gateway">建立用於受治理的代理程式對外存取的 Agent Gateway</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-egress.html#configure-egress-redirection">在 GKE 中設定輸出重新導向</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-egress.html#configure-auth-csp">設定授權與內容安全政策</a>。</li>
 </ol>
 <p>如需瞭解此架構的更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview">Agent Gateway on GKE 總覽</a>。</p>
 <h2 id="_1">事前準備</h2>
-<p>在設定輸出治理之前，請先完成下列先決條件：</p>
+<p>在設定用於受治理的代理程式對外存取的 Agent Gateway 之前，請先完成下列先決條件：</p>
 <ol>
 <li>完成 <a href="../../govern/gateways/gke-overview.html#prereqs">Agent Gateway on GKE 總覽</a>中的共通先決條件。</li>
 <li>工作負載設定：向 Agent Registry 註冊您的工作負載，並以 SPIFFE 身分部署。將下列內容儲存為 <code>agent.yaml</code>，並套用到您的叢集：</li>
@@ -168,9 +168,7 @@ Terms</a>.</p>
    - <code>KSA_NAME</code>：Kubernetes 服務帳戶的名稱。
    - <code>NAMESPACE</code>：服務帳戶所在的命名空間。
    - <code>AGENT_NAME</code>：代理程式部署的名稱。
-   - <code>AGENT_IMAGE</code>：代理程式的容器映像。
-   - <code>CONTAINER_NAME</code>：代理程式容器的名稱。
-   - <code>ORG_ID</code>：您的 Google Cloud 機構 ID。</p>
+   - <code>TRUST_DOMAIN</code>：您的資源階層的信任網域。若專案屬於某機構，請使用 <code>agents.global.org-ORGANIZATION_ID.system.id.goog</code>。若專案不屬於任何機構，請使用 <code>agents.global.proj-PROJECT_NUMBER.system.id.goog</code>。</p>
 <blockquote>
 <p>[!NOTE]
 <strong>注意：</strong> 如果您的代理程式應用程式程式碼需要使用來自中繼資料伺服器的繫結 token 直接呼叫 Google Cloud API，或執行直接的 Agent-to-Agent (A2A) mTLS 驗證，您也必須在 Pod 範本中加入 <code>iam.gke.io/inject-podcertificates: "true"</code> 註解。</p>
@@ -263,7 +261,7 @@ Terms</a>.</p>
        --role=roles/privateca.certificateManager
    ```</p>
 <p>請替換下列項目：
-   - <code>PROJECT_NUMBER</code>：您的專案編號。將 <code>PROJECT_NUMBER</code> 換成您的專案編號。
+   - <code>PROJECT_NUMBER</code>：您的專案編號。
    - <code>REGION</code>：CA 集區所在的區域。
    - <code>CA_POOL_NAME</code>：CA 集區的名稱。
 6. 匯出 CA 憑證。TrustConfig 會在後續步驟中使用它：</p>
@@ -382,10 +380,11 @@ gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
        --source=swp.yaml \
        --location=REGION</code></p>
 <p>請替換下列項目：
-- <code>IP_ADDRESS</code>：Proxy 的 IP 位址。
+- <code>SWP_NAME</code>：您的 Secure Web Proxy 名稱。
+- <code>IP_ADDRESS</code>：<code>SUBNETWORK</code> 主要 IP 範圍中未使用的內部 IPv4 位址。或者，您也可以省略 <code>addresses</code> 欄位，讓 Secure Web Proxy 自動從 <code>SUBNETWORK</code> 分配未使用的 IP 位址。
 - <code>CERTIFICATE_NAME</code>：您先前建立的 Certificate Manager 憑證名稱（例如 <code>swp-cert</code>）。
-- <code>NETWORK</code>：VPC 網路的名稱。
-- <code>SUBNETWORK</code>：子網路的名稱。
+- <code>NETWORK</code>：您的 GKE 叢集與僅供 Proxy 使用的子網路所在的 VPC 網路名稱（例如 <code>default</code>）。
+- <code>SUBNETWORK</code>：<code>REGION</code> 中標準（<code>PRIVATE</code>）VPC 子網路的名稱，Secure Web Proxy 會從該子網路分配 Proxy IP 位址（例如 <code>default</code>）。請勿在此指定 <code>REGIONAL_MANAGED_PROXY</code> 僅供 Proxy 使用的子網路；Secure Web Proxy 會自動探索 <code>REGION</code> 中的僅供 Proxy 使用的子網路。
 - <code>EXPLICIT_ROUTING_MODE</code>：路由模式。對於 Agent Gateway，此值必須為 <code>EXPLICIT_ROUTING_MODE</code>。
 - <code>SERVER_TLS_POLICY_NAME</code>：您的 Server TLS 政策名稱。</p>
 </li>
@@ -410,8 +409,8 @@ gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
     --location=global \
     --use-default-shared-ca
 </code></pre>
-<h2 id="agent-gateway">建立輸出 Agent Gateway</h2>
-<p>在 Agent Platform 中建立輸出 Agent Gateway 資源，並將其連線至您的 Secure Web Proxy。</p>
+<h2 id="agent-gateway">建立用於受治理的代理程式對外存取的 Agent Gateway</h2>
+<p>在 Agent Platform 中建立 Agent Gateway 資源，並將其連線至您的 Secure Web Proxy。</p>
 <ol>
 <li>將下列資訊清單儲存為名為 <code>agent-gateway.yaml</code> 的檔案：</li>
 </ol>
@@ -423,6 +422,7 @@ gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
    selfManaged:
      resourceUris:
      - "projects/PROJECT_ID/locations/REGION/gateways/SWP_NAME"</code></p>
+<p><code>selfManaged</code> 區塊會將 Agent Gateway 附加至由您部署與執行的 Proxy，在此即為您的 Secure Web Proxy 執行個體。<code>resourceUris</code> 欄位會列出該 Secure Web Proxy 執行個體。</p>
 <p>請替換下列項目：
    - 將 <code>GATEWAY_NAME</code> 換成 Gateway 的名稱——例如 <code>my-agent-egress-gateway</code>。
    - <code>PROJECT_ID</code>：您的 Google Cloud 專案 ID。
@@ -609,22 +609,30 @@ gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
        --location=REGION</code></p>
 <p>將 <code>REGION</code> 換成擴充功能綁定所在的區域。
 3. 若要驗證 IAP 回應，請執行下列測試指令：</p>
-<p><code>bash
-   echo -n "no identity -&gt; example.com: "; kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b; echo
-   echo -n "agent       -&gt; example.com: "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem https://example.com/; kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b; echo
-   echo -n "agent       -&gt; www.google.com (no IAP match): "; kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem https://www.google.com/</code></p>
+<p>```bash
+   echo -n "no identity -&gt; example.com: "
+   kubectl exec -n NAMESPACE deploy/plain-client -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/plain-client -- head -c 120 /tmp/b
+   echo</p>
+<p>echo -n "agent       -&gt; example.com: "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /tmp/b -w "%{http_code} " --cacert /tmp/swp-ca.pem "https://example.com/"
+   kubectl exec -n NAMESPACE deploy/test-agent -- head -c 120 /tmp/b
+   echo</p>
+<p>echo -n "agent       -&gt; www.google.com (no IAP match): "
+   kubectl exec -n NAMESPACE deploy/test-agent -- curl -s -o /dev/null -w "%{http_code}\n" --cacert /tmp/swp-ca.pem "https://www.google.com/"
+   ```</p>
 <p>預期輸出：
    - <strong>no identity → example.com:</strong> 401, body... Error code 1200 (no token)
    - <strong>agent → example.com:</strong> 200 (Example Domain HTML). Right after binding IAP, you might first see 403 "Egress request is not authorized" for about 1--2 minutes while IAP propagates.
    - <strong>agent → www.google.com:</strong> 200 (the binding doesn't match, so IAP is skipped)</p>
 <h3 id="model-armor">將內容安全委派給 Model Armor</h3>
-<p>若要防範對外流量中的提示詞注入與機敏資料外洩，您可以將 Google Cloud Model Armor 綁定到您的輸出 Gateway。</p>
+<p>若要防範對外流量中的提示詞注入與敏感資料外洩，您可以將 Google Cloud Model Armor 繫結至您的 Agent Gateway。</p>
 <ol>
 <li>將必要角色授予 Agent Gateway 服務帳戶或 Service Extensions 服務帳戶。</li>
 </ol>
 <blockquote>
 <p>[!NOTE]
-<strong>注意：</strong> 對於自我管理的 Gateway，此帳戶使用 <code>service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com</code> 格式。</p>
+<strong>注意：</strong> 此帳戶使用 <code>service-AGENT_GATEWAY_PROJECT_NUMBER@gcp-sa-dep.iam.gserviceaccount.com</code> 格式。</p>
 </blockquote>
 <p>```bash
    gcloud projects add-iam-policy-binding MODEL_ARMOR_PROJECT_ID \
@@ -699,9 +707,9 @@ gcloud network-security server-tls-policies import SERVER_TLS_POLICY_NAME \
 <li>若要監控代理程式的流量與行為，請參閱<a href="../../govern/gateways/monitor-agent-gateway.html">監控 Agent Gateway 流量</a>。</li>
 <li>若要解決連線或政策問題，請參閱<a href="../../troubleshooting/troubleshoot-agent-gateway.html">排解 Agent Gateway 問題</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress" target="_blank" rel="noopener">Set Up GKE Egress</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress" target="_blank" rel="noopener">Set Up GKE Egress</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#gke-proxy">啟用 GKE 環境 Proxy</a></li><li class="l2"><a href="#secure-web-proxy">建立 Secure Web Proxy</a></li><li class="l2"><a href="#mtls">設定 mTLS 驗證</a></li><li class="l2"><a href="#agent-gateway">建立輸出 Agent Gateway</a></li><li class="l2"><a href="#gke">在 GKE 中設定輸出重新導向</a></li><li class="l2"><a href="#_2">（選用）部署測試用戶端</a></li><li class="l2"><a href="#_3">設定授權與內容安全政策</a></li><li class="l3"><a href="#iap">將授權委派給 IAP</a></li><li class="l3"><a href="#model-armor">將內容安全委派給 Model Armor</a></li><li class="l3"><a href="#_4">將授權委派給自訂擴充功能</a></li><li class="l2"><a href="#_5">疑難排解</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#gke-proxy">啟用 GKE 環境 Proxy</a></li><li class="l2"><a href="#secure-web-proxy">建立 Secure Web Proxy</a></li><li class="l2"><a href="#mtls">設定 mTLS 驗證</a></li><li class="l2"><a href="#agent-gateway">建立用於受治理的代理程式對外存取的 Agent Gateway</a></li><li class="l2"><a href="#gke">在 GKE 中設定輸出重新導向</a></li><li class="l2"><a href="#_2">（選用）部署測試用戶端</a></li><li class="l2"><a href="#_3">設定授權與內容安全政策</a></li><li class="l3"><a href="#iap">將授權委派給 IAP</a></li><li class="l3"><a href="#model-armor">將內容安全委派給 Model Armor</a></li><li class="l3"><a href="#_4">將授權委派給自訂擴充功能</a></li><li class="l2"><a href="#_5">疑難排解</a></li><li class="l2"><a href="#_6">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

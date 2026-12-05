@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SearchDocuments API | Gemini Enterprise Agent Platform 文件</title>
+<link rel="icon" href="https://www.gstatic.com/images/branding/productlogos/gemini_2025/v1/192px.svg">
+<style>
+:root{--text:#202124;--muted:#5f6368;--link:#1a73e8;--border:#dadce0;--codebg:#f8f9fa;--hover:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:Roboto,system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif;color:var(--text);font-size:16px;line-height:1.6}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+header.site{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:16px;padding:0 24px}
+header.site .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:var(--text)}
+header.site .brand:hover{text-decoration:none}
+header.site .brand img{height:24px}
+header.site .brand .cloud{font-family:"Google Sans",Roboto,sans-serif;font-size:22px;color:#5f6368}
+header.site .brand .cloud b{font-weight:500;color:#202124}
+header.site .divider{width:1px;height:32px;background:var(--border)}
+header.site .product{font-size:16px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.site .product small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.searchbox{flex:1;max-width:560px;margin:0 auto;position:relative}
+.searchbox input{width:100%;height:40px;border:0;border-radius:24px;background:#f1f3f4;padding:0 16px 0 44px;font-size:15px;outline:none}
+.searchbox input:focus{background:#fff;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.searchbox .icon{position:absolute;left:14px;top:9px;color:#5f6368;font-size:20px}
+.search-results{position:absolute;top:46px;left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.18);max-height:60vh;overflow:auto;display:none}
+.search-results a{display:block;padding:10px 16px;color:var(--text)}
+.search-results a:hover{background:var(--hover);text-decoration:none}
+.search-results .en{color:var(--muted);font-size:12px;border:1px solid var(--border);border-radius:4px;padding:0 4px;margin-left:6px}
+header.site .actions{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;font-size:14px;font-weight:500}
+.btn-outline{border:1px solid var(--border);color:var(--link)}
+.btn-outline:hover{background:#f6fafe;text-decoration:none}
+.btn-solid{background:var(--link);color:#fff}
+.btn-solid:hover{background:#1765cc;text-decoration:none}
+.layout{display:flex;align-items:flex-start;max-width:1720px;margin:0 auto}
+nav.side{width:280px;flex:0 0 280px;position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:16px 8px 32px 16px;border-right:1px solid var(--border);font-size:14px}
+nav.side .sec-title{font-weight:500;padding:8px 8px 4px;color:var(--text)}
+nav.side a{display:block;color:#3c4043;padding:5px 8px;border-radius:0 16px 16px 0;line-height:1.35}
+nav.side a:hover{background:var(--hover);text-decoration:none}
+nav.side a.active{background:#e8f0fe;color:var(--link);font-weight:500}
+nav.side a .en{color:#80868b;font-size:11px;border:1px solid var(--border);border-radius:4px;padding:0 3px;margin-left:4px}
+nav.side details{margin-left:0}
+nav.side details>summary{cursor:pointer;padding:5px 8px;color:#3c4043;border-radius:0 16px 16px 0;list-style:none}
+nav.side details>summary:hover{background:var(--hover)}
+nav.side .lvl{margin-left:14px;border-left:1px solid #e8eaed;padding-left:2px}
+nav.side .top-links a{font-weight:500;color:var(--text)}
+main{flex:1;min-width:0;padding:0 40px 64px;max-width:1064px}
+.crumbs{font-size:13px;color:var(--muted);padding:14px 0 4px}
+.crumbs a{color:var(--muted)}
+.crumbs .sep{margin:0 6px;color:#9aa0a6}
+article h1{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:32px;font-weight:400;line-height:1.25;margin:8px 0 16px}
+article h2{font-family:"Google Sans",Roboto,"Noto Sans TC",sans-serif;font-size:24px;font-weight:400;margin:40px 0 12px;line-height:1.3}
+article h3{font-size:20px;font-weight:500;margin:32px 0 8px}
+article h4{font-size:16px;font-weight:500;margin:24px 0 8px}
+article p{margin:12px 0}
+article ul,article ol{margin:12px 0;padding-left:28px}
+article li{margin:6px 0}
+code{font-family:"Roboto Mono",ui-monospace,monospace;font-size:.875em;background:var(--codebg);padding:.1em .35em;border-radius:4px}
+pre{background:var(--codebg);border:1px solid #e8eaed;border-radius:8px;padding:16px;overflow:auto}
+pre code{background:none;padding:0;font-size:13px;line-height:1.55}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14px;display:block;overflow-x:auto}
+th,td{border:1px solid var(--border);padding:8px 12px;text-align:left;vertical-align:top}
+th{background:var(--codebg);font-weight:500}
+blockquote{border-left:4px solid #f9ab00;background:#fef7e0;margin:16px 0;padding:8px 16px}
+aside{margin:16px 0;padding:12px 16px;border-radius:8px;font-size:15px}
+aside.note,aside.success{background:#e8f0fe}
+aside.warning{background:#fef7e0}
+aside.caution,aside.important,aside.key{background:#fce8e6}
+.meta{color:var(--muted);font-size:13px;margin:24px 0 0;border-top:1px solid var(--border);padding-top:12px}
+aside.toc{width:232px;flex:0 0 232px;position:sticky;top:88px;margin:24px 24px 0 0;padding:0;font-size:13px;background:none}
+aside.toc .toc-title{font-weight:500;font-size:13px;margin-bottom:8px;color:var(--text)}
+aside.toc ul{list-style:none;margin:0;padding:0}
+aside.toc li{margin:0}
+aside.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--border);line-height:1.4}
+aside.toc a:hover{color:var(--link);text-decoration:none}
+aside.toc li.l3 a{padding-left:24px}
+footer.site{background:#f8f9fa;border-top:1px solid var(--border);padding:32px 24px;color:var(--muted);font-size:13px}
+footer.site .cols{display:flex;gap:48px;flex-wrap:wrap;max-width:1720px;margin:0 auto}
+footer.site h5{margin:0 0 8px;font-size:13px;color:var(--text)}
+footer.site ul{list-style:none;margin:0;padding:0}
+footer.site li{margin:4px 0}
+footer.site a{color:var(--muted)}
+footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid var(--border);padding-top:16px}
+.badge-unoff{background:#fef7e0;border:1px solid #f9ab00;border-radius:8px;padding:10px 16px;font-size:14px;margin:16px 0}
+@media(max-width:1200px){aside.toc{display:none}}
+@media(max-width:840px){nav.side{display:none}main{padding:0 20px 48px}header.site .product small{display:none}.searchbox{display:none}}
+</style></head><body data-rel="build/vector-search-2/query-search/searchdocuments-api">
+<header class="site">
+<a class="brand" href="/index.html"><img src="https://www.gstatic.com/images/branding/googlelogo/svg/googlelogo_clr_74x24px.svg" alt="Google"><span class="cloud"><b>Google</b> Cloud</span></a>
+<div class="divider"></div>
+<a class="product" href="/index.html" style="color:inherit">Gemini Enterprise Agent Platform<small>繁體中文文件（非官方翻譯）</small></a>
+<div class="searchbox"><span class="icon">⌕</span><input id="q" type="search" placeholder="搜尋文件" autocomplete="off"><div class="search-results" id="qres"></div></div>
+<div class="actions"><a class="btn btn-outline" href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件</a><a class="btn btn-solid" href="https://console.cloud.google.com/" target="_blank" rel="noopener">主控台</a></div>
+</header>
+<div class="layout">
+<nav class="side" id="sidenav"><div class="top-links"><a href="/index.html">首頁</a><a href="/catalog.html">已翻譯頁面目錄</a></div></nav>
+<main><div class="crumbs"><a href="/index.html">首頁</a><span class="sep">›</span><a href="/catalog.html#build">建構</a><span class="sep">›</span><a href="/catalog.html#build">Vector Search 2</a><span class="sep">›</span><a href="/catalog.html#build">Query Search</a><span class="sep">›</span>SearchDocuments API</div>
+<article><h1>SearchDocuments API</h1>
+<blockquote>
+<p>[!WARNING]</p>
+<p><strong>Preview</strong></p>
+<p>This feature is</p>
+<p>subject to the "Pre-GA Offerings Terms" in the General Service Terms section of the
+<a href="https://docs.cloud.google.com/terms/service-terms#1">Service Specific
+Terms</a>.</p>
+<p>Pre-GA features are available "as is" and might have limited support.</p>
+<p>For more information, see the
+<a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
+</blockquote>
+<p>SearchDocuments API 提供一個進入點，可搜尋透過代管擷取管線匯入的非結構化資料與影片資料。您不需要設定嵌入欄位名稱、輸出欄位設定，也不需要處理 Collections、Data Objects 與 Indexes 等底層 Agent Retrieval 基本元素，即可使用這個 API。</p>
+<p>SearchDocuments API 接受查詢與資料存放區，並傳回文字（適用於非結構化資料）與偏移量（適用於影片資料）、URI 及其他位置資訊。SearchDocuments API 也可讓您依文件 ID、自訂中繼資料，以及頁碼或時間範圍篩選。</p>
+<p>下表列出 Agent Retrieval API 與 SearchDocuments API 之間的差異。</p>
+<table>
+<thead>
+<tr>
+<th>功能</th>
+<th>Agent Retrieval API</th>
+<th>SearchDocuments API</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>父項</td>
+<td>從資料存放區讀取 <code>collectionName</code>，並將其做為 <code>parent</code> 傳入</td>
+<td>直接將資料存放區本身做為 <code>parent</code> 傳入</td>
+</tr>
+<tr>
+<td>向量欄位名稱</td>
+<td>需知道向量欄位名稱（<code>multimodal_embedding</code>）</td>
+<td>不需要；服務會直接從 Collection 讀取</td>
+</tr>
+<tr>
+<td>工作類型</td>
+<td>將 <code>task_type</code> 設為 <code>RETRIEVAL_QUERY</code></td>
+<td>不需要</td>
+</tr>
+<tr>
+<td>輸出欄位</td>
+<td>設定 <code>output_fields</code>，否則不會傳回任何文字</td>
+<td>根據預設會傳回摘要、頁碼範圍與來源 URI</td>
+</tr>
+<tr>
+<td>混合式搜尋</td>
+<td>使用 <code>BatchSearchDataObjects</code> 自行接上混合式搜尋（語意 + 文字）</td>
+<td>混合式搜尋（語意 + 文字）會自動執行</td>
+</tr>
+<tr>
+<td>重新排序</td>
+<td>手動設定重新排序</td>
+<td>只需一個開關：<code>ranking_spec.reranking_spec.enabled</code></td>
+</tr>
+<tr>
+<td>篩選</td>
+<td>依儲存的欄位名稱篩選（<code>category, google_unstructured_details.start_page</code>），並將影片偏移量換算為奈秒</td>
+<td>依結果所帶的路徑篩選（<code>metadata.category, unstructured_details.page_range.start_page, video_details.start_offset</code>，以秒為單位）</td>
+</tr>
+<tr>
+<td>中繼資料</td>
+<td>在 <code>output_fields.data_fields</code> 中逐一列出每個中繼資料屬性</td>
+<td>在 <code>output_fields.metadata</code> 中指定屬性名稱，或傳入「<code>*</code>」以取得全部屬性</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_1">事前準備</h2>
+<p>開始之前，請先完成下列事項：</p>
+<ul>
+<li>使用代管擷取管線，從您的資料存放區匯入資料。如需更多資訊，請參閱<a href="../../../build/vector-search-2/query-search/search-data-stores.html">在資料存放區中搜尋文件</a>。</li>
+</ul>
+<p>擷取指南「Before you start」一節的全部內容皆適用。您需要：</p>
+<ul>
+<li>
+<p>啟用下列 API：<code>vectorsearch.googleapis.com</code>、<code>aiplatform.googleapis.com</code></p>
+</li>
+<li>
+<p><code>vectorsearch.documents.search</code> 權限。</p>
+</li>
+<li>
+<p><code>vectorsearch.viewer</code> 角色。</p>
+</li>
+<li>（選用）如果您打算使用重新排序，請啟用 Discovery Engine API。</li>
+</ul>
+<h2 id="_2">簡單搜尋</h2>
+<p>下列範例示範如何呼叫 SearchDocuments，對非結構化資料執行基本的文字搜尋。</p>
+<h3 id="curl">curl</h3>
+<pre><code class="language-console">PROJECT=acme-prod
+LOCATION=us-east4
+DATA_STORE=acme-financials
+AUTH=&quot;Authorization: Bearer $(gcloud auth print-access-token)&quot;
+
+curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+    },
+    &quot;top_k&quot;: 10
+  }'
+</code></pre>
+<h3 id="python">python</h3>
+<pre><code class="language-python">import google.auth
+from google.auth.transport.requests import AuthorizedSession
+
+PROJECT = &quot;acme-prod&quot;
+LOCATION = &quot;us-east4&quot;
+DATA_STORE = &quot;acme-financials&quot;
+
+credentials, _ = google.auth.default(
+    scopes=[&quot;https://www.googleapis.com/auth/cloud-platform&quot;]
+)
+session = AuthorizedSession(credentials)
+
+response = session.post(
+    PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+        },
+        &quot;top_k&quot;: 10
+    },
+).json()
+</code></pre>
+<p>以下是 JSON 回應範例。</p>
+<pre><code class="language-json">{
+  &quot;results&quot;: [
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials/documents/d8a3f...&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://my-bucket-1/my-file-1&quot;
+        }
+      },
+      &quot;unstructuredDetails&quot;: {
+        &quot;contentSnippet&quot;: &quot;The credit agreement includes a leverage covenant capping total debt to EBITDA at 3.0x...&quot;,
+        &quot;pageRange&quot;: {
+          &quot;startPage&quot;: 14,
+          &quot;endPage&quot;: 14
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>每個結果都是一份文件的一個片段，而非整份文件（除非該文件只有一個片段）。<code>document.name</code> 欄位會告訴您結果來自哪份文件，<code>document.content.gcs_uri</code> 則提供該份已擷取文件的相關 Cloud Storage URI。如果有多個片段符合條件，多個結果可能會指向同一份文件。</p>
+<h2 id="_3">搜尋影片資料存放區</h2>
+<p>搜尋影片資料與搜尋非結構化資料類似，但有下列差異：</p>
+<ul>
+<li>
+<p><strong>每個結果以 <code>video_details</code> 取代 <code>unstructured_details</code></strong>。一個結果就是一個影片片段。<code>start_offset</code> 與 <code>end_offset</code> 會指出該片段在來源影片中的起訖位置。影片片段沒有文字，因此沒有 <code>content_snippet</code>。</p>
+</li>
+<li>
+<p><strong>僅執行語意搜尋</strong>。查詢會與片段的嵌入向量比對：包括影格，以及資料存放區設定 <code>audio_mode: ENABLED</code> 時的音訊。不會進行關鍵字比對。</p>
+</li>
+<li>
+<p><strong>不支援重新排序</strong>。將 <code>ranking_spec.reranking_spec.enabled</code> 設為 <code>true</code> 的請求會失敗，並傳回 <code>INVALID_ARGUMENT</code>。</p>
+</li>
+</ul>
+<p>下列範例示範如何搜尋影片資料存放區。</p>
+<h3 id="curl_1">curl</h3>
+<pre><code class="language-console">DATA_STORE=acme-training-video
+curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;otters swimming underwater&quot;
+    },
+    &quot;top_k&quot;: 2
+  }'
+
+</code></pre>
+<h3 id="python_1">python</h3>
+<pre><code class="language-python">VIDEO_PARENT = (
+    &quot;https://vectorsearch.googleapis.com/v1beta/projects/&quot; + PROJECT
+    + &quot;/locations/&quot; + LOCATION + &quot;/dataStores/acme-training-video&quot;
+)
+response = session.post(
+    VIDEO_PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;otters swimming underwater&quot;
+        },
+        &quot;top_k&quot;: 2,
+    },
+).json()
+</code></pre>
+<p>以下是 JSON 回應範例。</p>
+<pre><code class="language-json">{
+  &quot;results&quot;: [
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-training-video/documents/animals&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://acme-media/training/animals.mp4&quot;
+        }
+      },
+      &quot;videoDetails&quot;: {
+        &quot;startOffset&quot;: &quot;60s&quot;,
+        &quot;endOffset&quot;: &quot;70s&quot;
+      }
+    },
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-training-video/documents/animals&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://acme-media/training/animals.mp4&quot;
+        }
+      },
+      &quot;videoDetails&quot;: {
+        &quot;startOffset&quot;: &quot;50s&quot;,
+        &quot;endOffset&quot;: &quot;60s&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<p>在回應中，<code>startOffset</code> 與 <code>endOffset</code> 是以秒為單位的持續時間，後面加上 <code>s</code> 後綴，例如 <code>60s</code>。小數值的形式為 <code>57.210s</code>。片段長度與資料存放區的 <code>segment_duration</code> 一致，但影片的最後一個片段可能較短。</p>
+<p>這個範例顯示，一次查詢可以比對到同一部影片的多個片段。搜尋結果經常會比對到同一部影片中相鄰的片段，如範例所示。如果您希望每個場景只得到一個結果，而非每個片段一個結果，請依 <code>document.name</code> 將結果分組。</p>
+<h3 id="_4">跳至結果描述的時間點</h3>
+<p>開始偏移量是相對於來源檔案開頭的時間。使用 <code>video_details.start_offset</code> 可以跳至片段的開頭。</p>
+<p>下列範例示範如何取得每個結果的開始與結束偏移量。</p>
+<pre><code class="language-python">for result in response.get(&quot;results&quot;, []):
+    uri = result[&quot;document&quot;][&quot;content&quot;][&quot;gcsUri&quot;]
+    start_s = float(result[&quot;videoDetails&quot;][&quot;startOffset&quot;].rstrip(&quot;s&quot;))
+    end_s = float(result[&quot;videoDetails&quot;][&quot;endOffset&quot;].rstrip(&quot;s&quot;))
+    print(f&quot;{uri}  {start_s:.0f}s - {end_s:.0f}s&quot;)
+</code></pre>
+<h2 id="_5">傳回文件的中繼資料</h2>
+<p>根據預設，結果不帶中繼資料。請將 <code>output_fields.metadata</code> 設為您希望每個結果包含的屬性，名稱依照結構定義中的宣告（不加 <code>metadata</code> 前綴）。傳入 <code>*</code> 可傳回所有已宣告的屬性。</p>
+<p>下列範例示範如何傳回文件的中繼資料。</p>
+<h3 id="curl_2">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+    },
+    &quot;top_k&quot;: 10,
+    &quot;output_fields&quot;: {
+      &quot;metadata&quot;: [&quot;category&quot;, &quot;year&quot;, &quot;issuer.country&quot;]
+    }
+  }'
+</code></pre>
+<h3 id="python_2">python</h3>
+<pre><code class="language-python">response = session.post(
+    PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+        },
+        &quot;top_k&quot;: 10,
+        &quot;output_fields&quot;: {
+            &quot;metadata&quot;: [&quot;category&quot;, &quot;year&quot;, &quot;issuer.country&quot;]
+        },
+    },
+).json()
+</code></pre>
+<p>以下是 JSON 回應範例。</p>
+<pre><code class="language-json">{
+  &quot;results&quot;: [
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-financials/documents/q3-earnings&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://acme-docs/reports/2025-q3-earnings.pdf&quot;
+        },
+        &quot;metadata&quot;: {
+          &quot;value&quot;: {
+            &quot;category&quot;: &quot;earnings&quot;,
+            &quot;year&quot;: 2025,
+            &quot;issuer&quot;: {&quot;country&quot;: &quot;US&quot;}
+          }
+        }
+      },
+      &quot;unstructuredDetails&quot;: {
+        &quot;contentSnippet&quot;: &quot;The credit agreement includes a leverage covenant capping total debt to EBITDA at 3.0x...&quot;,
+        &quot;pageRange&quot;: {
+          &quot;startPage&quot;: 14,
+          &quot;endPage&quot;: 14
+        }
+      }
+    }
+  ]
+}
+</code></pre>
+<p>回應會維持與中繼資料結構定義相同的結構（巢狀屬性會以相同的巢狀結構傳回）。如果某個屬性沒有值，就不會傳回。如果文件沒有任何請求的屬性，就不會包含 <code>metadata</code> 屬性。</p>
+<h2 id="_6">依中繼資料、頁碼範圍或時間範圍篩選</h2>
+<p>傳入 <code>filter</code>，即可只搜尋符合篩選條件的片段。</p>
+<p>下列範例示範如何篩選結果。</p>
+<h3 id="curl_3">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+    },
+    &quot;top_k&quot;: 10,
+    &quot;filter&quot;: {
+      &quot;$and&quot;: [
+        {&quot;metadata.category&quot;: {&quot;$eq&quot;: &quot;earnings&quot;}},
+        {&quot;metadata.year&quot;: {&quot;$gte&quot;: 2024}},
+        {&quot;unstructured_details.page_range.start_page&quot;: {&quot;$lte&quot;: 20}}
+      ]
+    }
+  }'
+</code></pre>
+<h3 id="python_3">python</h3>
+<pre><code class="language-python">response = session.post(
+    PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;covenant capping leverage at 3x&quot;
+        },
+        &quot;top_k&quot;: 10,
+        &quot;filter&quot;: {
+            &quot;$and&quot;: [
+                {&quot;metadata.category&quot;: {&quot;$eq&quot;: &quot;earnings&quot;}},
+                {&quot;metadata.year&quot;: {&quot;$gte&quot;: 2024}},
+                {&quot;unstructured_details.page_range.start_page&quot;: {&quot;$lte&quot;: 20}},
+            ]
+        },
+    },
+).json()
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>路徑</th>
+<th>資料存放區 <code>document_type</code></th>
+<th>附註</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metadata.&lt;property&gt;</code></td>
+<td>任何</td>
+<td>必須在資料存放區的 <code>document_metadata_schema</code> 中宣告。巢狀屬性請使用點分隔路徑指定，例如 <code>metadata.issuer.country</code>。</td>
+</tr>
+<tr>
+<td><code>unstructured_details.page_range.start_page</code> / <code>end_page</code></td>
+<td><code>UNSTRUCTURED</code></td>
+<td>頁碼範圍取決於檔案類型。PDF、PowerPoint 與 Excel 的結果一律帶有頁碼範圍。對於 HTML、純文字、Markdown、JSON、XML 與 Word 檔案，只有在資料存放區使用 <code>page_segmentation_config</code> 搭配數位剖析時，才會設定頁碼範圍。</td>
+</tr>
+<tr>
+<td><code>video_details.start_offset</code> / <code>end_offset</code></td>
+<td><code>VIDEO</code></td>
+<td>以秒為單位。允許小數。</td>
+</tr>
+</tbody>
+</table>
+<p>比較運算子包括 <code>$eq</code>、<code>$ne</code>、<code>$lt</code>、<code>$lte</code>、<code>$gt</code>、<code>$gte</code>、<code>$in</code>、<code>$nin</code>、<code>$all</code> 與 <code>$exists</code>。請使用 <code>$and</code>、<code>$or</code> 與 <code>$not</code> 組合條件，邏輯運算子最多可巢狀兩層（例如 <code>$and</code> 內含 <code>$or</code>）。</p>
+<p>每個物件只包含一個欄位或一個運算子，如下列範例所示：</p>
+<pre><code class="language-json">{&quot;metadata.year&quot;: {&quot;$eq&quot;: 2025}}
+</code></pre>
+<p>省略 <code>$eq</code> 運算子會導致失敗（例如 <code>{"metadata.year": 2025}</code>）。</p>
+<p>下列範例示範如何依陣列屬性篩選。</p>
+<pre><code class="language-json">{&quot;metadata.tags&quot;: {&quot;$in&quot;: [&quot;credit&quot;, &quot;debt&quot;]}}
+</code></pre>
+<p>這會比對到帶有 <code>credit</code> 或 <code>debt</code> 任一值的文件。如果改用 <code>$all</code> 運算子，則必須同時具備兩個屬性才會比對成功。</p>
+<p>請留意下列事項：</p>
+<ul>
+<li>
+<p><strong>頁碼範圍需要頁面分割</strong>。頁碼範圍取決於檔案類型。PDF、PowerPoint 與 Excel 的結果一律帶有頁碼範圍。對於 HTML、純文字、Markdown、JSON、XML 與 Word 檔案，只有在資料存放區使用 <code>page_segmentation_config</code> 搭配數位剖析時，才會設定頁碼範圍；否則頁碼範圍篩選不會比對到任何這類檔案，而且不會傳回錯誤。</p>
+</li>
+<li>
+<p><strong>缺少的屬性也可能比對成功</strong>：<code>$ne</code> 與 <code>$not</code> 也會比對到沒有該屬性的文件。請加入 <code>{"metadata.&lt;property&gt;": {"$exists": true}}</code> 以排除這類文件。</p>
+</li>
+<li>
+<p><strong><code>$in</code> 與 <code>$nin</code> 需要字串</strong>。數值型 <code>$in</code> 或 <code>$nin</code> 會傳回 <code>INVALID_ARGUMENT</code>，並附上一般性訊息。對於數字，請使用範圍或以 <code>$or</code> 組合多個 <code>$eq</code> 條件。</p>
+</li>
+</ul>
+<h3 id="_7">依時間範圍與中繼資料篩選</h3>
+<p>您可以依 <code>video_details.start_offset</code> 與 <code>video_details.end_offset</code>（以秒為單位，允許小數）以及資料存放區宣告的任何 <code>metadata.&lt;property&gt;</code> 篩選。影片資料存放區不接受頁碼範圍路徑的篩選條件。</p>
+<p>下列範例示範如何依影片中繼資料與時間範圍篩選。</p>
+<h3 id="curl_4">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;smartphone camera features&quot;
+    },
+    &quot;top_k&quot;: 3,
+    &quot;filter&quot;: {
+      &quot;$and&quot;: [
+        {&quot;metadata.category&quot;: {&quot;$eq&quot;: &quot;product&quot;}},
+        {&quot;video_details.start_offset&quot;: {&quot;$gte&quot;: 10}},
+        {&quot;video_details.end_offset&quot;: {&quot;$lte&quot;: 60}}
+      ]
+    },
+    &quot;output_fields&quot;: {
+      &quot;metadata&quot;: [&quot;category&quot;, &quot;year&quot;]
+    }
+  }'
+</code></pre>
+<h3 id="python_4">python</h3>
+<pre><code class="language-python">response = session.post(
+    VIDEO_PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;smartphone camera features&quot;
+        },
+        &quot;top_k&quot;: 3,
+        &quot;filter&quot;: {
+            &quot;$and&quot;: [
+                {&quot;metadata.category&quot;: {&quot;$eq&quot;: &quot;product&quot;}},
+                {&quot;video_details.start_offset&quot;: {&quot;$gte&quot;: 10}},
+                {&quot;video_details.end_offset&quot;: {&quot;$lte&quot;: 60}},
+            ]
+        },
+        &quot;output_fields&quot;: {
+            &quot;metadata&quot;: [&quot;category&quot;, &quot;year&quot;]
+        },
+    },
+).json()
+</code></pre>
+<p>這會傳回 <code>category</code> 為 <code>product</code> 的影片中，不早於 0:10 開始、且在 1:00 前結束的片段。每個結果都帶有 <code>category</code> 與 <code>year</code>：</p>
+<pre><code class="language-json">{
+  &quot;results&quot;: [
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-training-video/documents/pixel8&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://acme-media/training/pixel8.mp4&quot;
+        },
+        &quot;metadata&quot;: {
+          &quot;value&quot;: {
+            &quot;category&quot;: &quot;product&quot;,
+            &quot;year&quot;: 2023
+          }
+        }
+      },
+      &quot;videoDetails&quot;: {
+        &quot;startOffset&quot;: &quot;30s&quot;,
+        &quot;endOffset&quot;: &quot;40s&quot;
+      }
+    },
+    {
+      &quot;document&quot;: {
+        &quot;name&quot;: &quot;projects/acme-prod/locations/us-east4/dataStores/acme-training-video/documents/pixel8&quot;,
+        &quot;content&quot;: {
+          &quot;gcsUri&quot;: &quot;gs://acme-media/training/pixel8.mp4&quot;
+        },
+        &quot;metadata&quot;: {
+          &quot;value&quot;: {
+            &quot;category&quot;: &quot;product&quot;,
+            &quot;year&quot;: 2023
+          }
+        }
+      },
+      &quot;videoDetails&quot;: {
+        &quot;startOffset&quot;: &quot;10s&quot;,
+        &quot;endOffset&quot;: &quot;20s&quot;
+      }
+    }
+  ]
+}
+</code></pre>
+<h2 id="_8">限制在特定文件中搜尋</h2>
+<p>傳入 <code>document_ids</code>，即可只在指定的文件中搜尋。當您已經知道哪些文件相關、想要縮小搜尋範圍時，這個做法很有用。</p>
+<h3 id="curl_5">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;dividend payout ratio&quot;
+    },
+    &quot;top_k&quot;: 5,
+    &quot;document_ids&quot;: [
+      &quot;d8a3f1b2c4e5f6a7b8c9d0e1f2a3b4c5&quot;,
+      &quot;da1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d&quot;
+    ]
+  }'
+</code></pre>
+<h3 id="python_5">python</h3>
+<pre><code class="language-python">response = session.post(
+    PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;dividend payout ratio&quot;
+        },
+        &quot;top_k&quot;: 5,
+        &quot;document_ids&quot;: [
+            &quot;d8a3f1b2c4e5f6a7b8c9d0e1f2a3b4c5&quot;,
+            &quot;da1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d&quot;,
+        ],
+    },
+).json()
+</code></pre>
+<p>您最多可以傳入 100 個文件 ID。您可以從資料存放區列出文件 ID，如下列範例所示。</p>
+<h3 id="curl_6">curl</h3>
+<pre><code class="language-console">curl -H &quot;${AUTH}&quot; &quot;${INGEST}/dataStores/acme-financials/documents&quot;
+</code></pre>
+<h3 id="python_6">Python</h3>
+<pre><code class="language-python">docs = session.get(INGEST + &quot;/dataStores/acme-financials/documents&quot;).json()
+print(len(docs.get(&quot;documents&quot;, [])))
+</code></pre>
+<h2 id="_9">啟用重新排序</h2>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong>重新排序需要在您的專案中啟用 Discovery Engine API。如果尚未啟用，呼叫會傳回 <code>FAILED_PRECONDITION</code>。</p>
+</blockquote>
+<p>根據預設，結果會依 RRF 融合順序傳回（結合語意與文字搜尋分數）。啟用重新排序後，會使用 Vertex 排名模型（<code>semantic-ranker-fast@latest</code>）進行第二輪處理，雖然會增加一些延遲，但可提升相關性。重新排序僅適用於 <code>UNSTRUCTURED</code> 資料存放區；在 <code>VIDEO</code> 資料存放區上，請求會失敗並傳回 <code>INVALID_ARGUMENT</code>。</p>
+<h3 id="curl_7">curl</h3>
+<pre><code class="language-console">curl -X POST -H &quot;${AUTH}&quot; -H &quot;Content-Type: application/json&quot; \
+  &quot;https://vectorsearch.googleapis.com/v1beta/projects/${PROJECT}/locations/${LOCATION}/dataStores/${DATA_STORE}/documents:search&quot; \
+  -d '{
+    &quot;text_query&quot;: {
+      &quot;text&quot;: &quot;risk factors related to supply chain&quot;
+    },
+    &quot;top_k&quot;: 10,
+    &quot;ranking_spec&quot;: {
+      &quot;reranking_spec&quot;: {
+        &quot;enabled&quot;: true
+      }
+    }
+  }'
+</code></pre>
+<h3 id="python_7">python</h3>
+<pre><code class="language-python">response = session.post(
+    PARENT + &quot;/documents:search&quot;,
+    json={
+        &quot;text_query&quot;: {
+            &quot;text&quot;: &quot;risk factors related to supply chain&quot;
+        },
+        &quot;top_k&quot;: 10,
+        &quot;ranking_spec&quot;: {
+            &quot;reranking_spec&quot;: {
+                &quot;enabled&quot;: True
+            }
+        },
+    },
+).json()
+</code></pre>
+<p>啟用重新排序後，服務會先擷取 <code>min(rank_oversampling_factor * top_k, 200)</code> 個候選結果進行重新排序，再縮減至指定的 <code>top_k</code>。預設的超取樣係數為 5，因此如果 <code>top_k</code> 為 10，服務會從每種搜尋類型各擷取 50 個候選結果，重新排序後傳回前 10 名。</p>
+<p>如下列範例所示，請在 <code>ranking_spec</code> 中加入 <code>rank_oversampling_factor</code>，以明確控制超取樣。</p>
+<pre><code class="language-json">&quot;ranking_spec&quot;: {
+  &quot;reranking_spec&quot;: {
+    &quot;enabled&quot;: true,
+    &quot;rank_oversampling_factor&quot;: 3
+  }
+}
+</code></pre>
+<p>將 <code>rank_oversampling_factor</code> 設為 1，即可只針對初始結果集重新排序，不進行超取樣。</p>
+<blockquote>
+<p>[!WARNING]
+<strong>警告：</strong>如果排名服務暫時無法使用，呼叫仍會成功，結果會以 RRF 融合順序傳回。回應中的警告會告知您已略過重新排序。</p>
+</blockquote></article>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/vector-search-2/query-search/searchdocuments-api" target="_blank" rel="noopener">SearchDocuments API</a>｜最後更新：2026-12-04</div>
+</main>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#_2">簡單搜尋</a></li><li class="l3"><a href="#curl">curl</a></li><li class="l3"><a href="#python">python</a></li><li class="l2"><a href="#_3">搜尋影片資料存放區</a></li><li class="l3"><a href="#curl_1">curl</a></li><li class="l3"><a href="#python_1">python</a></li><li class="l3"><a href="#_4">跳至結果描述的時間點</a></li><li class="l2"><a href="#_5">傳回文件的中繼資料</a></li><li class="l3"><a href="#curl_2">curl</a></li><li class="l3"><a href="#python_2">python</a></li><li class="l2"><a href="#_6">依中繼資料、頁碼範圍或時間範圍篩選</a></li><li class="l3"><a href="#curl_3">curl</a></li><li class="l3"><a href="#python_3">python</a></li><li class="l3"><a href="#_7">依時間範圍與中繼資料篩選</a></li><li class="l3"><a href="#curl_4">curl</a></li><li class="l3"><a href="#python_4">python</a></li><li class="l2"><a href="#_8">限制在特定文件中搜尋</a></li><li class="l3"><a href="#curl_5">curl</a></li><li class="l3"><a href="#python_5">python</a></li><li class="l3"><a href="#curl_6">curl</a></li><li class="l3"><a href="#python_6">Python</a></li><li class="l2"><a href="#_9">啟用重新排序</a></li><li class="l3"><a href="#curl_7">curl</a></li><li class="l3"><a href="#python_7">python</a></li></ul></aside>
+</div>
+<footer class="site"><div class="cols">
+<div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
+<div><h5>文件</h5><ul><li><a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">官方文件（英文）</a></li><li><a href="/catalog.html">已翻譯頁面目錄</a></li></ul></div>
+<div><h5>條款</h5><ul><li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">隱私權</a></li><li><a href="https://policies.google.com/terms" target="_blank" rel="noopener">條款</a></li></ul></div>
+</div><div class="fineprint">本網站為非官方翻譯作品，內容以 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform" target="_blank" rel="noopener">Google Cloud 官方文件</a> 為準。Google Cloud 與 Gemini 為 Google 的商標。</div></footer>
+<script src="/nav-data.js"></script>
+<script>
+(function(){
+  var path = location.pathname.replace(/^\//,'').replace(/\.html$/,'') || 'index';
+  var section = path.split('/')[0];
+  function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+  function renderNav(){
+    var nav = document.getElementById('sidenav'); if(!nav || !window.__NAV__) return;
+    var html = '<div class="top-links">';
+    var misc = '';
+    window.__NAV_TOP__.forEach(function(s){
+      var link = '<a href="'+s.u+'"'+(s.k===section?' class="active"':'')+'>'+esc(s.t)+'</a>';
+      if(s.m) misc += link; else html += link;
+    });
+    if(misc) html += '<details><summary>其他頁面</summary><div class="lvl">'+misc+'</div></details>';
+    html += '</div>';
+    var tree = window.__NAV__[section];
+    if(tree){
+      html += '<div class="sec-title">'+esc(window.__NAV_LABEL__[section]||section)+'</div>';
+      html += renderNodes(tree, path);
+    }
+    nav.innerHTML = html;
+  }
+  function renderNodes(nodes, cur){
+    var h = '';
+    nodes.forEach(function(n){
+      if(n.c){
+        var open = cur === n.p || cur.indexOf(n.p + '/') === 0;
+        h += '<details'+(open?' open':'')+'><summary>'+esc(n.t)+'</summary><div class="lvl">';
+        if(n.u) h += pageLink(n, cur);
+        h += renderNodes(n.c, cur) + '</div></details>';
+      } else { h += pageLink(n, cur); }
+    });
+    return h;
+  }
+  function pageLink(n, cur){
+    return '<a href="'+n.u+'"'+(n.p===cur?' class="active"':'')+'>'+esc(n.t)+(n.en?'<span class="en">EN</span>':'')+'</a>';
+  }
+  renderNav();
+  var input = document.getElementById('q'), box = document.getElementById('qres'), idx = null;
+  if(input){
+    input.addEventListener('input', function(){
+      var q = input.value.trim().toLowerCase(); if(!q){box.style.display='none';return}
+      function run(){
+        var hits = idx.filter(function(e){return e.t.toLowerCase().indexOf(q)>=0}).slice(0,10);
+        box.innerHTML = hits.map(function(e){return '<a href="'+e.u+'">'+esc(e.t)+(e.en?'<span class="en">EN</span>':'')+'</a>'}).join('') || '<a>找不到結果</a>';
+        box.style.display = 'block';
+      }
+      if(idx) run(); else fetch('/search-index.json').then(function(r){return r.json()}).then(function(d){idx=d;run()});
+    });
+    document.addEventListener('click', function(e){ if(!box.contains(e.target) && e.target!==input) box.style.display='none'; });
+  }
+})();
+</script>
+</body></html>

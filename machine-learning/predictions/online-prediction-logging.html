@@ -113,6 +113,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>[!NOTE]
 <strong>注意：</strong> Python 的預設記錄行為會將輸出傳送到 <code>stderr</code>，在 Cloud Logging 中會顯示為 <code>ERROR</code> 層級。如果您希望容器記錄顯示為 <code>INFO</code> 層級，請設定容器記錄，將輸出傳送到 <code>stdout</code>。如需更多資訊，請參閱 Python <a href="https://docs.python.org/3/library/logging.handlers.html">Logging handlers</a> 教學課程與 Python <a href="https://docs.python.org/3/howto/logging-cookbook.html">Logging Cookbook</a>。</p>
 </blockquote>
+<p>容器 <code>stdout</code> 與 <code>stderr</code> 的收集作業以非同步方式執行，因此記錄寫入作業不會延遲或阻擋推論請求。如果推論副本產生大量的記錄，或將記錄傳送至 Cloud Logging 時發生暫時性延遲，部分 <code>stdout</code> 與 <code>stderr</code> 項目可能會遭到捨棄，副本則會繼續提供預測服務。如果您的工作負載要求記錄每一筆推論記錄項目，請<a href="../../machine-learning/predictions/online-prediction-logging.html#direct-cloud-logging">直接將記錄寫入 Cloud Logging</a>。</p>
 <ul>
 <li><strong>存取記錄</strong>，會將每個請求的時間戳記與延遲等資訊記錄到 Cloud Logging。</li>
 </ul>
@@ -305,15 +306,31 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>如果您先啟用請求-回應記錄，然後再啟用同一端點的 Model Monitoring，您將無法變更請求-回應記錄設定。</p>
 </li>
 </ul>
+<h2 id="cloud-logging">直接將記錄寫入 Cloud Logging</h2>
+<p>標準容器 <code>stdout</code> 與 <code>stderr</code> 記錄是為營運偵錯而設計。如果推論副本產生大量的記錄，或將記錄傳送至 Cloud Logging 時發生暫時性延遲，副本可能會捨棄部分 <code>stdout</code> 與 <code>stderr</code> 項目，而不會延遲或阻擋推論請求。如果您的<a href="../../machine-learning/predictions/custom-container-requirements.html">自訂容器</a>工作負載要求完整記錄每一筆依請求產生的記錄項目、不得遺漏，請設定已部署模型使用<a href="../../machine-learning/general/custom-service-account.html">自訂服務帳戶</a>，並將記錄項目直接傳送至 Cloud Logging。</p>
+<p>若要確保已部署模型的自訂服務帳戶具備將記錄項目直接寫入 Cloud Logging 所需的權限，請要求管理員將 <a href="https://docs.cloud.google.com/iam/docs/roles-permissions/logging.md.txt#logging.logWriter">Logs Writer</a>（<code>roles/logging.logWriter</code>）IAM 角色授予專案中已部署模型的自訂服務帳戶。</p>
+<p><strong>重要：</strong>您必須將此角色授予已部署模型的自訂服務帳戶，<em>而非</em>您的使用者帳戶。若未將角色授予正確的主體，可能會導致權限錯誤。如需授予角色的更多資訊，請參閱<a href="https://docs.cloud.google.com/iam/docs/granting-changing-revoking-access.md.txt">管理專案、資料夾與機構的存取權</a>。</p>
+<p><br /></p>
+<p>您的管理員或許也能透過<a href="https://docs.cloud.google.com/iam/docs/creating-custom-roles">自訂角色</a>或其他<a href="https://docs.cloud.google.com/iam/docs/roles-overview#predefined">預先定義的角色</a>，授予已部署模型的自訂服務帳戶所需的權限。</p>
+<p>將自訂服務帳戶附加至已部署模型後，請在自訂容器中使用背景執行緒或非同步工作，以 Cloud Logging API 的 <a href="https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/entries/write.md.txt"><code>entries.write</code></a> 方法寫入結構化記錄項目。</p>
+<p>標準 Cloud Logging 用戶端程式庫不會自動偵測 <a href="../../machine-learning/predictions/custom-container-requirements.html#aip-variables">Agent Platform <code>AIP_*</code> 環境變數</a>，因此會記錄 <code>global</code> 這類一般資源類型。因此，這些項目在依 <code>resource.type="aiplatform.googleapis.com/Endpoint"</code> 篩選時，不符合查詢或<a href="https://docs.cloud.google.com/logging/docs/routing/overview.md.txt#sinks">記錄接收器</a>（可將相符的記錄路由至支援的目的地）的條件。</p>
+<p>在 <code>entries.write</code> 請求中，請傳遞明確的 <a href="https://docs.cloud.google.com/monitoring/api/resources.md.txt#tag_aiplatform.googleapis.com/Endpoint"><code>aiplatform.googleapis.com/Endpoint</code></a> 受監控資源，並設定下列 <code>resource.labels</code> 欄位：</p>
+<ul>
+<li>將 <code>endpoint_id</code> 設為 <code>AIP_ENDPOINT_ID</code> 的值。</li>
+<li>將 <code>resource_container</code> 設為使用 <code>AIP_PROJECT_NUMBER</code> 的 <code>projects/PROJECT_NUMBER</code>。</li>
+<li>將 <code>location</code> 設為端點的區域，例如 <code>us-central1</code>。</li>
+</ul>
+<p>由於 Agent Platform 不會自動為區域設定 <code>AIP_*</code> 環境變數，請明確將區域傳遞給容器，例如在上傳模型時透過 <a href="../../reference/rest/v1/ModelContainerSpec.html#FIELDS.env"><code>containerSpec.env</code></a> 傳遞。若要符合標準 Agent Platform 容器記錄篩選條件，也請設定 <code>LogEntry</code> 的 <code>labels</code> 欄位，將鍵 <code>deployed_model_id</code> 設為 <code>AIP_DEPLOYED_MODEL_ID</code> 的值，並將鍵 <code>replica_id</code> 設為 <code>HOSTNAME</code> 的值。</p>
+<p>如果自訂容器固定使用特定版本的 <code>protobuf</code> 或 <code>grpcio</code>，或執行非同步 HTTP 堆疊，您可以透過 HTTPS 傳送批次 JSON 請求至 <code>https://logging.googleapis.com/v2/entries:write</code>，避免用戶端程式庫發生套件衝突。請使用容器現有的 HTTP 與驗證程式庫，搭配 <code>https://www.googleapis.com/auth/logging.write</code> OAuth 2.0 範圍驗證這些請求，或設定 <code>GOOGLE_CLOUD_DISABLE_GRPC=true</code>，將 Cloud Logging 用戶端程式庫設為使用 REST 傳輸。</p>
 <h2 id="_4">後續步驟</h2>
 <ul>
 <li><a href="https://docs.cloud.google.com/stackdriver/estimating-bills.md.txt">估算定價</a>以進行線上推論記錄。</li>
 <li><a href="../../machine-learning/predictions/deploy-model-console.html">使用 Google Cloud 控制台</a>或<a href="../../machine-learning/predictions/deploy-model-api.html">使用 Agent Platform API</a>部署模型。</li>
 <li>瞭解<a href="https://docs.cloud.google.com/bigquery/docs/tables.md.txt">如何建立 BigQuery 資料表</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging" target="_blank" rel="noopener">Online prediction logging</a>｜最後更新：2026-11-24</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/machine-learning/predictions/online-prediction-logging" target="_blank" rel="noopener">Online prediction logging</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">推論記錄的類型</a></li><li class="l2"><a href="#_2">推論記錄設定</a></li><li class="l3"><a href="#_3">啟用與停用推論記錄</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#v1">v1 服務端點</a></li><li class="l3"><a href="#v1beta1">v1beta1 服務端點</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#v1_1">v1 服務端點</a></li><li class="l3"><a href="#v1beta1_1">v1beta1 服務端點</a></li><li class="l2"><a href="#private-service-connect-">專用端點與 Private Service Connect 端點的推論請求-回應記錄</a></li><li class="l2"><a href="#-model-monitoring-v1">請求-回應記錄與 Model Monitoring v1</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">推論記錄的類型</a></li><li class="l2"><a href="#_2">推論記錄設定</a></li><li class="l3"><a href="#_3">啟用與停用推論記錄</a></li><li class="l3"><a href="#console">Console</a></li><li class="l3"><a href="#gcloud">gcloud</a></li><li class="l3"><a href="#v1">v1 服務端點</a></li><li class="l3"><a href="#v1beta1">v1beta1 服務端點</a></li><li class="l3"><a href="#rest">REST</a></li><li class="l3"><a href="#v1_1">v1 服務端點</a></li><li class="l3"><a href="#v1beta1_1">v1beta1 服務端點</a></li><li class="l2"><a href="#private-service-connect-">專用端點與 Private Service Connect 端點的推論請求-回應記錄</a></li><li class="l2"><a href="#-model-monitoring-v1">請求-回應記錄與 Model Monitoring v1</a></li><li class="l2"><a href="#cloud-logging">直接將記錄寫入 Cloud Logging</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

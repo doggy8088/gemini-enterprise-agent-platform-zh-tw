@@ -157,6 +157,16 @@ metadata {
 <p>您的代理程式身分<a href="../build/runtime/setup.html#identity-and-permissions">服務帳戶</a>可能沒有查詢您的大型語言模型（LLM）所需的適當權限。</p>
 <p><strong>建議解決方式</strong>：</p>
 <p>請確認您的服務帳戶具有錯誤訊息中所列的適當 Identity and Access Management (IAM) 權限。您可能缺少的 IAM 權限範例為 <code>aiplatform.endpoints.predict</code>。詳情請參閱<a href="../build/runtime/setup.html#identity-and-permissions">為您的代理程式設定身分與權限</a>。</p>
+<h3 id="google-cloud">外部 Google Cloud 服務與工具權限</h3>
+<p><strong>問題</strong>：</p>
+<p>您的代理程式在容器啟動期間，或在呼叫另一個 Google Cloud 服務或工具（例如 Application Integration、Integration Connectors、BigQuery 或 Cloud Storage）回答查詢時，失敗並出現 <code>403</code>、<code>PERMISSION_DENIED</code> 錯誤。</p>
+<p><strong>可能原因</strong>：</p>
+<p>根據預設，您的代理程式執行階段身分——無論是使用 <a href="../scale/runtime/agent-identity.html">Agent Identity</a> 還是預設的 AI Platform Reasoning Engine Service Agent——僅具備預設的 Agent Runtime 權限。它不會自動包含外部 Google Cloud 服務或工具組的 IAM 角色（例如 ADK 的 <code>ApplicationIntegrationToolset</code>）。在初始化期間擷取連線中繼資料或結構定義的工具，可能會在代理程式開始提供流量之前，於容器啟動時失敗並出現 <code>403</code> 錯誤。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>請在 Logs Explorer 中查看代理程式的記錄，找出缺少的權限或遭到拒絕的服務呼叫。</li>
+<li>請將該服務所需的 IAM 角色授予代理程式的 <a href="../scale/runtime/agent-identity.html">Agent Identity</a> 或專用的<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/setup#custom-service-account">自訂服務帳戶</a>，而非將廣泛的角色授予共用的預設服務代理程式。如需瞭解所需的確切角色，請參閱<a href="../build/runtime/setup.html#identity-and-permissions">為您的代理程式設定身分與權限</a>，以及外部服務或工具的文件。</li>
+</ul>
 <h2 id="_3">請求在送達代理程式之前就遭到拒絕</h2>
 <p>如果您的請求在 Agent Runtime 將其傳送給您的代理程式之前就失敗，可能是由下列其中一個問題所致：</p>
 <h3 id="_4">找不到代理程式</h3>
@@ -211,6 +221,84 @@ metadata {
 <li>若要服務 A2A 請求，請部署 A2A 代理程式。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-an-a2a-agent">建立 A2A 代理程式</a>。</li>
 <li>若要查詢非 A2A 代理程式，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/use-an-agent">使用代理程式</a>。</li>
 </ul>
+<h3 id="_7">請求酬載過大</h3>
+<p><strong>問題</strong>：</p>
+<p>請求失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_REQUEST_TOO_LARGE</code>），或出現 HTTP <code>413 Request Entity Too Large</code> 錯誤，並顯示類似以下的訊息：</p>
+<pre><code>The request to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` exceeds the 32 MiB maximum HTTP payload size (about 24 MiB for Base64-encoded files).
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<ul>
+<li>Agent Runtime 強制執行固定的 32 MiB HTTP 請求主體大小上限。</li>
+<li>以 JSON 內嵌 Base64 編碼的檔案附件會膨脹約 33%，因此大於約 24 MiB 的檔案會超出 32 MiB 酬載上限。</li>
+<li>在多輪對話中，累積的對話記錄與先前附件會隨請求酬載一起傳送，使請求主體總大小超過 32 MiB。</li>
+</ul>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 調整執行個體數量、CPU 或記憶體擴縮設定並不會提高 32 MiB HTTP 請求酬載上限，且遭到拒絕的請求不會送達您的代理程式容器，也不會產生容器記錄。</p>
+</blockquote>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>請將大型檔案上傳至 Cloud Storage，並在請求中傳遞 <code>gs://</code> URI，而非內嵌 Base64 編碼的位元組。</li>
+<li>請在傳送前壓縮、分割或縮小大型附件，使序列化後的 HTTP 請求主體總大小維持在 32 MiB 以下（原始檔案約 24 MiB）。</li>
+<li>當多輪情境接近上限時，請開始新的對話，或從對話記錄中移除較早的附件。</li>
+</ul>
+<h2 id="_8">在呼叫代理程式期間請求失敗</h2>
+<p>如果您的請求在 Agent Runtime 呼叫代理程式期間失敗，可能是由下列其中一個問題所致：</p>
+<h3 id="_9">代理程式未及時完成回應</h3>
+<p><strong>問題</strong>：</p>
+<p>請求失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_AGENT_TIMEOUT</code>），並顯示類似以下的訊息：</p>
+<pre><code>The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID` did not finish responding before the request timed out.
+</code></pre>
+<p>Agent Runtime 已呼叫您的代理程式，但代理程式未在請求的時限內完成回應。</p>
+<p><strong>可能原因</strong>：</p>
+<p>代理程式處理此請求的工作耗時過長。常見原因可能包括下列項目：</p>
+<ul>
+<li>模型或工具呼叫緩慢。</li>
+<li>等待外部服務。</li>
+<li>代理程式中長時間執行的程式碼。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>請查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的記錄，瞭解請求在何處耗費時間。</li>
+<li>請減少代理程式每次請求的工作量，或加快緩慢的相依性。如需瞭解串流查詢的逾時上限，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/build/runtime/create-a-custom-agent#streaming-responses">串流回應</a>。</li>
+<li>請重試請求。</li>
+</ul>
+<h3 id="_10">代理程式未回應</h3>
+<p><strong>問題</strong>：</p>
+<p>請求失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_AGENT_UNAVAILABLE</code>），並顯示類似以下的訊息：</p>
+<pre><code>The agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`, or the environment that runs it, failed to respond: the connection failed or closed early, or it returned a server error (HTTP 5xx).
+</code></pre>
+<p>與代理程式的連線在完整回應送達前失敗或提早關閉，或是您的代理程式或其 Google 代管環境傳回了 HTTP <code>5xx</code> 狀態。</p>
+<blockquote>
+<p>[!NOTE]
+<strong>注意：</strong> 如果您的代理程式傳回 HTTP <code>5xx</code> 狀態，且回應主體為 JSON 物件，您會在 <code>Reasoning Engine Execution failed</code> 錯誤中收到該主體。請參閱<a href="../troubleshooting/agent-usage.html#execution-failed">Reasoning Engine Execution failed</a>。</p>
+</blockquote>
+<p><strong>可能原因</strong>：</p>
+<ul>
+<li>代理程式程式碼中未攔截的例外狀況。</li>
+<li>代理程式容器在處理請求期間當機或重新啟動。例如，容器記憶體不足。</li>
+<li>代理程式容器未接受連線。</li>
+<li>沒有可用的代理程式執行個體可提供請求服務。</li>
+</ul>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>請查看錯誤中繼資料 <code>logs_url</code> 欄位所連結的記錄，找出請求前後未攔截的例外狀況、當機或重新啟動。</li>
+<li>請修正錯誤並重新部署代理程式。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/manage-deployed-agents#update">更新已部署的代理程式</a>。</li>
+<li>如果容器記憶體不足，請減少代理程式的記憶體用量或提高其記憶體上限。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/deploy-an-agent#customized-resource-controls">定義自訂資源控制項</a>。</li>
+<li>請重試請求。</li>
+</ul>
+<h3 id="_11">呼叫代理程式時發生內部逾時</h3>
+<p><strong>問題</strong>：</p>
+<p>請求失敗，狀態為 <code>500</code>、<code>INTERNAL</code>（<code>REASONING_ENGINE_INTERNAL_TIMEOUT</code>），並顯示類似以下的訊息：</p>
+<pre><code>An internal timeout occurred while calling the agent deployed to the Reasoning Engine `projects/PROJECT_ID/locations/LOCATION/reasoningEngines/RESOURCE_ID`. The agent did not cause this error.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>Agent Runtime 內部發生逾時。您的代理程式並未造成此錯誤。</p>
+<p><strong>建議解決方式</strong>：</p>
+<ul>
+<li>請重試請求。</li>
+<li>如果錯誤持續發生，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/agent-support">取得代理程式協助</a>。</li>
+</ul>
 <h2 id="reasoning-engine-execution-failed">Reasoning Engine Execution failed</h2>
 <p>如果您在查詢代理程式時收到錯誤訊息 "Reasoning Engine Execution failed"，可能是由本節所述的其中一個問題所致。</p>
 <h3 id="query"><code>.query()</code> 的輸入無效</h3>
@@ -244,11 +332,11 @@ metadata {
 <p>如果您在查詢代理程式時使用了不正確的 Reasoning Engine ID，就可能發生此錯誤。</p>
 <p><strong>建議解決方式</strong>：</p>
 <p>請確認您使用的是代理程式正確的 Reasoning Engine ID。</p>
-<h2 id="_7">支援資源</h2>
+<h2 id="_12">支援資源</h2>
 <p>如果您的問題仍未解決，請參閱我們的<a href="../resources/agent-support.html">支援指南</a>以取得協助。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage" target="_blank" rel="noopener">Agent Usage</a>｜最後更新：2026-11-23</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage" target="_blank" rel="noopener">Agent Usage</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">作業結構定義為空白</a></li><li class="l3"><a href="#_2">在建立代理程式期間產生結構定義失敗</a></li><li class="l2"><a href="#permissiondenied">查詢代理程式時發生 PermissionDenied 錯誤</a></li><li class="l3"><a href="#agent-platform">Agent Platform 擴充功能權限</a></li><li class="l3"><a href="#llm">LLM 權限</a></li><li class="l2"><a href="#_3">請求在送達代理程式之前就遭到拒絕</a></li><li class="l3"><a href="#_4">找不到代理程式</a></li><li class="l3"><a href="#_5">代理程式未啟用</a></li><li class="l3"><a href="#_6">代理程式沒有執行中的執行個體</a></li><li class="l3"><a href="#a2a">未定義 A2A 方法</a></li><li class="l2"><a href="#reasoning-engine-execution-failed">Reasoning Engine Execution failed</a></li><li class="l3"><a href="#query">.query() 的輸入無效</a></li><li class="l3"><a href="#gemini">Gemini 模型配額不足</a></li><li class="l3"><a href="#reasoning-engine-id">Reasoning Engine ID 不正確</a></li><li class="l2"><a href="#_7">支援資源</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">作業結構定義為空白</a></li><li class="l3"><a href="#_2">在建立代理程式期間產生結構定義失敗</a></li><li class="l2"><a href="#permissiondenied">查詢代理程式時發生 PermissionDenied 錯誤</a></li><li class="l3"><a href="#agent-platform">Agent Platform 擴充功能權限</a></li><li class="l3"><a href="#llm">LLM 權限</a></li><li class="l3"><a href="#google-cloud">外部 Google Cloud 服務與工具權限</a></li><li class="l2"><a href="#_3">請求在送達代理程式之前就遭到拒絕</a></li><li class="l3"><a href="#_4">找不到代理程式</a></li><li class="l3"><a href="#_5">代理程式未啟用</a></li><li class="l3"><a href="#_6">代理程式沒有執行中的執行個體</a></li><li class="l3"><a href="#a2a">未定義 A2A 方法</a></li><li class="l3"><a href="#_7">請求酬載過大</a></li><li class="l2"><a href="#_8">在呼叫代理程式期間請求失敗</a></li><li class="l3"><a href="#_9">代理程式未及時完成回應</a></li><li class="l3"><a href="#_10">代理程式未回應</a></li><li class="l3"><a href="#_11">呼叫代理程式時發生內部逾時</a></li><li class="l2"><a href="#reasoning-engine-execution-failed">Reasoning Engine Execution failed</a></li><li class="l3"><a href="#query">.query() 的輸入無效</a></li><li class="l3"><a href="#gemini">Gemini 模型配額不足</a></li><li class="l3"><a href="#reasoning-engine-id">Reasoning Engine ID 不正確</a></li><li class="l2"><a href="#_12">支援資源</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

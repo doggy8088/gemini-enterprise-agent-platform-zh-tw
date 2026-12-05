@@ -106,7 +106,7 @@ Terms</a>.</p>
 <p>For more information, see the
 <a href="https://cloud.google.com/products/#product-launch-stages">launch stage descriptions</a>.</p>
 </blockquote>
-<p>本文件說明如何為 Google Kubernetes Engine (GKE) 設定 Agent Gateway，以治理並保護傳入（輸入）至您 GKE 叢集上執行的自行管理 AI 代理程式與 Model Context Protocol (MCP) 伺服器的流量。</p>
+<p>本文件說明如何在 Google Kubernetes Engine (GKE) 上設定 Agent Gateway，讓用戶端以受治理的方式存取在您 GKE 叢集上執行的 AI 代理程式與 Model Context Protocol (MCP) 伺服器。</p>
 <p>若要保護傳入連線，您會使用 GKE Gateway API 佈建區域 Application Load Balancer。設定標準 Gateway 並將其轉換為 Agent Gateway 後，您就能強制執行以身分為基礎的存取控制、限制特定的 MCP 工具呼叫，並使用 Google Cloud Model Armor 淨化傳入的提示詞。</p>
 <p>若要保護傳入連線，請完成下列步驟：</p>
 <ol>
@@ -114,12 +114,12 @@ Terms</a>.</p>
 <li><a href="../../govern/gateways/set-up-gke-ingress.html#turn-gateway-agent">將 Gateway 轉換為 Agent Gateway</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-ingress.html#configure-content-security">使用 Model Armor 設定內容安全</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-ingress.html#delegate-auth-idp">將授權委派給自訂 IDP</a>。</li>
-<li><a href="../../govern/gateways/set-up-gke-ingress.html#verify-ingress">驗證輸入治理</a>。</li>
+<li><a href="../../govern/gateways/set-up-gke-ingress.html#verify-ingress">驗證您的 Agent Gateway 設定</a>。</li>
 <li><a href="../../govern/gateways/set-up-gke-ingress.html#verify-status">驗證資源狀態</a>。</li>
 </ol>
 <p>如需瞭解此架構的更多資訊，請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview">Agent Gateway on GKE 總覽</a>。</p>
 <h2 id="_1">事前準備</h2>
-<p>在設定輸入治理之前，請先完成下列先決條件：</p>
+<p>在為受治理的用戶端存取設定 Agent Gateway 之前，請先完成下列先決條件：</p>
 <ol>
 <li>
 <p>完成 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/gke-overview#prereqs">Agent Gateway on GKE 總覽</a>中的共通先決條件。</p>
@@ -221,7 +221,7 @@ Terms</a>.</p>
   - <code>TRUST_DOMAIN</code>：您資源階層的信任網域。對於機構中的專案，請使用 <code>agents.global.org-ORGANIZATION_ID.system.id.goog</code>。對於沒有機構的專案，請使用 <code>agents.global.proj-PROJECT_NUMBER.system.id.goog</code>。</p>
 <p><strong>Notes:</strong>
   - 此資訊清單會部署 <code>curl</code> 與 <code>nginx</code> 容器供測試使用。對於正式環境部署，請將此部署換成您實際的 AI 代理程式。
-  - 如果您部署的是 Agent-to-Agent (A2A) 工作負載，必須在 Agent Card 的 <code>supportedInterfaces</code> 區段中設定 Agent Gateway（GKE Gateway）的 URL。這可確保透過 Agent Registry 探索您代理程式的用戶端，會經由受治理的輸入路徑連線。
+  - 如果您部署的是 Agent-to-Agent (A2A) 工作負載，必須在 Agent Card 的 <code>supportedInterfaces</code> 區段中設定 Agent Gateway（GKE Gateway）的 URL。這可確保透過 Agent Registry 探索您代理程式的用戶端，會經由 Agent Gateway 連線。
   - 如果您的代理程式應用程式程式碼需要使用中繼資料伺服器的綁定 token 直接呼叫 Google Cloud API，或執行直接的 Agent-to-Agent (A2A) mTLS 驗證，您還必須在 Pod 範本中加入 <code>iam.gke.io/inject-podcertificates: "true"</code> 註解。
    2. 將資訊清單套用到您的叢集：</p>
 <p><code>bash
@@ -343,10 +343,10 @@ Terms</a>.</p>
 <p><code>bash
    kubectl apply -f authz-policy-mcp.yaml</code></p>
 <h2 id="model-armor">使用 Model Armor 設定內容安全</h2>
-<p>若要防範傳入流量中的提示詞注入與機敏資料外洩，您可以使用 GCPExtensionBinding 自訂資源，將 Google Cloud Model Armor 綁定到您的輸入 Gateway。</p>
+<p>若要防範傳入流量中的提示詞注入與機敏資料外洩，您可以使用 <code>GCPExtensionBinding</code> 自訂資源，將 Google Cloud Model Armor 綁定到您的 Agent Gateway。</p>
 <ol>
 <li>
-<p>建立您的請求與回應淨化範本。您可以重複使用在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress#delegate-content-security-model-armor">輸出設定</a>期間建立的範本，或按照<a href="https://docs.cloud.google.com/security-command-center/docs/model-armor-overview">設定 Model Armor</a>中的說明建立新範本。</p>
+<p>建立您的請求與回應淨化範本。您可以重複使用在<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-egress#delegate-content-security-model-armor">在 GKE 上為受治理的代理程式輸出存取設定 Agent Gateway</a>中建立的範本，或按照<a href="https://docs.cloud.google.com/security-command-center/docs/model-armor-overview">設定 Model Armor</a>中的說明建立新範本。</p>
 </li>
 <li>
 <p>將下列資訊清單儲存為 <code>bind-agent-gateway-to-model-armor.yaml</code>：</p>
@@ -400,8 +400,8 @@ Terms</a>.</p>
 2. 將資訊清單套用到您的叢集：</p>
 <p><code>bash
    kubectl apply -f bind-agent-gateway-to-custom-idp.yaml</code></p>
-<h2 id="_2">驗證輸入治理</h2>
-<p>若要驗證您的輸入 Gateway 是否正確路由流量，並同時執行您的授權與 Model Armor 政策，請從本機執行下列測試指令。</p>
+<h2 id="agent-gateway">驗證您的 Agent Gateway 設定</h2>
+<p>若要驗證您的 Agent Gateway 是否正確路由流量，並同時執行您的授權與 Model Armor 政策，請從本機執行下列測試指令。</p>
 <p>這些指令會使用先前部署的 Nginx 後端，並以特定的 Model Context Protocol (MCP) 負載進行測試：</p>
 <ol>
 <li>執行測試指令碼：</li>
@@ -427,22 +427,22 @@ Terms</a>.</p>
    - <code>NAMESPACE</code>：您的代理程式命名空間。
    - <code>HOSTNAME</code>：您的 Gateway 的外部主機名稱。
    - <code>CA_CERT_FILE</code>：簽署您 Gateway 憑證的根憑證路徑（若使用私人 CA 或自我簽署憑證）。如果使用公開 CA，您可以省略 <code>--cacert</code> 旗標。</p>
-<h2 id="_3">驗證資源狀態</h2>
+<h2 id="_2">驗證資源狀態</h2>
 <p>若要驗證您的 Gateway 及其附加的治理政策是否已成功編程並就緒，請檢查自訂資源的狀態：</p>
 <pre><code class="language-bash">kubectl describe gateway my-agent-ingress-gateway -n NAMESPACE
 kubectl describe gcpagentgateway my-ingress-agentgateway -n NAMESPACE
 kubectl describe gcpextensionbinding bind-agent-gateway-to-model-armor -n NAMESPACE
 </code></pre>
 <p>在每個指令的輸出中，查看 Status 區段。在將流量送往 Gateway 之前，請確認各項條件顯示資源已被接受並成功編程。</p>
-<h2 id="_4">疑難排解</h2>
+<h2 id="_3">疑難排解</h2>
 <p>如需診斷與解決 Agent Gateway 問題的方法，請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway">排解 Agent Gateway 連線問題</a>。</p>
-<h2 id="_5">後續步驟</h2>
+<h2 id="_4">後續步驟</h2>
 <ul>
 <li>若要監控代理程式的流量與行為，請參閱<a href="../../govern/gateways/monitor-agent-gateway.html">監控 Agent Gateway 流量</a>。</li>
 </ul></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-ingress" target="_blank" rel="noopener">Set Up GKE Ingress</a>｜最後更新：2026-11-20</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/set-up-gke-ingress" target="_blank" rel="noopener">Set Up GKE Ingress</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#gke-gateway">建立 GKE Gateway</a></li><li class="l2"><a href="#gateway-agent-gateway">將 Gateway 轉換為 Agent Gateway</a></li><li class="l3"><a href="#mcp">授權特定的 MCP 工具呼叫</a></li><li class="l2"><a href="#model-armor">使用 Model Armor 設定內容安全</a></li><li class="l2"><a href="#idp">將授權委派給自訂 IDP</a></li><li class="l2"><a href="#_2">驗證輸入治理</a></li><li class="l2"><a href="#_3">驗證資源狀態</a></li><li class="l2"><a href="#_4">疑難排解</a></li><li class="l2"><a href="#_5">後續步驟</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">事前準備</a></li><li class="l2"><a href="#gke-gateway">建立 GKE Gateway</a></li><li class="l2"><a href="#gateway-agent-gateway">將 Gateway 轉換為 Agent Gateway</a></li><li class="l3"><a href="#mcp">授權特定的 MCP 工具呼叫</a></li><li class="l2"><a href="#model-armor">使用 Model Armor 設定內容安全</a></li><li class="l2"><a href="#idp">將授權委派給自訂 IDP</a></li><li class="l2"><a href="#agent-gateway">驗證您的 Agent Gateway 設定</a></li><li class="l2"><a href="#_2">驗證資源狀態</a></li><li class="l2"><a href="#_3">疑難排解</a></li><li class="l2"><a href="#_4">後續步驟</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

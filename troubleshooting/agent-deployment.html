@@ -162,6 +162,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li><strong>缺少相依性</strong>：您的代理程式匯入了未列於 <code>requirements</code> 或 <code>extra_packages</code> 中的套件，因此載入代理程式時會出現類似 <code>ModuleNotFoundError</code> 的錯誤而失敗。</li>
 <li><strong>套件版本不相符</strong>：已部署環境中安裝的套件與您的開發環境不同，因此載入代理程式時會出現類似 <code>AttributeError: Can't get attribute</code> 的錯誤而失敗。請參閱<a href="../troubleshooting/agent-deployment.html#serialization-errors">序列化錯誤</a>。</li>
 <li><strong>初始化期間發生錯誤</strong>：您的代理程式的 <code>set_up()</code> 方法，或在載入代理程式時執行的其他程式碼，擲出例外狀況，或等待它無法連線的資源。</li>
+<li><strong>初始化期間缺少 IAM 權限</strong>：在匯入或 <code>set_up()</code> 期間呼叫外部 Google Cloud 服務的程式碼或工具，如果代理程式的執行階段身分尚未獲授所需的 IAM 角色，就會以 <code>403</code> 錯誤失敗。</li>
 <li><strong>初始化緩慢</strong>：載入代理程式所花的時間超過啟動逾時時間。</li>
 <li><strong>自訂容器未接聽</strong>：自訂容器必須在連接埠 <code>8080</code> 的 <code>0.0.0.0</code> 上接聽 HTTP 請求。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/runtime-contract#requirements">執行階段合約</a>。</li>
 <li><strong>Agent Gateway 阻擋啟動</strong>：當您<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/agent-gateway-runtime-deploy">透過 Agent Gateway 路由流量</a>時，如果 Identity-Aware Proxy (IAP) 阻擋初始化呼叫、代理程式身分缺少所需角色，或自訂容器不信任閘道的根憑證，啟動就會失敗。請參閱 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#bootstrap-errors">Agent Runtime 啟動期間的錯誤</a>與<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/troubleshoot-agent-gateway#byoc-ca-fail">以自訂容器（BYOC）部署的代理程式無法連線至 Agent Gateway</a>。</li>
@@ -172,6 +173,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <li>將任何缺少的套件新增至 <code>requirements</code> 或 <code>extra_packages</code>，並固定您在開發時使用的版本。</li>
 <li>若要在本機重現此失敗，請在具有相同 Python 版本的乾淨環境中只安裝 <code>requirements</code> 中列出的套件，然後匯入並具現化您的代理程式。</li>
 <li>將緩慢或容易失敗的工作（例如連線至外部服務）移出代理程式初始化程序。</li>
+<li>如果初始化因呼叫其他 Google Cloud 服務或工具時發生 <code>403</code> 權限錯誤而失敗，請將所需的 IAM 角色授予您代理程式的執行階段身分。請參閱<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-usage#external-service-permissions">外部 Google Cloud 服務與工具權限</a>。</li>
 <li>對於自訂容器，請確認伺服器在 <code>0.0.0.0</code> 以及 <code>PORT</code> 環境變數中的連接埠（預設為 <code>8080</code>）上接聽。</li>
 </ul>
 <p><strong>不適用的解決方式</strong>：</p>
@@ -496,6 +498,25 @@ from '/usr/local/lib/python3.10/site-packages/cloudpickle/cloudpickle.py'&gt;
 <li>變更代理程式的程式碼、<code>requirements</code> 或 <code>resource_limits</code> 沒有幫助，因為失敗發生在 Agent Runtime 部署您的代理程式之前。</li>
 <li>為您的專案請求提高配額沒有任何效果，因為這些網路資源是由 Google 管理。</li>
 </ul>
+<h3 id="private-service-connect-agent-gateway">Private Service Connect 介面與 Agent Gateway 衝突</h3>
+<p><strong>問題</strong>：</p>
+<p>部署或更新代理程式失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_PSC_INTERFACE_AGENT_GATEWAY_CONFLICT</code>），並顯示類似以下的訊息：</p>
+<pre><code>The Reasoning Engine could not be deployed because `spec.deployment_spec.psc_interface_config` (network attachment `projects/PROJECT_ID/regions/LOCATION/networkAttachments/NETWORK_ATTACHMENT_NAME`) and `spec.deployment_spec.agent_gateway_config.agent_to_anywhere_config` (Agent Gateway `projects/PROJECT_NUMBER/locations/LOCATION/agentGateways/AGENT_GATEWAY_ID`) are both set, and outbound traffic can use only one of them. Clear one of them with `update_mask=spec.deployment_spec.psc_interface_config` or `update_mask=spec.deployment_spec.agent_gateway_config`, then try again.
+</code></pre>
+<p><strong>可能原因</strong>：</p>
+<p>您的代理程式同時具有<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface">Private Service Connect 介面</a>網路連接與 Agent-to-Anywhere <a href="../scale/runtime/agent-gateway-runtime-deploy.html">Agent Gateway</a>。兩種設定都會路由您代理程式的輸出流量，而代理程式只能透過其中一種設定傳送輸出流量。部署代理程式時，Agent Runtime 不接受這種組合；但在該檢查實施之前更新過的代理程式，可能仍同時具有兩種設定。失敗的部署或更新不會變更正在執行的代理程式，它會繼續使用先前的設定提供服務。</p>
+<p><strong>建議解決方式</strong>：</p>
+<p>決定您代理程式的輸出流量應透過 Agent Gateway 傳送，還是透過您的網路連接傳送，然後呼叫 <a href="../reference/rest/v1/projects.locations.reasoningEngines/patch.html"><code>reasoningEngines.patch</code></a> 方法，以空值清除另一項設定：</p>
+<ul>
+<li>如要保留 Agent Gateway，請使用 <code>update_mask=spec.deployment_spec.psc_interface_config</code>，並在請求主體中省略 <code>psc_interface_config</code>。</li>
+<li>如要保留 Private Service Connect 介面，請使用 <code>update_mask=spec.deployment_spec.agent_gateway_config</code>，並在請求主體中省略 <code>agent_gateway_config</code>。</li>
+</ul>
+<p>更新成功後，請重試失敗的部署或更新。</p>
+<p><strong>不適用的解決方式</strong>：</p>
+<ul>
+<li>未清除其中一項設定就重試部署或更新，仍會以相同方式失敗。</li>
+<li>檢查容器記錄或 Agent Gateway 流量記錄不會顯示此失敗的錯誤，因為失敗發生在 Agent Runtime 部署您的代理程式之前。</li>
+</ul>
 <h2 id="agent-platform-service-agent">網路連接專案缺少 Agent Platform Service Agent</h2>
 <p><strong>問題</strong>：</p>
 <p>部署或更新設定了 <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/private-service-connect-interface">Private Service Connect 介面</a>的代理程式失敗，狀態為 <code>400</code>、<code>FAILED_PRECONDITION</code>（<code>REASONING_ENGINE_PSC_INTERFACE_SERVICE_AGENT_NOT_FOUND</code>），並顯示類似以下的訊息：</p>
@@ -530,9 +551,9 @@ from '/usr/local/lib/python3.10/site-packages/cloudpickle/cloudpickle.py'&gt;
 </ul>
 <h2 id="_19">支援資源</h2>
 <p>如果您的問題仍未解決，請參閱我們的<a href="../resources/agent-support.html">支援指南</a>以取得協助。</p></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment" target="_blank" rel="noopener">Agent Deployment</a>｜最後更新：2026-11-25</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/troubleshooting/agent-deployment" target="_blank" rel="noopener">Agent Deployment</a>｜最後更新：2026-12-04</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">容器建置與啟動錯誤</a></li><li class="l3"><a href="#_2">容器映像建置失敗</a></li><li class="l3"><a href="#_3">容器映像建置逾時</a></li><li class="l3"><a href="#_4">容器無法啟動</a></li><li class="l3"><a href="#_5">容器未及時啟動</a></li><li class="l2"><a href="#_6">預建範本錯誤</a></li><li class="l3"><a href="#_7">內部伺服器錯誤</a></li><li class="l2"><a href="#_8">序列化錯誤</a></li><li class="l3"><a href="#pydantic">Pydantic 版本</a></li><li class="l3"><a href="#cloudpickle">Cloudpickle 版本</a></li><li class="l3"><a href="#_9">內部伺服器錯誤</a></li><li class="l2"><a href="#cloud-storage">Cloud Storage 值區錯誤</a></li><li class="l3"><a href="#_10">權限錯誤</a></li><li class="l3"><a href="#cloud-storage_1">Cloud Storage 值區子目錄尚未建立</a></li><li class="l2"><a href="#vpc-sc">VPC-SC 違規錯誤</a></li><li class="l3"><a href="#_11">權限錯誤</a></li><li class="l2"><a href="#_12">自訂服務帳戶錯誤</a></li><li class="l3"><a href="#_13">擔任服務帳戶</a></li><li class="l3"><a href="#_14">中繼資料伺服器無法使用</a></li><li class="l2"><a href="#_15">環境佈建失敗</a></li><li class="l2"><a href="#_16">資源耗盡錯誤</a></li><li class="l3"><a href="#api">超過 API 速率限制或配額</a></li><li class="l3"><a href="#_17">區域暫時容量已滿</a></li><li class="l3"><a href="#_18">執行個體數量上限超過區域限制</a></li><li class="l3"><a href="#agent-gateway">Agent Gateway 查詢遭到節流</a></li><li class="l2"><a href="#secret-manager">Secret Manager 存取錯誤</a></li><li class="l3"><a href="#secret_env-agent_identity">使用 secret_env 與 AGENT_IDENTITY 時容器啟動失敗</a></li><li class="l2"><a href="#agent-gateway_1">Agent Gateway 繫結錯誤</a></li><li class="l3"><a href="#agent-gateway_2">Agent Gateway 繫結逾時</a></li><li class="l3"><a href="#agent-gateway_3">Agent Gateway 繫結已中止</a></li><li class="l3"><a href="#agent-gateway_4">Agent Gateway 繫結暫時無法使用</a></li><li class="l2"><a href="#agent-platform-service-agent">網路連接專案缺少 Agent Platform Service Agent</a></li><li class="l2"><a href="#_19">支援資源</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#_1">容器建置與啟動錯誤</a></li><li class="l3"><a href="#_2">容器映像建置失敗</a></li><li class="l3"><a href="#_3">容器映像建置逾時</a></li><li class="l3"><a href="#_4">容器無法啟動</a></li><li class="l3"><a href="#_5">容器未及時啟動</a></li><li class="l2"><a href="#_6">預建範本錯誤</a></li><li class="l3"><a href="#_7">內部伺服器錯誤</a></li><li class="l2"><a href="#_8">序列化錯誤</a></li><li class="l3"><a href="#pydantic">Pydantic 版本</a></li><li class="l3"><a href="#cloudpickle">Cloudpickle 版本</a></li><li class="l3"><a href="#_9">內部伺服器錯誤</a></li><li class="l2"><a href="#cloud-storage">Cloud Storage 值區錯誤</a></li><li class="l3"><a href="#_10">權限錯誤</a></li><li class="l3"><a href="#cloud-storage_1">Cloud Storage 值區子目錄尚未建立</a></li><li class="l2"><a href="#vpc-sc">VPC-SC 違規錯誤</a></li><li class="l3"><a href="#_11">權限錯誤</a></li><li class="l2"><a href="#_12">自訂服務帳戶錯誤</a></li><li class="l3"><a href="#_13">擔任服務帳戶</a></li><li class="l3"><a href="#_14">中繼資料伺服器無法使用</a></li><li class="l2"><a href="#_15">環境佈建失敗</a></li><li class="l2"><a href="#_16">資源耗盡錯誤</a></li><li class="l3"><a href="#api">超過 API 速率限制或配額</a></li><li class="l3"><a href="#_17">區域暫時容量已滿</a></li><li class="l3"><a href="#_18">執行個體數量上限超過區域限制</a></li><li class="l3"><a href="#agent-gateway">Agent Gateway 查詢遭到節流</a></li><li class="l2"><a href="#secret-manager">Secret Manager 存取錯誤</a></li><li class="l3"><a href="#secret_env-agent_identity">使用 secret_env 與 AGENT_IDENTITY 時容器啟動失敗</a></li><li class="l2"><a href="#agent-gateway_1">Agent Gateway 繫結錯誤</a></li><li class="l3"><a href="#agent-gateway_2">Agent Gateway 繫結逾時</a></li><li class="l3"><a href="#agent-gateway_3">Agent Gateway 繫結已中止</a></li><li class="l3"><a href="#agent-gateway_4">Agent Gateway 繫結暫時無法使用</a></li><li class="l3"><a href="#private-service-connect-agent-gateway">Private Service Connect 介面與 Agent Gateway 衝突</a></li><li class="l2"><a href="#agent-platform-service-agent">網路連接專案缺少 Agent Platform Service Agent</a></li><li class="l2"><a href="#_19">支援資源</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>

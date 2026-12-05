@@ -121,7 +121,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <code>thoughtSignature</code> <code>string (bytes format)</code> 選填。思考內容的不透明簽章，可在後續請求中重複使用。</p>
 <p>Base64 編碼的字串。
 <code>mediaResolution</code> <code>object (`MediaResolution`)</code> 每個部分的媒體解析度。輸入媒體的媒體解析度。
-<code>mediaProcessing</code> <code>enum (`MediaProcessing`)</code> 選填。模型處理此部分的媒體以利理解的方式。僅對影片部分有意義（<code>inlineData</code> 或 <code>fileData</code> 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+<code>mediaProcessing</code> <code>enum (`MediaProcessing`)</code> 選填。模型用來處理此部分媒體的策略。僅對影片部分有意義（<code>inlineData</code> 或 <code>fileData</code> 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+<code>toolCall</code> <code>object (`ToolCall`)</code> 選填。伺服器端工具呼叫。當模型預測應在伺服器上執行的工具呼叫時，便會填入此欄位。用戶端應將此訊息回傳給 API。
+<code>toolResponse</code> <code>object (`ToolResponse`)</code> 選填。伺服器端 <code>ToolCall</code> 執行的輸出。用戶端會以執行對應 <code>ToolCall</code> 的結果填入此欄位。
 <code>data</code> <code>Union type</code> 必要。具有相關資料類型的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>text</code> <code>string</code> 選填。此部分的文字內容。從 VSCode Gemini Code Assist 擴充功能傳送時，對 @提及項目的參照會轉換為 Markdown 粗體文字。例如 <code>@my-repo</code> 會由 IDE 代理程式轉換為 <code>**my-repo**</code> 並傳送。
 <code>inlineData</code> <code>object (`Blob`)</code> 選填。此部分的內嵌資料內容。可用於在請求中加入圖片、音訊或影片。
 <code>fileData</code> <code>object (`FileData`)</code> 選填。此部分以 URI 為基礎的資料。可用於加入 Google Cloud Storage 中的檔案。
@@ -139,7 +141,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </thead>
 <tbody>
 <tr>
-<td><code>{ "thought": boolean, "thoughtSignature": string, "mediaResolution": { object (`MediaResolution`) }, "mediaProcessing": enum (`MediaProcessing`), // data "text": string, "inlineData": { object (`Blob`) }, "fileData": { object (`FileData`) }, "functionCall": { object (`FunctionCall`) }, "functionResponse": { object (`FunctionResponse`) }, "executableCode": { object (`ExecutableCode`) }, "codeExecutionResult": { object (`CodeExecutionResult`) } // Union type // metadata "videoMetadata": { object (`VideoMetadata`) } // Union type }</code></td>
+<td><code>{ "thought": boolean, "thoughtSignature": string, "mediaResolution": { object (`MediaResolution`) }, "mediaProcessing": enum (`MediaProcessing`), // data "text": string, "inlineData": { object (`Blob`) }, "fileData": { object (`FileData`) }, "functionCall": { object (`FunctionCall`) }, "functionResponse": { object (`FunctionResponse`) }, "executableCode": { object (`ExecutableCode`) }, "codeExecutionResult": { object (`CodeExecutionResult`) }, "toolCall": { object (`ToolCall`) }, "toolResponse": { object (`ToolResponse`) } // Union type // metadata "videoMetadata": { object (`VideoMetadata`) } // Union type }</code></td>
 </tr>
 </tbody>
 </table>
@@ -224,7 +226,8 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 <p>一種資料類型，包含屬於 <code>FunctionResponse</code> 訊息的媒體。</p>
 <p><code>FunctionResponsePart</code> 由具有相關資料類型的資料組成。<code>FunctionResponsePart</code> 只能包含 <code>FunctionResponsePart.data</code> 中可接受的類型之一。</p>
 <p>若 <code>inlineData</code> 欄位填入原始位元組，<code>FunctionResponsePart</code> 必須具有固定的 IANA MIME 類型，以識別媒體的類型與子類型。
-欄位 <code>data</code> <code>Union type</code> 函式回應部分的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>inlineData</code> <code>object (`FunctionResponseBlob`)</code> 內嵌媒體位元組。
+欄位 <code>mediaProcessing</code> <code>enum (`MediaProcessing`)</code> 選填。模型用來處理此部分媒體的策略。此欄位僅對影片部分有意義（<code>inlineData</code> 或 <code>fileData</code> 為影片 MIME 類型時）。非影片部分會忽略此欄位。
+<code>data</code> <code>Union type</code> 函式回應部分的資料。以下為互斥欄位清單。在回應中最多只會設定其中一個欄位： <code>inlineData</code> <code>object (`FunctionResponseBlob`)</code> 內嵌媒體位元組。
 <code>fileData</code> <code>object (`FunctionResponseFileData`)</code> 以 URI 為基礎的資料。
 互斥欄位結束。</p>
 <table>
@@ -235,7 +238,7 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </thead>
 <tbody>
 <tr>
-<td><code>{ // data "inlineData": { object (`FunctionResponseBlob`) }, "fileData": { object (`FunctionResponseFileData`) } // Union type }</code></td>
+<td><code>{ "mediaProcessing": enum (`MediaProcessing`), // data "inlineData": { object (`FunctionResponseBlob`) }, "fileData": { object (`FunctionResponseFileData`) } // Union type }</code></td>
 </tr>
 </tbody>
 </table>
@@ -295,6 +298,40 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table>
+<h2 id="toolcall">ToolCall</h2>
+<p>模型傳回的預測伺服器端 <code>ToolCall</code>。此訊息包含模型想要呼叫的工具相關資訊。用戶端不應執行此 <code>ToolCall</code>。相反地，用戶端應在後續回合中，於 <code>Content</code> 訊息內將此 <code>ToolCall</code> 連同對應的 <code>ToolResponse</code> 一併傳回 API。
+欄位 <code>id</code> <code>string</code> 選填。工具呼叫的唯一識別碼。伺服器會傳回具有相符 <code>id</code> 的工具回應。
+<code>toolType</code> <code>enum (`ToolType`)</code> 選填。所呼叫工具的類型。
+<code>args</code> <code>object (`Struct` format)</code> 選填。工具呼叫引數。範例：{"arg1" : "value1", "arg2" : "value2" , ...}</p>
+<table>
+<thead>
+<tr>
+<th>JSON representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "id": string, "toolType": enum (`ToolType`), "args": { object } }</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="toolresponse">ToolResponse</h2>
+<p>伺服器端 <code>ToolCall</code> 執行的輸出。此訊息包含由模型的 <code>ToolCall</code> 所啟動的工具呼叫結果。用戶端應在後續回合中，於 <code>Content</code> 訊息內將此 <code>ToolResponse</code> 連同對應的 <code>ToolCall</code> 一併傳回 API。
+欄位 <code>id</code> <code>string</code> 選填。此回應所對應的工具呼叫識別碼。
+<code>toolType</code> <code>enum (`ToolType`)</code> 選填。所呼叫工具的類型，與對應 <code>ToolCall</code> 中的 <code>toolType</code> 相符。
+<code>response</code> <code>object (`Struct` format)</code> 選填。工具回應。</p>
+<table>
+<thead>
+<tr>
+<th>JSON representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{ "id": string, "toolType": enum (`ToolType`), "response": { object } }</code></td>
+</tr>
+</tbody>
+</table>
 <h2 id="videometadata">VideoMetadata</h2>
 <p>提供影片的中繼資料，包括剪輯的開始與結束偏移量，以及影格率。
 欄位 <code>startOffset</code> <code>string (`Duration` format)</code> 選填。影片的開始偏移量。</p>
@@ -330,9 +367,9 @@ footer.site .fineprint{max-width:1720px;margin:24px auto 0;border-top:1px solid 
 </tr>
 </tbody>
 </table></article>
-<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Content" target="_blank" rel="noopener">Content</a>｜最後更新：2026-11-16</div>
+<div class="meta">原文：<a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/Content" target="_blank" rel="noopener">Content</a>｜最後更新：2026-12-02</div>
 </main>
-<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#part">Part</a></li><li class="l2"><a href="#filedata">FileData</a></li><li class="l2"><a href="#functioncall">FunctionCall</a></li><li class="l2"><a href="#partialarg">PartialArg</a></li><li class="l2"><a href="#functionresponse">FunctionResponse</a></li><li class="l2"><a href="#functionresponsepart">FunctionResponsePart</a></li><li class="l2"><a href="#functionresponseblob">FunctionResponseBlob</a></li><li class="l2"><a href="#functionresponsefiledata">FunctionResponseFileData</a></li><li class="l2"><a href="#executablecode">ExecutableCode</a></li><li class="l2"><a href="#videometadata">VideoMetadata</a></li><li class="l2"><a href="#mediaresolution">MediaResolution</a></li></ul></aside>
+<aside class="toc"><div class="toc-title">本頁內容</div><ul><li class="l2"><a href="#part">Part</a></li><li class="l2"><a href="#filedata">FileData</a></li><li class="l2"><a href="#functioncall">FunctionCall</a></li><li class="l2"><a href="#partialarg">PartialArg</a></li><li class="l2"><a href="#functionresponse">FunctionResponse</a></li><li class="l2"><a href="#functionresponsepart">FunctionResponsePart</a></li><li class="l2"><a href="#functionresponseblob">FunctionResponseBlob</a></li><li class="l2"><a href="#functionresponsefiledata">FunctionResponseFileData</a></li><li class="l2"><a href="#executablecode">ExecutableCode</a></li><li class="l2"><a href="#toolcall">ToolCall</a></li><li class="l2"><a href="#toolresponse">ToolResponse</a></li><li class="l2"><a href="#videometadata">VideoMetadata</a></li><li class="l2"><a href="#mediaresolution">MediaResolution</a></li></ul></aside>
 </div>
 <footer class="site"><div class="cols">
 <div><h5>關於</h5><ul><li><a href="https://about.google/" target="_blank" rel="noopener">關於 Google</a></li><li><a href="https://cloud.google.com/" target="_blank" rel="noopener">Google Cloud</a></li></ul></div>
